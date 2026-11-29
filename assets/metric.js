@@ -9,7 +9,7 @@
 (() => {
 const { $, esc, M } = PA;
 const API = "https://api.metric.xyz/public/v1";
-const ST = () => { const s = PA.S; s.metric = s.metric || { wallets: [], baseTotal: 18, baseDate: "2026-11-22", weeks: [] };
+const ST = () => { const s = PA.S; s.metric = s.metric || { wallets: [], baseTotal: 0, baseDate: "2026-10-15", weeks: [] };
   // Yalnızca adında "Metric" geçen cüzdan(lar) otomatik izlenir; diğerlerini kullanıcı elle ekler (manual).
   const mw = (s.wallets || []).filter(w => /metric/i.test(w.label || w.name || "") && /^0x[0-9a-fA-F]{40}$/.test((w.address || "").trim()));
   if (!s.metric.onlyMetric) { s.metric.onlyMetric = 1; s.metric.wallets = s.metric.wallets.filter(w => w.manual); }

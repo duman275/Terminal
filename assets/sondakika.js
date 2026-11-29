@@ -1,5 +1,6 @@
 /* Quantico – son dakika: çok önemli haberler ana ekranda ve tüm sekmelerin üstünde.
-   Veri: data/news_live.json (GitHub saatlik veri görevi; uygulama 60 sn'de bir kontrol eder).
+   Veri: 1) tarayıcıdan CANLI: kripto CryptoCompare (60 sn), ABD/makro/BIST RSS (CNBC, Nasdaq, Google Haberler; 2 dk; tarayıcıya kapalı
+   akışlar RSS çevirici/aracılarla okunur) 2) data/news_live.json (GitHub saatlik veri görevi, daha geniş kaynak listesi).
    Habere dokununca: özet, kaynağa git, ilgili varlıklar ve seçilen varlığın canlı grafiği (Hyperliquid mumları + anlık işlemler;
    ABD hisseleri 7/24 Hyperliquid trade[XYZ] kontratlarından, kripto perp'ten). Hyperliquid'de olmayanlar için ayrıntılı arama. */
 "use strict";
@@ -13,6 +14,54 @@ const ago = t => { const m = (Date.now() / 1000 - t) / 60; return m < 1 ? "şimd
 const lvl = i => i.imp >= 7 ? ["ÇOK ÖNEMLİ", "bad"] : i.imp >= 5 ? ["Önemli", "warn"] : ["Gündem", ""];
 const KN = { us: "ABD", crypto: "Kripto", bist: "BIST" };
 
+/* ---------- tarayıcıdan canlı haber ---------- */
+const STRONG = ["plunge", "plummet", "crash", "soar", "skyrocket", "surge", "tumble", "record high", "all-time high", "earnings", "beats", "misses", "guidance", "downgraded", "upgraded to", "price target",
+  "acquire", "acquisition", "merger", "bankrupt", "antitrust", "tariff", "probe", "lawsuit", "sec ", "hack", "exploit", "etf", "jump", "slump", "spike", "rally", "steps down", "resign",
+  "rate cut", "rate hike", "fed ", "fomc", "powell", "cpi", "inflation", "jobs report", "halted", "breaking", "liquidat", "23/5", "24/5", "overnight trading", "extended hours", "trading hours",
+  "çöktü", "rekor", "sert düş", "sert yüksel", "faiz kararı", "iflas", "tcmb", "enflasyon"];
+const AS = [[/\bbitcoin\b|\bbtc\b/i, "crypto", "BTC"], [/\bether(eum)?\b|\beth\b/i, "crypto", "ETH"], [/\bsolana\b|\bsol\b/i, "crypto", "SOL"], [/hyperliquid|\bhype\b/i, "crypto", "HYPE"],
+  [/\bxrp\b|ripple/i, "crypto", "XRP"], [/dogecoin|\bdoge\b/i, "crypto", "DOGE"], [/nvidia/i, "us", "NVDA"], [/tesla/i, "us", "TSLA"], [/\bapple\b/i, "us", "AAPL"], [/microsoft/i, "us", "MSFT"],
+  [/amazon/i, "us", "AMZN"], [/alphabet|google/i, "us", "GOOGL"], [/\bmeta\b|facebook/i, "us", "META"], [/broadcom/i, "us", "AVGO"], [/s&p 500|s&p500/i, "us", "SP500"], [/nasdaq/i, "us", "XYZ100"],
+  [/borsa istanbul|bist ?100/i, "bist", "XU100"], [/thy\b|türk hava|turkish airlines/i, "bist", "THYAO"], [/aselsan/i, "bist", "ASELS"]];
+const BIGS = new Set(["BTC", "ETH", "NVDA", "AAPL", "MSFT", "TSLA", "AMZN", "GOOGL", "META", "SP500", "XYZ100", "XU100"]);
+const FEEDS = [["CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html", "us"], ["CNBC Piyasalar", "https://www.cnbc.com/id/15839069/device/rss/rss.html", "us"],
+  ["Nasdaq", "https://www.nasdaq.com/feed/rssoutbound?category=Markets", "us"], ["Google Haberler: ABD borsası", "https://news.google.com/rss/search?q=stock+market+when:1d&hl=en-US&gl=US&ceid=US:en", "us"],
+  ["Google Haberler: Fed", "https://news.google.com/rss/search?q=Federal+Reserve+when:1d&hl=en-US&gl=US&ceid=US:en", "us"],
+  ["Google Haberler: Borsa İstanbul", "https://news.google.com/rss/search?q=Borsa+%C4%B0stanbul+when:1d&hl=tr&gl=TR&ceid=TR:tr", "bist"],
+  ["Cointelegraph", "https://cointelegraph.com/rss", "crypto"]];
+const h32 = s => { let h = 5381; for (const c of String(s)) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
+const nt = s => String(s || "").toLowerCase().replace(/[^a-z0-9ğüşıöç ]/g, " ").split(/\s+/).filter(w => w.length > 3);
+const LV = { items: [], at: 0, rssAt: 0, ok: {}, via: {} };
+function score(title, desc, src) { const low = (title + " " + (desc || "")).toLowerCase(); const why = ["canlı"]; let imp = 1.5; const a = [];
+  for (const [re, k, s] of AS) if (re.test(title) && !a.some(x => x.s === s)) a.push({ k, s, hl: k === "crypto" ? s : k === "us" ? "xyz:" + s : undefined });
+  if (a.some(x => BIGS.has(x.s))) { imp += 2; why.push("büyük şirket/coin"); } else if (a.length) imp += 1;
+  const st = STRONG.filter(w => low.includes(w)); if (st.length) { imp += 2 + Math.min(st.length - 1, 2) * 0.5; why.push("güçlü olay: " + st.slice(0, 3).join(", ").trim()); }
+  const mv = [...title.matchAll(/(\d{1,3}(?:\.\d+)?)\s?%/g)].map(m => +m[1]); if (mv.length && /jump|soar|surge|plunge|tumble|fall|drop|sink|rise|rall|crash|slump|spike|yüksel|düş/i.test(low)) { const b = Math.max(...mv); imp += b >= 10 ? 3 : b >= 5 ? 2 : .5; why.push(`%${b} hareket`); }
+  if (/\b(says|predicts|could|may|might|opinion|why|here's|what to know|explained)\b|\?/i.test(title) && !/\d+\s?%/.test(title)) { imp -= 2; why.push("yorum"); }
+  return { imp, why, assets: a }; }
+function addItem(o) { const t = o.t; if (!o.title || !/^https?:\/\//.test(o.url || "") || Date.now() / 1000 - t > 12 * 3600 || t > Date.now() / 1000 + 600) return;
+  const id = "l" + h32(o.url); if (LV.items.some(x => x.id === id)) return; const w = new Set(nt(o.title));
+  const dup = LV.items.find(x => { const xw = nt(x.title); const n = xw.filter(z => w.has(z)).length; return n >= Math.max(3, Math.floor(0.5 * Math.min(w.size, xw.length))); });
+  if (dup) { dup.srcs = [...new Set([...(dup.srcs || [dup.src]), o.src])].slice(0, 6); return; }
+  const s = score(o.title, o.desc, o.src); const age = (Date.now() / 1000 - t) / 3600; const imp = Math.round(Math.max(0, Math.min(10, s.imp - Math.max(0, age - 2) * 0.25)) * 10) / 10;
+  LV.items.push({ id, t, title: o.title, url: o.url, src: o.src, desc: (o.desc || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 400), assets: s.assets, imp, why: s.why, srcs: [o.src], live: true }); }
+async function liveCrypto() { try { const d = await PA.getJSON("https://min-api.cryptocompare.com/data/v2/news/?lang=EN&sortOrder=latest");
+    (d?.Data || []).slice(0, 40).forEach(n => addItem({ t: +n.published_on, title: n.title, url: n.url || n.guid, src: n.source_info?.name || n.source || "CryptoCompare", desc: n.body }));
+    LV.ok.crypto = true; } catch { LV.ok.crypto = false; } }
+/* RSS: önce RSS çevirici (JSON), olmazsa aracılarla ham XML */
+const parseXml = (txt, src) => { const doc = new DOMParser().parseFromString(txt, "text/xml"); return [...doc.querySelectorAll("item")].slice(0, 30).map(it => { const g = n => it.querySelector(n)?.textContent || "";
+  return { t: Math.floor(Date.parse(g("pubDate")) / 1000), title: g("title"), url: g("link"), src: /news\.google/.test(src) ? (g("source") || src) : src, desc: g("description") }; }); };
+const VIA = [async (u, n) => { const d = await PA.getJSON("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(u)); if (d?.status !== "ok") throw 0;
+    return d.items.map(i => ({ t: Math.floor(Date.parse(String(i.pubDate).replace(" ", "T") + "Z") / 1000), title: i.title, url: i.link, src: n, desc: i.description })); },
+  async (u, n) => { const r = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(u)); if (!r.ok) throw 0; return parseXml(await r.text(), n); },
+  async (u, n) => { const r = await fetch("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u)); if (!r.ok) throw 0; return parseXml(await r.text(), n); }];
+async function liveRss() { await Promise.all(FEEDS.map(async ([n, u]) => { const start = LV.via[n] || 0;
+  for (let k = 0; k < VIA.length; k++) { const i = (start + k) % VIA.length; try { const L = await VIA[i](u, n); if (!L.length) continue; L.forEach(addItem); LV.via[n] = i; LV.ok[n] = true; return; } catch { } }
+  LV.ok[n] = false; })); }
+async function live() { const now = Date.now(); const jobs = [];
+  if (now - LV.at > 55e3) { LV.at = now; jobs.push(liveCrypto()); } if (now - LV.rssAt > 115e3) { LV.rssAt = now; jobs.push(liveRss()); }
+  await Promise.all(jobs); LV.items = LV.items.filter(x => Date.now() / 1000 - x.t < 12 * 3600).sort((a, b) => b.t - a.t).slice(0, 200); }
+PA.liveNews = LV;
 async function load() {
   const srcs = [...(GH ? [[`https://api.github.com/repos/${GH}/contents/data/news_live.json`, true], [`https://raw.githubusercontent.com/${GH}/HEAD/data/news_live.json?t=${Math.floor(Date.now() / 6e4)}`]] : []),
     ["data/news_live.json?t=" + Math.floor(Date.now() / 6e4)]];
@@ -30,7 +79,10 @@ async function load() {
   }
   return false;
 }
-const top = () => D.items.filter(i => Date.now() / 1000 - i.t < 12 * 3600);
+const top = () => { const all = [...D.items]; for (const x of LV.items) { const w = new Set(nt(x.title));
+    if (all.some(y => y.url === x.url || nt(y.title).filter(z => w.has(z)).length >= Math.max(3, Math.floor(0.5 * Math.min(w.size, nt(y.title).length))))) continue; all.push(x); }
+  return all.filter(i => Date.now() / 1000 - i.t < 12 * 3600).sort((a, b) => b.imp - a.imp || b.t - a.t); };
+const feed = () => top().slice().sort((a, b) => b.t - a.t);
 /* varlıkların 24 saatlik değişimi: Hyperliquid ana perp + trade[XYZ] + Entropi (dakikada bir), BIST için anlık BIST verisi */
 const CHG = {}; let chgAt = 0;
 async function loadChg() {
@@ -49,10 +101,13 @@ function row(i) {
     <div class="sub">${esc(i.src)}${(i.srcs || []).length > 1 ? ` +${i.srcs.length - 1} kaynak` : ""} ${(i.assets || []).map(a => chip(a, i.id)).join(" ")}</div></div>`;
 }
 function renderCard() {
-  const el = $("#sdBox"); if (!el) return; const L = top();
-  el.__set = `<div class="flex"><h2 style="margin:0">Son dakika</h2><span class="sub">${D.asOf ? "güncelleme " + PA.ago(D.asOf) : "yükleniyor…"}</span></div>
-    ${L.length ? L.filter(i => i.imp >= 4).slice(0, 6).map(row).join("") || L.slice(0, 4).map(row).join("") : '<p class="sub mt">Önemli haber bekleniyor; GitHub 5 dakikada bir tarar.</p>'}
-    <p class="sub mt">Habere dokun: özet, kaynak ve ilgili varlığın canlı grafiği. Çok önemli yeni haberde bildirim gelir.</p>`;
+  const L = top(), F = feed(); const nOk = Object.values(LV.ok).filter(Boolean).length, nAll = Object.keys(LV.ok).length;
+  const st = nAll ? `<span class="pill ${nOk ? "good" : "bad"}">● canlı ${nOk}/${nAll} kaynak</span>` : '<span class="pill">● bağlanıyor</span>';
+  const html = `<div class="flex" style="flex-wrap:wrap;gap:6px"><h2 style="margin:0">Son dakika</h2><span class="sub">${st} ${F[0] ? "son haber " + ago(F[0].t) + " önce" : ""}</span></div>
+    ${L.length ? L.filter(i => i.imp >= 4).slice(0, 5).map(row).join("") || '<p class="sub mt">Şu an çok önemli haber yok.</p>' : '<p class="sub mt">Haberler yükleniyor…</p>'}
+    <details class="mt" ${F.length ? "open" : ""}><summary><b>Canlı akış</b> <span class="sub">en yeni ${Math.min(12, F.length)} haber</span></summary>${F.slice(0, 12).map(row).join("")}</details>
+    <p class="sub mt">Kripto haberleri dakikada, ABD/makro/BIST haberleri 2 dakikada bir tarayıcıdan gelir; GitHub saatlik taramasıyla birleşir. Habere dokun: özet, kaynak ve ilgili varlığın canlı grafiği. Çok önemli yeni haberde bildirim gelir.</p>`;
+  for (const el of document.querySelectorAll("#sdBox, #sdBoxH")) el.__set = html;
 }
 function renderBar() {
   const b = $("#sdBar"); if (!b) return; const i = top().find(x => x.imp >= 7 && Date.now() / 1000 - x.t < 2 * 3600 && !D.seen["bar:" + x.id]);
@@ -64,7 +119,7 @@ function renderBar() {
 let AV = null;
 const closeWs = () => { AV?.close(); AV = null; };
 function openItem(id, pick) {
-  const i = D.items.find(x => x.id === id); if (!i) return; const m = $("#sdModal"); if (!m) return;
+  const i = D.items.find(x => x.id === id) || LV.items.find(x => x.id === id); if (!i) return; const m = $("#sdModal"); if (!m) return;
   const A = i.assets || []; const sel = pick || A.find(a => a.hl) || A[0];
   const [l, c] = lvl(i);
   m.querySelector(".mbox").innerHTML = `<div class="flex"><span class="pill ${c}">${l}</span><button class="btn" id="sdClose">Kapat</button></div>
@@ -90,8 +145,11 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#sdModal")?.hidden) closeModal(); });
 
-async function cycle() { if (document.hidden) return; await Promise.all([load(), loadChg()]); renderCard(); renderBar(); }
+async function cycle() { if (document.hidden) return; await Promise.all([load(), loadChg(), live()]); notifyLive(); renderCard(); renderBar(); }
+/* canlı akıştan gelen çok önemli yeni haberde de bildirim (dosyadakiyle aynı kural) */
+function notifyLive() { for (const i of LV.items) if (i.imp >= 7 && !D.seen[i.id] && Date.now() / 1000 - i.t < 3600) { D.seen[i.id] = Date.now(); PA.notify?.("sd:" + i.id, "Son dakika: " + i.title, (i.assets || []).map(a => a.s).join(", ") + " · " + i.src, 12); } }
 const base = PA.views.panel; if (base) PA.views.panel = () => { base(); renderCard(); };
+const baseH = PA.views.haber; if (baseH) PA.views.haber = () => { baseH(); renderCard(); };
 cycle(); setInterval(cycle, 60e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) cycle(); });
 })();

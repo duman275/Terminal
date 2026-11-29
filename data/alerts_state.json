@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1795950106.8695276,
-    58761.6
+    1795984262.8136568,
+    60324.0
    ]
   ],
   "ETH": [
    [
-    1795950106.8695276,
-    1625.2
+    1795984262.8136568,
+    1664.9
    ]
   ],
   "SOL": [
    [
-    1795950106.8695276,
-    69.822
+    1795984262.8136568,
+    72.0497
    ]
   ],
   "HYPE": [
    [
-    1795950106.8695276,
-    61.814
+    1795984262.8136568,
+    65.067
    ]
   ]
  },
@@ -32,18 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://cointelegraph.com/news/upbit-bithumb-suspend-cyber-transfers-bridge-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795359497.1182315,
-  "news:https://beincrypto.com/bitcoin-events-thanksgiving-week-pce-expiry/": 1795359497.1182315,
-  "news:https://news.google.com/rss/articles/CBMipwFBVV95cUxOTnhpeHNJeUFaLTh2bFhySW01R3g5T3BSTzhUUWJqMHBwcUJDWVc0YWlzSjh1cTJEUm9ISFV3cURMUW56NWVfVEJSODhwYUhwTEVrMFZwNWZYMlhGUWpfd1FxNnVvSjhFUm03SG5ieTRUNVk2TnF": 1795359497.1182315,
-  "news:https://www.theblock.co/news/defi/2026-11-22-chainflips-losses-climb-to-12-million-after-protocol-discloses-122-9-btc-theft-offers-hacker-bounty-444829": 1795376079.6508384,
-  "news:https://news.google.com/rss/articles/CBMiiAFBVV95cUxOSXItcTZrRklZbUE2dVphV1NKVzktOHV3dDZqa05QR2lyY2pOZHBVOXprWjBkWFhtNkFuMktQb3MzUlRMX2dpS09BTXpURUJMYzdfZUpCd3BLa01ydDFpZkwtazlvbGRWS0R6SVNzTnM3U1NuSUF": 1795376079.6508384,
-  "news:https://news.google.com/rss/articles/CBMizwFBVV95cUxNSFpfSjlqbVhWdnNQaG5OMGpXS0lsVlZFdko3dDVFZFpfY3dGc2U5WEV4TWZHLWhUQ0dQUk1ycFRWRDh0VW9ycFdlbmRkNGM4alNGSWlSMGtlTzlLNEZWV2dUMjd5TDFYSTB3MFA5ZHJTOF8wazM": 1795376079.6508384,
-  "news:https://news.google.com/rss/articles/CBMirgFBVV95cUxQam9wSThRbUx2cVQ4OXRnS2JULXY1WUMwZHNZTXhtUzNlWDZfYUZMeU9lYWs2RmZKMEFVTGRnc3NmWlFMMnRsWkJyUUtNNU5CZDZndWNwbEJleVdEcHNRWGh5Sl9aLXhxQzM4REd4QkQ3VFY4cHI": 1795376079.6508384,
-  "news:https://news.google.com/rss/articles/CBMiiAFBVV95cUxNa0VLdVdGR2QzSVBENUgyMEdxMTdMNXdxbUNLNWk5M1JGLWVGQXVSX2xidzVDcWJoZGdDQ0JhSXhOMXpySEUxejJuWUhuM1hSMTE0N1NKN2g4RkxuZkhfcU5kaGVzOTEwRlJ0X0hCLXdlNF9KNmU": 1795376079.6508384,
-  "news:https://decrypt.co/383663/hackers-leak-visa-mastercard-jpmorgan-data": 1795377888.4798121,
-  "news:https://cointelegraph.com/markets/hyperliquid-anthropic-futures-nasdaq-opening-price?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795377888.4798121,
-  "news:https://news.google.com/rss/articles/CBMizgFBVV95cUxNajcyS1Y4WHZfUnBIQm9PVy1WdExvdkhUZ3lhVEpKZHZvbUpqM0VqenNEYlRocjdTU003VVlCT1FBTmZkSUpWQVo0UC1oN3RkUDRfX2F0ZWkzejBXTWFURi1PeW9wRTBBbm9wY0RrRU0xdlhGT1l": 1795377888.4798121,
-  "news:https://news.google.com/rss/articles/CBMiswFBVV95cUxNLXNRcGx1SzRiZXN0ZVNtMndMd05xbk54WGJBQS1vWE5SUkRXZmRrSU55dmF5X0lPYmNNNjFad3FUV2ExV09mUGdrUkg3ZXdhRnpFMXVxOEFEeF9RTVNNTVNSYXlSLTZUVzNVV3J4OGJ1UDhOSEt": 1795378799.1838696,
   "news:https://decrypt.co/383677/citi-customers-responsible-ai-banking-agents-rogue-hack": 1795379690.9481182,
   "opt:472948317": 1795381149.5514727,
   "news:https://www.bbc.co.uk/news/articles/c6eq49zyx7p4o?at_medium=RSS&at_campaign=rss": 1795381149.5514727,
@@ -274,7 +262,12 @@
   "news:https://cryptoslate.com/grayscale-ethereum-etf-cash-redemptions-staked-ether/": 1795950106.8695276,
   "news:https://news.google.com/rss/articles/CBMiowFBVV95cUxPX0hueXhhdTZ4VkpYenZ3RFNCMTc0VU5pSW1pNXRwYmh6T3RILWw5LS1BSE5KS0tWbHFoODBVSE9xa3R1aWxEUjFjMmZrR3lNMHQ1MnVTX2dDcXY3d0hJNlNCQWpMY1BrN3I1UDdiT2UzTE1FS29": 1795950106.8695276,
   "news:https://news.google.com/rss/articles/CBMiVkFVX3lxTE5UcGFpb0dLV0dOekd2bDRGeFc3bnVnaDRmbk1lT2RZTjl6T19md2QxVVhhTGkxbGxidWVJZ2xpd2lrZnZ1b0x0LXpJcWhDWVFfMGJGaHpB?oc=5": 1795950106.8695276,
-  "news:https://news.google.com/rss/articles/CBMiV0FVX3lxTFB4YmU0clNKVUczVnBDSE1fN3NBZkcyZnZ4ZElvWHhzYUdTc0J1OGtsZUtCbm5zNHcxbG82M2V5a2pUbnlRNkxDSXF1eXJEVGdwdmJHTXotMA?oc=5": 1795950106.8695276
+  "news:https://news.google.com/rss/articles/CBMiV0FVX3lxTFB4YmU0clNKVUczVnBDSE1fN3NBZkcyZnZ4ZElvWHhzYUdTc0J1OGtsZUtCbm5zNHcxbG82M2V5a2pUbnlRNkxDSXF1eXJEVGdwdmJHTXotMA?oc=5": 1795950106.8695276,
+  "news:https://news.google.com/rss/articles/CBMibkFVX3lxTFBPUUFwOHcwbmtnaEZ5WFBmUS13eWR2NllFbUZTWVlMSi1KYVlXaTNGRDNEbjRrUE9kY2xFVmtSam05dE5XZHpFRnNlSWU3RUpvdTVYbWxHUUFuM21PbmEtRFpaT3RqUHQ1TnRGbTBB?oc=5": 1795984262.8136568,
+  "news:https://news.google.com/rss/articles/CBMif0FVX3lxTE9KZVRGOFVrZTA1OFlrZ2lMNjZsdWI0QXlVdlJaQTRUSXk3SC1QXy1GZjk5Qy1ZMmc4MWk1YnkwZGc5YzFHYVpjMmwxbFJLRHc0N3FoR1ZCMkIxVmNsWHFGNmpqdGJlc1kweUZlRTZDTTJLbzhVdV9": 1795984262.8136568,
+  "news:https://news.google.com/rss/articles/CBMid0FVX3lxTFBpcnJUV3I3U0JGekJSVzdmeDdFMy02V0JWU1JTSG9kOWFrdzBIUTFjLTVOYnhYN29uby1NRGxGc3RkMk1SaHYweC1mZzdFLV9FdFFHdzh4RG5ma0tOUFlKYXZIZG9RVmxfZnkxbGNjWGRtb1V6ei1": 1795984262.8136568,
+  "news:https://www.marketwatch.com/story/how-to-spot-bogus-boutiques-and-other-black-friday-shopping-scams-86cc182d?mod=mw_rss_topstories": 1795984262.8136568,
+  "news:https://news.google.com/rss/articles/CBMiX0FVX3lxTFBvMGdrckU3S2FROEZtMWpTNUtNRmllWkxVVWp5ZlRTZzFLQnNjc2laeEF0NEEtbFZPa01qTHZwUUE5WHFlMFZmN2dNd1cyR052SWlNTnpwSUpkTTRQSnJn?oc=5": 1795984262.8136568
  },
  "x": {
   "intocryptoverse": {
@@ -285,7 +278,7 @@
    "ok": 1795533498.667346,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1795950106.8695276
+   "errAt": 1795984262.8136568
   },
   "BobLoukas": {
    "ok": 1795533498.667346,
@@ -303,29 +296,29 @@
    "ok": 1795511358.6029599,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1795938944.7656639
+   "errAt": 1795984262.8136568
   },
   "benjamincowen": {
    "ok": 1795511358.6029599,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1795938944.7656639
+   "errAt": 1795984262.8136568
   },
   "metricxyz": {
    "ok": 1795511358.6029599,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1795950106.8695276
+   "errAt": 1795984262.8136568
   }
  },
- "lastRun": "2026-11-29T11:03:50+00:00",
+ "lastRun": "2026-11-29T20:32:22+00:00",
  "lastSent": [
-  "Haber · Hack",
-  "Haber · ETH, ETF",
-  "Haber · HYPE",
-  "Haber · SPX",
-  "Haber · SPX",
-  "2 saatlik haber raporu: 31 haber, ton karışık"
+  "Haber · HYPE, ETF",
+  "Haber · HYPE, ETF",
+  "Haber · HYPE, Airdrop/TGE",
+  "Haber · Listeleme",
+  "Haber · SPX, Döviz",
+  "2 saatlik haber raporu: 30 haber, ton olumlu"
  ],
- "xrr": 4
+ "xrr": 2
 }

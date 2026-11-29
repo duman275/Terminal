@@ -203,14 +203,16 @@ def wallet_cfg():
     Adresler depoya yazılmaz; sonuçlar her cüzdanın kendi adresinden türetilen anahtarla şifrelenir (yalnızca adresi bilen çözebilir)."""
     env = os.environ.get("RISEX_WALLETS", "").strip()
     if env:
-        out = []
-        for part in env.replace("\n", ",").split(","):
-            part = part.strip()
-            if not part:
-                continue
-            addr, _, label = part.partition(":")
-            if addr.strip().lower().startswith("0x") and len(addr.strip()) == 42:
-                out.append({"address": addr.strip().lower(), "label": label.strip() or None})
+        # biçimden bağımsız: "0xadres:etiket, ...", "0xadres,etiket" ya da her satırda bir cüzdan; etiket adresten sonraki metin
+        import re
+        out, seen = [], set()
+        ms = list(re.finditer(r"0x[0-9a-fA-F]{40}", env))
+        for i, m in enumerate(ms):
+            addr = m.group(0).lower()
+            tail = env[m.end(): ms[i + 1].start() if i + 1 < len(ms) else len(env)]
+            label = re.sub(r"^[\s:,;=\-|]+|[\s:,;=\-|]+$", "", tail.splitlines()[0] if tail.strip() else "") or None
+            if addr not in seen:
+                seen.add(addr); out.append({"address": addr, "label": label})
         return out
     try:
         return json.load(open(WALLETS))

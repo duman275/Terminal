@@ -29,6 +29,7 @@ function open(q) { box.hidden = false; document.body.style.overflow = "hidden"; 
 function close() { box.hidden = true; document.body.style.overflow = ""; }
 const hint = () => { res.innerHTML = `<div class="sub">Coin adı ya da sembolü (ör. HYPE, pump, Venice), hisse kodu (ör. NVDA, THYAO) veya Solana token adresi yaz.</div>`; };
 PA.openSearch = open;
+PA.openStock = (sym, mkt) => { open(); showStock(String(sym).toUpperCase(), mkt); };
 document.addEventListener("click", e => { if (e.target.closest("#searchBtn")) PA.loadBist?.(); });
 $("#searchBtn")?.addEventListener("click", () => open());
 $("#srchClose")?.addEventListener("click", close);

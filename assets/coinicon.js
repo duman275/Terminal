@@ -33,6 +33,12 @@ async function fetchMissing() {
   if (got) { dirty = true; save(); PA.renderSoon?.(); } }
 const hue = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
 const avatar = (sym, size) => { const s = String(sym || "?").toUpperCase().replace(/\.IS$/, ""); return `<span class="cav" style="--h:${hue(s)};width:${size}px;height:${size}px;font-size:${Math.round(size * .46)}px" aria-hidden="true">${esc(s.slice(0, s.length > 3 ? 1 : 2))}</span>`; };
+/* hisse logoları: ücretsiz, anahtarsız logo adresi; yüklenemeyenler bu cihazda hatırlanır (tekrar istenmez), baş harf rozeti gösterilir */
+const LMK = "pa-logo-miss2"; const LMT = (() => { try { const o = JSON.parse(localStorage.getItem(LMK) || "{}"); const now = Date.now(); return Object.fromEntries(Object.entries(o).filter(([, t]) => now - t < 7 * 864e5)); } catch { return {}; } })();   /* 7 gün sonra yeniden denenir */
+const LMISS = { has: k => k in LMT, add: k => { LMT[k] = Date.now(); } };
+const NOLOGO = /^(SP500|XYZ100|US500|USTECH|DJI|DXY|GOLD|SILVER|PLATINUM|PALLADIUM|COPPER|CL|WTI|BRENTOIL|NATGAS|URANIUM|EUR|JPY|GBP|CNY|TRY|VIX)$/;
+const stockLogo = (sym, kind) => { if (kind === "us" && NOLOGO.test(sym)) return null; if (kind === "bist" && /^X[A-Z0-9]{2,5}$/.test(sym)) return null;   /* BIST endeksleri (XU100, XBANK…) */
+  const key = kind + ":" + sym; if (LMISS.has(key)) return null; return { key, url: `https://financialmodelingprep.com/image-stock/${encodeURIComponent(sym)}${kind === "bist" ? ".IS" : ""}.png` }; };
 /* x: { sym, cgId, kind } */
 PA.coinIcon = (x, size = 20) => {
   harvest(); save();
@@ -42,6 +48,7 @@ PA.coinIcon = (x, size = 20) => {
   const id = stock ? null : (x?.kind === "option" ? STATIC[sym] || C["d:" + sym] : x?.cgId || STATIC[sym] || C["d:" + sym]);
   const url = !stock && ((id && C["i:" + id]) || C["s:" + sym]);
   if (url) return `<img class="cimg" src="${esc(url)}" alt="" width="${size}" height="${size}" loading="lazy" data-sym="${esc(sym)}">`;
+  if (stock) { const L = stockLogo(sym, x.kind); if (L) return `<img class="cimg slogo" src="${esc(L.url)}" alt="" width="${size}" height="${size}" loading="lazy" data-sym="${esc(sym)}" data-logo="${esc(L.key)}">`; }
   if (id) queue(id); else if (!stock) queueSym(sym);
   return avatar(sym, size);
 };
@@ -58,5 +65,7 @@ document.addEventListener("change", e => { if (e.target.id !== "dustIn") return;
 /* Portföy: Özet / Ayrıntılı görünüm (cihazda hatırlanır) */
 document.addEventListener("click", e => { const b = e.target.closest("[data-pfview]"); if (!b) return; PA.S.settings.pfView = b.dataset.pfview; PA.save(); PA.render?.(); });
 /* resim yüklenemezse baş harf rozeti */
-document.addEventListener("error", e => { const im = e.target; if (!(im instanceof HTMLImageElement) || !im.classList.contains("cimg")) return; const s = im.width || 20; im.outerHTML = avatar(im.dataset.sym, s); }, true);
+document.addEventListener("error", e => { const im = e.target; if (!(im instanceof HTMLImageElement) || !im.classList.contains("cimg")) return; const s = im.width || 20;
+  if (im.dataset.logo) { LMISS.add(im.dataset.logo); try { localStorage.setItem(LMK, JSON.stringify(LMT)); } catch { } }
+  im.outerHTML = avatar(im.dataset.sym, s); }, true);
 })();

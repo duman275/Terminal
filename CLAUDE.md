@@ -54,6 +54,8 @@ Eski depo 2026-11'de GitHub tarafından "Repository access blocked" ile kapatıl
 - **Varlık görünümü (`asset.js`):** bir coine dokununca; grafik (açılışta 4 sa, zoom, fiyat ekseni sürükleme ↕−/↕+, ⟲), seviye planı (`levels.js`), trend çizgileri kartı (uzun/kısa vade, yalnızca 4 sa/1 g/1 h), işlem kartı (`terminal.js`: emir defteri, piyasa/limit, kaldıraç, TP/SL limit, Oto TP/SL "Plana göre"/"Sabit %", R:R önizleme, pozisyonda canlı "şimdi" fiyatı). Geniş ekranda (kap genişliği ≥700 px) solda grafik+işlem, sağda yapışkan trend+plan.
 - **Portföy:** performans eğrisi (1 sa…tümü), tek donut (tür/ürün), küçük bakiye özeti, coin simgeleri (`coinicon.js`), Özet/Ayrıntılı.
 - **Canlı Akış:** kayan fiyat şeridi, büyük işlem akışı (`aggtape.js`, varsayılan BTC 5 dk, ≥25.000 $), en hacimli sıralama.
+- **İzleme listesi (`watch.js`):** Canlı Akış'ın üstünde Kripto/ABD/BIST sekmeli kart; tablolardaki ☆ ile ekle/çıkar. Liste yalnızca cihazda (`PA.S.watch`, yedekle dışa aktarılır, depoya gitmez). BIST izleme hisseleri tarayıcıdan İş Yatırım'dan sorgulanır; ABD fiyatı Hyperliquid hisse kontratları; listede olmayan kripto Binance 24 sa.
+- **Hisse logoları (`coinicon.js`):** ABD/BIST için herkese açık logo adresi (financialmodelingprep image-stock; BIST `.IS`), yüklenemezse baş harf rozeti; başarısızlar 7 gün `pa-logo-miss2`'de.
 - **Simgeler/temalar:** İndigo/turkuaz (ay noktalı/sade) ve eski simge; göz yormayan temalar (kağıt, adaçayı, loş, gece mavisi).
 - **Masaüstü:** `desktop/` Electron, `masaustu.yml` (elle) taslak sürüm, `surum-yayinla.yml` (elle) yayınlar ve eski taslakları siler. Güncel: https://github.com/duman275/Terminal/releases/tag/masaustu-1. Uygulama siteyi açar, içerik güncellemesi için yeniden kurulum gerekmez.
 - **Mobil:** ayrı uygulama yok; site PWA olarak ana ekrana eklenir (Android Chrome: Ana ekrana ekle; iPhone Safari: Paylaş → Ana Ekrana Ekle).
@@ -65,5 +67,5 @@ Eski depo 2026-11'de GitHub tarafından "Repository access blocked" ile kapatıl
 - Eski depo (`duman275/Quantico`, önceki adı Monad) erişime kapalı; yerel `/home/user/Monad` kopyasında `yerel-yedek-v146` dalı var, push edilemez. İtiraz için kullanıcı GitHub Support'a başvurabilir.
 - OKX WebSocket'i 8443 portu engelli ağlarda açılmaz (bu bulut ortamında da kapalı); uygulama REST 2 sn ile canlıya yakın çalışır.
 
-## Değişiklik özeti (v104 → v147)
-Terminal ve grafik (canlı emir defteri, artı imleç, zoom, fiyat ekseni sürükleme, seviye planı, trend çizgileri, R:R önizleme, Oto TP/SL, TP/SL limit), portföy grafikleri ve simgeler, Sade/Pro, gizli özel sekmeler, masaüstü uygulaması, canlı opsiyon akışı (Deribit+Derive WS, OKX/Paradex hızlı yoklama, gamma etkisi ve açıklaması), yeni depoya taşıma ve Actions uyumu (v146), hız/gizlilik düzeltmeleri ve günlük veri işi (v147).
+## Değişiklik özeti (v104 → v149)
+Terminal ve grafik (canlı emir defteri, artı imleç, zoom, fiyat ekseni sürükleme, seviye planı, trend çizgileri, R:R önizleme, Oto TP/SL, TP/SL limit), portföy grafikleri ve simgeler, Sade/Pro, gizli özel sekmeler, masaüstü uygulaması, canlı opsiyon akışı (Deribit+Derive WS, OKX/Paradex hızlı yoklama, gamma etkisi ve açıklaması), yeni depoya taşıma ve Actions uyumu (v146), hız/gizlilik düzeltmeleri ve günlük veri işi (v147), Airdroplar gizli sekme (v148), izleme listesi ve hisse logoları (v149).

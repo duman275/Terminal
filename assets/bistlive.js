@@ -12,7 +12,7 @@ const PROX = [u => u, u => "https://api.codetabs.com/v1/proxy?quest=" + encodeUR
   u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u) + "&t=" + Date.now(), u => "https://cors.eu.org/" + u, u => "https://thingproxy.freeboard.io/fetch/" + u];
 let pi = 0, fails = 0;
 const SHOW = ["XU100", "XU030", "XBANK", "THYAO", "ASELS", "GARAN", "AKBNK", "YKBNK", "ISCTR", "BIMAS", "KCHOL", "SAHOL", "TUPRS", "EREGL", "SISE", "FROTO", "PGSUS", "TCELL", "ASTOR", "KONTR", "TOASO", "SASA", "HEKTS", "ENKAI"];
-const mine = () => [...new Set((PA.S.assets || []).filter(a => a.kind === "bist").map(a => a.sym.replace(/\.IS$/i, "").toUpperCase()))];
+const mine = () => [...new Set([...(PA.S.assets || []).filter(a => a.kind === "bist").map(a => a.sym.replace(/\.IS$/i, "").toUpperCase()), ...(PA.watch?.list("bist") || [])])];
 const open = () => { const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Istanbul" })); const m = d.getHours() * 60 + d.getMinutes(); return d.getDay() > 0 && d.getDay() < 6 && m >= 9 * 60 + 50 && m <= 18 * 60 + 30; };
 const ts = u => { const t = Date.parse(String(u || "").replace(/\.000\+03$/, "+03:00")); return isNaN(t) ? 0 : t; };
 function put(sym, x) { const o = B.q[sym]; if (!o || ts(x.upd) >= ts(o.upd)) B.q[sym] = x; }
@@ -65,7 +65,8 @@ function render() {
       <span class="sub">${B.ok ? "tarayıcıdan, 30 sn'de bir" : B.fileAt ? "sunucudan (5 dk'da bir), " + PA.ago(B.fileAt) : "yükleniyor…"}</span></div>
     <div class="scroll mt"><table class="compact" style="min-width:480px"><tr><th>Sembol</th><th class="r">Son</th><th class="r">Gün</th><th class="r">Düşük / Yüksek</th><th class="r">Hacim (TL)</th><th class="r">Saat</th></tr>
     ${syms.map(s => { const x = B.q[s]; const my = mine().includes(s);
-      return `<tr${my ? ' class="hl"' : ""}><td><b>${esc(s)}</b>${my ? ' <span class="sub">portföy</span>' : ""}</td><td class="r">${PA.num(x.last, 2)}</td><td class="r ${PA.cls(x.d1)}">${x.d1 != null ? PA.pct(x.d1, 2) : "—"}</td>
+      const pf = (PA.S.assets || []).some(a => a.kind === "bist" && a.sym.replace(/\.IS$/i, "").toUpperCase() === s);
+      return `<tr${my ? ' class="hl"' : ""} data-wlbist="${esc(s)}" style="cursor:pointer"><td><span class="coin">${PA.coinIcon({ sym: s, kind: "bist" }, 18)}<b>${esc(s)}</b>${pf ? ' <span class="sub">portföy</span>' : ""}${/^X[A-Z0-9]{2,5}$/.test(s) || !PA.watchStar ? "" : PA.watchStar("bist", s)}</span></td><td class="r">${PA.num(x.last, 2)}</td><td class="r ${PA.cls(x.d1)}">${x.d1 != null ? PA.pct(x.d1, 2) : "—"}</td>
         <td class="r sub">${x.low != null ? PA.num(x.low, 2) + " / " + PA.num(x.high, 2) : "—"}</td><td class="r">${x.vol ? PA.big(x.vol).replace("$", "") : "—"}</td><td class="r sub">${t(x)}</td></tr>`; }).join("") || '<tr><td class="sub">Veri bekleniyor…</td></tr>'}</table></div>`;
 }
 let tick = 0;
@@ -78,6 +79,7 @@ async function cycle(first) {
 }
 let started = false;
 function start() { if (started) return; started = true; cycle(true); setInterval(() => cycle(false), 30000); }
+B.refresh = () => cycle(true);   /* izleme listesine BIST hissesi eklenince hemen sorgula */
 const wrap = n => { const b = PA.views[n]; if (b) PA.views[n] = () => { b(); apply(); render(); start(); }; };
 ["canli", "hisse", "portfoy", "panel"].forEach(wrap);
 setTimeout(start, 4000);

@@ -229,20 +229,20 @@ function renderLive() {
   const HEAD = `<tr><th>#</th><th>Coin</th><th class="r">Fiyat</th><th class="r">1s</th><th class="r">24s</th><th class="r">7g</th><th class="r">Piyasa değ.</th><th class="r">24s hacim</th><th class="r">ATH'den</th><th>Kaynak</th></tr>`;
   PA.patchRows($("#lvCrypto"), HEAD, rows.map(({ c, x }) => { const f = L.flash[c.sym]; return { k: c.sym, html: `<tr data-asset="crypto|${esc(c.sym)}" style="cursor:pointer" title="Canlı DEX/CEX görünümü">
       <td class="sub">${c.rank ?? ""}</td>
-      <td><span class="coin">${c.img ? `<img src="${esc(c.img)}" alt="" width="18" height="18" loading="lazy">` : ""}<b>${esc(c.sym)}</b> <span class="sub">${esc(c.name)}</span>${hlBadge(c)}</span></td>
+      <td><span class="coin">${c.img ? `<img src="${esc(c.img)}" alt="" width="18" height="18" loading="lazy">` : ""}<b>${esc(c.sym)}</b> <span class="sub">${esc(c.name)}</span>${hlBadge(c)}${PA.watchStar ? PA.watchStar("crypto", c.sym) : ""}</span></td>
       <td class="r ${f > 0 ? "fl-up" : f < 0 ? "fl-dn" : ""}">${fmtP(x.p)}</td>
       <td class="r ${PA.cls(c.c1h)}">${PA.pct(c.c1h)}</td><td class="r ${PA.cls(x.c24)}"><b>${PA.pct(x.c24)}</b></td><td class="r ${PA.cls(c.c7d)}">${PA.pct(c.c7d)}</td>
       <td class="r">${PA.big(c.mcap)}</td><td class="r">${L.sort === "vol" ? (() => { const v = volOf(c); return `<b>${PA.big(v.total)}</b><div class="sub" title="${esc(Object.entries(v.parts).map(([k, x]) => k + " " + PA.big(x)).join(" · "))}">spot ${PA.big(v.spot)} · vadeli ${PA.big(v.perp)}</div>`; })() : PA.big(c.vol)}</td><td class="r ${PA.cls(c.athChg)}">${PA.pct(c.athChg, 0)}</td>
       <td class="sub">${x.src}</td></tr>` }; }));
   L.flash = Object.fromEntries(Object.entries(L.flash).filter(([k]) => k.startsWith("us:")));
-  renderUS(); $$tabs();
+  renderUS(); $$tabs(); PA.renderWatch?.();
 }
 function renderUS() {
   // ABD
   const us = L.us.filter(x => x.grp === L.usCat && x.dex === (L.usDex || "xyz")).sort((a, b) => (b.vol || 0) - (a.vol || 0));
   L.usVis = us.slice(0, 30).map(x => x.coin);
   if (us.length) PA.patchRows($("#lvUS"), `<tr><th>Sembol</th><th class="r">Fiyat</th><th class="r">24s</th><th class="r">24s hacim</th><th class="r">Açık poz.</th></tr>`, us.map(x => { const f = L.flash["us:" + x.coin];
-    return { k: x.coin, html: `<tr data-asset="us|${esc(x.sym)}|${esc(x.coin || "")}" style="cursor:pointer" title="Canlı DEX/CEX görünümü"><td><b>${esc(x.sym)}</b> <span class="sub">📈${x.also?.length ? " · " + (x.dex === "xyz" ? "Entropi'de de" : "XYZ'de de") : ""}</span></td><td class="r ${f > 0 ? "fl-up" : f < 0 ? "fl-dn" : ""}">${fmtP(x.p)}</td><td class="r ${PA.cls(x.c24)}"><b>${PA.pct(x.c24)}</b></td><td class="r">${PA.big(x.vol)}</td><td class="r">${PA.big(x.oi)}</td></tr>` }; }));
+    return { k: x.coin, html: `<tr data-asset="us|${esc(x.sym)}|${esc(x.coin || "")}" style="cursor:pointer" title="Canlı DEX/CEX görünümü"><td><span class="coin">${PA.coinIcon({ sym: x.sym, kind: "us" }, 18)}<b>${esc(x.sym)}</b>${x.grp === "hisse" && PA.watchStar ? PA.watchStar("us", x.sym) : ""}</span> <span class="sub">${x.also?.length ? (x.dex === "xyz" ? "Entropi'de de" : "XYZ'de de") : ""}</span></td><td class="r ${f > 0 ? "fl-up" : f < 0 ? "fl-dn" : ""}">${fmtP(x.p)}</td><td class="r ${PA.cls(x.c24)}"><b>${PA.pct(x.c24)}</b></td><td class="r">${PA.big(x.vol)}</td><td class="r">${PA.big(x.oi)}</td></tr>` }; }));
   else $("#lvUS").innerHTML = `<tr><td class="sub">${L.usErr ? "Hyperliquid verisi alınamadı." : "Yükleniyor…"}</td></tr>`, $("#lvUS")._keys = null;
   for (const k of Object.keys(L.flash)) if (k.startsWith("us:")) delete L.flash[k];
   $("#lvUSAt").textContent = L.usAt ? `Hyperliquid ${(L.usDex || "xyz") === "io" ? "Entropi (io)" : "trade[XYZ] (xyz)"} · ${new Date(L.usAt).toLocaleTimeString("tr-TR")}` : "";

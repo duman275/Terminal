@@ -5,7 +5,7 @@
 name: derin-veriler
 on:
   schedule:
-    - cron: "41 * * * *"
+    - cron: "42 * * * *"
   workflow_dispatch: {}
 permissions:
   contents: write

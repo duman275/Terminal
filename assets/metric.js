@@ -128,8 +128,8 @@ async function query(addr) {
 const SWAP = "0x9734819749a91fc3be03ea83205f924ee08479bd3f0da48efc91d94d050cac1e";
 // maxAddr: istek başına havuz adresi sınırı (0 = adres filtresi gerekmiyor); span: istek başına blok sınırı; bt: blok süresi (sn)
 const CH = { 1: { name: "Ethereum", rpc: ["https://ethereum-rpc.publicnode.com"], ex: "https://etherscan.io", every: 12e3, maxAddr: 10, span: 50000, bt: 12 },
-  56: { name: "BNB", rpc: ["https://bsc-rpc.publicnode.com", "https://bsc.drpc.org", "https://1rpc.io/bnb", "https://bsc-dataseed.bnbchain.org"], ex: "https://bscscan.com", every: 4e3, maxAddr: 10, span: 10000, bt: 0.75, feedTop: 30 },
-  4663: { name: "Robinhood", rpc: ["https://rpc.mainnet.chain.robinhood.com"], ex: "https://robinhoodchain.blockscout.com", every: 4e3, maxAddr: 500, span: 100000, bt: 0.25 } };
+  56: { name: "BNB", rpc: ["https://bsc-rpc.publicnode.com", "https://bsc.drpc.org", "https://1rpc.io/bnb", "https://bsc-dataseed.bnbchain.org"], ex: "https://bscscan.com", every: 4e3, maxAddr: 10, span: 10000, bt: 0.45, feedTop: 30 },
+  4663: { name: "Robinhood", rpc: ["https://rpc.mainnet.chain.robinhood.com"], ex: "https://robinhoodchain.blockscout.com", every: 4e3, maxAddr: 500, span: 100000, bt: 0.111 } };
 const F = PA.mtFeed = PA.mtFeed || { trades: [], last: {}, st: {}, min: 1000, ch: "all", busy: {}, seen: new Set() };
 const s128 = x => x >= (1n << 127n) ? x - (1n << 128n) : x;
 async function chainLogs(id, from, to, topics, addrs) { // adres sınırına ve blok aralığı sınırına göre böler
@@ -149,7 +149,10 @@ async function chainLogs(id, from, to, topics, addrs) { // adres sınırına ve 
 async function crpc(id, method, params) { let err; const L2 = CH[id].rpc, s0 = CH[id].ok || 0; for (const u of [...L2.slice(s0), ...L2.slice(0, s0)]) for (let k = 0; k < (L2.length > 1 ? 2 : 3); k++) { if (k) await new Promise(r => setTimeout(r, 1200 * k)); try { const j = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then(r => r.json()); if (j.error) throw new Error(j.error.message); CH[id].ok = L2.indexOf(u); return j.result; } catch (e) { err = e; if (!/429|many|rate|limit|fetch|network/i.test(e.message || "")) break; } } throw err; }
 const HEAD = PA.mtHead = PA.mtHead || {}; // zincir başına son blok ve zaman damgası (log zamanını tahmin için)
 const tsOf = (id, lg) => lg.blockTimestamp ? parseInt(lg.blockTimestamp, 16) * 1000 : HEAD[id] ? HEAD[id].t - (HEAD[id].n - parseInt(lg.blockNumber, 16)) * CH[id].bt * 1000 : Date.now();
-async function headOf(id) { const b = await crpc(id, "eth_getBlockByNumber", ["latest", false]); HEAD[id] = { n: parseInt(b.number, 16), t: parseInt(b.timestamp, 16) * 1000, at: Date.now() }; return HEAD[id].n; }
+async function headOf(id) { const b = await crpc(id, "eth_getBlockByNumber", ["latest", false]); HEAD[id] = { n: parseInt(b.number, 16), t: parseInt(b.timestamp, 16) * 1000, at: Date.now() };
+  if (!CH[id].btOk) { CH[id].btOk = 1; try { const o = await crpc(id, "eth_getBlockByNumber", ["0x" + (HEAD[id].n - 100000).toString(16), false]);   /* blok süresini zincirden ölç (ağ güncellemeleriyle değişiyor) */
+    const bt = (HEAD[id].t / 1000 - parseInt(o.timestamp, 16)) / 100000; if (bt > 0.02 && bt < 60) CH[id].bt = bt; } catch { CH[id].btOk = 0; } }
+  return HEAD[id].n; }
 function decode(id, lg) {
   const pmap = F.pmap || {}; const p = pmap[lg.address.toLowerCase()]; if (!p) return null;
   const d = lg.data.slice(2); const deltas = BigInt("0x" + d.slice(64, 128)); const a0 = s128(deltas >> 128n), a1 = s128(deltas & ((1n << 128n) - 1n));
@@ -301,7 +304,7 @@ async function ethScan(w, st) {
 async function walletScan(w) { // yeni bloklar + geriye doğru doldurma (her çağrıda sınırlı)
   for (const id of Object.keys(CH).map(Number)) { const c = CH[id]; const st = stOf(w, id);
     if (id === 1) { try { await ethScan(w, st); } catch (e) { st.err = e.message; } st.swaps = st.swaps.sort((a, b) => b.t - a.t).slice(0, 2000); renderLp(); continue; }
-    if (st.v !== 2) { st.v = 2; st.hi = 0; st.lo = 0; st.err = null; }   /* v155: LP taraması tüm havuzlara genişledi; geçmiş bir kez yeniden taranır (bulunanlar korunur) */
+    if (st.v !== 3) { st.v = 3; st.hi = 0; st.lo = 0; st.err = null; st.swaps = []; st.pos = {}; }   /* v155: LP taraması tüm havuzlara genişledi; geçmiş bir kez yeniden taranır (bulunanlar korunur) */
     try { const head = (await headOf(id)) - (id === 4663 ? 3 : 0); const chunk = c.span * (id === 56 ? 8 : id === 4663 ? 4 : 2);
       if (!st.hi) { st.hi = head; st.lo = head + 1; }
       if (head > st.hi) { await scanRange(w, id, st.hi + 1, head); st.hi = head; }

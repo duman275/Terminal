@@ -48,3 +48,22 @@ Eski depo 2026-11'de GitHub tarafından "Repository access blocked" ile kapatıl
 - **Kayıtlarda gizlilik:** Actions kayıtları herkese açıktır; betikler adres, etiket, analist adı ya da kişisel değer yazdırmaz (yalnızca sayılar ve hata türü).
 - **Test yöntemi:** `python3 -m http.server 8765` ile aynı komutta Playwright (Chromium hazır); işlem ajanı `PA.hlx.agent` sahte döndürülür; ekran görüntüleri scratchpad'e (depoya değil).
 - **Gizlilik özeti:** Yukarıdaki "Gizlilik" kuralları; yeni kurulum boş başlar, özel sekmeler (SPX6900, Variational, Metric) yalnızca sahibin cihazında görünür.
+
+## Özellik envanteri (ne nerede; ayrıntı için kodda ara)
+- **Sekmeler (20):** Panel, Canlı Akış, Portföy, Cüzdanlar (Hyperliquid terminali), Haberler & Analistler, Hyperliquid, Variational*, Metric*, SPX6900*, Zincir Üstü, Likidasyonlar, ETF & Transferler, Döngü & Opsiyonlar, Perp DEX & CEX, Airdroplar, Hisseler & Korelasyon, Duygu & Balinalar, Ajanlar, Öneriler, Ayarlar. (*yalnızca sahibin cihazında: `settings.owner` ya da özel anahtar; yeni kurulumda gizli.) Sade modda 6 ana sekme + "Daha fazla".
+- **Varlık görünümü (`asset.js`):** bir coine dokununca; grafik (açılışta 4 sa, zoom, fiyat ekseni sürükleme ↕−/↕+, ⟲), seviye planı (`levels.js`), trend çizgileri kartı (uzun/kısa vade, yalnızca 4 sa/1 g/1 h), işlem kartı (`terminal.js`: emir defteri, piyasa/limit, kaldıraç, TP/SL limit, Oto TP/SL "Plana göre"/"Sabit %", R:R önizleme, pozisyonda canlı "şimdi" fiyatı). Geniş ekranda (kap genişliği ≥700 px) solda grafik+işlem, sağda yapışkan trend+plan.
+- **Portföy:** performans eğrisi (1 sa…tümü), tek donut (tür/ürün), küçük bakiye özeti, coin simgeleri (`coinicon.js`), Özet/Ayrıntılı.
+- **Canlı Akış:** kayan fiyat şeridi, büyük işlem akışı (`aggtape.js`, varsayılan BTC 5 dk, ≥25.000 $), en hacimli sıralama.
+- **Simgeler/temalar:** İndigo/turkuaz (ay noktalı/sade) ve eski simge; göz yormayan temalar (kağıt, adaçayı, loş, gece mavisi).
+- **Masaüstü:** `desktop/` Electron, `masaustu.yml` (elle) taslak sürüm, `surum-yayinla.yml` (elle) yayınlar ve eski taslakları siler. Güncel: https://github.com/duman275/Terminal/releases/tag/masaustu-1. Uygulama siteyi açar, içerik güncellemesi için yeniden kurulum gerekmez.
+- **Mobil:** ayrı uygulama yok; site PWA olarak ana ekrana eklenir (Android Chrome: Ana ekrana ekle; iPhone Safari: Paylaş → Ana Ekrana Ekle).
+
+## Açık işler / bilinen durumlar (2026-11-29)
+- **Gizli ayarlar yeni depoda eksikti:** `COINALYZE_KEY` (coinalyze.net hesabından yeniden alınmalı; depoda hiçbir yerde yok), `RISEX_WALLETS` (kullanıcı ekliyor; biçim serbest: adres + isteğe bağlı etiket, virgül/satır), `OZEL_ANAHTAR` (eskisiyle aynı olmalı; kullanıcının telefonunda `pa-ozel-key` olarak kayıtlı), `NTFY_TOPIC` (gerekmez; `data/notify.json`'da var). Eklendiğini anlamanın yolu: `derin.yml` kaydında "… yok, atlandı" yazmaması.
+- **Günlük Claude görevi** (`scripts/DAILY_TASK.md`, `intel.json` analizi) eski depoya yazıyordu; kullanıcı görevini `duman275/Terminal`/`main`'e çevirmeli (Claude zamanlanmış görev oluşturmaz). Sayısal günlük veriler artık `gunluk.yml` ile Actions'ta.
+- `pro_metrics.py` ve `liqagg.py` herkese açık API hız sınırlarında uzun bekleyebilir; `gunluk.yml`'de en sona konup 5 dk ile sınırlandı.
+- Eski depo (`duman275/Quantico`, önceki adı Monad) erişime kapalı; yerel `/home/user/Monad` kopyasında `yerel-yedek-v146` dalı var, push edilemez. İtiraz için kullanıcı GitHub Support'a başvurabilir.
+- OKX WebSocket'i 8443 portu engelli ağlarda açılmaz (bu bulut ortamında da kapalı); uygulama REST 2 sn ile canlıya yakın çalışır.
+
+## Değişiklik özeti (v104 → v147)
+Terminal ve grafik (canlı emir defteri, artı imleç, zoom, fiyat ekseni sürükleme, seviye planı, trend çizgileri, R:R önizleme, Oto TP/SL, TP/SL limit), portföy grafikleri ve simgeler, Sade/Pro, gizli özel sekmeler, masaüstü uygulaması, canlı opsiyon akışı (Deribit+Derive WS, OKX/Paradex hızlı yoklama, gamma etkisi ve açıklaması), yeni depoya taşıma ve Actions uyumu (v146), hız/gizlilik düzeltmeleri ve günlük veri işi (v147).

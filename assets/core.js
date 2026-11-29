@@ -212,7 +212,9 @@ PA.loadMarket = async () => {
 /* Deribit opsiyon zinciri (canlı; başarısızsa günlük özet kullanılır) */
 PA.LINEAR_OPT = ["SOL", "HYPE"];
 PA.OPT_ASSETS = ["BTC", "ETH", "SOL", "HYPE"];
-PA.spotOf = a => ({ BTC: PA.M.prices.bitcoin?.usd ?? PA.M.markets?.onchain?.price, ETH: PA.M.prices.ethereum?.usd ?? PA.M.markets?.onchain?.eth?.price, SOL: PA.M.prices.solana?.usd, HYPE: PA.M.prices.hyperliquid?.usd })[a] ?? PA.live?.px?.[a]?.p ?? PA.M.derive?.assets?.[a]?.spot;
+/* spot: önce uygulamadaki canlı fiyat (Binance/Hyperliquid akışı, 2 dk'dan yeni), yoksa CoinGecko (5 dk), yoksa günlük veri */
+PA.spotOf = a => { const lv = PA.live?.px?.[a]; if (lv?.p && Date.now() - (lv.at || 0) < 120e3) return lv.p; return spotSlow(a); };
+const spotSlow = a => ({ BTC: PA.M.prices.bitcoin?.usd ?? PA.M.markets?.onchain?.price, ETH: PA.M.prices.ethereum?.usd ?? PA.M.markets?.onchain?.eth?.price, SOL: PA.M.prices.solana?.usd, HYPE: PA.M.prices.hyperliquid?.usd })[a] ?? PA.live?.px?.[a]?.p ?? PA.M.derive?.assets?.[a]?.spot;
 PA.loadDeribit = async cur => {
   const base = "https://www.deribit.com/api/v2/public/get_book_summary_by_currency";
   /* BTC/ETH: ters (coin cinsinden) opsiyonlar; SOL/HYPE: USDC ile işlem gören doğrusal opsiyonlar.

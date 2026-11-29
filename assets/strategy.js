@@ -42,8 +42,13 @@ const probLines = b => `<table class="compact">
   <tr><td>%80 aralık</td><td class="r">${b.o ? PA.usd(b.o.lo) + "–" + PA.usd(b.o.hi) : "—"}</td><td class="r">${b.hh?.lo ? PA.usd(b.hh.lo) + "–" + PA.usd(b.hh.hi) : "—"}</td></tr></table>`;
 
 /* ---------- Kart iskeleti ---------- */
+/* verinin güncelliği: fiyat (canlı/5 dk), piyasa verisi (günlük görev), Claude analizi */
+const hm = t => { const d = new Date(t); return isNaN(d) ? "—" : d.toISOString().slice(5, 16).replace("T", " ").replace(/^(\d\d)-(\d\d)/, "$2.$1") + " UTC"; };
+const fresh = () => { const lv = PA.live?.px?.BTC; const live = lv && Date.now() - (lv.at || 0) < 120e3;
+  return `Veri: fiyat ${live ? "canlı" : "5 dk'da bir"} · piyasa verisi ${hm(M.markets?.updated)} · Claude analizi ${hm(M.intel?.updated)} · hesaplandı ${new Date().toISOString().slice(11, 16)} UTC`; };
 function card(tab, cols, note, agent, q) {
-  return `<details class="card strat"><summary><b>Strateji</b> ${cols.map(c => `<span class="pill ${c.pill?.[1] || ""}" style="font-size:11px">${esc(H[c.key].label)}: ${esc(c.pill?.[0] || "—")}</span>`).join(" ")} <span class="sub">· ayrıntı için dokun</span></summary>
+  return `<details class="card strat"><summary><b>Strateji</b> ${cols.map(c => `<span class="pill ${c.pill?.[1] || ""}" style="font-size:11px">${esc(H[c.key].label)}: ${esc(c.pill?.[0] || "—")}</span>`).join(" ")} <span class="sub">· ${new Date().toISOString().slice(11, 16)} UTC · ayrıntı için dokun</span></summary>
+    <div class="sub mt">${esc(fresh())}</div>
     <div class="grid g3 mt">${cols.map(c => `<div class="scol"><div class="flex"><div><b>${esc(H[c.key].label)}</b> <span class="sub">${H[c.key].sub}</span></div>${c.pill ? `<span class="pill ${c.pill[1]}">${esc(c.pill[0])}</span>` : ""}</div>
       ${c.html || ""}${c.items?.length ? `<ul class="slist">${c.items.map(i => `<li>${i}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>
     <div class="flex mt"><span class="sub">${note || "Olasılıklar: opsiyon piyasası (risk-nötr) ve bugüne benzeyen geçmiş dönemler. Kesinlik değil, olasılıktır; yatırım tavsiyesi değildir."}</span>
@@ -160,7 +165,10 @@ STRAT.perp = () => {
       const tr = PA.tgeReturns("r90"); items.push(`Yeni TGE'lerde 90 günlük medyan getiri ${PA.pct(PA.median(tr), 0)}; TGE sonrası ilk aylarda alım yerine bekleme genelde daha iyi sonuç verdi.`); }
     if (k === "uzun") { const v = PA.impliedFdv("Variational", true); if (v) items.push(`Variational emsal FDV ≈ ${PA.big(v.mid)} (${PA.big(v.lo)}–${PA.big(v.hi)}).`);
       items.push("Uzun vadede pazar payını koruyan ve ücret geliri ile geri alım yapan (ör. Hyperliquid) protokoller değerini daha iyi tuttu."); }
-    return { key: k, items }; }), null, "airdrop_perp", "Perp DEX tokenları için kısa, orta, uzun vadeli strateji; balina yönlerini ve değerlemeyi dikkate al.");
+    const hp = P.find(x => x.symbol === "HYPE"), hw = PA.whaleNet?.("HYPE");
+    const pill = k === "kisa" ? (hw ? [`HYPE balina net ${hw.netUsd >= 0 ? "long" : "short"}`, hw.netUsd >= 0 ? "good" : "bad"] : hp ? [`HYPE 30g ${PA.pct(hp.chg30d, 0)}`, hp.chg30d >= 0 ? "good" : "bad"] : null)
+      : k === "orta" ? (cheap ? [`En ucuz: ${cheap.name}`, ""] : null) : ["Ücret geliri + geri alım", ""];
+    return { key: k, items, pill }; }), null, "airdrop_perp", "Perp DEX tokenları için kısa, orta, uzun vadeli strateji; balina yönlerini ve değerlemeyi dikkate al.");
 };
 STRAT.airdrop = () => {
   const neg = key => { const a = PA.tgeReturns(key); return a.length ? a.filter(x => x < 0).length / a.length * 100 : null; };
@@ -180,7 +188,9 @@ STRAT.hisse = () => {
   const spx = g("^GSPC"), ndq = g("^IXIC"), vix = g("^VIX"), xu = g("XU100.IS"), tr = g("USDTRY=X");
   const c = M.markets?.correlations?.windows?.["180"]; const bi = c?.keys.indexOf("BTC"); const cr = n => c?.m?.[bi]?.[c.keys.indexOf(n)];
   const xuUsd = xu && tr ? ((1 + xu.m3 / 100) / (1 + tr.m3 / 100) - 1) * 100 : null;
-  return card("hisse", keys.map(k => ({ key: k, items: k === "kisa" ? [
+  const hpill = k => k === "kisa" ? (vix?.last ? [`VIX ${PA.num(vix.last, 1)} · ${vix.last > 25 ? "yüksek korku" : vix.last < 15 ? "rehavet" : "normal"}`, vix.last > 25 ? "warn" : ""] : null)
+    : k === "orta" ? (xuUsd != null ? [`BIST $ 3 ay ${PA.pct(xuUsd, 0)}`, xuUsd >= 0 ? "good" : "bad"] : null) : ["Çekirdek endeks + kur koruması", ""];
+  return card("hisse", keys.map(k => ({ key: k, pill: hpill(k), items: k === "kisa" ? [
       `S&P 500 1 ay ${PA.pct(spx?.m1)}, Nasdaq ${PA.pct(ndq?.m1)}; VIX ${PA.num(vix?.last, 1)} ${vix?.last > 25 ? "(yüksek korku: kademeli alım fırsatı)" : vix?.last < 15 ? "(rehavet: koruma ucuz)" : ""}.`,
       `BIST 100 1 ay ${PA.pct(xu?.m1)}; USD/TRY 1 ay ${PA.pct(tr?.m1)}.`]
     : k === "orta" ? [`BIST 100 dolar bazında 3 ay ${PA.pct(xuUsd)}; TL bazlı getiriyi kurla karşılaştır.`,
@@ -191,7 +201,10 @@ STRAT.hisse = () => {
 };
 STRAT.haber = () => {
   const s = sentAll(); const I = M.intel?.sentiment || {};
-  return card("haber", keys.map(k => ({ key: k, items: k === "kisa" ? Object.entries({ kripto: "Kripto", memecoin: "Memecoin", abd: "ABD", bist: "BIST" }).map(([kk, n]) => `${n}: duygu ${s[kk]?.score ?? "—"} (${PA.sentLabel(s[kk]?.score)})${I[kk]?.label ? " · sosyal: " + esc(I[kk].label) : ""}`)
+  const ev = (M.intel?.events || []).filter(e => e.date > new Date().toISOString().slice(0, 10))[0];
+  const npill = k => k === "kisa" ? (s.kripto?.score != null ? [`Kripto duygu: ${PA.sentLabel(s.kripto.score)}`, s.kripto.score < 35 ? "bad" : s.kripto.score > 65 ? "good" : ""] : I.kripto?.label ? [`Kripto: ${I.kripto.label}`, ""] : null)
+    : k === "orta" ? (ev ? [`Sıradaki: ${PA.fmtDate(ev.date)}`, "warn"] : null) : ["Analist isabet karnesi", ""];
+  return card("haber", keys.map(k => ({ key: k, pill: npill(k), items: k === "kisa" ? Object.entries({ kripto: "Kripto", memecoin: "Memecoin", abd: "ABD", bist: "BIST" }).map(([kk, n]) => `${n}: duygu ${s[kk]?.score ?? "—"} (${PA.sentLabel(s[kk]?.score)})${I[kk]?.label ? " · sosyal: " + esc(I[kk].label) : ""}`)
     : k === "orta" ? ["Aşırı korku dönemleri orta vadede tarihsel olarak alım fırsatı; aşırı açgözlülük kâr alma zamanı (karşıt okuma).", ...(M.intel?.events || []).slice(0, 3).map(e => `${PA.fmtDate(e.date)}: ${esc(e.title)}`)]
     : ["Analistlerin isabet karnesine göre ağırlıklarını güncelle; isabetli olanların uzun vadeli tezlerini çekirdek senaryo olarak kullan."] })),
     null, "haber", "Son haberler ve analist paylaşımlarına göre kısa, orta, uzun vadeli değerlendirme yap.");
@@ -231,9 +244,14 @@ STRAT.spx = () => {
     "SPX için opsiyon piyasası yok; olasılıklar gerçekleşen oynaklıkla hesaplanır. Memecoinlerde kuyruk riski lognormal dağılımın gösterdiğinden büyüktür.", "koordinator", "SPX6900 için tutucu, balina, borsa akışı ve topluluk verisine göre strateji öner.");
 };
 STRAT.oneri = STRAT.panel;
+/* strateji paneli her sekmede: konuya en yakın strateji */
+STRAT.likid = STRAT.panel; STRAT.transfer = STRAT.panel; STRAT.hype = STRAT.perp; STRAT.metric = STRAT.airdrop; STRAT.var = STRAT.airdrop;
 
 PA.renderStrategy = tab => { const el = document.getElementById("st-" + tab); if (!el || !STRAT[tab]) return;
   const same = PA._stTab === tab; PA._stTab = tab; const open = same && !!el.querySelector("details")?.open;   // başka sekmeden gelince kapalı
-  try { el.innerHTML = STRAT[tab](); if (open) el.querySelector("details").open = true; } catch (e) { console.error(e); el.innerHTML = ""; } };
+  try { const h = STRAT[tab](); if (PA.setHTML(el, h) && open) el.querySelector("details").open = true; } catch (e) { console.error(e); el.innerHTML = ""; } };
+/* açık sekmenin strateji paneli dakikada bir canlı fiyatla yeniden hesaplanır (açık ayrıntı açık kalır) */
+setInterval(() => { const t = PA.curTab?.(); if (document.hidden || !t || PA.editing?.()) return; const el = document.getElementById("st-" + t); if (!el || !STRAT[t]) return;
+  const d = el.querySelector("details"); const open = !!d?.open; PA._stTab = t; try { if (PA.setHTML(el, STRAT[t]?.() || "") && open) el.querySelector("details").open = true; } catch { } }, 60e3);
 document.addEventListener("click", e => { const b = e.target.closest("[data-askag]"); if (!b) return; PA.askAgent?.(b.dataset.askag, b.dataset.q); });
 })();

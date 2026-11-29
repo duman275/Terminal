@@ -55,6 +55,8 @@ const VIA = [async (u, n) => { const d = await PA.getJSON("https://api.rss2json.
     return d.items.map(i => ({ t: Math.floor(Date.parse(String(i.pubDate).replace(" ", "T") + "Z") / 1000), title: i.title, url: i.link, src: n, desc: i.description })); },
   async (u, n) => { const r = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(u)); if (!r.ok) throw 0; return parseXml(await r.text(), n); },
   async (u, n) => { const r = await fetch("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u)); if (!r.ok) throw 0; return parseXml(await r.text(), n); }];
+/* başka modüller için: RSS adresini aracı zinciriyle oku (Metric haberleri vb.) */
+PA.fetchRss = async (u, n) => { for (let k = 0; k < VIA.length; k++) { try { const L = await VIA[k](u, n); if (L.length) return L; } catch { } } return []; };
 async function liveRss() { await Promise.all(FEEDS.map(async ([n, u]) => { const start = LV.via[n] || 0;
   for (let k = 0; k < VIA.length; k++) { const i = (start + k) % VIA.length; try { const L = await VIA[i](u, n); if (!L.length) continue; L.forEach(addItem); LV.via[n] = i; LV.ok[n] = true; return; } catch { } }
   LV.ok[n] = false; })); }

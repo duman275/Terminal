@@ -410,30 +410,41 @@ function renderLp() {
 }
 
 /* ---------- haberler ve paylaşımlar ---------- */
+const MN = PA.mtNews = PA.mtNews || { items: [], at: 0, ok: null };
+const MFEEDS = [["Google Haberler", "https://news.google.com/rss/search?q=%22metric.xyz%22+OR+metricxyz+OR+%22Metric+DEX%22+OR+%22Metric+points%22&hl=en-US&gl=US&ceid=US:en"],
+  ["Google Haberler TR", "https://news.google.com/rss/search?q=%22Metric%22+DEX+OR+%22metric.xyz%22&hl=tr&gl=TR&ceid=TR:tr"],
+  ["Bing Haberler", "https://www.bing.com/news/search?q=%22metric.xyz%22+OR+metricxyz+OR+%22Metric+DEX%22&format=rss"]];
+async function liveNews() {   /* tarayıcıdan, sekme açıkken 5 dk'da bir */
+  if (!PA.fetchRss || Date.now() - MN.at < 5 * 60e3) return; MN.at = Date.now(); let ok = 0;
+  const all = (await Promise.all(MFEEDS.map(async ([n, u]) => { const L = await PA.fetchRss(u, n).catch(() => []); if (L.length) ok++; return L; }))).flat();
+  const seen = new Set(); MN.items = all.filter(i => i.t && Date.now() / 1000 - i.t < 14 * 86400 && /metric/i.test(i.title + " " + (i.desc || "")) && !seen.has(i.title) && seen.add(i.title)).sort((a, b) => b.t - a.t).slice(0, 20);
+  MN.ok = ok; MN.okAt = Date.now(); const nh = $("#mtNews"); if (nh) nh.innerHTML = newsHtml(); }
 function newsHtml() {
   const isM = t => /metric\.xyz|metricxyz|@metric|metric dex|metric'?s? (points|pools?|lp|amm)|oracle-guided amm/i.test(t || "");
-  const items = (M.xfeed?.news?.items || []).filter(i => (i.tags || []).includes("Metric") || isM(i.title + " " + (i.desc || ""))).slice(0, 20);
+  const su = new Set(); const items = [...MN.items.map(i => ({ ...i, src: i.src + " · canlı" })), ...(M.xfeed?.news?.items || []).filter(i => (i.tags || []).includes("Metric") || isM(i.title + " " + (i.desc || "")))]
+    .filter(i => { const k = String(i.title).toLowerCase().slice(0, 60); return !su.has(k) && su.add(k); }).sort((a, b) => b.t - a.t).slice(0, 20);
   const seenU = new Set();
   const xp = [...(M.xfeed?.posts || []).filter(x => /^metricxyz$/i.test(x.handle || "") || isM(x.text)).map(x => ({ ...x, src: "canlı" })),
     ...(M.intel?.xPosts || []).filter(x => /metric/i.test(x.handle || "") || isM(x.text)).map(x => ({ ...x, src: "günlük tarama" }))]
     .filter(x => x.url && !seenU.has(x.url) && seenU.add(x.url)).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 20);
   const age = d => { const t = typeof d === "number" ? d * 1000 : Date.parse(d); if (!t) return ""; const m = (Date.now() - t) / 60e3; return m < 60 ? Math.round(m) + " dk" : m < 1440 ? Math.round(m / 60) + " sa" : Math.round(m / 1440) + " g"; };
   const tone = t => /bull|bullish|airdrop|tge|launch|record|ath|partnership|integrat|listing|yükseliş/i.test(t) ? '<span class="pill good">olumlu</span>' : /hack|exploit|paus|bug|rug|delist|dump|scam|düşüş/i.test(t) ? '<span class="pill bad">olumsuz</span>' : "";
-  const upd = M.xfeed?.news?.updated;
-  return `<div class="card mt"><div class="flex"><h2 style="margin:0">Metric haberleri, X ve CT görüşleri</h2><span class="sub">${upd ? "güncelleme " + PA.ago(upd) : ""} · 15 dk'da bir</span></div>
+  const upd = M.xfeed?.news?.updated; const lastX = xp[0]?.date;
+  return `<div class="card mt"><div class="flex"><h2 style="margin:0">Metric haberleri, X ve CT görüşleri</h2><span class="sub">${MN.okAt ? `canlı haber: ${MN.ok}/${MFEEDS.length} kaynak, ${PA.ago(new Date(MN.okAt).toISOString())}` : "canlı haber yükleniyor…"}${upd ? " · sunucu " + PA.ago(upd) : ""}</span></div>
     <div class="grid g2 mt"><div><h3>X paylaşımları (@metricxyz ve CT)</h3>
+      ${lastX && Date.now() - Date.parse(lastX) > 2 * 864e5 ? `<p class="sub">Sunucu X'ten paylaşım çekemiyor (X engelliyor); aşağıdakiler en son ${PA.fmtDate ? PA.fmtDate(lastX) : esc(String(lastX).slice(0, 10))} tarihine kadar yakalananlar. Güncel paylaşımlar için sayfanın altındaki "@metricxyz canlı akışı"nı aç.</p>` : ""}
       ${xp.length ? xp.map(x => `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><div class="flex"><b>@${esc(x.handle)}</b><span class="sub">${age(x.date)} önce · ${esc(x.src)}</span></div><div style="white-space:pre-wrap">${esc((x.text || "").slice(0, 400))}</div><div>${tone(x.text || "")} <a class="sub" href="${esc(x.url)}" target="_blank" rel="noopener">X'te aç</a></div></div>`).join("")
         : '<p class="sub">Henüz yakalanmış paylaşım yok; @metricxyz zaman tüneli her 15 dakikalık turda deneniyor (X bazen erişimi kısıtlar).</p>'}</div>
       <div><h3>Haberler ve topluluk (Google, Bing, Reddit)</h3>
       ${items.length ? items.map(i => `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><a href="${esc(i.url)}" target="_blank" rel="noopener"><b>${esc(i.title)}</b></a><div class="sub">${esc(i.src)} · ${age(i.t)} önce ${tone(i.title + " " + (i.desc || ""))}</div>${i.desc ? `<div class="sub">${esc(i.desc.slice(0, 220))}</div>` : ""}</div>`).join("")
-        : '<p class="sub">Son 72 saatte Metric haberi yakalanmadı.</p>'}</div></div>
+        : '<p class="sub">Son 14 günde Metric haberi bulunamadı (Metric hakkında haber sitelerinde az yazı çıkıyor; duyurular çoğunlukla X\'te).</p>'}</div></div>
         <h3 class="mt">CT ve araştırma görüşleri</h3><ul style="margin:4px 0 0 18px" class="sub">
       <li>Erken dönem tahmini: puan başına ~1.300–3.000 $ swap hacmi (topluluk hesabı; bugünkü protokol oranı ${PA.big((totals()?.vol7 || 0) / 1e6)}). <a href="https://usethebitcoin.com/airdrop/metric-airdrop-guide/" target="_blank" rel="noopener">usethebitcoin</a></li>
       <li>"LVR yok ama geçici kayıp devam ediyor; sıradan kullanıcılar için Metric'te LP ve işlem öneriliyor." <a href="https://castlelabs.io/research/metric-the-next-gen-dex" target="_blank" rel="noopener">Castle Labs</a></li>
       <li>"Aylık 7,3 Mr $ hacim, ~21 Mn $ TVL: hacim/TVL ~342x, sermaye verimliliği oyunu." <a href="https://x.com/Nick_Researcher/status/2121099270111772774" target="_blank" rel="noopener">@Nick_Researcher</a></li>
       <li>"Uniswap V3 benzeri ama aralık referans fiyatla kayıyor; yeni puan programı, token öncesi." <a href="https://x.com/AzFlin/status/2121942087788871919" target="_blank" rel="noopener">@AzFlin</a></li>
       <li>İlk ayda 8 Mr $ üstü hacim. <a href="https://www.tokenpost.com/news/investing/59274" target="_blank" rel="noopener">TokenPost</a> · Token/airdrop resmi olarak açıklanmadı; puanların tokene dönüşümü garanti değil.</li></ul>
-    <p class="sub">Kaynaklar 15 dakikada bir GitHub'daki tarayıcıyla çekilir: Google Haberler (iki ayrı Metric araması), Bing Haberler, Reddit ve @metricxyz X zaman tüneli; CT görüşleri ayrıca her sabahki günlük görevde web aramasıyla toplanır. Yeni Metric haberi ve @metricxyz paylaşımında telefona bildirim gelir. Anlık takip için <a href="https://x.com/metricxyz" target="_blank" rel="noopener">@metricxyz</a> bildirim zilini de açabilirsin.</p></div>`;
+    <p class="sub">Haberler sekme açıkken 5 dakikada bir doğrudan telefonundan (Google Haberler, Bing) çekilir; sunucu ayrıca saatte bir tarar. @metricxyz canlı akışı X'in kendi çerçevesinde açılır; CT görüşleri her sabahki günlük görevde toplanır. Yeni Metric haberi ve @metricxyz paylaşımında telefona bildirim gelir. Anlık takip için <a href="https://x.com/metricxyz" target="_blank" rel="noopener">@metricxyz</a> bildirim zilini de açabilirsin.</p></div>`;
 }
 
 /* ---------- canlı izleme ve bildirimler ---------- */
@@ -620,6 +631,9 @@ document.addEventListener("click", e => {
   const s = t.closest("[data-mts]"); if (s) { L.sort = s.dataset.mts; render(); return; }
   const p = t.closest("[data-mtsel]"); if (p) { e.preventDefault(); L.sel = pools().find(x => x.pool === p.dataset.mtsel) || null; L.book = null; render(); book(); return; }
 });
+document.addEventListener("toggle", e => { if (e.target?.id !== "mtXLive" || !e.target.open) return; const box = $("#mtXFrame"); if (!box || box.firstChild) return;
+  box.appendChild(PA.frame(`https://syndication.twitter.com/srv/timeline-profile/screen-name/metricxyz?dnt=true&theme=${PA.themeName?.() || "light"}&chrome=noheader%20nofooter&lang=tr`, 560));
+  box.insertAdjacentHTML("beforeend", '<div class="sub mt"><a href="https://x.com/metricxyz" target="_blank" rel="noopener">@metricxyz X\'te aç ↗</a> · akış boş görünürse X oturum açmadan göstermeyi kısıtlamış olabilir; bağlantıdan aç.</div>'); }, true);
 document.addEventListener("change", e => {
   const m = ST();
   if (e.target.id === "mtTh") { const v = PA.parseNum(e.target.value); if (v > 0) { W.th = v; wsave(); } }
@@ -628,14 +642,14 @@ document.addEventListener("change", e => {
   const w = e.target.closest?.("[data-mtw]"); if (w) { const x = m.weeks.find(k => k.end === w.dataset.mtw); const v = PA.parseNum(w.value); if (x && v >= 0) { x.pts = v; x.est = false; PA.save(); render(); } }
 });
 async function loadSnap() { try { M.metricData = await PA.getJSON("data/metric.json?t=" + Math.floor(Date.now() / 6e5)); } catch { } }
-PA.views.metric = () => { if (!L.started) { L.started = 1; loadSnap().then(render); live(); ST().wallets.forEach(w => query(w.address)); } render(); };
+PA.views.metric = () => { setTimeout(liveNews, 1500); const xc = $("#mtXCard"); if (xc && !xc.firstChild) xc.innerHTML = '<details id="mtXLive"><summary><b>@metricxyz canlı akışı</b> <span class="sub">(doğrudan X\'ten, telefonunda yüklenir; sayfa yenilense de açık kalır)</span></summary><div id="mtXFrame" class="mt"></div></details>'; if (!L.started) { L.started = 1; loadSnap().then(render); live(); ST().wallets.forEach(w => query(w.address)); } render(); };
 let tick = 0; setInterval(() => { tick++; if (!document.hidden && (!$("#t-metric")?.hidden || tick % 8 === 0)) live(); }, 30e3);
 setTimeout(() => { loadSnap(); }, 4000);
 let lpN = 0; setInterval(() => { lpN++; if (!document.hidden && L.lpStarted && (!$("#t-metric")?.hidden || lpN % 15 === 0)) lpAll(); }, 20e3);
 setInterval(() => { if (!document.hidden && L.lpStarted && !$("#t-metric")?.hidden) lpQuick(); }, 10e3);
 setInterval(() => { if (!document.hidden && !$("#t-metric")?.hidden && L.sel) book(); }, 5e3);
 setInterval(() => { try { syncWeeks(); } catch { } }, 3600e3);
-setInterval(async () => { if (document.hidden || $("#t-metric")?.hidden) return; try { M.xfeed = await PA.getJSON("data/xfeed.json?t=" + Date.now()); } catch { } const nh = $("#mtNews"); if (nh) nh.innerHTML = newsHtml(); }, 3 * 60e3);
+setInterval(async () => { if (document.hidden || $("#t-metric")?.hidden) return; try { M.xfeed = await PA.getJSON("data/xfeed.json?t=" + Date.now()); } catch { } liveNews(); const nh = $("#mtNews"); if (nh) nh.innerHTML = newsHtml(); }, 3 * 60e3);
 PA.metricTotal = total;
 const baseOneri = PA.views.oneri;
 PA.views.oneri = () => { baseOneri(); const el = $("#mtRecs"); if (!el) return; if (!L.live && !L.started) { L.started = 1; loadSnap().then(() => live()); ST().wallets.forEach(w => query(w.address)); }

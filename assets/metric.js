@@ -128,7 +128,7 @@ async function query(addr) {
 const SWAP = "0x9734819749a91fc3be03ea83205f924ee08479bd3f0da48efc91d94d050cac1e";
 // maxAddr: istek başına havuz adresi sınırı (0 = adres filtresi gerekmiyor); span: istek başına blok sınırı; bt: blok süresi (sn)
 const CH = { 1: { name: "Ethereum", rpc: ["https://ethereum-rpc.publicnode.com"], ex: "https://etherscan.io", every: 12e3, maxAddr: 10, span: 50000, bt: 12 },
-  56: { name: "BNB", rpc: ["https://bsc-rpc.publicnode.com"], ex: "https://bscscan.com", every: 3e3, maxAddr: 10, span: 10000, bt: 0.75, feedTop: 30 },
+  56: { name: "BNB", rpc: ["https://bsc-rpc.publicnode.com", "https://bsc.drpc.org", "https://1rpc.io/bnb", "https://bsc-dataseed.bnbchain.org"], ex: "https://bscscan.com", every: 4e3, maxAddr: 10, span: 10000, bt: 0.75, feedTop: 30 },
   4663: { name: "Robinhood", rpc: ["https://rpc.mainnet.chain.robinhood.com"], ex: "https://robinhoodchain.blockscout.com", every: 4e3, maxAddr: 500, span: 100000, bt: 0.25 } };
 const F = PA.mtFeed = PA.mtFeed || { trades: [], last: {}, st: {}, min: 1000, ch: "all", busy: {}, seen: new Set() };
 const s128 = x => x >= (1n << 127n) ? x - (1n << 128n) : x;
@@ -136,13 +136,13 @@ async function chainLogs(id, from, to, topics, addrs) { // adres sınırına ve 
   const c = CH[id]; const out = []; const list = addrs || pools().filter(p => p.chainId === id).map(p => p.pool);
   for (let a = from; a <= to; a += c.span) { const b = Math.min(to, a + c.span - 1);
     for (let i = 0; i < list.length; i += c.maxAddr) { const q = { fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16), address: list.slice(i, i + c.maxAddr), topics };
-      try { out.push(...(await crpc(id, "eth_getLogs", [q]) || [])); }
+      try { if (id === 56 && (b - a > 500 || i)) await new Promise(r => setTimeout(r, 150)); out.push(...(await crpc(id, "eth_getLogs", [q]) || [])); }   /* BNB: ücretsiz sunucu hız sınırı */
       catch (e) { if (id !== 1 || !/archive|personal token|range/i.test(e.message)) throw e; // Ethereum geçmişi: Blockscout (tek adres/istek)
         for (const ad of q.address) { let tries = 0; while (true) { try { const j = await fetch("https://eth.blockscout.com/api/eth-rpc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getLogs", params: [{ ...q, address: ad }] }) }).then(r => r.json());
               if (j.error) throw new Error(j.error.message); out.push(...(j.result || [])); break; } catch (e2) { if (++tries > 3) throw e2; await new Promise(r => setTimeout(r, 1500 * tries)); } } await new Promise(r => setTimeout(r, 250)); } } } }
   return out;
 }
-async function crpc(id, method, params) { let err; for (const u of CH[id].rpc) for (let k = 0; k < 3; k++) { if (k) await new Promise(r => setTimeout(r, 1200 * k)); try { const j = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then(r => r.json()); if (j.error) throw new Error(j.error.message); return j.result; } catch (e) { err = e; if (!/429|many|rate|limit|fetch|network/i.test(e.message || "")) break; } } throw err; }
+async function crpc(id, method, params) { let err; const L2 = CH[id].rpc, s0 = CH[id].ok || 0; for (const u of [...L2.slice(s0), ...L2.slice(0, s0)]) for (let k = 0; k < (L2.length > 1 ? 2 : 3); k++) { if (k) await new Promise(r => setTimeout(r, 1200 * k)); try { const j = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then(r => r.json()); if (j.error) throw new Error(j.error.message); CH[id].ok = L2.indexOf(u); return j.result; } catch (e) { err = e; if (!/429|many|rate|limit|fetch|network/i.test(e.message || "")) break; } } throw err; }
 const HEAD = PA.mtHead = PA.mtHead || {}; // zincir başına son blok ve zaman damgası (log zamanını tahmin için)
 const tsOf = (id, lg) => lg.blockTimestamp ? parseInt(lg.blockTimestamp, 16) * 1000 : HEAD[id] ? HEAD[id].t - (HEAD[id].n - parseInt(lg.blockNumber, 16)) * CH[id].bt * 1000 : Date.now();
 async function headOf(id) { const b = await crpc(id, "eth_getBlockByNumber", ["latest", false]); HEAD[id] = { n: parseInt(b.number, 16), t: parseInt(b.timestamp, 16) * 1000, at: Date.now() }; return HEAD[id].n; }
@@ -167,8 +167,9 @@ async function pullChain(id) {
         if (F.last[id] && r.usd >= (W.whale || 250000)) PA.notify?.("mt-whale-" + r.id, `Metric balina işlemi ${PA.big(r.usd)}`, `${c.name} · ${r.pair} · ${r.buy ? "alış" : "satış"}`, 1); }
       F.trades.push(...fresh); F.trades.sort((a, b) => b.t - a.t || b.block - a.block);
       F.last[id] = head; { const cnt = {}; F.trades = F.trades.filter(t => (cnt[t.chain] = (cnt[t.chain] || 0) + 1) <= (t.chain === 56 ? 1500 : 800)); } if (F.seen.size > 8000) F.seen = new Set(F.trades.map(t => t.id)); }
-    F.st[id] = "canlı";
-  } catch (e) { F.st[id] = "hata"; F.err = F.err || {}; F.err[id] = e.message; }
+    F.st[id] = "canlı"; F.fail = F.fail || {}; F.fail[id] = 0;
+  } catch (e) { F.fail = F.fail || {}; F.fail[id] = (F.fail[id] || 0) + 1; if (F.fail[id] >= 3 || !F.st[id]) F.st[id] = "yeniden bağlanıyor"; F.err = F.err || {}; F.err[id] = e.message;
+    if (F.fail[id] >= 2 && CH[id].rpc.length > 1) CH[id].ok = ((CH[id].ok || 0) + 1) % CH[id].rpc.length; }
   F.busy[id] = false; feedDraw();
 }
 function feedStart() {
@@ -185,7 +186,7 @@ function feedDraw() {
   const byPool = {}; for (const t of h1) { const x = byPool[t.pair + "|" + t.chain] = byPool[t.pair + "|" + t.chain] || { n: 0, v: 0 }; x.n++; x.v += t.usd || 0; }
   const mine = new Set(ST().wallets.map(w => w.address));
   const lastT = id => F.trades.find(t => t.chain === +id)?.t;
-  el.innerHTML = `<div class="sub">${Object.entries(CH).map(([id, c]) => `${c.name}: <b class="${F.st[id] === "canlı" ? "pos" : "neg"}">${F.st[id] || "bağlanıyor"}</b>${HEAD[id] ? ` <span class="sub">(blok ${Math.max(0, Math.round((Date.now() - HEAD[id].t) / 1000))} sn önce${lastT(id) ? ", son işlem " + Math.max(0, Math.round((Date.now() - lastT(id)) / 1000)) + " sn" : ""})</span>` : ""}`).join(" · ")} · son 30 dk + canlı, ${F.trades.length} işlem</div>
+  el.innerHTML = `<div class="sub">${Object.entries(CH).map(([id, c]) => `${c.name}: <b class="${F.st[id] === "canlı" ? "pos" : "neg"}" title="${esc(F.st[id] === "canlı" ? "" : F.err?.[id] || "")}">${F.st[id] || "bağlanıyor"}</b>${c.rpc.length > 1 && F.st[id] === "canlı" ? ` <span class="sub">(${esc(new URL(c.rpc[c.ok || 0]).hostname.split(".").slice(-2, -1)[0])})</span>` : ""}${HEAD[id] ? ` <span class="sub">(blok ${Math.max(0, Math.round((Date.now() - HEAD[id].t) / 1000))} sn önce${lastT(id) ? ", son işlem " + Math.max(0, Math.round((Date.now() - lastT(id)) / 1000)) + " sn" : ""})</span>` : ""}`).join(" · ")} · son 30 dk + canlı, ${F.trades.length} işlem</div>
     <div class="grid g4 mt"><div class="stat"><div class="k">Son 1 saat işlem</div><div class="v sm">${h1.length}</div><div class="d">${Object.entries(byCh).map(([k, c]) => CH[k].name + " " + c.n).join(" · ")}</div></div>
       <div class="stat"><div class="k">Son 1 saat hacim</div><div class="v sm">${PA.big(vol)}</div><div class="d">yakalanan işlemlerden</div></div>
       <div class="stat"><div class="k">En büyük işlem</div><div class="v sm">${F.trades.length ? PA.big(Math.max(...F.trades.map(t => t.usd || 0))) : "—"}</div></div>
@@ -199,7 +200,7 @@ function feedDraw() {
       <td>${t.trader ? `<a href="${CH[t.chain].ex}/address/${esc(t.trader)}" target="_blank" rel="noopener" class="sub">${mine.has(t.trader) ? "<b>sen</b>" : esc(t.trader.slice(0, 6) + "…" + t.trader.slice(-4))}</a>` : "—"}</td></tr>`).join("") || '<tr><td colspan="8" class="sub">İşlem bekleniyor…</td></tr>'}</table></div>
     <div class="grid g2 mt"><div><h3>Son 1 saatin en hareketli havuzları</h3><table class="compact"><tr><th>Havuz</th><th class="r">İşlem</th><th class="r">Hacim</th></tr>${Object.entries(byPool).sort((a, b) => b[1].v - a[1].v).slice(0, 8).map(([k, x]) => { const [pr, ch] = k.split("|"); return `<tr><td><b>${esc(pr)}</b> <span class="sub">${CH[ch].name}</span></td><td class="r">${x.n}</td><td class="r">${PA.big(x.v)}</td></tr>`; }).join("")}</table></div>
       <div><h3>En aktif cüzdanlar (yakalanan)</h3><table class="compact"><tr><th>Cüzdan</th><th class="r">İşlem</th><th class="r">Hacim</th></tr>${Object.entries(byTr).sort((a, b) => b[1].v - a[1].v).slice(0, 8).map(([a, x]) => `<tr><td><a href="#" data-mtqa="${esc(a)}" class="sub">${mine.has(a) ? "<b>sen</b>" : esc(a.slice(0, 6) + "…" + a.slice(-4))}</a> <span class="sub">${CH[x.ch].name}</span></td><td class="r">${x.n}</td><td class="r">${PA.big(x.v)}</td></tr>`).join("")}</table></div></div>
-    <p class="sub">Açılışta son 30 dakika yüklenir, sonra her yeni blokta Metric havuzlarının Swap olayları okunur: Ethereum ~12 sn, BNB ~3 sn, Robinhood ~4 sn'de bir. Sarı satır ≥100 Bin $, mavi satır senin işlemin. BNB'de ücretsiz RPC sınırı yüzünden yalnızca hacimce en büyük 30 havuz izlenir (BNB hacminin büyük kısmı). Tutar, havuzun güncel token fiyatıyla hesaplanır. Bir cüzdana dokununca Metric cüzdan sorgusuna eklenir.</p>`;
+    <p class="sub">Açılışta son 30 dakika yüklenir, sonra her yeni blokta Metric havuzlarının Swap olayları okunur: Ethereum ~12 sn, BNB ~4 sn, Robinhood ~4 sn'de bir. Sarı satır ≥100 Bin $, mavi satır senin işlemin. BNB'de ücretsiz RPC sınırı yüzünden yalnızca hacimce en büyük 30 havuz izlenir (BNB hacminin büyük kısmı). Tutar, havuzun güncel token fiyatıyla hesaplanır. Bir cüzdana dokununca Metric cüzdan sorgusuna eklenir.</p>`;
 }
 
 /* ---------- cüzdanların: üç zincirde swaplar ve LP pozisyonları (zincir üstü, canlı) ----------
@@ -219,7 +220,7 @@ const sInt = h => BigInt.asIntN(256, BigInt("0x" + (h || "0")));
 function arr(data, offWord) { const d = data.slice(2); const off = Number(BigInt("0x" + d.slice(offWord * 64, offWord * 64 + 64))) * 2; const n = Number(BigInt("0x" + d.slice(off, off + 64))); const out = []; for (let i = 0; i < n; i++) out.push(d.slice(off + 64 + i * 64, off + 128 + i * 64)); return out; }
 async function callBatch(id, calls) {
   try { const body = calls.map((c, i) => ({ jsonrpc: "2.0", id: i, method: "eth_call", params: [{ to: DP, data: c }, "latest"] }));
-    const r = await fetch(CH[id].rpc[0], { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(x => x.json());
+    const r = await fetch(CH[id].rpc[CH[id].ok || 0], { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(x => x.json());
     if (Array.isArray(r)) { const m = {}; for (const x of r) m[x.id] = x.result; return calls.map((_, i) => m[i]); } } catch { }
   const out = []; for (const c of calls) out.push(await crpc(id, "eth_call", [{ to: DP, data: c }, "latest"]).catch(() => null)); return out;
 }
@@ -314,6 +315,8 @@ async function posValue(w) {
       const calls = ["0x614937d4" + AD(q.pool)];
       for (const bn of bins) calls.push("0x2875de46" + AD(q.pool) + AD(w) + W256(BigInt(q.salt)) + W256(bn), "0x7b06033b" + AD(q.pool) + W256(bn), "0x5d6dc217" + AD(q.pool) + W256(bn));
       const res = await callBatch(id, calls); const s0 = (res[0] || "").slice(2); if (!s0) continue; const cur = Number(sInt(s0.slice(64, 128))); q.cur = cur;
+      /* zincirdeki payın tamamen sıfırsa pozisyon kapanmış demektir (çekme kaydı kaçmış olabilir): açık sayılmaz */
+      if (bins.every((_, i) => res[1 + i * 3] != null) && bins.every((_, i) => BigInt(res[1 + i * 3] || "0x0") === 0n)) { q.open = false; q.usd = 0; q.inRange = null; continue; }
       const sc0 = 10 ** Math.max(0, 18 - (+p.d0 || 18)), sc1 = 10 ** Math.max(0, 18 - (+p.d1 || 18)); let t0 = 0, t1 = 0; const per = [];
       bins.forEach((bn, i) => { const my = BigInt(res[1 + i * 3] || "0x0"), tot = BigInt(res[2 + i * 3] || "0x0"), bs = (res[3 + i * 3] || "0x").slice(2);
         const b0 = Number(BigInt("0x" + (bs.slice(0, 64) || "0"))) / sc0 / 10 ** (+p.d0 || 18), b1 = Number(BigInt("0x" + (bs.slice(64, 128) || "0"))) / sc1 / 10 ** (+p.d1 || 18);
@@ -339,7 +342,7 @@ async function posFlow(w) { // açık pozisyonların bölmelerinden geçen hacim
       q.flowLast = head; } }
   lsave();
 }
-async function lpQuick() { if (L.lpBusy || L.qBusy) return; L.qBusy = true; try { for (const w of ST().wallets) await posValue(w.address); } catch { } L.qBusy = false; renderLp(); }
+async function lpQuick() { if (L.qBusy) return;   /* değer okuma salt okunur: geçmiş taraması sürerken de çalışır */ L.qBusy = true; try { for (const w of ST().wallets) await posValue(w.address); } catch { } L.qBusy = false; renderLp(); }
 async function lpAll() { if (L.lpBusy) return; L.lpBusy = true;
   try { await ready(); for (const w of ST().wallets) { await walletScan(w.address); await posValue(w.address); renderLp(); await posFlow(w.address); renderLp(); } } catch (e) { L.lpErr = e.message; }
   L.lpBusy = false; renderLp(); }
@@ -369,7 +372,7 @@ function renderLp() {
       ${Object.entries(CH).map(([id, c]) => { const st = LP[w.address.toLowerCase() + "@" + id]; if (!st) return `<tr><td><b>${c.name}</b></td><td colspan="7" class="sub">taranıyor…</td></tr>`;
         const s7 = st.swaps.filter(x => now - x.t < 7 * 864e5), s30 = st.swaps.filter(x => now - x.t < 30 * 864e5); const op = Object.values(st.pos).filter(q => q.open);
         return `<tr><td><b>${c.name}</b></td><td class="r">${st.cover ? PA.num(st.cover / 864e5, 1) + " gün" : "…"}</td><td class="r">${s7.length}</td><td class="r">${s30.length}</td><td class="r">${PA.big(s30.reduce((a2, x) => a2 + (x.usd || 0), 0))}</td>
-          <td class="r">${op.length}</td><td class="r">${PA.big(op.reduce((a2, q) => a2 + (q.usd || 0), 0))}</td><td class="${st.err ? "neg" : "pos"} sub" style="white-space:nowrap" title="${esc(st.err || "")}">${st.err ? "hata, yeniden denenecek" : "tamam"}</td></tr>`; }).join("")}</table></div>`; }
+          <td class="r">${op.length}</td><td class="r">${PA.big(op.reduce((a2, q) => a2 + (q.usd || 0), 0))}</td><td class="${st.err ? "neg" : "pos"} sub" style="white-space:nowrap" title="${esc(st.err || "")}">${st.err ? "hata, yeniden denenecek" + `<div class="sub" style="white-space:normal;max-width:220px">${esc(String(st.err).slice(0, 80))}</div>` : st.pending ? "taranıyor (" + st.pending + " işlem)" : "tamam"}</td></tr>`; }).join("")}</table></div>`; }
   allSw.sort((a, b) => b.t - a.t);
   el.innerHTML = `${L.lpProg ? `<div class="note">${CH[L.lpProg.id].name} geçmişi taranıyor: %${L.lpProg.pct}…</div>` : ""}
     <div class="grid g4"><div class="stat"><div class="k">Açık LP pozisyonu</div><div class="v sm">${open.length}</div><div class="d">${PA.big(open.reduce((s, q) => s + (q.usd || 0), 0))}</div></div>

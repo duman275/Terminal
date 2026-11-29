@@ -335,12 +335,14 @@ function lineChartNow(el, series, opts = {}) {
   let y0 = Math.min(...all.map(tf)), y1 = Math.max(...all.map(tf)); const pad = (y1 - y0) * .06 || 1; y0 -= pad; y1 += pad;
   const X = x => P.l + (x - x0) / (x1 - x0 || 1) * (W - P.l - P.r), Y = y => P.t + (1 - (tf(y) - y0) / (y1 - y0)) * (H - P.t - P.b);
   const fmt = opts.fmt || (v => PA.num(v, 0));
+  { const lw = Math.max(...[0, 1, 2, 3, 4].map(i => String(fmt(log ? 10 ** (y0 + (y1 - y0) * i / 4) : y0 + (y1 - y0) * i / 4)).length)); P.l = Math.max(44, Math.min(90, Math.round(lw * 6.4 + 8))); }   /* eksen yazısı kesilmesin */
   let g = "";
   for (let i = 0; i <= 4; i++) { const yv = y0 + (y1 - y0) * i / 4; const v = log ? 10 ** yv : yv; const yy = P.t + (1 - i / 4) * (H - P.t - P.b);
     g += `<line x1="${P.l}" x2="${W - P.r}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${P.l - 6}" y="${yy + 4}" text-anchor="end">${fmt(v)}</text>`; }
   const M = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
-  for (let i = 0; i <= 4; i++) { const t = x0 + (x1 - x0) * i / 4; const d = new Date(t);
-    g += `<text x="${X(t)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === 4 ? "end" : "middle"}">${M[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</text>`; }
+  const NX = W - P.l - P.r < 260 ? 2 : W - P.l - P.r < 420 ? 3 : 4;   /* dar ekranda tarih etiketleri üst üste binmesin */
+  for (let i = 0; i <= NX; i++) { const t = x0 + (x1 - x0) * i / NX; const d = new Date(t);
+    g += `<text x="${X(t)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === NX ? "end" : "middle"}">${x1 - x0 < 150 * 864e5 ? d.getUTCDate() + " " + M[d.getUTCMonth()] : M[d.getUTCMonth()] + " " + String(d.getUTCFullYear()).slice(2)}</text>`; }
   (opts.vlines || []).forEach(v => { const x = X(+new Date(v.x)); if (x < P.l || x > W - P.r) return;
     g += `<line x1="${x}" x2="${x}" y1="${P.t}" y2="${H - P.b}" stroke="${v.color || "var(--muted)"}" stroke-dasharray="3 3"/><text x="${x + 3}" y="${P.t + 10}" style="fill:${v.color || "var(--muted)"}">${esc(v.label || "")}</text>`; });
   const bands = (opts.bands || []).map(b => { const top = b.hi.map(d => `${X(+new Date(d[0])).toFixed(1)},${Y(d[1]).toFixed(1)}`); const bot = b.lo.map(d => `${X(+new Date(d[0])).toFixed(1)},${Y(d[1]).toFixed(1)}`).reverse();

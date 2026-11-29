@@ -6,7 +6,12 @@ name: derin-veriler
 on:
   schedule:
     - cron: "41 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      gunluk:
+        description: "Günlük verileri de şimdi güncelle (normalde yalnızca 04:41 UTC çalışmasında)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -27,6 +32,15 @@ jobs:
         run: |
           hm=$(( 10#$(date -u +%H) * 60 + 10#$(date -u +%M) + 180 )); dow=$(date -u +%u)
           if [ "$dow" -le 5 ] && [ "$hm" -ge 590 ] && [ "$hm" -le 1110 ]; then python3 scripts/bist_live.py || true; else echo "borsa kapalı, atlandı"; fi
+      - name: Günlük veriler (günde bir kez, 04 UTC; piyasa tablosu, Metric, zincirler, BIST günlük, Pro metrikler, likidasyonlar)
+        env:
+          GUNLUK: ${{ inputs.gunluk }}
+        run: |
+          if [ "$(date -u +%H)" = "04" ] || [ "$GUNLUK" = "true" ]; then
+            for s in daily_update metric chains bist pfcf pro_metrics liqagg llama_map efe_wallet spx; do
+              if [ -f "scripts/$s.py" ]; then echo "== $s"; timeout 600 python3 "scripts/$s.py" > /dev/null || echo "$s hata verdi, önceki veri korunur"; fi
+            done
+          else echo "günlük adım yalnızca 04 UTC'de"; fi
       - name: Opsiyon piyasası derinliği
         run: python3 scripts/options_deep.py || true
       - name: Ek derin veri betikleri (varsa)
@@ -47,7 +61,7 @@ jobs:
         run: |
           git config user.name "portfoy-asistani-bot"
           git config user.email "portfoy-asistani-bot@users.noreply.github.com"
-          git add data/optdeep.json data/deep_*.json data/risex.json data/ozel.json data/xfeed.json data/intel.json data/analysts.json data/alerts_state.json data/news_live.json data/bist_live.json 2>/dev/null || true
+          git add data/*.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "değişiklik yok"; exit 0; fi
           git commit -m "Derin veriler güncellendi"
           for i in 1 2 3; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done

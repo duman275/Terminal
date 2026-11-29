@@ -581,7 +581,7 @@ async function loadSnap() { try { M.metricData = await PA.getJSON("data/metric.j
 PA.views.metric = () => { if (!L.started) { L.started = 1; loadSnap().then(render); live(); ST().wallets.forEach(w => query(w.address)); } render(); };
 let tick = 0; setInterval(() => { tick++; if (!document.hidden && (!$("#t-metric")?.hidden || tick % 8 === 0)) live(); }, 30e3);
 setTimeout(() => { loadSnap(); }, 4000);
-setInterval(() => { if (!document.hidden && L.lpStarted) lpAll(); }, 20e3);
+let lpN = 0; setInterval(() => { lpN++; if (!document.hidden && L.lpStarted && (!$("#t-metric")?.hidden || lpN % 15 === 0)) lpAll(); }, 20e3);
 setInterval(() => { if (!document.hidden && L.lpStarted && !$("#t-metric")?.hidden) lpQuick(); }, 10e3);
 setInterval(() => { if (!document.hidden && !$("#t-metric")?.hidden && L.sel) book(); }, 5e3);
 setInterval(() => { try { syncWeeks(); } catch { } }, 3600e3);

@@ -5,6 +5,12 @@
      emirleri fiyat kademesinde birleştirilir; her kademede borsa payı renkli çubuk, borsa bazında en iyi alış/satış ve derinlik. */
 "use strict";
 (() => {
+/* tema renkleri önbelleği: getComputedStyle tarayıcıyı stil hesabına zorlar; her çizimde değil, tema değişince ya da 3 sn'de bir okunur */
+let TC = null, TCk = "", TCat = 0;
+const themeC = () => { const d = document.documentElement, key = (d.getAttribute("data-theme") || "") + "|" + d.className, now = performance.now();
+  if (TC && key === TCk && now - TCat < 3000) return TC; const css = getComputedStyle(d), g = (n, f) => css.getPropertyValue(n).trim() || f;
+  TC = { ink: g("--ink", "#111"), mut: g("--muted", "#888"), line: g("--line", "#ddd"), bg: g("--bg", "#fff"), panel: g("--panel", "") || g("--bg", "#fff") }; TCk = key; TCat = now; return TC; };
+
 const { $ } = PA;
 const HL = "https://api.hyperliquid.xyz/info";
 const VC = new Proxy({}, { get: (_, k) => PA.exColor(k) });
@@ -48,7 +54,7 @@ PA.drawCandles = (cv, all, o = {}) => {
   let bb = null; if (I.has("bb")) { const m = sma(cl, 20); bb = m.map((v, i) => { if (v == null) return null; const w = cl.slice(i - 19, i + 1); const sd = Math.sqrt(w.reduce((s, x) => s + (x - v) ** 2, 0) / 20); return [v + 2 * sd, v - 2 * sd]; }); }
   const R = I.has("rsi") ? rsiF(cl) : null; let MC = null; if (I.has("macd")) { const e12 = ema(cl, 12), e26 = ema(cl, 26); const ml = cl.map((_, i) => e12[i] != null && e26[i] != null ? e12[i] - e26[i] : null); const first = ml.findIndex(x => x != null);
     const sg = first < 0 ? ml.map(() => null) : [...ml.slice(0, first).map(() => null), ...ema(ml.slice(first), 9)]; MC = ml.map((v, i) => v == null ? null : [v, sg[i], sg[i] == null ? null : v - sg[i]]); }
-  const css = getComputedStyle(document.documentElement); const ink = css.getPropertyValue("--ink").trim() || "#111", mut = css.getPropertyValue("--muted").trim() || "#888", line = css.getPropertyValue("--line").trim() || "#ddd", bg = css.getPropertyValue("--bg").trim() || "#fff";
+  const { ink, mut, line, bg } = themeC();
   const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 340; const mainH = o.h || 260, subH = 64; const H = mainH + (R ? subH : 0) + (MC ? subH : 0) + 18;
   cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px"; const g = cv.getContext("2d"); g.scale(dpr, dpr); if (o.bg) { g.fillStyle = o.bg; g.fillRect(0, 0, W, H); }
   const P = { l: 4, r: 64, t: 8 }; const pw = W - P.l - P.r, n = C.length; /* az mum varken (ör. 5 sn akış yeni başladığında) mumlar dev olmasın: en az 80 mumluk ölçek, mumlar sağa yaslı */ const slots = Math.max(n, Math.min(show, 80)), cw = pw / slots, x0 = P.l + (slots - n) * cw; const dg = o.digits ?? 4; const X = i => x0 + i * cw + cw / 2;
@@ -100,7 +106,11 @@ PA.drawCandles = (cv, all, o = {}) => {
   g.fillText("UTC", W - P.r + 4, H - 4);
   /* artı imleç için ölçek bilgisi; imleç ayrı katmanda çizilir (canlı güncellemede kaybolmaz) */
   cv._cx = { W, H, mainH, P, pw, x0, cw, n, C, lo, hi, pad, ph, dg, day, res: o.res, show, off, total: all.length, base: o.show || 150 };
-  if (cv._yax) { cv._yax.style.height = mainH + "px"; cv._yax.style.width = P.r + "px"; cv._yax.classList.toggle("man", !!Z.y); } PA._cross(cv);
+  /* yakınlaştırma düğmeleri ve fiyat ekseni şeridi grafiğin kendi konumuna göre (grafiğin üstünde düğme/başlık olan kartlarda da doğru yerde) */
+  const ot = cv.offsetTop, ol = cv.offsetLeft;
+  if (cv._yax) { const ax = cv._yax.style; ax.top = ot + "px"; ax.left = (ol + W - P.r) + "px"; ax.right = "auto"; ax.height = mainH + "px"; ax.width = P.r + "px"; cv._yax.classList.toggle("man", !!Z.y); }
+  if (cv._zbox) { const zb = cv._zbox.style; zb.top = (ot + 6) + "px"; zb.left = "auto"; zb.right = Math.max(0, (cv.offsetParent?.clientWidth || W) - ol - W + 70) + "px"; }
+  PA._cross(cv);
 };
 
 /* ---------------- yakınlaştırma / kaydırma ---------------- */
@@ -173,7 +183,7 @@ PA._cross = cv => {
   const i = Math.max(0, Math.min(n - 1, Math.round((h.x - x0 - cw / 2) / cw))); const k = C[i]; if (!k) return;
   const cx = x0 + i * cw + cw / 2, inMain = h.y >= P.t && h.y <= P.t + ph, cy = Math.max(P.t, Math.min(P.t + ph, h.y));
   const price = lo - pad + (P.t + ph - cy) / ph * (hi - lo + 2 * pad);
-  const css = getComputedStyle(document.documentElement); const ink = css.getPropertyValue("--ink").trim() || "#111", bg = css.getPropertyValue("--panel").trim() || css.getPropertyValue("--bg").trim() || "#fff", mut = css.getPropertyValue("--muted").trim() || "#888";
+  const { ink, panel: bg, mut } = themeC();
   g.save(); g.strokeStyle = mut; g.lineWidth = 1; g.setLineDash([4, 4]);
   g.beginPath(); g.moveTo(Math.round(cx) + .5, P.t); g.lineTo(Math.round(cx) + .5, H - 16); g.stroke();
   if (inMain) { g.beginPath(); g.moveTo(P.l, Math.round(cy) + .5); g.lineTo(W - P.r, Math.round(cy) + .5); g.stroke(); }
@@ -216,7 +226,7 @@ PA.liveChart = cfg => {
       sock(S.ws, "bnf", `wss://fstream.binance.com/market/stream?streams=${b}@aggTrade`, () => { }, m => { if (m.e === "aggTrade") onTrade(+m.p, +m.p * +m.q, m.m ? "sell" : "buy", "Binance F"); }, null, alive);
       sock(S.ws, "bns", `wss://stream.binance.com:9443/ws/${b}@aggTrade`, () => { }, m => { if (m.e === "aggTrade") onTrade(+m.p, +m.p * +m.q, m.m ? "sell" : "buy", "Binance"); }, null, alive); }
   }
-  let raf = 0, lastDraw = 0; const tick = () => { if (raf || Date.now() - lastDraw < 250) return; raf = requestAnimationFrame(() => { raf = 0; lastDraw = Date.now(); draw(); }); };
+  let raf = 0, lastDraw = 0; const tick = () => { if (raf || Date.now() - lastDraw < 800) return; raf = requestAnimationFrame(() => { raf = 0; lastDraw = Date.now(); draw(); }); };
   function shell() { const el = $(cfg.el); if (!el) return null; if (!el.querySelector("canvas")) el.innerHTML = `<div class="flex" style="flex-wrap:wrap;gap:6px"><div class="seg seg-sm">${Object.entries(RES).map(([k, v]) => `<button data-lc${cfg.key}="${k}" class="${S.res === k ? "on" : ""}">${v[1]}</button>`).join("")}</div><span class="sub" data-lcinfo></span></div><div class="mt">${PA.indBar(cfg.key)}</div><canvas class="mt" style="width:100%;display:block"></canvas><div class="sub mt" data-lcsrc></div>`; return el; }
   function draw() {
     const el = shell(); if (!el || PA.curTab?.() !== cfg.tab) return; const cv = el.querySelector("canvas"); const C = S.c; if (C.length < 2) return; const dg = cfg.digits ?? 4;

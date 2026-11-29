@@ -285,11 +285,16 @@ function renderStrip() {
   /* kayan şerit: iki özdeş kopya yan yana, iz %50 kayınca başa sarar (kesintisiz). İz öğesi korunur, yalnızca içerik güncellenir; fiyat yenilenirken kayma sıfırlanmaz */
   let tr = el.querySelector(".lv-track");
   if (!tr) { el.innerHTML = `<div class="lv-track"><div class="lv-copy"></div><div class="lv-copy" aria-hidden="true"></div></div>`; tr = el.querySelector(".lv-track"); }
-  const cp = tr.children; let one = html; PA.setHTML(cp[0], one);
+  const cp = tr.children; el.hidden = !html;
+  /* içerik aynıysa hiçbir şey ölçülmez/yazılmaz; değişince genişlik bir kez ölçülür */
+  if (tr._src === html) return; tr._src = html;
+  /* ölçüm (yerleşim hesabı) yalnızca öğe sayısı değişince ya da 30 sn'de bir; aradaki fiyat yenilemeleri ölçümsüz yazılır */
+  const n = (html.match(/lv-chip/g) || []).length, now = Date.now(), measure = tr._n !== n || now - (tr._mAt || 0) > 30e3;
+  if (!measure) { const one = html.repeat(tr._rep || 1); PA.setHTML(cp[0], one); PA.setHTML(cp[1], one); return; }
+  tr._n = n; tr._mAt = now; let one = html; PA.setHTML(cp[0], one);
   /* geniş ekranda liste şeritten kısaysa tekrarla (kayarken sonda boşluk kalmasın) */
-  const cw0 = cp[0].scrollWidth, ew = el.clientWidth; if (html && cw0 && cw0 < ew) { one = html.repeat(Math.ceil(ew / cw0)); PA.setHTML(cp[0], one); }
+  const cw0 = cp[0].scrollWidth, ew = el.clientWidth; tr._rep = html && cw0 && cw0 < ew ? Math.ceil(ew / cw0) : 1; if (tr._rep > 1) { one = html.repeat(tr._rep); PA.setHTML(cp[0], one); }
   PA.setHTML(cp[1], one);
-  el.hidden = !html;
   /* hız sabit (~45 px/sn); içerik genişliği değişince süre güncellenir */
   const w = cp[0].scrollWidth; if (w && Math.abs((tr._w || 0) - w) > 20) { tr._w = w; tr.style.setProperty("--dur", Math.max(20, w / 45).toFixed(1) + "s"); }
 }

@@ -84,7 +84,7 @@ async function restParadex() {
 }
 
 /* ---- WebSocket'ler: ortak yeniden bağlanma (artan bekleme) ve sessizlik bekçisi ---- */
-function retry(name, fn) { if (document.hidden) return; const n = O.tries[name] = (O.tries[name] || 0) + 1; clearTimeout(O["rt" + name]); O["rt" + name] = setTimeout(fn, Math.min(30e3, 2e3 * 2 ** Math.min(n - 1, 4))); }
+function retry(name, fn) { if (document.hidden || !O.active) return; const n = O.tries[name] = (O.tries[name] || 0) + 1; clearTimeout(O["rt" + name]); O["rt" + name] = setTimeout(fn, Math.min(30e3, 2e3 * 2 ** Math.min(n - 1, 4))); }
 function opened(name) { O.ok[name] = true; O.tries[name] = 0; O.err[name] = null; O.lastMsg[name] = Date.now(); status(); }
 function wsDeribit() {
   if (O.ws.Deribit && O.ws.Deribit.readyState <= 1) return;
@@ -133,20 +133,22 @@ function connect() {
   if (!O.timers.length) {
     /* WebSocket'i açılamayan borsa hızlı REST ile yoklanır: opsiyon sekmesi açıkken OKX/Deribit 2 sn, Paradex 3 sn; arka planda 10/20 sn.
        (Paradex WebSocket'i ikili biçimde ve tarayıcıya kapalı; OKX WebSocket'i 8443 portunu kullanır, bazı ağlar engeller.) */
-    let sec = 0; O.timers.push(setInterval(() => { if (document.hidden) return; sec++; const on = PA.curTab?.() === "opsiyon";
+    let sec = 0; O.timers.push(setInterval(() => { if (document.hidden || !O.active) return; sec++; const on = PA.curTab?.() === "opsiyon";
       const due = (k, fast, slow) => { const iv = on ? fast : slow; if (sec % iv) return false; if (O.busy[k]) return false; return true; };
       const run = (k, f) => { O.busy[k] = true; f().then(() => { O.poll[k] = Date.now(); tick(); status(); }).finally(() => { O.busy[k] = false; }); };
       if (!O.ok.Deribit && due("Deribit", 2, 10)) run("Deribit", restDeribit);
       if (!O.ok.OKX && due("OKX", 2, 10)) run("OKX", restOkx);
       if (due("Paradex", 3, 20)) run("Paradex", restParadex); }, 1e3));
     /* bekçi: 90 sn hiç mesaj gelmeyen bağlantı "asılı" sayılır, kapatılıp yeniden açılır */
-    O.timers.push(setInterval(() => { if (document.hidden) return; for (const [k, f] of Object.entries(WS)) { const w = O.ws[k];
+    O.timers.push(setInterval(() => { if (document.hidden || !O.active) return; for (const [k, f] of Object.entries(WS)) { const w = O.ws[k];
       if (w && w.readyState === 1 && Date.now() - (O.lastMsg[k] || 0) > 90e3) { try { w.close(); } catch { } } else if (!w || w.readyState > 1) f(); } status(); }, 15e3));
   }
 }
 
 /* ---------------- arayüz ---------------- */
-let raf = 0; const tick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (PA.curTab?.() === "opsiyon") render(); }); };
+/* çizim en fazla saniyede bir (her işlemde tablo baştan yazılıp telefonda donma yapmasın) */
+let raf = 0, rT = 0, lastR = 0; const tick = () => { if (raf || rT || PA.curTab?.() !== "opsiyon") return; const w = Math.max(0, 1000 - (Date.now() - lastR));
+  rT = setTimeout(() => { rT = 0; raf = requestAnimationFrame(() => { raf = 0; lastR = Date.now(); if (PA.curTab?.() === "opsiyon" && !document.hidden) render(); }); }, w); };
 const ago = ts => { const s = Math.max(0, Math.round((Date.now() - ts) / 1000)); return s < 60 ? s + " sn" : s < 3600 ? Math.round(s / 60) + " dk" : Math.round(s / 3600) + " sa"; };
 const status = () => { const el = $("#olStatus"); if (!el) return;
   el.innerHTML = SRC.map(s => { const on = O.ok[s], lt = O.last[s];
@@ -165,7 +167,7 @@ function render() {
   const exps = [...new Set(all.filter(t => O.filter === "ALL" || t.a === O.filter).map(t => t.exp))].sort((x, y) => expTs(x) - expTs(y));
   const es = $("#olExp"); if (es) { const cur = O.exp || "ALL"; es.innerHTML = `<option value="ALL">Tüm vadeler</option>` + exps.map(e => `<option value="${esc(e)}" ${e === cur ? "selected" : ""}>${esc(e)}</option>`).join(""); if (cur !== "ALL" && !exps.includes(cur)) O.exp = "ALL"; }
   const ok = t => (O.filter === "ALL" || t.a === O.filter) && (O.src === "ALL" || t.src === O.src) && (!O.exp || O.exp === "ALL" || t.exp === O.exp);
-  const list = all.filter(t => ok(t) && t.ntl >= O.min).slice(0, 120);
+  const list = all.filter(t => ok(t) && t.ntl >= O.min).slice(0, 60);
   const rg = $("#olRegime"); if (rg) PA.setHTML(rg, regime());
   /* varlık kartları: son 1 saat yön dengesi + piyasa yapıcı gamma etkisi */
   const win = all.filter(t => now - t.ts < 3600e3 && (O.src === "ALL" || t.src === O.src));
@@ -190,9 +192,13 @@ function render() {
 }
 PA.renderOptLive = render;
 function stop() { for (const k of Object.keys(O.ws)) { const w = O.ws[k]; if (w) { w.onclose = null; try { w.close(); } catch { } } O.ok[k] = false; } O.ws = {}; clearInterval(O.dvPing); clearInterval(O.okPing); }
-document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else { O.tries = {}; connect(); } });
-window.addEventListener("online", () => { O.tries = {}; connect(); });
-PA.optLiveStart = connect;
+document.addEventListener("visibilitychange", () => { if (document.hidden) { stop(); O.active = false; } });
+window.addEventListener("online", () => { if (O.active) { O.tries = {}; connect(); } });
+/* bağlantılar yalnızca Opsiyon sekmesi açıkken: sekmeden çıkınca 60 sn sonra kapanır (diğer sekmelerde işlemci ve pil harcamasın) */
+let offT = 0; PA.optLiveStart = () => { };
+setInterval(() => { const on = PA.curTab?.() === "opsiyon" && !document.hidden;
+  if (on) { clearTimeout(offT); offT = 0; if (!O.active) { O.active = true; O.tries = {}; connect(); } }
+  else if (O.active && !offT) offT = setTimeout(() => { offT = 0; if (PA.curTab?.() !== "opsiyon") { O.active = false; stop(); } }, 60e3); }, 1000);
 setInterval(() => { if (!document.hidden && PA.curTab?.() === "opsiyon") { const ls = $("#olLast"); const t = O.trades.reduce((m, x) => Math.max(m, x.ts), 0); if (ls && t) ls.textContent = `son işlem ${ago(t)} önce · ${O.trades.length} işlem hafızada`; } }, 1000);
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-olf]"); if (b) { O.filter = b.dataset.olf; PA.$$("[data-olf]").forEach(x => x.classList.toggle("on", x === b)); render(); }

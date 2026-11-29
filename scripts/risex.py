@@ -273,7 +273,7 @@ def main():
             x["label"] = w.get("label")
             ws.append(x)
         except Exception as e:  # noqa
-            print("risex cüzdan hata", w.get("address"), e, file=sys.stderr)
+            print("risex cüzdan hata", (w.get("label") and "etiketli cüzdan") or "cüzdan", type(e).__name__, file=sys.stderr)   # adres kayda yazılmaz (Actions kayıtları herkese açık)
     # ücret oranı: bağlı cüzdanların hacim ağırlıklı gerçek ücret oranı (maker+taker karışımı), yoksa %0,02
     fv = sum(w["stats"]["volume"] for w in ws); ff = sum(w["stats"]["fees"] for w in ws)
     fr = ff / fv if fv > 1e5 else 0.0002

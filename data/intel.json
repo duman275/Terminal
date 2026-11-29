@@ -126,21 +126,17 @@
   {
    "id": "loukas",
    "name": "Bob Loukas",
-   "date": "2026-11-16",
-   "stance": 0,
-   "summary": "16 Kasım'da Temmuz dibini yeni döngünün başlangıcı saydı ('yeni döngünün 4. ayındayız'); bu dibin uzun süre altında kalınmasını 'felaket döngü' sinyali olarak tanımladı. BTC 21 Kasım'da 55,1 bin $ ile bu dibin altına fitil attı ama günlük kapanışla kalıcı kırılma yok; Loukas'ın bu harekete yanıtı bulunamadı. Ekim'deki '45 gün içinde 79,6 bin $ üstünde kal' eşiği tutmadı.",
+   "date": "2026-10-23",
+   "stance": -1,
+   "summary": "23 Ekim'de BTC'nin yeni yükseliş trendini doğrulaması için ~45 gün içinde 79,6 bin $ üstünde tutunması gerektiğini söyledi (son tarih Aralık başı). Fiyat o zamandan beri 60 bin $ civarına düştüğü için bu koşul sağlanmadı; Haziran'daki ana senaryosu da döngü dibinin Ekim-Kasım (Aralık da olası) penceresinde oluşmasıydı.",
    "sources": [
     {
-     "title": "Gokhshtein – Temmuz dibinin altı felaket döngü (16.11.2026)",
-     "url": "https://gokhshtein.com/news/2026-11-16-bob-loukas-warns-bitcoin-below-july-lows-could-show"
+     "title": "edgeX: Bob Loukas, BTC'ye 79.600 $ üstü için 45 gün verdi",
+     "url": "https://pro.edgex.exchange/en-US/news/article/bitcoin-45-day-uptrend-window-79600"
     },
     {
-     "title": "Bob Loukas X – Eylül kapanışı yeni döngü teyidi",
-     "url": "https://x.com/BobLoukas/status/2105699317004583026"
-    },
-    {
-     "title": "TokenPost – Loukas 79,6 bin $ eşiği",
-     "url": "https://www.tokenpost.com/news/investing/38378"
+     "title": "Crypto News Australia: Loukas, dört yıllık döngü yolunda",
+     "url": "https://cryptonews.com.au/news/bitcoins-four-year-cycle-is-still-on-track-says-bob-loukas-despite-market-dip-134013/"
     }
    ]
   },

@@ -1,5 +1,6 @@
 # Quantico günlük veriler: piyasa tablosu, Metric, zincirler, BIST günlük, nakit akışı, DefiLlama eşlemesi, SPX, Pro metrikler, OI dağılımı.
-# Günde bir kez (04:23 UTC) tek iş; elle de çalıştırılabilir. Her betik en fazla 5 dakika; biri takılsa da diğerleri ve kayıt sürer.
+# Günde bir kez (04:23 UTC) tek iş; elle de çalıştırılabilir. Her betiğin kendi süre sınırı var (açık API hız sınırları nedeniyle
+# piyasa tablosu ~10 dk sürebilir); biri takılsa da diğerleri ve kayıt sürer.
 # GitHub Actions kuralları: döngü yok, kendini tetikleme yok, günde 1 çalıştırma.
 name: gunluk-veriler
 on:
@@ -14,18 +15,20 @@ concurrency:
 jobs:
   guncelle:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Günlük betikler (önemli ve hızlı olanlar önce)
-        timeout-minutes: 38
+        timeout-minutes: 68
         continue-on-error: true
         run: |
-          for s in metric daily_update chains bist llama_map efe_wallet spx pfcf pro_metrics liqagg; do
-            if [ -f "scripts/$s.py" ]; then echo "== $s"; timeout 300 python3 "scripts/$s.py" > /dev/null && echo "$s tamam" || echo "$s hata ya da süre doldu, önceki veri korunur"; fi
+          # betik:süre(sn)
+          for e in metric:300 daily_update:900 chains:300 bist:300 llama_map:120 efe_wallet:120 spx:300 pfcf:600 pro_metrics:480 liqagg:300; do
+            s=${e%%:*}; t=${e##*:}
+            if [ -f "scripts/$s.py" ]; then echo "== $s"; timeout "$t" python3 "scripts/$s.py" > /dev/null && echo "$s tamam" || echo "$s hata ya da süre doldu, önceki veri korunur"; fi
           done
       - name: Değişiklikleri kaydet
         if: ${{ always() }}

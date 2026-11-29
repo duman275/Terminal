@@ -53,7 +53,7 @@ function applyLogo() {
 }
 /* gizlenebilir sekmeler (Panel ve Ayarlar hep görünür); seçim yalnızca bu cihazda */
 /* kişisel sekmeler: sahip olmayan cihazda hiçbir yoldan görünmez (Ayarlar listesinde de yok) */
-const PRIV = ["spx", "var", "metric"];
+const PRIV = ["spx", "var", "metric", "airdrop"];   /* yalnızca sahibin cihazında görünen sekmeler (yeni kurulumda gizli) */
 const owner = () => S.settings.owner === true || !!PA.ozelOpen?.();
 const hidden = () => { const h = Array.isArray(S.settings.hideTabs) ? S.settings.hideTabs : []; return owner() ? h : [...new Set([...h, ...PRIV])]; };
 PA.tabHidden = t => hidden().includes(t);

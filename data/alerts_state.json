@@ -2,202 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1795525974.633681,
-    59859.0
-   ],
-   [
-    1795526919.5169506,
-    60150.9
-   ],
-   [
-    1795527833.5353584,
-    60124.0
-   ],
-   [
-    1795528741.1655293,
-    59979.0
-   ],
-   [
-    1795529655.3936057,
-    60311.0
-   ],
-   [
-    1795530579.8193471,
-    60399.0
-   ],
-   [
-    1795531481.1645644,
-    60379.0
-   ],
-   [
-    1795532391.353642,
-    60437.0
-   ],
-   [
-    1795533498.667346,
-    59738.0
-   ],
-   [
-    1795534220.3308828,
-    59844.0
-   ],
-   [
-    1795535099.952774,
-    59663.0
-   ],
-   [
-    1795536052.3981543,
-    59699.0
+    1795938944.7656639,
+    59382.0
    ]
   ],
   "ETH": [
    [
-    1795525974.633681,
-    1685.4
-   ],
-   [
-    1795526919.5169506,
-    1694.5
-   ],
-   [
-    1795527833.5353584,
-    1694.2
-   ],
-   [
-    1795528741.1655293,
-    1689.35
-   ],
-   [
-    1795529655.3936057,
-    1696.6
-   ],
-   [
-    1795530579.8193471,
-    1697.52
-   ],
-   [
-    1795531481.1645644,
-    1693.8
-   ],
-   [
-    1795532391.353642,
-    1693.61
-   ],
-   [
-    1795533498.667346,
-    1676.13
-   ],
-   [
-    1795534220.3308828,
-    1677.3
-   ],
-   [
-    1795535099.952774,
-    1674.1
-   ],
-   [
-    1795536052.3981543,
-    1677.3
+    1795938944.7656639,
+    1648.4
    ]
   ],
   "SOL": [
    [
-    1795525974.633681,
-    69.804
-   ],
-   [
-    1795526919.5169506,
-    69.903
-   ],
-   [
-    1795527833.5353584,
-    69.975
-   ],
-   [
-    1795528741.1655293,
-    69.752
-   ],
-   [
-    1795529655.3936057,
-    69.985
-   ],
-   [
-    1795530579.8193471,
-    70.124
-   ],
-   [
-    1795531481.1645644,
-    69.763
-   ],
-   [
-    1795532391.353642,
-    69.9222
-   ],
-   [
-    1795533498.667346,
-    68.813
-   ],
-   [
-    1795534220.3308828,
-    68.742
-   ],
-   [
-    1795535099.952774,
-    68.7392
-   ],
-   [
-    1795536052.3981543,
-    69.004
+    1795938944.7656639,
+    70.741
    ]
   ],
   "HYPE": [
    [
-    1795525974.633681,
-    62.109
-   ],
-   [
-    1795526919.5169506,
-    62.236
-   ],
-   [
-    1795527833.5353584,
-    62.392
-   ],
-   [
-    1795528741.1655293,
-    62.31
-   ],
-   [
-    1795529655.3936057,
-    62.566
-   ],
-   [
-    1795530579.8193471,
-    62.574
-   ],
-   [
-    1795531481.1645644,
-    62.267
-   ],
-   [
-    1795532391.353642,
-    62.246
-   ],
-   [
-    1795533498.667346,
-    61.098
-   ],
-   [
-    1795534220.3308828,
-    60.9744
-   ],
-   [
-    1795535099.952774,
-    60.951
-   ],
-   [
-    1795536052.3981543,
-    61.1425
+    1795938944.7656639,
+    62.801
    ]
   ]
  },
@@ -208,33 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "1h:BTC:498686": 1795270381.6520383,
-  "opt:472009831": 1795270381.6520383,
-  "opt:472010698": 1795270381.6520383,
-  "opt:472013142": 1795270381.6520383,
-  "opt:472013965": 1795270381.6520383,
-  "opt:472052496": 1795272630.2629256,
-  "opt:472055035": 1795272630.2629256,
-  "opt:472059389": 1795272630.2629256,
-  "opt:472059390": 1795272630.2629256,
-  "opt:472226366": 1795293001.6462998,
-  "news:https://www.aa.com.tr/tr/dunya/arap-koalisyonu-husilerin-suudi-arabistanin-baskenti-riyada-yonelik-iha-saldirisi-engellendi/4133206": 1795293001.6462998,
-  "news:https://www.aa.com.tr/tr/dunya/isgal-altindaki-dogu-kuduste-duzenlenen-silahli-saldirida-filistinli-bir-cocuk-hayatini-kaybetti/4132858": 1795293001.6462998,
-  "news:https://cointelegraph.com/magazine/binances-65b-freeze-order-hong-kong-suspicious-of-hype-asia-express?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795293001.6462998,
-  "news:https://www.aa.com.tr/tr/dunya/gazzede-350-bin-aile-kis-kosullarinda-barinma-mucadelesi-veriyor/4132890": 1795293001.6462998,
-  "news:https://www.aa.com.tr/tr/dunya/israilin-gazze-seridine-yonelik-saldirisinda-4-kisi-hayatini-kaybetti-15-kisi-yaralandi/4132744": 1795293001.6462998,
-  "opt:472284266": 1795305884.124106,
-  "opt:472284267": 1795305884.124106,
-  "news:https://news.google.com/rss/articles/CBMioAFBVV95cUxPcXM3WU9YdVg3YWNNU0w3TkMtOFNHOENwb21uTHU4dk1PaE5maUNuQXFHSEZPZk9VZ3REanB3QzZNNGFoWW5iNDQyLU4taDlrd1hvTnJjYWU2SG1CYl9kTVlSaXg0T1ljQVZ2dnpvb09oRG84WEd": 1795305884.124106,
-  "news:https://cryptoslate.com/hackers-swapped-a-hosted-deepseek-model-for-53-hours-and-stripped-away-its-safety-protections/": 1795305884.124106,
-  "news:https://news.google.com/rss/articles/CBMidkFVX3lxTE1kWWVMWWJPak9qYWZNbC1tREZUWjU3anZkamxqcGhTY0xyYVRiXzFuV0lYTGM1YnVCNnlVTjZWN2lnSThMN295dk9ZUjlrRXVzNE1yV2RzWGkzcU1Vc0pnU2VQOGdoRGJBNTBvLVE0X0xoOFlJUFE": 1795305884.124106,
-  "news:https://news.google.com/rss/articles/CBMidkFVX3lxTFBlT08yZlNDaE13Y0J1VWpGcHM3cDFjd21VeUdROEU1UEhOQ2h5TVdORmdFR003UUZTOWFUYk5aOWhKN2VjUTFtbnBuSE1WRHdqTmhtZGd4ZThnZDZtMlRpSlJrSUVLbVAtZmowQWtQNFZmMzNONXc": 1795305884.124106,
-  "news:https://news.google.com/rss/articles/CBMipwFBVV95cUxQVjByYldta2VxREVTOElWWWgyUno0TDdnNU03ZWUyUnpYSVZKc3oxeVV6dlZabXdxbjZidHJERzRpdDFneEZGYWpjRkRMcDN5ZGd1cEZ5Y0NKUmxsVDh2OFI2MHBMeGpHVGNJOGFkZ0ZHUzlQeHh": 1795305884.124106,
-  "news:https://tr.beincrypto.com/chainflip-ikinci-somuru-token-dususu/": 1795329597.0088043,
-  "news:https://beincrypto.com/chainflip-second-exploit-token-slides/": 1795329597.0088043,
-  "news:https://cointelegraph.com/news/chainflip-12m-crypto-hack-10-percent-bounty?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795329597.0088043,
-  "news:https://news.google.com/rss/articles/CBMi2wFBVV95cUxPWm5tWUdtNjlMRnFKSTNLalRyRTFwMmktZkpHX3JyV0hybzVVb0dLbzhUZmpTZkNvRFdNMFVvVFdiRmpWSkpPeERtRXM1YjZrSWd5X0JnX19tQWUtMDZqUmxGWmstaGRLdXg0anNnUFlGSnhPZ3N": 1795329597.0088043,
-  "news:https://news.google.com/rss/articles/CBMivwFBVV95cUxPSzJFZTdyNC1MRHc1WHFzeGhBZjV6c0o2LWgwbWstTkRUekE2djRnOGNqdE84LWpfVkx6SEpmakxvZ1k5LXYtTzd5dC1WT0Ztd1IxaGZaRXFHT29nR0d6clRSbEVBWDlfMUtqY1pTcUdwQ1NMWUV": 1795329597.0088043,
   "news:https://cointelegraph.com/news/upbit-bithumb-suspend-cyber-transfers-bridge-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795359497.1182315,
   "news:https://beincrypto.com/bitcoin-events-thanksgiving-week-pce-expiry/": 1795359497.1182315,
   "news:https://news.google.com/rss/articles/CBMipwFBVV95cUxOTnhpeHNJeUFaLTh2bFhySW01R3g5T3BSTzhUUWJqMHBwcUJDWVc0YWlzSjh1cTJEUm9ISFV3cURMUW56NWVfVEJSODhwYUhwTEVrMFZwNWZYMlhGUWpfd1FxNnVvSjhFUm03SG5ieTRUNVk2TnF": 1795359497.1182315,
@@ -467,7 +264,12 @@
   "news:https://bitcoinmagazine.com/news/doj-forfeit-usdc-binance-hack": 1795530579.8193471,
   "news:https://www.coindesk.com/business/2026/11/23/cathie-wood-s-ark-invest-pulls-the-plug-on-two-planned-crypto-etfs": 1795532391.353642,
   "news:https://news.google.com/rss/articles/CBMirwFBVV95cUxQMXNwczA3UnBXU0pkNEhFN2dRQzN0M0JuZFdBMWs5cVZpR2dGTk1wajBGdXczNlBVZTl3UlpacF9iUU9HdVdCWDVXazlKbWtfaFZVYV9ibzNTa29wRmE1VVdpb05VTlN5OEFxUXBtZmhRTmE4Nk4": 1795532391.353642,
-  "news:https://news.google.com/rss/articles/CBMinAFBVV95cUxNOEpTLUktQnBPUmk2UXA1Ykt3dEM3am45YWM0VGtGM1dMNzZnOGFYSlQ5cW1PTzRTa19SVkJNaWxjaXRnV0hISllEUW9BZWJYWUJJVmR0dVFDTFFocXF0NXBvTFB6VE1Hc2wxMG12aFM0N3RIc3F": 1795534220.3308828
+  "news:https://news.google.com/rss/articles/CBMinAFBVV95cUxNOEpTLUktQnBPUmk2UXA1Ykt3dEM3am45YWM0VGtGM1dMNzZnOGFYSlQ5cW1PTzRTa19SVkJNaWxjaXRnV0hISllEUW9BZWJYWUJJVmR0dVFDTFFocXF0NXBvTFB6VE1Hc2wxMG12aFM0N3RIc3F": 1795534220.3308828,
+  "news:https://www.aa.com.tr/tr/dunya/belcikada-120den-fazla-belediye-siber-saldiridan-etkilenmis-olabilir/4141638": 1795938944.7656639,
+  "news:https://www.bloomberght.com/abd-hava-kuvvetleri-nin-ana-bulut-sistemine-siber-saldiri-3795985": 1795938944.7656639,
+  "news:https://news.google.com/rss/articles/CBMiVkFVX3lxTFBEZGxOYS1XU3Z4SkdSc2c4SHQxUGJmRndOYU0wbS1TdUpFYnZEblp1cmpScGxBTkJ4dVAxV09xZVo4NGxxWW9SX01MWnpPSFRzc2wwNllR?oc=5": 1795938944.7656639,
+  "news:https://cointelegraph.com/news/binance-completes-withdrawal-recovery-four-weeks-after-63b-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795938944.7656639,
+  "news:https://decrypt.co/384027/uk-regulator-cites-binance-hack-as-it-plans-tougher-defi-rules-than-us-and-eu-report": 1795938944.7656639
  },
  "x": {
   "intocryptoverse": {
@@ -490,30 +292,37 @@
    "ok": 1795533498.667346,
    "n": 0,
    "err": "HTTPError",
-   "errAt": 1795535099.952774
+   "errAt": 1795938944.7656639
   },
   "Efloud": {
    "ok": 1795511358.6029599,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1795535099.952774
+   "errAt": 1795938944.7656639
   },
   "benjamincowen": {
    "ok": 1795511358.6029599,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1795536052.3981543
+   "errAt": 1795938944.7656639
   },
   "metricxyz": {
    "ok": 1795511358.6029599,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1795536052.3981543
+   "errAt": 1795938944.7656639
   }
  },
- "lastRun": "2026-11-24T16:02:34+00:00",
+ "lastRun": "2026-11-29T07:57:13+00:00",
  "lastSent": [
-  "Haber · HYPE, Perp DEX"
+  "Efe Bulduk: XAU LONG kapattı",
+  "Efe Bulduk: ANTHROPIC LONG kapattı",
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "Haber · HYPE, Listeleme",
+  "Haber · BTC, Hack",
+  "Haber · Düzenleme, Hack",
+  "2 saatlik haber raporu: 32 haber, ton karışık"
  ],
- "xrr": 3
+ "xrr": 1
 }

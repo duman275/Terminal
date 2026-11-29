@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+# Kişisel cüzdan listesi depoya girmez (RISEX_WALLETS gizli ayarını kullan)
+data/risex_wallets.json

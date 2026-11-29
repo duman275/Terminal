@@ -1,0 +1,41 @@
+# Portföy Asistanı arka plan bildirimleri: saatte bir (saatin 8. dakikasında; GitHub Actions kullanım kuralları nedeniyle 15 dakikadan saatliğe indirildi) piyasa olaylarını ve analist X paylaşımlarını kontrol eder,
+# yeni bir şey varsa ntfy.sh üzerinden telefona bildirim gönderir; X paylaşımlarını data/xfeed.json dosyasına yazar.
+name: bildirimler
+on:
+  schedule:
+    - cron: "8 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: bildirimler
+  cancel-in-progress: false
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kripto kategorilerini güncelle
+        run: python3 scripts/categories.py || true
+      - name: Derive opsiyon özetini güncelle
+        run: python3 scripts/derive.py || true
+      - name: RISEx verisini güncelle
+        run: python3 scripts/risex.py || true
+      - name: Hyperliquid ve Variational verisini güncelle
+        run: python3 scripts/hype.py || true; python3 scripts/var.py || true
+      - name: Kontrol et ve bildir
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 scripts/alerts.py
+      - name: Değişiklikleri kaydet
+        run: |
+          git config user.name "portfoy-asistani-bot"
+          git config user.email "portfoy-asistani-bot@users.noreply.github.com"
+          git add data/xfeed.json data/alerts_state.json data/categories.json data/derive.json data/efe_wallet.json data/risex.json data/spx.json data/hype.json data/var.json
+          if git diff --cached --quiet; then echo "değişiklik yok"; exit 0; fi
+          git commit -m "Bildirim durumu ve X paylaşımları güncellendi"
+          for i in 1 2 3; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done

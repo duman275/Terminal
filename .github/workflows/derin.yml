@@ -1,0 +1,53 @@
+# Quantico veri görevi: opsiyon piyasası derinliği (Deribit), zincir üstü ve balina istihbaratı, son dakika haberleri,
+# borsa açıkken BIST fiyatları. Saatte bir kez çalışır (tek iş, birkaç dakika); elle de çalıştırılabilir.
+# GitHub Actions kullanım kuralları: kendini yeniden tetikleyen döngü, sürekli çalışan iş ya da dakikalık zamanlama YOK.
+# Canlı (saniyelik) veriler tarayıcıda doğrudan borsalardan alınır; bu görev yalnızca tarayıcının alamadığı verileri hazırlar.
+name: derin-veriler
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: derin-veriler
+  cancel-in-progress: false
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Son dakika haberleri
+        run: python3 scripts/news_live.py || true
+      - name: BIST fiyatları (yalnızca hafta içi borsa saatlerinde, TSİ 09:50-18:30)
+        run: |
+          hm=$(( 10#$(date -u +%H) * 60 + 10#$(date -u +%M) + 180 )); dow=$(date -u +%u)
+          if [ "$dow" -le 5 ] && [ "$hm" -ge 590 ] && [ "$hm" -le 1110 ]; then python3 scripts/bist_live.py || true; else echo "borsa kapalı, atlandı"; fi
+      - name: Opsiyon piyasası derinliği
+        run: python3 scripts/options_deep.py || true
+      - name: Ek derin veri betikleri (varsa)
+        env:
+          COINALYZE_KEY: ${{ secrets.COINALYZE_KEY }}
+        run: for s in scripts/deep_*.py; do if [ -f "$s" ]; then python3 "$s" || true; fi; done
+      - name: RISEx cüzdanları (şifreli; adresler RISEX_WALLETS gizli ayarından)
+        env:
+          RISEX_WALLETS: ${{ secrets.RISEX_WALLETS }}
+        run: |
+          if [ -n "$RISEX_WALLETS" ]; then pip install -q cryptography && python3 scripts/risex.py || true; else echo "RISEX_WALLETS yok, atlandı"; fi
+      - name: Özel analist verisini şifreli dosyaya ayıkla (OZEL_ANAHTAR)
+        env:
+          OZEL_ANAHTAR: ${{ secrets.OZEL_ANAHTAR }}
+        run: |
+          if [ -n "$OZEL_ANAHTAR" ]; then pip install -q cryptography && python3 scripts/ozel.py ayikla || true; else echo "OZEL_ANAHTAR yok, atlandı"; fi
+      - name: Değişiklikleri kaydet
+        run: |
+          git config user.name "portfoy-asistani-bot"
+          git config user.email "portfoy-asistani-bot@users.noreply.github.com"
+          git add data/optdeep.json data/deep_*.json data/risex.json data/ozel.json data/xfeed.json data/intel.json data/analysts.json data/alerts_state.json data/news_live.json data/bist_live.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "değişiklik yok"; exit 0; fi
+          git commit -m "Derin veriler güncellendi"
+          for i in 1 2 3; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done

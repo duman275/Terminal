@@ -1,0 +1,43 @@
+name: surum-yayinla
+# Masaüstü taslak sürümünü herkese açık yayınlar ve istenirse diğer taslakları siler.
+# Yalnızca elle başlatılır (Actions → surum-yayinla → Run workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      etiket:
+        description: "Yayınlanacak taslağın etiketi (ör. masaustu-4)"
+        required: true
+        default: "masaustu-4"
+      baslik:
+        description: "Yayın başlığı"
+        required: true
+        default: "Quantico masaüstü 1.0"
+      eskileri_sil:
+        description: "Diğer taslak masaüstü sürümlerini sil"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Taslağı yayınla, eski taslakları sil
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          ETIKET: ${{ inputs.etiket }}
+          BASLIK: ${{ inputs.baslik }}
+          SIL: ${{ inputs.eskileri_sil }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/releases?per_page=100" > rel.json
+          ID=$(jq -r --arg t "$ETIKET" '[.[] | select(.draft and .tag_name == $t)][0].id // empty' rel.json)
+          if [ -z "$ID" ]; then echo "Taslak bulunamadı: $ETIKET"; exit 1; fi
+          gh api -X PATCH "repos/$GH_REPO/releases/$ID" -F draft=false -f name="$BASLIK" -f make_latest=true --jq '.html_url'
+          if [ "$SIL" = "true" ]; then
+            jq -r --arg t "$ETIKET" '.[] | select(.draft and (.tag_name | startswith("masaustu-")) and .tag_name != $t) | "\(.id) \(.tag_name)"' rel.json |
+            while read -r RID RTAG; do echo "siliniyor: $RTAG"; gh api -X DELETE "repos/$GH_REPO/releases/$RID"; done
+          fi

@@ -1,0 +1,288 @@
+/* Quantico – Hyperliquid işlem çekirdeği (PA.hlx)
+   - Emirler bu cihazda üretilen bir "ajan cüzdan" (API wallet) ile imzalanır. Ajanı ana cüzdanın (MetaMask/Rabby) bir kez onaylar.
+     Ajan anahtarı yalnızca bu tarayıcıda (localStorage) durur; para çekemez, yalnızca işlem yapabilir. Depoya ya da sunucuya gitmez.
+   - Para çekme, DEX'ler arası transfer ve ajan onayı ana cüzdanla imzalanır (EIP-712).
+   - Yatırma: Arbitrum'daki yerel USDC, Hyperliquid Bridge2 sözleşmesine gönderilir (en az 5 USDC; altı kaybolur).
+   İmza biçimi resmi hyperliquid-python-sdk ile aynıdır (msgpack + keccak "phantom agent", chainId 1337). */
+"use strict";
+(() => {
+const API = "https://api.hyperliquid.xyz";
+const BRIDGE = "0x2df1c51e09aecf9cacb7bc98cb1742757f163df7";
+const USDC_ARB = "0xaf88d065e77c8cC2239327C5EDb3A432268e5831";
+const AK = "pa-hl-agent";
+const X = PA.hlx = PA.hlx || {};
+
+/* ---- ethers (yalnızca gerekince yüklenir) ---- */
+let ethP = null;
+X.ethers = () => window.ethers ? Promise.resolve(window.ethers) : (ethP = ethP || new Promise((res, rej) => {
+  const s = document.createElement("script"); s.src = "assets/vendor/ethers-6.13.4.umd.min.js"; s.onload = () => res(window.ethers); s.onerror = () => rej(new Error("ethers yüklenemedi")); document.head.appendChild(s); }));
+
+/* ---- msgpack (Python msgpack.packb ile aynı çıktı: str8, en küçük tamsayı biçimi, sıralı sözlük) ---- */
+X.pack = obj => {
+  const out = []; const te = new TextEncoder();
+  const u8 = n => out.push(n & 255); const be = (n, b) => { for (let i = b - 1; i >= 0; i--) out.push(Number((BigInt(n) >> BigInt(8 * i)) & 255n)); };
+  const enc = v => {
+    if (v === null || v === undefined) return u8(0xc0);
+    if (v === true) return u8(0xc3); if (v === false) return u8(0xc2);
+    if (typeof v === "number" || typeof v === "bigint") {
+      if (typeof v === "number" && !Number.isInteger(v)) throw new Error("msgpack: ondalık sayı desteklenmiyor (metin kullan): " + v);
+      const n = BigInt(v);
+      if (n >= 0n) { if (n < 128n) return u8(Number(n)); if (n < 256n) { u8(0xcc); return u8(Number(n)); } if (n < 65536n) { u8(0xcd); return be(n, 2); } if (n < 4294967296n) { u8(0xce); return be(n, 4); } u8(0xcf); return be(n, 8); }
+      if (n >= -32n) return u8(Number(n) & 255); if (n >= -128n) { u8(0xd0); return u8(Number(n) & 255); } if (n >= -32768n) { u8(0xd1); return be(n & 0xffffn, 2); } if (n >= -2147483648n) { u8(0xd2); return be(n & 0xffffffffn, 4); } u8(0xd3); return be(n & 0xffffffffffffffffn, 8);
+    }
+    if (typeof v === "string") { const b = te.encode(v); const l = b.length; if (l < 32) u8(0xa0 | l); else if (l < 256) { u8(0xd9); u8(l); } else if (l < 65536) { u8(0xda); be(l, 2); } else { u8(0xdb); be(l, 4); } for (const x of b) out.push(x); return; }
+    if (Array.isArray(v)) { const l = v.length; if (l < 16) u8(0x90 | l); else if (l < 65536) { u8(0xdc); be(l, 2); } else { u8(0xdd); be(l, 4); } v.forEach(enc); return; }
+    if (typeof v === "object") { const ks = Object.keys(v).filter(k => v[k] !== undefined); const l = ks.length; if (l < 16) u8(0x80 | l); else if (l < 65536) { u8(0xde); be(l, 2); } else { u8(0xdf); be(l, 4); } for (const k of ks) { enc(k); enc(v[k]); } return; }
+    throw new Error("msgpack: desteklenmeyen tür " + typeof v);
+  };
+  enc(obj); return Uint8Array.from(out);
+};
+
+/* ---- imzalar ---- */
+const DOM712 = [{ name: "name", type: "string" }, { name: "version", type: "string" }, { name: "chainId", type: "uint256" }, { name: "verifyingContract", type: "address" }];
+X.actionHash = async (action, vault, nonce, expiresAfter) => {
+  const E = await X.ethers(); const a = X.pack(action); const parts = [a];
+  const n = new Uint8Array(8); new DataView(n.buffer).setBigUint64(0, BigInt(nonce)); parts.push(n);
+  if (!vault) parts.push(Uint8Array.of(0)); else { parts.push(Uint8Array.of(1)); parts.push(E.getBytes(vault)); }
+  if (expiresAfter != null) { parts.push(Uint8Array.of(0)); const e = new Uint8Array(8); new DataView(e.buffer).setBigUint64(0, BigInt(expiresAfter)); parts.push(e); }
+  return E.keccak256(E.concat(parts));
+};
+const split = (E, sig) => { const s = E.Signature.from(sig); return { r: s.r, s: s.s, v: s.v }; };
+X.signL1 = async (wallet, action, nonce, vault = null, expiresAfter = null) => {
+  const E = await X.ethers(); const h = await X.actionHash(action, vault, nonce, expiresAfter);
+  const sig = await wallet.signTypedData({ chainId: 1337, name: "Exchange", verifyingContract: "0x0000000000000000000000000000000000000000", version: "1" },
+    { Agent: [{ name: "source", type: "string" }, { name: "connectionId", type: "bytes32" }] }, { source: "a", connectionId: h });
+  return split(E, sig);
+};
+/* kullanıcı imzalı işlemler (ana cüzdan): türler resmi SDK'dan */
+X.TYPES = {
+  "HyperliquidTransaction:ApproveAgent": [{ name: "hyperliquidChain", type: "string" }, { name: "agentAddress", type: "address" }, { name: "agentName", type: "string" }, { name: "nonce", type: "uint64" }],
+  "HyperliquidTransaction:Withdraw": [{ name: "hyperliquidChain", type: "string" }, { name: "destination", type: "string" }, { name: "amount", type: "string" }, { name: "time", type: "uint64" }],
+  "HyperliquidTransaction:SendAsset": [{ name: "hyperliquidChain", type: "string" }, { name: "destination", type: "string" }, { name: "sourceDex", type: "string" }, { name: "destinationDex", type: "string" }, { name: "token", type: "string" }, { name: "amount", type: "string" }, { name: "fromSubAccount", type: "string" }, { name: "nonce", type: "uint64" }],
+  "HyperliquidTransaction:UserSetAbstraction": [{ name: "hyperliquidChain", type: "string" }, { name: "user", type: "address" }, { name: "abstraction", type: "string" }, { name: "nonce", type: "uint64" }],
+};
+X.typedUser = (primary, action) => ({ domain: { name: "HyperliquidSignTransaction", version: "1", chainId: parseInt(action.signatureChainId, 16), verifyingContract: "0x0000000000000000000000000000000000000000" },
+  types: { [primary]: X.TYPES[primary] }, primaryType: primary, message: action });
+/* ana cüzdanla (window.ethereum) imza: domain chainId cüzdanın şu anki ağı olmalı */
+X.signUserWallet = async (primary, action) => {
+  const E = await X.ethers(); const eth = window.ethereum; if (!eth) throw new Error("Cüzdan bulunamadı: uygulamayı MetaMask/Rabby tarayıcısında aç.");
+  const [addr] = await eth.request({ method: "eth_requestAccounts" }); const cid = await eth.request({ method: "eth_chainId" });
+  action.signatureChainId = cid; action.hyperliquidChain = "Mainnet";
+  const t = X.typedUser(primary, action);
+  const payload = JSON.stringify({ ...t, types: { EIP712Domain: DOM712, ...t.types } }, (k, v) => typeof v === "bigint" ? v.toString() : v);
+  const sig = await eth.request({ method: "eth_signTypedData_v4", params: [addr, payload] });
+  return { sig: split(E, sig), user: addr.toLowerCase() };
+};
+
+/* ---- ağ ---- */
+/* Hyperliquid istek sınırı (IP başına ~1200 ağırlık/dk): 429 gelirse tüm okumalar kısa süre bekletilir (artan), son veri gösterilmeye devam eder */
+let HOLD = 0, holdN = 0;
+X.busy = () => Date.now() < HOLD;
+X.info = async body => {
+  if (Date.now() < HOLD) throw new Error("HL_BUSY");
+  try { const d = await PA.getJSON(API + "/info", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); holdN = Math.max(0, holdN - 1); return d; }
+  catch (e) { if (/^429|429/.test(String(e.message || e))) { holdN++; HOLD = Date.now() + Math.min(60e3, 8e3 * 2 ** Math.min(holdN, 3)); throw new Error("HL_BUSY"); } throw e; }
+};
+let DEXS = { at: 0, list: [] }; const ABS = {};
+X.dexList = async () => { if (Date.now() - DEXS.at > 600e3 || !DEXS.list.length) { const d = await X.info({ type: "perpDexs" }); DEXS = { at: Date.now(), list: (d || []).filter(Boolean).map(x => x.name) }; } return DEXS.list; };
+X.post = async (action, nonce, signature, vault = null) => {
+  const r = await fetch(API + "/exchange", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, nonce, signature, vaultAddress: vault }) });
+  const t = await r.text(); let d; try { d = JSON.parse(t); } catch { throw new Error(t || "HTTP " + r.status); }
+  if (d.status !== "ok") throw new Error(typeof d.response === "string" ? d.response : JSON.stringify(d.response || d));
+  const st = d.response?.data?.statuses; if (st) { const err = st.find(x => x && x.error); if (err) throw new Error(err.error); }
+  return d.response;
+};
+let lastNonce = 0; const nonce = () => (lastNonce = Math.max(Date.now(), lastNonce + 1));
+
+/* ---- ajan cüzdan: PIN ile şifreli (PBKDF2 310k + AES-GCM); açık anahtar yalnızca bellekte, 15 dk kullanılmazsa kilitlenir ---- */
+let MEM = null; let fails = 0;
+/* kilit süresi (dk): kullanıcı seçer; varsayılan 8 saat. Süre her işlemde yeniden başlar. */
+const lockMs = () => { try { return (+(JSON.parse(localStorage.getItem("pa-hl-ui") || "{}").lockMin) || 480) * 60e3; } catch { return 480 * 60e3; } };
+/* açık oturumu uygulama kapanıp açılınca da hatırla: anahtar, tarayıcının dışa çıkarılamayan (non-extractable) bir AES anahtarıyla
+   şifrelenip IndexedDB'de durur; süre dolunca ya da "Şimdi kilitle"de silinir. Depoda açık metin anahtar yoktur. */
+const idb = () => new Promise((res, rej) => { const r = indexedDB.open("pa-hl", 1); r.onupgradeneeded = () => r.result.createObjectStore("s"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const idbDo = async (mode, fn) => { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction("s", mode); const st = tx.objectStore("s"); const q = fn(st); tx.oncomplete = () => res(q?.result); tx.onerror = () => rej(tx.error); }); };
+async function sessSave() { try { if (!MEM) return; const ck = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, ck, new TextEncoder().encode(MEM.key)); await idbDo("readwrite", st => st.put({ ck, iv, ct, addr: MEM.addr, exp: Date.now() + lockMs() }, "sess")); MEM.saved = Date.now(); } catch { } }
+async function sessTouch() { try { if (!MEM || Date.now() - (MEM.saved || 0) < 60e3) return; const v = await idbDo("readonly", st => st.get("sess")); if (v) { v.exp = Date.now() + lockMs(); await idbDo("readwrite", st => st.put(v, "sess")); MEM.saved = Date.now(); } } catch { } }
+async function sessClear() { try { await idbDo("readwrite", st => st.delete("sess")); } catch { } }
+X.ready = (async () => { try { const v = await idbDo("readonly", st => st.get("sess")); const a = JSON.parse(localStorage.getItem(AK) || "null");
+  if (!v || !a || v.addr !== a.addr || Date.now() > v.exp) { if (v) await sessClear(); return; }
+  const k = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: v.iv }, v.ck, v.ct)); MEM = { key: k, addr: a.addr, last: Date.now(), saved: Date.now() }; document.dispatchEvent(new Event("hl-lock")); } catch { } })();
+const b64 = u => btoa(String.fromCharCode(...u)); const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function kdf(pin, salt) { const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); }
+async function seal(pkey, pin) { const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await kdf(pin, salt), new TextEncoder().encode(pkey))); return { salt: b64(salt), iv: b64(iv), ct: b64(ct) }; }
+async function open(enc, pin) { const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(enc.iv) }, await kdf(pin, unb64(enc.salt)), unb64(enc.ct)); return new TextDecoder().decode(pt); }
+const raw = () => { try { return JSON.parse(localStorage.getItem(AK) || "null"); } catch { return null; } };
+/* dışarıya yalnızca açık bilgiler: hesap, ajan adresi, kilit durumu (anahtar asla) */
+X.agent = () => { const a = raw(); return a ? { user: a.user, addr: a.addr, at: a.at, sealed: !!a.enc, unlocked: !!MEM && MEM.addr === a.addr } : null; };
+X.lock = () => { MEM = null; sessClear(); document.dispatchEvent(new Event("hl-lock")); };
+X.unlock = async pin => {
+  const a = raw(); if (!a) throw new Error("Terminal kurulmadı");
+  if (!a.enc) { MEM = { key: a.key, addr: a.addr, last: Date.now() }; return true; }
+  try { const k = await open(a.enc, pin); fails = 0; MEM = { key: k, addr: a.addr, last: Date.now() }; await sessSave(); document.dispatchEvent(new Event("hl-lock")); return true; }
+  catch { fails = (+(sessionStorage.getItem("pa-hl-f") || 0)) + 1; sessionStorage.setItem("pa-hl-f", fails);
+    if (fails >= 10) { localStorage.removeItem(AK); sessionStorage.removeItem("pa-hl-f"); throw new Error("10 yanlış deneme: işlem anahtarı bu cihazdan silindi. Terminali yeniden kur."); }
+    await new Promise(r => setTimeout(r, Math.min(8000, 400 * 2 ** fails))); throw new Error(`Yanlış PIN (${fails}/10)`); }
+};
+/* eski (şifresiz) kaydı PIN ile şifrele */
+X.setPin = async pin => { const a = raw(); if (!a) throw new Error("Terminal kurulmadı"); const k = a.enc ? MEM?.key : a.key; if (!k) throw new Error("Önce kilidi aç");
+  if (String(pin).length < 6) throw new Error("PIN/parola en az 6 karakter olmalı");
+  localStorage.setItem(AK, JSON.stringify({ user: a.user, addr: a.addr, at: a.at, enc: await seal(k, pin) })); MEM = { key: k, addr: a.addr, last: Date.now() }; await sessSave(); };
+X.wallet = async () => {
+  const a = raw(); if (!a) throw new Error("Terminal kurulmadı: önce ajan cüzdanı onayla."); await X.ready;
+  if (!MEM || MEM.addr !== a.addr || Date.now() - MEM.last > lockMs()) { MEM = null;
+    const pin = await (PA.hlAskPin ? PA.hlAskPin(a.enc ? "İşlem için PIN'ini gir" : "Güvenlik için işlem anahtarına bir PIN/parola belirle (en az 6 karakter)", !a.enc) : Promise.resolve(null));
+    if (pin == null) throw new Error("İşlem iptal edildi (kilit açılmadı)");
+    if (!a.enc) await X.setPin(pin); else await X.unlock(pin); }
+  MEM.last = Date.now(); sessTouch(); const E = await X.ethers(); return new E.Wallet(MEM.key);
+};
+X.setup = async pin => {
+  if (!pin || String(pin).length < 6) throw new Error("PIN/parola en az 6 karakter olmalı");
+  const E = await X.ethers(); const w = E.Wallet.createRandom(); const n = nonce();
+  const action = { type: "approveAgent", signatureChainId: "0x0", hyperliquidChain: "Mainnet", agentAddress: w.address.toLowerCase(), agentName: "Quantico", nonce: n };
+  const { sig, user } = await X.signUserWallet("HyperliquidTransaction:ApproveAgent", action);
+  await X.post(action, n, sig);
+  localStorage.setItem(AK, JSON.stringify({ user, addr: w.address, at: Date.now(), enc: await seal(w.privateKey, pin) }));
+  MEM = { key: w.privateKey, addr: w.address, last: Date.now() }; await sessSave();
+  return { user, agent: w.address };
+};
+X.forget = () => { localStorage.removeItem(AK); MEM = null; sessClear(); };
+/* Aktarım kodu: Rabby tarayıcısında kurulan terminali başka tarayıcıya (ana ekran uygulaması, Safari, Chrome) taşır.
+   Kod yalnızca PIN ile şifreli anahtarı içerir; PIN'siz işe yaramaz. İçe aktarırken PIN ile çözülerek doğrulanır. */
+X.exportCode = () => { const a = raw(); if (!a?.enc) throw new Error("Önce terminali kur ve PIN belirle"); return "QNT1." + btoa(JSON.stringify({ u: a.user, a: a.addr, e: a.enc })); };
+X.importCode = async (code, pin) => {
+  const m = String(code || "").trim().match(/^QNT1\.([A-Za-z0-9+/=]+)$/); if (!m) throw new Error("Geçersiz aktarım kodu");
+  let d; try { d = JSON.parse(atob(m[1])); } catch { throw new Error("Aktarım kodu bozuk"); }
+  if (!/^0x[0-9a-fA-F]{40}$/.test(d.u || "") || !/^0x[0-9a-fA-F]{40}$/.test(d.a || "") || !d.e?.ct) throw new Error("Aktarım kodu eksik");
+  let k; try { k = await open(d.e, pin); } catch { throw new Error("PIN yanlış ya da kod bozuk"); }
+  const E = await X.ethers(); if (new E.Wallet(k).address.toLowerCase() !== d.a.toLowerCase()) throw new Error("Kod doğrulanamadı");
+  localStorage.setItem(AK, JSON.stringify({ user: d.u.toLowerCase(), addr: d.a, at: Date.now(), enc: d.e })); MEM = { key: k, addr: d.a, last: Date.now() }; await sessSave(); return { user: d.u, agent: d.a };
+};
+X.hasWallet = () => !!window.ethereum;
+setInterval(() => { if (MEM && Date.now() - MEM.last > lockMs()) X.lock(); }, 30e3);
+X.lockLeft = () => MEM ? Math.max(0, lockMs() - (Date.now() - MEM.last)) : 0;
+
+/* ---- piyasa bilgisi: varlık numarası, ondalıklar ---- */
+let META = null;
+X.meta = async () => {
+  if (META && Date.now() - META.at < 600e3) return META;
+  const dexs = (await X.info({ type: "perpDexs" })) || [];
+  const M = { at: Date.now(), coins: {} };
+  const list = [["", 0], ...dexs.slice(1).map((d, i) => d && [d.name, 110000 + i * 10000]).filter(Boolean)];
+  await Promise.all(list.map(async ([dex, off]) => { const m = await X.info(dex ? { type: "meta", dex } : { type: "meta" }).catch(() => null);
+    (m?.universe || []).forEach((u, i) => { M.coins[u.name] = { asset: off + i, sz: u.szDecimals, maxLev: u.maxLeverage, onlyIso: !!u.onlyIsolated || u.marginMode === "strictIsolated" || u.marginMode === "noCross", dex, delisted: u.isDelisted }; }); }));
+  return (META = M);
+};
+X.dexOf = coin => coin.includes(":") ? coin.split(":")[0] : "";
+X.mid = async coin => { const d = await X.info(X.dexOf(coin) ? { type: "allMids", dex: X.dexOf(coin) } : { type: "allMids" }); const p = +d[coin]; if (!p) throw new Error(coin + " fiyatı alınamadı"); return p; };
+/* fiyat: 5 anlamlı basamak, en fazla (6 - szDecimals) ondalık; miktar: szDecimals'a aşağı yuvarla */
+X.px = (p, sz) => { const d = Math.max(0, 6 - sz); const v = +(+p.toPrecision(5)).toFixed(d); return v; };
+X.sz = (s, sz) => Math.floor(s * 10 ** sz + 1e-9) / 10 ** sz;
+X.wire = x => { let s = (+x).toFixed(8); if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, ""); return s === "-0" ? "0" : s; };
+
+/* ---- işlemler (ajan imzalı) ---- */
+X.l1 = async action => { const w = await X.wallet(); const n = nonce(); const sig = await X.signL1(w, action, n); return X.post(action, n, sig); };
+X.leverage = async (coin, lev, cross) => { const m = (await X.meta()).coins[coin]; return X.l1({ type: "updateLeverage", asset: m.asset, isCross: !!cross && !m.onlyIso, leverage: Math.round(lev) }); };
+/* TP/SL tetik emri. Varsayılan LİMİT: TP tetik fiyatında limit; SL tetiğin slOff kadar ötesinde limit (hızlı harekette dolabilsin).
+   Ayar (Emir ayarları → TP/SL emir türü) "Piyasa" ise tetiklenince piyasa emri (%10 koruma bandı). closeBuy: kapanış emri alış mı. */
+const tpslCfg = () => { try { const u = JSON.parse(localStorage.getItem("pa-hl-ui") || "{}"); return { lim: u.tpslType !== "market", off: u.slLimOff != null ? +u.slLimOff : 0.003 }; } catch { return { lim: true, off: 0.003 }; } };
+X.tpslCfg = tpslCfg;
+function trigOrder(m, px, tpsl, closeBuy, size) {
+  const c = tpslCfg(); const t = X.px(px, m.sz);
+  if (!c.lim) return { a: m.asset, b: closeBuy, p: X.wire(X.px(t * (closeBuy ? 1.1 : 0.9), m.sz)), s: X.wire(size), r: true, t: { trigger: { isMarket: true, triggerPx: X.wire(t), tpsl } } };
+  const lp = tpsl === "sl" ? X.px(t * (closeBuy ? 1 + c.off : 1 - c.off), m.sz) : t;
+  return { a: m.asset, b: closeBuy, p: X.wire(lp), s: X.wire(size), r: true, t: { trigger: { isMarket: false, triggerPx: X.wire(t), tpsl } } };
+}
+/* o: { coin, buy, usd? | size?, kind: "market"|"limit", price?, slip(0.01), tp?, sl?, reduce? } */
+X.order = async o => {
+  const M = await X.meta(); const m = M.coins[o.coin]; if (!m || m.delisted) throw new Error(o.coin + " Hyperliquid'de işlem görmüyor");
+  const mid = await X.mid(o.coin); const ref = o.kind === "limit" ? +o.price : mid; if (!(ref > 0)) throw new Error("Geçerli fiyat gir");
+  const size = X.sz(o.size || o.usd / ref, m.sz); if (!(size > 0)) throw new Error("Miktar çok küçük");
+  const cap = +(JSON.parse(localStorage.getItem("pa-hl-ui") || "{}").maxUsd || 60000); if (!o.reduce && size * ref > cap * 1.001) throw new Error(`Emir üst sınırı ${cap.toLocaleString("tr-TR")} $ (Cüzdanlar → Terminal → Güvenlik'ten değiştir)`);
+  const slip = o.slip ?? 0.01;
+  const p = o.kind === "limit" ? X.px(o.price, m.sz) : X.px(mid * (o.buy ? 1 + slip : 1 - slip), m.sz);
+  const main = { a: m.asset, b: !!o.buy, p: X.wire(p), s: X.wire(size), r: !!o.reduce, t: { limit: { tif: o.kind === "limit" ? (o.tif || "Gtc") : "Ioc" } } };
+  const orders = [main]; const trig = (px, tpsl) => trigOrder(m, px, tpsl, !o.buy, size);
+  if (o.tp) orders.push(trig(o.tp, "tp")); if (o.sl) orders.push(trig(o.sl, "sl"));
+  const res = await X.l1({ type: "order", orders, grouping: orders.length > 1 ? "normalTpsl" : "na" });
+  return { res, size, price: p, mid };
+};
+X.cancel = async (coin, oid) => { const m = (await X.meta()).coins[coin]; return X.l1({ type: "cancel", cancels: [{ a: m.asset, o: oid }] }); };
+X.close = async (coin, frac = 1, slip = 0.01) => {
+  const st = await X.state(X.agent()?.user); const p = st.positions.find(x => x.coin === coin); if (!p) throw new Error("Açık pozisyon yok");
+  const m = (await X.meta()).coins[coin]; const size = X.sz(Math.abs(p.szi) * frac, m.sz) || Math.abs(p.szi);
+  return X.order({ coin, buy: p.szi < 0, size, kind: "market", slip, reduce: true });
+};
+/* pozisyona sonradan TP/SL ekle */
+X.tpsl = async (coin, tp, sl) => {
+  const st = await X.state(X.agent()?.user); const p = st.positions.find(x => x.coin === coin); if (!p) throw new Error("Açık pozisyon yok");
+  const m = (await X.meta()).coins[coin]; const buy = p.szi > 0; const size = Math.abs(p.szi); const orders = [];
+  const trig = (px, tpsl) => trigOrder(m, px, tpsl, !buy, size);
+  if (tp) orders.push(trig(tp, "tp")); if (sl) orders.push(trig(sl, "sl")); if (!orders.length) throw new Error("TP ya da SL gir");
+  return X.l1({ type: "order", orders, grouping: "positionTpsl" });
+};
+/* tek teminat: tüm DEX'lerde (trade[XYZ], Entropi…) aynı USDC bakiyesi */
+X.unify = () => X.l1({ type: "agentSetAbstraction", abstraction: "u" });
+
+/* ---- hesap durumu (tüm DEX'ler) ---- */
+X.state = async user => {
+  if (!user) throw new Error("Hesap yok");
+  const dexs = await X.dexList();
+  const [main, spot, ...others] = await Promise.all([X.info({ type: "clearinghouseState", user }), X.info({ type: "spotClearinghouseState", user }).catch(() => null),
+    ...dexs.map(d => X.info({ type: "clearinghouseState", user, dex: d }).catch(() => null))]);   // ağırlık 2'şer
+  if (!ABS[user] || Date.now() - ABS[user].at > 600e3) ABS[user] = { at: Date.now(), v: await X.info({ type: "userAbstraction", user }).catch(() => ABS[user]?.v ?? null) };
+  const all = [["", main], ...dexs.map((d, i) => [d, others[i]])];
+  const positions = []; let eq = 0, avail = 0, ntl = 0;
+  for (const [dex, s] of all) { if (!s) continue; eq += +(s.marginSummary?.accountValue || 0); avail += +(s.withdrawable || 0); ntl += +(s.marginSummary?.totalNtlPos || 0);
+    for (const ap of s.assetPositions || []) { const p = ap.position; positions.push({ dex, coin: p.coin, szi: +p.szi, entry: +p.entryPx, upnl: +p.unrealizedPnl, liq: p.liquidationPx ? +p.liquidationPx : null, lev: p.leverage?.value, ntl: +p.positionValue, roe: +p.returnOnEquity }); } }
+  const usdcSpot = +((spot?.balances || []).find(b => b.coin === "USDC")?.total || 0);
+  const spotList = await X.spotValue(spot); const spotVal = spotList.reduce((a, b) => a + b.usd, 0);
+  /* açık emirler (ağırlık 20): yalnızca bakiyesi ya da pozisyonu olan DEX'ler */
+  const active = all.filter(([d, s]) => s && (d === "" || +(s.marginSummary?.accountValue || 0) > 0.01 || (s.assetPositions || []).length)).map(([d]) => d);
+  const oo = (await Promise.all(active.map(d => X.info(d ? { type: "frontendOpenOrders", user, dex: d } : { type: "frontendOpenOrders", user }).catch(() => [])))).flat();
+  return { eq, avail, ntl, usdcSpot, spotVal, spotList, positions, orders: oo, abstraction: ABS[user]?.v, perDex: Object.fromEntries(all.filter(([, s]) => s).map(([d, s]) => [d || "hl", +(s.marginSummary?.accountValue || 0)])) };
+};
+
+/* spot bakiyeleri dolar değeriyle (USDC/stabil = 1, diğerleri Hyperliquid orta fiyatı ya da maliyet) */
+let MIDS = { at: 0, d: {} };
+X.spotValue = async spot => {
+  const B = (spot?.balances || []).filter(b => +b.total > 0); if (!B.length) return [];
+  if (Date.now() - MIDS.at > 30e3) { try { MIDS = { at: Date.now(), d: await X.info({ type: "allMids" }) }; } catch { } }
+  return B.map(b => { const t = +b.total; const st = /^(USDC|USDT0?|USDH|USDE|FDUSD)$/i.test(b.coin); const m = +MIDS.d[b.coin] || +MIDS.d["U" + b.coin] || 0;
+    return { coin: b.coin, total: t, usd: st ? t : m ? t * m : +(b.entryNtl || 0) }; });
+};
+/* hızlı hesap özeti (tarama ve tanılama için) */
+X.quick = async user => {
+  const r = { user, perp: 0, xyz: 0, io: 0, spot: [], spotVal: 0, total: 0, err: null };
+  try { const [p, sp, x, io] = await Promise.all([X.info({ type: "clearinghouseState", user }), X.info({ type: "spotClearinghouseState", user }),
+      X.info({ type: "clearinghouseState", user, dex: "xyz" }).catch(() => null), X.info({ type: "clearinghouseState", user, dex: "io" }).catch(() => null)]);
+    r.perp = +(p?.marginSummary?.accountValue || 0); r.xyz = +(x?.marginSummary?.accountValue || 0); r.io = +(io?.marginSummary?.accountValue || 0);
+    r.spot = await X.spotValue(sp); r.spotVal = r.spot.reduce((a, b) => a + b.usd, 0); r.total = r.perp + r.xyz + r.io + r.spotVal;
+  } catch (e) { r.err = String(e.message || e); }
+  return r;
+};
+
+/* ---- yatırma / çekme / transfer (ana cüzdan) ---- */
+X.deposit = async amount => {
+  if (!(amount >= 6)) throw new Error("En az 6 USDC yatır (5 USDC altı köprüde kaybolur).");
+  const eth = window.ethereum; if (!eth) throw new Error("Cüzdan bulunamadı");
+  const [from] = await eth.request({ method: "eth_requestAccounts" });
+  try { await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0xa4b1" }] }); } catch (e) { throw new Error("Cüzdanı Arbitrum ağına geçir: " + (e.message || e)); }
+  const amt = BigInt(Math.round(amount * 1e6)); const data = "0xa9059cbb" + BRIDGE.slice(2).padStart(64, "0") + amt.toString(16).padStart(64, "0");
+  return eth.request({ method: "eth_sendTransaction", params: [{ from, to: USDC_ARB, data, value: "0x0" }] });
+};
+X.withdraw = async (amount, destination) => {
+  const n = Date.now(); const action = { type: "withdraw3", signatureChainId: "0x0", hyperliquidChain: "Mainnet", destination: destination.toLowerCase(), amount: X.wire(amount), time: n };
+  const { sig, user } = await X.signUserWallet("HyperliquidTransaction:Withdraw", action);
+  if (destination.toLowerCase() !== user) throw new Error("Çekim yalnızca bağlı cüzdanın kendi adresine yapılabilir.");
+  return X.post(action, n, sig);
+};
+X.sendAsset = async (fromDex, toDex, amount) => {
+  const n = Date.now(); const eth = window.ethereum; const [addr] = await eth.request({ method: "eth_requestAccounts" });
+  const action = { type: "sendAsset", signatureChainId: "0x0", hyperliquidChain: "Mainnet", destination: addr.toLowerCase(), sourceDex: fromDex, destinationDex: toDex, token: "USDC", amount: X.wire(amount), fromSubAccount: "", nonce: n };
+  const { sig } = await X.signUserWallet("HyperliquidTransaction:SendAsset", action); return X.post(action, n, sig);
+};
+})();

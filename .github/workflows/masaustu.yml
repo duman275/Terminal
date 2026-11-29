@@ -1,0 +1,79 @@
+name: masaustu
+# Quantico masaüstü uygulamasını Windows, macOS ve Linux için derler.
+# Yalnızca elle başlatılır (Actions → masaustu → Run workflow). Kurulum dosyaları
+# TASLAK (draft) bir sürüme eklenir: taslak sürümü yalnızca depo sahibi görür;
+# "Yayınla" denene kadar kimse indiremez. Paketlerde kişisel veri yoktur
+# (uygulama verileri yalnızca kurulan bilgisayarda oluşur).
+on:
+  workflow_dispatch:
+    inputs:
+      taslak:
+        description: "Kurulum dosyalarını taslak sürüme ekle"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: masaustu
+  cancel-in-progress: false
+
+jobs:
+  derle:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: desktop
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Paketle
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quantico-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.AppImage
+          if-no-files-found: error
+          retention-days: 30
+
+  taslak-surum:
+    needs: derle
+    # bir işletim sistemi takılsa/iptal olsa bile hazır olan paketlerle taslak oluşturulur
+    if: ${{ !cancelled() && inputs.taslak }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: paket
+          merge-multiple: true
+      - name: Taslak sürüme ekle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la paket
+          (cd paket && sha256sum * > SHA256SUMS.txt)
+          TAG="masaustu-${{ github.run_number }}"
+          gh release create "$TAG" paket/* --draft --target "${{ github.sha }}" \
+            --title "Quantico masaüstü (taslak ${{ github.run_number }})" \
+            --notes "Windows: Quantico-Kurulum (kurulum) ya da Quantico-Tasinabilir (kurulumsuz). macOS: .dmg. Linux: .AppImage. SHA256SUMS.txt ile dosyaları doğrulayabilirsin. İmzasız olduğu için ilk açılışta Windows SmartScreen / macOS Gatekeeper uyarısı çıkar."

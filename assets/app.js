@@ -1,0 +1,281 @@
+/* Quantico – olaylar, yönlendirme, açılış */
+"use strict";
+(() => {
+const { $, $$, S, M } = PA; const V = PA.views;
+const save = PA.save; const today = () => new Date().toLocaleDateString("tr-TR");
+const TABS = ["panel", "canli", "portfoy", "cuzdan", "haber", "hype", "var", "metric", "spx", "zincir", "likid", "transfer", "opsiyon", "perp", "airdrop", "hisse", "duygu", "ajan", "oneri", "ayar"];
+let tab = "panel";
+
+/* Kullanıcı bir kutuya yazarken sayfayı yeniden çizme (yoksa dokunduğu kutu silinir ve klavye boşa yazar);
+   yeniden çizimi kutudan çıkınca yap. */
+const editing = PA.editing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !/^(button|range|checkbox|radio|submit)$/.test(a.type) && !!a.closest("section, .modal"); };
+let pending = false;
+document.addEventListener("focusout", () => setTimeout(() => { if (pending && !editing()) { pending = false; render(); } }, 350));
+PA.renderSoon = () => setTimeout(() => { if (editing()) pending = true; else render(); }, 300);
+const render = () => { if (editing()) { pending = true; return; } try { V[tab](); if (tab === "haber") { PA.renderEfe?.(); PA.renderAnalystSummary?.(); PA.renderX?.(); } if (tab === "opsiyon") PA.renderOptLive?.(); if (tab === "ayar") PA.renderAlerts?.(); } catch (e) { console.error(e); } if (tab !== "duygu") PA.renderStrategy?.(tab); };
+PA.curTab = () => tab;
+PA.render = render;
+PA.go = t => go(t);
+/* Sayı kutuları: type=number Türkçe klavyedeki virgülü reddediyor → metin + ondalık klavye, virgülü noktaya çevir */
+const fixNum = root => (root.querySelectorAll ? root.querySelectorAll('input[type="number"]') : []).forEach(el => {
+  el.type = "text"; el.setAttribute("inputmode", "decimal"); el.setAttribute("autocomplete", "off"); el.dataset.num = "1"; });
+fixNum(document);
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && (n.matches?.('input[type="number"]') ? fixNum(n.parentNode) : fixNum(n))))).observe(document.body, { childList: true, subtree: true });
+document.addEventListener("input", e => { const el = e.target; if (el.dataset?.num && /,/.test(el.value) && !/\./.test(el.value)) { const p = el.selectionStart; el.value = el.value.replace(/,/g, "."); try { el.setSelectionRange(p, p); } catch { } } });
+document.addEventListener("focusin", e => { const el = e.target; if (!el.dataset?.num) return; const v0 = el.value;
+  try { el.select(); } catch { } setTimeout(() => { if (document.activeElement === el && el.value === v0 && el.selectionStart === el.selectionEnd) try { el.select(); } catch { } }, 30); });
+document.addEventListener("click", e => { if (e.target.closest("[data-goefe]")) { e.preventDefault(); go("haber"); setTimeout(() => document.getElementById("efeCard")?.scrollIntoView({ behavior: "smooth" }), 50); } });
+function go(t, push = true) {
+  if (!TABS.includes(t) || (PA.tabHidden ? PA.tabHidden(t) : (S.settings.hideTabs || []).includes(t))) t = "panel"; tab = t;
+  $$("#tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === t); if (b.dataset.t === t) b.scrollIntoView({ block: "nearest", inline: "nearest" }); });
+  $$("section[id^=t-]").forEach(s => s.hidden = s.id !== "t-" + t);
+  if (push && location.hash !== "#" + t) history.replaceState(null, "", "#" + t);
+  render();
+}
+const ACCENTS = [["", "Turkuaz", "#14b8a6"], ["mor", "Mor", "#8b5cf6"], ["civit", "Çivit mavisi", "#4f46e5"], ["mavi", "Mavi (Variational)", "#3d7bff"], ["turuncu", "Turuncu", "#f97316"], ["yesil", "Yeşil", "#22c55e"], ["siyah", "Siyah", "#000"], ["beyaz", "Beyaz", "#fff"], ["fume", "Füme", "#4b5058"], ["gece", "Gece baskısı", "#2dd4bf"], ["kagit", "Kâğıt (göz dostu)", "#e9dcc0"], ["adacayi", "Adaçayı (göz dostu)", "#a9c2a4"], ["los", "Loş (göz dostu)", "#3a4049"], ["gecemavi", "Gece mavisi (göz dostu)", "#2f3d57"]];
+const applyTheme = () => { const r = document.documentElement; if (S.settings.theme) r.dataset.theme = S.settings.theme; else delete r.dataset.theme;
+  if (S.settings.accent) r.dataset.accent = S.settings.accent; else delete r.dataset.accent;
+  const tc = { mavi: "#070b16", gece: "#081214", kagit: "#f3ecdc", adacayi: "#e6ece4", los: "#1d2126", gecemavi: "#18202e", siyah: "#000000", beyaz: "#ffffff", fume: "#24272c", mor: "#6d28d9", civit: "#3730a3", turuncu: "#c2410c", yesil: "#15803d" }[S.settings.accent] || "#0f766e";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tc);
+  const box = $("#accents"); if (box) box.innerHTML = ACCENTS.map(([k, n, c]) => `<button data-acc="${k}" class="${(S.settings.accent || "") === k ? "on" : ""}"><i style="background:${c}"></i>${n}</button>`).join("");
+  const sel = $("#theme"); if (sel) sel.disabled = ["siyah", "beyaz", "fume", "mavi", "gece", "kagit", "adacayi", "los", "gecemavi"].includes(S.settings.accent); };
+document.addEventListener("click", e => { const b = e.target.closest("[data-acc]"); if (!b) return; S.settings.accent = b.dataset.acc; save(); applyTheme(); render(); });
+
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) go(b.dataset.t); /* "Daha fazla" gibi sekme olmayan düğmeler sekmeyi değiştirmez */ });
+window.addEventListener("hashchange", () => { document.querySelectorAll("#sdModal,#assetModal").forEach(m => { if (!m.hidden) m.querySelector("#sdClose,#avClose")?.click(); }); go(location.hash.slice(1), false); });
+$("#refresh").onclick = async () => { $("#refresh").disabled = true; $("#refresh").textContent = "Yenileniyor…";
+  await Promise.all([PA.loadDaily(), PA.loadMarket(), PA.scanAllWallets()]); await PA.loadMarket();
+  $("#refresh").disabled = false; $("#refresh").textContent = "Verileri yenile"; stamp(); render(); };
+$("#ccy").onchange = e => { S.settings.ccy = e.target.value; save(); render(); };
+const stamp = () => { $("#stamp").textContent = `Canlı: ${new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })} UTC · Günlük: ${M.markets ? PA.ago(M.markets.updated) : "—"}`; };
+
+/* ---- Portföy ---- */
+/* Sembolden varlık kaydı bul ya da oluştur (kripto için CoinGecko araması) */
+async function resolveAsset(kind, q) {
+  let sym = q.trim().toUpperCase();
+  if (kind === "bist") sym = sym.replace(/\.IS$/, "") + ".IS";
+  if (kind === "us") sym = sym.replace(/\.IS$/, "");
+  const found = S.assets.find(a => PA.posKey(a.kind, a.sym) === PA.posKey(kind, sym)) ||
+    (kind === "crypto" ? S.assets.find(a => (a.kind || "crypto") === "crypto" && (a.cgId === q.toLowerCase() || (a.name || "").toUpperCase() === sym)) : null);
+  if (found) return found;
+  const asset = { sym, name: "", cgId: null, amt: 0, kind, cat: "auto", catRaw: "auto" };
+  if (kind === "crypto") {
+    if (["TRY", "TL", "USD"].includes(sym)) { asset.kind = "other"; asset.manual = sym === "USD" ? 1 : (M.usdtry ? 1 / M.usdtry : null); asset.cat = asset.catRaw = "stable"; }
+    else try { const d = await PA.getJSON(`${PA.CG}/search?query=${encodeURIComponent(q)}`);
+      const hit = d.coins.find(c => c.symbol.toLowerCase() === q.toLowerCase()) || d.coins.find(c => c.id === q.toLowerCase()) || d.coins[0];
+      if (hit) { asset.cgId = hit.id; asset.name = hit.name; asset.sym = hit.symbol.toUpperCase();
+        const again = S.assets.find(a => PA.posKey(a.kind, a.sym) === PA.posKey("crypto", asset.sym)); if (again) return again; } }
+    catch { PA.toast("CoinGecko'ya ulaşılamadı; fiyatı elle girebilirsin."); }
+  } else if (kind === "us" || kind === "bist") {
+    const st = PA.stockLookup(sym); asset.name = st?.name || (kind === "bist" ? "BIST" : "ABD hissesi");
+    if (!st) PA.toast("Bu sembol günlük listede yok; fiyatı tabloda elle gir veya data/watchlist.json'a ekle.");
+  } else asset.cat = asset.catRaw = "diger";
+  S.assets.push(asset);
+  return asset;
+}
+const tKindUpd = () => { const tl = $("#tKind").value === "bist"; $("#tPriceL").textContent = `Birim fiyat (${tl ? "TL" : "USD"})`; $("#tFeeL").textContent = `Komisyon (${tl ? "TL" : "USD"})`;
+  $("#symList").innerHTML = S.assets.filter(a => (a.kind || "crypto") === $("#tKind").value).map(a => `<option value="${PA.esc(a.sym.replace(/\.IS$/, ""))}">`).join(""); };
+$("#tKind").onchange = tKindUpd;
+const localDate = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+$("#tDate").value = localDate();
+$("#tAdd").onclick = async () => {
+  const kind = $("#tKind").value, side = $("#tSide").value, q = $("#tSym").value.trim(), qty = parseFloat($("#tQty").value);
+  if (!q || !(qty > 0)) return PA.toast("Sembol ve adet gir.");
+  const exists = S.assets.find(a => PA.posKey(a.kind, a.sym) === PA.posKey(kind, kind === "bist" ? q.toUpperCase().replace(/\.IS$/, "") + ".IS" : q));
+  if (side === "sell" && !exists) return PA.toast("Bu varlık portföyünde yok; önce alış veya açılış bakiyesi ekle.");
+  $("#tAdd").disabled = true;
+  try {
+    const asset = await resolveAsset(kind, q);
+    if (asset.cgId && !M.prices[asset.cgId]) await PA.loadMarket();
+    const tl = kind === "bist"; const rate = tl ? M.usdtry : 1;
+    let price = parseFloat($("#tPrice").value);
+    if (!(price > 0)) { const cur = PA.priceOf(asset); if (!cur) { PA.toast("Güncel fiyat bulunamadı; birim fiyatı yaz."); return; } price = tl ? cur * M.usdtry : cur; }
+    if (tl && !rate) { PA.toast("USD/TRY kuru alınamadı; biraz sonra tekrar dene."); return; }
+    const fee = parseFloat($("#tFee").value) || 0;
+    const pos = PA.positions().pos.find(p => p.idx === S.assets.indexOf(asset));
+    if (side === "sell" && pos && qty > pos.amt + 1e-12) PA.toast(`Uyarı: elindeki ${PA.num(pos.amt, 8)} adetten fazlasını satıyorsun; fazlası hesaba katılmaz.`);
+    S.trades.push({ id: "t" + Date.now(), date: $("#tDate").value || localDate(), kind: asset.kind || kind, sym: asset.sym, side, qty,
+      price, ccy: tl ? "TRY" : "USD", priceUsd: price / (rate || 1), fee, feeUsd: fee / (rate || 1), note: $("#tNote").value.trim() });
+    save(); ["#tSym", "#tQty", "#tPrice", "#tFee", "#tNote"].forEach(x => $(x).value = "");
+    PA.toast(`${side === "buy" ? "Alış" : "Satış"} kaydedildi: ${PA.num(qty, 8)} ${asset.sym.replace(/\.IS$/, "")}`); tKindUpd(); render();
+  } finally { $("#tAdd").disabled = false; }
+};
+$("#tTable").addEventListener("click", e => { const b = e.target.closest("[data-tdel]"); if (!b) return;
+  if (!b.dataset.confirm) { b.dataset.confirm = 1; b.textContent = "Sil?"; b.classList.add("danger"); setTimeout(() => { if (b.isConnected) { delete b.dataset.confirm; b.textContent = "✕"; b.classList.remove("danger"); } }, 3000); return; }
+  S.trades.splice(+b.dataset.tdel, 1); save(); render(); PA.toast("İşlem silindi"); });
+$("#aKind").onchange = () => { const k = $("#aKind").value; $("#aSymL").textContent = k === "us" ? "Hisse sembolü (NVDA, AAPL…)" : k === "bist" ? "BIST sembolü (THYAO, ASELS…)" : k === "other" ? "Varlık adı (Altın, nakit TL…)" : "Kripto (BTC, ETH, SOL, USDT…)";
+  $("#aCostL").textContent = k === "bist" ? "Ortalama maliyet (TL, isteğe bağlı)" : "Ortalama maliyet (USD, isteğe bağlı)"; };
+$("#addAsset").onclick = async () => {
+  const kind = $("#aKind").value, q = $("#aSym").value.trim(), amt = parseFloat($("#aAmt").value); let cost = parseFloat($("#aCost").value);
+  if (!q || !(amt > 0)) return PA.toast("Varlık ve miktar gir.");
+  const asset = await resolveAsset(kind, q);
+  asset.amt = (+asset.amt || 0) + amt;
+  if (cost > 0) { if (kind === "bist" && M.usdtry) cost = cost / M.usdtry; asset.cost = asset.cost && asset.amt > amt ? ((asset.amt - amt) * asset.cost + amt * cost) / asset.amt : cost; }
+  save(); ["#aSym", "#aAmt", "#aCost"].forEach(x => $(x).value = "");
+  if (asset.cgId && !M.prices[asset.cgId]) await PA.loadMarket();
+  PA.toast(`${asset.sym.replace(/\.IS$/, "")} eklendi`); tKindUpd(); render();
+};
+$("#pfTable").addEventListener("change", e => { const t = e.target;
+  if (t.dataset.amt) S.assets[t.dataset.amt].amt = parseFloat(t.value) || 0;
+  if (t.dataset.man) S.assets[t.dataset.man].manual = parseFloat(t.value) || null;
+  if (t.dataset.cat) S.assets[t.dataset.cat].cat = S.assets[t.dataset.cat].catRaw = t.value;
+  save(); render(); });
+$("#pfTable").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return;
+  const i = +b.dataset.del; if (b.dataset.confirm) { const a = S.assets[i]; const k = PA.posKey(a.kind, a.sym);
+    S.trades = S.trades.filter(t => PA.posKey(t.kind, t.sym) !== k); S.assets.splice(i, 1); save(); render(); PA.toast("Varlık ve işlemleri silindi"); }
+  else { const n = S.trades.filter(t => PA.posKey(t.kind, t.sym) === PA.posKey(S.assets[i].kind, S.assets[i].sym)).length; b.dataset.confirm = 1; b.textContent = n ? `Sil? (${n} işlem)` : "Sil?"; b.classList.add("danger"); setTimeout(() => { if (b.isConnected) { delete b.dataset.confirm; b.textContent = "✕"; b.classList.remove("danger"); } }, 3000); } });
+
+/* ---- Cüzdanlar ---- */
+$("#wAdd").onclick = async () => {
+  if (S.wallets.length >= 10) return PA.toast("En fazla 10 cüzdan bağlanabilir.");
+  const type = $("#wType").value, address = $("#wAddr").value.trim(), label = $("#wLabel").value.trim();
+  if (!PA.validAddress(type, address)) return PA.toast("Adres biçimi bu ağ için geçersiz.");
+  if (S.wallets.some(w => w.address.toLowerCase() === address.toLowerCase() && w.type === type)) return PA.toast("Bu cüzdan zaten ekli.");
+  const w = { id: "w" + Date.now(), type, address, label, include: true }; S.wallets.push(w); save();
+  $("#wAddr").value = ""; $("#wLabel").value = ""; render(); PA.toast("Taranıyor…");
+  await PA.scanWallet(w); await PA.loadMarket(); render();
+};
+$("#wList").addEventListener("click", async e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.wscan) { b.textContent = "Taranıyor…"; await PA.scanWallet(S.wallets[b.dataset.wscan]); await PA.loadMarket(); render(); }
+  if (b.dataset.wdel) { if (!b.dataset.confirm) { b.dataset.confirm = 1; b.textContent = "Emin misin?"; return; } const w = S.wallets.splice(b.dataset.wdel, 1)[0]; delete M.wallets[w.id]; save(); render(); } });
+$("#wList").addEventListener("change", e => { if (e.target.dataset.winc) { S.wallets[e.target.dataset.winc].include = e.target.checked; save(); } });
+async function addWallets(type, addrs, label) {
+  let added = 0;
+  for (const address of addrs) {
+    if (S.wallets.length >= 10) { PA.toast("10 cüzdan sınırına ulaşıldı."); break; }
+    if (S.wallets.some(w => w.address.toLowerCase() === address.toLowerCase() && w.type === type)) continue;
+    const w = { id: "w" + Date.now() + added, type, address, label: label + (addrs.length > 1 ? " " + (added + 1) : ""), include: true };
+    S.wallets.push(w); added++;
+  }
+  save(); render(); if (!added) return PA.toast("Yeni adres bulunamadı (zaten ekli olabilir).");
+  PA.toast(`${added} adres eklendi, taranıyor…`); await PA.scanAllWallets(); await PA.loadMarket(); render();
+}
+$("#wConnEvm").onclick = async () => {
+  const eth = window.ethereum; if (!eth) return PA.toast("Bu tarayıcıda EVM cüzdanı yok. Sayfayı MetaMask/Rabby/Trust uygulamasının tarayıcısında aç veya adresi elle yapıştır.");
+  try { const accts = await eth.request({ method: "eth_requestAccounts" }); await addWallets("evm", accts || [], eth.isRabby ? "Rabby" : eth.isMetaMask ? "MetaMask" : eth.isTrust ? "Trust" : "EVM cüzdan"); }
+  catch (e) { PA.toast("Cüzdan bağlantısı reddedildi."); }
+};
+$("#wConnSol").onclick = async () => {
+  const sol = window.phantom?.solana || window.solflare || window.solana; if (!sol) return PA.toast("Bu tarayıcıda Solana cüzdanı yok. Sayfayı Phantom/Solflare uygulamasının tarayıcısında aç veya adresi elle yapıştır.");
+  try { const r = await sol.connect(); const pk = (r?.publicKey || sol.publicKey)?.toString(); if (pk) await addWallets("sol", [pk], sol.isPhantom ? "Phantom" : "Solana cüzdan"); }
+  catch { PA.toast("Cüzdan bağlantısı reddedildi."); }
+};
+$("#wScanAll").onclick = async () => { $("#wScanAll").disabled = true; await PA.scanAllWallets(); await PA.loadMarket(); $("#wScanAll").disabled = false; render(); };
+
+/* ---- Döngü & opsiyon ---- */
+$("#optCur").onchange = () => { $("#ojCur").value = $("#optCur").value; render(); };
+["#pDate", "#pTarget"].forEach(s => $(s).addEventListener("input", PA.calcProb));
+$("#ojCur").onchange = () => V.optJournal();
+$("#ojAdd").onclick = () => {
+  const t = { cur: $("#ojCur").value, type: $("#ojType").value, side: $("#ojSide").value, exp: $("#ojExp").value, strike: +$("#ojK").value, qty: +$("#ojQty").value, premium: +$("#ojPrem").value };
+  if (!t.exp || !(t.strike > 0) || !(t.qty > 0) || !(t.premium >= 0)) return PA.toast("Vade, kullanım fiyatı, adet ve prim gir.");
+  const e = PA.optionsFor(t.cur)?.expiries.find(x => x.exp === t.exp);
+  if (e?.rows?.length && !e.rows.some(r => r.k === t.strike)) PA.toast("Uyarı: bu kullanım fiyatı Deribit'te listelenmiyor; güncel değer hesaplanamaz.");
+  S.options.push(t); save(); ["#ojK", "#ojQty", "#ojPrem"].forEach(s => $(s).value = ""); V.optJournal(); };
+$("#ojTable").addEventListener("click", e => { const b = e.target.closest("[data-ojdel]"); if (b) { S.options.splice(+b.dataset.ojdel, 1); save(); V.optJournal(); } });
+
+/* ---- Perp ---- */
+$("#exHL").onchange = render;
+
+/* ---- Airdrop ---- */
+$("#t-airdrop").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.adsim != null) { PA.adSimIdx = +b.dataset.adsim; V.adSim(); $("#adSimCard").scrollIntoView({ behavior: "smooth" }); }
+  if (b.dataset.adedit != null) PA.adEditForm(+b.dataset.adedit);
+  if (b.id === "adAdd") PA.adEditForm(-1);
+  if (b.dataset.adcancel != null) render();
+  if (b.dataset.addel != null) { if (!b.dataset.confirm) { b.dataset.confirm = 1; b.textContent = "Emin misin?"; return; } S.airdrops.splice(+b.dataset.addel, 1); save(); render(); }
+  if (b.dataset.adsave != null) {
+    const i = +b.dataset.adsave; const g = k => $("#ad_" + k).value;
+    const a = i >= 0 ? S.airdrops[i] : { id: "a" + Date.now(), kind: "perp", url: "" };
+    Object.assign(a, { name: g("name") || "Airdrop", status: g("status"), points: +g("points") || 0, totalPoints: +g("totalPoints") || 0, weekly: +g("weekly") || 0,
+      allocPct: +g("allocPct") || 0, tgeDate: g("tgeDate"), peer: g("peer"), note: g("note"),
+      fdvs: g("fdvs").split(",").map(x => parseFloat(x)).filter(x => x > 0) });
+    if (i < 0) S.airdrops.push(a); save(); render(); PA.toast("Kaydedildi"); }
+});
+$("#t-airdrop").addEventListener("change", e => { if (e.target.id === "simFarm") { PA.adSimIdx = +e.target.value; V.adSim(); } if (["simFdv", "simH"].includes(e.target.id)) V.adSim(); });
+
+/* ---- Haberler & analistler ---- */
+$("#newsTag").onchange = render; $("#aFilter").onchange = render;
+$("#analystList").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.st) { const a = S.analysts[b.dataset.st]; a.stance = +b.dataset.v; a.updated = today(); save(); render(); }
+  if (b.dataset.adopt) { const a = S.analysts[b.dataset.adopt]; a.stance = +b.dataset.v; a.updated = today() + " (Claude)"; save(); render(); }
+  if (b.dataset.clr) { const a = S.analysts[b.dataset.clr]; a.stance = null; a.note = ""; a.updated = ""; save(); render(); }
+  if (b.dataset.edit) PA.anEditForm(+b.dataset.edit);
+  if (b.dataset.anrm != null) { if (!b.dataset.confirm) { b.dataset.confirm = 1; b.textContent = "Kaldırılsın mı? Tekrar bas"; b.classList.add("danger"); setTimeout(() => { if (b.isConnected) { delete b.dataset.confirm; b.textContent = "Kaldır"; b.classList.remove("danger"); } }, 3500); return; }
+    const a = S.analysts.splice(+b.dataset.anrm, 1)[0]; save(); render(); PA.toast(`${a.name} kaldırıldı`); }
+  if (b.dataset.tradd) { const i = +b.dataset.tradd; const call = $("#trc" + i).value.trim(); if (!call) return;
+    S.analysts[i].track.push({ call, date: $("#trd" + i).value, outcome: $("#tro" + i).value }); save(); render(); }
+  if (b.dataset.trdel) { const [i, j] = b.dataset.trdel.split(":").map(Number); if (j >= 0) { S.analysts[i].track.splice(j, 1); save(); render(); } }
+});
+$("#t-haber").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "addAnalyst") PA.anEditForm(-1);
+  if (b.dataset.ancancel != null) render();
+  if (b.dataset.andel != null) { if (!b.dataset.confirm) { b.dataset.confirm = 1; b.textContent = "Emin misin?"; return; } S.analysts.splice(+b.dataset.andel, 1); save(); render(); }
+  if (b.dataset.ansave != null) { const i = +b.dataset.ansave; const g = k => $("#an_" + k).value.trim();
+    const nh = g("handle").replace(/^@/, "").toLowerCase(), nn = g("name").toLowerCase();
+    const dup = S.analysts.find((x, j) => j !== i && ((nh && (x.handle || "").toLowerCase() === nh) || (nn && (x.name || "").toLowerCase() === nn)));
+    if (dup) return PA.toast(`${dup.name}${dup.handle ? " (@" + dup.handle + ")" : ""} zaten ekli.`);
+    const a = i >= 0 ? S.analysts[i] : { id: "a" + Date.now(), weight: 1, stance: null, note: "", source: "", updated: "", track: [] };
+    Object.assign(a, { name: g("name") || "Analist", handle: g("handle").replace(/^@/, ""), type: g("type"), horizon: g("horizon"), focus: g("focus"), method: g("method"),
+      indicators: g("indicators").split(",").map(s => s.trim()).filter(Boolean) });
+    if (i < 0) S.analysts.push(a); save(); render(); PA.toast("Kaydedildi"); } });
+$("#analystList").addEventListener("change", e => { const t = e.target;
+  if (t.dataset.note) { S.analysts[t.dataset.note].note = t.value; S.analysts[t.dataset.note].updated = today(); }
+  if (t.dataset.src) S.analysts[t.dataset.src].source = t.value.trim();
+  if (t.dataset.w) { S.analysts[t.dataset.w].weight = +t.value; render(); }
+  save(); });
+
+/* ---- Ayarlar ---- */
+$("#risk").onchange = e => { S.settings.risk = e.target.value; save(); render(); };
+$("#wMix").oninput = e => { S.settings.mix = +e.target.value; if (S.settings.mix + S.settings.intelW > 100) S.settings.intelW = 100 - S.settings.mix; save(); render(); };
+$("#wInt").oninput = e => { S.settings.intelW = +e.target.value; if (S.settings.mix + S.settings.intelW > 100) S.settings.mix = 100 - S.settings.intelW; save(); render(); };
+$("#th").oninput = e => { S.settings.th = +e.target.value; save(); render(); };
+$("#theme").onchange = e => { S.settings.theme = e.target.value; save(); applyTheme(); };
+$("#dataUrl").onchange = async e => { S.settings.dataUrl = e.target.value.trim(); save(); await PA.loadDaily(); render(); };
+$("#exp").onclick = () => { const out = $("#expOut"); out.hidden = false; out.value = JSON.stringify(S, null, 1); out.select();
+  try { navigator.clipboard.writeText(out.value).then(() => PA.toast("Panoya kopyalandı"), () => PA.toast("Metni seçip kopyala")); } catch { }
+  try { const b = new Blob([out.value], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "portfoy-asistani.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } catch { } };
+$("#imp").onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.assets)) throw 0; Object.keys(S).forEach(k => delete S[k]); Object.assign(S, PA.defaultState(), d);
+    S.settings = { ...PA.defaultState().settings, ...(d.settings || {}) }; save(); applyTheme(); await PA.scanAllWallets(); await PA.loadMarket(); PA.toast("İçe aktarıldı"); render(); }
+  catch { PA.toast("Geçersiz dosya"); } e.target.value = ""; };
+$("#reset").onclick = e => { const b = e.target; if (!b.dataset.confirm) { b.dataset.confirm = 1; b.textContent = "Tüm veriler silinsin mi? Tekrar tıkla"; return; }
+  const fresh = PA.defaultState(); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, fresh); save(); applyTheme(); b.textContent = "Sıfırla"; delete b.dataset.confirm; render(); };
+
+/* ---- Sürüm kontrolü: yeni sürüm yayınlanınca uyar, bir kez kendiliğinden yenile ---- */
+const MY_V = +document.querySelector('meta[name="app-version"]')?.content || 0;
+async function hardReload() {
+  try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch { }
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch { }
+  location.reload();
+}
+async function checkVersion() {
+  try { const v = (await (await fetch("version.json?t=" + Date.now(), { cache: "no-store" })).json()).v;
+    if (v > MY_V) { if (!sessionStorage.getItem("pa-reloaded-" + v)) { sessionStorage.setItem("pa-reloaded-" + v, "1"); return hardReload(); } $("#updBar").hidden = false; } } catch { }
+}
+$("#updBtn").onclick = hardReload;
+checkVersion(); setInterval(checkVersion, 5 * 60e3); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion(); });
+["#appVer", "#appVer2"].forEach(id => { const el = $(id); if (el) el.textContent = "sürüm " + MY_V; });
+
+/* ---- Telefona yükleme (PWA) ---- */
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; $("#installBtn").hidden = false; });
+$("#installBtn").onclick = async () => { if (!deferredPrompt) return go("ayar"); deferredPrompt.prompt(); const r = await deferredPrompt.userChoice; deferredPrompt = null; $("#installBtn").hidden = true; if (r.outcome === "accepted") PA.toast("Uygulama yükleniyor"); };
+window.addEventListener("appinstalled", () => { $("#installBtn").hidden = true; PA.toast("Uygulama ana ekrana eklendi"); });
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => { });
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 250); });
+/* ---- Açılış ---- */
+(() => { const d = new Date(); d.setMonth(2); d.setDate(26); if (d < new Date()) d.setFullYear(d.getFullYear() + 1); $("#pDate").value = d.toISOString().slice(0, 10); })();
+applyTheme(); $("#ccy").value = S.settings.ccy; tKindUpd(); PA.liveStart(); PA.flowsStart(); PA.alertsStart(); PA.optLiveStart?.(); go(location.hash.slice(1) || "panel", false);
+(async () => {
+  await PA.loadDaily(); render();
+  await Promise.all([PA.loadMarket(), PA.scanAllWallets()]);
+  if (S.wallets.length) await PA.loadMarket();
+  stamp(); render();
+  if (!$("#pTarget").value) { const p = M.prices.bitcoin?.usd; if (p) { $("#pTarget").value = Math.round(p * 1.25 / 1000) * 1000; if (tab === "opsiyon") PA.calcProb(); } }
+})();
+setInterval(async () => { await PA.loadMarket(); stamp(); render(); }, 5 * 60 * 1000);
+setInterval(async () => { await PA.scanAllWallets(); render(); }, 15 * 60 * 1000);
+setInterval(async () => { await PA.loadDaily(); render(); }, 60 * 60 * 1000);
+})();

@@ -1,0 +1,519 @@
+{
+ "prices": {
+  "BTC": [
+   [
+    1795525974.633681,
+    59859.0
+   ],
+   [
+    1795526919.5169506,
+    60150.9
+   ],
+   [
+    1795527833.5353584,
+    60124.0
+   ],
+   [
+    1795528741.1655293,
+    59979.0
+   ],
+   [
+    1795529655.3936057,
+    60311.0
+   ],
+   [
+    1795530579.8193471,
+    60399.0
+   ],
+   [
+    1795531481.1645644,
+    60379.0
+   ],
+   [
+    1795532391.353642,
+    60437.0
+   ],
+   [
+    1795533498.667346,
+    59738.0
+   ],
+   [
+    1795534220.3308828,
+    59844.0
+   ],
+   [
+    1795535099.952774,
+    59663.0
+   ],
+   [
+    1795536052.3981543,
+    59699.0
+   ]
+  ],
+  "ETH": [
+   [
+    1795525974.633681,
+    1685.4
+   ],
+   [
+    1795526919.5169506,
+    1694.5
+   ],
+   [
+    1795527833.5353584,
+    1694.2
+   ],
+   [
+    1795528741.1655293,
+    1689.35
+   ],
+   [
+    1795529655.3936057,
+    1696.6
+   ],
+   [
+    1795530579.8193471,
+    1697.52
+   ],
+   [
+    1795531481.1645644,
+    1693.8
+   ],
+   [
+    1795532391.353642,
+    1693.61
+   ],
+   [
+    1795533498.667346,
+    1676.13
+   ],
+   [
+    1795534220.3308828,
+    1677.3
+   ],
+   [
+    1795535099.952774,
+    1674.1
+   ],
+   [
+    1795536052.3981543,
+    1677.3
+   ]
+  ],
+  "SOL": [
+   [
+    1795525974.633681,
+    69.804
+   ],
+   [
+    1795526919.5169506,
+    69.903
+   ],
+   [
+    1795527833.5353584,
+    69.975
+   ],
+   [
+    1795528741.1655293,
+    69.752
+   ],
+   [
+    1795529655.3936057,
+    69.985
+   ],
+   [
+    1795530579.8193471,
+    70.124
+   ],
+   [
+    1795531481.1645644,
+    69.763
+   ],
+   [
+    1795532391.353642,
+    69.9222
+   ],
+   [
+    1795533498.667346,
+    68.813
+   ],
+   [
+    1795534220.3308828,
+    68.742
+   ],
+   [
+    1795535099.952774,
+    68.7392
+   ],
+   [
+    1795536052.3981543,
+    69.004
+   ]
+  ],
+  "HYPE": [
+   [
+    1795525974.633681,
+    62.109
+   ],
+   [
+    1795526919.5169506,
+    62.236
+   ],
+   [
+    1795527833.5353584,
+    62.392
+   ],
+   [
+    1795528741.1655293,
+    62.31
+   ],
+   [
+    1795529655.3936057,
+    62.566
+   ],
+   [
+    1795530579.8193471,
+    62.574
+   ],
+   [
+    1795531481.1645644,
+    62.267
+   ],
+   [
+    1795532391.353642,
+    62.246
+   ],
+   [
+    1795533498.667346,
+    61.098
+   ],
+   [
+    1795534220.3308828,
+    60.9744
+   ],
+   [
+    1795535099.952774,
+    60.951
+   ],
+   [
+    1795536052.3981543,
+    61.1425
+   ]
+  ]
+ },
+ "whales": {
+  "BTC": "short",
+  "ETH": "short",
+  "HYPE": "short",
+  "SOL": "short"
+ },
+ "seen": {
+  "1h:BTC:498686": 1795270381.6520383,
+  "opt:472009831": 1795270381.6520383,
+  "opt:472010698": 1795270381.6520383,
+  "opt:472013142": 1795270381.6520383,
+  "opt:472013965": 1795270381.6520383,
+  "opt:472052496": 1795272630.2629256,
+  "opt:472055035": 1795272630.2629256,
+  "opt:472059389": 1795272630.2629256,
+  "opt:472059390": 1795272630.2629256,
+  "opt:472226366": 1795293001.6462998,
+  "news:https://www.aa.com.tr/tr/dunya/arap-koalisyonu-husilerin-suudi-arabistanin-baskenti-riyada-yonelik-iha-saldirisi-engellendi/4133206": 1795293001.6462998,
+  "news:https://www.aa.com.tr/tr/dunya/isgal-altindaki-dogu-kuduste-duzenlenen-silahli-saldirida-filistinli-bir-cocuk-hayatini-kaybetti/4132858": 1795293001.6462998,
+  "news:https://cointelegraph.com/magazine/binances-65b-freeze-order-hong-kong-suspicious-of-hype-asia-express?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795293001.6462998,
+  "news:https://www.aa.com.tr/tr/dunya/gazzede-350-bin-aile-kis-kosullarinda-barinma-mucadelesi-veriyor/4132890": 1795293001.6462998,
+  "news:https://www.aa.com.tr/tr/dunya/israilin-gazze-seridine-yonelik-saldirisinda-4-kisi-hayatini-kaybetti-15-kisi-yaralandi/4132744": 1795293001.6462998,
+  "opt:472284266": 1795305884.124106,
+  "opt:472284267": 1795305884.124106,
+  "news:https://news.google.com/rss/articles/CBMioAFBVV95cUxPcXM3WU9YdVg3YWNNU0w3TkMtOFNHOENwb21uTHU4dk1PaE5maUNuQXFHSEZPZk9VZ3REanB3QzZNNGFoWW5iNDQyLU4taDlrd1hvTnJjYWU2SG1CYl9kTVlSaXg0T1ljQVZ2dnpvb09oRG84WEd": 1795305884.124106,
+  "news:https://cryptoslate.com/hackers-swapped-a-hosted-deepseek-model-for-53-hours-and-stripped-away-its-safety-protections/": 1795305884.124106,
+  "news:https://news.google.com/rss/articles/CBMidkFVX3lxTE1kWWVMWWJPak9qYWZNbC1tREZUWjU3anZkamxqcGhTY0xyYVRiXzFuV0lYTGM1YnVCNnlVTjZWN2lnSThMN295dk9ZUjlrRXVzNE1yV2RzWGkzcU1Vc0pnU2VQOGdoRGJBNTBvLVE0X0xoOFlJUFE": 1795305884.124106,
+  "news:https://news.google.com/rss/articles/CBMidkFVX3lxTFBlT08yZlNDaE13Y0J1VWpGcHM3cDFjd21VeUdROEU1UEhOQ2h5TVdORmdFR003UUZTOWFUYk5aOWhKN2VjUTFtbnBuSE1WRHdqTmhtZGd4ZThnZDZtMlRpSlJrSUVLbVAtZmowQWtQNFZmMzNONXc": 1795305884.124106,
+  "news:https://news.google.com/rss/articles/CBMipwFBVV95cUxQVjByYldta2VxREVTOElWWWgyUno0TDdnNU03ZWUyUnpYSVZKc3oxeVV6dlZabXdxbjZidHJERzRpdDFneEZGYWpjRkRMcDN5ZGd1cEZ5Y0NKUmxsVDh2OFI2MHBMeGpHVGNJOGFkZ0ZHUzlQeHh": 1795305884.124106,
+  "news:https://tr.beincrypto.com/chainflip-ikinci-somuru-token-dususu/": 1795329597.0088043,
+  "news:https://beincrypto.com/chainflip-second-exploit-token-slides/": 1795329597.0088043,
+  "news:https://cointelegraph.com/news/chainflip-12m-crypto-hack-10-percent-bounty?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795329597.0088043,
+  "news:https://news.google.com/rss/articles/CBMi2wFBVV95cUxPWm5tWUdtNjlMRnFKSTNLalRyRTFwMmktZkpHX3JyV0hybzVVb0dLbzhUZmpTZkNvRFdNMFVvVFdiRmpWSkpPeERtRXM1YjZrSWd5X0JnX19tQWUtMDZqUmxGWmstaGRLdXg0anNnUFlGSnhPZ3N": 1795329597.0088043,
+  "news:https://news.google.com/rss/articles/CBMivwFBVV95cUxPSzJFZTdyNC1MRHc1WHFzeGhBZjV6c0o2LWgwbWstTkRUekE2djRnOGNqdE84LWpfVkx6SEpmakxvZ1k5LXYtTzd5dC1WT0Ztd1IxaGZaRXFHT29nR0d6clRSbEVBWDlfMUtqY1pTcUdwQ1NMWUV": 1795329597.0088043,
+  "news:https://cointelegraph.com/news/upbit-bithumb-suspend-cyber-transfers-bridge-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795359497.1182315,
+  "news:https://beincrypto.com/bitcoin-events-thanksgiving-week-pce-expiry/": 1795359497.1182315,
+  "news:https://news.google.com/rss/articles/CBMipwFBVV95cUxOTnhpeHNJeUFaLTh2bFhySW01R3g5T3BSTzhUUWJqMHBwcUJDWVc0YWlzSjh1cTJEUm9ISFV3cURMUW56NWVfVEJSODhwYUhwTEVrMFZwNWZYMlhGUWpfd1FxNnVvSjhFUm03SG5ieTRUNVk2TnF": 1795359497.1182315,
+  "news:https://www.theblock.co/news/defi/2026-11-22-chainflips-losses-climb-to-12-million-after-protocol-discloses-122-9-btc-theft-offers-hacker-bounty-444829": 1795376079.6508384,
+  "news:https://news.google.com/rss/articles/CBMiiAFBVV95cUxOSXItcTZrRklZbUE2dVphV1NKVzktOHV3dDZqa05QR2lyY2pOZHBVOXprWjBkWFhtNkFuMktQb3MzUlRMX2dpS09BTXpURUJMYzdfZUpCd3BLa01ydDFpZkwtazlvbGRWS0R6SVNzTnM3U1NuSUF": 1795376079.6508384,
+  "news:https://news.google.com/rss/articles/CBMizwFBVV95cUxNSFpfSjlqbVhWdnNQaG5OMGpXS0lsVlZFdko3dDVFZFpfY3dGc2U5WEV4TWZHLWhUQ0dQUk1ycFRWRDh0VW9ycFdlbmRkNGM4alNGSWlSMGtlTzlLNEZWV2dUMjd5TDFYSTB3MFA5ZHJTOF8wazM": 1795376079.6508384,
+  "news:https://news.google.com/rss/articles/CBMirgFBVV95cUxQam9wSThRbUx2cVQ4OXRnS2JULXY1WUMwZHNZTXhtUzNlWDZfYUZMeU9lYWs2RmZKMEFVTGRnc3NmWlFMMnRsWkJyUUtNNU5CZDZndWNwbEJleVdEcHNRWGh5Sl9aLXhxQzM4REd4QkQ3VFY4cHI": 1795376079.6508384,
+  "news:https://news.google.com/rss/articles/CBMiiAFBVV95cUxNa0VLdVdGR2QzSVBENUgyMEdxMTdMNXdxbUNLNWk5M1JGLWVGQXVSX2xidzVDcWJoZGdDQ0JhSXhOMXpySEUxejJuWUhuM1hSMTE0N1NKN2g4RkxuZkhfcU5kaGVzOTEwRlJ0X0hCLXdlNF9KNmU": 1795376079.6508384,
+  "news:https://decrypt.co/383663/hackers-leak-visa-mastercard-jpmorgan-data": 1795377888.4798121,
+  "news:https://cointelegraph.com/markets/hyperliquid-anthropic-futures-nasdaq-opening-price?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795377888.4798121,
+  "news:https://news.google.com/rss/articles/CBMizgFBVV95cUxNajcyS1Y4WHZfUnBIQm9PVy1WdExvdkhUZ3lhVEpKZHZvbUpqM0VqenNEYlRocjdTU003VVlCT1FBTmZkSUpWQVo0UC1oN3RkUDRfX2F0ZWkzejBXTWFURi1PeW9wRTBBbm9wY0RrRU0xdlhGT1l": 1795377888.4798121,
+  "news:https://news.google.com/rss/articles/CBMiswFBVV95cUxNLXNRcGx1SzRiZXN0ZVNtMndMd05xbk54WGJBQS1vWE5SUkRXZmRrSU55dmF5X0lPYmNNNjFad3FUV2ExV09mUGdrUkg3ZXdhRnpFMXVxOEFEeF9RTVNNTVNSYXlSLTZUVzNVV3J4OGJ1UDhOSEt": 1795378799.1838696,
+  "news:https://decrypt.co/383677/citi-customers-responsible-ai-banking-agents-rogue-hack": 1795379690.9481182,
+  "opt:472948317": 1795381149.5514727,
+  "news:https://www.bbc.co.uk/news/articles/c6eq49zyx7p4o?at_medium=RSS&at_campaign=rss": 1795381149.5514727,
+  "news:https://cointelegraph.com/markets/institutional-bitcoin-etf-holdings-clock-record-quarter-after-selling-streak?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795383297.1616676,
+  "news:https://www.theblock.co/newsletters/the-daily/2026-11-20-cftc-chair-hyperliquid-ripple-clo-elizabeth-warren-crypto-policy-more-news-444143": 1795385105.9384198,
+  "news:https://www.cnbc.com/2026/11/20/anthropic-ipo-iceland-blue-lagoon.html": 1795386311.6401272,
+  "news:https://www.theblock.co/news/defi/2026-11-22-a-2-million-exploit-leads-to-a-3-7-million-free-for-all-as-traders-empty-fusionists-ace-bridge-444838": 1795389624.5783074,
+  "news:https://www.coindesk.com/markets/2026/11/20/wrapped-monero-token-plunges-99-as-issuer-linked-wallet-sells-usd13-5-million": 1795390517.69044,
+  "opt:473044747": 1795391416.8658662,
+  "opt:473044748": 1795391416.8658662,
+  "news:https://news.google.com/rss/articles/CBMipwFBVV95cUxNWHphS2tZcXRTcEJ4SWpLUVVkMnI0MXU0MGE5ZHJ5REhxS0ZLZTF2T05KdDdDS2JRUzF3ajNVdExSczFaSFJmekFjRHBMb2NweVdmOFpVLXNiQ18tM3AtcEFJLVBEMXBxWXhtZlZfQU1GR3I3ZWF": 1795392323.2840483,
+  "news:https://www.coindesk.com/markets/2026/11/20/cftc-tells-hyperliquid-and-crypto-rivals-no-special-rules-for-onchain-trading": 1795394131.5855944,
+  "opt:473094477": 1795395951.6479805,
+  "opt:473094478": 1795395951.6479805,
+  "news:https://cointelegraph.com/news/vaneck-gemini-etf-custody-end-keep-coinbase?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795396848.7750664,
+  "news:https://cointelegraph.com/news/binance-hacker-600m-eth-routes-thorchain-chainflip?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795400655.3959,
+  "news:https://www.coindesk.com/markets/2026/11/20/bitcoin-drops-for-third-straight-day-as-asian-tech-shares-slide": 1795400655.3959,
+  "news:https://decrypt.co/383685/bitcoin-etfs-shed-582m-in-a-day-as-btc-drops-below-62k": 1795401358.4003162,
+  "opt:473175970": 1795402252.7525232,
+  "opt:473175971": 1795402252.7525232,
+  "opt:473175972": 1795402252.7525232,
+  "news:https://www.theblock.co/news/markets/2026-11-20-ark-buys-90-million-worth-of-anthropic-shares-on-debut-trims-ethereum-and-solana-staking-etf-holdings-444226": 1795402252.7525232,
+  "news:https://www.coindesk.com/tech/2026/11/20/live-news-bitcoin-hovers-just-above-usd61-000-as-anthropic-slides-13-after-nasdaq-debut": 1795406107.0172806,
+  "opt:473249914": 1795406776.8135698,
+  "opt:473251799": 1795406776.8135698,
+  "opt:ETH-320265205": 1795407580.864164,
+  "news:https://news.google.com/rss/articles/CBMihwJBVV95cUxPNHZkOVhwZTdyMC1QT2tXOGRjcVYtSTM3WVYyS3poWi0weG9jTmMtSmN5ZGtqZXVrRlRkWFVYN3dNRm95Q2RPRlBIa2t1SHIxWnhHM0V4TDZiRkpsSTNwb0RYSWlZQW9mZVJwSnNWUnhNNm5ZVDd": 1795407580.864164,
+  "opt:473275430": 1795408575.048876,
+  "opt:473296420": 1795410388.439647,
+  "opt:473302212": 1795411277.8266776,
+  "opt:473302859": 1795411277.8266776,
+  "opt:473302860": 1795411277.8266776,
+  "opt:473305912": 1795412188.5646055,
+  "opt:473305913": 1795412188.5646055,
+  "news:https://decrypt.co/383700/senate-passes-bill-banning-prediction-market-bets-on-war-terrorism-and-death": 1795412188.5646055,
+  "opt:473316739": 1795413054.5323963,
+  "opt:473326027": 1795413054.5323963,
+  "news:https://bitcoinmagazine.com/markets/bitcoin-price-crashes-below-60000": 1795413054.5323963,
+  "opt:473326720": 1795413964.6508567,
+  "news:https://www.theblock.co/news/defi/2026-11-20-wagyus-xmr1-wrapped-monero-plunges-99-after-13-million-hack-founder-promises-refunds-444747": 1795413964.6508567,
+  "opt:473353979": 1795415906.63372,
+  "news:https://decrypt.co/383732/wrapped-monero-token-collapses-99-after-13-million-hack-blamed-on-web-host": 1795415906.63372,
+  "opt:473361931": 1795416712.2299283,
+  "opt:473362267": 1795416712.2299283,
+  "news:https://www.theblock.co/news/markets/2026-11-20-binance-hack-laundering-ramps-up-149-million-bitcoin-mixed-coinjoins-elliptic-444758": 1795416712.2299283,
+  "opt:473369409": 1795417604.2901583,
+  "news:https://cointelegraph.com/news/wrapped-monero-token-crashes-998-amid-suspected-135m-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795418507.7251234,
+  "opt:473404337": 1795421221.6834111,
+  "news:https://www.aa.com.tr/tr/dunya/financial-times-abd-limanlari-gunde-binlerce-siber-saldirinin-hedefi-oluyor/4134072": 1795421221.6834111,
+  "news:https://www.bloomberght.com/financial-times-abd-limanlari-gunde-binlerce-siber-saldirinin-hedefi-oluyor-3795412": 1795421221.6834111,
+  "opt:473422188": 1795422360.1539366,
+  "opt:473422189": 1795422360.1539366,
+  "opt:473448235": 1795424745.16374,
+  "opt:473448236": 1795424745.16374,
+  "opt:473472057": 1795426628.0284526,
+  "opt:473491922": 1795428614.2581923,
+  "opt:473491924": 1795428614.2581923,
+  "opt:473495834": 1795429338.071767,
+  "opt:473501917": 1795430243.6306539,
+  "opt:473501918": 1795430243.6306539,
+  "opt:473515706": 1795432022.752079,
+  "opt:473562308": 1795438381.4975054,
+  "opt:473562309": 1795438381.4975054,
+  "opt:473562310": 1795438381.4975054,
+  "opt:473562311": 1795438381.4975054,
+  "news:https://cryptoslate.com/chainflip-founder-admits-heavy-losses-after-second-hack-in-10-weeks-drains-12-million/": 1795441553.399543,
+  "1h:BTC:498733": 1795442394.6664858,
+  "1h:ETH:498733": 1795442394.6664858,
+  "1h:SOL:498733": 1795442394.6664858,
+  "1h:HYPE:498733": 1795442394.6664858,
+  "opt:473600180": 1795442394.6664858,
+  "opt:473600182": 1795442394.6664858,
+  "opt:473602478": 1795442394.6664858,
+  "opt:473602479": 1795442394.6664858,
+  "opt:ETH-320316351": 1795442394.6664858,
+  "news:https://www.theblock.co/news/defi/2026-11-21-cyber-investigating-suspected-1-million-bridge-exploit-as-upbit-bithumb-freeze-transfers-444810": 1795442394.6664858,
+  "1h:BTC:498734": 1795443550.4430292,
+  "1h:ETH:498734": 1795443550.4430292,
+  "1h:SOL:498734": 1795443550.4430292,
+  "1h:HYPE:498734": 1795443550.4430292,
+  "opt:ETH-320334383": 1795443550.4430292,
+  "opt:ETH-320337561": 1795443550.4430292,
+  "news:https://news.google.com/rss/articles/CBMi0gFBVV95cUxNbElONUg3Ym1iSFdTV3hheGEtVXV3Q29JYnJOemZWU1hYc2k1RjdhQnpkejBkTTZSc09FY1BqdXQ5VFNkVVZkaU55QU9QdUZoV3FTR3paM2VWU1ZHb0FHMGk0aTBIUmdXc0VlcXdDQVozaXUzTFR": 1795443550.4430292,
+  "opt:473652169": 1795444301.9706402,
+  "opt:473652170": 1795444301.9706402,
+  "opt:473652171": 1795444301.9706402,
+  "opt:473652172": 1795444301.9706402,
+  "opt:473652173": 1795444301.9706402,
+  "opt:473652174": 1795444301.9706402,
+  "opt:473654525": 1795444301.9706402,
+  "opt:473670959": 1795444301.9706402,
+  "opt:ETH-320353118": 1795444301.9706402,
+  "opt:473693633": 1795445867.201062,
+  "opt:473693634": 1795445867.201062,
+  "opt:473708812": 1795445867.201062,
+  "opt:473721697": 1795445867.201062,
+  "opt:473721698": 1795445867.201062,
+  "opt:473722485": 1795445867.201062,
+  "opt:473722486": 1795445867.201062,
+  "opt:473724905": 1795446870.1468973,
+  "opt:473724906": 1795446870.1468973,
+  "opt:473736379": 1795446870.1468973,
+  "opt:473736380": 1795446870.1468973,
+  "opt:473736381": 1795446870.1468973,
+  "opt:473736382": 1795446870.1468973,
+  "opt:473751869": 1795447774.3131442,
+  "opt:473751870": 1795447774.3131442,
+  "news:https://www.coindesk.com/business/2026/11/23/binance-hackers-push-usd247-million-through-transactions-designed-to-cloud-the-source": 1795447774.3131442,
+  "opt:473797151": 1795450635.738758,
+  "opt:473797152": 1795450635.738758,
+  "opt:473797153": 1795450635.738758,
+  "opt:473797154": 1795450635.738758,
+  "opt:473802331": 1795450635.738758,
+  "opt:473802332": 1795450635.738758,
+  "opt:473802333": 1795450635.738758,
+  "opt:473802334": 1795450635.738758,
+  "opt:473807117": 1795451449.4584422,
+  "opt:473807118": 1795451449.4584422,
+  "opt:473807119": 1795451449.4584422,
+  "opt:473807120": 1795451449.4584422,
+  "opt:473817158": 1795452522.8205266,
+  "opt:473817159": 1795452522.8205266,
+  "opt:473820062": 1795452522.8205266,
+  "opt:473820063": 1795452522.8205266,
+  "opt:473824043": 1795452522.8205266,
+  "opt:473824044": 1795452522.8205266,
+  "opt:473824045": 1795452522.8205266,
+  "opt:473824046": 1795452522.8205266,
+  "opt:473824047": 1795452522.8205266,
+  "opt:473824048": 1795452522.8205266,
+  "opt:473824049": 1795452522.8205266,
+  "opt:473824050": 1795452522.8205266,
+  "opt:473827266": 1795452522.8205266,
+  "opt:473827267": 1795452522.8205266,
+  "opt:ETH-320402195": 1795452522.8205266,
+  "opt:473837342": 1795453201.6855192,
+  "opt:473837343": 1795453201.6855192,
+  "opt:473872080": 1795455956.256867,
+  "opt:473872081": 1795455956.256867,
+  "opt:473874498": 1795455956.256867,
+  "news:https://www.bloomberght.com/ab-nin-egitim-platformuna-siber-saldiri-kullanici-verileri-sizdi-3795486": 1795455956.256867,
+  "news:https://www.bbc.co.uk/news/articles/cvze7de86pk3o?at_medium=RSS&at_campaign=rss": 1795456784.16652,
+  "opt:473888654": 1795457710.686359,
+  "opt:473891745": 1795457710.686359,
+  "opt:473893713": 1795457710.686359,
+  "opt:473893714": 1795457710.686359,
+  "opt:473897226": 1795457710.686359,
+  "opt:473897227": 1795457710.686359,
+  "opt:473901447": 1795457710.686359,
+  "opt:473901448": 1795457710.686359,
+  "opt:473903301": 1795458681.8426535,
+  "opt:473903302": 1795458681.8426535,
+  "opt:473916366": 1795458681.8426535,
+  "opt:473916367": 1795458681.8426535,
+  "opt:ETH-320431800": 1795461396.635402,
+  "opt:ETH-320431801": 1795461396.635402,
+  "opt:473961402": 1795462307.4431949,
+  "news:https://www.theblock.co/news/regulation/2026-11-23-doj-1-17-billion-usdc-binance-hack-circle-replacement-tokens-445398": 1795464121.741166,
+  "news:https://decrypt.co/383844/north-korea-247-million-binance-hack-bitcoin-mixers": 1795466860.5101593,
+  "news:https://cointelegraph.com/news/us-seeks-11b-crypto-stolen-north-korea-binance-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795468668.5111623,
+  "opt:474079058": 1795472302.7332327,
+  "opt:474102081": 1795475925.2455654,
+  "news:https://beincrypto.com/crypto-asset-freezes-binance-court-order/": 1795483387.6268237,
+  "news:https://tr.beincrypto.com/kripto-varlik-dondurma-binance-mahkeme-karari/": 1795483387.6268237,
+  "opt:474198709": 1795485933.6594496,
+  "opt:474202404": 1795485933.6594496,
+  "news:https://news.google.com/rss/articles/CBMivgFBVV95cUxOc3R2TVFOYU5iOHBoOGVseWJ5VFgyUDFrbnJ4OGZqQ0h4WHdkeEhibk9xRUV2Ulhsd0x0TXcyVTRnWW9mYWFad0FUTWhVVVhubnJQcWhYdDBRZ3g5SW42Q1E2c19sLTBQTVozX1lQXzlhREJlYjd": 1795488647.611869,
+  "news:https://www.theblock.co/news/business/2026-11-23-ark-buys-146-million-worth-anthropic-since-debut-444866": 1795489465.95905,
+  "opt:474299298": 1795491280.470651,
+  "opt:474299299": 1795491280.470651,
+  "opt:474355901": 1795494996.6919398,
+  "news:https://cointelegraph.com/markets/bitcoin-etfs-third-largest-weekly-outflows-1-8-billion?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795500445.271231,
+  "news:https://news.google.com/rss/articles/CBMiuwFBVV95cUxNYUpsdUtQaXJLYTN6TVpaZTFfQk0tbnV3cGY0bWlmcjVCaTRUcEtBX3ZjLTRhYzBoUFN4TnpLMW1Dam55T1hIQ1gydW04a2RXUGZBcjFmVEpPdmM0ZWRfcUd4MmlCTG55WFUxMHhDdXdxNHBJRzF": 1795501338.5247426,
+  "news:https://www.theblock.co/newsletters/the-daily/2026-11-24-doj-binance-hack-strategy-bitcoin-more-crypto-news-445430": 1795501338.5247426,
+  "news:https://news.google.com/rss/articles/CBMi8AFBVV95cUxNekVreEthOEhSdjNYY0dmOHlWVnA0X3VEdFBEX1pBYzlTSDljNWRlWVpkaVVqQ1lsZWQtWWdfMm1KOHkzM2FtamZoc0NLdUVhb2JHdFpXaUE3X3JpMUZ6eGlkWjctN2JHZEFES1VhWDJ0Y3puTXV": 1795501338.5247426,
+  "opt:474452720": 1795504067.613055,
+  "opt:474452721": 1795504067.613055,
+  "news:https://www.bbc.co.uk/news/articles/ckz74098jq5po?at_medium=RSS&at_campaign=rss": 1795504903.5706904,
+  "news:https://tr.beincrypto.com/zcash-aralik-dusus-yonlu-sinyaller-gorunumu/": 1795505896.0255964,
+  "news:https://www.aa.com.tr/tr/dunya/wsj-abdye-gore-ticari-gemileri-hedef-alan-siber-saldirilarda-iran-birincil-supheli/4135358": 1795506811.6926336,
+  "news:https://cointelegraph.com/markets/bitcoin-etfs-bleed-ibit-shares-gain?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795506811.6926336,
+  "opt:474490991": 1795507728.8225322,
+  "news:https://tr.beincrypto.com/bitcoin-etf-cikislari-huang-donus-ralli/": 1795507728.8225322,
+  "opt:474501118": 1795509548.165845,
+  "opt:474501119": 1795509548.165845,
+  "opt:474506756": 1795509548.165845,
+  "opt:474507659": 1795509548.165845,
+  "opt:ETH-320571229": 1795509548.165845,
+  "news:https://news.google.com/rss/articles/CBMiowFBVV95cUxOa0JXaDV2YW5pSmlzVU4zQVY3TFJMa0NEenA5V2U1Vjc1QU5DMlFLY1R0aXVHZ0RjOERSV21uTHpvcWNqazQtR3hLSllvV3kyc2p6azBBSlI4Yy14MlVRcl8yMWVLcjg5a2xncE82UW94OEVBcTQ": 1795510625.058229,
+  "opt:474563669": 1795512293.678934,
+  "opt:474563670": 1795512293.678934,
+  "opt:474582017": 1795514090.0148048,
+  "opt:474582018": 1795514090.0148048,
+  "opt:474594236": 1795515037.5954535,
+  "opt:474600823": 1795515037.5954535,
+  "news:https://news.google.com/rss/articles/CBMivAFBVV95cUxPZEpfR0pwVXpySGd0Mm4tLXV3UHhUZWthQkFXQ2NRemxvSDl2WUdwLTFBQVN4VUZMMGZMaXdXX2lmS3gydDUwZHphZk1tcW81S05pYll6VWFFRVliUHRFWVRMelRxRHN5eDdMc2JqRjdHb1VGRGx": 1795515037.5954535,
+  "opt:474607539": 1795515948.4385593,
+  "opt:474627476": 1795517091.7807033,
+  "opt:474627477": 1795517091.7807033,
+  "opt:474643841": 1795518699.7357533,
+  "opt:474643842": 1795518699.7357533,
+  "news:https://news.google.com/rss/articles/CBMixgFBVV95cUxQVWM0ck9qODljaXRfcENySEdfbzNsU3lRSGFNaExZWUZlb1k1UVl1OHJ2cU9WQUNaMHFUZ0U5QnpuTldjZzcwQ042N2ZSZjRoOGQya2gyczJkWDZYcEdPcmE1YVNLeHJkUVpKTjhyT1BwYkQ3dGE": 1795518699.7357533,
+  "news:https://www.coindesk.com/policy/2026/11/24/u-s-seeks-usd1-1-billion-seized-in-binance-hack-as-north-korean-funds-keep-moving": 1795518699.7357533,
+  "news:https://news.google.com/rss/articles/CBMixAFBVV95cUxPMThNMEozcXNhdTlrcjFjT2pVWC1rem1waVU0bnBHRW91SGIzMEs3b0Z6VGF0b01lOExYOE5zTHJudUVENmdmM3REMFdxSEdiWWo4UXpFdERIS1RPc1JjZkNaRnMtQWRMYy1aZmJEMUhLLXJyN2x": 1795518699.7357533,
+  "news:https://www.coindesk.com/business/2026/11/23/fidelity-investments-strive-etoro-join-okx-ice-tokenized-securities-venue": 1795519605.7858982,
+  "news:https://news.google.com/rss/articles/CBMi8wFBVV95cUxOa0l2QmhUQmtiZjA1QUxWVENzczQ1cHFndnVmTjVzYVh4NFhFdzZscEhjNjExaXdtWkMycGRSQ1ZESG1PaWdZQnRndXIyX0RuQWkyY29zaFNUTDBPNGNxZFhaTzNYakNJaEY5WnVkVWp0d0gxT0F": 1795519605.7858982,
+  "news:https://tr.beincrypto.com/ansem-meme-coin-dusus-cuzdan-hack/": 1795520526.3395822,
+  "news:https://beincrypto.com/ansem-meme-coin-plunges-wallet-hack/": 1795520526.3395822,
+  "opt:474696267": 1795522316.6337914,
+  "opt:474696268": 1795522316.6337914,
+  "opt:474704901": 1795523224.6144874,
+  "news:https://www.coindesk.com/daybook-us/2026/11/24/bitcoin-drops-as-november-spot-etf-outflows-increase-to-record-usd4-71-billion": 1795524177.6024191,
+  "opt:ETH-320625941": 1795527833.5353584,
+  "opt:ETH-320625942": 1795527833.5353584,
+  "news:https://www.coindesk.com/markets/2026/11/24/a-wallet-linked-to-popular-crypto-trader-ansem-sold-usd2-million-in-memecoins-as-his-namesake-token-cratered": 1795527833.5353584,
+  "news:https://decrypt.co/383857/certik-trains-interpol-investigators-to-trace-and-freeze-stolen-crypto": 1795528741.1655293,
+  "news:https://decrypt.co/383874/justice-department-moves-to-forfeit-1-1b-in-usdc-from-north-koreas-binance-hack": 1795529655.3936057,
+  "news:https://bitcoinmagazine.com/news/doj-forfeit-usdc-binance-hack": 1795530579.8193471,
+  "news:https://www.coindesk.com/business/2026/11/23/cathie-wood-s-ark-invest-pulls-the-plug-on-two-planned-crypto-etfs": 1795532391.353642,
+  "news:https://news.google.com/rss/articles/CBMirwFBVV95cUxQMXNwczA3UnBXU0pkNEhFN2dRQzN0M0JuZFdBMWs5cVZpR2dGTk1wajBGdXczNlBVZTl3UlpacF9iUU9HdVdCWDVXazlKbWtfaFZVYV9ibzNTa29wRmE1VVdpb05VTlN5OEFxUXBtZmhRTmE4Nk4": 1795532391.353642,
+  "news:https://news.google.com/rss/articles/CBMinAFBVV95cUxNOEpTLUktQnBPUmk2UXA1Ykt3dEM3am45YWM0VGtGM1dMNzZnOGFYSlQ5cW1PTzRTa19SVkJNaWxjaXRnV0hISllEUW9BZWJYWUJJVmR0dVFDTFFocXF0NXBvTFB6VE1Hc2wxMG12aFM0N3RIc3F": 1795534220.3308828
+ },
+ "x": {
+  "intocryptoverse": {
+   "ok": 1795263828.21462,
+   "n": 0
+  },
+  "LynAldenContact": {
+   "ok": 1795533498.667346,
+   "n": 101,
+   "err": "HTTPError",
+   "errAt": 1795536052.3981543
+  },
+  "BobLoukas": {
+   "ok": 1795533498.667346,
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1795536052.3981543
+  },
+  "efebulduk": {
+   "ok": 1795533498.667346,
+   "n": 0,
+   "err": "HTTPError",
+   "errAt": 1795535099.952774
+  },
+  "Efloud": {
+   "ok": 1795511358.6029599,
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1795535099.952774
+  },
+  "benjamincowen": {
+   "ok": 1795511358.6029599,
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1795536052.3981543
+  },
+  "metricxyz": {
+   "ok": 1795511358.6029599,
+   "n": 20,
+   "err": "HTTPError",
+   "errAt": 1795536052.3981543
+  }
+ },
+ "lastRun": "2026-11-24T16:02:34+00:00",
+ "lastSent": [
+  "Haber · HYPE, Perp DEX"
+ ],
+ "xrr": 3
+}

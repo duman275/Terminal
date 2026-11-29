@@ -1,0 +1,149 @@
+/* Quantico – Hyperliquid hesabı canlı (PA.hlAcct)
+   Hesap adresi: terminal kuruluysa onun ana cüzdanı, değilse Cüzdanlar'daki ilk EVM adresi (salt okunur).
+   Bakiye/pozisyon/emirler doğrudan Hyperliquid'den okunur: işlem nereden yapılırsa yapılsın (Hyperliquid sitesi, trade.xyz,
+   Entropi ya da bu terminal) ve yatırma nereden gönderilirse gönderilsin burada görünür.
+   - Pozisyonlar 3 sn'de bir, fiyatlar 2 sn'de bir (canlı K/Z ve likidasyona uzaklık).
+   - Yatırma/çekme/transfer ve dolumlar WebSocket ile anında gelir: bildirim + hesap yenilenir.
+   Ana ekranda "Pozisyonlarım" kartı; Cüzdanlar'daki terminal kartı da aynı veriyi kullanır. */
+"use strict";
+(() => {
+const { $, esc } = PA; const X = PA.hlx;
+const A = PA.hlAcct = PA.hlAcct || { st: null, mids: {}, at: 0, user: null, ws: null, events: [] };
+const short = a => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+const dexName = d => ({ "": "Hyperliquid", xyz: "trade[XYZ]", io: "Entropi" }[d] ?? d);
+const fmtP = p => p == null || isNaN(p) ? "—" : PA.usd(p, p >= 1000 ? 1 : p >= 1 ? 2 : 5);
+/* Hesap seçimi: elle seçilen > terminalin ana cüzdanı > Rabby/MetaMask'ta bağlı cüzdan > Cüzdanlar'daki EVM adreslerinden Hyperliquid bakiyesi olan */
+const PICK = "pa-hl-acct"; A.scan = {}; A.connected = null;
+const isAddr = a => /^0x[0-9a-fA-F]{40}$/.test(a || "");
+A.manual = () => { try { return localStorage.getItem("pa-hl-manual") || null; } catch { return null; } };
+A.candidates = () => [...new Set([A.manual(), X.agent()?.user, A.connected, ...(PA.S.wallets || []).map(w => w.address)].filter(isAddr).map(a => a.toLowerCase()))];
+/* bu adresi Cüzdanlar'da 1. sıraya al (yoksa "Hyperliquid" etiketiyle en üste ekle) ve hesap olarak seç */
+A.makeFirst = a => { a = a.toLowerCase(); const W = PA.S.wallets || (PA.S.wallets = []); const i = W.findIndex(w => (w.address || "").toLowerCase() === a);
+  if (i > 0) W.unshift(W.splice(i, 1)[0]); else if (i < 0) W.unshift({ id: "w" + Date.now(), type: "evm", address: a, label: "Hyperliquid", include: true });
+  PA.save(); A.pick(a); PA.renderSoon?.(); };
+A.userOf = () => { let p = null; try { p = localStorage.getItem(PICK); } catch { } const C = A.candidates();
+  if (p && C.includes(p)) return p; if (X.agent()?.user) return X.agent().user; if (A.connected) return A.connected;
+  const funded = C.filter(a => (A.scan[a] || 0) > 0.01); return funded[0] || C[0] || null; };   // listedeki sıraya göre: 1. cüzdan önce
+A.pick = a => { try { a ? localStorage.setItem(PICK, a) : localStorage.removeItem(PICK); } catch { } A.st = null; load().then(renderAll); };
+/* tüm adaylarda hızlı bakiye taraması (perp + spot USDC + HIP-3 DEX'ler) */
+async function scanAll() {
+  try { const acc = await window.ethereum?.request?.({ method: "eth_accounts" }); if (acc?.[0] && isAddr(acc[0])) A.connected = acc[0].toLowerCase(); } catch { }
+  const R = await Promise.all(A.candidates().map(u => X.quick(u)));
+  A.diag = R; R.forEach(r => { if (!r.err) A.scan[r.user] = r.total; });
+  A.scanAt = Date.now();
+}
+
+/* Gösterilen hesaplar: seçili hesap + terminal hesabı + bağlı cüzdan + bakiyesi olan diğer cüzdanlar (en fazla 4).
+   Her hesap için dakikada bir tam tarama (hangi DEX'lerde bakiye/pozisyon var), 3 sn'de bir yalnızca o DEX'ler: Hyperliquid istek sınırına takılmaz. */
+A.accts = A.accts || {};
+A.shown = () => [...new Set([A.userOf(), X.agent()?.user, A.connected, ...A.candidates().filter(a => (A.scan[a] || 0) > 0.01)].filter(Boolean))].slice(0, 4);
+const posMap = (dex, s) => (s?.assetPositions || []).map(ap => { const p = ap.position; return { dex, coin: p.coin, szi: +p.szi, entry: +p.entryPx, upnl: +p.unrealizedPnl,
+  liq: p.liquidationPx ? +p.liquidationPx : null, lev: p.leverage?.value, ntl: +p.positionValue, roe: +p.returnOnEquity }; });
+async function loadAcct(u) {
+  const a = A.accts[u] = A.accts[u] || { fullAt: 0, dexs: [""], st: null };
+  if (!a.st || Date.now() - a.fullAt > 90e3) {
+    const st = await X.state(u); a.st = st; a.fullAt = Date.now();
+    a.dexs = [...new Set(["", ...st.positions.map(p => p.dex), ...Object.entries(st.perDex).filter(([, v]) => v > 0.01).map(([d]) => d === "hl" ? "" : d)])]; return;
+  }
+  const R = await Promise.all(a.dexs.map(d => X.info(d ? { type: "clearinghouseState", user: u, dex: d } : { type: "clearinghouseState", user: u }).then(s => [d, s]).catch(() => [d, null])));
+  if (R.some(([, s]) => !s)) return;   // hata: önceki veriyi koru
+  const keep = a.st.positions.filter(p => !a.dexs.includes(p.dex));
+  a.st = { ...a.st, positions: [...keep, ...R.flatMap(([d, s]) => posMap(d, s))],
+    eq: R.reduce((t, [, s]) => t + +(s.marginSummary?.accountValue || 0), 0) + Object.entries(a.st.perDex).filter(([d]) => !a.dexs.includes(d === "hl" ? "" : d)).reduce((t, [, v]) => t + v, 0),
+    avail: +(R.find(([d]) => d === "")?.[1]?.withdrawable || a.st.avail) };
+}
+async function load() {
+  const u = A.userOf(); if (!u) { A.st = null; return; }
+  if (u !== A.user) { A.user = u; A.events = []; connect(); }
+  const list = A.shown(); const errs = [];
+  await Promise.all(list.map(x => loadAcct(x).catch(e => errs.push(String(e.message || e)))));
+  const S = list.map(x => [x, A.accts[x]?.st]).filter(([, st]) => st);
+  A.busy = errs.some(e => /HL_BUSY/.test(e)); const realErr = errs.find(e => !/HL_BUSY/.test(e)) || null;
+  if (!S.length) { A.err = realErr; return; }
+  A.st = { eq: S.reduce((t, [, st]) => t + st.eq, 0), avail: S.reduce((t, [, st]) => t + st.avail, 0), usdcSpot: S.reduce((t, [, st]) => t + st.usdcSpot, 0),
+    spotVal: S.reduce((t, [, st]) => t + (st.spotVal || 0), 0), spotList: S.flatMap(([, st]) => st.spotList || []),
+    positions: S.flatMap(([x, st]) => st.positions.map(p => ({ ...p, acct: x }))), orders: S.flatMap(([x, st]) => (st.orders || []).map(o => ({ ...o, acct: x }))),
+    accts: S.map(([x, st]) => ({ user: x, eq: st.eq + (st.spotVal || 0), n: st.positions.length })) };
+  A.at = Date.now(); A.err = realErr;
+}
+async function mids() {
+  const dexs = [...new Set((A.st?.positions || []).map(p => p.dex))]; if (!dexs.length) return;
+  await Promise.all(dexs.map(async d => { try { Object.assign(A.mids, await X.info(d ? { type: "allMids", dex: d } : { type: "allMids" })); } catch { } }));
+}
+/* canlı K/Z: son fiyatla yeniden hesap */
+const live = p => { const m = +A.mids[p.coin] || null; const mark = m || (p.szi ? p.entry + p.upnl / p.szi : p.entry);
+  const upnl = p.szi * (mark - p.entry); const margin = p.ntl / (p.lev || 1); return { ...p, mark, upnl, roe: margin ? upnl / (Math.abs(p.szi) * p.entry / (p.lev || 1)) : p.roe,
+    toLiq: p.liq ? (p.szi > 0 ? (mark - p.liq) / mark : (p.liq - mark) / mark) * 100 : null }; };
+A.livePositions = () => (A.st?.positions || []).map(live);
+const tpslOf = (coin, acct) => { const o = (A.st?.orders || []).filter(x => x.coin === coin && x.isTrigger && x.reduceOnly && (!acct || x.acct === acct));
+  const tp = o.find(x => /take profit/i.test(x.orderType || "")), sl = o.find(x => /stop/i.test(x.orderType || ""));
+  return { tp: tp ? +tp.triggerPx : null, sl: sl ? +sl.triggerPx : null }; };
+
+/* ---- anlık olaylar (WebSocket) ---- */
+function connect() {
+  try { A.ws?.close(); } catch { } const u = A.user; if (!u) return;
+  const ws = A.ws = new WebSocket("wss://api.hyperliquid.xyz/ws");
+  ws.onopen = () => { ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "userNonFundingLedgerUpdates", user: u } }));
+    ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "userFills", user: u, aggregateByTime: true } }));
+    ws._p = setInterval(() => { try { ws.send('{"method":"ping"}'); } catch { } }, 30000); };
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } const d = m.data || {}; if (d.isSnapshot || d.user && d.user.toLowerCase() !== u) return;
+    if (m.channel === "userNonFundingLedgerUpdates") for (const x of d.nonFundingLedgerUpdates || []) { const t = x.delta || {}; const amt = +(t.usdc || t.amount || 0);
+      const lbl = { deposit: "Yatırma geldi", withdraw: "Çekim gönderildi", accountClassTransfer: "Hesap içi transfer", send: "USDC transferi", internalTransfer: "USDC transferi", subAccountTransfer: "Alt hesap transferi", spotTransfer: "Spot transfer" }[t.type] || t.type;
+      note(`${lbl}: ${amt ? PA.usd(Math.abs(amt), 2) : ""}`, "hl-l-" + x.hash); }
+    if (m.channel === "userFills") for (const f of d.fills || []) note(`${f.coin} ${f.dir || (f.side === "B" ? "Alış" : "Satış")}: ${f.sz} @ ${fmtP(+f.px)}${+f.closedPnl ? ` · K/Z ${PA.usd(+f.closedPnl, 2)}` : ""}`, "hl-f-" + f.hash + f.oid);
+    clearTimeout(A._t); A._t = setTimeout(() => load().then(renderAll), 700); };
+  ws.onclose = () => { clearInterval(ws._p); if (A.ws === ws) setTimeout(() => { if (A.ws === ws) connect(); }, 5000); };
+}
+function note(txt, id) { A.events.unshift({ t: Date.now(), txt }); A.events.length = Math.min(A.events.length, 20); PA.toast?.(txt); PA.notify?.(id, "Hyperliquid", txt, 6); }
+
+/* ---- ana ekran: Pozisyonlarım ---- */
+let renderCard = function () {
+  const el = $("#hlPos"); if (!el) return; const u = A.userOf(); const s = A.st;
+  if (!u) { el.hidden = false; el.innerHTML = `<h2 style="margin:0">Pozisyonlarım</h2><p class="sub mt">Hyperliquid hesabının adresini yapıştır (ya da uygulamayı Rabby tarayıcısında aç); bakiye ve pozisyonlar otomatik görünür.</p>
+    <div class="row mt" style="gap:6px;flex-wrap:nowrap"><input id="hlManual" class="notranslate" placeholder="0x… Hyperliquid adresi" autocomplete="off" style="flex:1"><button class="btn sm" id="hlManualGo">Ekle ve 1. yap</button></div>`; return; } el.hidden = false;
+  const P = (s?.positions || []).map(live); const tot = P.reduce((a, p) => a + p.upnl, 0); const ro = !X.agent();
+  const C = A.candidates(); const wasOpen = !!el.querySelector("#hlAcctBox")?.open;
+  PA.setHTML(el, `<div class="flex"><h2 style="margin:0">Pozisyonlarım</h2><span class="sub">${ro ? "salt okunur · " : ""}<a href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Hyperliquid'de aç ↗</a></span></div>
+    ${s ? `<div class="grid g4 mt"><div class="stat"><div class="k">Hesap değeri (perp + spot)</div><div class="v sm">${PA.usd(s.eq + (s.spotVal ?? s.usdcSpot), 2)}</div><div class="d">perp ${PA.usd(s.eq, 2)} · spot ${PA.usd(s.spotVal ?? s.usdcSpot, 2)}${(s.spotList || []).filter(b => b.usd > 0.01).length ? " (" + s.spotList.filter(b => b.usd > 0.01).map(b => `${PA.num(b.total, 4)} ${esc(b.coin)}`).join(", ") + ")" : ""} · kullanılabilir ${PA.usd(s.avail, 2)}</div></div>
+      <div class="stat"><div class="k">Açık K/Z (canlı)</div><div class="v sm ${PA.cls(tot)}">${PA.usd(tot, 2)}</div><div class="d">${P.length} pozisyon${(s.accts || []).length > 1 ? " · " + s.accts.length + " hesap" : ""} · ${PA.big(P.reduce((a, p) => a + Math.abs(p.szi) * p.mark, 0))}</div></div>
+      <div class="stat"><div class="k">Kaldıraç (hesap)</div><div class="v sm">${s.eq > 0 ? PA.num(P.reduce((a, p) => a + Math.abs(p.szi) * p.mark, 0) / s.eq, 2) + "x" : "—"}</div><div class="d">pozisyon ÷ hesap değeri</div></div>
+      <div class="stat"><div class="k">Açık emir</div><div class="v sm">${s.orders.length}</div><div class="d">${A.busy || X.busy() ? "Hyperliquid yoğun, kısa süre bekleniyor · " : ""}güncelleme ${(() => { const s2 = Math.max(0, Math.round((Date.now() - A.at) / 1000)); return s2 < 10 ? "az önce" : Math.round(s2 / 10) * 10 + " sn önce"; })()}</div></div></div>` : `<p class="sub mt">${A.err ? "Okunamadı: " + esc(A.err) : X.busy() ? "Hyperliquid yoğun; birkaç saniye içinde yeniden denenecek…" : "Hesap yükleniyor…"}</p>`}
+    ${P.length ? `<div class="scroll mt"><table class="compact" style="min-width:640px"><tr><th>Varlık</th><th>Yön</th><th class="r">Büyüklük</th><th class="r">Giriş / şimdi</th><th class="r">K/Z</th><th class="r">Likidasyon</th><th class="r">TP / SL</th><th></th></tr>
+      ${P.map(p => { const ts = tpslOf(p.coin, p.acct); const danger = p.toLiq != null && p.toLiq < 10;
+        return `<tr><td><a href="#" class="vcoin" style="display:inline-flex" data-asset="${p.dex ? "us" : "crypto"}|${esc(p.coin.split(":").pop())}|${esc(p.dex ? p.coin : "")}">${PA.hlIcon ? PA.hlIcon(p.coin, 18) : ""}<b>${esc(p.coin.split(":").pop())}</b></a> <span class="sub">${dexName(p.dex)}${(s.accts || []).length > 1 ? " · " + short(p.acct) : ""}</span></td>
+          <td class="${p.szi > 0 ? "pos" : "neg"}"><b>${p.szi > 0 ? "LONG" : "SHORT"}</b> ${p.lev || ""}x</td><td class="r">${PA.usd(Math.abs(p.szi) * p.mark, 0)}<div class="sub">${Math.abs(p.szi)}</div></td>
+          <td class="r">${fmtP(p.entry)}<div class="sub">${fmtP(p.mark)}</div></td>
+          <td class="r ${PA.cls(p.upnl)}"><b>${PA.usd(p.upnl, 2)}</b><div>${PA.pct(p.roe * 100, 1)}</div></td>
+          <td class="r ${danger ? "neg" : ""}">${fmtP(p.liq)}<div class="sub">${p.toLiq != null ? "%" + PA.num(p.toLiq, 1) + " uzakta" : "—"}</div></td>
+          <td class="r sub">${ts.tp ? fmtP(ts.tp) : "—"}<div>${ts.sl ? fmtP(ts.sl) : "—"}</div></td>
+          <td>${X.agent()?.user === p.acct ? `<button class="btn sm" data-hpclose="${esc(p.coin)}">Kapat</button>` : ""}</td></tr>`; }).join("")}</table></div>`
+      : s ? '<p class="sub mt">Açık pozisyon yok. Bir habere ya da varlığa dokunup grafiğin altından işlem açabilirsin.</p>' : ""}
+    ${A.events.length ? `<div class="sub mt">Son olaylar: ${A.events.slice(0, 3).map(e => `${new Date(e.t).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })} ${esc(e.txt)}`).join(" · ")}</div>` : ""}
+    <details class="mt" id="hlAcctBox"><summary class="sub">Hesap ayarları: ${short(u)} · hesap değiştir, adres ekle, tanılama</summary>
+    <div class="row mt" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="sub">Hesap</span><select id="hlAcctSel" class="notranslate" style="width:auto;max-width:100%">${C.map(a => `<option value="${a}" ${a === u ? "selected" : ""}>${short(a)}${A.scan[a] != null ? " · " + PA.usd(A.scan[a], 2) : ""}${a === A.connected ? " (bağlı cüzdan)" : ""}${a === X.agent()?.user ? " (terminal)" : ""}</option>`).join("")}</select><button class="btn sm" id="hlRescan">Yenile</button>${u && (PA.S.wallets || [])[0]?.address?.toLowerCase() !== u ? `<button class="btn sm" id="hlFirst">Bu hesabı 1. cüzdan yap</button>` : ""}</div>
+    <div class="row mt" style="gap:6px;flex-wrap:nowrap"><input id="hlManual" class="notranslate" placeholder="Hyperliquid adresini yapıştır (0x…)" autocomplete="off" style="flex:1"><button class="btn sm" id="hlManualGo">Ekle ve 1. yap</button></div>
+    <details class="mt"><summary class="sub">Hesap tanılama</summary><div class="sub mt">${(A.diag || []).map(r => `<div><b class="mono">${short(r.user)}</b>${r.user === u ? " (seçili)" : ""}: ${r.err ? '<span class="neg">okunamadı: ' + esc(r.err) + "</span>" : `toplam ${PA.usd(r.total, 2)} · perp ${PA.usd(r.perp, 2)} · trade[XYZ] ${PA.usd(r.xyz, 2)} · Entropi ${PA.usd(r.io, 2)} · spot ${PA.usd(r.spotVal, 2)}${r.spot.length ? " [" + r.spot.map(b => `${PA.num(b.total, 4)} ${esc(b.coin)}`).join(", ") + "]" : ""}`}</div>`).join("") || "Tarama bekleniyor"}
+      <div class="mt">Sürüm ${esc(document.querySelector('meta[name="app-version"]')?.content || "?")} · terminal ${X.agent() ? "kurulu (" + short(X.agent().user) + ")" : "kurulu değil"} · bağlı cüzdan ${A.connected ? short(A.connected) : "yok"}</div></div></details>
+    </details>
+    ${ro ? '<p class="sub mt">Bu, Cüzdanlar\'daki adresinin Hyperliquid hesabı (salt okunur). İşlem için Cüzdanlar → Hyperliquid işlem terminali → "Terminali kur".</p>' : ""}`);
+}
+const _rc = renderCard;
+renderCard = function () { const el = $("#hlPos"); const was = !!el?.querySelector("#hlAcctBox")?.open; _rc(); if (was) { const d = el?.querySelector("#hlAcctBox"); if (d) d.open = true; } };
+function renderAll() { renderCard(); if (PA.curTab?.() === "cuzdan") PA.hlTermRender?.(); }
+document.addEventListener("change", e => { if (e.target.id === "hlAcctSel") A.pick(e.target.value); });
+document.addEventListener("click", async e => {
+  if (e.target.closest("#hlFirst")) { A.makeFirst(A.userOf()); PA.toast?.("Hyperliquid hesabı 1. cüzdan yapıldı"); return; }
+  if (e.target.closest("#hlManualGo")) { const v = ($("#hlManual")?.value || "").trim(); if (!isAddr(v)) { PA.toast?.("Geçerli bir 0x adresi yapıştır"); return; }
+    try { localStorage.setItem("pa-hl-manual", v.toLowerCase()); } catch { } A.makeFirst(v); await scanAll(); await load(); renderAll(); PA.toast?.("Hyperliquid hesabı eklendi"); return; }
+  if (e.target.closest("#hlRescan")) { await scanAll(); await load(); renderAll(); PA.toast?.("Hyperliquid hesapları tarandı"); return; }
+  const c = e.target.closest("[data-hpclose]"); if (!c) return; if (!confirm(c.dataset.hpclose + " pozisyonu piyasadan kapatılsın mı?")) return;
+  try { await X.close(c.dataset.hpclose, 1); PA.toast?.(c.dataset.hpclose + " kapatma emri gönderildi"); } catch (er) { PA.toast?.("Hata: " + (er.message || er)); } load().then(renderAll);
+});
+const vis = () => !document.hidden && ["panel", "cuzdan"].includes(PA.curTab?.());
+let n = 0;
+setInterval(() => { if (!document.hidden && PA.curTab?.() === "cuzdan" && A.st) PA.renderStrategy?.("cuzdan"); }, 10e3);
+setInterval(async () => { if (!vis() || !A.userOf() || X.busy()) return; n++; await mids(); if (n % 2 === 0 || A.userOf() !== A.user) await load(); if (!PA.editing?.()) renderCard(); }, 2000);
+const base = PA.views.panel; if (base) PA.views.panel = () => { base(); renderCard(); if (Date.now() - A.at > 5000) load().then(renderAll); };
+setTimeout(async () => { await scanAll(); if (A.userOf()) load().then(renderAll); else renderCard(); }, 2500);
+setInterval(() => { if (!document.hidden && Date.now() - (A.scanAt || 0) > 60e3) scanAll(); }, 30e3);
+})();

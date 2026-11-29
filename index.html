@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="app-version" content="146">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quantico</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Portföy">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Düzen: sekmeli terminal paneli; özet kartlar üstte, ayrıntı tablolar altta. Mürekkep laciverti nötrler, tek mavi vurgu. */
+:root{
+  --bg:#f4f6f9; --panel:#ffffff; --ink:#121826; --muted:#5a6578; --line:#e1e6ee; --chip:#edf1f7;
+  --accent:#0f9488; --accent-ink:#ffffff; --good:#13804a; --bad:#c0342a; --warn:#a86c12;
+  --c1:#2457e6; --c2:#7448d4; --c3:#de7d22; --c4:#119c80; --c5:#8590a3; --c6:#c9407a;
+  --shadow:0 1px 2px rgba(18,24,38,.05),0 6px 18px rgba(18,24,38,.04);
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1118; --panel:#151a23; --ink:#e6e9ef; --muted:#939db0; --line:#262d39; --chip:#202734;
+    --accent:#2dd4bf; --accent-ink:#04201d; --good:#3dcd7d; --bad:#ff6c60; --warn:#efb04e;
+    --c1:#6f8fff; --c2:#a684ff; --c3:#f29a4a; --c4:#36c4a6; --c5:#7d889b; --c6:#ec6fa3; --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1118; --panel:#151a23; --ink:#e6e9ef; --muted:#939db0; --line:#262d39; --chip:#202734;
+  --accent:#2dd4bf; --accent-ink:#04201d; --good:#3dcd7d; --bad:#ff6c60; --warn:#efb04e;
+  --c1:#6f8fff; --c2:#a684ff; --c3:#f29a4a; --c4:#36c4a6; --c5:#7d889b; --c6:#ec6fa3; --shadow:none; color-scheme:dark;
+}
+/* Renk temaları: data-accent. Renkli olanlar açık/koyu moda uyar; siyah, beyaz ve füme zemini de değiştirir. */
+:root[data-accent="mor"]{--accent:#7c3aed;--accent-ink:#fff}
+:root[data-accent="civit"]{--accent:#4338ca;--accent-ink:#fff}
+:root[data-accent="turuncu"]{--accent:#c2410c;--accent-ink:#fff}
+:root[data-accent="yesil"]{--accent:#15803d;--accent-ink:#fff}
+@media (prefers-color-scheme: dark){
+  :root[data-accent="mor"]:not([data-theme="light"]){--accent:#a78bfa;--accent-ink:#1e0b3d}
+  :root[data-accent="civit"]:not([data-theme="light"]){--accent:#818cf8;--accent-ink:#0b0f3d}
+  :root[data-accent="turuncu"]:not([data-theme="light"]){--accent:#fb923c;--accent-ink:#2a1002}
+  :root[data-accent="yesil"]:not([data-theme="light"]){--accent:#4ade80;--accent-ink:#052e13}
+}
+:root[data-accent="mor"][data-theme="dark"]{--accent:#a78bfa;--accent-ink:#1e0b3d}
+:root[data-accent="civit"][data-theme="dark"]{--accent:#818cf8;--accent-ink:#0b0f3d}
+:root[data-accent="turuncu"][data-theme="dark"]{--accent:#fb923c;--accent-ink:#2a1002}
+:root[data-accent="yesil"][data-theme="dark"]{--accent:#4ade80;--accent-ink:#052e13}
+:root[data-accent="siyah"]{--bg:#000;--panel:#0a0a0a;--ink:#ededed;--muted:#9a9a9a;--line:#232323;--chip:#161616;--accent:#f5f5f5;--accent-ink:#000;
+  --good:#3dcd7d;--bad:#ff6c60;--warn:#efb04e;--c1:#6f8fff;--c2:#a684ff;--c3:#f29a4a;--c4:#36c4a6;--c5:#7d889b;--c6:#ec6fa3;--shadow:none;color-scheme:dark}
+:root[data-accent="mavi"]{--bg:#070b16;--panel:#0e1424;--ink:#e7ecf7;--muted:#8d99b3;--line:#1d2640;--chip:#162036;--accent:#3d7bff;--accent-ink:#fff;
+  --good:#2fd08a;--bad:#ff5d6c;--warn:#f2b350;--c1:#3d7bff;--c2:#9b7bff;--c3:#f29a4a;--c4:#2ec7b0;--c5:#7d89a6;--c6:#ec6fa3;--shadow:none;color-scheme:dark}
+/* ---- Göz yormayan temalar: saf beyaz/siyah yok, düşük doygunluk; okunabilirlik WCAG AA (yazı >= 9.6:1, soluk yazı >= 5.2:1) ---- */
+:root[data-accent="kagit"]{--bg:#f3ecdc;--panel:#faf5e8;--ink:#3a3228;--muted:#6e6352;--line:#e2d6bb;--chip:#efe6d1;--accent:#2c6e64;--accent-ink:#fff;
+  --good:#2f7d4f;--bad:#a8452f;--warn:#8a6414;--c1:#2c6e64;--c2:#8a6414;--c3:#a8452f;--c4:#4a6a9a;--c5:#8a7d68;--c6:#8c5a7a;--shadow:none;color-scheme:light}
+:root[data-accent="adacayi"]{--bg:#e6ece4;--panel:#f1f5ef;--ink:#2b3530;--muted:#5b6a61;--line:#d3ddd0;--chip:#e3eae0;--accent:#3e6f5d;--accent-ink:#fff;
+  --good:#2f7a4f;--bad:#a3473a;--warn:#836218;--c1:#3e6f5d;--c2:#836218;--c3:#a3473a;--c4:#4b6b93;--c5:#7d8a81;--c6:#875c7c;--shadow:none;color-scheme:light}
+:root[data-accent="los"]{--bg:#1d2126;--panel:#252a31;--ink:#cdd3da;--muted:#949ca6;--line:#343a43;--chip:#2c323a;--accent:#7cbcae;--accent-ink:#13201d;
+  --good:#7cc49a;--bad:#e08a80;--warn:#d6b36a;--c1:#7cbcae;--c2:#d6b36a;--c3:#e08a80;--c4:#8fa9d6;--c5:#949ca6;--c6:#c59ad0;--shadow:none;color-scheme:dark}
+:root[data-accent="gecemavi"]{--bg:#18202e;--panel:#1f293a;--ink:#cfd8e6;--muted:#93a0b5;--line:#2c3850;--chip:#263247;--accent:#88a9dc;--accent-ink:#0f1726;
+  --good:#7cc4a4;--bad:#e3918a;--warn:#d9b56c;--c1:#88a9dc;--c2:#d9b56c;--c3:#e3918a;--c4:#7cc4a4;--c5:#93a0b5;--c6:#c39bd6;--shadow:none;color-scheme:dark}
+:root[data-accent="gece"]{--bg:#081214;--panel:#0d1a1c;--ink:#e3f3ef;--muted:#86a39e;--line:#17292b;--chip:#11221f;--accent:#2dd4bf;--accent-ink:#04201d;
+  --good:#2dd4bf;--bad:#fb7185;--warn:#e2c675;--c1:#2dd4bf;--c2:#e2c675;--c3:#fb7185;--c4:#60a5fa;--c5:#86a39e;--c6:#c084fc;--shadow:none;color-scheme:dark}
+/* Gece baskısı: zeminde çok hafif baskı noktası dokusu */
+:root[data-accent="gece"] body{background-color:var(--bg);background-image:radial-gradient(circle,rgba(45,212,191,.06) 1.3px,transparent 1.6px);background-size:18px 18px;background-attachment:fixed}
+:root[data-accent="beyaz"]{--bg:#fff;--panel:#fff;--ink:#111;--muted:#5f5f5f;--line:#e4e4e4;--chip:#f2f2f2;--accent:#111;--accent-ink:#fff;
+  --good:#13804a;--bad:#c0342a;--warn:#a86c12;--c1:#2457e6;--c2:#7448d4;--c3:#de7d22;--c4:#119c80;--c5:#8590a3;--c6:#c9407a;--shadow:0 1px 2px rgba(0,0,0,.06);color-scheme:light}
+:root[data-accent="fume"]{--bg:#24272c;--panel:#2e3238;--ink:#e9eaec;--muted:#a3a8b0;--line:#40454d;--chip:#383d44;--accent:#c9ced6;--accent-ink:#1d1f23;
+  --good:#46c983;--bad:#ff7a6e;--warn:#efb04e;--c1:#7d9bff;--c2:#b096ff;--c3:#f2a05a;--c4:#45c9ad;--c5:#8a95a8;--c6:#ef7aab;--shadow:none;color-scheme:dark}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatches button{display:flex;align-items:center;gap:6px;font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
+.swatches button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.swatches i{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid rgba(127,127,127,.4)}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:1200px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+h2{font-size:16px;margin:0 0 10px;text-wrap:balance}
+h3{font-size:14px;margin:0 0 6px}
+.sub{color:var(--muted);font-size:13px}
+.mono,td.r,.stat .v,.v2{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.lead{font-size:15px;margin:0 0 6px;max-width:75ch}
+.para{margin:0 0 10px;max-width:90ch}
+nav{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px;scrollbar-width:none;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 11px;color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.mt{margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:var(--shadow);min-width:0}
+.stat{min-width:0}
+.stat .k{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:21px;font-weight:500}
+.stat .v.sm{font-size:16px}
+.stat .d{font-size:12px;color:var(--muted)}
+.v2{font-size:18px;font-weight:500}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.hl td,tr.hl th{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+table.heat td{font-family:var(--mono);font-size:12.5px}
+table.compact td,table.compact th{padding:4px 5px}
+.scroll{overflow-x:auto;min-width:0}
+input,select,textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input.mini,select.mini{width:auto;padding:4px 6px}
+input.num{width:110px;text-align:right}
+textarea{min-height:60px;resize:vertical}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+label.check{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink);margin:0}
+label.check input{width:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1 1 140px;min-width:0}
+button.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.btn:hover{border-color:var(--accent)}
+button.btn:disabled{opacity:.5;cursor:default}
+button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.sm{padding:4px 9px;font-size:13px}
+button.ghost{border:0;background:none;color:var(--muted);cursor:pointer;font:inherit;padding:4px}
+button.danger{color:var(--bad);font-weight:600}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:1px 8px;font-size:11.5px;margin:2px 4px 2px 0;color:var(--muted);white-space:nowrap}
+.pill{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:600;background:var(--chip);color:var(--muted);white-space:nowrap}
+.pill.good{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}
+.tag.makro{background:color-mix(in srgb,var(--c2) 16%,transparent);color:var(--c2)}
+.tag.mikro{background:color-mix(in srgb,var(--c3) 16%,transparent);color:var(--c3)}
+.tag.dongu{background:color-mix(in srgb,var(--c4) 16%,transparent);color:var(--c4)}
+.stance{display:flex;gap:4px;flex-wrap:wrap}
+.stance button{flex:1 1 auto;min-width:56px;font:inherit;font-size:12px;padding:6px 4px;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:6px;cursor:pointer}
+.stance button.on.s-2,.stance button.on.s-1{background:var(--bad);color:var(--panel);border-color:var(--bad)}
+.stance button.on.s0{background:var(--muted);color:var(--panel);border-color:var(--muted)}
+.stance button.on.s1,.stance button.on.s2{background:var(--good);color:var(--panel);border-color:var(--good)}
+.meter{height:8px;background:var(--chip);border-radius:99px;position:relative;margin:8px 0 4px}
+.meter i{position:absolute;top:-3px;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--panel);transform:translateX(-50%)}
+.meter.grad{background:linear-gradient(90deg,var(--bad),var(--warn),var(--good))}
+.mrow{margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--dot);margin-right:6px;vertical-align:-1px}
+.sig{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sig:last-child{border-bottom:0}
+.sig .n{font-weight:600;font-size:14px}
+.sig .x{font-size:12px;color:var(--muted)}
+.sigv{text-align:right;min-width:110px;font-size:14px}
+.glabel{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:8px}
+.note{font-size:13px;color:var(--muted);background:var(--chip);border-radius:8px;padding:10px 12px}
+.note.bad{color:var(--bad)}
+.flex{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar{height:10px;border-radius:4px;background:var(--chip);overflow:hidden;display:flex}
+.bar.thin{height:6px;min-width:80px}
+.bar b{display:block;height:100%}
+.news{padding:10px 0;border-bottom:1px solid var(--line)}
+.news:last-child{border-bottom:0}
+.news a{color:var(--ink);text-decoration:none}
+.news a:hover{color:var(--accent)}
+.evlist{display:grid;gap:4px;font-size:13.5px}
+.editbox{margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:8px;display:grid;gap:8px}
+details summary{cursor:pointer}
+svg text{fill:var(--muted);font-size:11px;font-family:var(--mono)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw}
+.toast.on{opacity:1}
+.foot{margin-top:18px;font-size:12px;color:var(--muted)}
+.live-strip{overflow:hidden;white-space:nowrap;font-size:13px;padding:6px 0 8px;border-bottom:1px dashed var(--line);margin-bottom:4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.lv-track{display:flex;width:max-content;animation:lvscroll var(--dur,40s) linear infinite;will-change:transform}
+.lv-copy{display:flex;gap:18px;padding-right:18px;flex:0 0 auto}
+.live-strip:hover .lv-track,.live-strip:active .lv-track{animation-play-state:paused}
+@keyframes lvscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.lv-track{animation:none}.lv-copy[aria-hidden]{display:none}.live-strip{overflow-x:auto}}
+.live-strip::-webkit-scrollbar{display:none}
+.lv-chip b{font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:var(--panel);color:var(--muted);padding:6px 10px;cursor:pointer}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.seg-sm button{font-size:12px;padding:4px 9px}
+.coin{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.coin img{border-radius:50%}
+@keyframes flup{from{background:color-mix(in srgb,var(--good) 35%,transparent)}to{background:transparent}}
+@keyframes fldn{from{background:color-mix(in srgb,var(--bad) 35%,transparent)}to{background:transparent}}
+.fl-up{animation:flup 1s ease-out}.fl-dn{animation:fldn 1s ease-out}
+@media (prefers-reduced-motion:reduce){.fl-up,.fl-dn{animation:none}}
+.stwrap:empty{display:none}
+.seg button.on .sub{color:inherit;opacity:.85}
+.tq{display:flex;gap:5px;align-items:center}.tq .sub{width:38px;flex:0 0 auto;font-size:12px}
+.tqb{flex:1 1 0;min-width:0;font:inherit;font-size:13px;font-weight:600;padding:6px 4px;border-radius:7px;border:1px solid;cursor:pointer;line-height:1.1}
+.tqL{background:rgba(22,163,74,.12);color:#16a34a;border-color:rgba(22,163,74,.45)}.tqL:hover{background:#16a34a;color:#fff}
+.tqS{background:rgba(220,38,38,.12);color:#dc2626;border-color:rgba(220,38,38,.45)}.tqS:hover{background:#dc2626;color:#fff}
+.tqb:disabled{opacity:.5;cursor:default}
+.stwrap{margin-bottom:12px}
+.strat>summary{cursor:pointer;font-size:15px}
+.scol{display:grid;gap:8px;align-content:start;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
+.slist{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13.5px}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;z-index:30;box-shadow:var(--shadow)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.aglayout{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:820px){.aglayout{grid-template-columns:1fr}}
+.aglist{display:grid;gap:6px}
+.agbtn{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer}
+.agbtn.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.agbtn>span:nth-child(2){display:grid;gap:2px;flex:1;min-width:0}
+.agbtn .sub{font-size:12px}
+.agi{font-size:18px;line-height:1.2;color:var(--accent);width:20px;text-align:center}
+.agchat{display:flex;flex-direction:column;gap:10px;min-height:520px}
+.thread{flex:1;overflow-y:auto;max-height:65vh;display:flex;flex-direction:column;gap:10px;padding:4px 2px}
+.msg{border-radius:10px;padding:10px 12px;max-width:100%;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--accent);color:var(--accent-ink);max-width:85%;white-space:pre-wrap}
+.msg.bot{background:var(--chip)}
+.msg.bot p{margin:0 0 8px}.msg.bot ul,.msg.bot ol{margin:0 0 8px;padding-left:20px}.msg.bot h3{margin:10px 0 6px}
+.msg.bot code{font-family:var(--mono);font-size:12.5px}
+.sub-ag{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:8px;background:var(--panel)}
+.cursor{display:inline-block;width:8px;height:14px;background:var(--muted);vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.agin textarea{min-height:48px}
+@media (max-width:560px){ .stat .v{font-size:18px} th,td{padding:6px 4px;font-size:12.5px} h1{font-size:19px} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
+.modal{position:fixed;inset:0;z-index:60;background:rgba(5,8,14,.55);display:flex;align-items:flex-start;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 8px 10px}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;width:min(1000px,100%);max-height:calc(100dvh - 20px);overflow-y:auto;overflow-x:hidden;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.sres{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0;cursor:pointer}
+.sres:hover,.sres:focus-visible{border-color:var(--accent)}
+.sres img{border-radius:50%;flex:none}
+.sres-ph{width:22px;height:22px;border-radius:50%;background:var(--chip);display:inline-grid;place-items:center;font-size:10px;font-weight:700;flex:none}
+.sres-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#srchRes h3,#srchDet h3{font-size:13px;margin:10px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.alloc{display:grid;gap:5px}
+.alloc-r{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:8px;align-items:center;font-size:13px}
+.alloc-b{height:8px;background:var(--chip);border-radius:4px;overflow:hidden}
+.alloc-b i{display:block;height:100%;background:var(--c2)}
+
+/* ---- Sade / Pro mod ---- */
+.pc-off{display:none!important}
+#tabs button.tabhid{display:none!important}
+nav button.morebtn{color:var(--accent)}
+html:not([data-mode="sade"]) nav button.morebtn{display:none}
+html[data-mode="sade"] nav:not(.more) button[data-t]:not(.core):not(.on){display:none}
+html[data-mode="sade"] header .sub{display:none}
+.pcl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 12px;margin-top:6px}
+.pci{display:flex;align-items:center;gap:8px;font-weight:500;margin:0;cursor:pointer}
+.pci input{width:auto;margin:0}
+.logos{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.logos button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.logos button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.logos img{border-radius:10px;display:block}
+/* ---- varlık/terminal görünümü: geniş alanda grafik solda, işlem paneli sağda ---- */
+.avc{container-type:inline-size}
+@container (min-width:700px){.avgrid.has-trade{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,34%,400px);grid-template-rows:auto auto auto auto 1fr;column-gap:14px;align-items:start}
+.avgrid.has-trade>.avmain{display:contents}
+.avgrid.has-trade .avhd{grid-column:1;grid-row:1}.avgrid.has-trade .avch{grid-column:1;grid-row:2}.avgrid.has-trade>#avTrade{grid-column:1;grid-row:3}.avgrid.has-trade .avtb{grid-column:1;grid-row:4}
+.avgrid.has-trade .avside{grid-column:2;grid-row:1/-1;margin-top:0;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain}
+.avgrid.has-trade #avPlan .pltab{font-size:12px}}
+/* ---- bilgisayar düzeni: solda dikey sekmeler, geniş içerik ---- */
+@media (min-width:1100px){
+  .wrap{max-width:1680px;display:grid;grid-template-columns:212px minmax(0,1fr);column-gap:28px;align-items:start}
+  .wrap>*{grid-column:2;min-width:0}
+  .wrap>header{grid-column:1/-1}
+  .wrap>nav#tabs{grid-column:1;grid-row:2/span 60;flex-direction:column;gap:1px;overflow-x:visible;overflow-y:auto;max-height:calc(100vh - 24px);border-bottom:0;border-right:1px solid var(--line);margin:0;padding:4px 8px 4px 0;position:sticky;top:12px}
+  nav button{text-align:left;border-bottom:0;border-left:3px solid transparent;padding:9px 12px;border-radius:0 8px 8px 0}
+  nav button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+  nav button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+  .g5{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+}
+@media (min-width:1500px){ .wrap>section .g2{grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))} }
+
+/* ---- portföy grafikleri ---- */
+.pfl,.pfring{position:relative}
+.pfl svg{display:block;touch-action:pan-y}
+.pfl svg text,.pfring svg text{fill:var(--muted);font-size:11px}
+.pftip{position:absolute;top:4px;z-index:3;display:flex;flex-direction:column;gap:2px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px;white-space:nowrap;pointer-events:none}
+.pfbig{font-size:22px;font-weight:700}
+.pfrng{flex-wrap:wrap}
+.pfd2{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center}
+.pfring svg .pfc1{fill:var(--ink);font-size:17px;font-weight:700}
+.pfring svg .pfc2{fill:var(--muted);font-size:11px}
+.pfring [data-sl]{cursor:pointer;transition:opacity .15s}
+.pfd2 .dim{opacity:.35}
+.pfleg{list-style:none;margin:0;padding:0;flex:1 1 200px;display:flex;flex-direction:column;gap:5px;font-size:13px}
+.pfleg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.pfleg i{width:12px;height:12px;border-radius:3px}
+.pfleg .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.pfleg .p{font-variant-numeric:tabular-nums}
+.pfleg .v{font-variant-numeric:tabular-nums;min-width:72px;text-align:right}
+
+/* ---- varlık simgeleri, pay çubuğu, küçük bakiye özeti ---- */
+.vcoin{display:flex;align-items:center;gap:8px;min-width:0}
+.cimg{border-radius:50%;flex:0 0 auto;background:var(--chip);object-fit:cover;vertical-align:middle}
+.cav{vertical-align:middle}
+.cav{display:inline-grid;place-items:center;flex:0 0 auto;border-radius:50%;background:hsl(var(--h) 42% 42%);color:#fff;font-weight:700;letter-spacing:-.02em}
+.pbar{height:4px;border-radius:2px;background:var(--chip);margin-top:3px;min-width:46px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+tr.dustsum{cursor:pointer}
+tr.dustsum td{background:var(--chip)}
+tr.dustsum:hover td{filter:brightness(1.04)}
+tr.dustrow td{opacity:.85}
+.dcaret{display:inline-block;width:12px;color:var(--muted)}
+.pfleg .ic{display:inline-flex;align-items:center;gap:6px;min-width:0}
+
+#pfTable.pfozet{min-width:0;width:100%;table-layout:fixed}
+#pfTable.pfozet th:nth-child(1){width:40%}#pfTable.pfozet th:nth-child(2){width:24%}#pfTable.pfozet th:nth-child(3){width:18%}#pfTable.pfozet th:nth-child(4){width:18%}
+#pfTable.pfozet td{overflow:hidden;text-overflow:ellipsis}
+#pfTable.pfozet td b{overflow-wrap:anywhere}
+tr.dustsum td{white-space:normal}
+#pfTable.pfozet td:nth-child(4){overflow:visible;white-space:normal}
+#pfTable.pfozet td{vertical-align:middle}
+#pfTable.pfozet .pcol{min-width:64px}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---- terminal emir defteri ---- */
+.tobw summary{cursor:pointer}
+.tob{margin-top:6px}
+.obt{width:100%;font-variant-numeric:tabular-nums;font-size:12.5px}
+.obt td,.obt th{padding:1px 6px!important;line-height:1.25;font-size:12px}
+.obt tr[data-obpx]{cursor:pointer;position:relative}
+.obt tr[data-obpx]:hover td{background:var(--chip)}
+.obt td.obbar{position:relative;width:34%;padding:0}
+.obt td.obbar i{position:absolute;right:0;top:2px;bottom:2px;width:0;border-radius:3px;transition:width .35s ease-out}
+.obt td.obbar.a i{background:color-mix(in srgb,var(--bad) 22%,transparent)}
+.obt td.obbar.b i{background:color-mix(in srgb,var(--good) 22%,transparent)}
+.obt td{transition:color .2s}
+.obt tr.obmid td{text-align:center;color:var(--muted);font-size:12px;padding:4px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+
+/* ---- grafik yakınlaştırma düğmeleri ---- */
+.zctl{position:absolute;top:6px;right:70px;display:flex;gap:4px;z-index:2;opacity:.85}
+.zctl button{width:26px;height:24px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font:600 14px/1 system-ui;cursor:pointer;padding:0}
+.zctl button:hover{border-color:var(--accent)}
+
+/* ---- seviye planı ---- */
+.pltab td,.pltab th{padding:3px 6px}
+.pltab tr.plsl td b{color:#ef4444}
+.pltab tr.pltp td b{color:#0d9488}
+
+/* ---- R/R önizlemesi ---- */
+.rrcard{border-left:4px solid var(--good)}
+.rrcard.rrS{border-left-color:var(--bad)}
+.rrcard table{width:100%;min-width:0}
+.rrcard table td{padding:3px 4px;font-size:12.5px;white-space:normal;overflow-wrap:anywhere}
+.rrcard table td:first-child{width:34%}
+.rrbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:8px;gap:2px}
+.rrbar .rl{background:var(--bad)}
+.rrbar .rg{background:var(--good)}
+
+.plcfg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px;color:var(--muted)}
+.plcfg label{display:flex;align-items:center;gap:4px;margin:0;font-weight:500}
+.plcfg input{width:52px;padding:3px 6px}
+.plsz{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.plsz>div{display:flex;flex-direction:column;gap:1px;padding:6px 8px;border:1px solid var(--line);border-radius:10px}
+.plsz b{font-size:14px}
+
+/* ---- oto TP/SL ---- */
+.tauto{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.tauto label{display:flex;align-items:center;gap:4px;margin:0}
+.tauto input[type=checkbox]{width:auto;margin:0}
+.tauto input[inputmode]{width:52px;padding:3px 6px}
+.rrln{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:12.5px;padding:2px 0}
+
+/* ---- trend çizgileri ---- */
+.trdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.trbox{border-top:1px solid var(--line);padding-top:8px}
+#avTrend .trbox{border-top:0;padding-top:0;margin-top:0}
+#avTrend:empty{display:none}
+.trtab{font-size:12px}
+.trtab td,.trtab th{white-space:nowrap;padding-left:4px!important;padding-right:4px!important}
+.trtab td:first-child{white-space:normal;min-width:84px}
+
+/* ---- emir defteri: sabit düzen (titreme yok) ---- */
+.tob{contain:layout}
+.obt{table-layout:fixed}
+.obt tr{height:19px}
+.obt td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tBbo{font-variant-numeric:tabular-nums;min-height:1.4em}
+
+/* piyasalar tablosu: satırlar kaydıkça yükseklik değişmesin */
+.avtb td,.avtb th{white-space:nowrap}
+
+/* fiyat ekseni şeridi: sürükleyerek grafiği yukarı/aşağı taşı */
+.yaxis{position:absolute;top:0;right:0;z-index:2;cursor:ns-resize;touch-action:none;border-left:1px dashed transparent}
+.yaxis:hover,.yaxis.drag{background:color-mix(in srgb,var(--accent) 7%,transparent);border-left-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.yaxis.man{border-left-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+
+/* ---- canlı opsiyon akışı ---- */
+.olregs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.olregs:empty{display:none}
+.olreg{border:1px solid var(--line);border-left:4px solid var(--good);border-radius:10px;padding:8px 10px}
+.olreg.neg{border-left-color:var(--bad)}
+.olaggs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.olcard{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--panel)}
+.olbar{display:flex;height:9px;border-radius:5px;overflow:hidden;margin:7px 0 3px;gap:2px;background:var(--chip)}
+.olbar .up{background:var(--good)}.olbar .dn{background:var(--bad)}
+.olbar i{transition:width .4s ease-out}
+.olgx{font-size:12px;margin-top:5px;padding:4px 7px;border-radius:7px;background:color-mix(in srgb,var(--good) 9%,transparent)}
+.olgx.neg{background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.olfil{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.oltape table{width:100%;min-width:620px;font-variant-numeric:tabular-nums}
+.oltape tr.olr td:first-child{border-left:3px solid var(--good)}
+.oltape tr.olr.be td:first-child{border-left-color:var(--bad)}
+.oltape tr.olr.big td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.oltape th{position:sticky;top:0;background:var(--panel);z-index:1}
+.olk{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:5px;color:#fff;background:var(--good)}
+.olk.p{background:var(--bad)}
+.olsrc{display:inline-block;font-size:10px;padding:0 5px;border-radius:5px;border:1px solid var(--line)}
+.olsrc.s-Deribit{color:#0ea5a4;border-color:#0ea5a4}.olsrc.s-Derive{color:#8b5cf6;border-color:#8b5cf6}.olsrc.s-OKX{color:var(--ink)}.olsrc.s-Paradex{color:#f59e0b;border-color:#f59e0b}
+.olgam{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.olgbox{border:1px solid var(--line);border-top:4px solid var(--good);border-radius:10px;padding:10px}
+.olgbox.neg{border-top-color:var(--bad)}
+.olgbox h3{margin:0 0 4px;font-size:15px}
+.olgbox ul{margin:6px 0 0 16px;padding:0}
+.olgbox .gb{fill:color-mix(in srgb,var(--good) 12%,transparent)}
+.olgbox .gl{fill:none;stroke:var(--ink);stroke-width:2.2}
+.olgbox.neg .gl{stroke:var(--good)}
+.olgbox .gl2{fill:none;stroke:var(--bad);stroke-width:2.2}
+.olgbox .gt{fill:var(--muted);font:600 11px system-ui}
+</style>
+<script src="assets/boot.js?v=146"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 style="display:flex;align-items:center;gap:8px"><img id="appLogo" src="icons/q-indigo.svg" alt="" width="30" height="30" style="border-radius:8px">Quantico</h1>
+      <div class="sub">Makro ve mikro analistler, zincir üstü veriler, opsiyon piyasası ve airdrop değerlemesi · <span id="stamp">yükleniyor…</span> · <span id="appVer2"></span></div>
+    </div>
+    <div class="row" style="align-items:center">
+      <select id="ccy" style="width:auto" aria-label="Para birimi"><option value="usd">USD</option><option value="try">TRY</option></select>
+      <button class="btn" id="searchBtn" aria-label="Coin veya hisse ara"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> Ara</button>
+      <button class="btn" id="refresh">Verileri yenile</button>
+      <button class="btn pri" id="installBtn" hidden>Telefona yükle</button>
+    </div>
+  </header>
+  <div id="sdBar" class="note" hidden style="margin:0 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>
+
+  <div id="liveStrip" class="live-strip" hidden aria-label="Canlı fiyatlar"></div>
+  <nav id="tabs" aria-label="Sekmeler">
+    <button data-t="panel">Panel</button>
+    <button data-t="canli">Canlı Akış</button>
+    <button data-t="portfoy">Portföy</button>
+    <button data-t="cuzdan">Cüzdanlar</button>
+    <button data-t="haber">Haberler & Analistler</button>
+    <button data-t="hype">Hyperliquid</button>
+    <button data-t="var">Variational</button>
+    <button data-t="metric">Metric</button>
+    <button data-t="spx">SPX6900</button>
+    <button data-t="zincir">Zincir Üstü</button>
+    <button data-t="likid">Likidasyonlar</button>
+    <button data-t="transfer">ETF & Transferler</button>
+    <button data-t="opsiyon">Döngü & Opsiyonlar</button>
+    <button data-t="perp">Perp DEX & CEX</button>
+    <button data-t="airdrop">Airdroplar</button>
+    <button data-t="hisse">Hisseler & Korelasyon</button>
+    <button data-t="duygu">Duygu & Balinalar</button>
+    <button data-t="ajan">Ajanlar</button>
+    <button data-t="oneri">Öneriler</button>
+    <button data-t="ayar">Ayarlar</button>
+  </nav>
+
+  <!-- PANEL -->
+  <section id="t-panel">
+    <div class="card" id="hlPos" hidden></div>
+    <div class="card" id="sdBox"></div>
+    <div id="st-panel" class="stwrap"></div>
+    <div class="grid g5" id="kpis"></div>
+    <div class="grid g2 mt">
+      <div class="card" id="intelCard"></div>
+      <div class="card" id="fcPanel"></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card">
+        <h2>Bitcoin · 1 yıl</h2>
+        <div id="btcChart"></div>
+        <div class="legend"><span style="--dot:var(--c1)">BTC</span><span style="--dot:var(--c3)">Destek bandı (20H SMA / 21H EMA)</span><span style="--dot:var(--c4)">Gerçekleşmiş fiyat</span></div>
+      </div>
+      <div class="card"><h2>Piyasa sinyalleri</h2><div id="signals"><div class="sub">Yükleniyor…</div></div></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><h2>Görüş özeti</h2><div id="consensus"></div></div>
+      <div class="card"><h2>Portföy dağılımı</h2><div id="allocMini"></div></div>
+    </div>
+  </section>
+
+  <!-- CANLI AKIŞ -->
+  <section id="t-canli" hidden>
+    <div id="st-canli" class="stwrap"></div>
+    <div class="card"><h2>Agg işlem akışı · tüm borsalar</h2><div id="aggBox"></div></div>
+    <div class="card mt">
+      <div class="flex"><h2 style="margin:0">Kripto</h2><span class="sub" id="lvStatus"></span></div>
+      <div class="flex mt">
+        <div class="seg" role="tablist"><button data-lvtab="majors" class="on">Majörler</button><button data-lvtab="memes">Memecoinler</button><button data-lvtab="perps">Perp DEX</button><button data-lvtab="launch">Launchpad</button><button data-lvtab="robin">Robinhood Chain</button><button data-lvtab="stonk">Stonk.fun</button></div>
+        <div class="row" style="align-items:center">
+          <div class="seg"><button data-lvsort="mcap" class="on">Piyasa değeri</button><button data-lvsort="chg">En çok yükselen</button><button data-lvsort="chgAsc">En çok düşen</button><button data-lvsort="vol">En hacimli</button></div>
+          <input id="lvSearch" placeholder="Ara…" style="width:140px" aria-label="Coin ara">
+        </div>
+      </div>
+      <div class="seg seg-sm mt" id="lvSub" hidden></div>
+      <div class="sub mt" id="lvSummary"></div>
+      <div class="scroll"><table id="lvCrypto"></table></div>
+      <p class="sub">Fiyatlar Binance akışından anlık gelir; Binance'te olmayanlar Hyperliquid'den, küçük tokenlar CoinGecko'dan (60-90 sn). "HL ±%" rozeti coinin Hyperliquid'de perp olarak işlem gördüğünü ve yıllık fonlama oranını gösterir. Kategoriler CoinGecko sınıflandırmasından: Meme, Perpetuals, Launchpad, Pump.fun, Virtuals, Pons, Robinhood Chain ve Stonk ekosistemleri. TGE yapmayan perp DEX'ler token bulunmayan platformlardır.</p>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card">
+        <div class="flex"><h2 style="margin:0">ABD</h2><span class="sub" id="lvUSAt"></span></div>
+        <div class="seg mt"><button data-usdex="xyz" class="on">trade[XYZ]</button><button data-usdex="io">Entropi</button></div>
+        <div class="seg seg-sm mt"><button data-uscat="hisse" class="on">Hisseler</button><button data-uscat="endeks">Endeksler</button><button data-uscat="emtia">Emtia & döviz</button></div>
+        <div class="scroll mt" style="max-height:620px;overflow-y:auto"><table id="lvUS"></table></div>
+        <p class="sub">Hyperliquid trade[XYZ] ve Entropi (io) sürekli vadeli kontrat fiyatları (ikisinde de olan hissede hacmi yüksek olan gösterilir); birkaç saniyede bir güncellenir, borsa kapalıyken de işlem görür. Spot hisse fiyatından biraz sapabilir.</p>
+      </div>
+      <div class="card">
+        <div class="flex"><h2 style="margin:0">BIST</h2><span class="sub" id="lvTry"></span></div>
+        <div id="lvBistLive" class="mt"></div>
+        <p class="sub">BIST fiyatları İş Yatırım'dan, borsa açıkken tarayıcıda 30 saniyede, sunucuda 5 dakikada bir otomatik yenilenir. Kaynağın kendisi 15 dakika gecikmelidir; ücretsiz kaynakların hepsi böyledir (anlık BIST verisi Borsa İstanbul lisanslıdır). Portföyündeki hisseler satırda işaretlenir ve portföy değeri bu fiyatlarla hesaplanır. USD/TRY Binance USDT/TRY'den anlık.</p>
+        <details class="mt"><summary class="sub">TradingView kotasyon ekranı</summary><div id="lvBist" class="mt"></div></details>
+        <details class="mt"><summary class="sub">Günlük BIST verisi</summary><div class="scroll"><table id="lvBistDaily"></table></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFÖY -->
+  <section id="t-portfoy" hidden>
+    <div id="st-portfoy" class="stwrap"></div>
+    <div class="card">
+      <div class="flex"><h2>Varlıklar</h2><div class="seg seg-sm"><button data-pfview="ozet" class="on">Özet</button><button data-pfview="detay">Ayrıntılı</button></div></div>
+      <div class="sub mono" id="pfTotal"></div>
+      <div class="row" style="align-items:center;margin:2px 0 6px"><label class="sub" for="dustIn" style="margin:0">Küçük bakiye eşiği (USD)</label><input id="dustIn" data-num inputmode="decimal" style="width:80px" value="10" aria-label="Küçük bakiye eşiği"><span class="sub">Bu tutarın altındaki cüzdan bakiyeleri özet satırında toplanır.</span></div>
+      <div class="scroll"><table id="pfTable"></table></div>
+    </div>
+    <div id="pfViz" class="mt"></div>
+    <div class="card mt">
+      <h2>Alış / satış işlemi ekle</h2>
+      <div class="row">
+        <div style="flex:0 1 150px"><label for="tKind">Tür</label><select id="tKind"><option value="crypto">Kripto</option><option value="us">ABD hissesi</option><option value="bist">BIST hissesi</option><option value="other">Diğer (altın, nakit…)</option></select></div>
+        <div style="flex:0 1 110px"><label for="tSide">Yön</label><select id="tSide"><option value="buy">Alış</option><option value="sell">Satış</option></select></div>
+        <div><label for="tSym">Sembol</label><input id="tSym" placeholder="BTC, NVDA, THYAO" autocomplete="off" list="symList"></div>
+        <div><label for="tQty">Adet</label><input id="tQty" type="number" step="any" placeholder="0.1"></div>
+        <div><label for="tPrice" id="tPriceL">Birim fiyat (USD)</label><input id="tPrice" type="number" step="any" placeholder="boş: güncel fiyat"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div style="flex:0 1 170px"><label for="tDate">Tarih</label><input id="tDate" type="date"></div>
+        <div style="flex:0 1 140px"><label for="tFee" id="tFeeL">Komisyon (USD)</label><input id="tFee" type="number" step="any" placeholder="0"></div>
+        <div style="flex:3 1 200px"><label for="tNote">Not</label><input id="tNote" placeholder="ör. Binance, DCA, kâr alma"></div>
+        <div style="flex:0 0 auto"><button class="btn pri" id="tAdd">İşlemi kaydet</button></div>
+      </div>
+      <datalist id="symList"></datalist>
+      <div class="sub" style="margin-top:8px">Her alış ortalama maliyeti, her satış gerçekleşen kâr/zararı günceller (ağırlıklı ortalama maliyet yöntemi). BIST işlemlerini TL girersin; uygulama o günkü kurla dolara çevirir.</div>
+    </div>
+    <div class="card mt">
+      <h2>Açılış bakiyesi ekle</h2>
+      <div class="row">
+        <div style="flex:0 1 150px"><label for="aKind">Tür</label><select id="aKind"><option value="crypto">Kripto</option><option value="us">ABD hissesi</option><option value="bist">BIST hissesi</option><option value="other">Diğer (altın, nakit…)</option></select></div>
+        <div><label for="aSym" id="aSymL">Kripto (BTC, ETH, SOL, USDT…)</label><input id="aSym" placeholder="BTC" autocomplete="off"></div>
+        <div><label for="aAmt">Miktar / adet</label><input id="aAmt" type="number" step="any" placeholder="0.25"></div>
+        <div><label for="aCost" id="aCostL">Ortalama maliyet (USD, isteğe bağlı)</label><input id="aCost" type="number" step="any"></div>
+        <div style="flex:0 0 auto"><button class="btn pri" id="addAsset">Ekle</button></div>
+      </div>
+      <div class="sub" style="margin-top:8px">Geçmiş işlemlerini tek tek girmek istemiyorsan elindeki miktarı ve ortalama maliyetini buraya yaz; sonraki alış/satışları yukarıdan eklersin. Kripto fiyatları CoinGecko'dan canlı gelir. ABD ve BIST fiyatları günlük güncellenir; listede olmayan semboller için fiyatı tabloda elle girebilirsin. Bağladığın cüzdanların bakiyeleri de bu tabloya eklenir.</div>
+    </div>
+    <div class="card mt">
+      <div class="flex"><h2>İşlem geçmişi</h2><span class="sub" id="tCount"></span></div>
+      <div class="scroll"><table id="tTable"></table></div>
+    </div>
+  </section>
+
+  <!-- CÜZDANLAR -->
+  <section id="t-cuzdan" hidden>
+    <div id="st-cuzdan" class="stwrap"></div>
+    <div class="card"><h2>Hyperliquid işlem terminali</h2><div id="hlTermTop" class="mt"></div><div id="hlTradeWrap" class="mt"></div><div id="hlTerm" class="mt"></div></div>
+    <div class="card">
+      <div class="flex"><h2>Cüzdan bağla</h2><span class="sub" id="wCount"></span></div>
+      <div class="row">
+        <div style="flex:0 1 230px"><label for="wType">Ağ</label><select id="wType"><option value="evm">EVM (ETH, Arbitrum, Base, OP, BSC, Polygon + Hyperliquid, Lighter)</option><option value="sol">Solana</option><option value="btc">Bitcoin</option><option value="hl">Hyperliquid</option><option value="lighter">Lighter</option></select></div>
+        <div style="flex:3 1 260px"><label for="wAddr">Adres</label><input id="wAddr" placeholder="0x… / bc1… / Solana adresi" autocomplete="off" spellcheck="false"></div>
+        <div><label for="wLabel">Etiket</label><input id="wLabel" placeholder="Ana cüzdan"></div>
+        <div style="flex:0 0 auto"><button class="btn pri" id="wAdd">Bağla</button></div>
+      </div>
+      <div class="flex" style="margin-top:8px"><span class="sub">Salt-okunur: yalnızca herkese açık adres kullanılır, imza veya özel anahtar istenmez. EVM'de yerel token ile USDC/USDT, Hyperliquid ve Lighter'da hesap değeri ve açık pozisyonlar okunur.</span>
+        <button class="btn sm" id="wScanAll">Hepsini tara</button></div>
+      <div class="row" style="margin-top:10px;align-items:center">
+        <button class="btn" id="wConnEvm">MetaMask / Rabby / Trust'tan adresleri al</button>
+        <button class="btn" id="wConnSol">Phantom / Solflare'den adresi al</button>
+        <span class="sub" style="flex:1 1 220px">Telefonda bu düğmeler, sayfayı cüzdan uygulamasının içindeki tarayıcıda açınca çalışır. Yalnızca adres okunur; işlem onayı istenmez.</span>
+      </div>
+    </div>
+    <div class="flex mt"><h2 style="margin:4px 0">Cüzdanlarım</h2><span class="sub">ayrıntı için cüzdana dokun</span></div>
+    <div class="grid g2" id="wList"></div>
+  </section>
+
+  <!-- ZİNCİR ÜSTÜ -->
+  <section id="t-likid" hidden>
+    <div id="st-likid" class="stwrap"></div>
+    <div class="card"><h2>Türev piyasası: tüm borsalar (açık pozisyon, fonlama, likidasyonlar, CVD)</h2><div id="ddBox" class="mt"></div>
+      <div id="ldBox" class="mt" style="border-top:1px solid var(--line);padding-top:10px"></div></div>
+    <div class="card mt"><h2>Likidasyon ısı haritası · tüm CEX ve DEX'ler</h2><div id="lqBox"></div></div>
+  </section>
+
+  <section id="t-transfer" hidden>
+    <div id="st-transfer" class="stwrap"></div>
+    <div id="trBox"></div>
+  </section>
+
+  <section id="t-zincir" hidden>
+    <div id="st-zincir" class="stwrap"></div>
+    <div class="grid g4" id="ocTiles"></div>
+    <div class="grid g2 mt">
+      <div class="card"><h2>BTC ve maliyet tabanları (log)</h2><div id="ocChart"></div>
+        <div class="legend"><span style="--dot:var(--c1)">Fiyat</span><span style="--dot:var(--c4)">Gerçekleşmiş fiyat</span><span style="--dot:var(--c3)">200 haftalık SMA</span><span style="--dot:var(--c2)">200 günlük SMA</span></div></div>
+      <div class="card"><h2>MVRV oranı</h2><div id="mvrvChart"></div><div class="legend"><span style="--dot:var(--good)">1.0 dip eşiği</span><span style="--dot:var(--bad)">3.5 tepe eşiği</span></div></div>
+    </div>
+    <p class="sub" id="ocAsOf"></p>
+    <div class="card mt"><h2>BTC döngü göstergeleri: SOPR, NUPL, MVRV Z, Puell, Reserve Risk, RHODL, kârdaki arz</h2><div id="doBox" class="mt"></div></div>
+    <div class="card mt"><h2>Gerçekleşmiş fiyat metrikleri (BTC · ETH)</h2><div id="rzBox"></div></div>
+    <div class="card mt"><h2>Pro metrikler: Glassnode · CryptoQuant · Benjamin Cowen</h2><div id="proBox"></div></div>
+    <div class="card mt"><h2>BTC · ETH · SOL · HYPE zincir üstü metrikleri</h2><div id="chainBox"></div></div>
+  </section>
+
+  <!-- DÖNGÜ & OPSİYON -->
+  <section id="t-opsiyon" hidden>
+    <div id="st-opsiyon" class="stwrap"></div>
+    <div class="card olwrap">
+      <div class="flex" style="flex-wrap:wrap;gap:6px"><h2 style="margin:0">Canlı opsiyon akışı <span class="sub" style="font-size:13px;font-weight:400">Deribit · Derive · OKX · Paradex</span></h2><span class="sub" id="olLast"></span></div>
+      <div class="mt" id="olStatus"></div>
+      <div class="olregs mt" id="olRegime"></div>
+      <div class="olaggs mt" id="olAgg"></div>
+      <div class="olfil mt"><div class="seg seg-sm"><button data-olf="ALL" class="on">Tümü</button><button data-olf="BTC">BTC</button><button data-olf="ETH">ETH</button><button data-olf="SOL">SOL</button><button data-olf="HYPE">HYPE</button></div>
+        <div class="seg seg-sm"><button data-ols="ALL" class="on">Tüm kaynaklar</button><button data-ols="Deribit">Deribit</button><button data-ols="Derive">Derive</button><button data-ols="OKX">OKX</button><button data-ols="Paradex">Paradex</button></div>
+        <select id="olExp" style="width:auto" aria-label="Vade"><option value="ALL">Tüm vadeler</option></select>
+        <select id="olMin" style="width:auto" aria-label="En küçük nominal"><option value="0">Tüm işlemler</option><option value="10000">≥ 10 Bin $</option><option value="100000">≥ 100 Bin $</option><option value="1000000">≥ 1 Mn $</option></select></div>
+      <div class="scroll mt oltape" style="max-height:520px;overflow-y:auto"><table id="olTape" class="compact"></table></div>
+      <p class="sub">Yeşil satır yükseliş yönlü (call alışı ya da put satışı), kırmızı satır düşüş yönlü (put alışı ya da call satışı). Yön işlemi başlatan tarafa göredir. 1 Mn $ üstü işlemler kalın. Deribit, Derive ve OKX WebSocket ile anında gelir; bağlantı koparsa ya da 90 sn sessiz kalırsa kendiliğinden yeniden kurulur. OKX'in WebSocket'i bazı ağlarda engellenen 8443 portunu kullanır, Paradex'inki tarayıcıya kapalıdır: bunlar açılamazsa sayfa açıkken OKX 2 sn'de, Paradex 3 sn'de bir yenilenir (canlıya çok yakın). Derive'da her işlem bir kez (işlemi başlatan taraf) sayılır; IV primden hesaplanır.</p>
+    </div>
+    <div class="card mt">
+      <h2 style="margin:0">Gamma pozitif, gamma negatif: ne demek?</h2>
+      <p class="mt">Opsiyonun <b>deltası</b>, dayanak varlık 1 $ hareket edince opsiyonun kaç $ değiştiğidir. <b>Gamma</b> ise deltanın ne hızla değiştiğidir. Opsiyon satan <b>piyasa yapıcılar</b> (market maker) yön riski taşımak istemez; deltalarını sıfırda tutmak için sürekli spot ya da vadeli alıp satarlar (<b>delta hedge</b>). Bu alım satımın yönü, ellerindeki gammanın işaretine bağlıdır. Bu yüzden fiyat hareketlerini doğrudan etkiler.</p>
+      <div class="olgam mt">
+        <div class="olgbox pos"><h3>Pozitif gamma (piyasa yapıcı uzun gamma)</h3>
+          <svg viewBox="0 0 300 120" width="100%" height="120" role="img" aria-label="Pozitif gammada fiyat dar bantta kalır">
+            <rect x="10" y="38" width="280" height="44" rx="6" class="gb"/>
+            <polyline points="10,60 40,48 70,70 100,46 130,72 160,50 190,68 220,47 250,71 290,58" class="gl"/>
+            <text x="150" y="20" text-anchor="middle" class="gt">yükselince SATAR ↓</text><text x="150" y="110" text-anchor="middle" class="gt">düşünce ALIR ↑</text></svg>
+          <ul class="sub"><li>Fiyat yükselince satarlar, düşünce alırlar: harekete <b>karşı</b> işlem yaparlar.</li><li>Volatilite bastırılır, fiyat dar bantta kalır, büyük açık pozisyonlu kullanım fiyatlarına <b>yapışır</b> (pinning).</li><li>Kırılım denemeleri sık sık geri döner. Bant içi alım satım daha iyi çalışır, kırılım kovalamak zor.</li></ul></div>
+        <div class="olgbox neg"><h3>Negatif gamma (piyasa yapıcı kısa gamma)</h3>
+          <svg viewBox="0 0 300 120" width="100%" height="120" role="img" aria-label="Negatif gammada hareket büyür">
+            <polyline points="10,62 50,58 90,64 130,56 160,60 190,44 220,30 250,16 290,6" class="gl"/>
+            <polyline points="160,60 190,76 220,92 250,104 290,114" class="gl2"/>
+            <text x="80" y="22" text-anchor="middle" class="gt">yükselince ALIR ↑</text><text x="80" y="104" text-anchor="middle" class="gt">düşünce SATAR ↓</text></svg>
+          <ul class="sub"><li>Fiyat yükselince alırlar, düşünce satarlar: harekete <b>katılırlar</b>.</li><li>Hareketler büyür, volatilite artar. Ani kırılımlar, short/long squeeze ve sert fitiller görülür.</li><li>Kırılımlar devam edebilir. Stopları geniş tut, kaldıracı azalt, ters yöne inatlaşma.</li></ul></div>
+      </div>
+      <h3 class="mt">Sıfır gamma seviyesi</h3>
+      <p class="sub" style="margin-top:4px">Toplam piyasa yapıcı gammanın işaret değiştirdiği fiyattır. Fiyat bu seviyenin bir tarafında sakin (pozitif), öbür tarafında oynak (negatif) davranma eğilimindedir. Üstteki rejim kutuları bu seviyeyi Deribit'teki tüm açık opsiyon pozisyonundan saatlik hesaplar.</p>
+      <h3 class="mt">Canlı akışta nasıl okunur?</h3>
+      <ul class="sub" style="margin-top:4px"><li><b>Yatırımcı opsiyon ALIYORSA</b> (call ya da put fark etmez), karşısındaki piyasa yapıcı satıyordur. Piyasa yapıcının <b>kısa gamması artar</b>: tablodaki "Gamma etkisi" <span class="neg">−</span> olur. Bu, piyasayı negatif gammaya iter.</li>
+        <li><b>Yatırımcı opsiyon SATIYORSA</b>, piyasa yapıcı alıyordur. <b>Uzun gamma artar</b>: <span class="pos">+</span> olur. Bu, piyasayı sakinleştirir.</li>
+        <li>Varlık kartlarındaki "piyasa yapıcı gamma etkisi" son 1 saatteki işlemlerin toplamıdır. Örneğin "−2 Mn $ / %1" şunu demek: fiyat %1 oynarsa piyasa yapıcıların hedge için hareket yönünde ek ~2 Mn $ alıp satması gerekir.</li>
+        <li>Vadeye yakın ve fiyata yakın (ATM) opsiyonların gamması en yüksektir. Bu yüzden haftalık vadeli büyük işlemler kısa vadede en çok etkiyi yapar.</li></ul>
+      <p class="sub">Varsayım: işlemi başlatan taraf yatırımcı, karşı taraf piyasa yapıcıdır. Çoğu zaman doğrudur, her zaman değil. Gamma Black-Scholes ile, borsanın IV'si (yoksa primden hesaplanan IV) kullanılarak bulunur. Karar destek içindir, yatırım tavsiyesi değildir.</p>
+    </div>
+    <div class="card mt"><h2>Opsiyon piyasası derinliği: GEX, skew, vade yapısı, max pain, blok işlemler</h2><div id="odBox" class="mt"></div></div>
+    <div class="card mt"><h2>Derive opsiyon piyasası</h2><div id="dvBox"></div></div>
+    <div class="card mt">
+      <div class="flex"><h2 style="margin:0">Opsiyon zinciri: vade ve kullanım fiyatları</h2>
+        <span class="row" style="align-items:center;flex-wrap:wrap;gap:6px;min-width:0"><select id="chCur" style="width:auto;max-width:100%" aria-label="Varlık"></select><select id="chExp" style="width:auto" aria-label="Vade"></select><select id="chRange" style="width:auto" aria-label="Aralık"><option value="0.15">±%15</option><option value="0.3" selected>±%30</option><option value="0.6">±%60</option><option value="9">Tümü</option></select></span></div>
+      <div id="chInfo" class="mt"></div>
+      <div class="scroll mt" style="max-height:560px;overflow-y:auto"><table id="chTbl" class="compact"></table></div>
+      <p class="sub">Sol taraf call, sağ taraf put. IV: ima oynaklık; OI: açık pozisyon (dayanak adedi); fiyat: opsiyonun dolar karşılığı; delta: fiyat 1 $ değişince opsiyonun değişimi (≈ vade sonunda para içinde bitme olasılığı). En yoğun açık pozisyonlar vurgulanır; kalın satır vadeli fiyata en yakın kullanım fiyatı. Kaynak: Deribit (erişilemezse OKX), diğer varlıklarda Derive.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>4 yıllık döngü analojisi</h2><div id="cycTable"></div></div>
+      <div class="card"><h2>Bu döngü için projeksiyon</h2><div id="cycProj"></div></div>
+    </div>
+    <div class="card mt"><h2>BTC aylık mevsimsellik ve ara seçim yılları</h2><div id="seasonTbl"></div></div>
+    <div class="card mt">
+      <div class="flex"><h2>Opsiyon piyasasının fiyatladığı dağılım</h2>
+        <span class="row" style="align-items:center"><span class="sub" id="optSrc"></span><select id="optCur" style="width:auto" aria-label="Varlık"><option>BTC</option><option>ETH</option><option>SOL</option><option>HYPE</option></select></span></div>
+      <div id="optCone"></div>
+      <div class="legend"><span style="--dot:var(--c1)">Geçmiş fiyat</span><span style="--dot:var(--c2)">Opsiyon ima aralığı (%10–90 ve %25–75)</span><span style="--dot:var(--c3)">Claude baz senaryo</span><span style="--dot:var(--good)">boğa</span><span style="--dot:var(--bad)">ayı</span></div>
+      <div id="optTbl" class="mt"></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><h2>Olasılık hesaplayıcı</h2>
+        <div class="row"><div><label for="pDate">Tarih</label><input id="pDate" type="date"></div><div><label for="pTarget">Hedef fiyat (USD)</label><input id="pTarget" type="number" step="any"></div></div>
+        <div id="pOut" class="mt"></div></div>
+      <div class="card"><h2>Öngörü karşılaştırması</h2><div id="fcOpt"></div></div>
+    </div>
+    <div class="card mt">
+      <h2>Opsiyon işlem günlüğü</h2>
+      <div class="row">
+        <div style="flex:0 1 90px"><label for="ojCur">Varlık</label><select id="ojCur"><option>BTC</option><option>ETH</option><option>SOL</option><option>HYPE</option></select></div>
+        <div style="flex:0 1 110px"><label for="ojSide">Yön</label><select id="ojSide"><option value="long">Alış</option><option value="short">Satış</option></select></div>
+        <div style="flex:0 1 100px"><label for="ojType">Tip</label><select id="ojType"><option value="C">Call</option><option value="P">Put</option></select></div>
+        <div style="flex:0 1 130px"><label for="ojExp">Vade</label><select id="ojExp"></select></div>
+        <div><label for="ojK">Kullanım fiyatı</label><input id="ojK" type="number" step="any" placeholder="60000"></div>
+        <div><label for="ojQty">Adet (coin)</label><input id="ojQty" type="number" step="any" placeholder="0.1"></div>
+        <div><label for="ojPrem">Prim (1 adet için USD)</label><input id="ojPrem" type="number" step="any" placeholder="3500"></div>
+        <div style="flex:0 0 auto"><button class="btn pri" id="ojAdd">Ekle</button></div>
+      </div>
+      <div class="scroll mt"><table id="ojTable"></table></div>
+    </div>
+  </section>
+
+  <!-- PERP DEX & CEX -->
+  <section id="t-perp" hidden>
+    <div id="st-perp" class="stwrap"></div>
+    <div class="card"><div class="flex"><h2>Perp DEX karşılaştırması</h2><label class="check"><input type="checkbox" id="exHL" checked> Değerlemede Hyperliquid'i hariç tut</label></div><div id="perpTbl"></div></div>
+    <div class="grid g2 mt">
+      <div class="card"><h2>Emsal değerleme (TGE yapmayanlar için)</h2><div id="perpVal"></div></div>
+      <div class="card"><h2>TGE sonrası token performansı</h2><div id="tgeTbl"></div></div>
+    </div>
+    <div class="card mt"><h2>CEX ve DEX türev piyasası</h2><div id="cexTbl"></div></div>
+    <div class="card mt">
+      <div class="flex"><h2 style="margin:0">Gelir üreten projeler: gelir, geri alım ve yakım</h2>
+        <div class="seg seg-sm"><button data-revper="d1">24 saat</button><button data-revper="d7">7 gün</button><button data-revper="d30" class="on">30 gün</button><button data-revper="y1">1 yıl</button></div></div>
+      <div id="revTbl" class="mt"></div>
+      <div id="varBB"></div>
+      <div id="pfcfBox"></div>
+    </div>
+  </section>
+
+  <!-- AIRDROP -->
+  <section id="t-airdrop" hidden>
+    <div id="st-airdrop" class="stwrap"></div>
+    <div class="flex" style="margin-bottom:12px"><span class="sub">Kastığın airdroplar. Puan ve toplam puan tahminlerini güncel tut; değerler buna göre hesaplanır.</span><button class="btn" id="adAdd">+ Airdrop ekle</button></div>
+    <div id="adNew"></div>
+    <div class="grid g2" id="adList"></div>
+    <div class="card mt" id="adSimCard"><h2>TGE stratejisi karşılaştırması</h2><div id="adSim"></div></div>
+  </section>
+
+  <!-- HİSSELER -->
+  <section id="t-hisse" hidden>
+    <div id="st-hisse" class="stwrap"></div>
+    <p class="sub" id="stAsOf"></p>
+    <div class="grid g2">
+      <div class="card"><h2>ABD hisseleri ve makro</h2><div id="stUS"></div></div>
+      <div class="card"><h2>BIST</h2><div id="stBIST"></div><h2 class="mt">Kripto (karşılaştırma)</h2><div id="stCrypto"></div></div>
+    </div>
+    <div class="card mt">
+      <div class="flex"><h2>Korelasyon matrisi</h2><select id="corrWin" style="width:auto" aria-label="Pencere"><option value="90">90 gün</option><option value="180" selected>180 gün</option><option value="365">365 gün</option></select></div>
+      <div id="corrMat"></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><h2>BTC ile 60 günlük kayan korelasyon</h2><div id="corrRoll"></div><div class="legend" id="corrLegend"></div></div>
+      <div class="card"><h2>Yorum</h2><div id="corrNote"></div></div>
+    </div>
+  </section>
+
+  <!-- DUYGU & BALİNALAR -->
+  <!-- HYPERLIQUID -->
+  <section id="t-hype" hidden>
+    <div class="card"><div class="flex"><h2 style="margin:0">Hyperliquid (HYPE) canlı</h2><span id="hySt" class="sub"></span></div><div id="hyPx" class="mt"></div></div>
+    <div class="card mt"><h2>HYPE canlı grafik</h2><div id="hyChart" class="mt"></div></div>
+    <div class="card mt"><h2>Birleşik emir defteri · Hyperliquid + Binance + Bybit + OKX</h2><div id="hyABook" class="mt"></div></div>
+    <div class="card mt">
+      <div class="flex"><h2 style="margin:0">Canlı işlem akışı: blok ve balina işlemleri</h2>
+        <span class="row" style="align-items:center"><span class="seg seg-sm"><button data-hyf="all" class="on">Tümü</button><button data-hyf="perp">Perp</button><button data-hyf="spot">Spot</button></span>
+        <select id="hyMin" style="width:auto" aria-label="En küçük tutar"><option value="0">Tüm işlemler</option><option value="10000">≥ 10 Bin $</option><option value="25000" selected>≥ 25 Bin $</option><option value="100000">≥ 100 Bin $ (balina)</option><option value="1000000">≥ 1 Mn $ (blok)</option></select></span></div>
+      <div id="hyAgg" class="mt"></div>
+      <div class="scroll mt" style="max-height:480px;overflow-y:auto"><table id="hyTape"></table></div>
+      <p class="sub">Hyperliquid perp ve spot (HYPE/USDC), Bybit ve OKX spot işlemleri anında düşer. 100 Bin $ üstü "balina", 1 Mn $ üstü "blok". Cüzdan bağlantısı Hypurrscan'da açılır.</p>
+    </div>
+    <div id="hyBody"></div>
+  </section>
+
+  <!-- VARIATIONAL -->
+  <section id="t-metric" hidden>
+    <div id="st-metric" class="stwrap"></div>
+    <div id="mtBox"></div>
+  </section>
+
+  <section id="t-var" hidden>
+    <div id="varBody"></div>
+  </section>
+
+  <!-- SPX6900 -->
+  <section id="t-spx" hidden>
+    <div id="st-spx" class="stwrap"></div>
+    <div class="card"><div class="flex"><h2 style="margin:0">SPX6900 canlı</h2><span id="spxSt" class="sub"></span></div><div id="spxPx" class="mt"></div></div>
+    <div class="card mt"><h2>SPX canlı grafik</h2><div id="spxChart" class="mt"></div></div>
+    <div class="card mt"><h2>Birleşik emir defteri · Hyperliquid + Binance + Bybit + OKX</h2><div id="spxABook" class="mt"></div></div>
+    <div class="card mt">
+      <div class="flex"><h2 style="margin:0">Canlı işlem akışı: blok ve balina alımları</h2>
+        <span class="row" style="align-items:center"><span class="seg seg-sm"><button data-spxsrc="all" class="on">Tümü</button><button data-spxsrc="dex">DEX</button><button data-spxsrc="cex">Binance + Bybit</button><button data-spxsrc="hl">HL perp</button></span>
+        <select id="spxMin" style="width:auto" aria-label="En küçük tutar"><option value="0">Tüm işlemler</option><option value="1000">≥ 1 Bin $</option><option value="10000" selected>≥ 10 Bin $</option><option value="50000">≥ 50 Bin $ (balina)</option><option value="250000">≥ 250 Bin $ (blok)</option></select></span></div>
+      <div id="spxAgg" class="mt"></div>
+      <div class="scroll mt" style="max-height:520px;overflow-y:auto"><table id="spxTape"></table></div>
+      <p class="sub">Ethereum (Uniswap), Solana (Raydium) ve Base (Aerodrome) havuzlarındaki işlemler 20 saniyede bir, Hyperliquid perp ve Bybit spot işlemleri anında düşer. 50 Bin $ üstü "balina", 250 Bin $ üstü "blok" olarak işaretlenir; Murad'ın cüzdanından gelen işlem ayrıca etiketlenir.</p>
+    </div>
+    <div class="card mt"><h2>Para girişi ve çıkışı: DEX alış/satış baskısı</h2><div id="spxFlow"></div></div>
+    <div class="card mt"><h2>Hedefe gelme olasılıkları ve boğa piyasası senaryoları</h2><div id="spxTarget"></div></div>
+    <div class="grid mt">
+      <div class="card"><h2>Destek ve direnç</h2><div id="spxSR"></div></div>
+      <div class="card"><h2>Memecoinler içinde SPX</h2><div id="spxMeme"></div></div>
+    </div>
+    <div class="card mt"><h2>Anlaşmazlık ve asimetrik getiri</h2><div id="spxAsym"></div></div>
+    <div class="card mt"><h2>Arz sıkışması (supply squeeze)</h2><div id="spxSqueeze"></div></div>
+    <div class="card mt"><h2>Zincir üstü ve değerleme metrikleri</h2><div id="spxOnchain"></div></div>
+    <div class="grid mt">
+      <div class="card"><h2>Tutucular ve elmas eller</h2><div id="spxHold"></div></div>
+      <div class="card"><h2>Borsa bakiyeleri: giriş / çıkış</h2><div id="spxCex"></div></div>
+    </div>
+    <div class="card mt"><h2>Murad'ın cüzdanları</h2><div id="spxMurad"></div></div>
+    <div class="card mt"><h2>Topluluk görüşleri ve shitpostlar</h2><div id="spxComm"></div></div>
+  </section>
+
+  <section id="t-duygu" hidden>
+    <div id="st-duygu" class="stwrap"></div>
+    <h2>Topluluk duygu durumu</h2>
+    <div class="grid g2" id="dgCards"></div>
+    <div class="card mt">
+      <div class="flex"><h2 style="margin:0">Hyperliquid kazanan balinaların yönü</h2><span class="sub" id="dgWhaleMeta"></span></div>
+      <div class="scroll mt"><table id="dgWhales"></table></div>
+      <details class="mt"><summary><b>Balina listesi</b> <span class="sub">son 30 günün en kârlı hesapları</span></summary>
+        <div class="scroll"><table><tr><th>Hesap</th><th class="r">Hesap değeri</th><th class="r">30g kâr</th><th class="r">30g ROI</th><th class="r">Tüm zamanlar</th><th>Büyük pozisyonlar</th></tr><tbody id="dgTraders"></tbody></table></div></details>
+    </div>
+    <div class="card mt"><h2>Balina istihbaratı: hareketler, yön geçmişi, hesap sıralaması</h2><div id="dwBox" class="mt"></div></div>
+    <div class="grid g2 mt">
+      <div class="card">
+        <div class="flex"><h2 style="margin:0">Opsiyon yönleri</h2><select id="dgOptCur" style="width:auto" aria-label="Varlık"><option>BTC</option><option>ETH</option><option>SOL</option><option>HYPE</option></select></div>
+        <div id="dgFlow" class="mt"></div>
+      </div>
+      <div class="card"><h2>Açık pozisyon duvarları</h2><div id="dgWalls"></div></div>
+    </div>
+    <div class="card mt"><h2>Binance vadeli: long/short oranları</h2><div class="scroll"><table id="dgBinance"></table></div>
+      <p class="sub">Tüm hesaplar oranı perakende eğilimini, büyük trader oranı balina eğilimini gösterir. Oran 1'in üstündeyse long ağırlıklı.</p></div>
+  </section>
+
+  <!-- HABERLER & ANALİSTLER -->
+  <section id="t-haber" hidden>
+    <div id="st-haber" class="stwrap"></div>
+    <div class="card">
+      <div class="flex"><h2>Haberler</h2><span class="row" style="align-items:center"><span class="sub" id="newsAsOf"></span>
+        <select id="newsTag" style="width:auto" aria-label="Etiket"><option value="all">Tümü</option><option value="kripto">Kripto</option><option value="makro">Makro</option><option value="abd">ABD</option><option value="bist">BIST</option><option value="airdrop">Airdrop</option><option value="perp">Perp DEX</option></select></span></div>
+      <div id="newsList"></div>
+    </div>
+    <div class="card mt" id="efeCard">
+      <h2>Efe Bulduk canlı cüzdan</h2>
+      <div id="efeBox"></div>
+    </div>
+    <div class="card mt"><h2>Haber tarayıcı ve 2 saatlik rapor</h2><div id="nfBox"></div></div>
+    <div class="card mt">
+      <h2>Analist görüşleri ve toplu skor</h2>
+      <div id="anSummary"></div>
+    </div>
+    <div class="card mt">
+      <div class="flex"><h2 style="margin:0">Analistlerin X paylaşımları</h2><span class="sub" id="xAnalyst"></span></div>
+      <div class="seg seg-sm mt" id="xChips"></div>
+      <div id="xPosts" class="mt" style="max-height:720px;overflow-y:auto"></div>
+      <details class="mt"><summary><b>Her paylaşım için anlık X bildirimi (önerilen)</b></summary>
+        <p class="sub">X ücretsiz otomatik erişimi kısıtlıyor; her paylaşımı kaçırmamanın en güvenilir yolu X'in kendi bildirim zili. Her analist için bir kez: aşağıdaki bağlantıya dokun → profilde <b>🔔 zil</b> simgesine bas → <b>"Tüm gönderiler"</b>i seç. Profildeki zil, hesabı takip ediyorsan görünür.</p>
+        <div id="xBell" class="mt"></div>
+        <p class="sub">Bir RSS adresin varsa (ör. rss.app gibi ücretli bir servisten), bana gönder; 15 dakikalık otomatik kontrole eklerim ve paylaşımlar buraya ve ntfy bildirimine düşer.</p></details>
+    </div>
+    <div class="flex mt" style="margin-bottom:12px">
+      <select id="aFilter" style="width:auto" aria-label="Analist türü"><option value="all">Tüm analistler</option><option value="makro">Makro</option><option value="dongu">Döngü</option><option value="mikro">Mikro / Teknik</option></select>
+      <button class="btn" id="addAnalyst">+ Analist ekle</button>
+    </div>
+    <div id="anNew"></div>
+    <div class="grid g2" id="analystList"></div>
+  </section>
+
+  <!-- AJANLAR -->
+  <section id="t-ajan" hidden>
+    <div class="card">
+      <div class="flex"><h2 style="margin:0">Ücretsiz yerel ajan</h2><span class="pill good">API anahtarı gerekmez</span></div>
+            <div class="seg seg-sm mt" style="flex-wrap:wrap"><button data-laq="BTC ne durumda?">BTC</button><button data-laq="HYPE ne durumda?">HYPE</button><button data-laq="SPX ne durumda?">SPX</button><button data-laq="Variational kaç eder?">Variational</button><button data-laq="Döngü nerede?">Döngü</button><button data-laq="Portföyüm">Portföy</button><button data-laq="Airdroplarım">Airdrop</button><button data-laq="BTC 3 ayda 80000 görür mü?">Olasılık</button></div>
+      <div id="laThread" class="thread mt" style="max-height:460px;overflow-y:auto"></div>
+      <div class="row agin"><div style="flex:1 1 auto"><label for="laInput" class="sr">Soru</label><input id="laInput" placeholder="Örn: HYPE 6 ayda 100 dolar olur mu?" autocomplete="off"></div><div style="flex:0 0 auto"><button class="btn pri" id="laSend">Sor</button></div></div>
+      <p class="sub">Telefonunda çalışır, hiçbir yere veri göndermez ve ücretsizdir. Uygulamadaki canlı ve günlük verilerden hesaplanmış yanıt verir; serbest yorum ve web araması için aşağıdaki Claude ajanları (API anahtarıyla) kullanılır.</p>
+    </div>
+    <div class="aglayout mt">
+      <aside>
+        <div id="agList" class="aglist"></div>
+        <div class="card mt">
+          <h3>Claude API anahtarı</h3>
+          <div id="agKeyState" class="sub"></div>
+          <div class="row" style="margin-top:8px"><div><label for="agKey">Anahtar (sk-ant-…)</label><input id="agKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-api03-…"></div></div>
+          <div class="row" style="margin-top:8px"><button class="btn sm pri" id="agKeySave">Kaydet</button><button class="btn sm" id="agKeyDel">Sil</button></div>
+          <p class="sub" style="margin-top:8px">Anahtarı console.anthropic.com → API Keys'ten alırsın. Kullandıkça ücretlendirilir (Claude aboneliğinden ayrı). Anahtar yalnızca bu cihazda saklanır ve doğrudan Anthropic'e gönderilir. Console'da aylık harcama limiti koymanı öneririm.</p>
+          <div class="row" style="margin-top:8px">
+            <div><label for="agModel">Model</label><select id="agModel"><option value="claude-opus-5-5">Claude Opus 5.5 (en iyi)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (daha ucuz)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (en ucuz)</option></select></div>
+            <div><label for="agEffort">Derinlik</label><select id="agEffort"><option value="low">Hızlı</option><option value="medium">Dengeli</option><option value="high">Derin</option></select></div>
+          </div>
+          <div class="sub mono" id="agUsage" style="margin-top:8px"></div>
+        </div>
+      </aside>
+      <div class="card agchat">
+        <div class="flex"><div><h2 id="agTitle" style="margin:0"></h2><div class="sub" id="agDesc"></div></div><button class="btn sm" id="agNew">Yeni sohbet</button></div>
+        <div id="agThread" class="thread"></div>
+        <div class="row agin">
+          <div style="flex:1 1 auto"><label for="agInput" class="sr">Mesaj</label><textarea id="agInput" rows="2" placeholder="Sorunu yaz… (Enter: gönder, Shift+Enter: yeni satır)"></textarea></div>
+          <div style="flex:0 0 auto"><button class="btn pri" id="agSend">Gönder</button><button class="btn" id="agStop" hidden>Durdur</button></div>
+        </div>
+        <p class="sub">Ajanlar portföyünü, cüzdan özetlerini ve piyasa verilerini okuyarak yanıt verir; bu veriler soruyla birlikte Anthropic'e gönderilir. Yatırım tavsiyesi değildir.</p>
+      </div>
+    </div>
+    <h2 class="mt">Günlük ajan raporları</h2>
+    <div id="agReports" class="grid"></div>
+  </section>
+
+  <!-- ÖNERİ -->
+  <section id="t-oneri" hidden>
+    <div id="st-oneri" class="stwrap"></div>
+    <div class="grid g2">
+      <div class="card"><h2>Bileşik skor</h2><div id="scoreBox"></div></div>
+      <div class="card"><h2>Hedef dağılım ve mevcut durum</h2><div id="targetBox"></div></div>
+    </div>
+    <div class="card mt"><h2>Yeniden dengeleme adımları</h2><div id="actions"></div></div>
+    <div class="card mt"><h2>Metric puan önerileri</h2><div id="mtRecs"></div></div>
+    <div class="card mt"><h2>BTC ve ETH öngörüleri</h2><div id="fcOneri"></div></div>
+    <div class="card mt"><h2>Asistan yorumu</h2><div id="narrative"></div></div>
+  </section>
+
+  <!-- AYARLAR -->
+  <section id="t-ayar" hidden>
+    <div class="grid g2">
+      <div class="card" id="modeBox"></div>
+      <div class="card">
+        <h2>Risk profili</h2>
+        <select id="risk" aria-label="Risk profili"><option value="muhafazakar">Muhafazakâr</option><option value="dengeli">Dengeli</option><option value="agresif">Agresif</option></select>
+        <div class="sub" style="margin-top:8px" id="riskDesc"></div>
+        <h3 class="mt">Skor ağırlıkları</h3>
+        <div class="sub" id="wLbl"></div>
+        <label for="wMix" class="mt">Analist konsensüsü</label><input type="range" id="wMix" min="0" max="100" step="5">
+        <label for="wInt">Claude günlük görüşü</label><input type="range" id="wInt" min="0" max="100" step="5">
+        <label for="th" class="mt">Yeniden dengeleme eşiği (puan): <b id="thLbl"></b></label><input type="range" id="th" min="1" max="15" step="1">
+      </div>
+      <div class="card">
+        <h2>Veri</h2>
+        <div class="sub">Portföy, cüzdan adresleri ve notlar yalnızca bu tarayıcıda saklanır; depoya yazılmaz. Başka cihaza taşımak için dışa aktar.</div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="exp">Dışa aktar (JSON)</button>
+          <label class="btn" style="margin:0;color:var(--ink);font-size:14px;font-weight:600;cursor:pointer">İçe aktar<input type="file" id="imp" accept="application/json" hidden></label>
+          <button class="btn" id="reset">Sıfırla</button>
+        </div>
+        <textarea id="expOut" hidden readonly style="margin-top:8px;min-height:120px;font-family:var(--mono);font-size:12px" aria-label="Dışa aktarılan veri"></textarea>
+        <h3 class="mt">Günlük veri kaynağı</h3>
+        <label for="dataUrl">Özel adres (boş bırak: önce yerel data/, sonra GitHub)</label><input id="dataUrl" placeholder="https://raw.githubusercontent.com/kullanici/depo/main/data/">
+        <div class="sub" id="dataInfo" style="margin-top:6px"></div>
+        <h3 class="mt">Bildirimler</h3>
+        <div class="flex"><span id="alState"></span><span><button class="btn sm pri" id="alToggle">Bildirimleri aç</button> <button class="btn sm" id="alTest">Test</button></span></div>
+        <div class="row" style="margin-top:8px">
+          <div><label for="alMove">Majörlerde 24s hareket ≥ %</label><input id="alMove" type="number" step="1" min="1"></div>
+          <div><label for="alMeme">Meme/launchpad/Robinhood/Stonk 24s ≥ %</label><input id="alMeme" type="number" step="1" min="1"></div>
+          <div><label for="alBig">Büyük opsiyon işlemi ≥ (Mn $)</label><input id="alBig" type="number" step="0.5" min="0.5"></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label class="check"><input type="checkbox" id="al_whaleFlip"> Balina yön değişimi</label>
+          <label class="check"><input type="checkbox" id="al_newIntel"> Günlük rapor</label>
+          <label class="check"><input type="checkbox" id="al_newX"> Yeni X paylaşımı</label>
+          <label class="check"><input type="checkbox" id="al_airdrop"> Airdrop güncellemesi</label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <div style="flex:0 1 110px"><label for="alSym">Fiyat alarmı</label><input id="alSym" placeholder="BTC"></div>
+          <div style="flex:0 1 90px"><label for="alOp">Koşul</label><select id="alOp"><option value="<">≤</option><option value=">">≥</option></select></div>
+          <div><label for="alVal">Fiyat ($)</label><input id="alVal" type="number" step="any" placeholder="55000"></div>
+          <div style="flex:0 0 auto"><button class="btn sm" id="alAdd">Ekle</button></div>
+        </div>
+        <div id="alRules" class="mt"></div>
+        <details class="mt"><summary class="sub">Son bildirimler</summary><div id="alLog"></div></details>
+        <p class="sub">Bildirimler uygulama açıkken ya da arka planda yeni kapatılmışken gelir; telefon uygulamayı tamamen durdurduğunda gelmez. Her sabahki Claude görevinin özeti ayrıca Claude uygulamasına bildirim olarak gelir.</p>
+        <h3 class="mt">Uygulama kapalıyken bildirim (ntfy)</h3>
+        <div id="ntfyBox"></div>
+        <h3 class="mt">Telefona yükle</h3>
+        <div class="sub" id="installInfo">Android (Chrome): üstteki "Telefona yükle" düğmesine bas ya da menüden "Ana ekrana ekle"yi seç. iPhone (Safari): Paylaş simgesi → "Ana Ekrana Ekle". Uygulama kendi simgesiyle tam ekran açılır.</div>
+        <h3 class="mt">Dil / Language</h3>
+        <select data-lang class="notranslate" aria-label="Dil"></select>
+        <p class="sub">Uygulama Türkçe hazırlanır; başka bir dil seçince tüm ekran otomatik çevrilir (Google Çeviri). Çeviriler cihazında saklanır, ikinci açılışta anında gelir.</p>
+        <h3 class="mt">Özel anahtar</h3>
+        <p class="sub">Sadece sana ait özel analist listesini ve verilerini bu cihazda açar. Anahtarı bilmeyen kurulumlarda bu veriler görünmez.</p>
+        <div id="ozelBox"></div>
+        <h3 class="mt">Tema rengi</h3>
+        <div class="swatches" id="accents"></div>
+        <h3 class="mt">Açık / koyu mod</h3>
+        <select id="theme" aria-label="Tema"><option value="">Sistem</option><option value="light">Açık</option><option value="dark">Koyu</option></select>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">Kaynaklar: CoinGecko, Deribit, DefiLlama, CoinMetrics, Yahoo Finance, alternative.me, Hyperliquid, herkese açık RPC'ler. Haber ve analist özetleri her gün zamanlanmış bir Claude görevi tarafından hazırlanır. Bu uygulama bir karar destek aracıdır; yatırım tavsiyesi değildir. <span id="appVer"></span></p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="srch" hidden role="dialog" aria-modal="true" aria-label="Coin veya hisse ara">
+  <div class="mbox">
+    <div class="row" style="align-items:center;flex-wrap:nowrap"><input id="srchIn" type="search" placeholder="Coin, hisse ya da Solana token adresi" autocomplete="off" enterkeyhint="search" style="flex:1">
+      <button class="btn" id="srchClose" aria-label="Kapat">Kapat</button></div>
+    <div id="srchRes" class="mt"></div>
+    <div id="srchDet" class="mt"></div>
+  </div>
+</div>
+<div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
+<div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
+<script src="assets/core.js?v=146"></script>
+<script src="assets/i18n.js?v=146"></script>
+<script src="assets/mode.js?v=146"></script>
+<script src="assets/coinicon.js?v=146"></script>
+<script src="assets/pfcharts.js?v=146"></script>
+<script src="assets/logic.js?v=146"></script>
+<script src="assets/views1.js?v=146"></script>
+<script src="assets/views2.js?v=146"></script>
+<script src="assets/live.js?v=146"></script>
+<script src="assets/flows.js?v=146"></script>
+<script src="assets/strategy.js?v=146"></script>
+<script src="assets/optlive.js?v=146"></script>
+<script src="assets/search.js?v=146"></script>
+<script src="assets/efe.js?v=146"></script>
+<script src="assets/risex.js?v=146"></script>
+<script src="assets/chains.js?v=146"></script>
+<script src="assets/pro.js?v=146"></script>
+<script src="assets/realized.js?v=146"></script>
+<script src="assets/liqmap.js?v=146"></script>
+<script src="assets/aggtape.js?v=146"></script>
+<script src="assets/transfers.js?v=146"></script>
+<script src="assets/metric.js?v=146"></script>
+<script src="assets/livemkt.js?v=146"></script>
+<script src="assets/hype.js?v=146"></script>
+<script src="assets/var.js?v=146"></script>
+<script src="assets/spx.js?v=146"></script>
+<script src="assets/spx2.js?v=146"></script>
+<script src="assets/spx3.js?v=146"></script>
+<script src="assets/spx4.js?v=146"></script>
+<script src="assets/livechart.js?v=146"></script>
+<script src="assets/optdeep.js?v=146"></script>
+<script src="assets/deeponchain.js?v=146"></script>
+<script src="assets/deepwhales.js?v=146"></script>
+<script src="assets/deepderivs.js?v=146"></script>
+<script src="assets/livederivs.js?v=146"></script>
+<script src="assets/social.js?v=146"></script>
+<script src="assets/agents.js?v=146"></script>
+<script src="assets/newsfeed.js?v=146"></script>
+<script src="assets/localagent.js?v=146"></script>
+<script src="assets/hltrade.js?v=146"></script>
+<script src="assets/hlaccount.js?v=146"></script>
+<script src="assets/terminal.js?v=146"></script>
+<script src="assets/levels.js?v=146"></script>
+<script src="assets/asset.js?v=146"></script>
+<script src="assets/sondakika.js?v=146"></script>
+<script src="assets/bistlive.js?v=146"></script>
+<script src="assets/ozel.js?v=146"></script>
+<script src="assets/app.js?v=146"></script>
+</body>
+</html>

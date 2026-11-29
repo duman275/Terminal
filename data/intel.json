@@ -284,6 +284,17 @@
    "summary": "ETH yılbaşından beri -%45. 16-27 Kasım arasında dokuz seanslık ETF çıkışı 592,7 Mn $; 27 Kasım'da tek günde 69,3 Mn $ çıkış."
   },
   {
+   "title": "Nasdaq 6 Aralık'ta 23/5 işleme geçiyor: hisseler haftada 5 gün, günde 23 saat",
+   "url": "https://www.marketsmedia.com/nasdaq-aims-to-debut-23-5-trading-on-6-december-2026/",
+   "source": "Markets Media",
+   "date": "2026-11-27",
+   "tags": [
+    "abd",
+    "makro"
+   ],
+   "summary": "SEC'in Nisan 2026'da onayladığı model 6 Aralık pazar akşamı başlıyor: işlemler pazar 21:00 ET'den (TSİ pazartesi 05:00) cuma 20:00 ET'ye kadar sürecek, her gün 20:00-21:00 ET arası 1 saat ara verilecek; 09:30 açılış ve 16:00 kapanış aynı kalıyor. NYSE Arca da hazırlanıyor. Başlangıç SIP (ortak fiyat yayın sistemi) hazırlığına ve ilgili SEC kural değişikliklerine bağlı."
+  },
+  {
    "title": "BTC 57,3 bin $ dibinden %8 toparlandı",
    "url": "https://finance.yahoo.com/markets/crypto/articles/bitcoin-news-today-btc-rebounds-104410814.html",
    "source": "Yahoo Finance",
@@ -398,16 +409,6 @@
     "kripto"
    ],
    "summary": "BTC 64,5 bin $'ı kısa süre gördükten sonra 61-63 bin $'a döndü; 24 Kasım sabahı ~60,4 bin $. Kripto hisse rallisine zayıf katıldı."
-  },
-  {
-   "title": "Spot BTC ETF'leri dördüncü haftada 1,79 milyar $ kaybetti",
-   "url": "https://www.theblock.co/news/markets/2026-11-23-spot-bitcoin-etfs-shed-1-79-billion-in-past-week-444857",
-   "source": "The Block",
-   "date": "2026-11-23",
-   "tags": [
-    "kripto"
-   ],
-   "summary": "Çıkışın 1,37 milyar $'ı (%76) IBIT'ten; lansmandan bu yana 3. en büyük haftalık çıkış. Kasım toplamı 4,14 milyar $, Haziran rekorunun (%4,51 milyar $) %8 altında. Analistler çıkışı 'yapısal' görüyor."
   }
  ],
  "airdrops": [
@@ -473,6 +474,10 @@
   {
    "date": "2026-12-04",
    "title": "ABD Kasım tarım dışı istihdam raporu, 13:30 UTC; Deribit 4 Aralık vadesi (58 bin $ put yoğunluğu)"
+  },
+  {
+   "date": "2026-12-06",
+   "title": "Nasdaq 23/5 işlemleri başlıyor (pazar 21:00 ET; SIP ve SEC şartına bağlı)"
   },
   {
    "date": "2026-12-09",
@@ -754,7 +759,8 @@
    "bullets": [
     "Politika faizi %3,75-4,00",
     "Waller 25 bp artırıma yakın",
-    "Duraklama ancak talep zayıflığı ya da piyasa oynaklığı ağırlık kazanırsa"
+    "Duraklama ancak talep zayıflığı ya da piyasa oynaklığı ağırlık kazanırsa",
+    "Nasdaq 6 Aralık'ta 23/5 işleme geçiyor (SIP/SEC şartına bağlı)"
    ],
    "sources": [
     {
@@ -768,6 +774,14 @@
     {
      "title": "Aralık 2026 FOMC önizleme: Waller ve Bitcoin",
      "url": "https://blog.kcex.com/markets/december-2026-fomc-preview-waller-discount-rate-bitcoin/"
+    },
+    {
+     "title": "Markets Media: Nasdaq 23/5 işlemleri 6 Aralık 2026'da başlatmayı hedefliyor",
+     "url": "https://www.marketsmedia.com/nasdaq-aims-to-debut-23-5-trading-on-6-december-2026/"
+    },
+    {
+     "title": "Nasdaq: 23/5 Trading bilgi merkezi",
+     "url": "https://www.nasdaq.com/23-5-trading"
     }
    ]
   },

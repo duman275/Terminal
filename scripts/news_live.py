@@ -92,7 +92,9 @@ TICK = re.compile(r"\(([A-Z]{1,5})\)|\$([A-Z]{2,6})\b|\b(?:NASDAQ|NYSE):\s?([A-Z
 BIG = {"NVDA", "AAPL", "MSFT", "TSLA", "AMZN", "GOOGL", "META", "AVGO", "TSM", "BTC", "ETH", "SP500", "XYZ100"}
 STRONG = ["plunge", "plummet", "crash", "soar", "skyrocket", "surge", "tumble", "record high", "all-time high", "earnings", "beats", "misses", "guidance", "downgrade", "upgrade",
           "acquire", "acquisition", "merger", "buyout", "bankrupt", "chapter 11", "antitrust", "ban ", "export control", "tariff", "probe", "investigation", "lawsuit", "sec charges",
-          "hack", "exploit", "etf approv", "jump", "slump", "sink", "spike", "rall", "steps down", "resign", "reinstat", "fired", "ousted", "appoint", "rate cut", "rate hike", "emergency", "halted", "trillion", "breaking", "çöktü", "rekor", "sert düş", "sert yüksel", "faiz kararı", "satın al", "iflas"]
+          "hack", "exploit", "etf approv", "jump", "slump", "sink", "spike", "rall", "steps down", "resign", "reinstat", "fired", "ousted", "appoint", "rate cut", "rate hike", "emergency", "halted", "trillion", "breaking", "çöktü", "rekor", "sert düş", "sert yüksel", "faiz kararı", "satın al", "iflas",
+          # piyasa yapısı / işlem saatleri (ör. Nasdaq 23/5, gece seansı)
+          "23/5", "24/5", "24/7 trading", "23-hour", "24-hour trading", "overnight trading", "overnight session", "extended hours", "extended-hours", "trading hours", "always-on", "işlem saatleri", "gece seansı"]
 
 
 def hl_sets():

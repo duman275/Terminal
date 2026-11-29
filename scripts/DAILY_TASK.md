@@ -21,7 +21,7 @@ Bu dosya, her sabah çalışan zamanlanmış Claude görevinin talimatıdır. G�
    - Metric DEX protokol verisi ve sıralama özeti (`metric`)
 
 4. **İşi uzman ajanlara böl (Agent aracı, paralel).** Aşağıdaki beş uzmanı **aynı yanıtta** ayrı Agent çağrılarıyla başlat. Her birine `data/markets.json` ve `data/intel.json` dosyalarının yolunu, kendi görevini ve aşağıdaki çıktı biçimini ver. Her uzman WebSearch ile son 24-72 saate odaklanır, uydurmaz, her iddiaya kaynak URL'si ve tarih ekler.
-   - **makro:** Fed/FOMC, ABD verileri, ETF akışları, likidite, DXY, Nasdaq/S&P. Lyn Alden ve Benjamin Cowen'ın son görüşleri.
+   - **makro:** Fed/FOMC, ABD verileri, ETF akışları, likidite, DXY, Nasdaq/S&P. Piyasa yapısı değişiklikleri (işlem saatleri: Nasdaq/NYSE 23/5 ve 24/5, gece seansı, tatil takvimi, yeni kurallar) her gün kontrol edilir; yaklaşan tarihleri `events`'e yazar. Lyn Alden ve Benjamin Cowen'ın son görüşleri.
    - **dongu_opsiyon:** BTC/ETH döngü konumu, ara seçim mevsimselliği, zincir üstü değerleme, Deribit dağılımı. Bu üç vade için BTC ve ETH öngörü taslağı (ayı/baz/boğa + olasılık): 3 ay, Mart 2027 vadesi, 6 ay. Bob Loukas'ın son görüşü.
    - **airdrop_perp:** Variational ($VAR TGE tarihi, FDV beklentisi, puan programı), Metric (metric.xyz), RISEx (puan programı, TGE en geç 2027 Q2 sonu), Hyperliquid, Lighter, Aster, Backpack haberleri ve değerleme yorumu.
    - **hisse:** ABD büyük hisseler, BIST 100, TCMB, USD/TRY; kripto korelasyonundaki değişim.

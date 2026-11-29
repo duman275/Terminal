@@ -66,7 +66,8 @@ Eski depo 2026-11'de GitHub tarafından "Repository access blocked" ile kapatıl
 ## Açık işler / bilinen durumlar (2026-11-29)
 - **Gizli ayarlar yeni depoda eksikti:** `COINALYZE_KEY` (coinalyze.net hesabından yeniden alınmalı; depoda hiçbir yerde yok), `RISEX_WALLETS` (kullanıcı ekliyor; biçim serbest: adres + isteğe bağlı etiket, virgül/satır), `OZEL_ANAHTAR` (eskisiyle aynı olmalı; kullanıcının telefonunda `pa-ozel-key` olarak kayıtlı), `NTFY_TOPIC` (gerekmez; `data/notify.json`'da var). Eklendiğini anlamanın yolu: `derin.yml` kaydında "… yok, atlandı" yazmaması.
 - **Günlük Claude görevi** (`scripts/DAILY_TASK.md`, `intel.json` analizi) eski depoya yazıyordu; kullanıcı görevini `duman275/Terminal`/`main`'e çevirmeli (Claude zamanlanmış görev oluşturmaz). Sayısal günlük veriler artık `gunluk.yml` ile Actions'ta.
-- `pro_metrics.py` ve `liqagg.py` herkese açık API hız sınırlarında uzun bekleyebilir; `gunluk.yml`'de en sona konup 5 dk ile sınırlandı.
+- `pro_metrics.py` (~6 dk), `liqagg.py` (~5,5 dk), `pfcf.py` (~6 dk), `daily_update.py` (~15 dk) herkese açık API hız sınırları yüzünden yavaş; `gunluk.yml`'de süreleri 12/10/15/15 dk (iş 90 dk).
+- `COINALYZE_KEY` 2026-11-29'da eklendi (deep_derivs çalışıyor).
 - Eski depo (`duman275/Quantico`, önceki adı Monad) erişime kapalı; yerel `/home/user/Monad` kopyasında `yerel-yedek-v146` dalı var, push edilemez. İtiraz için kullanıcı GitHub Support'a başvurabilir.
 - OKX WebSocket'i 8443 portu engelli ağlarda açılmaz (bu bulut ortamında da kapalı); uygulama REST 2 sn ile canlıya yakın çalışır.
 

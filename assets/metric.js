@@ -136,7 +136,9 @@ async function chainLogs(id, from, to, topics, addrs) { // adres sınırına ve 
   const c = CH[id]; const out = []; const list = addrs || pools().filter(p => p.chainId === id).map(p => p.pool);
   if (id !== 1) { /* BNB/Robinhood: istekler 3'erli paralel (BNB'de istek başına 10 adres, 10.000 blok sınırı) */
     const qs = []; for (let a = from; a <= to; a += c.span) { const b = Math.min(to, a + c.span - 1); for (let i = 0; i < list.length; i += c.maxAddr) qs.push({ fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16), address: list.slice(i, i + c.maxAddr), topics }); }
-    let k = 0; await Promise.all(Array.from({ length: Math.min(qs.length, id === 56 ? 3 : 2) }, async () => { while (k < qs.length) { const q = qs[k++]; out.push(...(await crpc(id, "eth_getLogs", [q]) || [])); if (id === 56) await new Promise(r => setTimeout(r, 60)); } }));
+    const recent = (HEAD[id]?.n || 0) - Math.round(1.5 * 86400 / c.bt); const hist = id === 56 && parseInt(qs[0]?.fromBlock || "0x0", 16) < recent ? await histRpc(id) : null;
+    if (id === 56 && parseInt(qs[0]?.fromBlock || "0x0", 16) < recent && !hist) throw new Error("NOHIST");
+    let k = 0; await Promise.all(Array.from({ length: Math.min(qs.length, id === 56 ? 3 : 2) }, async () => { while (k < qs.length) { const q = qs[k++]; out.push(...(await crpc(id, "eth_getLogs", [q], parseInt(q.toBlock, 16) < recent ? hist : null) || [])); if (id === 56) await new Promise(r => setTimeout(r, 60)); } }));
     return out; }
   for (let a = from; a <= to; a += c.span) { const b = Math.min(to, a + c.span - 1);
     for (let i = 0; i < list.length; i += c.maxAddr) { const q = { fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16), address: list.slice(i, i + c.maxAddr), topics };
@@ -146,7 +148,17 @@ async function chainLogs(id, from, to, topics, addrs) { // adres sınırına ve 
               if (j.error) throw new Error(j.error.message); out.push(...(j.result || [])); break; } catch (e2) { if (++tries > 3) throw e2; await new Promise(r => setTimeout(r, 1500 * tries)); } } await new Promise(r => setTimeout(r, 250)); } } } }
   return out;
 }
-async function crpc(id, method, params) { let err; const L2 = CH[id].rpc, s0 = CH[id].ok || 0; for (const u of [...L2.slice(s0), ...L2.slice(0, s0)]) for (let k = 0; k < (L2.length > 1 ? 2 : 3); k++) { if (k) await new Promise(r => setTimeout(r, 1200 * k)); try { const j = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then(r => r.json()); if (j.error) throw new Error(j.error.message); CH[id].ok = L2.indexOf(u); return j.result; } catch (e) { err = e; if (!/429|many|rate|limit|fetch|network/i.test(e.message || "")) break; } } throw err; }
+/* BNB: ücretsiz publicnode yalnızca son ~2,5 günün kayıtlarını veriyor (eskisi için hata vermeden boş döner).
+   Yedek sunucular, en hacimli havuzda 10 gün önceki bir aralıkla yoklanır; kayıt döndüren ilk sunucu geçmiş için kullanılır (1 gün hatırlanır). */
+const HK = "pa-mt-hist";
+async function histRpc(id) { const c = CH[id]; if (c.hist !== undefined && Date.now() - (c.histAt || 0) < 6 * 3600e3) return c.hist;
+  try { const m = JSON.parse(localStorage.getItem(HK) || "{}")[id]; if (m && Date.now() - m.at < 864e5 && c.rpc.includes(m.u)) { c.hist = m.u; c.histAt = m.at; return c.hist; } } catch { }
+  const busy = pools().filter(p => p.chainId === id).sort((a, b) => b.vol24 - a.vol24).slice(0, 10).map(p => p.pool); const head = HEAD[id]?.n || await headOf(id);
+  const a = head - Math.round(10 * 86400 / c.bt); let found = null;
+  for (const u of c.rpc) { try { const r = await crpc(id, "eth_getLogs", [{ fromBlock: "0x" + a.toString(16), toBlock: "0x" + (a + 1500).toString(16), address: busy, topics: [SWAP] }], u); if (r?.length) { found = u; break; } } catch { } }
+  c.hist = found; c.histAt = Date.now(); if (found) try { const m = JSON.parse(localStorage.getItem(HK) || "{}"); m[id] = { u: found, at: Date.now() }; localStorage.setItem(HK, JSON.stringify(m)); } catch { }
+  return found; }
+async function crpc(id, method, params, only) { let err; const L2 = only ? [only] : CH[id].rpc, s0 = only ? 0 : CH[id].ok || 0; for (const u of [...L2.slice(s0), ...L2.slice(0, s0)]) for (let k = 0; k < (L2.length > 1 ? 2 : 3); k++) { if (k) await new Promise(r => setTimeout(r, 1200 * k)); try { const j = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then(r => r.json()); if (j.error) throw new Error(j.error.message); if (!only) CH[id].ok = L2.indexOf(u); return j.result; } catch (e) { err = e; if (!/429|many|rate|limit|fetch|network/i.test(e.message || "")) break; } } throw err; }
 const HEAD = PA.mtHead = PA.mtHead || {}; // zincir başına son blok ve zaman damgası (log zamanını tahmin için)
 const tsOf = (id, lg) => lg.blockTimestamp ? parseInt(lg.blockTimestamp, 16) * 1000 : HEAD[id] ? HEAD[id].t - (HEAD[id].n - parseInt(lg.blockNumber, 16)) * CH[id].bt * 1000 : Date.now();
 async function headOf(id) { const b = await crpc(id, "eth_getBlockByNumber", ["latest", false]); HEAD[id] = { n: parseInt(b.number, 16), t: parseInt(b.timestamp, 16) * 1000, at: Date.now() };
@@ -311,7 +323,8 @@ async function walletScan(w) { // yeni bloklar + geriye doğru doldurma (her ça
       const target = head - Math.round((Date.now() - START) / 1000 / c.bt);
       const minLo = head - Math.round(14 * 86400 / c.bt); // ilk 14 gün hızlı, sonrası arka planda
       let budget = st.lo > minLo ? 8 : 3;
-      while (st.lo > target && budget-- > 0) { const a = Math.max(target, st.lo - chunk); await scanRange(w, id, a, st.lo - 1); st.lo = a; L.lpProg = { id, pct: Math.min(100, Math.round((head - st.lo) / (head - target) * 100)) }; renderLp(); }
+      while (st.lo > target && budget-- > 0) { const a = Math.max(target, st.lo - chunk);
+        try { await scanRange(w, id, a, st.lo - 1); } catch (e) { if (e.message !== "NOHIST") throw e; st.noHist = true; break; } st.noHist = false; st.lo = a; L.lpProg = { id, pct: Math.min(100, Math.round((head - st.lo) / (head - target) * 100)) }; renderLp(); }
       st.cover = Math.round((head - st.lo) * c.bt * 1000); st.err = null;
     } catch (e) { st.err = e.message; }
     st.swaps = st.swaps.sort((a, b) => b.t - a.t).slice(0, 2000); }
@@ -383,7 +396,7 @@ function renderLp() {
       ${Object.entries(CH).map(([id, c]) => { const st = LP[w.address.toLowerCase() + "@" + id]; if (!st) return `<tr><td><b>${c.name}</b></td><td colspan="7" class="sub">taranıyor…</td></tr>`;
         const s7 = st.swaps.filter(x => now - x.t < 7 * 864e5), s30 = st.swaps.filter(x => now - x.t < 30 * 864e5); const op = Object.values(st.pos).filter(q => q.open);
         return `<tr><td><b>${c.name}</b></td><td class="r">${st.cover ? PA.num(st.cover / 864e5, 1) + " gün" : "…"}</td><td class="r">${s7.length}</td><td class="r">${s30.length}</td><td class="r">${PA.big(s30.reduce((a2, x) => a2 + (x.usd || 0), 0))}</td>
-          <td class="r">${op.length}</td><td class="r">${PA.big(op.reduce((a2, q) => a2 + (q.usd || 0), 0))}</td><td class="${st.err ? "neg" : "pos"} sub" style="white-space:nowrap" title="${esc(st.err || "")}">${st.err ? "hata, yeniden denenecek" + `<div class="sub" style="white-space:normal;max-width:220px">${esc(String(st.err).slice(0, 80))}</div>` : st.pending ? "taranıyor (" + st.pending + " işlem)" : "tamam"}</td></tr>`; }).join("")}</table></div>`; }
+          <td class="r">${op.length}</td><td class="r">${PA.big(op.reduce((a2, q) => a2 + (q.usd || 0), 0))}</td><td class="${st.err ? "neg" : "pos"} sub" style="white-space:nowrap" title="${esc(st.err || "")}">${st.err ? "hata, yeniden denenecek" + `<div class="sub" style="white-space:normal;max-width:220px">${esc(String(st.err).slice(0, 80))}</div>` : st.pending ? "taranıyor (" + st.pending + " işlem)" : st.noHist ? '<span class="neg">geçmiş alınamadı</span><div class="sub" style="white-space:normal;max-width:220px">ücretsiz BNB sunucuları yalnızca son ~2 günü veriyor; daha eski işlem/pozisyon görünmez</div>' : "tamam"}</td></tr>`; }).join("")}</table></div>`; }
   allSw.sort((a, b) => b.t - a.t);
   el.innerHTML = `${L.lpProg ? `<div class="note">${CH[L.lpProg.id].name} geçmişi taranıyor: %${L.lpProg.pct}…</div>` : ""}
     <div class="grid g4"><div class="stat"><div class="k">Açık LP pozisyonu</div><div class="v sm">${open.length}</div><div class="d">${PA.big(open.reduce((s, q) => s + (q.usd || 0), 0))}</div></div>

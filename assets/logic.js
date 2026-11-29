@@ -69,8 +69,9 @@ async function scanSol(addr) {
   }
   if (!okProg) notes.push("token listesi okunamadı (Solana sunucuları yanıt vermedi, birazdan Tara'ya bas)");
   const mints = Object.keys(bal); const meta = {};
-  for (let i = 0; i < mints.length; i += 50) {
-    try { const d = await getJSON("https://lite-api.jup.ag/tokens/v2/search?query=" + mints.slice(i, i + 50).join(",")); for (const t of d || []) meta[t.id] = t; } catch { }
+  for (let i = 0; i < Math.min(mints.length, 400); i += 50) {   /* en fazla 8 istek (spam token yığınlarında hız sınırına takılmasın) */
+    for (let k = 0; k < 3; k++) { try { const d = await getJSON("https://lite-api.jup.ag/tokens/v2/search?query=" + mints.slice(i, i + 50).join(",")); for (const t of d || []) meta[t.id] = t; break; }
+      catch (e) { if (!/^429/.test(e.message || "")) break; await new Promise(r => setTimeout(r, 1500 * (k + 1))); } }   /* hız sınırı: bekleyip yeniden dene */
   }
   let dust = 0, spam = 0;
   for (const m of mints) {
@@ -110,7 +111,8 @@ async function scanHl(addr) {
   return { items, positions };
 }
 async function scanLighter(addr) {
-  const d = await getJSON(`https://mainnet.zklighter.elliot.ai/api/v1/account?by=l1_address&value=${addr}`);
+  const r = await fetch(`https://mainnet.zklighter.elliot.ai/api/v1/account?by=l1_address&value=${addr}`); const d = await r.json().catch(() => ({}));
+  if (!r.ok) { if (/not found/i.test(d?.message || "")) return { items: [], positions: [], note: "Lighter hesabı yok" }; throw new Error(r.status + " Lighter"); }
   const accts = d.accounts || (d.account ? [d.account] : []);
   const total = accts.reduce((s, a) => s + (+a.total_asset_value || +a.collateral || 0), 0);
   const positions = accts.flatMap(a => (a.positions || []).filter(p => +p.position).map(p => ({ coin: p.symbol, size: +p.position * (p.sign === -1 ? -1 : 1),
@@ -321,20 +323,27 @@ PA.impliedFdv = (name, excludeHL = true) => {
    Günlük betik, sıralama sitesinin cüzdan dosya haritasını markets.json'a yazar;
    tarayıcı her EVM cüzdanı için ilgili küçük dosyayı doğrudan indirir (CORS açık). */
 PA.metricCache = {};
-PA.metricWallet = async addr => {
-  const lb = M.markets?.metric?.leaderboard; if (!lb?.files) return null;
+let lbFresh = null, lbAt = 0;
+async function lbFiles(force) { const lb = M.markets?.metric?.leaderboard; if (!lb) return null;
+  if (lbFresh && (!force || Date.now() - lbAt < 6 * 3600e3)) return { ...lb, files: lbFresh };
+  if (!force) return lb; lbAt = Date.now();
+  try { const an = await getJSON(lb.base + "/analytics.json"); const f = an?.walletLookup?.files; if (f) lbFresh = f; } catch { }
+  return lbFresh ? { ...lb, files: lbFresh } : lb; }
+PA.metricWallet = async (addr, retry) => {
+  const lb = await lbFiles(retry); if (!lb?.files) return null; let miss = 0;
   const a = addr.toLowerCase(); const pre = a.slice(2, 4);
   const out = { address: a, scopes: {} };
   await Promise.all(Object.keys(lb.files).map(async sc => {
     const f = lb.files[sc]?.[pre]; if (!f) return;
     const url = lb.base + "/" + f;
     try {
-      const j = PA.metricCache[url] || (PA.metricCache[url] = await getJSON(url));
+      const j = PA.metricCache[url] || (PA.metricCache[url] = await getJSON(url).catch(e => { miss++; throw e; }));
       const w = j.wallets?.[a]; if (!w) return;
       const map = arr => arr && Object.fromEntries(lb.fields.map((k, i) => [k, arr[i]]));
       out.scopes[sc] = { all: map(w.trading?.all), d7: map(w.trading?.["7d"]), d1: map(w.trading?.["24h"]), lp: w.lp || null };
     } catch { }
   }));
+  if (miss && !retry) return PA.metricWallet(addr, true);   /* dosya adı değişmiş: güncel haritayla bir kez daha */
   return Object.keys(out.scopes).length ? out : { address: a, scopes: {}, none: true };
 };
 PA.metricWallets = async () => {

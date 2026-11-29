@@ -111,10 +111,12 @@ function weekVols() { // haftalık swap hacmi (tüm cüzdanlar, tüm zincirler) 
   const wv = {}; for (const [k, st] of Object.entries(LP)) { if (!ST().wallets.some(w => k.startsWith(w.address))) continue; for (const x of st.swaps || []) { const e = isoD(weekEnd(x.t)); wv[e] = (wv[e] || 0) + (x.usd || 0); } }
   L.weekVol = wv;
 }
+async function ready() { for (let i = 0; i < 40 && !(L.live && F.pmap); i++) { if (!L.busy && !L.live) live(); await new Promise(r => setTimeout(r, 500)); } if (!F.pmap) feedMap(); }
 async function query(addr) {
   addr = (addr || "").trim().toLowerCase(); if (!/^0x[0-9a-f]{40}$/.test(addr)) { PA.toast?.("Geçerli bir EVM adresi gir (0x…)"); return; }
   L.q[addr] = { loading: true }; render();
   const r = await lb(addr); L.q[addr] = { r, at: Date.now() }; render();
+  await ready();
   if (!L.lpBusy) { L.lpBusy = true; try { await walletScan(addr); await posValue(addr); await posFlow(addr); } catch { } L.lpBusy = false; }
   weekVols(); ST().weeks.forEach(w => { if (w.est) w.pts = estWeek(w.end); }); syncWeeks(); render();
 }
@@ -126,7 +128,7 @@ async function query(addr) {
 const SWAP = "0x9734819749a91fc3be03ea83205f924ee08479bd3f0da48efc91d94d050cac1e";
 // maxAddr: istek başına havuz adresi sınırı (0 = adres filtresi gerekmiyor); span: istek başına blok sınırı; bt: blok süresi (sn)
 const CH = { 1: { name: "Ethereum", rpc: ["https://ethereum-rpc.publicnode.com"], ex: "https://etherscan.io", every: 12e3, maxAddr: 10, span: 50000, bt: 12 },
-  56: { name: "BNB", rpc: ["https://bsc-rpc.publicnode.com"], ex: "https://bscscan.com", every: 3e3, maxAddr: 10, span: 50000, bt: 0.75, feedTop: 30 },
+  56: { name: "BNB", rpc: ["https://bsc-rpc.publicnode.com"], ex: "https://bscscan.com", every: 3e3, maxAddr: 10, span: 10000, bt: 0.75, feedTop: 30 },
   4663: { name: "Robinhood", rpc: ["https://rpc.mainnet.chain.robinhood.com"], ex: "https://robinhoodchain.blockscout.com", every: 4e3, maxAddr: 500, span: 100000, bt: 0.25 } };
 const F = PA.mtFeed = PA.mtFeed || { trades: [], last: {}, st: {}, min: 1000, ch: "all", busy: {}, seen: new Set() };
 const s128 = x => x >= (1n << 127n) ? x - (1n << 128n) : x;
@@ -140,7 +142,7 @@ async function chainLogs(id, from, to, topics, addrs) { // adres sınırına ve 
               if (j.error) throw new Error(j.error.message); out.push(...(j.result || [])); break; } catch (e2) { if (++tries > 3) throw e2; await new Promise(r => setTimeout(r, 1500 * tries)); } } await new Promise(r => setTimeout(r, 250)); } } } }
   return out;
 }
-async function crpc(id, method, params) { let err; for (const u of CH[id].rpc) { try { const j = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then(r => r.json()); if (j.error) throw new Error(j.error.message); return j.result; } catch (e) { err = e; } } throw err; }
+async function crpc(id, method, params) { let err; for (const u of CH[id].rpc) for (let k = 0; k < 3; k++) { if (k) await new Promise(r => setTimeout(r, 1200 * k)); try { const j = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then(r => r.json()); if (j.error) throw new Error(j.error.message); return j.result; } catch (e) { err = e; if (!/429|many|rate|limit|fetch|network/i.test(e.message || "")) break; } } throw err; }
 const HEAD = PA.mtHead = PA.mtHead || {}; // zincir başına son blok ve zaman damgası (log zamanını tahmin için)
 const tsOf = (id, lg) => lg.blockTimestamp ? parseInt(lg.blockTimestamp, 16) * 1000 : HEAD[id] ? HEAD[id].t - (HEAD[id].n - parseInt(lg.blockNumber, 16)) * CH[id].bt * 1000 : Date.now();
 async function headOf(id) { const b = await crpc(id, "eth_getBlockByNumber", ["latest", false]); HEAD[id] = { n: parseInt(b.number, 16), t: parseInt(b.timestamp, 16) * 1000, at: Date.now() }; return HEAD[id].n; }
@@ -252,8 +254,45 @@ async function scanRange(w, id, from, to) {
   const lp = await chainLogs(id, from, to, [[EV_ADD, EV_REM], wt], addrs); const sw = await chainLogs(id, from, to, [SWAP, null, wt], addrs);
   applyLogs(st, id, [...lp, ...sw], w);
 }
+/* Ethereum geçmişi: Blockscout cüzdan token transferleri (yeniden eskiye, sayfa sayfa) → Metric havuzu/yönlendiricisiyle olan işlemler →
+   işlemin olayları (Swap, LiquidityAdded/Removed) okunur. Ücretsiz Ethereum RPC'leri eski bloklarda eth_getLogs vermiyor. */
+const BS = "https://eth.blockscout.com/api/v2";
+const bsLog = (l, ts) => ({ address: (l.address?.hash || l.address || "").toLowerCase(), topics: (l.topics || []).filter(Boolean).map(x => x.toLowerCase()), data: l.data || "0x",
+  transactionHash: l.transaction_hash, logIndex: "0x" + (+l.index || 0).toString(16), blockNumber: "0x" + (+l.block_number || 0).toString(16), blockTimestamp: "0x" + Math.floor(Date.parse(l.block_timestamp || ts) / 1000).toString(16) });
+async function ethScan(w, st) {
+  const a = w.toLowerCase(), wt = "0x" + AD(a);
+  const poolSet = new Set([...pools().filter(p => p.chainId === 1).map(p => p.pool.toLowerCase()), ...(M.metricData?.poolAddrs?.["1"] || []).map(x => x.toLowerCase())]);
+  const touch = new Set([...poolSet, ROUTER, ...ADDERS]);
+  const bs = st.bs = st.bs || { top: 0, next: null, done: false, q: [], seen: [] }; const seen = new Set(bs.seen);
+  const page = async np => { const d = await Promise.race([PA.getJSON(`${BS}/addresses/${a}/token-transfers${np ? "?" + new URLSearchParams(np) : ""}`), new Promise((_, r) => setTimeout(() => r(new Error("Blockscout zaman aşımı")), 20000))]); return d; };
+  const take = it => { const ts = Date.parse(it.timestamp); const fr = it.from?.hash?.toLowerCase(), to = it.to?.hash?.toLowerCase();
+    if ((fr === a && touch.has(to)) || (to === a && touch.has(fr))) { const h = it.transaction_hash; if (!seen.has(h) && !bs.q.some(x => x.h === h)) bs.q.push({ h, ts: it.timestamp }); } return ts; };
+  /* 1) yeni transferler (en üstten, daha önce görülen bloğa kadar) */
+  let np = null, newest = 0;
+  for (let k = 0; k < 6; k++) { const d = await page(np); let stop = false;
+    for (const it of d.items || []) { const b = +it.block_number || 0; newest = Math.max(newest, b); if (bs.top && b <= bs.top) { stop = true; break; } take(it); }
+    if (!bs.top && !bs.next) bs.next = d.next_page_params || null, bs.done = !d.next_page_params;   /* ilk açılış: geçmişe buradan devam */
+    if (stop || !d.next_page_params) break; np = d.next_page_params; if (!bs.top) break; }
+  if (newest) bs.top = Math.max(bs.top, newest);
+  /* 2) geçmiş (Metric başlangıcına kadar, çağrı başına birkaç sayfa) */
+  for (let k = 0; k < 6 && !bs.done && bs.next; k++) { const d = await page(bs.next); let old = false;
+    for (const it of d.items || []) if (take(it) < START) { old = true; break; }
+    const last = (d.items || []).slice(-1)[0]; if (last) bs.oldest = Date.parse(last.timestamp);
+    bs.next = d.next_page_params || null; if (old || !bs.next) { bs.done = true; bs.oldest = START; } }
+  /* 3) bulunan işlemlerin olayları (çağrı başına en fazla 40, 4'erli) */
+  const todo = bs.q.splice(0, 40);
+  for (let i = 0; i < todo.length; i += 4) await Promise.all(todo.slice(i, i + 4).map(async x => {
+    try { const d = await PA.getJSON(`${BS}/transactions/${x.h}/logs`);
+      const logs = (d.items || []).map(l => bsLog(l, x.ts)).filter(l => poolSet.has(l.address) && ((l.topics[0] === SWAP && l.topics[2] === wt) || ((l.topics[0] === EV_ADD || l.topics[0] === EV_REM) && l.topics[1] === wt)));
+      applyLogs(st, 1, logs, w); seen.add(x.h); } catch { bs.q.push(x); } }));
+  bs.seen = [...seen].slice(-3000);
+  const head = HEAD[1]?.n || await headOf(1); st.hi = head; st.lo = head;
+  st.cover = Math.max(0, Date.now() - (bs.done ? START : bs.oldest || Date.now())); st.err = null;
+  if (bs.q.length) st.pending = bs.q.length; else delete st.pending;
+}
 async function walletScan(w) { // yeni bloklar + geriye doğru doldurma (her çağrıda sınırlı)
   for (const id of Object.keys(CH).map(Number)) { const c = CH[id]; const st = stOf(w, id);
+    if (id === 1) { try { await ethScan(w, st); } catch (e) { st.err = e.message; } st.swaps = st.swaps.sort((a, b) => b.t - a.t).slice(0, 2000); renderLp(); continue; }
     try { const head = (await headOf(id)) - (id === 4663 ? 3 : 0); const chunk = c.span * (id === 56 ? 8 : id === 4663 ? 4 : 2);
       if (!st.hi) { st.hi = head; st.lo = head + 1; }
       if (head > st.hi) { await scanRange(w, id, st.hi + 1, head); st.hi = head; }
@@ -302,7 +341,7 @@ async function posFlow(w) { // açık pozisyonların bölmelerinden geçen hacim
 }
 async function lpQuick() { if (L.lpBusy || L.qBusy) return; L.qBusy = true; try { for (const w of ST().wallets) await posValue(w.address); } catch { } L.qBusy = false; renderLp(); }
 async function lpAll() { if (L.lpBusy) return; L.lpBusy = true;
-  try { for (const w of ST().wallets) { await walletScan(w.address); await posValue(w.address); renderLp(); await posFlow(w.address); renderLp(); } } catch (e) { L.lpErr = e.message; }
+  try { await ready(); for (const w of ST().wallets) { await walletScan(w.address); await posValue(w.address); renderLp(); await posFlow(w.address); renderLp(); } } catch (e) { L.lpErr = e.message; }
   L.lpBusy = false; renderLp(); }
 function walletStats(w) { // 24s / 7g / 30g / toplam: swap sayısı ve hacmi, LP hacmi ve ücreti
   const now = Date.now(); const win = { "24 saat": 864e5, "7 gün": 7 * 864e5, "30 gün": 30 * 864e5, "Toplam": Infinity };

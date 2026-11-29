@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1795938944.7656639,
-    59382.0
+    1795950106.8695276,
+    58761.6
    ]
   ],
   "ETH": [
    [
-    1795938944.7656639,
-    1648.4
+    1795950106.8695276,
+    1625.2
    ]
   ],
   "SOL": [
    [
-    1795938944.7656639,
-    70.741
+    1795950106.8695276,
+    69.822
    ]
   ],
   "HYPE": [
    [
-    1795938944.7656639,
-    62.801
+    1795950106.8695276,
+    61.814
    ]
   ]
  },
@@ -269,7 +269,12 @@
   "news:https://www.bloomberght.com/abd-hava-kuvvetleri-nin-ana-bulut-sistemine-siber-saldiri-3795985": 1795938944.7656639,
   "news:https://news.google.com/rss/articles/CBMiVkFVX3lxTFBEZGxOYS1XU3Z4SkdSc2c4SHQxUGJmRndOYU0wbS1TdUpFYnZEblp1cmpScGxBTkJ4dVAxV09xZVo4NGxxWW9SX01MWnpPSFRzc2wwNllR?oc=5": 1795938944.7656639,
   "news:https://cointelegraph.com/news/binance-completes-withdrawal-recovery-four-weeks-after-63b-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795938944.7656639,
-  "news:https://decrypt.co/384027/uk-regulator-cites-binance-hack-as-it-plans-tougher-defi-rules-than-us-and-eu-report": 1795938944.7656639
+  "news:https://decrypt.co/384027/uk-regulator-cites-binance-hack-as-it-plans-tougher-defi-rules-than-us-and-eu-report": 1795938944.7656639,
+  "news:https://cointelegraph.com/news/pots-money-ibs-exploit-drains-571m-in-usdt-on-bnb-chain?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795950106.8695276,
+  "news:https://cryptoslate.com/grayscale-ethereum-etf-cash-redemptions-staked-ether/": 1795950106.8695276,
+  "news:https://news.google.com/rss/articles/CBMiowFBVV95cUxPX0hueXhhdTZ4VkpYenZ3RFNCMTc0VU5pSW1pNXRwYmh6T3RILWw5LS1BSE5KS0tWbHFoODBVSE9xa3R1aWxEUjFjMmZrR3lNMHQ1MnVTX2dDcXY3d0hJNlNCQWpMY1BrN3I1UDdiT2UzTE1FS29": 1795950106.8695276,
+  "news:https://news.google.com/rss/articles/CBMiVkFVX3lxTE5UcGFpb0dLV0dOekd2bDRGeFc3bnVnaDRmbk1lT2RZTjl6T19md2QxVVhhTGkxbGxidWVJZ2xpd2lrZnZ1b0x0LXpJcWhDWVFfMGJGaHpB?oc=5": 1795950106.8695276,
+  "news:https://news.google.com/rss/articles/CBMiV0FVX3lxTFB4YmU0clNKVUczVnBDSE1fN3NBZkcyZnZ4ZElvWHhzYUdTc0J1OGtsZUtCbm5zNHcxbG82M2V5a2pUbnlRNkxDSXF1eXJEVGdwdmJHTXotMA?oc=5": 1795950106.8695276
  },
  "x": {
   "intocryptoverse": {
@@ -280,19 +285,19 @@
    "ok": 1795533498.667346,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1795536052.3981543
+   "errAt": 1795950106.8695276
   },
   "BobLoukas": {
    "ok": 1795533498.667346,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1795536052.3981543
+   "errAt": 1795950106.8695276
   },
   "efebulduk": {
    "ok": 1795533498.667346,
    "n": 0,
    "err": "HTTPError",
-   "errAt": 1795938944.7656639
+   "errAt": 1795950106.8695276
   },
   "Efloud": {
    "ok": 1795511358.6029599,
@@ -310,19 +315,17 @@
    "ok": 1795511358.6029599,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1795938944.7656639
+   "errAt": 1795950106.8695276
   }
  },
- "lastRun": "2026-11-29T07:57:13+00:00",
+ "lastRun": "2026-11-29T11:03:50+00:00",
  "lastSent": [
-  "Efe Bulduk: XAU LONG kapattı",
-  "Efe Bulduk: ANTHROPIC LONG kapattı",
-  "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "Haber · HYPE, Listeleme",
-  "Haber · BTC, Hack",
-  "Haber · Düzenleme, Hack",
-  "2 saatlik haber raporu: 32 haber, ton karışık"
+  "Haber · Hack",
+  "Haber · ETH, ETF",
+  "Haber · HYPE",
+  "Haber · SPX",
+  "Haber · SPX",
+  "2 saatlik haber raporu: 31 haber, ton karışık"
  ],
- "xrr": 1
+ "xrr": 4
 }

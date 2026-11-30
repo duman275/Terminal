@@ -222,6 +222,9 @@ document.addEventListener("change", e => {
 });
 /* zamanlayıcı: dakikada bir; yeni 4 saatlik mum kapanışından ≥ 1 dk sonra tur atar (arka plan sekmesinde de dakikada bir çalışır) */
 let tick = 0; setInterval(() => { if (B.cfg.on && Date.now() % IV >= 60e3) cycle(false); else if (PA.curTab?.() === "bot") render(); if (B.cfg.on && B.cfg.mode === "canli" && ++tick % 2 === 0) watchTp(); }, 60e3);
-PA.views.bot = () => { render(); if (!B.sigAt || Date.now() - B.sigAt > 10 * 60e3) cycle(true, true); };
+/* "Pozisyonlarım" kartı (hlaccount.js) bot sekmesinde en üstte; Panel'e dönünce yerine taşınır */
+const posCard = () => { const el = $("#hlPos"); if (el && !el._home) { el._home = document.createComment("hlPos"); el.before(el._home); } return el; };
+const pv = PA.views.panel; if (pv) PA.views.panel = () => { const el = $("#hlPos"); if (el?._home && el.previousSibling !== el._home) { el._home.after(el); PA.applyMode?.(); } pv(); };
+PA.views.bot = () => { const el = posCard(), box = $("#botBox"); if (el && box && el.nextElementSibling !== box) box.before(el); el?.classList.remove("pc-off"); PA.hlPosRender?.(); render(); if (!B.sigAt || Date.now() - B.sigAt > 10 * 60e3) cycle(true, true); };
 setTimeout(() => { if (B.cfg.on) cycle(false); }, 8000);
 })();

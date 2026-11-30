@@ -110,7 +110,7 @@ let renderCard = function () {
       <div class="stat"><div class="k">Açık emir</div><div class="v sm">${s.orders.length}</div><div class="d">${A.busy || X.busy() ? "Hyperliquid yoğun, kısa süre bekleniyor · " : ""}güncelleme ${(() => { const s2 = Math.max(0, Math.round((Date.now() - A.at) / 1000)); return s2 < 10 ? "az önce" : Math.round(s2 / 10) * 10 + " sn önce"; })()}</div></div></div>` : `<p class="sub mt">${A.err ? "Okunamadı: " + esc(A.err) : X.busy() ? "Hyperliquid yoğun; birkaç saniye içinde yeniden denenecek…" : "Hesap yükleniyor…"}</p>`}
     ${P.length ? `<div class="scroll mt"><table class="compact" style="min-width:640px"><tr><th>Varlık</th><th>Yön</th><th class="r">Büyüklük</th><th class="r">Giriş / şimdi</th><th class="r">K/Z</th><th class="r">Likidasyon</th><th class="r">TP / SL</th><th></th></tr>
       ${P.map(p => { const ts = tpslOf(p.coin, p.acct); const danger = p.toLiq != null && p.toLiq < 10;
-        return `<tr><td><a href="#" class="vcoin" style="display:inline-flex" data-asset="${p.dex ? "us" : "crypto"}|${esc(p.coin.split(":").pop())}|${esc(p.dex ? p.coin : "")}">${PA.hlIcon ? PA.hlIcon(p.coin, 18) : ""}<b>${esc(p.coin.split(":").pop())}</b></a> <span class="sub">${dexName(p.dex)}${(s.accts || []).length > 1 ? " · " + short(p.acct) : ""}</span></td>
+        return `<tr><td><a href="#" class="vcoin" style="display:inline-flex" data-asset="${p.dex ? "us" : "crypto"}|${esc(p.coin.split(":").pop())}|${esc(p.dex ? p.coin : "")}">${PA.hlIcon ? PA.hlIcon(p.coin, 18) : ""}<b>${esc(p.coin.split(":").pop())}</b></a> ${!p.dex && PA.bot?.st?.owned?.[p.coin] ? '<span class="pill good">bot</span> ' : ""}<span class="sub">${dexName(p.dex)}${(s.accts || []).length > 1 ? " · " + short(p.acct) : ""}</span></td>
           <td class="${p.szi > 0 ? "pos" : "neg"}"><b>${p.szi > 0 ? "LONG" : "SHORT"}</b> ${p.lev || ""}x</td><td class="r">${PA.usd(Math.abs(p.szi) * p.mark, 0)}<div class="sub">${Math.abs(p.szi)}</div></td>
           <td class="r">${fmtP(p.entry)}<div class="sub">${fmtP(p.mark)}</div></td>
           <td class="r ${PA.cls(p.upnl)}"><b>${PA.usd(p.upnl, 2)}</b><div>${PA.pct(p.roe * 100, 1)}</div></td>
@@ -139,11 +139,12 @@ document.addEventListener("click", async e => {
   const c = e.target.closest("[data-hpclose]"); if (!c) return; if (!confirm(c.dataset.hpclose + " pozisyonu piyasadan kapatılsın mı?")) return;
   try { await X.close(c.dataset.hpclose, 1); PA.toast?.(c.dataset.hpclose + " kapatma emri gönderildi"); } catch (er) { PA.toast?.("Hata: " + (er.message || er)); } load().then(renderAll);
 });
-const vis = () => !document.hidden && ["panel", "cuzdan"].includes(PA.curTab?.());
+const vis = () => !document.hidden && ["panel", "cuzdan", "bot"].includes(PA.curTab?.());
 let n = 0;
 setInterval(() => { if (!document.hidden && PA.curTab?.() === "cuzdan" && A.st) PA.renderStrategy?.("cuzdan"); }, 10e3);
 setInterval(async () => { if (!vis() || !A.userOf() || X.busy()) return; n++; await mids(); if (n % 2 === 0 || A.userOf() !== A.user) await load(); if (!PA.editing?.()) renderCard(); }, 2000);
 const base = PA.views.panel; if (base) PA.views.panel = () => { base(); renderCard(); if (Date.now() - A.at > 5000) load().then(renderAll); };
+PA.hlPosRender = () => { renderCard(); if (Date.now() - A.at > 5000) load().then(renderAll); };
 setTimeout(async () => { await scanAll(); if (A.userOf()) load().then(renderAll); else renderCard(); }, 2500);
 setInterval(() => { if (!document.hidden && Date.now() - (A.scanAt || 0) > 60e3) scanAll(); }, 30e3);
 })();

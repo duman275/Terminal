@@ -98,3 +98,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v168 Quantico modeli (bot varsayılanı):** giriş yalnızca trend + ADX ≥ 20 + fiyat EMA300 (4 sa) ile aynı yönde (`s.ent`; çıkış yine trend dönüşü `s.dir`), yarısı 1R + stop girişe, stop 3 ATR, risk %0,75, yatay al-sat kapalı. 144 ayarlık arama, ilk yarıda seçim / ikinci yarıda doğrulama (Sharpe 1,79/1,81); 8 majör ~2 yıl: başarı %45, +%92, düşüş %9,5; görülmemiş 8 coin +%13,5 (risk %0,5). Kayıtlı eski ayarlar `cfg.ver !== 2` ise bir kez önerilene çevrilir (sermaye/mod korunur). Mumlar 720 adet çekilir (EMA300 için). kripto-bot'ta aynı filtre (`adx_min`, `htf`).
 
 **v169:** Otomatik bot kendi sekmesinde (`#t-bot`, Cüzdanlar'ın yanında, Sade modda da görünür); canlı modda terminal kilidi Cüzdanlar sekmesinden açılır (bağlantı kartta).
+
+**v170:** Otomatik Bot sekmesinin en üstünde "Pozisyonlarım" kartı (`#hlPos`, hlaccount.js; sekmeye girince taşınır, Panel'e dönünce yerine döner; `PA.hlPosRender`); botun açtığı pozisyonlar "bot" etiketiyle.

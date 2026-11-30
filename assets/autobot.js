@@ -124,7 +124,11 @@ async function enter(s, ctx) {
   let q = Math.min(eq * B.cfg.risk / sd, room / mid, B.cfg.maxOrder / mid);
   const lossCap = Math.max(eq * B.cfg.risk * 3, B.cfg.maxLoss || 0);        // küçük hesapta: kullanıcının izin verdiği en fazla kayıp ($)
   const fits = n => { const q2 = n / mid; return q2 * sd <= lossCap && q2 * mid <= room ? q2 : 0; };
-  if (q * mid < (tp ? 23 : 12)) {                                           // borsa en az ~10 $ ister; kısmi kâr alınacaksa yarısı da
+  if (B.cfg.fixUsd > 0) {                                                   // sabit büyüklük (kullanıcı seçti): risk sınırı yerine bu tutar
+    const n = Math.min(B.cfg.fixUsd, room, B.cfg.maxOrder);
+    if (n < 11) { say(`${s.coin}: sabit büyüklük için yer yok (kaldıraç sınırı: ${PA.num(room, 0)} $)`, true); return false; }
+    q = n / mid; if (tp && n / 2 < 11) tp = 0;
+  } else if (q * mid < (tp ? 23 : 12)) {                                    // borsa en az ~10 $ ister; kısmi kâr alınacaksa yarısı da
     let q2 = tp ? fits(23) : 0;
     if (!q2 && (q2 = fits(12)) && tp) { tp = 0; say(`${s.coin}: hesap küçük, yarım kâr al yapılamaz; pozisyon trend/stop ile yönetilecek`); }
     if (!q2) { say(`${s.coin}: en küçük emirde kayıp ~${PA.num(12 / mid * sd, 2)} $ olur, sınır ${PA.num(lossCap, 2)} $; atlandı ("İşlem başına en fazla kayıp"ı artırabilirsin)`, true); return false; }
@@ -240,7 +244,8 @@ function render() {
       <div class="stat"><div class="k">Stop mesafesi</div><div class="v sm">${sel("botK", c.k, [[2, "2 × ATR (dar)"], [2.5, "2,5 × ATR"], [3, "3 × ATR"], [4, "4 × ATR (geniş)"]])}</div><div class="d">ATR = son 14 mumun ortalama oynaklığı</div></div>
       <div class="stat"><div class="k">Günlük zarar sınırı</div><div class="v sm">${sel("botDls", c.dls, [[0.02, "%2"], [0.03, "%3"], [0.05, "%5"], [0.1, "%10 (küçük hesap)"], [0.2, "%20"]])}</div><div class="d">aşılınca kapatır, gün sonuna kadar durur</div></div>
       <div class="stat"><div class="k">Tek emir üst sınırı ($)</div><div class="v sm"><input id="botMaxO" data-num inputmode="decimal" value="${c.maxOrder}" style="width:90px"></div><div class="d">güvenlik kilidi</div></div>
-      <div class="stat"><div class="k">İşlem başına en fazla kayıp ($)</div><div class="v sm"><input id="botMaxL" data-num inputmode="decimal" value="${c.maxLoss || 0}" style="width:90px"></div><div class="d">küçük hesapta en küçük emre izin verir (0 = risk × 3)</div></div></div>
+      <div class="stat"><div class="k">İşlem başına en fazla kayıp ($)</div><div class="v sm"><input id="botMaxL" data-num inputmode="decimal" value="${c.maxLoss || 0}" style="width:90px"></div><div class="d">küçük hesapta en küçük emre izin verir (0 = risk × 3)</div></div>
+      <div class="stat"><div class="k">Pozisyon büyüklüğü ($)</div><div class="v sm"><input id="botFix" data-num inputmode="decimal" value="${c.fixUsd || 0}" style="width:90px"></div><div class="d">${c.fixUsd > 0 ? (() => { const s0 = c.coins.map(k => B.sig[k]).find(x => x?.sd); const pct = s0 ? s0.sd / s0.px : 0.06; return `sabit ${PA.num(c.fixUsd, 0)} $ · teminat ~${PA.num(c.fixUsd / c.lev, 1)} $ (${c.lev}x) · <b>stop olursa ~${PA.num(c.fixUsd * pct, 2)} $ kayıp</b> (%${PA.num(c.fixUsd * pct / c.cap * 100, 0)})`; })() : "0 = otomatik (riske göre)"}</div></div></div>
     <div class="grid g2 mt">
       <div class="stat"><div class="k">Giriş filtresi</div><div class="v sm">${sel("botFilt", c.filt === false ? 0 : 1, [[1, `Açık: ADX ≥ ${c.adxMin ?? 20}${c.htf !== false ? " + uzun vade onayı" : ""}`], [0, "Kapalı: her trend sinyaline gir"]])}</div><div class="d">Eşikler modelden gelir.</div></div>
       <div class="stat"><div class="k">Kâr al (TP)</div><div class="v sm">${sel("botTp", c.tp, Object.entries(PROF).map(([v, p]) => [v, p.n]))}</div><div class="d">8 majör, filtresiz trendde: ${PROF[c.tp]?.d || ""}</div></div>
@@ -269,7 +274,7 @@ document.addEventListener("click", async e => {
     if (!ag) { alert("Bu cihazda (bu uygulamada) işlem terminali kurulu değil. İşlem anahtarı her cihazda/uygulamada ayrı durur.\n\nCüzdanlar → terminal → \"Aktarım kodu ile ekle\": diğer cihazdan aldığın QNT1… kodunu yapıştır ve aynı PIN'i gir."); return; }
     if (!ag.unlocked) { alert("Terminal kilitli. Cüzdanlar sekmesinde PIN ile kilidi aç, sonra buraya dönüp tekrar dene."); return; }
     if (B.cfg.mode !== "canli") { alert("Mod \"Sinyal\" (emir yok). Aşağıdan Mod: Canlı seç, sonra tekrar dene."); return; }
-    if (confirm(`${k} ${d > 0 ? "LONG" : "SHORT"} şimdi piyasa emriyle açılsın mı?${f ? `\nUyarı: giriş filtresi sağlanmıyor (${s.why}); geçmişte filtresiz girişler daha zayıftı.` : ""}\nStop ${B.cfg.k} × ATR (~%${PA.num(s.sd / s.px * 100, 1)}), borsada. Bot bu pozisyonu yönetir.`)) openNow(k, f); return; }
+    if (confirm(`${k} ${d > 0 ? "LONG" : "SHORT"} şimdi piyasa emriyle açılsın mı?${f ? `\nUyarı: giriş filtresi sağlanmıyor (${s.why}); geçmişte filtresiz girişler daha zayıftı.` : ""}\n${B.cfg.fixUsd > 0 ? `\nBüyüklük: ${PA.num(B.cfg.fixUsd, 0)} $ (stop olursa ~${PA.num(B.cfg.fixUsd * s.sd / s.px, 2)} $ kayıp)` : ""}\nStop ${B.cfg.k} × ATR (~%${PA.num(s.sd / s.px * 100, 1)}), borsada. Bot bu pozisyonu yönetir.`)) openNow(k, f); return; }
   const bo = t.closest("[data-botopen]"); if (bo) { const k = bo.dataset.botopen, s = B.sig[k]; if (confirm(`${k} ${s?.ent > 0 ? "LONG" : "SHORT"} şimdi piyasa emriyle açılsın mı?\nRisk: %${PA.num(B.cfg.risk * 100, 2)} (≈ ${PA.num(Math.min(B.cfg.cap, 1e9) * B.cfg.risk, 2)} $), stop ${B.cfg.k} × ATR${B.cfg.tp ? ", yarısı " + B.cfg.tp + "R'de kâr" : ""}. Bot bu pozisyonu yönetir.`)) openNow(k); return; }
   if (t.closest("#botOnce")) { if (confirm("Bot bir tur çalışsın mı? Kurallara uyan coinlerde gerçek emir verir, trend dönen bot pozisyonlarını kapatır.")) cycle(true, false, true); return; }
   if (t.closest("#botNow")) { cycle(true, !B.cfg.on || B.cfg.mode !== "canli"); return; }
@@ -280,6 +285,7 @@ document.addEventListener("change", e => {
   const id = e.target.id, v = e.target.value;
   if (id === "botMode") { if (v === "1" && B.cfg.on && !confirm("Canlı moda geçilsin mi? Bot gerçek emir verecek.")) { e.target.value = "0"; return; } B.cfg.mode = v === "1" ? "canli" : "sinyal"; save(); say("Mod: " + (B.cfg.mode === "canli" ? "CANLI" : "sinyal")); return; }
   if (id === "botCap") { const n = PA.parseNum(v); if (n >= 15) { B.cfg.cap = n; save(); render(); } return; }
+  if (id === "botFix") { const n = PA.parseNum(v); if (n >= 0) { if (n > 0 && n < 11) { PA.toast("En az 11 $ (borsa sınırı) ya da 0"); return; } B.cfg.fixUsd = n; save(); render(); } return; }
   if (id === "botMaxL") { const n = PA.parseNum(v); if (n >= 0) { B.cfg.maxLoss = n; save(); render(); } return; }
   if (id === "botMaxO") { const n = PA.parseNum(v); if (n >= 12) { B.cfg.maxOrder = n; save(); render(); } return; }
   const map = { botTp: "tp", botRisk: "risk", botMax: "maxPos", botLev: "lev", botK: "k", botDls: "dls" };

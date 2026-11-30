@@ -122,3 +122,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v180:** terminal kuruluyken de "Güvenlik" bölümünde aktarım kodu kutusu (`#hlImp`/`#hlImpGo`): başka cihazda yeniden kurulan anahtarla buradaki eski (borsada silinmiş, "API Wallet does not exist") anahtarı değiştirir.
 
 **v181:** terminal Güvenlik'te "Anahtarı borsada kontrol et" (`#hlAgChk`): `extraAgents` ile hesaba onaylı anahtarları listeler, bu cihazdaki anahtarın onaylı olup olmadığını söyler.
+
+**v182:** bot "Pozisyon büyüklüğü ($)" (`cfg.fixUsd`, 0 = riske göre): sabit tutar, kaldıraç odası ve tek emir sınırıyla kısılır, risk/maxLoss sınırını atlar; kartta teminat ve stop kaybı tahmini, onayda büyüklük ve kayıp.

@@ -148,12 +148,14 @@ async function enter(s, ctx) {
   }
 }
 /* elle: tek coinde botun önerdiği girişi şimdi aç (bot yönetir) */
-async function openNow(coin) {
+async function openNow(coin, force) {
   if (B.busy) return PA.toast("Bot çalışıyor, birkaç saniye sonra tekrar dene");
-  const ag = X.agent(); if (!ag?.unlocked) return PA.toast("Önce Cüzdanlar'da terminal kilidini PIN ile aç");
+  const ag = X.agent(); if (!ag) return say("Bu cihazda işlem terminali kurulu değil (anahtar her cihazda ayrıdır): Cüzdanlar → Hyperliquid işlem terminali → Terminali kur", true);
+  if (!ag.unlocked) return say("Terminal kilitli: Cüzdanlar sekmesinde PIN ile kilidi aç, sonra tekrar dene", true);
   B.busy = true; render();
   try {
     const s = await signal(coin); B.sig[coin] = s;
+    if (!s.ent && force && s.dir) { s.ent = s.dir; say(`${coin}: filtre atlanarak elle giriş (${s.why})`); }
     if (!s.ent) { say(`${coin}: şu an giriş koşulu yok (${s.why || "trend yok"})`, true); return; }
     const S = await X.state(ag.user); const acct = S.eq > 1 ? S.eq : S.usdcSpot; const eq = Math.min(B.cfg.cap, acct);
     if (eq < 15) { say(`Bot sermayesi yetersiz (${eq.toFixed(2)} $)`, true); return; }
@@ -216,6 +218,11 @@ function render() {
       <div class="v sm">${sel("botModel", 0, [[0, "Seç…"]]).replace("</select>", "")}${Object.entries(MODELS).map(([k, m]) => `<option value="${k}"${k === c.model ? " selected" : ""}>${m.n}</option>`).join("")}</select></div>
       <div class="d">${MODELS[c.model]?.d || ""} Çıkış: trend dönünce (stop ve kâr al borsada). <b>Geçmiş, geleceği garanti etmez.</b></div></div>
     ${c.range ? '<p class="sub">Yatay al-sat açık: trend yokken dipte alır, tepede satar, orta banda dönünce çıkar.</p>' : ""}
+    <div class="stat mt"><div class="k">Hemen işlem aç</div>
+      <div class="d">${!ag ? '<b class="neg">Bu cihazda işlem terminali kurulu değil.</b> Anahtar her cihazda ayrı durur: <a href="#cuzdan">Cüzdanlar → Terminali kur</a> (ya da işlemi terminalin kurulu olduğu cihazdan aç).' : !ag.unlocked ? '<b class="neg">Terminal kilitli.</b> <a href="#cuzdan">Cüzdanlar\'da PIN ile aç</a>.' : !live ? '<b>Mod "Sinyal".</b> İşlem açmak için aşağıdan Mod: Canlı seç.' : "Terminal açık, mod canlı. Seçili coinde botun kurallarıyla (stop borsada, bot yönetir) şimdi girer."}</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${c.coins.map(k => { const s = B.sig[k]; if (!s || s.err) return `<span class="sub">${esc(k)}: veri bekleniyor</span>`; const d = s.ent || s.dir;
+        if (!d) return `<span class="sub">${esc(k)}: trend yok, giriş yok</span>`;
+        return `<button class="btn ${s.ent ? "pri" : ""}" data-botnow="${esc(k)}" data-force="${s.ent ? 0 : 1}"${live && ag?.unlocked ? "" : " disabled"}>${esc(k)} ${d > 0 ? "LONG" : "SHORT"} aç</button>${s.ent ? "" : ` <span class="sub">(${esc(s.why)}; filtre atlanır)</span>`}`; }).join(" ")}</div></div>
     ${best ? `<div class="stat mt"><div class="k">Göstergelerin birleşik önerisi</div><div class="v sm">${(() => { const [n, cl] = opin(best.sc); return `En güçlü: <b>${esc(best.coin)}</b> → <b class="${cl}">${n}</b>${best.ent ? " · bot girişe uygun" : ""} (puan ${best.sc > 0 ? "+" : ""}${best.sc}/7)`; })()}</div>
       <div class="d">Trend (EMA20/100), uzun vade (EMA300), ADX gücü, MACD, RSI, Bollinger ve EMA20 birlikte puanlanır. Puan bilgi içindir; bot yalnızca geçmişte test edilmiş kurallarla girer.</div></div>` : ""}
     <div class="grid g4 mt">
@@ -251,6 +258,8 @@ document.addEventListener("click", async e => {
     if (!B.cfg.on && !B.cfg.coins.length) { PA.toast("En az bir parite seç"); return; }
     if (!B.cfg.on && B.cfg.mode === "canli" && !confirm(`Bot CANLI modda başlayacak ve gerçek emir verecek.\nSermaye: ${B.cfg.cap} $ · risk: %${PA.num(B.cfg.risk * 100, 2)} · en fazla ${B.cfg.maxPos} pozisyon · kaldıraç ≤ ${B.cfg.lev}x\nPariteler: ${B.cfg.coins.join(", ")}\nDevam edilsin mi?`)) return;
     B.cfg.on = !B.cfg.on; save(); say(B.cfg.on ? `Bot başlatıldı (${B.cfg.mode === "canli" ? "CANLI" : "sinyal"})` : "Bot durduruldu"); if (B.cfg.on) cycle(true); return; }
+  const bn = t.closest("[data-botnow]"); if (bn) { const k = bn.dataset.botnow, s = B.sig[k], f = bn.dataset.force === "1", d = s?.ent || s?.dir;
+    if (confirm(`${k} ${d > 0 ? "LONG" : "SHORT"} şimdi piyasa emriyle açılsın mı?${f ? `\nUyarı: giriş filtresi sağlanmıyor (${s.why}); geçmişte filtresiz girişler daha zayıftı.` : ""}\nStop ${B.cfg.k} × ATR (~%${PA.num(s.sd / s.px * 100, 1)}), borsada. Bot bu pozisyonu yönetir.`)) openNow(k, f); return; }
   const bo = t.closest("[data-botopen]"); if (bo) { const k = bo.dataset.botopen, s = B.sig[k]; if (confirm(`${k} ${s?.ent > 0 ? "LONG" : "SHORT"} şimdi piyasa emriyle açılsın mı?\nRisk: %${PA.num(B.cfg.risk * 100, 2)} (≈ ${PA.num(Math.min(B.cfg.cap, 1e9) * B.cfg.risk, 2)} $), stop ${B.cfg.k} × ATR${B.cfg.tp ? ", yarısı " + B.cfg.tp + "R'de kâr" : ""}. Bot bu pozisyonu yönetir.`)) openNow(k); return; }
   if (t.closest("#botOnce")) { if (confirm("Bot bir tur çalışsın mı? Kurallara uyan coinlerde gerçek emir verir, trend dönen bot pozisyonlarını kapatır.")) cycle(true, false, true); return; }
   if (t.closest("#botNow")) { cycle(true, !B.cfg.on || B.cfg.mode !== "canli"); return; }

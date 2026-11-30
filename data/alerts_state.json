@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1795984262.8136568,
-    60324.0
+    1796006719.7482996,
+    60412.0
    ]
   ],
   "ETH": [
    [
-    1795984262.8136568,
-    1664.9
+    1796006719.7482996,
+    1671.2
    ]
   ],
   "SOL": [
    [
-    1795984262.8136568,
-    72.0497
+    1796006719.7482996,
+    71.803
    ]
   ],
   "HYPE": [
    [
-    1795984262.8136568,
-    65.067
+    1796006719.7482996,
+    65.951
    ]
   ]
  },
@@ -32,24 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://decrypt.co/383677/citi-customers-responsible-ai-banking-agents-rogue-hack": 1795379690.9481182,
-  "opt:472948317": 1795381149.5514727,
-  "news:https://www.bbc.co.uk/news/articles/c6eq49zyx7p4o?at_medium=RSS&at_campaign=rss": 1795381149.5514727,
-  "news:https://cointelegraph.com/markets/institutional-bitcoin-etf-holdings-clock-record-quarter-after-selling-streak?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795383297.1616676,
-  "news:https://www.theblock.co/newsletters/the-daily/2026-11-20-cftc-chair-hyperliquid-ripple-clo-elizabeth-warren-crypto-policy-more-news-444143": 1795385105.9384198,
-  "news:https://www.cnbc.com/2026/11/20/anthropic-ipo-iceland-blue-lagoon.html": 1795386311.6401272,
-  "news:https://www.theblock.co/news/defi/2026-11-22-a-2-million-exploit-leads-to-a-3-7-million-free-for-all-as-traders-empty-fusionists-ace-bridge-444838": 1795389624.5783074,
-  "news:https://www.coindesk.com/markets/2026/11/20/wrapped-monero-token-plunges-99-as-issuer-linked-wallet-sells-usd13-5-million": 1795390517.69044,
-  "opt:473044747": 1795391416.8658662,
-  "opt:473044748": 1795391416.8658662,
-  "news:https://news.google.com/rss/articles/CBMipwFBVV95cUxNWHphS2tZcXRTcEJ4SWpLUVVkMnI0MXU0MGE5ZHJ5REhxS0ZLZTF2T05KdDdDS2JRUzF3ajNVdExSczFaSFJmekFjRHBMb2NweVdmOFpVLXNiQ18tM3AtcEFJLVBEMXBxWXhtZlZfQU1GR3I3ZWF": 1795392323.2840483,
-  "news:https://www.coindesk.com/markets/2026/11/20/cftc-tells-hyperliquid-and-crypto-rivals-no-special-rules-for-onchain-trading": 1795394131.5855944,
-  "opt:473094477": 1795395951.6479805,
-  "opt:473094478": 1795395951.6479805,
-  "news:https://cointelegraph.com/news/vaneck-gemini-etf-custody-end-keep-coinbase?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795396848.7750664,
-  "news:https://cointelegraph.com/news/binance-hacker-600m-eth-routes-thorchain-chainflip?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795400655.3959,
-  "news:https://www.coindesk.com/markets/2026/11/20/bitcoin-drops-for-third-straight-day-as-asian-tech-shares-slide": 1795400655.3959,
-  "news:https://decrypt.co/383685/bitcoin-etfs-shed-582m-in-a-day-as-btc-drops-below-62k": 1795401358.4003162,
   "opt:473175970": 1795402252.7525232,
   "opt:473175971": 1795402252.7525232,
   "opt:473175972": 1795402252.7525232,
@@ -267,7 +249,12 @@
   "news:https://news.google.com/rss/articles/CBMif0FVX3lxTE9KZVRGOFVrZTA1OFlrZ2lMNjZsdWI0QXlVdlJaQTRUSXk3SC1QXy1GZjk5Qy1ZMmc4MWk1YnkwZGc5YzFHYVpjMmwxbFJLRHc0N3FoR1ZCMkIxVmNsWHFGNmpqdGJlc1kweUZlRTZDTTJLbzhVdV9": 1795984262.8136568,
   "news:https://news.google.com/rss/articles/CBMid0FVX3lxTFBpcnJUV3I3U0JGekJSVzdmeDdFMy02V0JWU1JTSG9kOWFrdzBIUTFjLTVOYnhYN29uby1NRGxGc3RkMk1SaHYweC1mZzdFLV9FdFFHdzh4RG5ma0tOUFlKYXZIZG9RVmxfZnkxbGNjWGRtb1V6ei1": 1795984262.8136568,
   "news:https://www.marketwatch.com/story/how-to-spot-bogus-boutiques-and-other-black-friday-shopping-scams-86cc182d?mod=mw_rss_topstories": 1795984262.8136568,
-  "news:https://news.google.com/rss/articles/CBMiX0FVX3lxTFBvMGdrckU3S2FROEZtMWpTNUtNRmllWkxVVWp5ZlRTZzFLQnNjc2laeEF0NEEtbFZPa01qTHZwUUE5WHFlMFZmN2dNd1cyR052SWlNTnpwSUpkTTRQSnJn?oc=5": 1795984262.8136568
+  "news:https://news.google.com/rss/articles/CBMiX0FVX3lxTFBvMGdrckU3S2FROEZtMWpTNUtNRmllWkxVVWp5ZlRTZzFLQnNjc2laeEF0NEEtbFZPa01qTHZwUUE5WHFlMFZmN2dNd1cyR052SWlNTnpwSUpkTTRQSnJn?oc=5": 1795984262.8136568,
+  "news:https://tr.beincrypto.com/blackrock-bitcoin-etf-kasim-2026-rekor-cikis/": 1796006719.7482996,
+  "news:https://news.google.com/rss/articles/CBMijAFBVV95cUxQU0Y3UmNKWUl2Tzl1UTI1Z2RaUVk3OFFtN3NDQmFNbEd6T0ZJUENiVHJ4LWgtTDItLUZyNjh0enlTem03RkVnSDZFeUp0UDhybUJ4YWRSSG1ZYVVsNXlFRkdXeU02ODFvQmw2SC1hOGRpZE5EOTg": 1796006719.7482996,
+  "news:https://news.google.com/rss/articles/CBMie0FVX3lxTE9GZ2VGWXhha2VyOE95Q2dzMlVlU3JCdWNZQV9wdU15ZzdiZllGUTBPa09SMWtPOGV2SG1QaFJkU1JXZ1ZRREc2d1ZhYnRNV0FFRlEwQ3lVV0pyX092cjFQbERXOGUzU1FzMGtTc1Q2X0t6Z2d6NHZ": 1796006719.7482996,
+  "news:https://beincrypto.com/blackrock-bitcoin-etf-record-outflows-november-2026/": 1796006719.7482996,
+  "news:https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5ZWU8tQjd5X1lFR0d4N1pwYTk5MUVMUFFNYmdxbTlyZVN6UWZ6NTgxNTN3U20zRUh2VkhoYVNtdzJUc0JKU0lfQXJPM3FvcDJWdGYzbWNNNko1Rll3THJBcXJtTFlmekE?oc=5": 1796006719.7482996
  },
  "x": {
   "intocryptoverse": {
@@ -284,19 +271,19 @@
    "ok": 1795533498.667346,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1795950106.8695276
+   "errAt": 1796006719.7482996
   },
   "efebulduk": {
    "ok": 1795533498.667346,
    "n": 0,
    "err": "HTTPError",
-   "errAt": 1795950106.8695276
+   "errAt": 1796006719.7482996
   },
   "Efloud": {
    "ok": 1795511358.6029599,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1795984262.8136568
+   "errAt": 1796006719.7482996
   },
   "benjamincowen": {
    "ok": 1795511358.6029599,
@@ -308,17 +295,18 @@
    "ok": 1795511358.6029599,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1795984262.8136568
+   "errAt": 1796006719.7482996
   }
  },
- "lastRun": "2026-11-29T20:32:22+00:00",
+ "lastRun": "2026-11-30T02:46:43+00:00",
  "lastSent": [
+  "SPX borsalara ÇIKIŞ: 11.4 Mn SPX",
+  "Haber · BTC, ETF, Emtia",
   "Haber · HYPE, ETF",
-  "Haber · HYPE, ETF",
-  "Haber · HYPE, Airdrop/TGE",
-  "Haber · Listeleme",
-  "Haber · SPX, Döviz",
-  "2 saatlik haber raporu: 30 haber, ton olumlu"
+  "Haber · BTC, ETF, Emtia",
+  "Haber · BTC, ETF",
+  "Haber · SOL, HYPE",
+  "2 saatlik haber raporu: 18 haber, ton olumsuz"
  ],
- "xrr": 2
+ "xrr": 0
 }

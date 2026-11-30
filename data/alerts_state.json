@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796006719.7482996,
-    60412.0
+    1796045343.0196319,
+    59698.0
    ]
   ],
   "ETH": [
    [
-    1796006719.7482996,
-    1671.2
+    1796045343.0196319,
+    1660.2
    ]
   ],
   "SOL": [
    [
-    1796006719.7482996,
-    71.803
+    1796045343.0196319,
+    71.359
    ]
   ],
   "HYPE": [
    [
-    1796006719.7482996,
-    65.951
+    1796045343.0196319,
+    65.11
    ]
   ]
  },
@@ -32,53 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "opt:473175970": 1795402252.7525232,
-  "opt:473175971": 1795402252.7525232,
-  "opt:473175972": 1795402252.7525232,
-  "news:https://www.theblock.co/news/markets/2026-11-20-ark-buys-90-million-worth-of-anthropic-shares-on-debut-trims-ethereum-and-solana-staking-etf-holdings-444226": 1795402252.7525232,
-  "news:https://www.coindesk.com/tech/2026/11/20/live-news-bitcoin-hovers-just-above-usd61-000-as-anthropic-slides-13-after-nasdaq-debut": 1795406107.0172806,
-  "opt:473249914": 1795406776.8135698,
-  "opt:473251799": 1795406776.8135698,
-  "opt:ETH-320265205": 1795407580.864164,
-  "news:https://news.google.com/rss/articles/CBMihwJBVV95cUxPNHZkOVhwZTdyMC1QT2tXOGRjcVYtSTM3WVYyS3poWi0weG9jTmMtSmN5ZGtqZXVrRlRkWFVYN3dNRm95Q2RPRlBIa2t1SHIxWnhHM0V4TDZiRkpsSTNwb0RYSWlZQW9mZVJwSnNWUnhNNm5ZVDd": 1795407580.864164,
-  "opt:473275430": 1795408575.048876,
-  "opt:473296420": 1795410388.439647,
-  "opt:473302212": 1795411277.8266776,
-  "opt:473302859": 1795411277.8266776,
-  "opt:473302860": 1795411277.8266776,
-  "opt:473305912": 1795412188.5646055,
-  "opt:473305913": 1795412188.5646055,
-  "news:https://decrypt.co/383700/senate-passes-bill-banning-prediction-market-bets-on-war-terrorism-and-death": 1795412188.5646055,
-  "opt:473316739": 1795413054.5323963,
-  "opt:473326027": 1795413054.5323963,
-  "news:https://bitcoinmagazine.com/markets/bitcoin-price-crashes-below-60000": 1795413054.5323963,
-  "opt:473326720": 1795413964.6508567,
-  "news:https://www.theblock.co/news/defi/2026-11-20-wagyus-xmr1-wrapped-monero-plunges-99-after-13-million-hack-founder-promises-refunds-444747": 1795413964.6508567,
-  "opt:473353979": 1795415906.63372,
-  "news:https://decrypt.co/383732/wrapped-monero-token-collapses-99-after-13-million-hack-blamed-on-web-host": 1795415906.63372,
-  "opt:473361931": 1795416712.2299283,
-  "opt:473362267": 1795416712.2299283,
-  "news:https://www.theblock.co/news/markets/2026-11-20-binance-hack-laundering-ramps-up-149-million-bitcoin-mixed-coinjoins-elliptic-444758": 1795416712.2299283,
-  "opt:473369409": 1795417604.2901583,
-  "news:https://cointelegraph.com/news/wrapped-monero-token-crashes-998-amid-suspected-135m-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795418507.7251234,
-  "opt:473404337": 1795421221.6834111,
-  "news:https://www.aa.com.tr/tr/dunya/financial-times-abd-limanlari-gunde-binlerce-siber-saldirinin-hedefi-oluyor/4134072": 1795421221.6834111,
-  "news:https://www.bloomberght.com/financial-times-abd-limanlari-gunde-binlerce-siber-saldirinin-hedefi-oluyor-3795412": 1795421221.6834111,
-  "opt:473422188": 1795422360.1539366,
-  "opt:473422189": 1795422360.1539366,
-  "opt:473448235": 1795424745.16374,
-  "opt:473448236": 1795424745.16374,
-  "opt:473472057": 1795426628.0284526,
-  "opt:473491922": 1795428614.2581923,
-  "opt:473491924": 1795428614.2581923,
-  "opt:473495834": 1795429338.071767,
-  "opt:473501917": 1795430243.6306539,
-  "opt:473501918": 1795430243.6306539,
-  "opt:473515706": 1795432022.752079,
-  "opt:473562308": 1795438381.4975054,
-  "opt:473562309": 1795438381.4975054,
-  "opt:473562310": 1795438381.4975054,
-  "opt:473562311": 1795438381.4975054,
   "news:https://cryptoslate.com/chainflip-founder-admits-heavy-losses-after-second-hack-in-10-weeks-drains-12-million/": 1795441553.399543,
   "1h:BTC:498733": 1795442394.6664858,
   "1h:ETH:498733": 1795442394.6664858,
@@ -254,7 +207,12 @@
   "news:https://news.google.com/rss/articles/CBMijAFBVV95cUxQU0Y3UmNKWUl2Tzl1UTI1Z2RaUVk3OFFtN3NDQmFNbEd6T0ZJUENiVHJ4LWgtTDItLUZyNjh0enlTem03RkVnSDZFeUp0UDhybUJ4YWRSSG1ZYVVsNXlFRkdXeU02ODFvQmw2SC1hOGRpZE5EOTg": 1796006719.7482996,
   "news:https://news.google.com/rss/articles/CBMie0FVX3lxTE9GZ2VGWXhha2VyOE95Q2dzMlVlU3JCdWNZQV9wdU15ZzdiZllGUTBPa09SMWtPOGV2SG1QaFJkU1JXZ1ZRREc2d1ZhYnRNV0FFRlEwQ3lVV0pyX092cjFQbERXOGUzU1FzMGtTc1Q2X0t6Z2d6NHZ": 1796006719.7482996,
   "news:https://beincrypto.com/blackrock-bitcoin-etf-record-outflows-november-2026/": 1796006719.7482996,
-  "news:https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5ZWU8tQjd5X1lFR0d4N1pwYTk5MUVMUFFNYmdxbTlyZVN6UWZ6NTgxNTN3U20zRUh2VkhoYVNtdzJUc0JKU0lfQXJPM3FvcDJWdGYzbWNNNko1Rll3THJBcXJtTFlmekE?oc=5": 1796006719.7482996
+  "news:https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5ZWU8tQjd5X1lFR0d4N1pwYTk5MUVMUFFNYmdxbTlyZVN6UWZ6NTgxNTN3U20zRUh2VkhoYVNtdzJUc0JKU0lfQXJPM3FvcDJWdGYzbWNNNko1Rll3THJBcXJtTFlmekE?oc=5": 1796006719.7482996,
+  "news:https://cointelegraph.com/news/buda-says-hacker-accessed-190k-customers-data-by-guessing-password?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796045343.0196319,
+  "news:https://www.theblock.co/learn/defi/defi-basics-444901": 1796045343.0196319,
+  "news:https://news.google.com/rss/articles/CBMi7wFBVV95cUxNcldRa3piNGg0QVprdkVocFJ1bFItQk5pNk1mTXNuc2dvcDhqeGhKd0pXdEo2YTVSeHhoLS1XLVBPdHd3N3VrNWUtUmJsYzRMZ2I2WmlTR1M2UERqalhxTHdpWEpoNWM5dThhZldnZzZBSDJ4SEc": 1796045343.0196319,
+  "news:https://news.google.com/rss/articles/CBMi-wFBVV95cUxOekRjNU1sdm53WjA0SFZfNlpldUFVV1Uyc0ZuRHFDWFZRYXdOZ2c2SmZMTDhMNnRHeDR5LXdlczZvYlpvNm15d2NXX3dBalZHM2k5ZXJWUnhEeFRKVERZb21PUWRrQWF1YWdXSUgyYzhGVUNrRDd": 1796045343.0196319,
+  "news:https://news.google.com/rss/articles/CBMixAFBVV95cUxNclZFQ2ZDUThsamo2RkxSMk1tSTR4bjNWQmsyZUZQRng3Vzk3RWJXci1UVUtibDhxXzl1dU9rUDBlS2hDVHVKbTRzcm5VclVTdHJHZHpqeVFDV1dMSURFb0pZSGt6QUxPd0RFdlkxUFN0ejJWc1d": 1796045343.0196319
  },
  "x": {
   "intocryptoverse": {
@@ -262,16 +220,12 @@
    "n": 0
   },
   "LynAldenContact": {
-   "ok": 1795533498.667346,
-   "n": 101,
-   "err": "HTTPError",
-   "errAt": 1795984262.8136568
+   "ok": 1796045343.0196319,
+   "n": 101
   },
   "BobLoukas": {
-   "ok": 1795533498.667346,
-   "n": 100,
-   "err": "HTTPError",
-   "errAt": 1796006719.7482996
+   "ok": 1796045343.0196319,
+   "n": 100
   },
   "efebulduk": {
    "ok": 1795533498.667346,
@@ -286,27 +240,26 @@
    "errAt": 1796006719.7482996
   },
   "benjamincowen": {
-   "ok": 1795511358.6029599,
-   "n": 100,
-   "err": "HTTPError",
-   "errAt": 1795984262.8136568
+   "ok": 1796045343.0196319,
+   "n": 100
   },
   "metricxyz": {
-   "ok": 1795511358.6029599,
-   "n": 20,
-   "err": "HTTPError",
-   "errAt": 1796006719.7482996
+   "ok": 1796045343.0196319,
+   "n": 20
   }
  },
- "lastRun": "2026-11-30T02:46:43+00:00",
+ "lastRun": "2026-11-30T13:30:35+00:00",
  "lastSent": [
-  "SPX borsalara ÇIKIŞ: 11.4 Mn SPX",
-  "Haber · BTC, ETF, Emtia",
   "Haber · HYPE, ETF",
-  "Haber · BTC, ETF, Emtia",
-  "Haber · BTC, ETF",
-  "Haber · SOL, HYPE",
-  "2 saatlik haber raporu: 18 haber, ton olumsuz"
+  "Haber · HYPE, ETF",
+  "Haber · BTC, ETH, SOL",
+  "2 saatlik haber raporu: 73 haber, ton karışık",
+  "@BobLoukas yeni paylaşım",
+  "@BobLoukas yeni paylaşım",
+  "@metricxyz yeni paylaşım",
+  "@metricxyz yeni paylaşım",
+  "@metricxyz yeni paylaşım",
+  "@metricxyz yeni paylaşım"
  ],
- "xrr": 0
+ "xrr": 3
 }

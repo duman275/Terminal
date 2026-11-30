@@ -404,7 +404,7 @@ async function lpAll() { if (L.lpBusy) return; L.lpBusy = true;
 const AP = PA.mtApi = PA.mtApi || {};
 async function apiPositions(addr, force) { const a = addr.toLowerCase(); if (!force && AP[a] && Date.now() - AP[a].at < 60e3) return AP[a];
   let ok = 0; const list = [];
-  await Promise.all(Object.keys(CH).map(async id => { try { const d = await PA.getJSON(`${API}/evm/${id}/positions/${a}?contract_version=v1&fiat=USD&periods=24h,7d,all`); ok++; for (const p of Array.isArray(d) ? d : []) list.push({ ...p, chain: +id }); } catch { } }));
+  await Promise.all(Object.keys(CH).map(async id => { try { const d = await PA.getJSON(`${API}/evm/${id}/positions/${a}?contract_version=v1&fiat=USD&periods=24h,7d,30d,all`); ok++; for (const p of Array.isArray(d) ? d : []) list.push({ ...p, chain: +id }); } catch { } }));
   if (ok) AP[a] = { at: Date.now(), ok, list }; return AP[a]; }
 const apiOk = a => !!AP[a.toLowerCase()]?.ok;
 function apiPos(addr) { const a = addr.toLowerCase();
@@ -413,7 +413,8 @@ function apiPos(addr) { const a = addr.toLowerCase();
     const d0 = +pl.d0 || 18, d1 = +pl.d1 || 18; const big0 = x => { try { return Number(BigInt(x || "0")); } catch { return 0; } }; const cur = pl.bin != null ? +pl.bin : null;
     return { api: true, pool: String(p.poolAddress).toLowerCase(), chain: p.chain, pair: pl.pair || (String(p.poolAddress).slice(0, 8) + "…"), s0: pl.s0 || "", s1: pl.s1 || "", usd: +pf.currentValueFiat || 0,
       amt0: big0(p.token0Amount) / 10 ** d0, amt1: big0(p.token1Amount) / 10 ** d1, lo: bins[0], hi: bins[bins.length - 1], cur, inRange: cur != null && bins.length ? cur >= bins[0] && cur <= bins[bins.length - 1] : null,
-      t0: (+pf.openedAtTimestamp || +p.lastDepositTimestamp || 0) * 1000, fees: +pf.feesEarnedFiat || 0, apr7: pf.aprByPeriod?.["7d"]?.apr, pnl: pf.pnlByPeriod?.all, twc7: +pf.aprByPeriod?.["7d"]?.timeWeightedCapitalFiat || 0,
+      t0: (+pf.openedAtTimestamp || +p.lastDepositTimestamp || 0) * 1000, tMod: (+p.lastModifiedTimestamp || 0) * 1000, fees: +pf.feesEarnedFiat || 0, pnlAll: +(pf.pnlByPeriod?.all ?? pf.pnlByPeriod?.["7d"] ?? 0),
+      lv: { d1: +pf.volumeByPeriod?.["24h"] || 0, d7: +pf.volumeByPeriod?.["7d"] || 0, d30: +pf.volumeByPeriod?.["30d"] || +pf.volumeByPeriod?.["7d"] || 0, all: +pf.volumeByPeriod?.all || +pf.volumeByPeriod?.["30d"] || +pf.volumeByPeriod?.["7d"] || 0 }, apr7: pf.aprByPeriod?.["7d"]?.apr, pnl: pf.pnlByPeriod?.all, twc7: +pf.aprByPeriod?.["7d"]?.timeWeightedCapitalFiat || 0,
       tier: p.classificationSummary?.tierQualification, open: bins.length > 0, at: AP[a].at, ev: [], fd: {} }; }).filter(q => q.open); }
 function walletStats(w) { // 24s / 7g / 30g / toplam: swap sayısı ve hacmi, LP hacmi ve ücreti
   const now = Date.now(); const win = { "24 saat": 864e5, "7 gün": 7 * 864e5, "30 gün": 30 * 864e5, "Toplam": Infinity };
@@ -423,6 +424,7 @@ function walletStats(w) { // 24s / 7g / 30g / toplam: swap sayısı ve hacmi, LP
     for (const q of pos) for (const [d, x] of Object.entries(q.fd || {})) if (now - Date.parse(d + "T12:00:00Z") < ms + 432e5) { lv += x.v; lf += x.f; ln += x.n; }
     out[k] = { n: s.length, v: s.reduce((a, x) => a + (x.usd || 0), 0), lv, lf, ln }; }
   /* BNB geçmişi tarayıcıda okunamayabildiği için 24 sa/7 g swap sayısı ve hacmi Metric sıralama sitesindeki değerle tamamlanır (büyük olan) */
+  if (apiOk(w)) { const ap = apiPos(w); for (const [k, f] of [["24 saat", "d1"], ["7 gün", "d7"], ["30 gün", "d30"], ["Toplam", "all"]]) out[k].lv = Math.max(out[k].lv, ap.reduce((a2, q) => a2 + (q.lv?.[f] || 0), 0)); }
   const s0 = L.q[w.toLowerCase()]?.r?.scopes?.["0"]; for (const [k, d] of [["24 saat", s0?.d1], ["7 gün", s0?.d7]]) if (d) { out[k].v = Math.max(out[k].v, +d.volumeUsd || 0); out[k].n = Math.max(out[k].n, +d.swaps || 0); out[k].lb = true; }
   if (s0?.all) { out["Toplam"].v = Math.max(out["Toplam"].v, +s0.all.volumeUsd || 0); out["Toplam"].n = Math.max(out["Toplam"].n, +s0.all.swaps || 0); }
   return { out, sw, pos, cover };
@@ -430,7 +432,7 @@ function walletStats(w) { // 24s / 7g / 30g / toplam: swap sayısı ve hacmi, LP
 const amtF = v => { v = +v || 0; const a = Math.abs(v); return PA.num(v, a === 0 ? 0 : a < 0.001 ? 6 : a < 1 ? 4 : 2); };
 function renderLp() {
   const el = $("#mtLp"); if (!el) return; const now = Date.now();
-  const dur = t => { if (!t) return "—"; const h = (now - t) / 36e5; return h < 48 ? PA.num(h, 0) + " saat" : PA.num(h / 24, 1) + " gün"; };
+  const dur = t => { if (!t) return "—"; const h = (now - t) / 36e5; return h < 1 ? Math.max(1, Math.round(h * 60)) + " dk" : h < 48 ? PA.num(h, 0) + " saat" : PA.num(h / 24, 1) + " gün"; };
   const allSw = [], open = [], closed = []; let html = "";
   for (const w of ST().wallets) { const S2 = walletStats(w.address); allSw.push(...S2.sw.map(x => ({ ...x, w })));
     if (apiOk(w.address)) { apiPos(w.address).forEach(q => open.push({ ...q, w })); S2.pos.forEach(q => { if (!q.open) closed.push({ ...q, w }); }); }
@@ -451,7 +453,12 @@ function renderLp() {
   el.innerHTML = `${L.lpProg ? `<div class="note">${CH[L.lpProg.id].name} geçmişi taranıyor: %${L.lpProg.pct}…</div>` : ""}
     <div class="grid g4"><div class="stat"><div class="k">Açık LP pozisyonu</div><div class="v sm">${open.length}</div><div class="d">${PA.big(open.reduce((s, q) => s + (q.usd || 0), 0))}</div></div>
       <div class="stat"><div class="k">Aralıkta</div><div class="v sm ${open.some(q => q.inRange === false) ? "neg" : "pos"}">${open.filter(q => q.inRange).length} / ${open.length}</div><div class="d">aralık dışıysa bildirim gelir</div></div>
-      <div class="stat"><div class="k">Son işlem</div><div class="v sm">${allSw[0] ? dur(allSw[0].t) + " önce" : "—"}</div><div class="d">${allSw[0] ? esc(allSw[0].pair) + " · " + CH[allSw[0].chain].name : ""}</div></div>
+      ${(() => { /* son etkinlik: zincirde görülen swap, Metric API'deki LP ekleme/değişiklik, sıralama sitesinin "son aktif" zamanı (BNB geçmişi tarayıcıda okunamayabildiği için) */
+        const c = []; if (allSw[0]) c.push({ t: allSw[0].t, l: `${allSw[0].pair} swap · ${CH[allSw[0].chain].name}` });
+        for (const q of open) if (q.api && (q.tMod || q.t0)) c.push({ t: q.tMod || q.t0, l: `${q.pair} LP · ${CH[q.chain].name}` });
+        for (const w of ST().wallets) { const la = +L.q[w.address]?.r?.scopes?.["0"]?.all?.lastActive; if (la) c.push({ t: la * 1000, l: "swap (Metric sıralaması)" }); }
+        const x = c.sort((m, n) => n.t - m.t)[0];
+        return `<div class="stat"><div class="k">Son işlem</div><div class="v sm">${x ? dur(x.t) + " önce" : "—"}</div><div class="d">${x ? esc(x.l) : ""}</div></div>`; })()}
       <div class="stat"><div class="k">Zincirler</div><div class="v sm">${Object.values(CH).map(c => c.name).join(", ")}</div><div class="d">değer 10 sn, yeni işlemler 20 sn</div></div></div>
     <h3 class="mt">Açık LP pozisyonların · zincir zincir</h3>
     ${Object.entries(CH).map(([id, c]) => { const list = open.filter(q => q.chain === +id); const anySt = ST().wallets.some(w => LP[w.address + "@" + id]);
@@ -465,7 +472,7 @@ function renderLp() {
         return `<tr><td><b>${esc(q.pair || q.pool.slice(0, 10))}</b> <span class="sub">${esc(q.w.label || q.w.address.slice(0, 6))}</span><div class="sub">${q.api ? "Metric API · " : ""}güncel: ${q.at ? Math.max(0, Math.round((now - q.at) / 1000)) + " sn önce" : "—"}</div></td><td class="r"><b>${PA.big(q.usd)}</b></td>
         <td class="sub">${amtF(q.amt0)} ${esc(q.s0 || "")}<br>${amtF(q.amt1)} ${esc(q.s1 || "")}</td><td>${q.lo}…${q.hi} / <b>${q.cur ?? "—"}</b></td>
         <td class="${q.inRange ? "pos" : "neg"}"><b>${q.inRange == null ? "—" : q.inRange ? "Aralıkta" : q.cur > q.hi ? "Aralık dışı (üstte)" : "Aralık dışı (altta)"}</b></td><td class="r">${dur(q.t0)}</td>
-        <td class="r">${PA.big(d1.v)} / ${PA.big(d7.v)}</td><td class="r pos">${q.api ? `${PA.big(q.fees)} <span class="sub">toplam${q.apr7 != null ? " · APR %" + PA.num(q.apr7 * 100, 0) : ""}</span>` : PA.big(d7.f)}</td></tr>`; }).join("")}</table></div>`; }).join("")}
+        <td class="r">${q.api ? `${PA.big(q.lv?.d1 || 0)} / ${PA.big(q.lv?.d7 || 0)}` : `${PA.big(d1.v)} / ${PA.big(d7.v)}`}</td><td class="r pos">${q.api ? `${PA.big(q.fees)} <span class="sub">${q.pnlAll ? `K/Z <span class="${PA.cls(q.pnlAll)}">${PA.big(q.pnlAll)}</span>` : "toplam"}${q.apr7 != null ? " · APR %" + PA.num(q.apr7 * 100, 0) : ""}</span>` : PA.big(d7.f)}</td></tr>`; }).join("")}</table></div>`; }).join("")}
     ${html}
     <h3 class="mt">Son işlemlerin (tüm zincirler)</h3><div class="scroll" style="max-height:360px;overflow:auto"><table class="compact" style="min-width:520px"><tr><th>Zaman</th><th>Zincir</th><th>Havuz</th><th>Yön</th><th class="r">Tutar</th><th></th></tr>
       ${[...allSw.map(x => ({ ...x, k: "swap" })), ...open.concat(closed).flatMap(q => q.ev.map(e => ({ t: e.t, chain: q.chain, pair: q.pair, k: e.add ? "lpAdd" : "lpRemove", tx: e.tx, bins: e.bins })))].sort((a, b) => b.t - a.t).slice(0, 50).map(x =>

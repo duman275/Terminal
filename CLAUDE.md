@@ -112,3 +112,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v175:** bot kartının üstünde "Hemen işlem aç" (telefonda da görünür): cihaz durumu (terminal kurulu değil / kilitli / mod sinyal) ve coin başına "SOL SHORT aç" düğmesi; filtre sağlanmıyorsa onayla filtre atlanır (`openNow(coin, force)`).
 
 **v176:** bot teminatı `acctEq`: perp bakiyesi; tek teminat (unified) açıksa spot USDC de sayılır; para yalnızca spot'taysa emir denemez, 30 dk'da bir uyarır.
+
+**v177:** `acctEq` artık engellemez (perp + spot USDC; emir borsaya gider). Emir hatası tam metniyle "Hemen işlem aç" kutusunda (`B.lastErr`, 1 sa) ve kayıtta; teminat / API cüzdanı hatalarında çözüm yazar.

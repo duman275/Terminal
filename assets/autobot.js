@@ -141,7 +141,8 @@ async function enter(s, ctx) {
     say(`AÇ ${s.coin} ${dir > 0 ? "LONG" : "SHORT"} [${kind === "T" ? "trend" : "yatay"}] ${PA.num(+f.totalSz, 5)} (~${PA.num(+f.totalSz * +f.avgPx, 0)} $) @ ${pn(+f.avgPx)}, stop ${pn(stop)}${own[s.coin].tp ? ", kâr al " + pn(own[s.coin].tp) : ""} (risk ~${PA.num(+f.totalSz * sd, 2)} $)`, true);
     return true;
   } catch (e) {
-    say(`HATA ${s.coin} açılamadı: ${e.message}`, true);
+    const em = String(e.message || e); B.lastErr = { t: Date.now(), m: `${s.coin}: ${em}` };
+    say(`HATA ${s.coin} açılamadı: ${em}${/margin|insufficient|teminat/i.test(em) ? ' → USDC perp teminatında değil: Hyperliquid\'de Spot → Perps aktar ya da Cüzdanlar → terminal → "Tek teminatı aç"' : /does not exist|agent|api wallet|unauthori/i.test(em) ? " → işlem anahtarı (API cüzdanı) bu hesapta onaylı değil ya da süresi dolmuş: Cüzdanlar → terminali yeniden kur" : ""}`, true);
     try { const S3 = await X.state(ag.user); const p = S3.positions.find(p => p.coin === s.coin && !p.dex);   // emir doldu ama stop reddedildiyse: sahiplen ve stopu ayrıca koy
       if (p && Math.sign(p.szi) === dir) { const stop = p.entry - dir * sd; await X.tpsl(s.coin, null, stop); own[s.coin] = { k: kind, d: dir, q: Math.abs(p.szi), entry: p.entry, stop, t: Date.now() }; say(`${s.coin}: pozisyon açılmış, stop ayrıca kondu (${pn(stop)})`, true); } } catch (e2) { say(`HATA ${s.coin} stop konamadı: ${e2.message} – elle kontrol et!`, true); }
     return false;
@@ -149,11 +150,8 @@ async function enter(s, ctx) {
 }
 /* teminat: perp bakiyesi; "tek teminat" (unified) açıksa spot USDC de sayılır. Para yalnızca spot'taysa uyar. */
 function acctEq(S) {
-  const uni = /unified|^u$|portfolio/i.test(typeof S.abstraction === "string" ? S.abstraction : JSON.stringify(S.abstraction || ""));
-  if (S.eq > 1) return S.eq + (uni ? S.usdcSpot || 0 : 0);
-  if (uni && S.usdcSpot > 1) return S.usdcSpot;
-  if (S.usdcSpot > 1) { if (Date.now() - (B._sw || 0) > 30 * 60e3 || !B.cfg.on) { B._sw = Date.now(); say(`USDC spot hesapta (${PA.num(S.usdcSpot, 2)} $), perp teminatı 0. Cüzdanlar → terminal → "Tek teminatı aç"a bas ya da Hyperliquid'de Spot → Perps aktar.`, true); } return null; }
-  return S.eq;
+  /* emir her durumda borsaya gider; borsa reddederse hata metni gösterilir. Bakiye = perp + spot USDC (tek teminatlı hesapta spot da teminattır) */
+  return Math.max(S.eq || 0, 0) + Math.max(S.usdcSpot || 0, 0);
 }
 /* elle: tek coinde botun önerdiği girişi şimdi aç (bot yönetir) */
 async function openNow(coin, force) {
@@ -170,7 +168,7 @@ async function openNow(coin, force) {
     if (S.positions.find(p => p.coin === coin && !p.dex)) { say(`${coin}: hesapta zaten pozisyon var`, true); return; }
     const own = B.st.owned || (B.st.owned = {}); const used = S.positions.filter(p => own[p.coin]).reduce((a, p) => a + Math.abs(p.ntl || 0), 0);
     await enter(s, { ag, eq, used, own }); save();
-  } catch (e) { say("HATA: " + (e.message || e), true); }
+  } catch (e) { B.lastErr = { t: Date.now(), m: String(e.message || e) }; say("HATA: " + (e.message || e), true); }
   finally { B.busy = false; render(); }
 }
 /* kısmi kâr alındı mı? (2 dakikada bir) → alındıysa stopu girişe çek */
@@ -227,7 +225,7 @@ function render() {
       <div class="d">${MODELS[c.model]?.d || ""} Çıkış: trend dönünce (stop ve kâr al borsada). <b>Geçmiş, geleceği garanti etmez.</b></div></div>
     ${c.range ? '<p class="sub">Yatay al-sat açık: trend yokken dipte alır, tepede satar, orta banda dönünce çıkar.</p>' : ""}
     <div class="stat mt"><div class="k">Hemen işlem aç</div>
-      <div class="d">${!ag ? '<b class="neg">Bu cihazda işlem terminali kurulu değil.</b> Anahtar her cihazda ayrı durur: <a href="#cuzdan">Cüzdanlar → Terminali kur</a> (ya da işlemi terminalin kurulu olduğu cihazdan aç).' : !ag.unlocked ? '<b class="neg">Terminal kilitli.</b> <a href="#cuzdan">Cüzdanlar\'da PIN ile aç</a>.' : !live ? '<b>Mod "Sinyal".</b> İşlem açmak için aşağıdan Mod: Canlı seç.' : "Terminal açık, mod canlı. Seçili coinde botun kurallarıyla (stop borsada, bot yönetir) şimdi girer."}</div>
+      <div class="d">${!ag ? '<b class="neg">Bu cihazda işlem terminali kurulu değil.</b> Anahtar her cihazda ayrı durur: <a href="#cuzdan">Cüzdanlar → Terminali kur</a> (ya da işlemi terminalin kurulu olduğu cihazdan aç).' : !ag.unlocked ? '<b class="neg">Terminal kilitli.</b> <a href="#cuzdan">Cüzdanlar\'da PIN ile aç</a>.' : !live ? '<b>Mod "Sinyal".</b> İşlem açmak için aşağıdan Mod: Canlı seç.' : "Terminal açık, mod canlı. Seçili coinde botun kurallarıyla (stop borsada, bot yönetir) şimdi girer."}${B.lastErr && Date.now() - B.lastErr.t < 3600e3 ? `<div class="neg" style="margin-top:4px">Son hata (${utc(B.lastErr.t)}): ${esc(B.lastErr.m)}</div>` : ""}</div>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${c.coins.map(k => { const s = B.sig[k]; if (!s || s.err) return `<span class="sub">${esc(k)}: veri bekleniyor</span>`; const d = s.ent || s.dir;
         if (!d) return `<span class="sub">${esc(k)}: trend yok, giriş yok</span>`;
         return `<button class="btn ${s.ent ? "pri" : ""}" data-botnow="${esc(k)}" data-force="${s.ent ? 0 : 1}"${live && ag?.unlocked ? "" : " disabled"}>${esc(k)} ${d > 0 ? "LONG" : "SHORT"} aç</button>${s.ent ? "" : ` <span class="sub">(${esc(s.why)}; filtre atlanır)</span>`}`; }).join(" ")}</div></div>

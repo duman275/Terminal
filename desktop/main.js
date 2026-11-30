@@ -6,7 +6,7 @@
    - Sayfa Node.js'e erişemez (contextIsolation + sandbox, preload yok); yalnızca Quantico adresinde gezinebilir,
      dış bağlantılar sistem tarayıcısında açılır, kamera/mikrofon/konum gibi izinler kapalıdır. */
 "use strict";
-const { app, BrowserWindow, shell, session, Menu, dialog } = require("electron");
+const { app, BrowserWindow, shell, session, Menu, dialog, Tray, nativeImage, powerSaveBlocker } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
@@ -25,7 +25,16 @@ const stFile = () => path.join(app.getPath("userData"), "pencere.json");
 const readSt = () => { try { return JSON.parse(fs.readFileSync(stFile(), "utf8")); } catch { return { width: 1440, height: 900 }; } };
 const saveSt = w => { try { if (!w.isMinimized() && !w.isMaximized()) fs.writeFileSync(stFile(), JSON.stringify(w.getBounds())); } catch { } };
 
-let win = null;
+let win = null, tray = null, quitting = false, noted = false;
+const show = () => { if (!win) return create(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); };
+function trayNote() { if (noted) return; noted = true; try { tray.displayBalloon?.({ title: "Quantico", content: "Arka planda çalışmaya devam ediyor (otomatik bot). Tamamen kapatmak için tepsi simgesi → Çık." }); } catch { } }
+function makeTray() {
+  try { const img = nativeImage.createFromPath(path.join(__dirname, "build", "icon.png")).resize({ width: 16, height: 16 });
+    tray = new Tray(img); tray.setToolTip("Quantico (arka planda çalışıyor)");
+    tray.setContextMenu(Menu.buildFromTemplate([{ label: "Quantico'yu göster", click: show }, { type: "separator" }, { label: "Çık", click: () => { quitting = true; app.quit(); } }]));
+    tray.on("click", show);
+  } catch { tray = null; }
+}
 function create() {
   const st = readSt();
   win = new BrowserWindow({
@@ -34,10 +43,11 @@ function create() {
     webPreferences: {
       partition: PARTITION, contextIsolation: true, sandbox: true, nodeIntegration: false, nodeIntegrationInSubFrames: false,
       webSecurity: true, allowRunningInsecureContent: false, webviewTag: false, spellcheck: false, devTools: !app.isPackaged,
+      backgroundThrottling: false, // küçültülmüş/gizli pencerede de zamanlayıcılar (otomatik bot) yavaşlamasın
     },
   });
   win.once("ready-to-show", () => win.show());
-  win.on("close", () => saveSt(win));
+  win.on("close", e => { saveSt(win); if (!quitting && tray) { e.preventDefault(); win.hide(); trayNote(); } }); // kapatınca tepsiye: bot arka planda çalışır
   const wc = win.webContents;
   wc.setWindowOpenHandler(({ url }) => { if (isApp(url)) wc.loadURL(url); else openOut(url); return { action: "deny" }; });
   wc.on("will-navigate", (e, url) => { if (!isApp(url)) { e.preventDefault(); openOut(url); } });
@@ -57,7 +67,8 @@ function create() {
 /* Tek pencere: ikinci kez açılırsa mevcut pencere öne gelir */
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+  app.on("second-instance", show);
+  app.on("before-quit", () => { quitting = true; });
   app.whenReady().then(() => {
     const ses = session.fromPartition(PARTITION);
     /* izinler: yalnızca bildirim ve panoya yazma; kamera, mikrofon, konum, USB vb. kapalı */
@@ -72,7 +83,7 @@ else {
       { label: "Görünüm", submenu: [{ role: "reload", label: "Yenile" }, { role: "forceReload", label: "Önbelleksiz yenile" }, { type: "separator" }, { role: "resetZoom", label: "Gerçek boyut" }, { role: "zoomIn", label: "Yakınlaştır" }, { role: "zoomOut", label: "Uzaklaştır" }, { type: "separator" }, { role: "togglefullscreen", label: "Tam ekran" }] },
       { label: "Yardım", submenu: [{ label: "Quantico hakkında", click: () => dialog.showMessageBox({ type: "info", title: "Quantico", message: "Quantico masaüstü " + app.getVersion(), detail: "Kişisel verilerin yalnızca bu bilgisayarda saklanır.\nUygulama içeriği: " + APP_URL }) }] },
     ]));
-    create();
+    create(); makeTray(); powerSaveBlocker.start("prevent-app-suspension"); // uyku dışında uygulama askıya alınmaz
     app.on("activate", () => { if (!BrowserWindow.getAllWindows().length) create(); });
   });
   app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });

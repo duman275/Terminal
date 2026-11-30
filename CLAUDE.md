@@ -118,3 +118,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v178:** "Tek teminatı aç": önce işlem anahtarıyla `agentSetAbstraction` "u"; reddedilirse ve tarayıcıda cüzdan varsa ana cüzdanla `userSetAbstraction` "unifiedAccount" (SDK değerleri: unifiedAccount/portfolioMargin/disabled; ajan: u/p/i). Cüzdan yoksa açık hata + Spot→Perps önerisi. Teminat modu göstergesi portfolioMargin'i de tek teminat sayar.
 
 **v179:** "SOL SHORT aç" düğmesi pasif değil; terminal yok / kilitli / mod sinyal ise tıklayınca nedenini ve çözümü `alert` ile söyler.
+
+**v180:** terminal kuruluyken de "Güvenlik" bölümünde aktarım kodu kutusu (`#hlImp`/`#hlImpGo`): başka cihazda yeniden kurulan anahtarla buradaki eski (borsada silinmiş, "API Wallet does not exist") anahtarı değiştirir.

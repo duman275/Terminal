@@ -279,7 +279,7 @@ function renderCard() {
     <p class="sub">Ana ekran uygulamasında ve normal tarayıcıda cüzdan olmadığı için kurulum orada yapılamaz. Rabby tarayıcısında kur → Cüzdanlar → Terminal → Güvenlik → "Başka tarayıcıya aktar" → kodu kopyala → buraya yapıştır ve aynı PIN'i gir.</p>
     <div class="row" style="gap:6px;flex-wrap:nowrap"><input id="hlImp" class="notranslate" placeholder="QNT1.… aktarım kodu" autocomplete="off" spellcheck="false" style="flex:1" value="${esc(T.imp || "")}"><button class="btn" id="hlImpGo">Ekle</button></div>
     ${T.msg ? `<div class="note mt">${T.msg}</div>` : ""}`; return; }
-  const ab = s?.abstraction; const unified = /unified|^u$/i.test(typeof ab === "string" ? ab : JSON.stringify(ab || ""));
+  const ab = s?.abstraction; const unified = /unified|portfolio|^[up]$/i.test(typeof ab === "string" ? ab : JSON.stringify(ab || ""));
   const top = $("#hlTermTop"); if (top) top.__set = `<div class="flex"><span>Hesap <b class="mono">${short(a.user)}</b> · işlem anahtarı ${short(a.addr)}</span><button class="btn sm" id="hlRefresh">Yenile</button></div>
     ${s ? `<div class="grid g4 mt"><div class="stat"><div class="k">Toplam hesap değeri</div><div class="v sm">${PA.usd(s.eq, 2)}</div><div class="d">${Object.entries(s.perDex || {}).filter(([, v]) => v > 0.01).map(([d, v]) => `${dexName(d === "hl" ? "" : d)} ${PA.usd(v, 0)}`).join(" · ") || "perp bakiyesi yok"}</div></div>
       <div class="stat"><div class="k">Çekilebilir (perp)</div><div class="v sm">${PA.usd(s.avail, 2)}</div><div class="d">spot USDC ${PA.usd(s.usdcSpot, 2)}</div></div>

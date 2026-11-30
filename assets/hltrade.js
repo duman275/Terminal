@@ -225,7 +225,16 @@ X.tpsl = async (coin, tp, sl) => {
   return X.l1({ type: "order", orders, grouping: "positionTpsl" });
 };
 /* tek teminat: tüm DEX'lerde (trade[XYZ], Entropi…) aynı USDC bakiyesi */
-X.unify = () => X.l1({ type: "agentSetAbstraction", abstraction: "u" });
+X.unify = async () => {
+  /* önce işlem anahtarıyla (agentSetAbstraction "u"); borsa reddederse ve tarayıcıda cüzdan varsa ana cüzdan imzasıyla (userSetAbstraction "unifiedAccount") */
+  try { return await X.l1({ type: "agentSetAbstraction", abstraction: "u" }); }
+  catch (e) {
+    if (!window.ethereum) throw new Error(`Borsa işlem anahtarıyla değiştirmeye izin vermedi (${e.message || e}). Ana cüzdan imzası gerekiyor: uygulamayı Rabby/MetaMask tarayıcısında aç ya da Hyperliquid sitesinde Portfolio → Transfer ile USDC'yi Spot → Perps aktar.`);
+    const n = Date.now(); const [addr] = await window.ethereum.request({ method: "eth_requestAccounts" });
+    const action = { type: "userSetAbstraction", signatureChainId: "0x0", hyperliquidChain: "Mainnet", user: addr.toLowerCase(), abstraction: "unifiedAccount", nonce: n };
+    const { sig } = await X.signUserWallet("HyperliquidTransaction:UserSetAbstraction", action); return X.post(action, n, sig);
+  }
+};
 
 /* ---- hesap durumu (tüm DEX'ler) ---- */
 X.state = async user => {

@@ -120,3 +120,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v179:** "SOL SHORT aç" düğmesi pasif değil; terminal yok / kilitli / mod sinyal ise tıklayınca nedenini ve çözümü `alert` ile söyler.
 
 **v180:** terminal kuruluyken de "Güvenlik" bölümünde aktarım kodu kutusu (`#hlImp`/`#hlImpGo`): başka cihazda yeniden kurulan anahtarla buradaki eski (borsada silinmiş, "API Wallet does not exist") anahtarı değiştirir.
+
+**v181:** terminal Güvenlik'te "Anahtarı borsada kontrol et" (`#hlAgChk`): `extraAgents` ile hesaba onaylı anahtarları listeler, bu cihazdaki anahtarın onaylı olup olmadığını söyler.

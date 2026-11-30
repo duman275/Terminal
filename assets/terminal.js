@@ -308,6 +308,7 @@ function renderCard() {
       <span class="sub">Emir üst sınırı</span><input id="hlCap" inputmode="decimal" style="width:100px" value="${U.maxUsd || 60000}"><button class="btn sm" id="hlCapSet">Kaydet</button></div>
     <div class="mt"><b>Anahtarı aktarım koduyla değiştir</b> <span class="sub">(başka cihazda terminali yeniden kurduysan: oradan aldığın QNT1… kodunu yapıştır, o cihazdaki PIN'i gir; buradaki eski anahtarın yerini alır)</span>
       <div class="row mt" style="gap:6px;flex-wrap:nowrap"><input id="hlImp" class="notranslate" placeholder="QNT1.… aktarım kodu" autocomplete="off" spellcheck="false" style="flex:1" value="${esc(T.imp || "")}"><button class="btn pri" id="hlImpGo">Değiştir</button></div></div>
+    <div class="mt"><button class="btn sm" id="hlAgChk">Anahtarı borsada kontrol et</button> <span class="sub">Hyperliquid'de bu hesaba onaylı işlem anahtarlarını listeler.</span>${T.agChk ? `<div class="note mt">${T.agChk}</div>` : ""}</div>
     <p class="sub">İşlem anahtarı bu cihazda PIN ile şifreli (PBKDF2 + AES-256); bir kez PIN girince seçtiğin kilit süresi boyunca (her işlemde yeniden başlar) tekrar sorulmaz; uygulamayı kapatıp açsan da süre içinde açık kalır (tarayıcının dışa çıkarılamayan anahtarıyla şifreli oturum). "Şimdi kilitle" oturumu hemen siler. Anahtar para çekemez; çekim ve transfer her seferinde ana cüzdan imzası ister. Yedeklere, depoya, sunucuya gitmez.</p>
     <details class="mt"><summary class="sub">Telefonu kaybedersen / anahtarı kaldır</summary><p class="sub">Hyperliquid → More → API sayfasından "Quantico" anahtarını iptal et (Revoke); anahtar anında geçersiz olur. Bu cihazdan silmek için:</p><button class="btn sm" id="hlForget">İşlem anahtarını bu cihazdan sil</button></details></details>`;
 }
@@ -328,6 +329,14 @@ document.addEventListener("click", async e => {
     if (t.closest("#hlUnlock")) { const p = await PA.hlAskPin("PIN'ini gir", false); if (p) { await X.unlock(p); say("Kilit açıldı (15 dk)", true); } return; }
     if (t.closest("#hlPinSet")) { const p1 = await PA.hlAskPin("Yeni PIN/parola (en az 6 karakter)", true); if (!p1) return; const p2 = await PA.hlAskPin("Yeni PIN'i tekrar gir", true); if (p1 !== p2) return say("PIN'ler eşleşmedi"); if (!X.agent().unlocked) { const o = await PA.hlAskPin("Mevcut PIN'ini gir", false); if (!o) return; await X.unlock(o); } await X.setPin(p1); say("PIN güncellendi", true); return; }
     if (t.closest("#hlCapSet")) { const v = parseFloat(($("#hlCap")?.value || "").replace(",", ".")); if (!(v >= 10)) return say("Geçerli bir tutar gir"); U.maxUsd = v; saveU(); say(`Emir üst sınırı ${PA.usd(v, 0)}`, true); return; }
+    if (t.closest("#hlAgChk")) { const ag = X.agent(); if (!ag) return say("Terminal kurulu değil");
+      const L = await X.info({ type: "extraAgents", user: ag.user }).catch(e => { throw new Error("Borsa sorgusu: " + (e.message || e)); });
+      const mine = (L || []).find(x => String(x.address).toLowerCase() === String(ag.addr).toLowerCase());
+      T.agChk = `Hesap <b class="mono">${short(ag.user)}</b> · bu cihazdaki anahtar <b class="mono">${short(ag.addr)}</b><br>` +
+        (mine ? `<b class="pos">Borsada onaylı</b> (ad: ${esc(mine.name || "—")}${mine.validUntil ? ", geçerlilik: " + new Date(+mine.validUntil).toISOString().slice(0, 16).replace("T", " ") + " UTC" : ""}).`
+              : `<b class="neg">Bu anahtar borsada onaylı DEĞİL.</b> Terminali cüzdan tarayıcısında yeniden kur ("Bu cihazdan sil" → "Terminali kur") ve yeni kodu buraya aktar.`) +
+        `<br>Hesaba onaylı anahtarlar (${(L || []).length}): ${(L || []).map(x => `${esc(x.name || "adsız")} ${short(x.address)}`).join(" · ") || "yok"}`;
+      renderCard(); return; }
     if (t.closest("#hlRefresh")) { await loadState(); renderCard(); return; }
     if (t.closest("#hlUnify")) { await X.unify(); say("Tek teminat açıldı", true); await loadState(); renderCard(); return; }
     if (t.closest("#hlForget")) { if (confirm("İşlem anahtarı bu cihazdan silinsin mi?")) { X.forget(); T.st = null; renderCard(); } return; }

@@ -67,7 +67,7 @@ async function cycle(force, sigOnly) {
     for (const s of sigs) B.sig[s.coin] = s; B.sigAt = Date.now();
     if (sigOnly) return;
     if (B.cfg.mode !== "canli" || !B.cfg.on) { B.st.lastBar = cur; save(); return; }
-    const ag = X.agent(); if (!ag?.unlocked) { if (B.st.lockWarn !== cur) { B.st.lockWarn = cur; say("Bot bekliyor: terminal kilitli. Cüzdanlar → terminalde PIN ile kilidi aç.", true); } return; }
+    const ag = X.agent(); if (!ag?.unlocked) { if (B.st.lockWarn !== cur) { B.st.lockWarn = cur; say("Bot bekliyor: terminal kilitli. Cüzdanlar sekmesinde terminal kilidini PIN ile aç.", true); } return; }
     const S = await X.state(ag.user);
     const acct = S.eq > 1 ? S.eq : S.usdcSpot; const eq = Math.min(B.cfg.cap, acct);
     if (eq < 15) { say(`Bot sermayesi yetersiz (${eq.toFixed(2)} $). Hesaba USDC yatır.`, true); B.st.lastBar = cur; save(); return; }
@@ -154,7 +154,7 @@ function plan(s, o) {
   return `<span class="sub">bekle${B.cfg.range && s.adx < 20 ? " · yatay: banda değerse işlem" : ""}</span>`;
 }
 function render() {
-  const el = $("#botBox"); if (!el || PA.curTab?.() !== "cuzdan") return; if (el.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
+  const el = $("#botBox"); if (!el || PA.curTab?.() !== "bot") return; if (el.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
   const c = B.cfg, own = B.st.owned || {}, ag = X.agent(); const next = (Math.floor(Date.now() / IV) + 1) * IV + 60e3;
   const live = c.mode === "canli";
   const list = [...c.coins, ...Object.keys(own).filter(k => !c.coins.includes(k))];
@@ -165,17 +165,17 @@ function render() {
       <td class="r">${s.rsi != null ? PA.num(s.rsi, 0) : "—"}</td><td class="${s.hist > 0 ? "pos" : s.hist < 0 ? "neg" : ""}">${s.hist != null ? (s.hist > 0 ? "+" : "−") : "—"}</td>
       <td class="r">${s.pb != null ? PA.num(s.pb * 100, 0) + "%" : "—"}</td>
       <td><b class="${oc}">${s.err ? "—" : on}</b> <span class="sub">${s.sc != null ? (s.sc > 0 ? "+" : "") + s.sc : ""}</span></td><td>${plan(s, own[k])}</td></tr>`; }).join("");
-  const best = Object.values(B.sig).filter(s => !s.err && c.coins.includes(s.coin)).sort((a, b) => Math.abs(b.sc) - Math.abs(a.sc))[0];
+  const best = Object.values(B.sig).filter(s => !s.err && c.coins.includes(s.coin)).sort((a, b) => (!!b.ent - !!a.ent) || Math.abs(b.sc) - Math.abs(a.sc))[0];   // önce girişe uygun olanlar
   el.innerHTML = `<div class="flex"><h2 style="margin:0">Otomatik bot <span class="sub">4 saatlik · ${c.coins.length} coin</span></h2>
       <span class="pill ${c.on ? (live ? "bad" : "good") : ""}">${c.on ? (live ? "CANLI" : "sinyal modu") : "kapalı"}</span></div>
     <div class="stat mt"><div class="k">Quantico modeli ${c.filt !== false && c.tp === 1 && c.k === 3 && !c.range ? '<span class="pill good">aktif</span>' : '<span class="pill">ayarlar değiştirildi</span>'}</div>
       <div class="d">Yalnızca güçlü (ADX ≥ 20) ve uzun vadeyle (EMA300) aynı yöndeki trende girer; yarısını 1R'de kârla kapatır, kalan yarının stopu girişe çekilir, kalan trend dönene kadar tutulur.
       Backtest (8 majör, ~2 yıl, ücret/kayma/fonlama dahil, risk %0,75): <b>işlemlerin %45'i kârlı, +%92, en büyük düşüş %9,5</b>. Ayarlar verinin ilk yarısında seçildi, ikinci yarıda da tuttu (Sharpe 1,8 / 1,8). Görülmemiş 8 coinde +%16, düşüş %15.</div></div>
     <p class="sub">Trend varken trend yönünde girer ve trend sürdükçe tutar; trend dönünce çıkar.${c.range ? " Trend yokken (yatay) dipte alır, tepede satar, orta banda dönünce çıkar." : ""} Stop emirle birlikte borsaya konur. <b>Geçmiş, geleceği garanti etmez.</b></p>
-    ${best ? `<div class="stat mt"><div class="k">Göstergelerin birleşik önerisi</div><div class="v sm">${(() => { const [n, cl] = opin(best.sc); return `En güçlü: <b>${esc(best.coin)}</b> → <b class="${cl}">${n}</b> (puan ${best.sc > 0 ? "+" : ""}${best.sc}/7)`; })()}</div>
+    ${best ? `<div class="stat mt"><div class="k">Göstergelerin birleşik önerisi</div><div class="v sm">${(() => { const [n, cl] = opin(best.sc); return `En güçlü: <b>${esc(best.coin)}</b> → <b class="${cl}">${n}</b>${best.ent ? " · bot girişe uygun" : ""} (puan ${best.sc > 0 ? "+" : ""}${best.sc}/7)`; })()}</div>
       <div class="d">Trend (EMA20/100), uzun vade (EMA300), ADX gücü, MACD, RSI, Bollinger ve EMA20 birlikte puanlanır. Puan bilgi içindir; bot yalnızca geçmişte test edilmiş kurallarla girer.</div></div>` : ""}
     <div class="grid g4 mt">
-      <div class="stat"><div class="k">Mod</div><div class="v sm">${sel("botMode", live ? 1 : 0, [[0, "Sinyal (emir yok)"], [1, "Canlı (gerçek emir)"]])}</div><div class="d">${live ? (ag?.unlocked ? "terminal kilidi açık" : '<span class="neg">terminal kilitli</span>') : "yalnızca izler"}</div></div>
+      <div class="stat"><div class="k">Mod</div><div class="v sm">${sel("botMode", live ? 1 : 0, [[0, "Sinyal (emir yok)"], [1, "Canlı (gerçek emir)"]])}</div><div class="d">${live ? (ag?.unlocked ? "terminal kilidi açık" : '<span class="neg">terminal kilitli</span> · <a href="#cuzdan">Cüzdanlar\'da PIN ile aç</a>') : "yalnızca izler"}</div></div>
       <div class="stat"><div class="k">Bot sermayesi ($)</div><div class="v sm"><input id="botCap" data-num inputmode="decimal" value="${c.cap}" style="width:90px"></div><div class="d">hesabın en fazla bu kadarı kullanılır</div></div>
       <div class="stat"><div class="k">İşlem başına risk</div><div class="v sm">${sel("botRisk", c.risk, [0.0025, 0.005, 0.0075, 0.01, 0.015, 0.02].map(v => [v, "%" + PA.num(v * 100, 2) + (v === 0.0075 ? " (önerilen)" : "")]))}</div><div class="d">stop olursa ≈ ${PA.num(c.cap * c.risk, 2)} $ kayıp${c.cap * c.risk / 0.06 < 12 ? " (küçük sermayede emir en az 12–23 $, risk biraz artar)" : ""}</div></div>
       <div class="stat"><div class="k">Aynı anda pozisyon</div><div class="v sm">${sel("botMax", c.maxPos, [[1, "Tek pozisyon"], [2, "2"], [3, "3"], [4, "4 (önerilen)"], [6, "6"], [8, "8"]])}</div><div class="d">fazlası sırada bekler</div></div>
@@ -221,7 +221,7 @@ document.addEventListener("change", e => {
   if (id === "botRange") { B.cfg.range = v === "1"; save(); render(); }
 });
 /* zamanlayıcı: dakikada bir; yeni 4 saatlik mum kapanışından ≥ 1 dk sonra tur atar (arka plan sekmesinde de dakikada bir çalışır) */
-let tick = 0; setInterval(() => { if (B.cfg.on && Date.now() % IV >= 60e3) cycle(false); else if (PA.curTab?.() === "cuzdan") render(); if (B.cfg.on && B.cfg.mode === "canli" && ++tick % 2 === 0) watchTp(); }, 60e3);
-const base = PA.views.cuzdan; if (base) PA.views.cuzdan = () => { base(); render(); if (!B.sigAt || Date.now() - B.sigAt > 10 * 60e3) cycle(true, true); };
+let tick = 0; setInterval(() => { if (B.cfg.on && Date.now() % IV >= 60e3) cycle(false); else if (PA.curTab?.() === "bot") render(); if (B.cfg.on && B.cfg.mode === "canli" && ++tick % 2 === 0) watchTp(); }, 60e3);
+PA.views.bot = () => { render(); if (!B.sigAt || Date.now() - B.sigAt > 10 * 60e3) cycle(true, true); };
 setTimeout(() => { if (B.cfg.on) cycle(false); }, 8000);
 })();

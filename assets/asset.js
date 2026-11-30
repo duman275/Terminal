@@ -66,7 +66,7 @@ function connect(v, onTrade, store) {
     ws.onclose = () => clearInterval(ws._p); } catch { } };
   if (v.id.startsWith("hl")) open("wss://api.hyperliquid.xyz/ws", ws => ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "trades", coin: v.coin } })),
     m => { if (m.channel === "trades") for (const x of m.data || []) onTrade(+x.px, +x.px * +x.sz, x.side === "B" ? "buy" : "sell"); }, '{"method":"ping"}');
-  if (v.id === "lt") open("wss://mainnet.zklighter.elliot.ai/stream", ws => ws.send(JSON.stringify({ type: "subscribe", channel: "trade/" + v.mid })),
+  if (v.id === "lt") open("wss://mainnet.zklighter.elliot.ai/stream?readonly=true", ws => ws.send(JSON.stringify({ type: "subscribe", channel: "trade/" + v.mid })),
     m => { for (const t of m.trades || []) onTrade(+t.price, +t.usd_amount || +t.price * +t.size, t.is_maker_ask ? "buy" : "sell"); });
   if (v.id === "bnf") open(`wss://fstream.binance.com/market/stream?streams=${v.sym.toLowerCase()}@aggTrade`, () => { }, m => { if (m.e === "aggTrade") onTrade(+m.p, +m.p * +m.q, m.m ? "sell" : "buy"); });
   if (v.id === "bns") open(`wss://stream.binance.com:9443/ws/${v.sym.toLowerCase()}@aggTrade`, () => { }, m => { if (m.e === "aggTrade") onTrade(+m.p, +m.p * +m.q, m.m ? "sell" : "buy"); });

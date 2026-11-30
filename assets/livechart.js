@@ -16,7 +16,7 @@ const HL = "https://api.hyperliquid.xyz/info";
 const VC = new Proxy({}, { get: (_, k) => PA.exColor(k) });
 const RES = { "1m": [60e3, "1 dk", 1], "5m": [300e3, "5 dk", 2], "15m": [900e3, "15 dk", 5], "1h": [3600e3, "1 saat", 17], "4h": [14400e3, "4 saat", 67], "1d": [864e5, "1 gün", 400], "1w": [7 * 864e5, "1 hafta", 1100] };
 function sock(store, name, url, onopen, onmsg, ping, alive) {
-  if (store[name] && store[name].readyState <= 1) return;
+  if (store[name] && store[name].readyState <= 1) return; if (alive && !alive()) return;   /* sekme kapandıysa açma */
   try { const ws = store[name] = new WebSocket(url);
     ws.onopen = () => { ws.ok = true; onopen(ws); if (ping) ws._p = setInterval(() => { try { ws.send(ping); } catch { } }, 20000); };
     ws.onmessage = ev => { if (ev.data === "pong") return; let m; try { m = (x => x && x.stream && x.data !== undefined ? x.data : x)(JSON.parse(ev.data)); } catch { return; } onmsg(m); };

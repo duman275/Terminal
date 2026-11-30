@@ -110,8 +110,8 @@ function setBook(ob, reset) { if (reset) { LS.bids.clear(); LS.asks.clear(); }
 let ltRaf = 0; const ltSoon = () => { if (ltRaf) return; ltRaf = setTimeout(() => { ltRaf = 0; renderLt(); }, 200); };
 function ltWs() {
   if (LS.sock && LS.sock.readyState <= 1) return;
-  try { const ws = LS.sock = new WebSocket("wss://mainnet.zklighter.elliot.ai/stream");
-    ws.onopen = () => { LS.ws = "ok"; for (const ch of ["order_book/4098", "trade/4098", "market_stats/4098"]) ws.send(JSON.stringify({ type: "subscribe", channel: ch })); };
+  try { const ws = LS.sock = new WebSocket("wss://mainnet.zklighter.elliot.ai/stream?readonly=true");
+    ws.onopen = () => { LS.ws = "ok"; LS.fails = 0; for (const ch of ["order_book/4098", "trade/4098", "market_stats/4098"]) ws.send(JSON.stringify({ type: "subscribe", channel: ch })); };
     ws.onmessage = m => { let d; try { d = JSON.parse(m.data); } catch { return; } const ty = d.type || "";
       if (ty === "ping") { ws.send(JSON.stringify({ type: "pong" })); return; }
       if (d.order_book) setBook(d.order_book, /subscribed/.test(ty));
@@ -119,7 +119,7 @@ function ltWs() {
       if (d.market_stats) { LS.stats = { ...(LS.stats || {}), ...d.market_stats }; }
       ltSoon(); };
     ws.onerror = () => { LS.ws = "fail"; };
-    ws.onclose = () => { if (LS.sock === ws) { LS.sock = null; if (LS.ws === "ok") LS.ws = "closed"; setTimeout(() => { if (PA.curTab?.() === "var" && !document.hidden) ltWs(); }, 3000); } };
+    ws.onclose = () => { if (LS.sock === ws) { LS.sock = null; if (LS.ws === "ok") LS.ws = "closed"; LS.fails = (LS.fails || 0) + 1; setTimeout(() => { if (PA.curTab?.() === "var" && !document.hidden) ltWs(); }, Math.min(60000, 3000 * 2 ** Math.min(5, LS.fails - 1))); } };   /* artan bekleme: 3, 6, 12 … 60 sn */
   } catch { LS.ws = "fail"; }
 }
 async function ltRest() { // ilk görüntü ve WebSocket yoksa yedek

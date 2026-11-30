@@ -27,9 +27,9 @@ const MODELS = {
     d: "ADX ≥ 15 ve uzun vade (EMA300) aynı yönde, stop 3 × ATR, yarısı 2R'de kâr + stop girişe. Backtest (risk %1): işlemlerin %28'i kârlı, +%44, en büyük düşüş %10; ilk/ikinci yarı +%27 / +%14 (ikinci yarıda zayıfladı)." },
   q8: { n: "8 majör · en fazla 4 pozisyon", c: { coins: ["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "BNB", "SUI"], maxPos: 4, k: 3, tp: 1, adxMin: 20, htf: true, risk: 0.0075 , maxLoss: 0, dls: 0.03 },
     d: "8 majör, ADX ≥ 20 + uzun vade, stop 3 × ATR, yarısı 1R'de kâr. Backtest (risk %0,75): işlemlerin %45'i kârlı, +%92, en büyük düşüş %9,5. Bu modelde BTC ve HYPE son dönemde zayıftı." } };
-const REC = { model: "q4b", ...MODELS.q4b.c, lev: 3, range: false, dls: 0.03, filt: true };
-const DEF = { on: false, mode: "sinyal", cap: 100, maxOrder: 150, fast: 20, slow: 100, ...REC };
-const load = () => { try { const v = JSON.parse(localStorage.getItem(K) || "{}"); const cfg = { ...DEF, ...(v.cfg || {}) }; if (cfg.ver !== 3) Object.assign(cfg, structuredClone(REC), { ver: 3 }); return { cfg, st: v.st || { owned: {} }, log: v.log || [] }; } catch { return { cfg: { ...DEF }, st: { owned: {} }, log: [] }; } };
+const REC = { model: "s2", ...MODELS.s2.c, cap: 20, lev: 3, range: false, filt: true };   // varsayılan: küçük hesap SOL+ETH, 20 $
+const DEF = { on: false, mode: "sinyal", cap: 20, maxOrder: 150, fast: 20, slow: 100, ...REC };
+const load = () => { try { const v = JSON.parse(localStorage.getItem(K) || "{}"); const cfg = { ...DEF, ...(v.cfg || {}) }; if (cfg.ver !== 4) Object.assign(cfg, structuredClone(REC), { ver: 4 }); return { cfg, st: v.st || { owned: {} }, log: v.log || [] }; } catch { return { cfg: { ...DEF }, st: { owned: {} }, log: [] }; } };
 const B = PA.bot = load(); B.sig = {}; B.busy = false;
 const save = () => { try { localStorage.setItem(K, JSON.stringify({ cfg: B.cfg, st: B.st, log: B.log.slice(0, 200) })); } catch { } };
 const utc = t => new Date(t).toISOString().slice(5, 16).replace("T", " ") + " UTC";

@@ -116,3 +116,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v177:** `acctEq` artık engellemez (perp + spot USDC; emir borsaya gider). Emir hatası tam metniyle "Hemen işlem aç" kutusunda (`B.lastErr`, 1 sa) ve kayıtta; teminat / API cüzdanı hatalarında çözüm yazar.
 
 **v178:** "Tek teminatı aç": önce işlem anahtarıyla `agentSetAbstraction` "u"; reddedilirse ve tarayıcıda cüzdan varsa ana cüzdanla `userSetAbstraction` "unifiedAccount" (SDK değerleri: unifiedAccount/portfolioMargin/disabled; ajan: u/p/i). Cüzdan yoksa açık hata + Spot→Perps önerisi. Teminat modu göstergesi portfolioMargin'i de tek teminat sayar.
+
+**v179:** "SOL SHORT aç" düğmesi pasif değil; terminal yok / kilitli / mod sinyal ise tıklayınca nedenini ve çözümü `alert` ile söyler.

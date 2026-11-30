@@ -9,7 +9,7 @@
 (() => {
 const { $, esc } = PA; const X = PA.hlx;
 const K = "pa-bot", IV = 14_400_000;
-const DEF = { on: false, mode: "sinyal", coins: ["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "BNB", "SUI"], cap: 100, risk: 0.005, k: 3, maxPos: 4, lev: 3, maxOrder: 150, dls: 0.03, fast: 20, slow: 100 };
+const DEF = { on: false, mode: "sinyal", coins: ["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "BNB", "SUI"], cap: 100, risk: 0.005, k: 3, maxPos: 4, lev: 3, maxOrder: 150, dls: 0.03, fast: 20, slow: 100, tp: 1 };   // tp: yarısını kaç R'de kâr al (0 = kapalı), sonra stop başabaşa
 const load = () => { try { const v = JSON.parse(localStorage.getItem(K) || "{}"); return { cfg: { ...DEF, ...(v.cfg || {}) }, st: v.st || { owned: {} }, log: v.log || [] }; } catch { return { cfg: { ...DEF }, st: { owned: {} }, log: [] }; } };
 const B = PA.bot = load(); B.sig = {}; B.busy = false;
 const save = () => { try { localStorage.setItem(K, JSON.stringify({ cfg: B.cfg, st: B.st, log: B.log.slice(0, 200) })); } catch { } };
@@ -45,7 +45,7 @@ async function cycle(force, sigOnly) {
     const day = new Date().toISOString().slice(0, 10); if (B.st.day !== day) { B.st.day = day; B.st.sod = eq; B.st.paused = false; }
     const own = B.st.owned || (B.st.owned = {}); const pos = c => S.positions.find(p => p.coin === c && !p.dex);
     /* borsada stop ile kapanmış olanlar */
-    for (const c of Object.keys(own)) if (!pos(c)) { say(`${c} pozisyonu kapanmış (stop ya da elle): bot kaydından çıkarıldı`, true); delete own[c]; }
+    for (const c of Object.keys(own)) if (!pos(c)) { say(`${c} pozisyonu kapanmış (${own[c].half ? "kalan yarı başabaş/stop" : "stop ya da elle"}): bot kaydından çıkarıldı`, true); await cancelTrig(c); delete own[c]; }
     /* günlük zarar sınırı */
     if (!B.st.paused && eq < B.st.sod * (1 - B.cfg.dls)) {
       for (const c of Object.keys(own)) { try { await X.close(c, 1, 0.01); await cancelTrig(c); } catch (e) { say(`HATA ${c} kapatılamadı: ${e.message}`, true); } delete own[c]; }
@@ -63,7 +63,8 @@ async function cycle(force, sigOnly) {
       if (pos(s.coin)) { continue; }                                         // senin elle açtığın pozisyona dokunma
       const mid = await X.mid(s.coin);
       const q = Math.min(eq * B.cfg.risk / s.sd, Math.max(0, eq * B.cfg.lev - used) / mid, B.cfg.maxOrder / mid);
-      let qq = q; if (qq * mid < 12) { const q2 = 12 / mid; if (q2 * s.sd <= eq * B.cfg.risk * 3 && q2 * mid <= Math.max(0, eq * B.cfg.lev - used)) qq = q2; else continue; } // borsa en az ~10 $ ister: küçük sermayede risk en fazla 3 katına çıkabilir
+      const minN = B.cfg.tp ? 23 : 12;                                      // kısmi kâr alınacaksa yarısı da ≥ ~11 $ olmalı
+      let qq = q; if (qq * mid < minN) { const q2 = minN / mid; if (q2 * s.sd <= eq * B.cfg.risk * 3 && q2 * mid <= Math.max(0, eq * B.cfg.lev - used)) qq = q2; else continue; } // borsa en az ~10 $ ister: küçük sermayede risk en fazla 3 katına çıkabilir
       const q0 = qq;
       try {
         await X.leverage(s.coin, B.cfg.lev, true).catch(() => { });
@@ -71,6 +72,9 @@ async function cycle(force, sigOnly) {
         const f = r.res?.data?.statuses?.[0]?.filled;
         if (!f) { say(`${s.coin}: piyasa emri dolmadı, atlandı`); await cancelTrig(s.coin); continue; }
         own[s.coin] = { d: s.dir, q: +f.totalSz, entry: +f.avgPx, stop, t: Date.now() }; used += +f.totalSz * +f.avgPx;
+        if (B.cfg.tp) { const tpx = +f.avgPx + s.dir * B.cfg.tp * s.sd;
+          try { await X.order({ coin: s.coin, buy: s.dir < 0, size: +f.totalSz / 2, kind: "limit", price: tpx, reduce: true }); own[s.coin].tp = tpx; }
+          catch (e) { say(`${s.coin}: kâr al emri konamadı (${e.message}); pozisyon yalnızca trend/stop ile yönetilecek`); } }
         say(`AÇ ${s.coin} ${s.dir > 0 ? "LONG" : "SHORT"} ${PA.num(+f.totalSz, 5)} (~${PA.num(+f.totalSz * +f.avgPx, 0)} $) @ ${PA.num(+f.avgPx, 4)}, stop ${PA.num(stop, 4)} (risk ~${PA.num(+f.totalSz * s.sd, 2)} $)`, true);
       } catch (e) {
         say(`HATA ${s.coin} açılamadı: ${e.message}`, true);
@@ -82,6 +86,16 @@ async function cycle(force, sigOnly) {
   } catch (e) { say("HATA tur: " + (e.message || e)); }
   finally { B.busy = false; render(); }
 }
+/* kısmi kâr alındı mı? (2 dakikada bir) → alındıysa stopu girişe çek */
+async function watchTp() {
+  const own = B.st.owned || {}; const pend = Object.keys(own).filter(c => own[c].tp && !own[c].half); if (!pend.length || B.busy) return;
+  const ag = X.agent(); if (!ag?.unlocked) return;
+  try { const S = await X.state(ag.user);
+    for (const c of pend) { const p = S.positions.find(p => p.coin === c && !p.dex); if (!p) continue;
+      if (Math.abs(p.szi) <= own[c].q * 0.6) { await cancelTrig(c); await X.tpsl(c, null, own[c].entry); own[c].half = true; own[c].stop = own[c].entry; own[c].q = Math.abs(p.szi);
+        say(`${c}: yarısı kârla kapandı (${PA.num(own[c].tp, 4)}), kalan yarının stopu girişe çekildi (${PA.num(own[c].entry, 4)})`, true); save(); } }
+  } catch (e) { say(`HATA kâr al kontrolü: ${e.message}`); }
+}
 async function cancelTrig(coin) {
   try { const ag = X.agent(); const S = await X.state(ag.user); for (const o of S.orders.filter(o => o.coin === coin && (o.isTrigger || o.reduceOnly))) await X.cancel(coin, o.oid).catch(() => { }); } catch { }
 }
@@ -91,6 +105,12 @@ async function killAll() {
 }
 
 /* ---- arayüz ---- */
+/* backtest: 8 majör ~2 yıl, risk %0,5, en fazla 4 pozisyon, ücret/kayma/fonlama dahil (kripto-bot/bot/portfolio.py) */
+const PROF = {
+  1: { n: "Dengeli: yarısı 1R'de kâr, sonra stop girişe (önerilen)", d: "Fiyat stop mesafesi kadar lehine gidince yarısı kârla kapanır, kalan yarının stopu girişe çekilir. Backtest: işlemlerin %39'u kârlı, +%50, en büyük düşüş %8,6 (görülmemiş coinlerde %33 kârlı, +%14)." },
+  0: { n: "Saf trend: kâr alma yok (en yüksek getiri)", d: "Backtest: işlemlerin %28'i kârlı, +%85, en büyük düşüş %12,8 (görülmemiş coinlerde %22, +%24). Kazanç az sayıdaki büyük trendden gelir." },
+  2: { n: "Uzun hedef: yarısı 2R'de", d: "Backtest: işlemlerin %30'u kârlı, +%67, en büyük düşüş %9,3." },
+  0.5: { n: "Yüksek başarı: yarısı 0,5R'de (düşük kâr, önerilmez)", d: "Backtest: işlemlerin %55'i kârlı ama getiri yalnızca +%23; görülmemiş coinlerde %50 kârlı ve −%16 zarar. Yüksek başarı oranı burada kâr değil." } };
 function render() {
   const el = $("#botBox"); if (!el || PA.curTab?.() !== "cuzdan") return; if (el.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
   const c = B.cfg, own = B.st.owned || {}, ag = X.agent(); const next = (Math.floor(Date.now() / IV) + 1) * IV + 60e3;
@@ -98,15 +118,16 @@ function render() {
   const rows = c.coins.map(k => { const s = B.sig[k] || {}; const o = own[k];
     return `<tr><td><b>${esc(k)}</b></td><td class="${s.dir > 0 ? "pos" : s.dir < 0 ? "neg" : "sub"}">${s.err ? '<span class="sub">' + esc(s.err) + "</span>" : s.dir > 0 ? "LONG" : s.dir < 0 ? "SHORT" : "bekle"}</td>
       <td class="r">${s.px ? PA.num(s.px, s.px < 10 ? 4 : 2) : "—"}</td><td class="r">${s.sd ? PA.num(s.sd / s.px * 100, 1) + "%" : "—"}</td>
-      <td>${o ? `<b class="${o.d > 0 ? "pos" : "neg"}">${o.d > 0 ? "long" : "short"}</b> ${PA.num(o.q, 4)} @ ${PA.num(o.entry, 4)} <span class="sub">stop ${PA.num(o.stop, 4)}</span>` : '<span class="sub">—</span>'}</td></tr>`; }).join("");
+      <td>${o ? `<b class="${o.d > 0 ? "pos" : "neg"}">${o.d > 0 ? "long" : "short"}</b> ${PA.num(o.q, 4)} @ ${PA.num(o.entry, 4)} <span class="sub">stop ${PA.num(o.stop, 4)}${o.tp && !o.half ? " · kâr al " + PA.num(o.tp, 4) : o.half ? " · yarısı alındı" : ""}</span>` : '<span class="sub">—</span>'}</td></tr>`; }).join("");
   el.innerHTML = `<div class="flex"><h2 style="margin:0">Otomatik bot <span class="sub">4 saatlik trend · ${c.coins.length} majör</span></h2>
       <span class="pill ${c.on ? (live ? "bad" : "good") : ""}">${c.on ? (live ? "CANLI" : "sinyal modu") : "kapalı"}</span></div>
-    <p class="sub">Trend yönünde girer, trend dönünce çıkar; stop borsada durur. Backtest (~2 yıl, ücret dahil): 8 majörde +%85, en büyük düşüş %12,8; işlemlerin ~%25'i kazanır, kazanç az sayıdaki büyük trendden gelir. <b>Geçmiş, geleceği garanti etmez.</b></p>
+    <p class="sub">Trend yönünde girer, trend dönünce çıkar; stop borsada durur. ${PROF[c.tp]?.d || ""} <b>Geçmiş, geleceği garanti etmez.</b></p>
     <div class="grid g4 mt">
       <div class="stat"><div class="k">Mod</div><div class="v sm"><select id="botMode"><option value="sinyal"${!live ? " selected" : ""}>Sinyal (emir yok)</option><option value="canli"${live ? " selected" : ""}>Canlı (gerçek emir)</option></select></div><div class="d">${live ? (ag?.unlocked ? "terminal kilidi açık" : '<span class="neg">terminal kilitli</span>') : "yalnızca izler"}</div></div>
       <div class="stat"><div class="k">Bot sermayesi ($)</div><div class="v sm"><input id="botCap" data-num inputmode="decimal" value="${c.cap}" style="width:90px"></div><div class="d">hesabın en fazla bu kadarı kullanılır</div></div>
       <div class="stat"><div class="k">İşlem başına risk</div><div class="v sm"><select id="botRisk">${[0.0025, 0.005, 0.0075, 0.01].map(v => `<option value="${v}"${c.risk === v ? " selected" : ""}>%${PA.num(v * 100, 2)}</option>`).join("")}</select></div><div class="d">stop'a kadar ≈ ${PA.num(c.cap * c.risk, 2)} $${c.cap * c.risk / 0.06 < 12 ? " (küçük sermayede emir en az 12 $, risk biraz artar)" : ""}</div></div>
       <div class="stat"><div class="k">Sonraki tur</div><div class="v sm">${utc(next)}</div><div class="d">son: ${B.st.lastRun ? utc(B.st.lastRun) : "—"}${B.busy ? " · çalışıyor…" : ""}</div></div></div>
+    <div class="stat mt"><div class="k">Kâr alma / başarı oranı</div><div class="v sm"><select id="botTp">${Object.entries(PROF).map(([v, p]) => `<option value="${v}"${+v === c.tp ? " selected" : ""}>${p.n}</option>`).join("")}</select></div></div>
     <div class="row mt" style="gap:6px;flex-wrap:wrap">
       <button class="btn ${c.on ? "" : "pri"}" id="botOn">${c.on ? "Durdur" : "Başlat"}</button><button class="btn" id="botNow">Şimdi hesapla</button>
       ${Object.keys(own).length ? '<button class="btn" id="botKill" style="color:var(--neg)">Bot pozisyonlarını kapat ve durdur</button>' : ""}</div>
@@ -126,10 +147,11 @@ document.addEventListener("change", e => {
   const id = e.target.id;
   if (id === "botMode") { if (e.target.value === "canli" && B.cfg.on && !confirm("Canlı moda geçilsin mi? Bot gerçek emir verecek.")) { e.target.value = "sinyal"; return; } B.cfg.mode = e.target.value; save(); say("Mod: " + (B.cfg.mode === "canli" ? "CANLI" : "sinyal")); }
   if (id === "botCap") { const v = PA.parseNum(e.target.value); if (v >= 15) { B.cfg.cap = v; save(); render(); } }
+  if (id === "botTp") { B.cfg.tp = +e.target.value; save(); say("Kâr alma: " + PROF[B.cfg.tp].n); }
   if (id === "botRisk") { B.cfg.risk = +e.target.value; save(); render(); }
 });
 /* zamanlayıcı: dakikada bir; yeni 4 saatlik mum kapanışından ≥ 1 dk sonra tur atar */
-setInterval(() => { if (B.cfg.on && Date.now() % IV >= 60e3) cycle(false); else if (PA.curTab?.() === "cuzdan") render(); }, 60e3);
+let tick = 0; setInterval(() => { if (B.cfg.on && Date.now() % IV >= 60e3) cycle(false); else if (PA.curTab?.() === "cuzdan") render(); if (B.cfg.on && B.cfg.mode === "canli" && ++tick % 2 === 0) watchTp(); }, 60e3);
 const base = PA.views.cuzdan; if (base) PA.views.cuzdan = () => { base(); render(); if (!B.sigAt || Date.now() - B.sigAt > 10 * 60e3) cycle(true, true); };
 setTimeout(() => { if (B.cfg.on) cycle(false); }, 8000);
 })();

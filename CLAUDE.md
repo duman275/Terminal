@@ -104,3 +104,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v171:** Bot hazır modelleri (`MODELS`): q4b 4 coin en fazla 2 poz. dengeli (varsayılan; ADX≥15, stop 4 ATR, yarısı 1R, risk %1), q4a tek poz. başarı odaklı (ADX≥20+EMA300, 4 ATR, 1R), q4c 2 poz. yüksek kazanç (ADX≥20+EMA300, 2,5 ATR, TP yok), q8 8 majör. `cfg.adxMin`, `cfg.htf`; `cfg.ver` 3 göçü. Elle kullanım: "Bir kez çalıştır" (`cycle(true,false,true)`), tablodaki "Şimdi aç" (`openNow`, `enter`). watchTp canlı modda otomatik kapalıyken de çalışır.
 
 **v172:** model q4d: 4 coin en fazla 2 poz., ADX≥15 + EMA300, stop 3 ATR, yarısı 2R (%28 kârlı, +%44, düşüş %10; yarılar +%27/+%14).
+
+**v173:** küçük hesap modeli s2 (SOL+ETH, en küçük emir ~12 $, stop 3 ATR, TP yok, ADX≥20+EMA300, `maxLoss` 1 $, günlük sınır %10). `cfg.maxLoss`: en küçük emre izin veren işlem başına kayıp üst sınırı; TP yarısı 10 $ altına düşerse o pozisyonda TP konmaz.

@@ -15,15 +15,17 @@ const ALL = ["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "BNB", "SUI", "AVAX", "
 /* Hazır modeller: 144/108 ayarlık arama, ilk yarıda seçim, ikinci yarıda doğrulama (kripto-bot README); rakamlar ~2 yıl, ücret/kayma/fonlama dahil */
 const C4 = ["BTC", "ETH", "SOL", "HYPE"];
 const MODELS = {
-  q4b: { n: "4 coin · en fazla 2 pozisyon · dengeli (önerilen)", c: { coins: C4, maxPos: 2, k: 4, tp: 1, adxMin: 15, htf: false, risk: 0.01 },
+  s2: { n: "Küçük hesap (20–50 $) · SOL + ETH", c: { coins: ["SOL", "ETH"], maxPos: 2, k: 3, tp: 0, adxMin: 20, htf: true, risk: 0.01, maxLoss: 1, dls: 0.1 },
+    d: "Borsanın en küçük emri (~12 $) kullanılır; stop 3 × ATR (~%6) olduğundan işlem başına kayıp ~0,7 $ (20 $'ta sermayenin ~%3,5'i; en fazla 1 $). Yalnızca ADX ≥ 20 ve uzun vadeyle aynı yöndeki trende girer, kâr almaz, trend dönene kadar tutar. Backtest (SOL+ETH, ~2 yıl, bu risk düzeyinde): işlemlerin %30'u kârlı, getiri yüksek ama en büyük düşüş %47 — sermayenin yarısı geçici olarak gidebilir. Gün içi zarar sınırı %10." },
+  q4b: { n: "4 coin · en fazla 2 pozisyon · dengeli (önerilen)", c: { coins: C4, maxPos: 2, k: 4, tp: 1, adxMin: 15, htf: false, risk: 0.01 , maxLoss: 0, dls: 0.03 },
     d: "BTC, ETH, SOL, HYPE. ADX ≥ 15 olan trende girer, stop 4 × ATR, yarısı 1R'de kâr + stop girişe. Backtest (risk %1): işlemlerin %37'si kârlı, +%36, en büyük düşüş %8,6; ilk/ikinci yarı +%16 / +%17 (Sharpe 1,48 / 1,44)." },
-  q4a: { n: "4 coin · tek pozisyon · başarı odaklı", c: { coins: C4, maxPos: 1, k: 4, tp: 1, adxMin: 20, htf: true, risk: 0.01 },
+  q4a: { n: "4 coin · tek pozisyon · başarı odaklı", c: { coins: C4, maxPos: 1, k: 4, tp: 1, adxMin: 20, htf: true, risk: 0.01 , maxLoss: 0, dls: 0.03 },
     d: "Aynı anda tek pozisyon. ADX ≥ 20 ve uzun vade (EMA300) aynı yönde, stop 4 × ATR, yarısı 1R'de kâr. Backtest (risk %1): işlemlerin %41'i kârlı, +%21, en büyük düşüş %5,0; ilk/ikinci yarı +%10 / +%8." },
-  q4c: { n: "4 coin · en fazla 2 pozisyon · yüksek kazanç", c: { coins: C4, maxPos: 2, k: 2.5, tp: 0, adxMin: 20, htf: true, risk: 0.01 },
+  q4c: { n: "4 coin · en fazla 2 pozisyon · yüksek kazanç", c: { coins: C4, maxPos: 2, k: 2.5, tp: 0, adxMin: 20, htf: true, risk: 0.01 , maxLoss: 0, dls: 0.03 },
     d: "ADX ≥ 20 ve uzun vade aynı yönde, stop 2,5 × ATR, kâr alma yok (trend dönene kadar). Backtest (risk %1): işlemlerin yalnızca %30'u kârlı ama +%98, en büyük düşüş %15,6; ilk/ikinci yarı +%40 / +%42." },
-  q4d: { n: "4 coin · en fazla 2 pozisyon · uzun hedef (yarısı 2R)", c: { coins: C4, maxPos: 2, k: 3, tp: 2, adxMin: 15, htf: true, risk: 0.01 },
+  q4d: { n: "4 coin · en fazla 2 pozisyon · uzun hedef (yarısı 2R)", c: { coins: C4, maxPos: 2, k: 3, tp: 2, adxMin: 15, htf: true, risk: 0.01 , maxLoss: 0, dls: 0.03 },
     d: "ADX ≥ 15 ve uzun vade (EMA300) aynı yönde, stop 3 × ATR, yarısı 2R'de kâr + stop girişe. Backtest (risk %1): işlemlerin %28'i kârlı, +%44, en büyük düşüş %10; ilk/ikinci yarı +%27 / +%14 (ikinci yarıda zayıfladı)." },
-  q8: { n: "8 majör · en fazla 4 pozisyon", c: { coins: ["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "BNB", "SUI"], maxPos: 4, k: 3, tp: 1, adxMin: 20, htf: true, risk: 0.0075 },
+  q8: { n: "8 majör · en fazla 4 pozisyon", c: { coins: ["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "BNB", "SUI"], maxPos: 4, k: 3, tp: 1, adxMin: 20, htf: true, risk: 0.0075 , maxLoss: 0, dls: 0.03 },
     d: "8 majör, ADX ≥ 20 + uzun vade, stop 3 × ATR, yarısı 1R'de kâr. Backtest (risk %0,75): işlemlerin %45'i kârlı, +%92, en büyük düşüş %9,5. Bu modelde BTC ve HYPE son dönemde zayıftı." } };
 const REC = { model: "q4b", ...MODELS.q4b.c, lev: 3, range: false, dls: 0.03, filt: true };
 const DEF = { on: false, mode: "sinyal", cap: 100, maxOrder: 150, fast: 20, slow: 100, ...REC };
@@ -116,12 +118,17 @@ async function cycle(force, sigOnly, once) {
 /* tek giriş: risk/kaldıraç/üst sınıra göre büyüklük, stop emirle birlikte, isteğe bağlı yarım kâr al */
 async function enter(s, ctx) {
   const { ag, eq, own } = ctx;
-  const kind = s.ent ? "T" : "R", dir = s.ent || s.rdir, sd = kind === "T" ? s.sd : s.rsd, tp = kind === "T" ? B.cfg.tp : 0;
+  const kind = s.ent ? "T" : "R", dir = s.ent || s.rdir, sd = kind === "T" ? s.sd : s.rsd; let tp = kind === "T" ? B.cfg.tp : 0;
   const mid = await X.mid(s.coin);
   const room = Math.max(0, eq * B.cfg.lev - ctx.used);
   let q = Math.min(eq * B.cfg.risk / sd, room / mid, B.cfg.maxOrder / mid);
-  const minN = tp ? 23 : 12;                                                // borsa en az ~10 $ ister; kısmi kâr alınacaksa yarısı da
-  if (q * mid < minN) { const q2 = minN / mid; if (q2 * sd <= eq * B.cfg.risk * 3 && q2 * mid <= room) q = q2; else { say(`${s.coin}: emir çok küçük kalıyor (risk sınırı), atlandı`); return false; } }
+  const lossCap = Math.max(eq * B.cfg.risk * 3, B.cfg.maxLoss || 0);        // küçük hesapta: kullanıcının izin verdiği en fazla kayıp ($)
+  const fits = n => { const q2 = n / mid; return q2 * sd <= lossCap && q2 * mid <= room ? q2 : 0; };
+  if (q * mid < (tp ? 23 : 12)) {                                           // borsa en az ~10 $ ister; kısmi kâr alınacaksa yarısı da
+    let q2 = tp ? fits(23) : 0;
+    if (!q2 && (q2 = fits(12)) && tp) { tp = 0; say(`${s.coin}: hesap küçük, yarım kâr al yapılamaz; pozisyon trend/stop ile yönetilecek`); }
+    if (!q2) { say(`${s.coin}: en küçük emirde kayıp ~${PA.num(12 / mid * sd, 2)} $ olur, sınır ${PA.num(lossCap, 2)} $; atlandı ("İşlem başına en fazla kayıp"ı artırabilirsin)`, true); return false; }
+    q = q2; }
   try {
     await X.leverage(s.coin, Math.min(B.cfg.lev, 10), true).catch(() => { });
     const stop = mid - dir * sd; const r = await X.order({ coin: s.coin, buy: dir > 0, size: q, kind: "market", slip: 0.005, sl: stop });
@@ -214,12 +221,13 @@ function render() {
     <div class="grid g4 mt">
       <div class="stat"><div class="k">Mod</div><div class="v sm">${sel("botMode", live ? 1 : 0, [[0, "Sinyal (emir yok)"], [1, "Canlı (gerçek emir)"]])}</div><div class="d">${live ? (ag?.unlocked ? "terminal kilidi açık" : '<span class="neg">terminal kilitli</span> · <a href="#cuzdan">Cüzdanlar\'da PIN ile aç</a>') : "yalnızca izler"}</div></div>
       <div class="stat"><div class="k">Bot sermayesi ($)</div><div class="v sm"><input id="botCap" data-num inputmode="decimal" value="${c.cap}" style="width:90px"></div><div class="d">hesabın en fazla bu kadarı kullanılır</div></div>
-      <div class="stat"><div class="k">İşlem başına risk</div><div class="v sm">${sel("botRisk", c.risk, [0.0025, 0.005, 0.0075, 0.01, 0.015, 0.02].map(v => [v, "%" + PA.num(v * 100, 2) + ""]))}</div><div class="d">stop olursa ≈ ${PA.num(c.cap * c.risk, 2)} $ kayıp${c.cap * c.risk / 0.06 < 12 ? " (küçük sermayede emir en az 12–23 $, risk biraz artar)" : ""}</div></div>
+      <div class="stat"><div class="k">İşlem başına risk</div><div class="v sm">${sel("botRisk", c.risk, [0.0025, 0.005, 0.0075, 0.01, 0.015, 0.02].map(v => [v, "%" + PA.num(v * 100, 2) + ""]))}</div><div class="d">stop olursa ≈ ${PA.num(c.cap * c.risk, 2)} $ kayıp${c.cap < 60 ? ` · <b>küçük hesap:</b> en küçük emir ~12 $, gerçek kayıp ~0,7–1 $ (%${PA.num(0.8 / c.cap * 100, 0)})` : ""}</div></div>
       <div class="stat"><div class="k">Aynı anda pozisyon</div><div class="v sm">${sel("botMax", c.maxPos, [[1, "Tek pozisyon"], [2, "2"], [3, "3"], [4, "4"], [6, "6"], [8, "8"]])}</div><div class="d">fazlası sırada bekler</div></div>
       <div class="stat"><div class="k">Kaldıraç (üst sınır)</div><div class="v sm">${sel("botLev", c.lev, [1, 2, 3, 5, 10].map(v => [v, v + "x" + (v === 3 ? " (önerilen)" : "")]))}</div><div class="d">toplam pozisyon ≤ sermaye × ${c.lev}</div></div>
       <div class="stat"><div class="k">Stop mesafesi</div><div class="v sm">${sel("botK", c.k, [[2, "2 × ATR (dar)"], [2.5, "2,5 × ATR"], [3, "3 × ATR"], [4, "4 × ATR (geniş)"]])}</div><div class="d">ATR = son 14 mumun ortalama oynaklığı</div></div>
-      <div class="stat"><div class="k">Günlük zarar sınırı</div><div class="v sm">${sel("botDls", c.dls, [[0.02, "%2"], [0.03, "%3 (önerilen)"], [0.05, "%5"], [0.1, "%10"]])}</div><div class="d">aşılınca kapatır, gün sonuna kadar durur</div></div>
-      <div class="stat"><div class="k">Tek emir üst sınırı ($)</div><div class="v sm"><input id="botMaxO" data-num inputmode="decimal" value="${c.maxOrder}" style="width:90px"></div><div class="d">güvenlik kilidi</div></div></div>
+      <div class="stat"><div class="k">Günlük zarar sınırı</div><div class="v sm">${sel("botDls", c.dls, [[0.02, "%2"], [0.03, "%3"], [0.05, "%5"], [0.1, "%10 (küçük hesap)"], [0.2, "%20"]])}</div><div class="d">aşılınca kapatır, gün sonuna kadar durur</div></div>
+      <div class="stat"><div class="k">Tek emir üst sınırı ($)</div><div class="v sm"><input id="botMaxO" data-num inputmode="decimal" value="${c.maxOrder}" style="width:90px"></div><div class="d">güvenlik kilidi</div></div>
+      <div class="stat"><div class="k">İşlem başına en fazla kayıp ($)</div><div class="v sm"><input id="botMaxL" data-num inputmode="decimal" value="${c.maxLoss || 0}" style="width:90px"></div><div class="d">küçük hesapta en küçük emre izin verir (0 = risk × 3)</div></div></div>
     <div class="grid g2 mt">
       <div class="stat"><div class="k">Giriş filtresi</div><div class="v sm">${sel("botFilt", c.filt === false ? 0 : 1, [[1, `Açık: ADX ≥ ${c.adxMin ?? 20}${c.htf !== false ? " + uzun vade onayı" : ""}`], [0, "Kapalı: her trend sinyaline gir"]])}</div><div class="d">Eşikler modelden gelir.</div></div>
       <div class="stat"><div class="k">Kâr al (TP)</div><div class="v sm">${sel("botTp", c.tp, Object.entries(PROF).map(([v, p]) => [v, p.n]))}</div><div class="d">8 majör, filtresiz trendde: ${PROF[c.tp]?.d || ""}</div></div>
@@ -253,6 +261,7 @@ document.addEventListener("change", e => {
   const id = e.target.id, v = e.target.value;
   if (id === "botMode") { if (v === "1" && B.cfg.on && !confirm("Canlı moda geçilsin mi? Bot gerçek emir verecek.")) { e.target.value = "0"; return; } B.cfg.mode = v === "1" ? "canli" : "sinyal"; save(); say("Mod: " + (B.cfg.mode === "canli" ? "CANLI" : "sinyal")); return; }
   if (id === "botCap") { const n = PA.parseNum(v); if (n >= 15) { B.cfg.cap = n; save(); render(); } return; }
+  if (id === "botMaxL") { const n = PA.parseNum(v); if (n >= 0) { B.cfg.maxLoss = n; save(); render(); } return; }
   if (id === "botMaxO") { const n = PA.parseNum(v); if (n >= 12) { B.cfg.maxOrder = n; save(); render(); } return; }
   const map = { botTp: "tp", botRisk: "risk", botMax: "maxPos", botLev: "lev", botK: "k", botDls: "dls" };
   if (map[id]) { B.cfg[map[id]] = +v; save(); render(); if (id === "botK") cycle(true, true); return; }

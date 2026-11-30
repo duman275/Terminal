@@ -326,7 +326,8 @@ PA.metricCache = {};
 let lbFresh = null, lbAt = 0;
 async function lbFiles(force) { const lb = M.markets?.metric?.leaderboard; if (!lb) return null;
   if (lbFresh && (!force || Date.now() - lbAt < 6 * 3600e3)) return { ...lb, files: lbFresh };
-  if (!force) return lb; lbAt = Date.now();
+  const stale = !lb.generatedAt || Date.now() / 1000 - lb.generatedAt > 12 * 3600;   /* günlük dosyadaki harita 12 saatten eskiyse sıralama da eskidir: güncelini al */
+  if (!force && !stale) return lb; if (Date.now() - lbAt < 6 * 3600e3 && !lbFresh && !force) return lb; lbAt = Date.now();
   try { const an = await getJSON(lb.base + "/analytics.json"); const f = an?.walletLookup?.files; if (f) lbFresh = f; } catch { }
   return lbFresh ? { ...lb, files: lbFresh } : lb; }
 PA.metricWallet = async (addr, retry) => {

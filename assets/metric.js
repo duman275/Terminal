@@ -47,6 +47,22 @@ function calib() { // gerçek puan / hacim payı tahmini oranı (geçmiş haftal
 }
 function protoVolWeek(end) { const h = M.metricData?.history || []; const r = h.find(x => x.d >= end) || h[h.length - 1]; return r?.vol7 || M.metricData?.total?.vol7 || null; }
 
+/* ---------- haftalık puan tahmini (veriden çıkarılan model, resmi değil) ----------
+   1 Mn puan/hafta, hacim payına göre dağıtılıyor ve tam sayıya yuvarlanıyor gibi görünüyor: 7 günlük protokol hacmi ÷ 1 Mn = puan başına hacim
+   (2026-11-29: ~1.770 $); haftalık hacmi ~yarım puanın altında kalan cüzdan 0 alıyor (16.179 puan alan cüzdan = haftalık hacmi ≥ ~1.200 $ olanlar).
+   LP katkısı: topluluk tahmini 1.000 $ LP ≈ haftada 40–50 puan; burada varsayılan 30, gerçek haftalarla ayarlanabilir. */
+const wkStart = () => { const e = weekEnd(Date.now()); return e.getTime() - 7 * 864e5; };
+function weekModel() {
+  const lb = M.markets?.metric?.leaderboard; const pv = lb?.scopes?.["0"]?.["7d"]?.totalVolumeUsd || totals()?.vol7 || 0; const ppt = pv ? pv / 1e6 : null;
+  const t0 = wkStart(), now = Date.now(), frac = Math.min(1, (now - t0) / (7 * 864e5)); let vol = 0, n = 0, lpUsd = 0;
+  for (const w of ST().wallets) for (const id of Object.keys(CH)) { const st = LP[w.address + "@" + id]; if (!st) continue;
+    for (const x of st.swaps || []) if (x.t >= t0) { vol += x.usd || 0; n++; } for (const q of Object.values(st.pos || {})) if (q.open) lpUsd += q.usd || 0; }
+  const kL = +ST().kL || 30; const trade = ppt ? vol / ppt : 0, lp = lpUsd / 1000 * kL * frac;
+  let lb7 = 0, lb1 = 0, lbLp = 0, lbOk = false; for (const w of ST().wallets) { const sc = L.q[w.address]?.r?.scopes?.["0"]; if (!sc) continue; lbOk = true; lb7 += +sc.d7?.volumeUsd || 0; lb1 += +sc.d1?.volumeUsd || 0; lbLp += +sc.lp?.activeUsd || 0; }
+  const noHist = ST().wallets.some(w => LP[w.address + "@56"]?.noHist);
+  return { ppt, vol, n, lpUsd, kL, trade, lp, est: trade + lp, frac, t0, end: t0 + 7 * 864e5, lb7, lb1, lbLp, lbOk, noHist, lbAsOf: M.markets?.metric?.leaderboard?.asOf };
+}
+
 /* ---------- canlı protokol verisi ---------- */
 async function live() {
   if (L.busy) return; L.busy = true;
@@ -130,15 +146,19 @@ const SWAP = "0x9734819749a91fc3be03ea83205f924ee08479bd3f0da48efc91d94d050cac1e
 const CH = { 1: { name: "Ethereum", rpc: ["https://ethereum-rpc.publicnode.com"], ex: "https://etherscan.io", every: 12e3, maxAddr: 10, span: 50000, bt: 12 },
   56: { name: "BNB", rpc: ["https://bsc-rpc.publicnode.com", "https://bsc.drpc.org", "https://1rpc.io/bnb", "https://bsc-dataseed.bnbchain.org"], ex: "https://bscscan.com", every: 4e3, maxAddr: 10, span: 10000, bt: 0.45, feedTop: 30 },
   4663: { name: "Robinhood", rpc: ["https://rpc.mainnet.chain.robinhood.com"], ex: "https://robinhoodchain.blockscout.com", every: 4e3, maxAddr: 500, span: 100000, bt: 0.111 } };
+/* Kullanıcının kendi (ücretsiz anahtarlı) BNB RPC adresi: yalnızca bu cihazda (localStorage "pa-mt-bnbrpc"), yedeğe/depoya girmez.
+   Anahtarsız ücretsiz BNB sunucuları geçmiş kayıt vermiyor (2026-11-30 testi: publicnode birkaç saat, drpc/1rpc/dataseed limit, ankr anahtar istiyor). */
+const BK = "pa-mt-bnbrpc"; const myRpc = () => { try { const u = localStorage.getItem(BK) || ""; return /^https:\/\/[^\s"'<>]+$/.test(u) ? u : ""; } catch { return ""; } };
+if (myRpc()) CH[56].rpc = [myRpc(), ...CH[56].rpc.filter(u => u !== myRpc())];
 const F = PA.mtFeed = PA.mtFeed || { trades: [], last: {}, st: {}, min: 1000, ch: "all", busy: {}, seen: new Set() };
 const s128 = x => x >= (1n << 127n) ? x - (1n << 128n) : x;
 async function chainLogs(id, from, to, topics, addrs) { // adres sınırına ve blok aralığı sınırına göre böler
   const c = CH[id]; const out = []; const list = addrs || pools().filter(p => p.chainId === id).map(p => p.pool);
   if (id !== 1) { /* BNB/Robinhood: istekler 3'erli paralel (BNB'de istek başına 10 adres, 10.000 blok sınırı) */
     const qs = []; for (let a = from; a <= to; a += c.span) { const b = Math.min(to, a + c.span - 1); for (let i = 0; i < list.length; i += c.maxAddr) qs.push({ fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16), address: list.slice(i, i + c.maxAddr), topics }); }
-    const recent = (HEAD[id]?.n || 0) - Math.round(1.5 * 86400 / c.bt); const hist = id === 56 && parseInt(qs[0]?.fromBlock || "0x0", 16) < recent ? await histRpc(id) : null;
+    const recent = (HEAD[id]?.n || 0) - Math.round((id === 56 ? 2 * 3600 : 1.5 * 86400) / c.bt);   /* BNB publicnode yalnızca son birkaç saati tutuyor */ const hist = id === 56 && parseInt(qs[0]?.fromBlock || "0x0", 16) < recent ? await histRpc(id) : null;
     if (id === 56 && parseInt(qs[0]?.fromBlock || "0x0", 16) < recent && !hist) throw new Error("NOHIST");
-    let k = 0; await Promise.all(Array.from({ length: Math.min(qs.length, id === 56 ? 3 : 2) }, async () => { while (k < qs.length) { const q = qs[k++]; out.push(...(await crpc(id, "eth_getLogs", [q], parseInt(q.toBlock, 16) < recent ? hist : null) || [])); if (id === 56) await new Promise(r => setTimeout(r, 60)); } }));
+    let k = 0; await Promise.all(Array.from({ length: Math.min(qs.length, id === 56 ? 3 : 2) }, async () => { while (k < qs.length) { const q = qs[k++]; out.push(...(await logsSplit(id, q, parseInt(q.toBlock, 16) < recent || id === 56 && myRpc() ? hist || myRpc() || null : null))); if (id === 56) await new Promise(r => setTimeout(r, 60)); } }));
     return out; }
   for (let a = from; a <= to; a += c.span) { const b = Math.min(to, a + c.span - 1);
     for (let i = 0; i < list.length; i += c.maxAddr) { const q = { fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16), address: list.slice(i, i + c.maxAddr), topics };
@@ -152,12 +172,16 @@ async function chainLogs(id, from, to, topics, addrs) { // adres sınırına ve 
    Yedek sunucular, en hacimli havuzda 10 gün önceki bir aralıkla yoklanır; kayıt döndüren ilk sunucu geçmiş için kullanılır (1 gün hatırlanır). */
 const HK = "pa-mt-hist";
 async function histRpc(id) { const c = CH[id]; if (c.hist !== undefined && Date.now() - (c.histAt || 0) < 6 * 3600e3) return c.hist;
-  try { const m = JSON.parse(localStorage.getItem(HK) || "{}")[id]; if (m && Date.now() - m.at < 864e5 && c.rpc.includes(m.u)) { c.hist = m.u; c.histAt = m.at; return c.hist; } } catch { }
+  try { const m = JSON.parse(localStorage.getItem(HK) || "{}")[id]; if (m && Date.now() - m.at < 864e5 && c.rpc.includes(m.u) && (!myRpc() || m.u === myRpc())) { c.hist = m.u; c.histAt = m.at; return c.hist; } } catch { }
   const busy = pools().filter(p => p.chainId === id).sort((a, b) => b.vol24 - a.vol24).slice(0, 10).map(p => p.pool); const head = HEAD[id]?.n || await headOf(id);
   const a = head - Math.round(10 * 86400 / c.bt); let found = null;
-  for (const u of c.rpc) { try { const r = await crpc(id, "eth_getLogs", [{ fromBlock: "0x" + a.toString(16), toBlock: "0x" + (a + 1500).toString(16), address: busy, topics: [SWAP] }], u); if (r?.length) { found = u; break; } } catch { } }
+  for (const u of [...new Set([myRpc(), ...c.rpc].filter(Boolean))]) { try { const r = await crpc(id, "eth_getLogs", [{ fromBlock: "0x" + a.toString(16), toBlock: "0x" + (a + 1500).toString(16), address: busy, topics: [SWAP] }], u); if (r?.length) { found = u; break; } } catch { } }
   c.hist = found; c.histAt = Date.now(); if (found) try { const m = JSON.parse(localStorage.getItem(HK) || "{}"); m[id] = { u: found, at: Date.now() }; localStorage.setItem(HK, JSON.stringify(m)); } catch { }
   return found; }
+async function logsSplit(id, q, only, depth = 0) {   /* sunucunun blok aralığı sınırı küçükse aralığı ikiye bölerek dene */
+  try { return await crpc(id, "eth_getLogs", [q], only) || []; }
+  catch (e) { const a = parseInt(q.fromBlock, 16), b = parseInt(q.toBlock, 16); if (depth > 4 || b - a < 50 || !/range|limit|exceed|too many|large|block/i.test(e.message || "")) throw e;
+    const m = Math.floor((a + b) / 2); return [...await logsSplit(id, { ...q, toBlock: "0x" + m.toString(16) }, only, depth + 1), ...await logsSplit(id, { ...q, fromBlock: "0x" + (m + 1).toString(16) }, only, depth + 1)]; } }
 async function crpc(id, method, params, only) { let err; const L2 = only ? [only] : CH[id].rpc, s0 = only ? 0 : CH[id].ok || 0; for (const u of [...L2.slice(s0), ...L2.slice(0, s0)]) for (let k = 0; k < (L2.length > 1 ? 2 : 3); k++) { if (k) await new Promise(r => setTimeout(r, 1200 * k)); try { const j = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then(r => r.json()); if (j.error) throw new Error(j.error.message); if (!only) CH[id].ok = L2.indexOf(u); return j.result; } catch (e) { err = e; if (!/429|many|rate|limit|fetch|network/i.test(e.message || "")) break; } } throw err; }
 const HEAD = PA.mtHead = PA.mtHead || {}; // zincir başına son blok ve zaman damgası (log zamanını tahmin için)
 const tsOf = (id, lg) => lg.blockTimestamp ? parseInt(lg.blockTimestamp, 16) * 1000 : HEAD[id] ? HEAD[id].t - (HEAD[id].n - parseInt(lg.blockNumber, 16)) * CH[id].bt * 1000 : Date.now();
@@ -396,7 +420,7 @@ function renderLp() {
       ${Object.entries(CH).map(([id, c]) => { const st = LP[w.address.toLowerCase() + "@" + id]; if (!st) return `<tr><td><b>${c.name}</b></td><td colspan="7" class="sub">taranıyor…</td></tr>`;
         const s7 = st.swaps.filter(x => now - x.t < 7 * 864e5), s30 = st.swaps.filter(x => now - x.t < 30 * 864e5); const op = Object.values(st.pos).filter(q => q.open);
         return `<tr><td><b>${c.name}</b></td><td class="r">${st.cover ? PA.num(st.cover / 864e5, 1) + " gün" : "…"}</td><td class="r">${s7.length}</td><td class="r">${s30.length}</td><td class="r">${PA.big(s30.reduce((a2, x) => a2 + (x.usd || 0), 0))}</td>
-          <td class="r">${op.length}</td><td class="r">${PA.big(op.reduce((a2, q) => a2 + (q.usd || 0), 0))}</td><td class="${st.err ? "neg" : "pos"} sub" style="white-space:nowrap" title="${esc(st.err || "")}">${st.err ? "hata, yeniden denenecek" + `<div class="sub" style="white-space:normal;max-width:220px">${esc(String(st.err).slice(0, 80))}</div>` : st.pending ? "taranıyor (" + st.pending + " işlem)" : st.noHist ? '<span class="neg">geçmiş alınamadı</span><div class="sub" style="white-space:normal;max-width:220px">ücretsiz BNB sunucuları yalnızca son ~2 günü veriyor; daha eski işlem/pozisyon görünmez</div>' : "tamam"}</td></tr>`; }).join("")}</table></div>`; }
+          <td class="r">${op.length}</td><td class="r">${PA.big(op.reduce((a2, q) => a2 + (q.usd || 0), 0))}</td><td class="${st.err ? "neg" : "pos"} sub" style="white-space:nowrap" title="${esc(st.err || "")}">${st.err ? "hata, yeniden denenecek" + `<div class="sub" style="white-space:normal;max-width:220px">${esc(String(st.err).slice(0, 80))}</div>` : st.pending ? "taranıyor (" + st.pending + " işlem)" : st.noHist ? '<span class="neg">geçmiş alınamadı</span><div class="sub" style="white-space:normal;max-width:220px">ücretsiz BNB sunucuları yalnızca son birkaç saati veriyor; aşağıdaki "BNB geçmişi için kendi sunucun" ayarına ücretsiz bir adres ekle</div>' : "tamam"}</td></tr>`; }).join("")}</table></div>`; }
   allSw.sort((a, b) => b.t - a.t);
   el.innerHTML = `${L.lpProg ? `<div class="note">${CH[L.lpProg.id].name} geçmişi taranıyor: %${L.lpProg.pct}…</div>` : ""}
     <div class="grid g4"><div class="stat"><div class="k">Açık LP pozisyonu</div><div class="v sm">${open.length}</div><div class="d">${PA.big(open.reduce((s, q) => s + (q.usd || 0), 0))}</div></div>
@@ -407,7 +431,8 @@ function renderLp() {
     ${Object.entries(CH).map(([id, c]) => { const list = open.filter(q => q.chain === +id); const anySt = ST().wallets.some(w => LP[w.address + "@" + id]);
       const tot = list.reduce((a2, q) => a2 + (q.usd || 0), 0);
       const head = `<div class="flex mt" style="border-bottom:1px solid var(--line);padding-bottom:3px"><b>${c.name}</b><span class="sub">${list.length ? `${list.length} pozisyon · ${PA.big(tot)} · ${list.filter(q => q.inRange).length} aralıkta` : anySt ? "açık LP yok" : "taranıyor…"}${HEAD[id] ? ` · blok ${Math.max(0, Math.round((now - HEAD[id].t) / 1000))} sn önce` : ""}</span></div>`;
-      if (!list.length) return head;
+      if (!list.length) { if (+id === 56 && ST().wallets.some(w => LP[w.address + "@56"]?.noHist)) { const lbLp = ST().wallets.reduce((s2, w) => s2 + (+L.q[w.address]?.r?.scopes?.["56"]?.lp?.activeUsd || 0), 0), n = ST().wallets.reduce((s2, w) => s2 + (+L.q[w.address]?.r?.scopes?.["56"]?.lp?.openPositions || 0), 0);
+        return head + `<div class="note">BNB zincir geçmişi bu cihazda okunamıyor (anahtarsız sunucular yalnızca birkaç saat tutuyor). Metric sıralamasına göre BNB'de <b>${n} açık LP, ${big(lbLp)}</b>. Pozisyon ayrıntısı için sayfanın altındaki "BNB geçmişi için kendi sunucun" ayarına ücretsiz bir adres ekle.</div>`; } return head; }
       return head + `<div class="scroll"><table class="compact" style="min-width:680px"><tr><th>Havuz</th><th class="r">Değer</th><th>Tokenlar</th><th>Bölmeler / aktif</th><th>Durum</th><th class="r">Süre</th><th class="r">LP hacmi 24s / 7g</th><th class="r">Ücret 7g</th></tr>
       ${list.map(q => { const v = k => Object.entries(q.fd || {}).filter(([d]) => now - Date.parse(d + "T12:00:00Z") < k + 432e5).reduce((a, [, x]) => ({ v: a.v + x.v, f: a.f + x.f }), { v: 0, f: 0 });
         const d1 = v(864e5), d7 = v(7 * 864e5);
@@ -581,16 +606,24 @@ function render() {
       <div class="stat"><div class="k">Dağıtılan toplam</div><div class="v sm">${PA.num(dist / 1e6, 2)} Mn</div><div class="d">15 Eki'den beri haftada 1 Mn</div></div>
       <div class="stat"><div class="k">Payın</div><div class="v sm">%${PA.num(share * 100, 5)}</div><div class="d">1 milyonda ${PA.num(share * 1e6, 1)}</div></div>
       <div class="stat"><div class="k">Sonraki dağıtım</div><div class="v sm">${nextDist.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "short" })}</div><div class="d">dönem çarşamba 15:00'te (TSİ) kapanır</div></div></div>
+    ${(() => { const q = weekModel(); const need = q.ppt ? Math.max(0, (Math.ceil(q.est + 0.5) - 0.5 - q.est) * q.ppt) : null; const left = Math.max(0, q.end - Date.now());
+      return `<h3 class="mt">Bu haftanın puan tahmini <span class="sub">(${PA.fmtDate(new Date(q.t0).toISOString())} → ${PA.fmtDate(new Date(q.end).toISOString())} 12:00 UTC, kalan ${PA.num(left / 36e5, 0)} sa)</span></h3>
+      <div class="grid g4"><div class="stat"><div class="k">Tahmini puan</div><div class="v ${q.est >= 0.5 ? "pos" : "neg"}">${q.est < 0.5 ? "0" : PA.num(Math.round(q.est), 0)}</div><div class="d">işlem ${PA.num(q.trade, 1)} + LP ${PA.num(q.lp, 1)} · ham ${PA.num(q.est, 2)}</div></div>
+        <div class="stat"><div class="k">Bu haftaki swap hacmin</div><div class="v sm">${big(q.vol)}</div><div class="d">${q.n} işlem (zincir üstü, cüzdanların)</div></div>
+        <div class="stat"><div class="k">1 puan için hacim</div><div class="v sm">${q.ppt ? big(q.ppt) : "—"}</div><div class="d">7 günlük protokol hacmi ÷ 1 Mn</div></div>
+        <div class="stat"><div class="k">Sonraki puana</div><div class="v sm">${need != null ? "+" + big(need) : "—"}</div><div class="d">ek hacim (yuvarlama eşiği)</div></div></div>
+      ${q.lbOk ? `<p class="sub"><b>Metric sıralama sitesine göre</b> (tüm zincirler, kendi dizinleyicisi; tarayıcının göremediği BNB geçmişi dahil): son 7 gün ${big(q.lb7)}${q.ppt ? ` ≈ ${PA.num(q.lb7 / q.ppt, 1)} puan` : ""} · son 24 saat ${big(q.lb1)} · açık LP ${big(q.lbLp)}.${q.noHist ? ' <span class="neg">BNB geçmişi bu cihazda okunamıyor; yukarıdaki zincir üstü tahmin eksik kalabilir, bu satırı esas al.</span>' : ""}</p>` : ""}
+      <p class="sub">Model (resmi değil, veriden çıkarıldı): puan ≈ senin hacmin ÷ (protokol hacmi ÷ 1 Mn) + açık LP × ${q.kL} puan/1.000 $/hafta, tam sayıya yuvarlanır; ~0,5 puanın altı 0 olur. LP katsayısı <input id="mtKL" data-num inputmode="decimal" value="${q.kL}" style="width:56px"> (topluluk tahmini 40–50). Gerçek puanını aşağıya yazınca karşılaştırabilirsin. Yalnızca Metric uygulamasında puan rozetli rota sayılır; aggregator (0x, Kyber, OKX) rotası sayılmayabilir. BNB geçmişi anahtarsız sunucularda yalnızca birkaç saat; eksikse alttaki Metric sıralaması satırını esas al.</p>`; })()}
     <div class="row mt" style="align-items:end;flex-wrap:wrap;gap:8px"><label class="sub">Toplam puanım (${esc(m.baseDate)} itibarıyla)<input id="mtBase" data-num inputmode="decimal" value="${m.baseTotal}" style="width:110px"></label>
       <label class="sub">Tarih<input id="mtBaseDate" type="date" value="${esc(m.baseDate)}" style="width:150px"></label></div>
-    ${m.weeks.length ? `<table class="compact mt"><tr><th>Hafta (bitiş)</th><th class="r">Puan</th><th>Durum</th><th class="r">Ethereum hacmin</th></tr>${m.weeks.slice().reverse().map(w => `<tr><td>${PA.fmtDate(w.end)}</td>
+    ${m.weeks.length ? `<table class="compact mt"><tr><th>Hafta (bitiş)</th><th class="r">Puan</th><th>Durum</th><th class="r">Swap hacmin</th></tr>${m.weeks.slice().reverse().map(w => `<tr><td>${PA.fmtDate(w.end)}</td>
       <td class="r"><input data-mtw="${esc(w.end)}" data-num inputmode="decimal" value="${w.pts}" style="width:90px;text-align:right"></td><td class="sub">${w.est ? "tahmini · gerçeği yaz" : "gerçek"}</td><td class="r">${L.weekVol?.[w.end] ? big(L.weekVol[w.end]) : "—"}</td></tr>`).join("")}</table>` : `<p class="sub mt">Bu haftanın puanı perşembe dağıtımdan sonra otomatik eklenecek (önce tahmini olarak; gerçek değeri yazınca güncellenir).</p>`}
     <h3 class="mt">Airdrop değerleme senaryoları</h3>
     <div class="seg seg-sm"><button data-mtvh="now" class="${(L.vh || "now") === "now" ? "on" : ""}">Program bugün biterse</button><button data-mtvh="6m" class="${L.vh === "6m" ? "on" : ""}">6 ay daha sürerse</button></div>
     <div class="scroll mt"><table class="compact"><tr><th>Airdrop payı \ FDV</th>${(a.fdvs || []).map(f => `<th class="r">${big(f * 1e6)}</th>`).join("")}</tr>
       ${[10, 15, 20, 25, 30].map(al => `<tr${al === (a.allocPct || 10) ? ' style="background:rgba(37,99,235,.08)"' : ""}><td><b>%${al}</b></td>${(a.fdvs || []).map(f => { const sh = L.vh === "6m" ? tot / (dist + 26e6) : share; return `<td class="r">${big(f * 1e6 * al / 100 * sh)}</td>`; }).join("")}</tr>`).join("")}</table></div>
     <p class="sub">Senin puanının (${PA.num(tot, 0)}) değeri: satır airdrop'a ayrılan token payı, sütun tam seyreltilmiş değerleme (FDV). "6 ay daha sürerse" puanın aynı kalıp toplam dağıtım ${PA.num((dist + 26e6) / 1e6, 0)} Mn olduğunda payının seyrelmesini gösterir. Mavi satır Airdrop sekmesindeki varsayımın (%${a.allocPct || 10}).</p>
-    <p class="sub"><b>Neden otomatik okunamıyor:</b> Metric puanlarını yalnızca cüzdanınla imzalayıp giriş yaptığında gösteriyor (herkese açık puan API'si yok). Bu yüzden toplamını sen giriyorsun; uygulama her perşembe dağıtımından sonra o haftanın puanını Ethereum'daki Metric hacminin protokol hacmine oranıyla (1 Mn × pay) tahmin edip ekler. Gerçek puanları yazdıkça tahmin bu oranla kalibre olur. Puanlar likidite, havuz yönetimi ve davetten de geldiği için tahmin kabadır. Token ve airdrop henüz açıklanmadı; oran ve FDV varsayımdır (Airdrop sekmesinden değiştirebilirsin).</p></div>
+    <p class="sub"><b>Neden otomatik okunamıyor:</b> Metric puanlarını yalnızca cüzdanınla imzalayıp giriş yaptığında gösteriyor (herkese açık puan API'si yok). Bu yüzden toplamını sen giriyorsun; uygulama her perşembe dağıtımından sonra o haftanın puanını üç zincirdeki swap hacminin protokol hacmine oranıyla (1 Mn × pay, yukarıdaki model) tahmin edip ekler. Gerçek puanları yazdıkça tahmin bu oranla kalibre olur. Puanlar likidite, havuz yönetimi ve davetten de geldiği için tahmin kabadır. Token ve airdrop henüz açıklanmadı; oran ve FDV varsayımdır (Airdrop sekmesinden değiştirebilirsin).</p></div>
 
   <div class="card mt"><h2>Metric cüzdanlarım</h2>
     <div class="row" style="flex-wrap:nowrap;gap:6px"><input id="mtAddr" placeholder="0x… cüzdan adresi" style="flex:1" autocomplete="off" spellcheck="false"><input id="mtLabel" placeholder="Ad (isteğe bağlı)" style="width:120px"><button class="btn pri" id="mtAdd">Ekle</button></div>
@@ -636,6 +669,12 @@ function hist() {
 }
 document.addEventListener("click", e => {
   const t = e.target;
+  if (t.closest("#mtRpcSave") || t.closest("#mtRpcDel")) { const del = !!t.closest("#mtRpcDel"); const v = del ? "" : ($("#mtRpcIn")?.value || "").trim(); const st = $("#mtRpcSt");
+    if (!del && !/^https:\/\/[^\s"'<>]+$/.test(v)) { if (st) st.textContent = "Geçerli bir https:// adresi gir."; return; }
+    try { if (del) localStorage.removeItem(BK); else localStorage.setItem(BK, v); localStorage.removeItem(HK); } catch { }
+    CH[56].rpc = [...(del ? [] : [v]), ...CH[56].rpc.filter(u => u !== v && !/nodereal|ankr|infura|alchemy|quiknode|chainstack|getblock/i.test(u))]; CH[56].hist = undefined; CH[56].ok = 0;
+    for (const k of Object.keys(LP)) if (k.endsWith("@56")) { LP[k].hi = 0; LP[k].lo = 0; LP[k].noHist = false; } lsave();
+    if ($("#mtRpcIn")) $("#mtRpcIn").value = ""; if (st) st.textContent = del ? "Silindi." : "Kaydedildi; BNB geçmişi yeniden taranıyor…"; if (!del) histRpc(56).then(u => { if (st) st.textContent = u ? "Bu sunucu BNB geçmişini veriyor; tarama sürüyor." : "Bu sunucu geçmiş kaydı döndürmedi (anahtarı ya da planı kontrol et)."; lpAll(); }); return; }
   if (t.closest("#mtAdd")) { const a = $("#mtAddr").value.trim().toLowerCase(); if (!/^0x[0-9a-f]{40}$/.test(a)) { PA.toast?.("Geçerli bir EVM adresi gir"); return; } const m = ST(); if (!m.wallets.some(w => w.address === a)) m.wallets.push({ address: a, label: $("#mtLabel").value.trim(), manual: true }); PA.save(); render(); query(a); return; }
   const vh = t.closest("[data-mtvh]"); if (vh) { L.vh = vh.dataset.mtvh; render(); return; }
   const fc = t.closest("[data-mtfc]"); if (fc) { F.ch = fc.dataset.mtfc; feedDraw(); return; }
@@ -653,12 +692,13 @@ document.addEventListener("toggle", e => { if (e.target?.id !== "mtXLive" || !e.
 document.addEventListener("change", e => {
   const m = ST();
   if (e.target.id === "mtTh") { const v = PA.parseNum(e.target.value); if (v > 0) { W.th = v; wsave(); } }
+  if (e.target.id === "mtKL") { const v = PA.parseNum(e.target.value); if (v >= 0) { m.kL = v; PA.save(); render(); } }
   if (e.target.id === "mtBase") { const v = PA.parseNum(e.target.value); if (v >= 0) { m.baseTotal = v; PA.save(); render(); } }
   if (e.target.id === "mtBaseDate" && e.target.value) { m.baseDate = e.target.value; m.weeks = m.weeks.filter(w => w.end > m.baseDate); PA.save(); render(); }
   const w = e.target.closest?.("[data-mtw]"); if (w) { const x = m.weeks.find(k => k.end === w.dataset.mtw); const v = PA.parseNum(w.value); if (x && v >= 0) { x.pts = v; x.est = false; PA.save(); render(); } }
 });
 async function loadSnap() { try { M.metricData = await PA.getJSON("data/metric.json?t=" + Math.floor(Date.now() / 6e5)); } catch { } }
-PA.views.metric = () => { setTimeout(liveNews, 1500); const xc = $("#mtXCard"); if (xc && !xc.firstChild) xc.innerHTML = '<details id="mtXLive"><summary><b>@metricxyz canlı akışı</b> <span class="sub">(doğrudan X\'ten, telefonunda yüklenir; sayfa yenilense de açık kalır)</span></summary><div id="mtXFrame" class="mt"></div></details>'; if (!L.started) { L.started = 1; loadSnap().then(render); live(); ST().wallets.forEach(w => query(w.address)); } render(); };
+PA.views.metric = () => { setTimeout(liveNews, 1500); const xc = $("#mtXCard"); if (xc && !xc.firstChild) xc.innerHTML = '<details id="mtRpc"><summary><b>BNB geçmişi için kendi sunucun</b> <span class="sub">(isteğe bağlı, ücretsiz)</span></summary><p class="sub">Anahtarsız ücretsiz BNB sunucuları yalnızca son birkaç saatin kayıtlarını veriyor; bu yüzden eski BNB işlemlerin ve LP pozisyonların görünmeyebilir. NodeReal (nodereal.io → MegaNode, ücretsiz plan) ya da Ankr (ankr.com → RPC, ücretsiz anahtar) hesabından BNB Chain için aldığın <b>https://…</b> RPC adresini yapıştır. Adres yalnızca bu cihazda saklanır; yedeğe, depoya, sunucuya gitmez.</p><div class="row" style="gap:6px;flex-wrap:nowrap"><input id="mtRpcIn" type="password" autocomplete="off" placeholder="https://bsc-mainnet.nodereal.io/v1/…" style="flex:1"><button class="btn" id="mtRpcSave">Kaydet</button><button class="btn" id="mtRpcDel">Sil</button></div><p class="sub" id="mtRpcSt"></p></details><details id="mtXLive"><summary><b>@metricxyz canlı akışı</b> <span class="sub">(doğrudan X\'ten, telefonunda yüklenir; sayfa yenilense de açık kalır)</span></summary><div id="mtXFrame" class="mt"></div></details>'; if (!L.started) { L.started = 1; loadSnap().then(render); live(); ST().wallets.forEach(w => query(w.address)); } render(); };
 let tick = 0; setInterval(() => { tick++; if (!document.hidden && (!$("#t-metric")?.hidden || tick % 8 === 0)) live(); }, 30e3);
 setTimeout(() => { loadSnap(); }, 4000);
 let lpN = 0; setInterval(() => { lpN++; if (!document.hidden && L.lpStarted && (!$("#t-metric")?.hidden || lpN % 15 === 0)) lpAll(); }, 20e3);

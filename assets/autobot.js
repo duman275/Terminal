@@ -21,6 +21,8 @@ const MODELS = {
     d: "Aynı anda tek pozisyon. ADX ≥ 20 ve uzun vade (EMA300) aynı yönde, stop 4 × ATR, yarısı 1R'de kâr. Backtest (risk %1): işlemlerin %41'i kârlı, +%21, en büyük düşüş %5,0; ilk/ikinci yarı +%10 / +%8." },
   q4c: { n: "4 coin · en fazla 2 pozisyon · yüksek kazanç", c: { coins: C4, maxPos: 2, k: 2.5, tp: 0, adxMin: 20, htf: true, risk: 0.01 },
     d: "ADX ≥ 20 ve uzun vade aynı yönde, stop 2,5 × ATR, kâr alma yok (trend dönene kadar). Backtest (risk %1): işlemlerin yalnızca %30'u kârlı ama +%98, en büyük düşüş %15,6; ilk/ikinci yarı +%40 / +%42." },
+  q4d: { n: "4 coin · en fazla 2 pozisyon · uzun hedef (yarısı 2R)", c: { coins: C4, maxPos: 2, k: 3, tp: 2, adxMin: 15, htf: true, risk: 0.01 },
+    d: "ADX ≥ 15 ve uzun vade (EMA300) aynı yönde, stop 3 × ATR, yarısı 2R'de kâr + stop girişe. Backtest (risk %1): işlemlerin %28'i kârlı, +%44, en büyük düşüş %10; ilk/ikinci yarı +%27 / +%14 (ikinci yarıda zayıfladı)." },
   q8: { n: "8 majör · en fazla 4 pozisyon", c: { coins: ["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "BNB", "SUI"], maxPos: 4, k: 3, tp: 1, adxMin: 20, htf: true, risk: 0.0075 },
     d: "8 majör, ADX ≥ 20 + uzun vade, stop 3 × ATR, yarısı 1R'de kâr. Backtest (risk %0,75): işlemlerin %45'i kârlı, +%92, en büyük düşüş %9,5. Bu modelde BTC ve HYPE son dönemde zayıftı." } };
 const REC = { model: "q4b", ...MODELS.q4b.c, lev: 3, range: false, dls: 0.03, filt: true };

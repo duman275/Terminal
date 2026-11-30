@@ -84,7 +84,7 @@ async function cycle(force, sigOnly, once) {
     if (B.cfg.mode !== "canli" || (!B.cfg.on && !once)) { B.st.lastBar = cur; save(); return; }
     const ag = X.agent(); if (!ag?.unlocked) { if (B.st.lockWarn !== cur) { B.st.lockWarn = cur; say("Bot bekliyor: terminal kilitli. Cüzdanlar sekmesinde terminal kilidini PIN ile aç.", true); } return; }
     const S = await X.state(ag.user);
-    const acct = S.eq > 1 ? S.eq : S.usdcSpot; const eq = Math.min(B.cfg.cap, acct);
+    const acct = acctEq(S); if (acct == null) return; const eq = Math.min(B.cfg.cap, acct);
     if (eq < 15) { say(`Bot sermayesi yetersiz (${eq.toFixed(2)} $). Hesaba USDC yatır.`, true); B.st.lastBar = cur; save(); return; }
     const day = new Date().toISOString().slice(0, 10); if (B.st.day !== day) { B.st.day = day; B.st.sod = eq; B.st.paused = false; }
     const own = B.st.owned || (B.st.owned = {}); const pos = c => S.positions.find(p => p.coin === c && !p.dex);
@@ -147,6 +147,14 @@ async function enter(s, ctx) {
     return false;
   }
 }
+/* teminat: perp bakiyesi; "tek teminat" (unified) açıksa spot USDC de sayılır. Para yalnızca spot'taysa uyar. */
+function acctEq(S) {
+  const uni = /unified|^u$|portfolio/i.test(typeof S.abstraction === "string" ? S.abstraction : JSON.stringify(S.abstraction || ""));
+  if (S.eq > 1) return S.eq + (uni ? S.usdcSpot || 0 : 0);
+  if (uni && S.usdcSpot > 1) return S.usdcSpot;
+  if (S.usdcSpot > 1) { if (Date.now() - (B._sw || 0) > 30 * 60e3 || !B.cfg.on) { B._sw = Date.now(); say(`USDC spot hesapta (${PA.num(S.usdcSpot, 2)} $), perp teminatı 0. Cüzdanlar → terminal → "Tek teminatı aç"a bas ya da Hyperliquid'de Spot → Perps aktar.`, true); } return null; }
+  return S.eq;
+}
 /* elle: tek coinde botun önerdiği girişi şimdi aç (bot yönetir) */
 async function openNow(coin, force) {
   if (B.busy) return PA.toast("Bot çalışıyor, birkaç saniye sonra tekrar dene");
@@ -157,7 +165,7 @@ async function openNow(coin, force) {
     const s = await signal(coin); B.sig[coin] = s;
     if (!s.ent && force && s.dir) { s.ent = s.dir; say(`${coin}: filtre atlanarak elle giriş (${s.why})`); }
     if (!s.ent) { say(`${coin}: şu an giriş koşulu yok (${s.why || "trend yok"})`, true); return; }
-    const S = await X.state(ag.user); const acct = S.eq > 1 ? S.eq : S.usdcSpot; const eq = Math.min(B.cfg.cap, acct);
+    const S = await X.state(ag.user); const acct = acctEq(S); if (acct == null) return; const eq = Math.min(B.cfg.cap, acct);
     if (eq < 15) { say(`Bot sermayesi yetersiz (${eq.toFixed(2)} $)`, true); return; }
     if (S.positions.find(p => p.coin === coin && !p.dex)) { say(`${coin}: hesapta zaten pozisyon var`, true); return; }
     const own = B.st.owned || (B.st.owned = {}); const used = S.positions.filter(p => own[p.coin]).reduce((a, p) => a + Math.abs(p.ntl || 0), 0);

@@ -110,3 +110,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v174:** bot varsayılanı küçük hesap modeli s2 (SOL+ETH), sermaye 20 $; `cfg.ver` 4 göçü kayıtlı ayarları bir kez buna çevirir (mod korunur).
 
 **v175:** bot kartının üstünde "Hemen işlem aç" (telefonda da görünür): cihaz durumu (terminal kurulu değil / kilitli / mod sinyal) ve coin başına "SOL SHORT aç" düğmesi; filtre sağlanmıyorsa onayla filtre atlanır (`openNow(coin, force)`).
+
+**v176:** bot teminatı `acctEq`: perp bakiyesi; tek teminat (unified) açıksa spot USDC de sayılır; para yalnızca spot'taysa emir denemez, 30 dk'da bir uyarır.

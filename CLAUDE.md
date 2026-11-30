@@ -124,3 +124,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v181:** terminal Güvenlik'te "Anahtarı borsada kontrol et" (`#hlAgChk`): `extraAgents` ile hesaba onaylı anahtarları listeler, bu cihazdaki anahtarın onaylı olup olmadığını söyler.
 
 **v182:** bot "Pozisyon büyüklüğü ($)" (`cfg.fixUsd`, 0 = riske göre): sabit tutar, kaldıraç odası ve tek emir sınırıyla kısılır, risk/maxLoss sınırını atlar; kartta teminat ve stop kaybı tahmini, onayda büyüklük ve kayıp.
+
+**v183:** bot pozisyon büyüklüğü hazır düğmeler (`data-botfix`: Otomatik, 12/20/30/40/60/100 $; sermaye × kaldıraçtan büyükler gizli), her birinde stop kaybı tahmini; "aç" düğmesinde büyüklük.

@@ -126,3 +126,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v182:** bot "Pozisyon büyüklüğü ($)" (`cfg.fixUsd`, 0 = riske göre): sabit tutar, kaldıraç odası ve tek emir sınırıyla kısılır, risk/maxLoss sınırını atlar; kartta teminat ve stop kaybı tahmini, onayda büyüklük ve kayıp.
 
 **v183:** bot pozisyon büyüklüğü hazır düğmeler (`data-botfix`: Otomatik, 12/20/30/40/60/100 $; sermaye × kaldıraçtan büyükler gizli), her birinde stop kaybı tahmini; "aç" düğmesinde büyüklük.
+
+**v184 (Metric düzeltmeleri):** sekme `markets.json`'dan önce açılınca sıralama sorgusu boş dönüp hiç tekrarlanmıyordu (BNB/ETH hacmi, sıra ve 24s/7g eksikti): `lb()` dosyayı 30 sn bekler, boşsa bir kez daha dener; boş ya da 10 dk'dan eski sıralama verisi dakikalık döngüde tazelenir. Zincirden hesaplanan LP hacmi bozuk kayıtlarla milyarlarca $ çıkıyordu: pay 0–1'e kısılır, >50 Mn $ ya da ücreti hacmin %5'inden büyük kayıt atlanır, eski kayıtlar bir kez silinir (`q.fdv` 2); Metric API'si varsa LP hacmi onun değeri. 30 gün/toplam en az 7 gün/30 gün kadar.

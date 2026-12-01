@@ -125,8 +125,14 @@ async function walletVol(addr, pages = 10, days = 120) {
   return { swaps, weeks, txs, lp };
 }
 async function lb(addr) { // topluluk sıralama sitesi (metric-lb-gilt.vercel.app; gecikmeli olabilir)
-  try { return await PA.metricWallet?.(addr); } catch { return null; }
+  /* sıralama sitesinin adresi günlük piyasa dosyasında: sekme dosyadan önce açılırsa yüklenmesini bekle (en fazla 30 sn) */
+  for (let i = 0; i < 60 && !PA.M?.markets?.metric?.leaderboard; i++) await new Promise(r => setTimeout(r, 500));
+  for (let k = 0; k < 2; k++) { try { const r = await PA.metricWallet?.(addr, k > 0); if (r) return r; } catch { } await new Promise(r => setTimeout(r, 3000)); }
+  return null;
 }
+/* sıralama verisi boş kaldıysa ya da 10 dk'dan eskiyse yalnızca onu tazele (zincir taraması yeniden başlamaz) */
+setInterval(async () => { if (document.hidden) return; for (const w of ST().wallets) { const q = L.q[w.address]; if (q?.loading || (q?.r && Date.now() - (q.at || 0) < 10 * 60e3)) continue;
+  const r = await lb(w.address); if (r) { L.q[w.address] = { ...(q || {}), r, at: Date.now() }; if (!$("#t-metric")?.hidden) { render(); renderLp(); } } } }, 60e3);
 function weekVols() { // haftalık swap hacmi (tüm cüzdanlar, tüm zincirler) → puan tahmini için
   const wv = {}; for (const [k, st] of Object.entries(LP)) { if (!ST().wallets.some(w => k.startsWith(w.address))) continue; for (const x of st.swaps || []) { const e = isoD(weekEnd(x.t)); wv[e] = (wv[e] || 0) + (x.usd || 0); } }
   L.weekVol = wv;
@@ -385,12 +391,14 @@ async function posFlow(w) { // açık pozisyonların bölmelerinden geçen hacim
   for (const id of Object.keys(CH).map(Number)) { const st = stOf(w, id); const head = HEAD[id]?.n || await headOf(id); const c = CH[id];
     for (const q of Object.values(st.pos)) { if (!q.open || !q.per) continue; const p = pools().find(x => x.pool.toLowerCase() === q.pool) || {};
       const startT = Math.max(q.t0 || 0, Date.now() - 30 * 864e5); const fromB = q.flowLast ? q.flowLast + 1 : head - Math.round((Date.now() - startT) / 1000 / c.bt);
-      const share = Object.fromEntries(q.per.map(x => [x.bin, x.share])); q.fd = q.fd || {};
+      if (q.fdv !== 2) { q.fd = {}; q.flowLast = 0; q.fdv = 2; }               /* v2: eski hatalı (aşırı büyük) LP hacmi kayıtlarını sil */
+      const share = Object.fromEntries(q.per.map(x => [x.bin, Math.min(1, Math.max(0, +x.share || 0))])); q.fd = q.fd || {};
       let logs = []; try { logs = await chainLogs(id, Math.max(fromB, head - Math.round(30 * 86400 / c.bt)), head, [EV_BIN], [q.pool]); } catch { continue; }
       for (const lg of logs) { const d = lg.data.slice(2); const bn = Number(sInt(d.slice(0, 64))); const sh = share[bn]; if (!sh) continue;
         const dl = BigInt("0x" + d.slice(64, 128)); const d0 = Number(BigInt.asIntN(128, dl >> 128n)) / 10 ** (+p.d0 || 18), d1 = Number(BigInt.asIntN(128, dl & ((1n << 128n) - 1n))) / 10 ** (+p.d1 || 18);
         const fLp = Number(BigInt("0x" + d.slice(128, 192)) >> 128n); const in0 = d0 > 0;
         const usd = in0 ? Math.abs(d0) * (p.px0 || 0) : Math.abs(d1) * (p.px1 || 0); const fee = in0 ? fLp / 10 ** (+p.d0 || 18) * (p.px0 || 0) : fLp / 10 ** (+p.d1 || 18) * (p.px1 || 0);
+        if (!isFinite(usd) || !isFinite(fee) || usd > 5e7 || fee > usd * 0.05) continue;   /* bozuk/yanlış ölçekli kayıt */
         const k = day(tsOf(id, lg)); const x = q.fd[k] = q.fd[k] || { n: 0, v: 0, f: 0 }; x.n++; x.v += usd * sh; x.f += fee * sh; }
       q.flowLast = head; } }
   lsave();
@@ -424,7 +432,10 @@ function walletStats(w) { // 24s / 7g / 30g / toplam: swap sayısı ve hacmi, LP
     for (const q of pos) for (const [d, x] of Object.entries(q.fd || {})) if (now - Date.parse(d + "T12:00:00Z") < ms + 432e5) { lv += x.v; lf += x.f; ln += x.n; }
     out[k] = { n: s.length, v: s.reduce((a, x) => a + (x.usd || 0), 0), lv, lf, ln }; }
   /* BNB geçmişi tarayıcıda okunamayabildiği için 24 sa/7 g swap sayısı ve hacmi Metric sıralama sitesindeki değerle tamamlanır (büyük olan) */
-  if (apiOk(w)) { const ap = apiPos(w); for (const [k, f] of [["24 saat", "d1"], ["7 gün", "d7"], ["30 gün", "d30"], ["Toplam", "all"]]) out[k].lv = Math.max(out[k].lv, ap.reduce((a2, q) => a2 + (q.lv?.[f] || 0), 0)); }
+  /* LP hacmi: Metric API'si varsa onun değeri esas (zincir hesabı yalnızca yedek); ücret hacmin %5'ini geçemez */
+  if (apiOk(w)) { const ap = apiPos(w); for (const [k, f] of [["24 saat", "d1"], ["7 gün", "d7"], ["30 gün", "d30"], ["Toplam", "all"]]) { const av = ap.reduce((a2, q) => a2 + (q.lv?.[f] || 0), 0); if (av > 0 || out[k].lv > 1e7) out[k].lv = av; } }
+  for (const x of Object.values(out)) x.lf = Math.min(x.lf, x.lv * 0.05);
+  for (const [a2, b2] of [["30 gün", "7 gün"], ["Toplam", "30 gün"]]) { out[a2].v = Math.max(out[a2].v, out[b2].v); out[a2].n = Math.max(out[a2].n, out[b2].n); }   /* uzun dönem kısa dönemden küçük olamaz */
   const s0 = L.q[w.toLowerCase()]?.r?.scopes?.["0"]; for (const [k, d] of [["24 saat", s0?.d1], ["7 gün", s0?.d7]]) if (d) { out[k].v = Math.max(out[k].v, +d.volumeUsd || 0); out[k].n = Math.max(out[k].n, +d.swaps || 0); out[k].lb = true; }
   if (s0?.all) { out["Toplam"].v = Math.max(out["Toplam"].v, +s0.all.volumeUsd || 0); out["Toplam"].n = Math.max(out["Toplam"].n, +s0.all.swaps || 0); }
   return { out, sw, pos, cover };

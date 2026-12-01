@@ -230,12 +230,31 @@ function feedStart() {
   for (const id of Object.keys(CH)) pullChain(+id);
 }
 function feedMap() { const m = {}; for (const p of pools()) m[p.pool.toLowerCase()] = p; F.pmap = m; }
+/* senin işlemlerin: canlı akış (her blok) + cüzdan taraması (tüm havuzlar, 20 sn), tekilleştirilmiş */
+function myTrades() { const ws = ST().wallets.map(w => w.address), seen = new Set(), out = [];
+  for (const t of [...F.trades.filter(t => t.trader && ws.includes(t.trader)), ...ws.flatMap(a => walletStats(a).sw.map(x => ({ ...x, trader: a })))]) { const k = (t.tx || t.id) + "|" + (t.pair || ""); if (seen.has(k)) continue; seen.add(k); out.push(t); }
+  return out.sort((a, b) => b.t - a.t); }
+/* sayfanın en üstündeki "Benim işlemlerim · canlı" kartı */
+function mineDraw(all) {
+  const el = $("#mtMine"); if (!el) return; all = all || myTrades(); const now = Date.now();
+  const sum = ms => { const a = all.filter(t => now - t.t < ms); return [a.length, a.reduce((s2, t) => s2 + (t.usd || 0), 0)]; };
+  const [n1, v1] = sum(3600e3), [n24, v24] = sum(864e5), [n7, v7] = sum(7 * 864e5);
+  const blk = Object.entries(CH).map(([id, c]) => `${c.name} ${HEAD[id] ? Math.max(0, Math.round((now - HEAD[id].t) / 1000)) + " sn" : "—"}`).join(" · ");
+  const at = $("#mtMineAt"); if (at) at.textContent = `güncellendi ${new Date().toLocaleTimeString("tr-TR")} UTC · son blok: ${blk}`;
+  el.innerHTML = !ST().wallets.length ? '<p class="sub">Aşağıdaki "Metric cüzdanlarım" bölümünden cüzdan adresini ekle; işlemlerin burada anında görünür.</p>' : `
+    <div class="grid g4"><div class="stat"><div class="k">Son işlemin</div><div class="v sm">${all[0] ? (() => { const m = Math.round((now - all[0].t) / 60e3); return m < 1 ? "az önce" : m < 60 ? m + " dk önce" : m < 1440 ? Math.round(m / 60) + " sa önce" : Math.round(m / 1440) + " gün önce"; })() : "—"}</div><div class="d">${all[0] ? esc(all[0].pair || "") + " · " + CH[all[0].chain]?.name : "henüz yakalanmadı"}</div></div>
+      <div class="stat"><div class="k">Son 1 saat</div><div class="v sm">${PA.big(v1)}</div><div class="d">${n1} işlem</div></div>
+      <div class="stat"><div class="k">Son 24 saat</div><div class="v sm">${PA.big(v24)}</div><div class="d">${n24} işlem</div></div>
+      <div class="stat"><div class="k">Son 7 gün (zincirden)</div><div class="v sm">${PA.big(v7)}</div><div class="d">${n7} işlem · BNB'de ~1 güne kadar</div></div></div>
+    <div class="scroll mt" style="max-height:360px;overflow:auto"><table class="compact" style="min-width:520px"><tr><th>Zaman (UTC)</th><th>Zincir</th><th>Havuz</th><th>Yön</th><th class="r">Tutar</th><th></th></tr>
+      ${all.slice(0, 40).map(t => `<tr${now - t.t < 600e3 ? ' style="background:rgba(37,99,235,.12)"' : ""}><td class="sub">${new Date(t.t).toLocaleString("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" })}</td><td class="sub">${CH[t.chain]?.name || ""}</td><td><b>${esc(t.pair || "")}</b></td>
+        <td class="${t.buy ? "pos" : "neg"}">${t.buy ? "Al" : "Sat"} ${esc(t.s0 || "")}</td><td class="r">${t.usd != null ? PA.big(t.usd) : "—"}</td><td>${t.tx ? `<a href="${CH[t.chain]?.ex}/tx/${esc(t.tx)}" target="_blank" rel="noopener" class="sub">tx</a>` : ""}</td></tr>`).join("") || '<tr><td colspan="6" class="sub">Cüzdan taranıyor… (ilk açılışta 1–2 dk)</td></tr>'}</table></div>
+    <p class="sub">Yeni işlemin her blokta (BNB/Robinhood ~4 sn, Ethereum ~12 sn) canlı akıştan, küçük havuzlardakiler cüzdan taramasından ~20 sn içinde düşer. Son 10 dakikadakiler mavi.</p>`;
+}
 function feedDraw() {
   const el = $("#mtFeed"); if (!el) return; const now = Date.now();
   /* "Benim işlemlerim": canlı akıştaki senin işlemlerin + cüzdan taramasından (tüm havuzlar, 20 sn'de bir) gelenler, tekilleştirilmiş */
-  const myAll = (() => { const ws = ST().wallets.map(w => w.address), seen = new Set(), out = [];
-    for (const t of [...F.trades.filter(t => t.trader && ws.includes(t.trader)), ...ws.flatMap(a => walletStats(a).sw.map(x => ({ ...x, trader: a })))]) { const k = (t.tx || t.id) + "|" + (t.pair || ""); if (seen.has(k)) continue; seen.add(k); out.push(t); }
-    return out.sort((a, b) => b.t - a.t); })();
+  const myAll = myTrades(); mineDraw(myAll);
   const tr = (F.me ? myAll : F.trades).filter(t => (F.ch === "all" || t.chain === +F.ch) && (F.me || (t.usd || 0) >= F.min));   /* kendi işlemlerinde tutar filtresi yok */
   const h1 = F.trades.filter(t => now - t.t < 3600e3); const vol = h1.reduce((s, t) => s + (t.usd || 0), 0);
   const byCh = {}; for (const t of h1) { const c = byCh[t.chain] = byCh[t.chain] || { n: 0, v: 0 }; c.n++; c.v += t.usd || 0; }
@@ -637,7 +656,8 @@ function render() {
   const byC = {}; for (const p of pools()) { const c = byC[p.chain] = byC[p.chain] || { tvl: 0, vol24: 0, volAll: 0, n: 0 }; c.tvl += p.tvl; c.vol24 += p.vol24; c.volAll += p.volAll; c.n++; }
   const byT = {}; for (const p of pools()) { const c = byT[p.tier] = byT[p.tier] || { tvl: 0, vol24: 0, n: 0 }; c.tvl += p.tvl; c.vol24 += p.vol24; c.n++; }
   el.innerHTML = `
-  <div class="card"><div class="flex"><h2 style="margin:0">Metric protokolü · canlı</h2><span class="sub">${L.live ? "canlı · " + new Date(L.live.at).toLocaleTimeString("tr-TR") + " · 30 sn'de bir yenilenir" : D ? "günlük kayıt · " + PA.ago(D.updated) : "yükleniyor…"}${L.err ? ` · <span class="neg">${esc(L.err)}</span>` : ""}</span></div>
+  <div class="card" id="mtMineCard"><div class="flex"><h2 style="margin:0">Benim işlemlerim · canlı</h2><span class="sub" id="mtMineAt"></span></div><div id="mtMine" class="mt"></div></div>
+  <div class="card mt" data-mtord="9"><div class="flex"><h2 style="margin:0">Metric protokolü · canlı</h2><span class="sub">${L.live ? "canlı · " + new Date(L.live.at).toLocaleTimeString("tr-TR") + " · 30 sn'de bir yenilenir" : D ? "günlük kayıt · " + PA.ago(D.updated) : "yükleniyor…"}${L.err ? ` · <span class="neg">${esc(L.err)}</span>` : ""}</span></div>
     ${T ? `<div class="grid g4 mt">
       <div class="stat"><div class="k">TVL</div><div class="v sm">${big(T.tvl)}</div><div class="d">${T.pools} aktif havuz</div></div>
       <div class="stat"><div class="k">24 saat hacim</div><div class="v sm">${big(T.vol24)}</div><div class="d">${PA.num(T.swaps24, 0)} swap · ücret ${big(T.fees24)}</div></div>
@@ -648,11 +668,11 @@ function render() {
       <p class="sub">Yeşil: Metric'in önerdiği sağlam havuzlar; sarı: dikkatli; kırmızı: riskli (fiyat sağlayıcı, sahiplik ya da likidite sorunu).</p></div></div>
     <div id="mtHist" class="mt"></div></div>
 
-  <div class="card mt"><h2>Cüzdanlarım: işlemler, LP pozisyonları ve hacimler (zincir üstü, canlı)</h2><div id="mtLp"></div></div>
-  <div class="card mt"><h2>Canlı işlem akışı</h2><div id="mtFeed"></div></div>
-  <div id="mtNews"></div>
+  <div class="card mt" data-mtord="2"><h2>LP pozisyonlarım ve hacimlerim (zincir üstü, canlı)</h2><div id="mtLp"></div></div>
+  <div class="card mt" data-mtord="7"><h2>Canlı işlem akışı (tüm Metric)</h2><div id="mtFeed"></div></div>
+  <div id="mtNews" data-mtord="10"></div>
   ${strategy()}
-  <div class="card mt"><h2>Puanlarım</h2>
+  <div class="card mt" data-mtord="3"><h2>Puanlarım</h2>
     <div class="grid g4"><div class="stat"><div class="k">Toplam puan</div><div class="v">${PA.num(tot, 0)}</div><div class="d">${m.weeks.some(w => w.est) ? "tahmini haftalar dahil" : "girdiğin değerler"}</div></div>
       <div class="stat"><div class="k">Dağıtılan toplam</div><div class="v sm">${PA.num(dist / 1e6, 2)} Mn</div><div class="d">15 Eki'den beri haftada 1 Mn</div></div>
       <div class="stat"><div class="k">Payın</div><div class="v sm">%${PA.num(share * 100, 5)}</div><div class="d">1 milyonda ${PA.num(share * 1e6, 1)}</div></div>
@@ -685,7 +705,7 @@ function render() {
     <p class="sub">Senin puanının (${PA.num(tot, 0)}) değeri: satır airdrop'a ayrılan token payı, sütun tam seyreltilmiş değerleme (FDV). "6 ay daha sürerse" puanın aynı kalıp toplam dağıtım ${PA.num((dist + 26e6) / 1e6, 0)} Mn olduğunda payının seyrelmesini gösterir. Mavi satır Airdrop sekmesindeki varsayımın (%${a.allocPct || 10}).</p>
     <p class="sub"><b>Neden otomatik okunamıyor:</b> Metric puanlarını yalnızca cüzdanınla imzalayıp giriş yaptığında gösteriyor (herkese açık puan API'si yok). Bu yüzden toplamını sen giriyorsun; uygulama her perşembe dağıtımından sonra o haftanın puanını üç zincirdeki swap hacminin protokol hacmine oranıyla (1 Mn × pay, yukarıdaki model) tahmin edip ekler. Gerçek puanları yazdıkça tahmin bu oranla kalibre olur. Puanlar likidite, havuz yönetimi ve davetten de geldiği için tahmin kabadır. Token ve airdrop henüz açıklanmadı; oran ve FDV varsayımdır (Airdrop sekmesinden değiştirebilirsin).</p></div>
 
-  <div class="card mt"><h2>Metric cüzdanlarım</h2>
+  <div class="card mt" data-mtord="5"><h2>Metric cüzdanlarım</h2>
     <div class="row" style="flex-wrap:nowrap;gap:6px"><input id="mtAddr" placeholder="0x… cüzdan adresi" style="flex:1" autocomplete="off" spellcheck="false"><input id="mtLabel" placeholder="Ad (isteğe bağlı)" style="width:120px"><button class="btn pri" id="mtAdd">Ekle</button></div>
     <div class="scroll mt"><table class="compact" style="min-width:560px"><tr><th>Cüzdan</th><th class="r">Swap 24s</th><th class="r">Swap 7g</th><th class="r">Swap 30g</th><th class="r">LP hacmi 7g</th><th class="r">Açık LP</th><th>Sıralama</th><th></th></tr>
     ${m.wallets.map(w => { const S2 = walletStats(w.address).out; const q = L.q[w.address]; const r = q?.r?.scopes?.["0"]?.all || q?.r?.scopes?.["1"]?.all;
@@ -699,14 +719,17 @@ function render() {
     <p class="sub">Otomatik olarak yalnızca Cüzdanlar sekmesinde adında "Metric" geçen cüzdan izlenir; başka adresleri buradan elle ekleyebilir, ✕ ile silebilirsin. Ayrıntılar (her zincirde işlem listesi, LP pozisyonları, 24s/7g/30g/toplam hacim) yukarıdaki "Cüzdanlarım" kartında. Sıralama topluluk sitesinden, gecikmeli olabilir.</p>
     <div class="row mt" style="align-items:end;gap:8px"><label class="sub">Fiyat uyarı eşiği %<input id="mtTh" data-num inputmode="decimal" value="${W.th}" style="width:70px"></label><span class="sub">Büyük havuzlarda ve LP'in olan havuzlarda token fiyatı bu kadar oynarsa, LP'inin olduğu havuzda aktif bölme kayarsa (aralık dışı riski), fiyat sağlayıcı bozulur ya da havuz durdurulursa bildirim gelir. Cüzdanların her dakika taranır; yeni Metric işleminde bildirim gelir (uygulama açıkken).</span></div>
 
-  <div class="card mt"><div class="flex"><h2 style="margin:0">Havuzlar</h2><div class="seg seg-sm">${[["all", "Tümü"], ["ethereum", "Ethereum"], ["BSC", "BNB"], ["Robinhood", "Robinhood"]].map(([k, l]) => `<button data-mtc="${k}" class="${L.chain === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
+  <div class="card mt" data-mtord="8"><div class="flex"><h2 style="margin:0">Havuzlar</h2><div class="seg seg-sm">${[["all", "Tümü"], ["ethereum", "Ethereum"], ["BSC", "BNB"], ["Robinhood", "Robinhood"]].map(([k, l]) => `<button data-mtc="${k}" class="${L.chain === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
     <div class="seg seg-sm mt">${[["vol24", "24s hacim"], ["vol7", "7g hacim"], ["tvl", "TVL"], ["apr7", "APR 7g"], ["fees24", "Ücret"]].map(([k, l]) => `<button data-mts="${k}" class="${L.sort === k ? "on" : ""}">${l}</button>`).join("")}</div>
     ${L.sel ? `<div class="note mt"><div class="flex"><b>${esc(L.sel.pair)} · ${esc(L.sel.chain)} · canlı fiyat</b><a href="#" data-mtsel="">kapat</a></div><div id="mtBook" class="mt">${bookHtml()}</div></div>` : ""}
     <div class="scroll mt" style="max-height:560px;overflow-y:auto"><table class="compact"><tr><th>Havuz</th><th class="r">TVL</th><th class="r">24s hacim</th><th class="r">7g hacim</th><th class="r">APR 7g</th><th class="r">Markout 7g</th><th>Kademe</th></tr>
     ${P.map(p => `<tr><td><a href="#" data-mtsel="${esc(p.pool)}"><b>${esc(p.pair)}</b></a> <span class="sub">${esc(p.chain)}${p.admin ? " · " + esc(p.admin) : ""}</span></td><td class="r">${big(p.tvl)}</td><td class="r">${big(p.vol24)}</td><td class="r">${big(p.vol7)}</td>
       <td class="r ${PA.cls(p.apr7)}">${bps(p.apr7)}</td><td class="r ${PA.cls(p.mk7)}">${bps(p.mk7)}</td><td><span class="pill" style="background:${TIER[p.tier]?.[1] || "#64748b"}22;color:${TIER[p.tier]?.[1] || "#64748b"}">${TIER[p.tier]?.[0] || esc(p.tier)}</span></td></tr>`).join("")}</table></div>
     <p class="sub">APR: likidite sağlayıcıların son 7 gündeki ücret getirisi (yıllık). Markout: işlemlerden 5 dk sonraki fiyata göre LP'nin kâr/zararı (yıllık); negatifse LP'ler bilgili işlemcilere karşı kaybediyor. Havuza dokununca canlı alış/satış fiyatı ve derinlik açılır. Kaynak: Metric herkese açık API'si.</p></div>`;
-  hist(); feedDraw(); renderLp();
+  /* önem sırası: benim işlemlerim → LP/hacim → puanlar → puan stratejisi → cüzdanlar → canlı akış → havuzlar → protokol → haberler */
+  [...el.children].forEach(c => { if (!c.dataset.mtord && c.id !== "mtMineCard" && /Puan stratejisi/.test(c.querySelector("h2")?.textContent || "")) c.dataset.mtord = "4"; });
+  [...el.children].filter(c => c.id !== "mtMineCard").sort((a, b) => (+a.dataset.mtord || 6) - (+b.dataset.mtord || 6)).forEach(c => el.appendChild(c));
+  hist(); feedDraw(); renderLp(); mineDraw();
   const nh = $("#mtNews"); if (nh) nh.innerHTML = newsHtml();
 }
 function myTxs() {
@@ -767,6 +790,7 @@ let tick = 0; setInterval(() => { tick++; if (!document.hidden && (!$("#t-metric
 setTimeout(() => { loadSnap(); }, 4000);
 let lpN = 0; setInterval(() => { lpN++; if (!document.hidden && L.lpStarted && (!$("#t-metric")?.hidden || lpN % 15 === 0)) lpAll(); }, 20e3);
 setInterval(() => { if (!document.hidden && L.lpStarted && !$("#t-metric")?.hidden) lpQuick(); }, 10e3);
+setInterval(() => { if (!document.hidden && !$("#t-metric")?.hidden) mineDraw(); }, 5e3);   /* "Benim işlemlerim" kartı 5 sn'de bir */
 setInterval(() => { if (!document.hidden && !$("#t-metric")?.hidden && L.sel) book(); }, 5e3);
 setInterval(() => { try { syncWeeks(); } catch { } }, 3600e3);
 setInterval(async () => { if (document.hidden || $("#t-metric")?.hidden) return; try { M.xfeed = await PA.getJSON("data/xfeed.json?t=" + Date.now()); } catch { } liveNews(); const nh = $("#mtNews"); if (nh) nh.innerHTML = newsHtml(); }, 3 * 60e3);

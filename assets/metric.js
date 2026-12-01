@@ -232,7 +232,11 @@ function feedStart() {
 function feedMap() { const m = {}; for (const p of pools()) m[p.pool.toLowerCase()] = p; F.pmap = m; }
 function feedDraw() {
   const el = $("#mtFeed"); if (!el) return; const now = Date.now();
-  const tr = F.trades.filter(t => (F.ch === "all" || t.chain === +F.ch) && (t.usd || 0) >= F.min);
+  /* "Benim işlemlerim": canlı akıştaki senin işlemlerin + cüzdan taramasından (tüm havuzlar, 20 sn'de bir) gelenler, tekilleştirilmiş */
+  const myAll = (() => { const ws = ST().wallets.map(w => w.address), seen = new Set(), out = [];
+    for (const t of [...F.trades.filter(t => t.trader && ws.includes(t.trader)), ...ws.flatMap(a => walletStats(a).sw.map(x => ({ ...x, trader: a })))]) { const k = (t.tx || t.id) + "|" + (t.pair || ""); if (seen.has(k)) continue; seen.add(k); out.push(t); }
+    return out.sort((a, b) => b.t - a.t); })();
+  const tr = (F.me ? myAll : F.trades).filter(t => (F.ch === "all" || t.chain === +F.ch) && (F.me || (t.usd || 0) >= F.min));   /* kendi işlemlerinde tutar filtresi yok */
   const h1 = F.trades.filter(t => now - t.t < 3600e3); const vol = h1.reduce((s, t) => s + (t.usd || 0), 0);
   const byCh = {}; for (const t of h1) { const c = byCh[t.chain] = byCh[t.chain] || { n: 0, v: 0 }; c.n++; c.v += t.usd || 0; }
   const byTr = {}; for (const t of F.trades) if (t.trader) { const x = byTr[t.trader] = byTr[t.trader] || { n: 0, v: 0, ch: t.chain }; x.n++; x.v += t.usd || 0; }
@@ -243,8 +247,9 @@ function feedDraw() {
     <div class="grid g4 mt"><div class="stat"><div class="k">Son 1 saat işlem</div><div class="v sm">${h1.length}</div><div class="d">${Object.entries(byCh).map(([k, c]) => CH[k].name + " " + c.n).join(" · ")}</div></div>
       <div class="stat"><div class="k">Son 1 saat hacim</div><div class="v sm">${PA.big(vol)}</div><div class="d">yakalanan işlemlerden</div></div>
       <div class="stat"><div class="k">En büyük işlem</div><div class="v sm">${F.trades.length ? PA.big(Math.max(...F.trades.map(t => t.usd || 0))) : "—"}</div></div>
-      <div class="stat"><div class="k">Aktif cüzdan</div><div class="v sm">${Object.keys(byTr).length}</div><div class="d">yakalanan işlemlerde</div></div></div>
-    <div class="flex mt" style="flex-wrap:wrap;gap:6px"><div class="seg seg-sm">${[["all", "Tümü"], ["1", "Ethereum"], ["56", "BNB"], ["4663", "Robinhood"]].map(([k, l]) => `<button data-mtfc="${k}" class="${F.ch === k ? "on" : ""}">${l}</button>`).join("")}</div>
+      <div class="stat"><div class="k">Aktif cüzdan</div><div class="v sm">${Object.keys(byTr).length}</div><div class="d">yakalanan işlemlerde</div></div>
+      ${(() => { const m1 = myAll.filter(t => now - t.t < 3600e3), m24 = myAll.filter(t => now - t.t < 864e5); return `<div class="stat"><div class="k">Senin işlemlerin</div><div class="v sm">${m1.length} <span class="sub">son 1 sa</span></div><div class="d">${PA.big(m1.reduce((a, t) => a + (t.usd || 0), 0))} · 24 sa: ${m24.length} işlem, ${PA.big(m24.reduce((a, t) => a + (t.usd || 0), 0))}${myAll[0] ? " · son " + new Date(myAll[0].t).toLocaleTimeString("tr-TR") : ""}</div></div>`; })()}</div>
+    <div class="flex mt" style="flex-wrap:wrap;gap:6px"><div class="seg seg-sm"><button data-mtfme="0" class="${F.me ? "" : "on"}">Herkes</button><button data-mtfme="1" class="${F.me ? "on" : ""}">Benim işlemlerim (${myAll.length})</button></div><div class="seg seg-sm">${[["all", "Tümü"], ["1", "Ethereum"], ["56", "BNB"], ["4663", "Robinhood"]].map(([k, l]) => `<button data-mtfc="${k}" class="${F.ch === k ? "on" : ""}">${l}</button>`).join("")}</div>
       <div class="seg seg-sm">${[[0, "Tümü"], [1000, "≥1 Bin $"], [10000, "≥10 Bin $"], [100000, "≥100 Bin $"]].map(([v, l]) => `<button data-mtfm="${v}" class="${F.min === v ? "on" : ""}">${l}</button>`).join("")}</div></div>
     <div class="mt" style="max-height:520px;overflow:auto"><table class="compact" style="min-width:560px"><tr><th>Zaman</th><th>Zincir</th><th>Havuz</th><th>Yön</th><th class="r">Miktar</th><th class="r">Fiyat</th><th class="r">Tutar</th><th>Cüzdan</th></tr>
     ${tr.slice(0, 80).map(t => `<tr style="${mine.has(t.trader) ? "background:rgba(37,99,235,.12)" : (t.usd || 0) >= 100000 ? "background:rgba(234,179,8,.12)" : ""}"><td class="sub">${new Date(t.t).toLocaleTimeString("tr-TR")}</td><td class="sub">${CH[t.chain].name}</td><td><b>${esc(t.pair)}</b></td>
@@ -735,6 +740,7 @@ document.addEventListener("click", e => {
   if (t.closest("#mtAdd")) { const a = $("#mtAddr").value.trim().toLowerCase(); if (!/^0x[0-9a-f]{40}$/.test(a)) { PA.toast?.("Geçerli bir EVM adresi gir"); return; } const m = ST(); if (!m.wallets.some(w => w.address === a)) m.wallets.push({ address: a, label: $("#mtLabel").value.trim(), manual: true }); PA.save(); render(); query(a); return; }
   const vh = t.closest("[data-mtvh]"); if (vh) { L.vh = vh.dataset.mtvh; render(); return; }
   const fc = t.closest("[data-mtfc]"); if (fc) { F.ch = fc.dataset.mtfc; feedDraw(); return; }
+  const fme = t.closest("[data-mtfme]"); if (fme) { F.me = fme.dataset.mtfme === "1"; feedDraw(); return; }
   const fm = t.closest("[data-mtfm]"); if (fm) { F.min = +fm.dataset.mtfm; feedDraw(); return; }
   const qa = t.closest("[data-mtqa]"); if (qa) { e.preventDefault(); const a = qa.dataset.mtqa; const m = ST(); if (!m.wallets.some(w => w.address === a)) m.wallets.push({ address: a, label: "izlenen", manual: true }); PA.save(); query(a); return; }
   const q = t.closest("[data-mtq]"); if (q) { query(q.dataset.mtq); return; }

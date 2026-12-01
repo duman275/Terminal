@@ -448,7 +448,7 @@ function renderLp() {
   for (const w of ST().wallets) { const S2 = walletStats(w.address); allSw.push(...S2.sw.map(x => ({ ...x, w })));
     if (apiOk(w.address)) { apiPos(w.address).forEach(q => open.push({ ...q, w })); S2.pos.forEach(q => { if (!q.open) closed.push({ ...q, w }); }); }
     else S2.pos.forEach(q => (q.open ? open : closed).push({ ...q, w }));
-    html += `<h3 class="mt">${esc(w.label || "Cüzdan")} <span class="sub">${esc(w.address.slice(0, 6) + "…" + w.address.slice(-4))} · taranan geçmiş ${S2.cover && S2.cover < Infinity ? PA.num(S2.cover / 864e5, 0) + " gün" : "…"}</span></h3>
+    html += `<h3 class="mt">${esc(w.label || "Cüzdan")} <span class="sub">${esc(w.address.slice(0, 6) + "…" + w.address.slice(-4))} · taranan geçmiş ${S2.cover && S2.cover < Infinity ? PA.num(Math.max(0, S2.cover) / 864e5, 0) + " gün" : "…"}</span></h3>
       <div class="scroll"><table class="compact"><tr><th></th>${Object.keys(S2.out).map(k => `<th class="r">${k}</th>`).join("")}</tr>
       <tr><td>Swap sayısı</td>${Object.values(S2.out).map(x => `<td class="r">${x.n}</td>`).join("")}</tr>
       <tr><td>Swap hacmi</td>${Object.values(S2.out).map(x => `<td class="r"><b>${PA.big(x.v)}</b></td>`).join("")}</tr>
@@ -458,7 +458,7 @@ function renderLp() {
       <div class="scroll mt"><table class="compact"><tr><th>Zincir</th><th class="r">Taranan</th><th class="r">Swap 7g</th><th class="r">Swap 30g</th><th class="r">Hacim 30g</th><th class="r">Açık LP</th><th class="r">LP değeri</th><th>Durum</th></tr>
       ${Object.entries(CH).map(([id, c]) => { const st = LP[w.address.toLowerCase() + "@" + id]; if (!st) return `<tr><td><b>${c.name}</b></td><td colspan="7" class="sub">taranıyor…</td></tr>`;
         const s7 = st.swaps.filter(x => now - x.t < 7 * 864e5), s30 = st.swaps.filter(x => now - x.t < 30 * 864e5); const op = Object.values(st.pos).filter(q => q.open);
-        return `<tr><td><b>${c.name}</b></td><td class="r">${st.cover ? PA.num(st.cover / 864e5, 1) + " gün" : "…"}</td><td class="r">${s7.length}</td><td class="r">${s30.length}</td><td class="r">${PA.big(s30.reduce((a2, x) => a2 + (x.usd || 0), 0))}</td>
+        return `<tr><td><b>${c.name}</b></td><td class="r">${st.cover ? PA.num(Math.max(0, st.cover) / 864e5, 1) + " gün" : "…"}</td><td class="r">${s7.length}</td><td class="r">${s30.length}</td><td class="r">${PA.big(s30.reduce((a2, x) => a2 + (x.usd || 0), 0))}</td>
           <td class="r">${op.length}</td><td class="r">${PA.big(op.reduce((a2, q) => a2 + (q.usd || 0), 0))}</td><td class="${st.err ? "neg" : "pos"} sub" style="white-space:nowrap" title="${esc(st.err || "")}">${st.err ? "hata, yeniden denenecek" + `<div class="sub" style="white-space:normal;max-width:220px">${esc(String(st.err).slice(0, 80))}</div>` : st.pending ? "taranıyor (" + st.pending + " işlem)" : st.noHist ? '<span class="neg">geçmiş alınamadı</span><div class="sub" style="white-space:normal;max-width:220px">ücretsiz BNB sunucuları yalnızca son birkaç saati veriyor; aşağıdaki "BNB geçmişi için kendi sunucun" ayarına ücretsiz bir adres ekle</div>' : "tamam"}</td></tr>`; }).join("")}</table></div>`; }
   allSw.sort((a, b) => b.t - a.t);
   el.innerHTML = `${L.lpProg ? `<div class="note">${CH[L.lpProg.id].name} geçmişi taranıyor: %${L.lpProg.pct}…</div>` : ""}

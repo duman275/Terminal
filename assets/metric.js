@@ -166,7 +166,7 @@ async function chainLogs(id, from, to, topics, addrs) { // adres sınırına ve 
   const c = CH[id]; const out = []; const list = addrs || pools().filter(p => p.chainId === id).map(p => p.pool);
   if (id !== 1) { /* BNB/Robinhood: istekler 3'erli paralel (BNB'de istek başına 10 adres, 10.000 blok sınırı) */
     const qs = []; for (let a = from; a <= to; a += c.span) { const b = Math.min(to, a + c.span - 1); for (let i = 0; i < list.length; i += c.maxAddr) qs.push({ fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16), address: list.slice(i, i + c.maxAddr), topics }); }
-    const recent = (HEAD[id]?.n || 0) - Math.round((id === 56 ? 2 * 3600 : 1.5 * 86400) / c.bt);   /* BNB publicnode yalnızca son birkaç saati tutuyor */ const hist = id === 56 && parseInt(qs[0]?.fromBlock || "0x0", 16) < recent ? await histRpc(id) : null;
+    const recent = (HEAD[id]?.n || 0) - Math.round((id === 56 ? 30 * 3600 : 1.5 * 86400) / c.bt);   /* BNB publicnode 2026-12-01 ölçümü: ≥24 sa geçmiş veriyor (48 sa boş) → 30 sa güvenli */ const hist = id === 56 && parseInt(qs[0]?.fromBlock || "0x0", 16) < recent ? await histRpc(id) : null;
     if (id === 56 && parseInt(qs[0]?.fromBlock || "0x0", 16) < recent && !hist) throw new Error("NOHIST");
     let k = 0; await Promise.all(Array.from({ length: Math.min(qs.length, id === 56 ? 3 : 2) }, async () => { while (k < qs.length) { const q = qs[k++]; out.push(...(await logsSplit(id, q, parseInt(q.toBlock, 16) < recent || id === 56 && myRpc() ? hist || myRpc() || null : null))); if (id === 56) await new Promise(r => setTimeout(r, 60)); } }));
     return out; }
@@ -435,9 +435,11 @@ function walletStats(w) { // 24s / 7g / 30g / toplam: swap sayısı ve hacmi, LP
   /* LP hacmi: Metric API'si varsa onun değeri esas (zincir hesabı yalnızca yedek); ücret hacmin %5'ini geçemez */
   if (apiOk(w)) { const ap = apiPos(w); for (const [k, f] of [["24 saat", "d1"], ["7 gün", "d7"], ["30 gün", "d30"], ["Toplam", "all"]]) { const av = ap.reduce((a2, q) => a2 + (q.lv?.[f] || 0), 0); if (av > 0 || out[k].lv > 1e7) out[k].lv = av; } }
   for (const x of Object.values(out)) x.lf = Math.min(x.lf, x.lv * 0.05);
-  for (const [a2, b2] of [["30 gün", "7 gün"], ["Toplam", "30 gün"]]) { out[a2].v = Math.max(out[a2].v, out[b2].v); out[a2].n = Math.max(out[a2].n, out[b2].n); }   /* uzun dönem kısa dönemden küçük olamaz */
-  const s0 = L.q[w.toLowerCase()]?.r?.scopes?.["0"]; for (const [k, d] of [["24 saat", s0?.d1], ["7 gün", s0?.d7]]) if (d) { out[k].v = Math.max(out[k].v, +d.volumeUsd || 0); out[k].n = Math.max(out[k].n, +d.swaps || 0); out[k].lb = true; }
+  /* zincir taraması tüm zincirlerde ≥24 sa kapsıyorsa 24 sa canlı zincir verisi esas (sıralama sitesi 13–20 sa gecikmeli) */
+  const full24 = Object.keys(CH).every(id => (LP[w.toLowerCase() + "@" + id]?.cover || 0) >= 864e5);
+  const s0 = L.q[w.toLowerCase()]?.r?.scopes?.["0"]; for (const [k, d] of [["24 saat", full24 ? null : s0?.d1], ["7 gün", s0?.d7]]) if (d) { out[k].v = Math.max(out[k].v, +d.volumeUsd || 0); out[k].n = Math.max(out[k].n, +d.swaps || 0); out[k].lb = true; }
   if (s0?.all) { out["Toplam"].v = Math.max(out["Toplam"].v, +s0.all.volumeUsd || 0); out["Toplam"].n = Math.max(out["Toplam"].n, +s0.all.swaps || 0); }
+  for (const [a2, b2] of [["7 gün", "24 saat"], ["30 gün", "7 gün"], ["Toplam", "30 gün"]]) { out[a2].v = Math.max(out[a2].v, out[b2].v); out[a2].n = Math.max(out[a2].n, out[b2].n); }   /* uzun dönem kısa dönemden küçük olamaz */
   return { out, sw, pos, cover };
 }
 const amtF = v => { v = +v || 0; const a = Math.abs(v); return PA.num(v, a === 0 ? 0 : a < 0.001 ? 6 : a < 1 ? 4 : 2); };
@@ -459,7 +461,7 @@ function renderLp() {
       ${Object.entries(CH).map(([id, c]) => { const st = LP[w.address.toLowerCase() + "@" + id]; if (!st) return `<tr><td><b>${c.name}</b></td><td colspan="7" class="sub">taranıyor…</td></tr>`;
         const s7 = st.swaps.filter(x => now - x.t < 7 * 864e5), s30 = st.swaps.filter(x => now - x.t < 30 * 864e5); const op = Object.values(st.pos).filter(q => q.open);
         return `<tr><td><b>${c.name}</b></td><td class="r">${st.cover ? PA.num(Math.max(0, st.cover) / 864e5, 1) + " gün" : "…"}</td><td class="r">${s7.length}</td><td class="r">${s30.length}</td><td class="r">${PA.big(s30.reduce((a2, x) => a2 + (x.usd || 0), 0))}</td>
-          <td class="r">${op.length}</td><td class="r">${PA.big(op.reduce((a2, q) => a2 + (q.usd || 0), 0))}</td><td class="${st.err ? "neg" : "pos"} sub" style="white-space:nowrap" title="${esc(st.err || "")}">${st.err ? "hata, yeniden denenecek" + `<div class="sub" style="white-space:normal;max-width:220px">${esc(String(st.err).slice(0, 80))}</div>` : st.pending ? "taranıyor (" + st.pending + " işlem)" : st.noHist ? '<span class="neg">geçmiş alınamadı</span><div class="sub" style="white-space:normal;max-width:220px">ücretsiz BNB sunucuları yalnızca son birkaç saati veriyor; aşağıdaki "BNB geçmişi için kendi sunucun" ayarına ücretsiz bir adres ekle</div>' : "tamam"}</td></tr>`; }).join("")}</table></div>`; }
+          <td class="r">${op.length}</td><td class="r">${PA.big(op.reduce((a2, q) => a2 + (q.usd || 0), 0))}</td><td class="${st.err ? "neg" : "pos"} sub" style="white-space:nowrap" title="${esc(st.err || "")}">${st.err ? "hata, yeniden denenecek" + `<div class="sub" style="white-space:normal;max-width:220px">${esc(String(st.err).slice(0, 80))}</div>` : st.pending ? "taranıyor (" + st.pending + " işlem)" : st.noHist ? '<span class="neg">geçmiş alınamadı</span><div class="sub" style="white-space:normal;max-width:220px">ücretsiz BNB sunucusu yalnızca son ~1 günü veriyor (daha eskisi sıralama sitesinden); aşağıdaki "BNB geçmişi için kendi sunucun" ayarına ücretsiz bir adres ekle</div>' : "tamam"}</td></tr>`; }).join("")}</table></div>`; }
   allSw.sort((a, b) => b.t - a.t);
   el.innerHTML = `${L.lpProg ? `<div class="note">${CH[L.lpProg.id].name} geçmişi taranıyor: %${L.lpProg.pct}…</div>` : ""}
     <div class="grid g4"><div class="stat"><div class="k">Açık LP pozisyonu</div><div class="v sm">${open.length}</div><div class="d">${PA.big(open.reduce((s, q) => s + (q.usd || 0), 0))}</div></div>

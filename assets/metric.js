@@ -473,11 +473,24 @@ function walletStats(w) { // 24s / 7g / 30g / toplam: swap sayısı ve hacmi, LP
   if (apiOk(w)) { const ap = apiPos(w); for (const [k, f] of [["24 saat", "d1"], ["7 gün", "d7"], ["30 gün", "d30"], ["Toplam", "all"]]) { const av = ap.reduce((a2, q) => a2 + (q.lv?.[f] || 0), 0); if (av > 0 || out[k].lv > 1e7) out[k].lv = av; } }
   for (const x of Object.values(out)) x.lf = Math.min(x.lf, x.lv * 0.05);
   /* zincir taraması tüm zincirlerde ≥24 sa kapsıyorsa 24 sa canlı zincir verisi esas (sıralama sitesi 13–20 sa gecikmeli) */
-  const full24 = Object.keys(CH).every(id => (LP[w.toLowerCase() + "@" + id]?.cover || 0) >= 864e5);
-  const s0 = L.q[w.toLowerCase()]?.r?.scopes?.["0"]; for (const [k, d] of [["24 saat", full24 ? null : s0?.d1], ["7 gün", s0?.d7]]) if (d) { out[k].v = Math.max(out[k].v, +d.volumeUsd || 0); out[k].n = Math.max(out[k].n, +d.swaps || 0); out[k].lb = true; }
-  if (s0?.all) { out["Toplam"].v = Math.max(out["Toplam"].v, +s0.all.volumeUsd || 0); out["Toplam"].n = Math.max(out["Toplam"].n, +s0.all.swaps || 0); }
+  /* Zincir zincir birleştirme (anlık): zincir taraması pencereyi kapsıyorsa o zincirin değeri doğrudan zincirden (canlı);
+     kapsamıyorsa (BNB'de ~1 günden eskisi) sıralama sitesinin o zincir değeri + sitenin son kaydından sonra zincirde yakalanan işlemler. */
+  const sc = L.q[w.toLowerCase()]?.r?.scopes || {}; const src = {};
+  for (const [k, ms, f] of [["24 saat", 864e5, "d1"], ["7 gün", 7 * 864e5, "d7"], ["Toplam", Infinity, "all"]]) {
+    let n = 0, v = 0, lbUsed = false;
+    for (const id of Object.keys(CH)) { const st = LP[w.toLowerCase() + "@" + id]; const cs = (st?.swaps || []).filter(x => now - x.t < ms); const cov = st?.cover || 0;
+      const d = sc[id]?.[f]; const cn = cs.length, cv = cs.reduce((a, x) => a + (x.usd || 0), 0);
+      if (cov >= ms || !d) { n += cn; v += cv; continue; }
+      const last = (+d.lastActive || 0) * 1000; const fr = cs.filter(x => x.t > last + 60e3);
+      const ln = (+d.swaps || 0) + fr.length, lv = (+d.volumeUsd || 0) + fr.reduce((a, x) => a + (x.usd || 0), 0);
+      if (k === "24 saat" && cov >= 6 * 3600e3) { n += cn; v += cv; continue; }   /* sitenin "24 saat"i dünkü: zincirde ≥6 sa varsa zinciri kullan */
+      if (lv > cv) { n += ln; v += lv; lbUsed = true; } else { n += cn; v += cv; } }
+    if (k !== "Toplam" || v > out[k].v) { out[k].n = Math.max(k === "Toplam" ? out[k].n : 0, n); out[k].v = Math.max(k === "Toplam" ? out[k].v : 0, v); }
+    src[k] = lbUsed ? "zincir (canlı) + BNB'nin eski kısmı sıralama sitesinden" : "zincir (canlı)"; }
+  { let n = 0, v = 0; for (const id of Object.keys(CH)) { const cs = (LP[w.toLowerCase() + "@" + id]?.swaps || []).filter(x => now - x.t < 30 * 864e5); n += cs.length; v += cs.reduce((a, x) => a + (x.usd || 0), 0); } out["30 gün"].n = n; out["30 gün"].v = v; src["30 gün"] = "zincir (canlı)"; }
   for (const [a2, b2] of [["7 gün", "24 saat"], ["30 gün", "7 gün"], ["Toplam", "30 gün"]]) { out[a2].v = Math.max(out[a2].v, out[b2].v); out[a2].n = Math.max(out[a2].n, out[b2].n); }   /* uzun dönem kısa dönemden küçük olamaz */
-  return { out, sw, pos, cover };
+  if (out["30 gün"].v <= out["7 gün"].v) src["30 gün"] = src["7 gün"];
+  return { out, sw, pos, cover, src };
 }
 const amtF = v => { v = +v || 0; const a = Math.abs(v); return PA.num(v, a === 0 ? 0 : a < 0.001 ? 6 : a < 1 ? 4 : 2); };
 function renderLp() {
@@ -493,6 +506,7 @@ function renderLp() {
       <tr><td>Swap hacmi</td>${Object.values(S2.out).map(x => `<td class="r"><b>${PA.big(x.v)}</b></td>`).join("")}</tr>
       <tr><td>LP hacmi (bölmelerinden geçen)</td>${Object.values(S2.out).map(x => `<td class="r">${PA.big(x.lv)}</td>`).join("")}</tr>
       <tr><td>LP ücreti</td>${Object.values(S2.out).map(x => `<td class="r pos">${PA.big(x.lf)}</td>`).join("")}</tr>
+      <tr><td class="sub">Kaynak</td>${Object.keys(S2.out).map(k => `<td class="r sub" style="white-space:normal;font-size:11px">${esc(S2.src?.[k] || "zincir (canlı)")}</td>`).join("")}</tr>
       <tr><td>Toplam hacim (swap + LP)</td>${Object.values(S2.out).map(x => `<td class="r"><b>${PA.big(x.v + x.lv)}</b></td>`).join("")}</tr></table></div>
       <div class="scroll mt"><table class="compact"><tr><th>Zincir</th><th class="r">Taranan</th><th class="r">Swap 7g</th><th class="r">Swap 30g</th><th class="r">Hacim 30g</th><th class="r">Açık LP</th><th class="r">LP değeri</th><th>Durum</th></tr>
       ${Object.entries(CH).map(([id, c]) => { const st = LP[w.address.toLowerCase() + "@" + id]; if (!st) return `<tr><td><b>${c.name}</b></td><td colspan="7" class="sub">taranıyor…</td></tr>`;

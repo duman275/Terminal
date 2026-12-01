@@ -142,3 +142,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v191:** Metric sırası: LP pozisyonlarım (en üst) → İşlemlerim → puanlar…; canlı kart başlıklarında yeşil yanıp sönen ışık (`.livedot`, `dot(age)`: >30 sn sarı, >120 sn kırmızı; protokol 45/180 sn; 3 sn'de bir güncellenir). Hızlar: Metric API pozisyonları 15 sn (60'tan), cüzdan taraması 10 sn (20'den), protokol verisi 15 sn (30'dan).
 
 **v192:** cüzdan hacim tablosu zincir zincir birleşir: zincir taraması pencereyi kapsıyorsa o zincir canlı zincirden; kapsamıyorsa (BNB > ~1 gün) sıralama sitesinin o zincir (`scopes[id]`) değeri + sitenin `lastActive` sonrasındaki zincir işlemleri. 24 saat, zincirde ≥6 sa varsa tamamen zincirden (sitenin 24 saati dünkü). 30 gün zincirden. "Kaynak" satırı her sütunun kaynağını yazar.
+
+**v193:** "BNB geçmişi için kendi sunucun" kutusu yalnızca 32 haneli NodeReal anahtarını da kabul eder (`https://bsc-mainnet.nodereal.io/v1/<anahtar>`'a çevrilir). Anahtar yalnızca cihazda (`pa-mt-bnbrpc`).

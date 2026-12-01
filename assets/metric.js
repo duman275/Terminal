@@ -235,6 +235,11 @@ function feedStart() {
   for (const id of Object.keys(CH)) pullChain(+id);
 }
 function feedMap() { const m = {}; for (const p of pools()) m[p.pool.toLowerCase()] = p; F.pmap = m; }
+/* canlı ışığı: yeşil (taze), sarı (gecikmeli), kırmızı (kopuk) — yaş sn cinsinden */
+const dot = (age, warn = 30, off = 120) => `<span class="livedot${age == null || age > off ? " off" : age > warn ? " warn" : ""}" title="${age == null ? "veri yok" : Math.round(age) + " sn önce"}"></span>`;
+const chainAge = () => { const a = Object.keys(CH).map(id => HEAD[id] ? (Date.now() - HEAD[id].t) / 1000 : null).filter(x => x != null); return a.length ? Math.max(...a) : null; };
+setInterval(() => { if (document.hidden || $("#t-metric")?.hidden) return; const ca = chainAge();   /* başlıklardaki ışıklar 3 sn'de bir */
+  for (const [id, age] of [["mtDotMine", ca], ["mtDotLp", ca == null ? null : Math.max(ca, (Date.now() - Math.max(0, ...Object.values(AP).map(x => x.at || 0))) / 1000)], ["mtDotFeed", ca], ["mtDotProto", L.live ? (Date.now() - L.live.at) / 1000 : null]]) { const e = document.getElementById(id); if (e) e.outerHTML = dot(age, id === "mtDotProto" ? 45 : 30, id === "mtDotProto" ? 180 : 120).replace('class="livedot', `id="${id}" class="livedot`); } }, 3e3);
 /* senin işlemlerin: canlı akış (her blok) + cüzdan taraması (tüm havuzlar, 20 sn), tekilleştirilmiş */
 function myTrades() { const ws = ST().wallets.map(w => w.address), seen = new Set(), out = [];
   for (const t of [...F.trades.filter(t => t.trader && ws.includes(t.trader)), ...ws.flatMap(a => walletStats(a).sw.map(x => ({ ...x, trader: a })))]) { const k = t.id ? String(t.id).toLowerCase() : String(t.tx || "").toLowerCase() + "|" + Math.round(t.usd || 0); if (seen.has(k)) continue; seen.add(k); out.push(t); }
@@ -442,7 +447,7 @@ async function lpAll() { if (L.lpBusy) return; L.lpBusy = true;
 /* ---------- Metric'in kendi API'sinden LP pozisyonları (herkese açık, CORS açık; zincir geçmişi gerekmez) ----------
    GET /public/v1/evm/{zincir}/positions/{adres}: havuz, bölmeler/paylar, token miktarları, değer, ücret, APR, PnL, markout, zaman ağırlıklı sermaye. */
 const AP = PA.mtApi = PA.mtApi || {};
-async function apiPositions(addr, force) { const a = addr.toLowerCase(); if (!force && AP[a] && Date.now() - AP[a].at < 60e3) return AP[a];
+async function apiPositions(addr, force) { const a = addr.toLowerCase(); if (!force && AP[a] && Date.now() - AP[a].at < 15e3) return AP[a];
   let ok = 0; const list = [];
   await Promise.all(Object.keys(CH).map(async id => { try { const d = await PA.getJSON(`${API}/evm/${id}/positions/${a}?contract_version=v1&fiat=USD&periods=24h,7d,30d,all`); ok++; for (const p of Array.isArray(d) ? d : []) list.push({ ...p, chain: +id }); } catch { } }));
   if (ok) AP[a] = { at: Date.now(), ok, list }; return AP[a]; }
@@ -505,7 +510,7 @@ function renderLp() {
         for (const w of ST().wallets) { const la = +L.q[w.address]?.r?.scopes?.["0"]?.all?.lastActive; if (la) c.push({ t: la * 1000, l: "swap (Metric sıralaması)" }); }
         const x = c.sort((m, n) => n.t - m.t)[0];
         return `<div class="stat"><div class="k">Son işlem</div><div class="v sm">${x ? dur(x.t) + " önce" : "—"}</div><div class="d">${x ? esc(x.l) : ""}</div></div>`; })()}
-      <div class="stat"><div class="k">Zincirler</div><div class="v sm">${Object.values(CH).map(c => c.name).join(", ")}</div><div class="d">değer 10 sn, yeni işlemler 20 sn</div></div></div>
+      <div class="stat"><div class="k">Zincirler</div><div class="v sm">${Object.values(CH).map(c => c.name).join(", ")}</div><div class="d">değer 10 sn, yeni işlemler 10 sn</div></div></div>
     <h3 class="mt">Açık LP pozisyonların · zincir zincir</h3>
     ${Object.entries(CH).map(([id, c]) => { const list = open.filter(q => q.chain === +id); const anySt = ST().wallets.some(w => LP[w.address + "@" + id]);
       const tot = list.reduce((a2, q) => a2 + (q.usd || 0), 0);
@@ -521,7 +526,7 @@ function renderLp() {
         <td class="r">${q.api ? `${PA.big(q.lv?.d1 || 0)} / ${PA.big(q.lv?.d7 || 0)}` : `${PA.big(d1.v)} / ${PA.big(d7.v)}`}</td><td class="r pos">${q.api ? `${PA.big(q.fees)} <span class="sub">${q.pnlAll ? `K/Z <span class="${PA.cls(q.pnlAll)}">${PA.big(q.pnlAll)}</span>` : "toplam"}${q.apr7 != null ? " · APR %" + PA.num(q.apr7 * 100, 0) : ""}</span>` : PA.big(d7.f)}</td></tr>`; }).join("")}</table></div>`; }).join("")}
     ${html}
     ${closed.length ? `<details class="mt"><summary>Kapanmış pozisyonlar (${closed.length})</summary>${closed.map(q => `<div class="sub">${esc(q.pair || q.pool.slice(0, 10))} · ${CH[q.chain].name} · ${q.adds} ekleme, ${q.rems} çekme · açılış ${q.t0 ? new Date(q.t0).toLocaleDateString("tr-TR") : "—"}</div>`).join("")}</details>` : ""}
-    <p class="sub">Hepsi zincir üstünden: Ethereum, BNB ve Robinhood'daki Metric swapların ve LP ekleme/çekme kayıtların cüzdan adresine göre taranır (ilk açılışta son 14 gün, sonra arka planda Metric'in başlangıcına kadar; "taranan geçmiş" bunu gösterir). LP hacmi: senin bölmelerinden geçen swap hacmi × bölmedeki payın (son 30 gün, günlük). Pozisyon değeri ve aralık 10 sn'de, yeni işlemler 20 sn'de bir güncellenir; aralık dışı olunca bildirim gelir.${L.lpErr ? ` <span class="neg">Hata: ${esc(L.lpErr)}</span>` : ""}</p>`;
+    <p class="sub">Hepsi zincir üstünden: Ethereum, BNB ve Robinhood'daki Metric swapların ve LP ekleme/çekme kayıtların cüzdan adresine göre taranır (ilk açılışta son 14 gün, sonra arka planda Metric'in başlangıcına kadar; "taranan geçmiş" bunu gösterir). LP hacmi: senin bölmelerinden geçen swap hacmi × bölmedeki payın (son 30 gün, günlük). Pozisyon değeri ve aralık 10 sn'de, yeni işlemler 10 sn'de bir güncellenir; aralık dışı olunca bildirim gelir.${L.lpErr ? ` <span class="neg">Hata: ${esc(L.lpErr)}</span>` : ""}</p>`;
 }
 
 /* ---------- haberler ve paylaşımlar ---------- */
@@ -660,8 +665,8 @@ function render() {
   const byC = {}; for (const p of pools()) { const c = byC[p.chain] = byC[p.chain] || { tvl: 0, vol24: 0, volAll: 0, n: 0 }; c.tvl += p.tvl; c.vol24 += p.vol24; c.volAll += p.volAll; c.n++; }
   const byT = {}; for (const p of pools()) { const c = byT[p.tier] = byT[p.tier] || { tvl: 0, vol24: 0, n: 0 }; c.tvl += p.tvl; c.vol24 += p.vol24; c.n++; }
   el.innerHTML = `
-  <div class="card" id="mtMineCard"><div class="flex"><h2 style="margin:0">Benim işlemlerim · canlı</h2><span class="sub" id="mtMineAt"></span></div><div id="mtMine" class="mt"></div></div>
-  <div class="card mt" data-mtord="9"><div class="flex"><h2 style="margin:0">Metric protokolü · canlı</h2><span class="sub">${L.live ? "canlı · " + new Date(L.live.at).toLocaleTimeString("tr-TR") + " · 30 sn'de bir yenilenir" : D ? "günlük kayıt · " + PA.ago(D.updated) : "yükleniyor…"}${L.err ? ` · <span class="neg">${esc(L.err)}</span>` : ""}</span></div>
+  <div class="card mt" id="mtMineCard" data-mtord="2"><div class="flex"><h2 style="margin:0"><span id="mtDotMine" class="livedot"></span>İşlemlerim · canlı</h2><span class="sub" id="mtMineAt"></span></div><div id="mtMine" class="mt"></div></div>
+  <div class="card mt" data-mtord="9"><div class="flex"><h2 style="margin:0"><span id="mtDotProto" class="livedot"></span>Metric protokolü · canlı</h2><span class="sub">${L.live ? "canlı · " + new Date(L.live.at).toLocaleTimeString("tr-TR") + " · 30 sn'de bir yenilenir" : D ? "günlük kayıt · " + PA.ago(D.updated) : "yükleniyor…"}${L.err ? ` · <span class="neg">${esc(L.err)}</span>` : ""}</span></div>
     ${T ? `<div class="grid g4 mt">
       <div class="stat"><div class="k">TVL</div><div class="v sm">${big(T.tvl)}</div><div class="d">${T.pools} aktif havuz</div></div>
       <div class="stat"><div class="k">24 saat hacim</div><div class="v sm">${big(T.vol24)}</div><div class="d">${PA.num(T.swaps24, 0)} swap · ücret ${big(T.fees24)}</div></div>
@@ -672,8 +677,8 @@ function render() {
       <p class="sub">Yeşil: Metric'in önerdiği sağlam havuzlar; sarı: dikkatli; kırmızı: riskli (fiyat sağlayıcı, sahiplik ya da likidite sorunu).</p></div></div>
     <div id="mtHist" class="mt"></div></div>
 
-  <div class="card mt" data-mtord="2"><h2>LP pozisyonlarım ve hacimlerim (zincir üstü, canlı)</h2><div id="mtLp"></div></div>
-  <div class="card mt" data-mtord="7"><h2>Canlı işlem akışı (tüm Metric)</h2><div id="mtFeed"></div></div>
+  <div class="card" data-mtord="1"><h2><span id="mtDotLp" class="livedot"></span>LP pozisyonlarım ve hacimlerim · canlı</h2><div id="mtLp"></div></div>
+  <div class="card mt" data-mtord="7"><h2><span id="mtDotFeed" class="livedot"></span>Canlı işlem akışı (tüm Metric)</h2><div id="mtFeed"></div></div>
   <div id="mtNews" data-mtord="10"></div>
   ${strategy()}
   <div class="card mt" data-mtord="3"><h2>Puanlarım</h2>
@@ -730,9 +735,9 @@ function render() {
     ${P.map(p => `<tr><td><a href="#" data-mtsel="${esc(p.pool)}"><b>${esc(p.pair)}</b></a> <span class="sub">${esc(p.chain)}${p.admin ? " · " + esc(p.admin) : ""}</span></td><td class="r">${big(p.tvl)}</td><td class="r">${big(p.vol24)}</td><td class="r">${big(p.vol7)}</td>
       <td class="r ${PA.cls(p.apr7)}">${bps(p.apr7)}</td><td class="r ${PA.cls(p.mk7)}">${bps(p.mk7)}</td><td><span class="pill" style="background:${TIER[p.tier]?.[1] || "#64748b"}22;color:${TIER[p.tier]?.[1] || "#64748b"}">${TIER[p.tier]?.[0] || esc(p.tier)}</span></td></tr>`).join("")}</table></div>
     <p class="sub">APR: likidite sağlayıcıların son 7 gündeki ücret getirisi (yıllık). Markout: işlemlerden 5 dk sonraki fiyata göre LP'nin kâr/zararı (yıllık); negatifse LP'ler bilgili işlemcilere karşı kaybediyor. Havuza dokununca canlı alış/satış fiyatı ve derinlik açılır. Kaynak: Metric herkese açık API'si.</p></div>`;
-  /* önem sırası: benim işlemlerim → LP/hacim → puanlar → puan stratejisi → cüzdanlar → canlı akış → havuzlar → protokol → haberler */
-  [...el.children].forEach(c => { if (!c.dataset.mtord && c.id !== "mtMineCard" && /Puan stratejisi/.test(c.querySelector("h2")?.textContent || "")) c.dataset.mtord = "4"; });
-  [...el.children].filter(c => c.id !== "mtMineCard").sort((a, b) => (+a.dataset.mtord || 6) - (+b.dataset.mtord || 6)).forEach(c => el.appendChild(c));
+  /* önem sırası: LP pozisyonlarım → işlemlerim → puanlar → puan stratejisi → cüzdanlar → canlı akış → havuzlar → protokol → haberler */
+  [...el.children].forEach(c => { if (!c.dataset.mtord && /Puan stratejisi/.test(c.querySelector("h2")?.textContent || "")) c.dataset.mtord = "4"; });
+  [...el.children].sort((a, b) => (+a.dataset.mtord || 6) - (+b.dataset.mtord || 6)).forEach(c => el.appendChild(c));
   hist(); feedDraw(); renderLp(); mineDraw();
   const nh = $("#mtNews"); if (nh) nh.innerHTML = newsHtml();
 }
@@ -790,9 +795,9 @@ document.addEventListener("change", e => {
 });
 async function loadSnap() { try { M.metricData = await PA.getJSON("data/metric.json?t=" + Math.floor(Date.now() / 6e5)); } catch { } }
 PA.views.metric = () => { setTimeout(liveNews, 1500); const xc = $("#mtXCard"); if (xc && !xc.firstChild) xc.innerHTML = '<details id="mtRpc"><summary><b>BNB geçmişi için kendi sunucun</b> <span class="sub">(isteğe bağlı, ücretsiz)</span></summary><p class="sub">Anahtarsız ücretsiz BNB sunucuları yalnızca son birkaç saatin kayıtlarını veriyor; bu yüzden eski BNB işlemlerin ve LP pozisyonların görünmeyebilir. NodeReal (nodereal.io → MegaNode, ücretsiz plan) ya da Ankr (ankr.com → RPC, ücretsiz anahtar) hesabından BNB Chain için aldığın <b>https://…</b> RPC adresini yapıştır. Adres yalnızca bu cihazda saklanır; yedeğe, depoya, sunucuya gitmez.</p><div class="row" style="gap:6px;flex-wrap:nowrap"><input id="mtRpcIn" type="password" autocomplete="off" placeholder="https://bsc-mainnet.nodereal.io/v1/…" style="flex:1"><button class="btn" id="mtRpcSave">Kaydet</button><button class="btn" id="mtRpcDel">Sil</button></div><p class="sub" id="mtRpcSt"></p></details><details id="mtXLive"><summary><b>@metricxyz canlı akışı</b> <span class="sub">(doğrudan X\'ten, telefonunda yüklenir; sayfa yenilense de açık kalır)</span></summary><div id="mtXFrame" class="mt"></div></details>'; if (!L.started) { L.started = 1; loadSnap().then(render); live(); ST().wallets.forEach(w => query(w.address)); } render(); };
-let tick = 0; setInterval(() => { tick++; if (!document.hidden && (!$("#t-metric")?.hidden || tick % 8 === 0)) live(); }, 30e3);
+let tick = 0; setInterval(() => { tick++; if (!document.hidden && (!$("#t-metric")?.hidden || tick % 16 === 0)) live(); }, 15e3);
 setTimeout(() => { loadSnap(); }, 4000);
-let lpN = 0; setInterval(() => { lpN++; if (!document.hidden && L.lpStarted && (!$("#t-metric")?.hidden || lpN % 15 === 0)) lpAll(); }, 20e3);
+let lpN = 0; setInterval(() => { lpN++; if (!document.hidden && L.lpStarted && (!$("#t-metric")?.hidden || lpN % 30 === 0)) lpAll(); }, 10e3);
 setInterval(() => { if (!document.hidden && L.lpStarted && !$("#t-metric")?.hidden) lpQuick(); }, 10e3);
 setInterval(() => { if (!document.hidden && !$("#t-metric")?.hidden) mineDraw(); }, 5e3);   /* "Benim işlemlerim" kartı 5 sn'de bir */
 setInterval(() => { if (!document.hidden && !$("#t-metric")?.hidden && L.sel) book(); }, 5e3);

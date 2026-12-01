@@ -296,6 +296,7 @@ const EV_BIN = "0xcad09799f755048f0fd388c6b2fcc8e0cebefd15756c6903522cc2a95f661f
 const START = Date.parse("2026-10-14T00:00:00Z");
 const LKEY = "pa-metric-lp2"; const LP = PA.mtLp = PA.mtLp || (() => { try { return JSON.parse(localStorage.getItem(LKEY) || "{}"); } catch { return {}; } })();
 const lsave = () => { try { localStorage.setItem(LKEY, JSON.stringify(LP)); } catch { } };
+for (const st of Object.values(LP)) if (st && st.err === "NOHIST") { st.err = null; st.noHist = true; }   /* eski sürümün kaydettiği "NOHIST" hatası: hata değil, BNB geçmiş sınırı */
 const W256 = x => (BigInt.asUintN(256, BigInt(x))).toString(16).padStart(64, "0");
 const AD = a => a.toLowerCase().replace(/^0x/, "").padStart(64, "0");
 const sInt = h => BigInt.asIntN(256, BigInt("0x" + (h || "0")));
@@ -383,14 +384,16 @@ async function walletScan(w) { // yeni bloklar + geriye doğru doldurma (her ça
     if (st.v !== 3) { st.v = 3; st.hi = 0; st.lo = 0; st.err = null; st.swaps = []; st.pos = {}; }   /* v155: LP taraması tüm havuzlara genişledi; geçmiş bir kez yeniden taranır (bulunanlar korunur) */
     try { const head = (await headOf(id)) - (id === 4663 ? 3 : 0); const chunk = c.span * (id === 56 ? 8 : id === 4663 ? 4 : 2);
       if (!st.hi) { st.hi = head; st.lo = head + 1; }
-      if (head > st.hi) { await scanRange(w, id, st.hi + 1, head); st.hi = head; }
+      if (head > st.hi) {   /* uzun aradan sonra açılışta: BNB ücretsiz sunucusu ~1 günden eskisini vermez → ileri taramayı son 28 saatle sınırla (önceki kısım sıralama sitesinden) */
+        const from = id === 56 && !myRpc() ? Math.max(st.hi + 1, head - Math.round(28 * 3600 / c.bt)) : st.hi + 1;
+        try { await scanRange(w, id, from, head); } catch (e) { if (e.message !== "NOHIST") throw e; st.noHist = true; } st.hi = head; }
       const target = head - Math.round((Date.now() - START) / 1000 / c.bt);
       const minLo = head - Math.round(14 * 86400 / c.bt); // ilk 14 gün hızlı, sonrası arka planda
       let budget = st.lo > minLo ? 8 : 3;
       while (st.lo > target && budget-- > 0) { const a = Math.max(target, st.lo - chunk);
         try { await scanRange(w, id, a, st.lo - 1); } catch (e) { if (e.message !== "NOHIST") throw e; st.noHist = true; break; } st.noHist = false; st.lo = a; L.lpProg = { id, pct: Math.min(100, Math.round((head - st.lo) / (head - target) * 100)) }; renderLp(); }
       st.cover = Math.round((head - st.lo) * c.bt * 1000); st.err = null;
-    } catch (e) { st.err = e.message; }
+    } catch (e) { if (e.message === "NOHIST") { st.noHist = true; st.err = null; } else st.err = e.message; }
     st.swaps = st.swaps.sort((a, b) => b.t - a.t).slice(0, 2000); }
   L.lpProg = null; lsave();
 }
@@ -490,7 +493,7 @@ function renderLp() {
       ${Object.entries(CH).map(([id, c]) => { const st = LP[w.address.toLowerCase() + "@" + id]; if (!st) return `<tr><td><b>${c.name}</b></td><td colspan="7" class="sub">taranıyor…</td></tr>`;
         const s7 = st.swaps.filter(x => now - x.t < 7 * 864e5), s30 = st.swaps.filter(x => now - x.t < 30 * 864e5); const op = Object.values(st.pos).filter(q => q.open);
         return `<tr><td><b>${c.name}</b></td><td class="r">${st.cover ? PA.num(Math.max(0, st.cover) / 864e5, 1) + " gün" : "…"}</td><td class="r">${s7.length}</td><td class="r">${s30.length}</td><td class="r">${PA.big(s30.reduce((a2, x) => a2 + (x.usd || 0), 0))}</td>
-          <td class="r">${op.length}</td><td class="r">${PA.big(op.reduce((a2, q) => a2 + (q.usd || 0), 0))}</td><td class="${st.err ? "neg" : "pos"} sub" style="white-space:nowrap" title="${esc(st.err || "")}">${st.err ? "hata, yeniden denenecek" + `<div class="sub" style="white-space:normal;max-width:220px">${esc(String(st.err).slice(0, 80))}</div>` : st.pending ? "taranıyor (" + st.pending + " işlem)" : st.noHist ? '<span class="neg">geçmiş alınamadı</span><div class="sub" style="white-space:normal;max-width:220px">ücretsiz BNB sunucusu yalnızca son ~1 günü veriyor (daha eskisi sıralama sitesinden); aşağıdaki "BNB geçmişi için kendi sunucun" ayarına ücretsiz bir adres ekle</div>' : "tamam"}</td></tr>`; }).join("")}</table></div>`; }
+          <td class="r">${op.length}</td><td class="r">${PA.big(op.reduce((a2, q) => a2 + (q.usd || 0), 0))}</td><td class="${st.err ? "neg" : "pos"} sub" style="white-space:nowrap" title="${esc(st.err || "")}">${st.err ? "hata, yeniden denenecek" + `<div class="sub" style="white-space:normal;max-width:220px">${esc(String(st.err).slice(0, 80))}</div>` : st.pending ? "taranıyor (" + st.pending + " işlem)" : st.noHist ? '<span class="pos">canlı · son ~1 gün</span><div class="sub" style="white-space:normal;max-width:220px">ücretsiz BNB sunucusu yalnızca son ~1 günü veriyor (daha eskisi sıralama sitesinden); aşağıdaki "BNB geçmişi için kendi sunucun" ayarına ücretsiz bir adres ekle</div>' : "tamam"}</td></tr>`; }).join("")}</table></div>`; }
   allSw.sort((a, b) => b.t - a.t);
   L.lpEv = [...new Map(open.concat(closed).flatMap(q => (q.ev || []).map(e => ({ t: e.t, chain: q.chain, pair: q.pair, k: e.add ? "lpAdd" : "lpRemove", tx: e.tx, bins: e.bins }))).map(e => [String(e.tx).toLowerCase() + e.k + e.bins, e])).values()];   /* en üstteki karta (tekil) */
   el.innerHTML = `${L.lpProg ? `<div class="note">${CH[L.lpProg.id].name} geçmişi taranıyor: %${L.lpProg.pct}…</div>` : ""}

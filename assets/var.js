@@ -80,8 +80,22 @@ function render() {
 }
 /* VAR canlı verisi: Hyperliquid "para" piyasası (para:VAR, TGE öncesi perp). WebSocket: emir defteri, işlemler, piyasa durumu (fiyat, fonlama, OI, hacim);
    açılamazsa 2 sn'de bir REST. FDV için 1 milyar arz varsayılır (resmi arz açıklanmadı). */
-const HLI = "https://api.hyperliquid.xyz/info", VC = "para:VAR"; let ltTimer = 0;
+const HLI = "https://api.hyperliquid.xyz/info"; let VC = "para:VAR", LM = 4098; let ltTimer = 0;
 const hlPost = body => PA.getJSON(HLI, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+/* TGE'de piyasa değişebilir: açılışta ve 10 dk'da bir doğru piyasayı bul.
+   Hyperliquid: ana listede "VAR" perp → yan borsalarda "<dex>:VAR" → spot VAR (@çift); kapanmış (isDelisted) atlanır. Lighter: VARIATIONAL/VAR aktif piyasa. */
+const MK = PA.varMk = PA.varMk || { at: 0, hl: "para:VAR", hlName: "para:VAR (ön piyasa)", lt: 4098, ltName: "VARIATIONAL" };
+async function discover() {
+  if (Date.now() - MK.at < 10 * 60e3) return; MK.at = Date.now(); let hl = null, name = "";
+  try { const m = await hlPost({ type: "meta" }); const u = (m?.universe || []).find(x => x.name === "VAR" && !x.isDelisted); if (u) { hl = "VAR"; name = "VAR perp (ana liste)"; } } catch { }
+  if (!hl) try { const dx = (await hlPost({ type: "perpDexs" }) || []).filter(Boolean).map(d => d.name);
+    for (const d of ["para", ...dx.filter(x => x !== "para")]) { const m = await hlPost({ type: "meta", dex: d }).catch(() => null); const u = (m?.universe || []).find(x => x.name === d + ":VAR" && !x.isDelisted); if (u) { hl = u.name; name = `${u.name} (${d === "para" ? "ön piyasa" : d + " borsası"})`; break; } } } catch { }
+  if (!hl) try { const sm = await hlPost({ type: "spotMeta" }); const tk = (sm?.tokens || []).find(t => t.name === "VAR"); const pr = tk && (sm.universe || []).find(x => x.tokens?.[0] === tk.index); if (pr) { hl = pr.name; name = "VAR spot"; } } catch { }
+  try { const ob = await PA.getJSON("https://mainnet.zklighter.elliot.ai/api/v1/orderBooks"); const L2 = (ob?.order_books || ob || []).filter(o => /^(VARIATIONAL|VAR)$/i.test(o.symbol || "") && o.status === "active").sort((a, b) => (a.market_type === "perp" ? 0 : 1) - (b.market_type === "perp" ? 0 : 1))[0];
+    if (L2 && L2.market_id !== MK.lt) { MK.lt = L2.market_id; MK.ltName = L2.symbol; LM = MK.lt; if (PA.ltl?.sock) { try { PA.ltl.sock.close(); } catch { } } } } catch { }
+  if (hl && hl !== MK.hl) { MK.hl = hl; MK.hlName = name; VC = hl; LS.bids = []; LS.asks = []; LS.trades = LS.trades.filter(t => t.ex !== "HL"); LS.ctx = null; LC.c = []; LC.at = 0; if (LS.sock) { try { LS.sock.close(); } catch { } } PA.toast?.("VAR canlı verisi yeni piyasaya geçti: Hyperliquid " + name); }
+  else if (hl) { MK.hlName = name; } VC = MK.hl; LM = MK.lt;
+}
 /* mum grafiği: candleSnapshot (1 dk…1 gün), son mum her işlemde anlık güncellenir */
 const LC = PA.ltc = PA.ltc || { res: "15m", c: [], at: 0 };
 const RES = { "1m": [60e3, "1 dk", 2], "5m": [300e3, "5 dk", 2], "15m": [900e3, "15 dk", 5], "1h": [3600e3, "1 saat", 20], "4h": [14400e3, "4 saat", 80], "1d": [864e5, "1 gün", 400] };
@@ -124,7 +138,7 @@ function ltWs() {
   } catch { LS.ws = "fail"; }
 }
 async function ltRest() { // ilk görüntü ve WebSocket yoksa yedek
-  try { const [mc, ob] = await Promise.all([hlPost({ type: "metaAndAssetCtxs", dex: "para" }), LS.ws === "ok" && LS.bids.length ? null : hlPost({ type: "l2Book", coin: VC })]);
+  try { const [mc, ob] = await Promise.all([hlPost(VC.includes(":") ? { type: "metaAndAssetCtxs", dex: VC.split(":")[0] } : { type: VC.startsWith("@") ? "spotMetaAndAssetCtxs" : "metaAndAssetCtxs" }), LS.ws === "ok" && LS.bids.length ? null : hlPost({ type: "l2Book", coin: VC })]);
     const k = (mc?.[0]?.universe || []).findIndex(x => x.name === VC); if (k >= 0) LS.ctx = mc[1][k];
     if (ob) setBook(ob.levels); LS.at = Date.now();
   } catch { $("#vrLtSt") && ($("#vrLtSt").innerHTML = '<span class="pill bad">Hyperliquid\'e erişilemedi</span>'); }
@@ -138,14 +152,14 @@ function ltAdd(list) { const seen = new Set(LS.trades.map(t => t.id));
 function ltlWs() {
   if (LL.sock && LL.sock.readyState <= 1) return;
   try { const ws = LL.sock = new WebSocket("wss://mainnet.zklighter.elliot.ai/stream?readonly=true");
-    ws.onopen = () => { LL.ws = "ok"; LL.fails = 0; for (const ch of ["trade/4098", "market_stats/4098"]) ws.send(JSON.stringify({ type: "subscribe", channel: ch })); };
+    ws.onopen = () => { LL.ws = "ok"; LL.fails = 0; for (const ch of ["trade/" + LM, "market_stats/" + LM]) ws.send(JSON.stringify({ type: "subscribe", channel: ch })); };
     ws.onmessage = m => { let d; try { d = JSON.parse(m.data); } catch { return; } if (d.type === "ping") { ws.send('{"type":"pong"}'); return; }
       if (d.trades) ltAdd(d.trades); if (d.market_stats) { LL.stats = { ...(LL.stats || {}), ...d.market_stats }; LL.at = Date.now(); } ltSoon(); };
     ws.onerror = () => { LL.ws = "fail"; };
     ws.onclose = () => { if (LL.sock === ws) { LL.sock = null; LL.fails = (LL.fails || 0) + 1; setTimeout(() => { if (PA.curTab?.() === "var" && !document.hidden) ltlWs(); }, Math.min(60000, 3000 * 2 ** Math.min(5, LL.fails - 1))); } };
   } catch { LL.ws = "fail"; }
 }
-async function ltlRest() { try { const [d, tr] = await Promise.all([PA.getJSON(`${LTA}/orderBookDetails?market_id=4098`), PA.getJSON(`${LTA}/recentTrades?market_id=4098&limit=40`)]); LL.stats = { ...(LL.stats || {}), ...(d.order_book_details?.[0] || {}) }; ltAdd(tr.trades || []); LL.at = Date.now(); } catch { } }
+async function ltlRest() { try { const [d, tr] = await Promise.all([PA.getJSON(`${LTA}/orderBookDetails?market_id=${LM}`), PA.getJSON(`${LTA}/recentTrades?market_id=${LM}&limit=40`)]); LL.stats = { ...(LL.stats || {}), ...(d.order_book_details?.[0] || {}) }; ltAdd(tr.trades || []); LL.at = Date.now(); } catch { } }
 /* Canlı Akış tarzı birleşik işlem akışı: rozet (HL/LT), fiyat, tutar, yaş; yeşil alış, kırmızı satış, büyüdükçe koyu ve kalın */
 const VEX = { HL: ["HL", "#97fce4", "Hyperliquid para:VAR"], LT: ["LT", "#4f46e5", "Lighter"] };
 function tapeHtml() { const now = Date.now(), MIN = 10, BIG = 5000;
@@ -173,8 +187,8 @@ function renderLt() {
   $("#vrLtSt").innerHTML = `<span class="livedot${age == null || age > 120 ? " off" : age > 30 ? " warn" : ""}"></span>` + (LS.ws === "ok" ? '<span class="pill good">anlık (Hyperliquid WebSocket)</span>' : '<span class="pill">2 sn\'de bir (REST)</span>');
   const y = LL.stats || {}; const lpx = LL.last || +y.last_trade_price || 0; const diff = lpx ? (px / lpx - 1) * 100 : null; const lage = LL.at ? Math.round((Date.now() - LL.at) / 1000) : null;
   el.innerHTML = `<div class="grid g2">
-      <div class="stat"><div class="k"><span class="livedot${age == null || age > 120 ? " off" : age > 30 ? " warn" : ""}"></span>Hyperliquid para:VAR</div><div class="v sm">${PA.usd(px, 4)}</div><div class="d">24s ${chg == null ? "—" : p(chg)} · hacim ${b(+x.dayNtlVlm)} · OI ${b(+x.openInterest * px)} · fonlama %${n(fund * 100, 4)}/sa</div></div>
-      <div class="stat"><div class="k"><span class="livedot${lage == null || lage > 120 ? " off" : lage > 30 ? " warn" : ""}"></span>Lighter VAR</div><div class="v sm">${lpx ? PA.usd(lpx, 4) : "—"}</div><div class="d">${lpx ? `24s ${p(+y.daily_price_change)} · hacim ${b(+y.daily_quote_token_volume)} · OI ${b(+y.open_interest * lpx)}` : "bağlanıyor…"}${diff != null ? ` · HL farkı <b class="${PA.cls(diff)}">${diff >= 0 ? "+" : ""}${n(diff, 2)}%</b>` : ""}</div></div></div>
+      <div class="stat"><div class="k"><span class="livedot${age == null || age > 120 ? " off" : age > 30 ? " warn" : ""}"></span>Hyperliquid · ${esc(MK.hlName)}</div><div class="v sm">${PA.usd(px, 4)}</div><div class="d">24s ${chg == null ? "—" : p(chg)} · hacim ${b(+x.dayNtlVlm)} · OI ${b(+x.openInterest * px)} · fonlama %${n(fund * 100, 4)}/sa</div></div>
+      <div class="stat"><div class="k"><span class="livedot${lage == null || lage > 120 ? " off" : lage > 30 ? " warn" : ""}"></span>Lighter · ${esc(MK.ltName)}</div><div class="v sm">${lpx ? PA.usd(lpx, 4) : "—"}</div><div class="d">${lpx ? `24s ${p(+y.daily_price_change)} · hacim ${b(+y.daily_quote_token_volume)} · OI ${b(+y.open_interest * lpx)}` : "bağlanıyor…"}${diff != null ? ` · HL farkı <b class="${PA.cls(diff)}">${diff >= 0 ? "+" : ""}${n(diff, 2)}%</b>` : ""}</div></div></div>
     <h3 class="mt">Canlı işlem akışı · iki borsa</h3>${tapeHtml()}
     <div class="grid g4 mt">
       ${stat("VAR fiyatı (Hyperliquid)", PA.usd(px, 4), `24s ${chg == null ? "—" : p(chg)} · hacim ${b(+x.dayNtlVlm)}`)}
@@ -189,7 +203,7 @@ function renderLt() {
 }
 async function lighter() {
   const box = $("#vrLt"); if (!box || PA.curTab?.() !== "var") { clearInterval(ltTimer); ltTimer = 0; if (LS.sock) { const w = LS.sock; LS.sock = null; try { clearInterval(w._p); w.close(); } catch { } } if (LL.sock) { const w = LL.sock; LL.sock = null; try { w.close(); } catch { } } return; }
-  await ltCandles(); ltWs(); ltlWs(); if (!LL.stats) ltlRest(); if (LS.ws !== "ok" || !LS.ctx) await ltRest(); else if (Date.now() - (LS.restAt || 0) > 30e3) { LS.restAt = Date.now(); ltRest(); }
+  await discover(); await ltCandles(); ltWs(); ltlWs(); if (!LL.stats) ltlRest(); if (LS.ws !== "ok" || !LS.ctx) await ltRest(); else if (Date.now() - (LS.restAt || 0) > 30e3) { LS.restAt = Date.now(); ltRest(); }
   renderLt();
 }
 PA.views.var = () => { render(); lighter(); if (!ltTimer) ltTimer = setInterval(() => { if (!document.hidden) lighter(); }, 2000); };

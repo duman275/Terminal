@@ -26,8 +26,8 @@ function render() {
   /* ---- durum ve TGE ---- */
   h += `<div class="card"><div class="flex"><h2 style="margin:0">${listed ? "VAR tokeni işlemde" : "TGE bekleniyor"}</h2><span class="pill ${listed ? "good" : "warn"}">${listed ? "TGE yapıldı" : days != null ? `≈ ${days} gün (tahmini ${PA.fmtDate(a.tgeDate)})` : "Q4 2026"}</span></div>
     ${listed ? `<div id="vrPx" class="mt"></div>` : `<p class="sub mt">${esc(a.status || "TGE Q4 2026 hedefinde, kesin tarih açıklanmadı.")} VAR CoinGecko'da ön listelemede (${n(T.watch, 0)} kişi izliyor). Fiyat oluştuğu gün bu sekme kendiliğinden canlı piyasa moduna geçer.</p>`}</div>`;
-  /* ---- Lighter ön piyasa (TGE öncesi VAR perp) ---- */
-  h += `<div class="card mt"><div class="flex"><h2 style="margin:0">Lighter ön piyasa: VARIATIONAL perp</h2><span id="vrLtSt" class="sub"></span></div><div id="vrLt" class="mt"><div class="sub">Yükleniyor…</div></div></div>`;
+  /* ---- Hyperliquid para:VAR ön piyasa (TGE öncesi VAR perp) ---- */
+  h += `<div class="card mt"><div class="flex"><h2 style="margin:0">VAR canlı · Hyperliquid (para:VAR)</h2><span id="vrLtSt" class="sub"></span></div><div id="vrLt" class="mt"><div class="sub">Yükleniyor…</div></div></div>`;
   /* ---- canlı piyasa (TGE sonrası) ---- */
   if (listed) {
     h += `<div class="card mt"><div class="flex"><h2 style="margin:0">Canlı işlem akışı ve emir defteri</h2><span id="vrSt" class="sub"></span></div>
@@ -78,17 +78,19 @@ function render() {
     $("#vrPx").innerHTML = `<div class="grid g3">${stat("VAR fiyatı (canlı)", u(px), mk?.S.src || "CoinGecko")}${stat("Hyperliquid perp", T.hlPerp ? `fonlama %${n(T.hlPerp.funding, 1)}` : "listelenmedi", T.hlPerp ? `OI ${b(T.hlPerp.oi)}` : "")}${stat("Airdrop değerin", u((T.total || T.max) ? px * (T.total || T.max) * 0.32 * share : T.fdv * 0.32 * share), `≈ ${n((T.total || T.max || 0) * 0.32 * share, 0)} VAR · canlı fiyatla`)}</div>`;
   }
 }
-/* Lighter ön piyasa: 5 sn'de bir REST (CORS açık); fiyat token başına, FDV için 1 milyar arz varsayılır (resmi arz açıklanmadı) */
-const LT = "https://mainnet.zklighter.elliot.ai/api/v1"; let ltTimer = 0, ltHist = [];
-/* Lighter ön piyasa mum grafiği: /candles (1 dk…1 gün), son mum 5 sn'de bir son işlem fiyatıyla canlı güncellenir */
+/* VAR canlı verisi: Hyperliquid "para" piyasası (para:VAR, TGE öncesi perp). WebSocket: emir defteri, işlemler, piyasa durumu (fiyat, fonlama, OI, hacim);
+   açılamazsa 2 sn'de bir REST. FDV için 1 milyar arz varsayılır (resmi arz açıklanmadı). */
+const HLI = "https://api.hyperliquid.xyz/info", VC = "para:VAR"; let ltTimer = 0;
+const hlPost = body => PA.getJSON(HLI, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+/* mum grafiği: candleSnapshot (1 dk…1 gün), son mum her işlemde anlık güncellenir */
 const LC = PA.ltc = PA.ltc || { res: "15m", c: [], at: 0 };
 const RES = { "1m": [60e3, "1 dk", 2], "5m": [300e3, "5 dk", 2], "15m": [900e3, "15 dk", 5], "1h": [3600e3, "1 saat", 20], "4h": [14400e3, "4 saat", 80], "1d": [864e5, "1 gün", 400] };
 async function ltCandles(force) {
-  if (!force && Date.now() - LC.at < 60e3 && LC.c.length) return; const [ms, , days] = RES[LC.res]; const now = Math.floor(Date.now() / 1000);
-  try { const d = await PA.getJSON(`${LT}/candles?market_id=4098&resolution=${LC.res}&start_timestamp=${now - days * 86400}&end_timestamp=${now}&count_back=300`);
-    LC.c = (d.c || []).map(x => ({ t: x.t, o: +x.o, h: +x.h, l: +x.l, c: +x.c, v: +x.V || 0 })).slice(-240); LC.at = Date.now(); LC.err = null; } catch (e) { LC.err = e.message; }
+  if (!force && Date.now() - LC.at < 60e3 && LC.c.length) return; const [, , days] = RES[LC.res]; const now = Date.now();
+  try { const d = await hlPost({ type: "candleSnapshot", req: { coin: VC, interval: LC.res, startTime: Math.floor(now - days * 864e5), endTime: now } });
+    LC.c = (d || []).map(x => ({ t: +x.t, o: +x.o, h: +x.h, l: +x.l, c: +x.c, v: +x.v * +x.c })).slice(-240); LC.at = Date.now(); LC.err = null; } catch (e) { LC.err = e.message; }
 }
-function ltLive(px, vol) { // son mumu canlı fiyatla güncelle / yeni mum aç
+function ltLive(px) { // son mumu canlı fiyatla güncelle / yeni mum aç
   if (!px || !LC.c.length) return; const ms = RES[LC.res][0]; const t0 = Math.floor(Date.now() / ms) * ms; let k = LC.c[LC.c.length - 1];
   if (k.t < t0) { k = { t: t0, o: k.c, h: px, l: px, c: px, v: 0 }; LC.c.push(k); if (LC.c.length > 240) LC.c.shift(); }
   k.h = Math.max(k.h, px); k.l = Math.min(k.l, px); k.c = px;
@@ -101,60 +103,59 @@ function ltDraw() {
 }
 setTimeout(() => PA.onInd?.(() => ltDraw()), 0);
 document.addEventListener("click", async e => { const r = e.target.closest("[data-ltr]"); if (!r) return; LC.res = r.dataset.ltr; document.querySelectorAll("[data-ltr]").forEach(x => x.classList.toggle("on", x === r)); await ltCandles(true); ltDraw(); });
-/* Lighter: anlık WebSocket (emir defteri, işlemler, piyasa istatistikleri); açılamazsa 2 sn'de bir REST */
-const LS = PA.lts = PA.lts || { bids: new Map(), asks: new Map(), trades: [], stats: null, ws: null, last: 0 };
-const mapTrade = t => ({ id: t.trade_id || t.trade_id_str, t: (t.timestamp > 1e12 ? t.timestamp : t.timestamp * 1000) || Date.now(), px: +t.price, sz: +t.size, usd: +t.usd_amount || (+t.price * +t.size), side: t.is_maker_ask ? "buy" : "sell" });
-function addTrades(list) { const seen = new Set(LS.trades.map(t => t.id)); for (const t of list.map(mapTrade)) if (!seen.has(t.id)) { LS.trades.push(t); LS.last = t.px; } LS.trades.sort((a1, b1) => b1.t - a1.t); LS.trades.length = Math.min(LS.trades.length, 60); }
-function setBook(ob, reset) { if (reset) { LS.bids.clear(); LS.asks.clear(); }
-  for (const o of ob.bids || []) LS.bids.set(String(+o.price), +(o.size ?? o.remaining_base_amount)); for (const o of ob.asks || []) LS.asks.set(String(+o.price), +(o.size ?? o.remaining_base_amount)); }
-let ltRaf = 0; const ltSoon = () => { if (ltRaf) return; ltRaf = setTimeout(() => { ltRaf = 0; renderLt(); }, 200); };
+const LS = PA.lts = PA.lts || { bids: [], asks: [], trades: [], ctx: null, ws: null, last: 0, at: 0 };
+function addTrades(list) { const seen = new Set(LS.trades.map(t => t.id));
+  for (const t of list || []) { const id = t.tid ?? t.hash + t.time; if (seen.has(id)) continue; seen.add(id); const px = +t.px, sz = +t.sz; LS.trades.push({ id, t: +t.time, px, sz, usd: px * sz, side: t.side === "B" ? "buy" : "sell" }); if (+t.time >= (LS.lastT || 0)) { LS.last = px; LS.lastT = +t.time; } }
+  LS.trades.sort((a1, b1) => b1.t - a1.t); LS.trades.length = Math.min(LS.trades.length, 60); LS.at = Date.now(); }
+function setBook(lv) { if (!lv) return; LS.bids = (lv[0] || []).map(o => [+o.px, +o.sz]); LS.asks = (lv[1] || []).map(o => [+o.px, +o.sz]); LS.at = Date.now(); }
+let ltRaf = 0; const ltSoon = () => { if (ltRaf) return; ltRaf = setTimeout(() => { ltRaf = 0; renderLt(); }, 300); };
 function ltWs() {
   if (LS.sock && LS.sock.readyState <= 1) return;
-  try { const ws = LS.sock = new WebSocket("wss://mainnet.zklighter.elliot.ai/stream?readonly=true");
-    ws.onopen = () => { LS.ws = "ok"; LS.fails = 0; for (const ch of ["order_book/4098", "trade/4098", "market_stats/4098"]) ws.send(JSON.stringify({ type: "subscribe", channel: ch })); };
-    ws.onmessage = m => { let d; try { d = JSON.parse(m.data); } catch { return; } const ty = d.type || "";
-      if (ty === "ping") { ws.send(JSON.stringify({ type: "pong" })); return; }
-      if (d.order_book) setBook(d.order_book, /subscribed/.test(ty));
-      if (d.trades) addTrades(d.trades);
-      if (d.market_stats) { LS.stats = { ...(LS.stats || {}), ...d.market_stats }; }
-      ltSoon(); };
+  try { const ws = LS.sock = new WebSocket("wss://api.hyperliquid.xyz/ws");
+    ws.onopen = () => { LS.ws = "ok"; LS.fails = 0; for (const type of ["l2Book", "trades", "activeAssetCtx"]) ws.send(JSON.stringify({ method: "subscribe", subscription: { type, coin: VC } }));
+      clearInterval(ws._p); ws._p = setInterval(() => { try { ws.send('{"method":"ping"}'); } catch { } }, 30e3); };
+    ws.onmessage = m => { let d; try { d = JSON.parse(m.data); } catch { return; }
+      if (d.channel === "l2Book") setBook(d.data?.levels);
+      else if (d.channel === "trades") addTrades(d.data);
+      else if (d.channel === "activeAssetCtx") { LS.ctx = d.data?.ctx || LS.ctx; LS.at = Date.now(); }
+      else return; ltSoon(); };
     ws.onerror = () => { LS.ws = "fail"; };
-    ws.onclose = () => { if (LS.sock === ws) { LS.sock = null; if (LS.ws === "ok") LS.ws = "closed"; LS.fails = (LS.fails || 0) + 1; setTimeout(() => { if (PA.curTab?.() === "var" && !document.hidden) ltWs(); }, Math.min(60000, 3000 * 2 ** Math.min(5, LS.fails - 1))); } };   /* artan bekleme: 3, 6, 12 … 60 sn */
+    ws.onclose = () => { clearInterval(ws._p); if (LS.sock === ws) { LS.sock = null; if (LS.ws === "ok") LS.ws = "closed"; LS.fails = (LS.fails || 0) + 1; setTimeout(() => { if (PA.curTab?.() === "var" && !document.hidden) ltWs(); }, Math.min(60000, 3000 * 2 ** Math.min(5, LS.fails - 1))); } };   /* artan bekleme: 3, 6, 12 … 60 sn */
   } catch { LS.ws = "fail"; }
 }
 async function ltRest() { // ilk görüntü ve WebSocket yoksa yedek
-  try { const [d, tr, ob] = await Promise.all([PA.getJSON(`${LT}/orderBookDetails?market_id=4098`), PA.getJSON(`${LT}/recentTrades?market_id=4098&limit=40`), LS.ws === "ok" && LS.bids.size ? null : PA.getJSON(`${LT}/orderBookOrders?market_id=4098&limit=40`)]);
-    LS.stats = { ...(LS.stats || {}), ...(d.order_book_details?.[0] || {}) }; addTrades(tr.trades || []);
-    if (ob) { // emirleri fiyat seviyesinde topla
-      LS.bids.clear(); LS.asks.clear(); for (const o of ob.bids || []) LS.bids.set(String(+o.price), (LS.bids.get(String(+o.price)) || 0) + +o.remaining_base_amount);
-      for (const o of ob.asks || []) LS.asks.set(String(+o.price), (LS.asks.get(String(+o.price)) || 0) + +o.remaining_base_amount); }
-  } catch { $("#vrLtSt") && ($("#vrLtSt").innerHTML = '<span class="pill bad">Lighter\'a erişilemedi</span>'); }
+  try { const [mc, ob] = await Promise.all([hlPost({ type: "metaAndAssetCtxs", dex: "para" }), LS.ws === "ok" && LS.bids.length ? null : hlPost({ type: "l2Book", coin: VC })]);
+    const k = (mc?.[0]?.universe || []).findIndex(x => x.name === VC); if (k >= 0) LS.ctx = mc[1][k];
+    if (ob) setBook(ob.levels); LS.at = Date.now();
+  } catch { $("#vrLtSt") && ($("#vrLtSt").innerHTML = '<span class="pill bad">Hyperliquid\'e erişilemedi</span>'); }
 }
+PA.varLive = () => { const c = LS.ctx; const px = LS.last || +c?.markPx || 0; return px ? { px, ctx: c, at: LS.at } : null; };   /* üstteki fiyat kutusu ve diğer modüller için */
 function renderLt() {
   const box = $("#vrLt"); if (!box || PA.curTab?.() !== "var") return;
   if (!$("#vrLtCv")) box.innerHTML = `<div class="flex" style="flex-wrap:wrap;gap:6px"><div class="seg seg-sm">${Object.entries(RES).map(([k, v]) => `<button data-ltr="${k}" class="${LC.res === k ? "on" : ""}">${v[1]}</button>`).join("")}</div><span class="sub" id="vrLtInfo"></span></div>
     <div class="mt">${PA.indBar ? PA.indBar("lt") : ""}</div><canvas id="vrLtCv" class="mt" style="width:100%;display:block"></canvas><div id="vrLtBody" class="mt"></div>`;
   const el = $("#vrLtBody"); if (!el) return;
-    const x = LS.stats || {}; const px = +x.last_trade_price || LS.last || 0; if (!px) return; const a = air(); const tot = PA.totPts(a) || 0; const share = tot ? (+a.points || 0) / tot : 0;
-    const SUP = 1e9; const fdv = px * SUP; ltLive(px); ltDraw();
-    const trades = LS.trades;
-    const bids = [...LS.bids.entries()].map(([k, v]) => [+k, v]).filter(o => o[1] > 0).sort((a1, b1) => b1[0] - a1[0]).slice(0, 12), asks = [...LS.asks.entries()].map(([k, v]) => [+k, v]).filter(o => o[1] > 0).sort((a1, b1) => a1[0] - b1[0]).slice(0, 12);
-    const bd = bids.reduce((s_, o) => s_ + o[0] * o[1], 0), ad = asks.reduce((s_, o) => s_ + o[0] * o[1], 0);
-    $("#vrLtSt").innerHTML = LS.ws === "ok" ? '<span class="pill good">● anlık (WebSocket)</span>' : '<span class="pill">● 2 sn\'de bir (REST)</span>';
-    el.innerHTML = `<div class="grid g4">
-      ${stat("Ön piyasa fiyatı", u(px), `24s ${p(+x.daily_price_change)} · hacim ${b(+x.daily_quote_token_volume)}`)}
+  const x = LS.ctx || {}; const px = LS.last || +x.markPx || 0; if (!px) return; const a = air(); const tot = PA.totPts(a) || 0; const share = tot ? (+a.points || 0) / tot : 0;
+  const SUP = 1e9; const fdv = px * SUP; ltLive(px); ltDraw();
+  const chg = +x.prevDayPx ? (px / +x.prevDayPx - 1) * 100 : null; const fund = +x.funding || 0;
+  const bids = LS.bids.slice(0, 12), asks = LS.asks.slice(0, 12);
+  const bd = bids.reduce((s_, o) => s_ + o[0] * o[1], 0), ad = asks.reduce((s_, o) => s_ + o[0] * o[1], 0);
+  const age = LS.at ? Math.round((Date.now() - LS.at) / 1000) : null;
+  $("#vrLtSt").innerHTML = `<span class="livedot${age == null || age > 120 ? " off" : age > 30 ? " warn" : ""}"></span>` + (LS.ws === "ok" ? '<span class="pill good">anlık (Hyperliquid WebSocket)</span>' : '<span class="pill">2 sn\'de bir (REST)</span>');
+  el.innerHTML = `<div class="grid g4">
+      ${stat("VAR fiyatı (Hyperliquid)", u(px), `24s ${chg == null ? "—" : p(chg)} · hacim ${b(+x.dayNtlVlm)}`)}
       ${stat("İma edilen FDV", b(fdv), "1 milyar arz varsayımıyla", "VAR'ın toplam arzı henüz açıklanmadı; ön piyasa fiyatı genelde 1 milyar arz varsayımıyla işlem görür. Arz farklı çıkarsa FDV aynı oranda değişir.")}
-      ${stat("Açık pozisyon", n(+x.open_interest / 1e3, 0) + " Bin VAR", b(+x.open_interest * px))}
+      ${stat("Açık pozisyon", n(+x.openInterest / 1e3, 1) + " Bin VAR", `${b(+x.openInterest * px)} · fonlama %${n(fund * 100, 4)}/sa (yıllık %${n(fund * 24 * 365 * 100, 0)})`)}
       ${stat("Airdrop'un bu fiyattan", u(fdv * 0.32 * share), `${n(+a.points || 0, 0)} puan · ${n(SUP * 0.32 * share, 0)} VAR`, null, "pos")}
     </div>
     <div class="grid mt"><div><h3>Emir defteri</h3><table class="compact"><tr><th>Satış</th><th class="r">VAR</th></tr>${asks.slice(0, 6).reverse().map(o => `<tr><td class="neg mono">${PA.usd(o[0], 4)}</td><td class="r">${n(o[1], 0)}</td></tr>`).join("")}<tr><th>Alış</th><th></th></tr>${bids.slice(0, 6).map(o => `<tr><td class="pos mono">${PA.usd(o[0], 4)}</td><td class="r">${n(o[1], 0)}</td></tr>`).join("")}</table>
-      <p class="sub">İlk 12 seviyede alış ${b(bd)} · satış ${b(ad)}</p></div><div><h3>Son işlemler</h3><div class="scroll" style="max-height:300px;overflow-y:auto"><table class="compact"><tr><th>Saat</th><th>Yön</th><th class="r">Fiyat</th><th class="r">Tutar</th></tr>${trades.slice(0, 25).map(t => `<tr class="${t.usd >= 10000 ? "hl" : ""}"><td class="sub mono">${t.t ? new Date(t.t).toLocaleTimeString("tr-TR") : ""}</td><td><span class="pill ${t.side === "buy" ? "good" : "bad"}">${t.side === "buy" ? "Alış" : "Satış"}</span></td><td class="r">${PA.usd(t.px, 4)}</td><td class="r">${t.usd < 1000 ? PA.usd(t.usd, 2) : b(t.usd)}</td></tr>`).join("")}</table></div></div>
+      <p class="sub">İlk 12 seviyede alış ${b(bd)} · satış ${b(ad)}${bids[0] && asks[0] ? ` · makas %${n((asks[0][0] / bids[0][0] - 1) * 100, 2)}` : ""}</p></div><div><h3>Son işlemler</h3><div class="scroll" style="max-height:300px;overflow-y:auto"><table class="compact"><tr><th>Saat</th><th>Yön</th><th class="r">Fiyat</th><th class="r">Tutar</th></tr>${LS.trades.slice(0, 25).map(t => `<tr class="${t.usd >= 10000 ? "hl" : ""}"><td class="sub mono">${t.t ? new Date(t.t).toLocaleTimeString("tr-TR") : ""}</td><td><span class="pill ${t.side === "buy" ? "good" : "bad"}">${t.side === "buy" ? "Alış" : "Satış"}</span></td><td class="r">${PA.usd(t.px, 4)}</td><td class="r">${t.usd < 1000 ? PA.usd(t.usd, 2) : b(t.usd)}</td></tr>`).join("") || '<tr><td colspan="4" class="sub">Yeni işlem bekleniyor…</td></tr>'}</table></div></div>
       </div>
-    <p class="sub">Grafik: Lighter mumları (seçtiğin çözünürlükte, dakikada bir yenilenir), son mum her yeni işlemde anlık güncellenir; altta hacim çubukları. Lighter'da TGE öncesi işlem gören VAR perp'i (ön piyasa). Fiyat piyasanın TGE beklentisini gösterir ama likidite düşüktür; büyük emirler fiyatı kolayca oynatabilir. TGE'de bu kontrat gerçek VAR fiyatına bağlanır.</p>`;
+    <p class="sub">Kaynak: Hyperliquid <b>para:VAR</b> (TGE öncesi VAR perp'i, "para" piyasası). Emir defteri, işlemler, fiyat, fonlama ve açık pozisyon WebSocket ile anlık; grafik mumları dakikada bir yenilenir, son mum her işlemde güncellenir. Fiyat piyasanın TGE beklentisini gösterir; likidite düşük olduğundan büyük emirler fiyatı kolayca oynatabilir.</p>`;
 }
 async function lighter() {
-  const box = $("#vrLt"); if (!box || PA.curTab?.() !== "var") { clearInterval(ltTimer); ltTimer = 0; if (LS.sock) { const w = LS.sock; LS.sock = null; try { w.close(); } catch { } } return; }
-  await ltCandles(); ltWs(); if (LS.ws !== "ok" || !LS.stats) await ltRest(); else if (Date.now() - (LS.restAt || 0) > 30e3) { LS.restAt = Date.now(); ltRest(); }
+  const box = $("#vrLt"); if (!box || PA.curTab?.() !== "var") { clearInterval(ltTimer); ltTimer = 0; if (LS.sock) { const w = LS.sock; LS.sock = null; try { clearInterval(w._p); w.close(); } catch { } } return; }
+  await ltCandles(); ltWs(); if (LS.ws !== "ok" || !LS.ctx) await ltRest(); else if (Date.now() - (LS.restAt || 0) > 30e3) { LS.restAt = Date.now(); ltRest(); }
   renderLt();
 }
 PA.views.var = () => { render(); lighter(); if (!ltTimer) ltTimer = setInterval(() => { if (!document.hidden) lighter(); }, 2000); };

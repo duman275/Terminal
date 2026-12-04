@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796333584.3293884,
-    53909.0
+    1796382331.0133982,
+    51125.0
    ]
   ],
   "ETH": [
    [
-    1796333584.3293884,
-    1637.2
+    1796382331.0133982,
+    1563.0
    ]
   ],
   "SOL": [
    [
-    1796333584.3293884,
-    69.1671
+    1796382331.0133982,
+    66.804
    ]
   ],
   "HYPE": [
    [
-    1796333584.3293884,
-    65.015
+    1796382331.0133982,
+    62.474
    ]
   ]
  },
@@ -78,7 +78,20 @@
   "news:https://cointelegraph.com/magazine/exclusive-how-thorchain-reopened-ether-trading-after-bybit-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796333584.3293884,
   "news:https://tr.beincrypto.com/kuzey-koreli-hackerlarin-calisma-programi/": 1796333584.3293884,
   "news:https://cointelegraph.com/news/apecoin-drops-18-after-exploiter-turns-1-ape-into-99m?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796333584.3293884,
-  "news:https://www.theblock.co/news/defi/2026-12-03-lido-lend-checks-stolen-crypto-collateral-449643": 1796333584.3293884
+  "news:https://www.theblock.co/news/defi/2026-12-03-lido-lend-checks-stolen-crypto-collateral-449643": 1796333584.3293884,
+  "opt:482446524": 1796382331.0133982,
+  "opt:482446525": 1796382331.0133982,
+  "opt:482446907": 1796382331.0133982,
+  "opt:482449147": 1796382331.0133982,
+  "opt:482449148": 1796382331.0133982,
+  "opt:482450790": 1796382331.0133982,
+  "opt:482453297": 1796382331.0133982,
+  "opt:482455737": 1796382331.0133982,
+  "news:https://www.aa.com.tr/tr/dunya/avustralyada-buyuk-perakende-sirketine-yonelik-siber-saldirida-14-milyondan-fazla-kisinin-verileri-sizdirildi/4147412": 1796382331.0133982,
+  "news:https://beincrypto.com/bitcoin-price-if-satoshi-coins-stolen/": 1796382331.0133982,
+  "news:https://cryptoslate.com/apechain-remains-halted-nearly-24-hours-after-exploit-as-kucoin-suspends-apecoin-transfers/": 1796382331.0133982,
+  "news:https://news.google.com/rss/articles/CBMixwFBVV95cUxOSDhaUHhZSFFzR3E1OTlESkN1M2J3eklkWDV1cldHTjN2ZFBfb1VpSFBtYnBqM1Q5eHBEVlRnVzJFQTFYMDM4UlNwWWxtbUk1a3p3b2VaVXVReF9xUlNNLTR2YzJpZkpJLWdweU5GN2MxV01jMnd": 1796382331.0133982,
+  "news:https://news.google.com/rss/articles/CBMiigJBVV95cUxOamw5dl9pUXFfbGc4RmtUVzNjZTZvVHBjbV9TYjM0djgxM2h2NUM3VG5iNXZiSzZQa0dLRncyaVRZMm1IQV9yZjZvUEVrUzZHTi1pTlVHUkl2U2Z0NHo5WWtyb3F0VHFHbjhjMEdVZVhyUDNnLW8": 1796382331.0133982
  },
  "x": {
   "intocryptoverse": {
@@ -89,13 +102,13 @@
    "ok": 1796168897.6326752,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1796247051.1551237
+   "errAt": 1796382331.0133982
   },
   "BobLoukas": {
    "ok": 1796168897.6326752,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796333584.3293884
+   "errAt": 1796382331.0133982
   },
   "efebulduk": {
    "ok": 1796168897.6326752,
@@ -113,24 +126,27 @@
    "ok": 1796045343.0196319,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796247051.1551237
+   "errAt": 1796382331.0133982
   },
   "metricxyz": {
    "ok": 1796168897.6326752,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1796333584.3293884
+   "errAt": 1796382331.0133982
   }
  },
- "lastRun": "2026-12-03T21:34:51+00:00",
+ "lastRun": "2026-12-04T11:07:39+00:00",
  "lastSent": [
-  "BTC 24 saatte -9.3%",
-  "Haber · Hack, Jeopolitik, Siyaset",
+  "Büyük opsiyon: BTC-25DEC26-60000-C",
+  "Büyük opsiyon: BTC-29JAN27-60000-C",
+  "Büyük opsiyon: BTC-29JAN27-60000-C",
+  "Büyük opsiyon: BTC-29JAN27-60000-C",
+  "Haber · Hack, Jeopolitik",
+  "Haber · BTC, Hack",
   "Haber · ETH, Hack",
-  "Haber · Hack, Emtia",
-  "Haber · Hack",
-  "Haber · Hack",
-  "2 saatlik haber raporu: 63 haber, ton karışık"
+  "Haber · HYPE, ETF",
+  "Haber · BTC, ETH, ETF",
+  "2 saatlik haber raporu: 65 haber, ton karışık"
  ],
- "xrr": 0
+ "xrr": 3
 }

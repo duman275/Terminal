@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796413666.0574567,
-    49014.0
+    1796437805.5220797,
+    44136.0
    ]
   ],
   "ETH": [
    [
-    1796413666.0574567,
-    1548.2
+    1796437805.5220797,
+    1396.1
    ]
   ],
   "SOL": [
    [
-    1796413666.0574567,
-    62.569
+    1796437805.5220797,
+    56.015
    ]
   ],
   "HYPE": [
    [
-    1796413666.0574567,
-    62.741
+    1796437805.5220797,
+    57.52
    ]
   ]
  },
@@ -96,7 +96,13 @@
   "news:https://decrypt.co/384432/binance-sends-court-orders-hackers-using-bitcoin-dust": 1796413666.0574567,
   "news:https://beincrypto.com/freezing-satoshi-bitcoin-quantum-bitfinex-hack/": 1796413666.0574567,
   "news:https://decrypt.co/384448/openai-gpt-6-2-astra-cracked-uk-toughest-hacking-test": 1796413666.0574567,
-  "news:https://decrypt.co/384444/perplexity-fended-off-autonomous-ai-hacker-using-ai": 1796413666.0574567
+  "news:https://decrypt.co/384444/perplexity-fended-off-autonomous-ai-hacker-using-ai": 1796413666.0574567,
+  "24h:BTC:2026-12-05:d": 1796437805.5220797,
+  "24h:ETH:2026-12-05:d": 1796437805.5220797,
+  "24h:SOL:2026-12-05:d": 1796437805.5220797,
+  "news:https://decrypt.co/384472/apecoin-drops-to-record-low-after-apechain-exploit-conjures-268m-ape": 1796437805.5220797,
+  "news:https://news.google.com/rss/articles/CBMitwFBVV95cUxPckZwNTlKa2hJVDRubUh1ZUpZYWJyLXM4MHpycmloeHVMeHFKUTJSTVZnOG9pZXN3MTFtdG4zdzlJaldSR3ZkVDhQYjB0UnByUndRd2tMOGktVDJQdnNQYmszb0RhUlhJRVdwNmtPUHlTeUtENWp": 1796437805.5220797,
+  "news:https://www.bbc.co.uk/news/articles/c804wv23dk5yo?at_medium=RSS&at_campaign=rss": 1796437805.5220797
  },
  "x": {
   "intocryptoverse": {
@@ -107,19 +113,19 @@
    "ok": 1796168897.6326752,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1796382331.0133982
+   "errAt": 1796437805.5220797
   },
   "BobLoukas": {
    "ok": 1796168897.6326752,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796382331.0133982
+   "errAt": 1796437805.5220797
   },
   "efebulduk": {
    "ok": 1796168897.6326752,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1796413666.0574567
+   "errAt": 1796437805.5220797
   },
   "Efloud": {
    "ok": 1795511358.6029599,
@@ -137,17 +143,18 @@
    "ok": 1796168897.6326752,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1796413666.0574567
+   "errAt": 1796437805.5220797
   }
  },
- "lastRun": "2026-12-04T19:49:24+00:00",
+ "lastRun": "2026-12-05T02:31:24+00:00",
  "lastSent": [
-  "Haber · BTC, Hack, Jeopolitik",
-  "Haber · BTC, Hack",
-  "Haber · BTC, Hack",
+  "BTC 24 saatte -15.5%",
+  "ETH 24 saatte -12.8%",
+  "SOL 24 saatte -18.3%",
   "Haber · Hack",
+  "Haber · HYPE, ETF",
   "Haber · Hack",
-  "2 saatlik haber raporu: 59 haber, ton olumsuz"
+  "2 saatlik haber raporu: 15 haber, ton olumsuz"
  ],
- "xrr": 1
+ "xrr": 4
 }

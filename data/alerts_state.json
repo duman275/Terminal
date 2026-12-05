@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796471510.6416125,
-    43200.0
+    1796502402.766353,
+    43435.0
    ]
   ],
   "ETH": [
    [
-    1796471510.6416125,
-    1372.43
+    1796502402.766353,
+    1320.35
    ]
   ],
   "SOL": [
    [
-    1796471510.6416125,
-    56.194
+    1796502402.766353,
+    56.66
    ]
   ],
   "HYPE": [
    [
-    1796471510.6416125,
-    56.9665
+    1796502402.766353,
+    59.6637
    ]
   ]
  },
@@ -102,7 +102,9 @@
   "24h:SOL:2026-12-05:d": 1796437805.5220797,
   "news:https://decrypt.co/384472/apecoin-drops-to-record-low-after-apechain-exploit-conjures-268m-ape": 1796437805.5220797,
   "news:https://news.google.com/rss/articles/CBMitwFBVV95cUxPckZwNTlKa2hJVDRubUh1ZUpZYWJyLXM4MHpycmloeHVMeHFKUTJSTVZnOG9pZXN3MTFtdG4zdzlJaldSR3ZkVDhQYjB0UnByUndRd2tMOGktVDJQdnNQYmszb0RhUlhJRVdwNmtPUHlTeUtENWp": 1796437805.5220797,
-  "news:https://www.bbc.co.uk/news/articles/c804wv23dk5yo?at_medium=RSS&at_campaign=rss": 1796437805.5220797
+  "news:https://www.bbc.co.uk/news/articles/c804wv23dk5yo?at_medium=RSS&at_campaign=rss": 1796437805.5220797,
+  "news:https://decrypt.co/384639/if-ai-helps-hack-your-company-who-pays-big-companies": 1796502402.766353,
+  "news:https://www.bbc.co.uk/news/articles/c615ex72kw9ko?at_medium=RSS&at_campaign=rss": 1796502402.766353
  },
  "x": {
   "intocryptoverse": {
@@ -116,22 +118,16 @@
    "errAt": 1796471510.6416125
   },
   "BobLoukas": {
-   "ok": 1796168897.6326752,
-   "n": 100,
-   "err": "HTTPError",
-   "errAt": 1796437805.5220797
+   "ok": 1796502402.766353,
+   "n": 101
   },
   "efebulduk": {
-   "ok": 1796168897.6326752,
-   "n": 95,
-   "err": "HTTPError",
-   "errAt": 1796437805.5220797
+   "ok": 1796502402.766353,
+   "n": 95
   },
   "Efloud": {
-   "ok": 1795511358.6029599,
-   "n": 100,
-   "err": "HTTPError",
-   "errAt": 1796471510.6416125
+   "ok": 1796502402.766353,
+   "n": 100
   },
   "benjamincowen": {
    "ok": 1796045343.0196319,
@@ -140,17 +136,21 @@
    "errAt": 1796471510.6416125
   },
   "metricxyz": {
-   "ok": 1796168897.6326752,
-   "n": 20,
-   "err": "HTTPError",
-   "errAt": 1796471510.6416125
+   "ok": 1796502402.766353,
+   "n": 20
   }
  },
- "lastRun": "2026-12-05T11:52:56+00:00",
+ "lastRun": "2026-12-05T20:28:07+00:00",
  "lastSent": [
-  "Efe Bulduk: BTC LONG büyüttü",
-  "Efe Bulduk: BTC LONG kısmen kapattı",
-  "2 saatlik haber raporu: 42 haber, ton karışık"
+  "Haber · Hack",
+  "Haber · Hack",
+  "2 saatlik haber raporu: 21 haber, ton olumsuz",
+  "@BobLoukas yeni paylaşım",
+  "@BobLoukas yeni paylaşım",
+  "@metricxyz yeni paylaşım",
+  "@metricxyz yeni paylaşım",
+  "@BobLoukas yeni paylaşım",
+  "@metricxyz yeni paylaşım"
  ],
- "xrr": 2
+ "xrr": 0
 }

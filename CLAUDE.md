@@ -279,3 +279,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v254:** Panel oranlar satırı telefonda kaydırılırken titreyip başa dönüyordu (kart saniyede bir `innerHTML` ile baştan kuruluyordu): satır bir kez kurulur, sonra yalnızca değişen kutucuğun içi yazılır (`c._h`), kaydırma konumu korunur. Küçük grafiklerde `touch-action:pan-y` kaldırıldı (yatay kaydırmayı engelliyordu; yalnızca büyük HYPE grafiklerinde kaldı). Dokunmatikte imleç yalnızca kaydırmadan yapılan dokunuşta açılır, başka yere dokununca kapanır (`hvOff` kutucukları yeniden yazar).
 
 **v255:** oranlar satırı telefonda `scroll-snap-type: x proximity` (mandatory, içerik yenilenince satırı en yakın kutucuğa geri çekebiliyordu) + `overscroll-behavior-x: contain`.
+
+**v256:** telefonda oran grafiklerinde basılı tut + sürükle imleci: `touchstart` 220 ms bekler (titreşim), sonra `touchmove` (passive:false) `preventDefault` ile satır kaymaz ve imleç parmağı izler; 8 px içinde hareket edilirse normal kaydırma. Grafiklerde metin seçimi/uzun basma menüsü kapalı. CDP dokunma testi: tut+sürükle değer değişti, satır kaymadı; hızlı kaydırma satırı kaydırdı.

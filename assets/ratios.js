@@ -101,6 +101,18 @@ document.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") {
 document.addEventListener("pointerup", e => { if (e.pointerType === "mouse" || !tp) return; const moved = Math.hypot(e.clientX - tp.x, e.clientY - tp.y) > 10; tp = null; if (moved) return;
   if (!hvAt(e) && HV) hvOff(); });
 document.addEventListener("pointercancel", () => { tp = null; });
+/* telefonda: grafiğe basılı tut (~0,2 sn) → imleç açılır, parmağı sürükledikçe değer değişir (bu sırada satır kaymaz).
+   Hemen kaydırılırsa normal kaydırma olur. */
+let lp = null;
+document.addEventListener("touchstart", e => { const svg = e.target.closest?.("svg.rtsp[data-sp]"); if (!svg || e.touches.length > 1) { lp = null; return; }
+  const t = e.touches[0]; lp = { x: t.clientX, y: t.clientY, on: false, svg };
+  lp.tm = setTimeout(() => { if (!lp) return; lp.on = true; try { navigator.vibrate?.(8); } catch { } hvAt({ target: lp.svg, clientX: lp.x }); }, 220); }, { passive: true });
+document.addEventListener("touchmove", e => { if (!lp) return; const t = e.touches[0];
+  if (lp.on) { e.preventDefault(); const svg = HV && document.querySelector(`svg.rtsp[data-sp="${CSS.escape(HV.id)}"]`); if (svg) hvAt({ target: svg, clientX: t.clientX }); return; }
+  if (Math.hypot(t.clientX - lp.x, t.clientY - lp.y) > 8) { clearTimeout(lp.tm); lp = null; } }, { passive: false });
+document.addEventListener("touchend", () => { if (lp) { clearTimeout(lp.tm); lp = null; } });
+document.addEventListener("touchcancel", () => { if (lp) { clearTimeout(lp.tm); lp = null; } });
+document.addEventListener("contextmenu", e => { if (e.target.closest?.("svg.rtsp")) e.preventDefault(); });
 function pairData(a, b) {
   const v = R.px[a] && R.px[b] ? R.px[a] / R.px[b] : null;
   const p0 = R.prev[a] && R.prev[b] ? R.prev[a] / R.prev[b] : null;
@@ -139,7 +151,7 @@ function drawHype() {
         <div class="sub rtc"><span class="${PA.cls(p.ch)}">${pct(p.ch)}</span> 24 sa · <span class="${PA.cls(p.ch7)}">${pct(p.ch7)}</span> 7 gün</div>
         ${spark(p.s, 300, 70, 168, `hy-${a}/${b}`).replace('class="rtsp"', 'class="rtsp big"')}
         <div class="sub">1 HYPE = ${sig(p.v)} ${b}${R.px[b] && hp ? ` · 1 ${b} = ${sig(R.px[b] / hp)} HYPE` : ""}</div></div>`; }).join("")}</div>
-    <p class="sub mt">Oran yükseliyorsa HYPE, ${"BTC/ETH/SOL"}'a göre daha iyi performans gösteriyor. Fiyatlar Hyperliquid'den saniyelik; grafik son 7 gün (1 sa).</p>`;
+    <p class="sub mt">Oran yükseliyorsa HYPE, ${"BTC/ETH/SOL"}'a göre daha iyi performans gösteriyor. Fiyatlar Hyperliquid'den saniyelik; grafik son 7 gün (1 sa). Grafiğe basılı tutup parmağını kaydır: o saatteki oran görünür.</p>`;
 }
 
 function draw() {

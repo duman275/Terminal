@@ -77,6 +77,71 @@ def omni_api():
             "refund24": num(lr.get("refunded_24h")) if isinstance(lr, dict) else None, "top": rows[:60]}
 
 
+TRE = "0x5e91b40467fb8902c46a7b6cb90482363188d645"      # Variational protokol hazinesi (Arbitrum, USDC; herkese açık, variational.money)
+USDC_ARB = "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+ARB = ["https://arb1.arbitrum.io/rpc", "https://arbitrum-one-rpc.publicnode.com", "https://arbitrum.drpc.org"]
+TRT = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+
+
+def arb(method, params):
+    for u in ARB:
+        r = get(u, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, tries=2, pause=1)
+        if r and "result" in r:
+            return r["result"]
+    return None
+
+
+def treasury(prev):
+    """Hazine USDC bakiyesi + UTC gün sonu bakiyeleri ve günlük net giriş (Transfer kayıtlarından)."""
+    pad = "0x" + "0" * 24 + TRE[2:]
+    bal = arb("eth_call", [{"to": USDC_ARB, "data": "0x70a08231" + pad[2:]}, "latest"])
+    head = arb("eth_getBlockByNumber", ["latest", False])
+    if not bal or not head:
+        return prev.get("treasury")
+    bal = int(bal, 16) / 1e6; hb = int(head["number"], 16); ht = int(head["timestamp"], 16)
+    old = prev.get("treasury") or {}
+    days = 3 if old.get("daily") else 60
+    start = hb - int(days * 86400 / 0.25)
+    flows = {}   # blok → net değişim
+    b = start; span = 2_000_000
+    while b <= hb:
+        e = min(hb, b + span - 1); got = None
+        for topics in ([TRT, None, pad], [TRT, pad]):
+            L = arb("eth_getLogs", [{"address": USDC_ARB, "fromBlock": hex(b), "toBlock": hex(e), "topics": topics}])
+            if L is None:
+                got = None; break
+            got = (got or []) + [(int(l["blockNumber"], 16), int(l["data"], 16) / 1e6 * (1 if topics[2] else -1)) for l in L]
+        if got is None:
+            if span > 50_000:
+                span //= 4; continue
+            return old or None
+        for blk, v in got:
+            flows[blk] = flows.get(blk, 0) + v
+        b = e + 1
+    # blok zamanları (az sayıda) → UTC gün
+    tcache = {}
+    for blk in flows:
+        r = arb("eth_getBlockByNumber", [hex(blk), False]); tcache[blk] = int(r["timestamp"], 16) if r else ht - (hb - blk) * 0.25
+    daily = {}
+    for blk, v in flows.items():
+        d = time.strftime("%Y-%m-%d", time.gmtime(tcache[blk])); daily[d] = daily.get(d, 0) + v
+    od = dict(old.get("daily") or [])
+    first = time.strftime("%Y-%m-%d", time.gmtime(ht - days * 86400 + 86400))   # ilk tam gün
+    for d, v in daily.items():
+        if d >= first:
+            od[d] = round(v, 2)
+    for k in range(days - 1):
+        d = time.strftime("%Y-%m-%d", time.gmtime(ht - k * 86400)); od.setdefault(d, 0.0)
+    dl = sorted(od.items())[-120:]
+    # gün sonu bakiyeleri: bugünden geriye
+    eod, cur = [], bal
+    for d, v in reversed(dl):
+        eod.append([d, round(cur, 2)]); cur -= v
+    today = time.strftime("%Y-%m-%d", time.gmtime(ht))
+    return {"addr": TRE, "bal": round(bal, 2), "at": ht, "daily": [[d, v] for d, v in dl], "eod": sorted(eod),
+            "today": od.get(today, 0.0), "share": 0.20}
+
+
 def main():
     try:
         prev = json.load(open(OUT))
@@ -134,6 +199,12 @@ def main():
             pl.append([day, float(lt["last_trade_price"])])
         out["lighterLog"] = pl[-400:]
     out["token"] = tok
+    try:
+        tr = treasury(prev)
+        if tr:
+            out["treasury"] = tr
+    except Exception as e:  # noqa
+        print("var hazine hata", type(e).__name__, file=sys.stderr); out["treasury"] = prev.get("treasury")
     api = omni_api()
     if api:
         out["api"] = api

@@ -2,42 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796551847.7294772,
-    44664.0
-   ],
-   [
-    1796557666.0695188,
-    45192.0
+    1796588874.2225091,
+    46798.0
    ]
   ],
   "ETH": [
    [
-    1796551847.7294772,
-    1405.7
-   ],
-   [
-    1796557666.0695188,
-    1407.9
+    1796588874.2225091,
+    1454.5
    ]
   ],
   "SOL": [
    [
-    1796551847.7294772,
-    59.305
-   ],
-   [
-    1796557666.0695188,
-    60.162
+    1796588874.2225091,
+    62.122
    ]
   ],
   "HYPE": [
    [
-    1796551847.7294772,
-    61.432
-   ],
-   [
-    1796557666.0695188,
-    61.872
+    1796588874.2225091,
+    62.3895
    ]
   ]
  },
@@ -120,7 +104,11 @@
   "news:https://www.cnbc.com/2026/12/06/cyber-attacks-health-pharma-patients.html": 1796551847.7294772,
   "news:https://news.google.com/rss/articles/CBMi9AFBVV95cUxQbThWRnZMUmNaTzhISVlFYkFUNWJTVDNOdnhFOVozZlVpTl8zNmVZWEJ0WWRTbGpZT1drS1gtX1d0cEloVG1EU0Zpc3czejZHdGt4c0RqOG5VVUh5cTg1bl91akREdTE2RzdUdnFsemh2RjVwZ01": 1796557666.0695188,
   "news:https://news.google.com/rss/articles/CBMiV0FVX3lxTE5XZnJnbnMzbDlaUXNRMzUtc20wOFZLVmhXZGdjd3BiNERVSkliVHVLM2NzeU13VUNQYVoyRlhGNXV5NFJnWmM0OUs5Ymh2V1dsTV9OazdQTQ?oc=5": 1796557666.0695188,
-  "news:https://www.youtube.com/watch?v=No0vAtraNq0": 1796557666.0695188
+  "news:https://www.youtube.com/watch?v=No0vAtraNq0": 1796557666.0695188,
+  "24h:BTC:2026-12-06:u": 1796588874.2225091,
+  "24h:ETH:2026-12-06:u": 1796588874.2225091,
+  "news:https://bitcoinmagazine.com/news/robert-kiyosaki-out-of-crypto-ai": 1796588874.2225091,
+  "news:https://www.youtube.com/watch?v=oGzMA9J2Qr0": 1796588874.2225091
  },
  "x": {
   "intocryptoverse": {
@@ -131,7 +119,7 @@
    "ok": 1796168897.6326752,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1796557666.0695188
+   "errAt": 1796588874.2225091
   },
   "BobLoukas": {
    "ok": 1796502402.766353,
@@ -149,26 +137,28 @@
    "ok": 1796502402.766353,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796551847.7294772
+   "errAt": 1796588874.2225091
   },
   "benjamincowen": {
    "ok": 1796045343.0196319,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796551847.7294772
+   "errAt": 1796588874.2225091
   },
   "metricxyz": {
    "ok": 1796502402.766353,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1796557666.0695188
+   "errAt": 1796588874.2225091
   }
  },
- "lastRun": "2026-12-06T11:49:08+00:00",
+ "lastRun": "2026-12-06T20:29:11+00:00",
  "lastSent": [
-  "Haber · HYPE, Düzenleme",
-  "Haber · SPX, Döviz",
-  "Haber · Analist, BTC"
+  "BTC 24 saatte +8.1%",
+  "ETH 24 saatte +10.3%",
+  "Haber · BTC, Hack",
+  "Haber · Analist, BTC",
+  "2 saatlik haber raporu: 27 haber, ton karışık"
  ],
- "xrr": 4
+ "xrr": 2
 }

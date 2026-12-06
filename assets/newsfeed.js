@@ -38,14 +38,14 @@ function render() {
   el.innerHTML = `<div class="flex"><span class="sub">${D.items.length} haber · ${(D.sources || []).length} kaynak · güncelleme ${PA.ago(D.updated)}</span><button class="btn sm" id="nfRefresh">Şimdi yenile</button></div>
     ${dg ? `<div class="note mt"><b>Son 2 saatlik rapor</b> <span class="sub">${ago(dg.t)} önce · ${dg.n} haber · ton ${esc(dg.label)}</span>
       <div class="sub">Konular: ${(dg.topics || []).map(([k, v]) => `${esc(k)} ${v}`).join(" · ") || "—"}</div>
-      <ul style="margin:6px 0 0 16px">${(dg.top || []).map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> <span class="sub">${esc(x.src)}</span></li>`).join("")}</ul></div>` : ""}
+      <ul style="margin:6px 0 0 16px">${(dg.top || []).map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(PA.trT(x.title))}</a> <span class="sub">${esc(x.src)}</span></li>`).join("")}</ul></div>` : ""}
     <div class="row mt" style="flex-wrap:nowrap"><input id="nfQ" placeholder="Haberlerde ara (ör. Hyperliquid, ETF, BIST)" value="${esc(PA.newsQ)}" style="flex:1"><button class="btn" id="nfWatch" title="Bu kelimeyi takip et">Takip et</button></div>
     ${w.length ? `<div class="sub mt">Takip: ${w.map(k => `<span class="pill">${esc(k)} <a href="#" data-nfunw="${esc(k)}" aria-label="takibi bırak">✕</a></span>`).join(" ")} · uygulama açıkken eşleşen yeni haberde bildirim gelir.</div>` : ""}
     <div class="seg seg-sm mt" style="flex-wrap:wrap"><button data-nfc="all" class="${PA.newsCat === "all" ? "on" : ""}">Tüm kategoriler</button>${Object.entries(CATS).map(([k, v]) => `<button data-nfc="${k}" class="${PA.newsCat === k ? "on" : ""}">${v} ${cc[k] || 0}</button>`).join("")}</div>
     <div class="seg seg-sm mt" style="flex-wrap:wrap"><button data-nft="all" class="${PA.newsTag === "all" ? "on" : ""}">Tümü</button>${Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => `<button data-nft="${esc(k)}" class="${PA.newsTag === k ? "on" : ""}">${esc(k)} ${v}</button>`).join("")}</div>
     <div class="mt" style="max-height:640px;overflow-y:auto">${list.map(i => `<div class="news" style="padding:8px 0;border-bottom:1px solid var(--line)">
-      <div class="flex"><a href="${esc(i.url)}" target="_blank" rel="noopener"><b>${esc(i.title)}</b></a><span class="sub" style="white-space:nowrap">${esc(i.src)} · ${ago(i.t)}</span></div>
-      ${i.desc ? `<div class="sub">${esc(i.desc.slice(0, 200))}</div>` : ""}
+      <div class="flex"><a href="${esc(i.url)}" target="_blank" rel="noopener"><b>${esc(PA.trT(i.title))}</b></a><span class="sub" style="white-space:nowrap">${esc(i.src)} · ${ago(i.t)}</span></div>
+      ${i.desc ? `<div class="sub">${esc(PA.trT(i.desc.slice(0, 200)))}</div>` : ""}
       <div>${(i.tags || []).map(t => `<span class="pill">${esc(t)}</span>`).join(" ")} ${i.tone ? `<span class="pill ${i.tone > 0 ? "good" : "bad"}">${i.tone > 0 ? "olumlu" : "olumsuz"}</span>` : ""}</div></div>`).join("") || '<div class="sub">Eşleşen haber yok.</div>'}</div>
     <p class="sub">Kaynaklar: ${esc((D.sources || []).join(", "))}. Analistlerden Benjamin Cowen'ın YouTube videoları, Lyn Alden'ın blogu ve Efe Bulduk'un Substack yazıları otomatik gelir ve yeni içerikte bildirim gönderilir. X (Twitter) paylaşımları ücretsiz ve otomatik okunamıyor; onlar için aşağıdaki X bildirim zillerini kullan, günlük Claude görevi de her sabah özetler.</p>`;
 }

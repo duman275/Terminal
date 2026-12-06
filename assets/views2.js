@@ -376,8 +376,8 @@ PA.adEditForm = i => {
 V.haber = () => {
   const I = M.intel; const tag = $("#newsTag").value;
   const news = (I?.news || []).filter(n => tag === "all" || (n.tags || []).includes(tag));
-  $("#newsList").innerHTML = news.length ? news.map(n => `<div class="news"><div class="flex"><a href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.title)}</b></a><span class="sub">${esc(n.source || "")} · ${PA.fmtDate(n.date)}</span></div>
-    ${n.summary ? `<div class="sub">${esc(n.summary)}</div>` : ""}<div>${(n.tags || []).map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div></div>`).join("")
+  $("#newsList").innerHTML = news.length ? news.map(n => `<div class="news"><div class="flex"><a href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(PA.trT(n.title))}</b></a><span class="sub">${esc(n.source || "")} · ${PA.fmtDate(n.date)}</span></div>
+    ${n.summary ? `<div class="sub">${esc(PA.trT(n.summary, 400))}</div>` : ""}<div>${(n.tags || []).map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div></div>`).join("")
     : `<div class="sub">${I ? "Bu etiketle haber yok." : "Günlük Claude taraması henüz çalışmadı."}</div>`;
   $("#newsAsOf").textContent = I ? `Claude taraması · ${PA.ago(I.updated)}` : "";
   const f = $("#aFilter").value; const scans = I?.analysts || []; const tr = I?.trackRecord || [];

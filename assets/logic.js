@@ -46,6 +46,7 @@ async function metricTokens(cid) { if (MT[cid] && Date.now() - MT[cid].at < 30 *
   MT[cid] = { at: Date.now(), m }; return m; }
 const STB = new Set(["USDC", "USDT", "USDG", "USD1", "USDE", "DAI", "FDUSD", "PYUSD", "USDS", "USDT0"]);
 
+PA.metricTokens = metricTokens;
 PA.validAddress = (type, a) => ({
   evm: /^0x[0-9a-fA-F]{40}$/, hl: /^0x[0-9a-fA-F]{40}$/, lighter: /^0x[0-9a-fA-F]{40}$/,
   sol: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/, btc: /^(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,62}$/ }[type] || /./).test(a);

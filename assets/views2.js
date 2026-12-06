@@ -279,7 +279,7 @@ V.airdrop = () => {
       ${a.id === "risex" ? '<div id="risexBox" class="mt"></div>' : ""}
       <div id="adEdit${i}"></div>
     </div>`; }).join("");
-  V.adSim(); V.metricBox(); PA.renderRisex?.();
+  V.adSim(); V.metricBox(); PA.renderRisex?.(); PA.renderRialto?.();
 };
 PA.totPts = a => +a.totalPoints || PA.autoTotalPoints(a) || 0;
 /* Metric: protokol verisi + bağlı cüzdanların sıralaması */

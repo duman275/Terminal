@@ -121,6 +121,10 @@ function load() {
   /* yeni varsayılan airdroplar bir kez eklenir */
   s.settings.addedAirdrops = s.settings.addedAirdrops || [];
   PA.DEFAULT_AIRDROPS.forEach(d => { if (!s.airdrops.some(a => a.id === d.id) && !s.settings.addedAirdrops.includes(d.id) && d.id === "risex") { s.airdrops.push({ ...d }); } if (!s.settings.addedAirdrops.includes(d.id)) s.settings.addedAirdrops.push(d.id); });
+  /* Extended TGE yaptı (XTEN, 2026-12): airdrop listesinden bir kez çıkarılır */
+  if (!s.settings.rmExtended) { s.airdrops = (s.airdrops || []).filter(a => !/extended/i.test((a.id || "") + " " + (a.name || ""))); s.settings.rmExtended = 1; }
+  /* uygulama adı Cybernetic: simge bir kez Cybernetic'e çevrilir (sonra Ayarlar'dan değiştirilebilir) */
+  if (s.settings.logoVer !== 2) { s.settings.logo = "cyb"; s.settings.logoVer = 2; }
   (s.airdrops || []).forEach(a => { if (a.id === "metric") { if (!a.start) a.start = "2026-10-15"; if (a.totalPoints === 6000000) a.totalPoints = 0; } });
   return s;
 }

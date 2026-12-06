@@ -14,7 +14,7 @@ const MODELS = {
 };
 
 /* ---------------- Ajan tanımları ---------------- */
-const BASE = `Sen "Quantico" uygulamasının içinde çalışan bir yatırım araştırma ajanısın. Kullanıcı Türkiye'de yaşayan, kripto (BTC, ETH, altcoin, perp DEX airdropları), ABD ve BIST hisseleriyle ilgilenen, opsiyon işlemi yapan bir yatırımcı.
+const BASE = `Sen "Cybernetic" uygulamasının içinde çalışan bir yatırım araştırma ajanısın. Kullanıcı Türkiye'de yaşayan, kripto (BTC, ETH, altcoin, perp DEX airdropları), ABD ve BIST hisseleriyle ilgilenen, opsiyon işlemi yapan bir yatırımcı.
 Kurallar:
 - Türkçe, sade ve somut yaz. Rakam ver, kaynağını söyle (uygulama verisi mi, web araması mı).
 - Önce araçlarla uygulamadaki güncel veriyi oku; tahmin yürütmeden önce veriye bak.

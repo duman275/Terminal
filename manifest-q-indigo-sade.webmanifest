@@ -1,7 +1,7 @@
 {
-  "name": "Quantico",
-  "short_name": "Quantico",
-  "description": "Quantico: kripto, ABD ve BIST için kurumsal düzey piyasa, türev, zincir üstü, opsiyon ve airdrop analiz paneli",
+  "name": "Cybernetic",
+  "short_name": "Cybernetic",
+  "description": "Cybernetic: kripto, ABD ve BIST için kurumsal düzey piyasa, türev, zincir üstü, opsiyon ve airdrop analiz paneli",
   "lang": "tr",
   "start_url": "./#panel",
   "scope": "./",

@@ -1,8 +1,8 @@
 {
   "name": "quantico-desktop",
-  "productName": "Quantico",
+  "productName": "Cybernetic",
   "version": "1.1.0",
-  "description": "Quantico masaüstü uygulaması",
+  "description": "Cybernetic masaüstü uygulaması",
   "main": "main.js",
   "private": true,
   "license": "UNLICENSED",
@@ -16,8 +16,8 @@
   },
   "build": {
     "appId": "io.github.quantico.desktop",
-    "productName": "Quantico",
-    "copyright": "Quantico",
+    "productName": "Cybernetic",
+    "copyright": "Cybernetic",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -59,11 +59,11 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Quantico",
-      "artifactName": "Quantico-Kurulum-${version}.${ext}"
+      "shortcutName": "Cybernetic",
+      "artifactName": "Cybernetic-Kurulum-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "Quantico-Tasinabilir-${version}.${ext}"
+      "artifactName": "Cybernetic-Tasinabilir-${version}.${ext}"
     },
     "mac": {
       "target": [
@@ -76,7 +76,7 @@
       ],
       "category": "public.app-category.finance",
       "icon": "build/icon.png",
-      "artifactName": "Quantico-${version}-mac.${ext}"
+      "artifactName": "Cybernetic-${version}-mac.${ext}"
     },
     "linux": {
       "target": [
@@ -84,7 +84,7 @@
       ],
       "category": "Finance",
       "icon": "build/icon.png",
-      "artifactName": "Quantico-${version}-linux.${ext}",
+      "artifactName": "Cybernetic-${version}-linux.${ext}",
       "syncDesktopName": true
     },
     "publish": null

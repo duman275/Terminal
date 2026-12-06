@@ -34,7 +34,7 @@ const B = PA.bot = load(); B.sig = {}; B.busy = false;
 const save = () => { try { localStorage.setItem(K, JSON.stringify({ cfg: B.cfg, st: B.st, log: B.log.slice(0, 200) })); } catch { } };
 const utc = t => new Date(t).toISOString().slice(5, 16).replace("T", " ") + " UTC";
 const pn = v => PA.num(v, v < 1 ? 5 : v < 10 ? 4 : v < 1000 ? 2 : 1);
-function say(msg, imp) { B.log.unshift({ t: Date.now(), m: msg }); B.log.length = Math.min(B.log.length, 200); save(); if (imp) { PA.notify?.("bot-" + Date.now(), "Quantico bot", msg, 1); PA.toast?.(msg); } render(); }
+function say(msg, imp) { B.log.unshift({ t: Date.now(), m: msg }); B.log.length = Math.min(B.log.length, 200); save(); if (imp) { PA.notify?.("bot-" + Date.now(), "Cybernetic bot", msg, 1); PA.toast?.(msg); } render(); }
 
 /* ---- göstergeler ---- */
 const ema = (x, n) => { const a = 2 / (n + 1); const o = [x[0]]; for (let i = 1; i < x.length; i++) o.push(a * x[i] + (1 - a) * o[i - 1]); return o; };

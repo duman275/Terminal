@@ -26,7 +26,7 @@ const save = () => { try { localStorage.setItem(K, JSON.stringify({ cfg: C.cfg, 
 const utc = t => new Date(t).toISOString().slice(5, 16).replace("T", " ") + " UTC";
 const pn = v => PA.num(v, v < 1 ? 5 : v < 10 ? 4 : v < 1000 ? 2 : 1);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-function say(m, imp) { C.log.unshift({ t: Date.now(), m }); C.log.length = Math.min(C.log.length, 200); save(); if (imp) { PA.notify?.("cbot-" + Date.now(), "Quantico · Claude bot", m, 1); PA.toast?.(m); } render(); }
+function say(m, imp) { C.log.unshift({ t: Date.now(), m }); C.log.length = Math.min(C.log.length, 200); save(); if (imp) { PA.notify?.("cbot-" + Date.now(), "Cybernetic · Claude bot", m, 1); PA.toast?.(m); } render(); }
 
 /* ---- göstergeler ---- */
 const ema = (x, n) => { const a = 2 / (n + 1); const o = [x[0]]; for (let i = 1; i < x.length; i++) o.push(a * x[i] + (1 - a) * o[i - 1]); return o; };
@@ -62,7 +62,7 @@ const SCHEMA = { type: "object", additionalProperties: false, required: ["summar
     actions: { type: "array", items: { type: "object", additionalProperties: false, required: ["type", "coin", "side", "horizon", "stop_pct", "tp_r", "confidence", "reason"],
       properties: { type: { type: "string", enum: ["open", "close", "hold"] }, coin: { type: "string" }, side: { type: "string", enum: ["long", "short", "none"] },
         horizon: { type: "string", enum: ["scalp", "swing", "position"] }, stop_pct: { type: "number" }, tp_r: { type: "number" }, confidence: { type: "number" }, reason: { type: "string" } } } } } };
-const SYS = `Sen Quantico uygulamasındaki otomatik işlem botunun karar vericisisin. Hyperliquid perp piyasasında, kullanıcının belirlediği küçük bir bot sermayesiyle işlem yapılır.
+const SYS = `Sen Cybernetic uygulamasındaki otomatik işlem botunun karar vericisisin. Hyperliquid perp piyasasında, kullanıcının belirlediği küçük bir bot sermayesiyle işlem yapılır.
 Görevin: verilen piyasa verisine bakıp şu an EN İYİ beklenen değeri hangi vadenin sunduğuna karar vermek: "scalp" (dakikalar–saatler, 15 dk/1 sa yapıya göre), "swing" (1–5 gün, 1 sa/4 sa), "position" (haftalar, 4 sa trend + uzun vade) ya da "none" (belirgin avantaj yok).
 Kurallar:
 - Avantaj yoksa işlem açma: horizon "none" ve actions boş ya da yalnızca "hold"/"close". Az ama nitelikli işlem; ücret ve kayma gerçek maliyettir (scalp'ta her işlem ~%0,07–0,1 maliyet).

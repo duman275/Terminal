@@ -109,6 +109,11 @@ async function load(k) { const jobs = [];
   await Promise.all(jobs); }
 
 /* ---------- çizim ---------- */
+/* geri alım aynı günün gelirini aşarsa açıkla (TWAP + hazinede birikmiş USDC), 30 günlük geri alım / gelir oranı */
+function bbExtra(k, m) { if (k === "var") return ""; let s = "";
+  if (m.hold1 && m.rev1 && m.hold1 > m.rev1 * 1.05) s += `<br><b>Bugünkü geri alım (${b(m.hold1)}) o günün gelirini (${b(m.rev1)}) aşıyor:</b> geri alım günlere yayılan TWAP'larla ve hazinede birikmiş USDC ile yapılıyor; fark hazineden harcanıyor (DefiLlama'da "protokol geliri" o gün negatif).`;
+  if (m.hold30 && m.rev30) s += `<br>Son 30 günde geri alım, gelirin %${n(m.hold30 / m.rev30 * 100, 0)}'i.`;
+  return s; }
 function card(k) { const m = model(k); if (!m) return ""; const px = m.px;
   const yr = ann30(m.hold30), rv = ann30(m.rev30), fe = ann30(m.fees30); const treT = m.tre.some(z => z[1] != null) ? m.tre.reduce((s, z) => s + (+z[1] || 0), 0) : null;
   const val = m.mcap || m.fdv; const valLbl = m.mcap ? "piyasa değeri" : "FDV";
@@ -119,7 +124,7 @@ function card(k) { const m = model(k); if (!m) return ""; const px = m.px;
     <div class="grid g4 mt">
       ${stat(k === "var" ? "Günlük gelir (toplam işlem makası)" : "Günlük gelir (protokol)", b(m.rev1), `${m.est ? "bugünkü hızdan tahmin · " : ""}30 gün ${b(m.rev30)} · yıllık ≈ ${b(rv)}`, null, "pos")}
       ${k === "var" ? stat("Son 7 gün ortalaması", b(m.fees1) + "/gün", `makas · yıllık ≈ ${b(m.fees1 != null ? m.fees1 * 365 : null)}<br>hazineye ${b(m.t7)}/gün · yıllık ≈ ${b(m.t7 != null ? m.t7 * 365 : null)}`, null, "pos") : stat("Günlük ücret", b(m.fees1), `30 gün ${b(m.fees30)} · yıllık ≈ ${b(fe)}`)}
-      ${stat(k === "var" ? "Hazineye giden (%20 · geri alım)" : "Token sahiplerine (geri alım)", b(m.hold1), `30 gün ${b(m.hold30)} · yıllık ≈ ${b(yr)}`, esc(m.bbNote))}
+      ${stat(k === "var" ? "Hazineye giden (%20 · geri alım)" : "Token sahiplerine (geri alım)", b(m.hold1), `30 gün ${b(m.hold30)} · yıllık ≈ ${b(yr)}`, esc(m.bbNote) + bbExtra(k, m))}
       ${stat("Hazine", b(treT), m.tre.map(z => `${esc(z[0])} ${b(z[1])}`).join(" · "))}
     </div>
     ${k === "var" ? `<p class="sub mt">${m.today != null ? `Bugün (UTC, şu ana kadar) hazineye giriş <b>${b(m.today)}</b> · ima edilen işlem makası ${b(m.todayGross)}. ` : ""}Hazine bakiyesi canlı (Arbitrum, 60 sn). Hazineye giden = hazinenin UTC gün sonu bakiye farkı; toplam işlem makası = bunun 5 katı (hazine makasın %20'sini alır, gerisi OLP kasasına). ${m.nd != null && m.nd < 30 ? `şimdilik ${m.nd} günlük veri var (herkese açık Arbitrum sunucusu yalnızca son ~2 günün geçmiş bakiyesini veriyor), 30 gün değerleri bu günlerin ortalamasından. Seri her gün uzar.` : "son 30 gün."}</p>` : ""}

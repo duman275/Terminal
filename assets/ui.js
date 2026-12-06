@@ -30,13 +30,28 @@ const P = {
 };
 const ico = (k, s = 20) => `<svg class="ti" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || P.panel}</svg>`;
 PA.ico = ico;
+/* platform sekmeleri: kendi logoları. Metric depoda (icons/brand, Metric uygulamasının simgesi); diğerleri CoinGecko'nun herkese açık resim adresi
+   (uygulamanın coin simgeleri de buradan gelir). Yüklenemezse sıradaki adres, hiçbiri olmazsa çizgi simge. */
+const CG = "https://coin-images.coingecko.com/coins/images/";
+const BRAND = {
+  hype: [CG + "50882/small/hyperliquid.jpg", "https://app.hyperliquid.xyz/coins/HYPE.svg"],
+  var: [CG + "102174412/small/Logo_Black.png", CG + "102180344/small/7.png"],
+  lighter: [CG + "71121/small/lighter.png"],
+  metric: ["icons/brand/metric.svg"],
+  spx: [CG + "31401/small/centeredcoin_%281%29.png"],
+};
+const bico = (k, s = 20) => { const L = BRAND[k]; if (!L) return ico(k, s);
+  return `<img class="ti tlogo" src="${L[0]}" data-alt="${L.slice(1).join(" ")}" data-k="${k}" width="${s}" height="${s}" alt="" loading="lazy" decoding="async">`; };
+document.addEventListener("error", e => { const im = e.target; if (!(im instanceof HTMLImageElement) || !im.classList.contains("tlogo")) return;
+  const rest = (im.dataset.alt || "").split(" ").filter(Boolean); if (rest.length) { im.dataset.alt = rest.slice(1).join(" "); im.src = rest[0]; return; }
+  const sz = +im.getAttribute("width") || 20; im.outerHTML = ico(im.dataset.k, sz); }, true);
 /* telefonda alttaki 5 sekme (+ Menü) */
 const BAR = [["panel", "Panel"], ["canli", "Piyasa"], ["portfoy", "Portföy"], ["cuzdan", "Cüzdan"], ["bot", "Bot"]];
 const tabs = () => $$("#tabs button[data-t]");
 const visible = b => !b.classList.contains("tabhid");
 const label = b => b.textContent.trim();
 
-function decorate() { for (const b of tabs()) if (!b.querySelector("svg.ti")) b.insertAdjacentHTML("afterbegin", ico(b.dataset.t, 18)); }
+function decorate() { for (const b of tabs()) if (!b.querySelector(".ti")) b.insertAdjacentHTML("afterbegin", bico(b.dataset.t, 18)); }
 
 let bar, sheet;
 function build() {
@@ -49,7 +64,7 @@ function build() {
 function sheetHtml() {
   const cur = PA.curTab?.();
   return `<div class="tsbox"><div class="tshd"><b>Tüm sekmeler</b><button type="button" class="btn sm" data-tsx aria-label="Kapat">✕</button></div>
-    <div class="tsgrid">${tabs().filter(visible).map(b => `<button type="button" data-ts="${b.dataset.t}" class="${b.dataset.t === cur ? "on" : ""}">${ico(b.dataset.t, 22)}<span>${PA.esc(label(b))}</span></button>`).join("")}</div></div>`;
+    <div class="tsgrid">${tabs().filter(visible).map(b => `<button type="button" data-ts="${b.dataset.t}" class="${b.dataset.t === cur ? "on" : ""}">${bico(b.dataset.t, 24)}<span>${PA.esc(label(b))}</span></button>`).join("")}</div></div>`;
 }
 const openSheet = () => { sheet.innerHTML = sheetHtml(); sheet.hidden = false; document.documentElement.classList.add("ts-open"); };
 const closeSheet = () => { sheet.hidden = true; document.documentElement.classList.remove("ts-open"); };

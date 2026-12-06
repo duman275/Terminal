@@ -35,7 +35,7 @@ function ind(W) {
 
 const thumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
 const ytUrl = id => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
-const views = v => v == null ? "" : ` · ${PA.num(v, 0)} izlenme`;
+const views = v => v == null ? "" : ` · ~${PA.num(v, 0)} izlenme`;
 function eu(W) {
   const E = W.eu || []; if (!E.length) return '<div class="sub">Bölüm verisi bir sonraki güncellemede gelecek.</div>';
   const [a, ...rest] = E;
@@ -74,3 +74,5 @@ document.addEventListener("click", e => {
     f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(pl.dataset.wcplay)}?autoplay=1&rel=0`; pl.replaceWith(f); return; }
   const b = e.target.closest("[data-wcday]"); if (b) { day = +b.dataset.wcday; if (M.wc && $("#wcBrief")) $("#wcBrief").innerHTML = brief(M.wc); } });
 })();
+/* yüklenemeyen kapak/küçük resim kırık simge göstermesin */
+document.addEventListener("error", e => { const im = e.target; if (im instanceof HTMLImageElement && im.closest("#t-wc .wcvid, #t-wc .wcpost, #t-wc .wcind")) im.style.visibility = "hidden"; }, true);

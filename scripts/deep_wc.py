@@ -64,6 +64,11 @@ YT_EU = "PLb1zRcfEhPW8"                 # "Erken Uyarı" oynatma listesi (haftal
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "m": "http://search.yahoo.com/mrss/"}
 
 
+def rnd(v):
+    """İzlenme yuvarlanır: her saat değişen sayı dosyayı her çalıştırmada değiştirip gereksiz commit üretmesin."""
+    return v if v < 100 else round(v, -2) if v < 10000 else round(v, -3)
+
+
 def yt(q, n):
     req = urllib.request.Request("https://www.youtube.com/feeds/videos.xml?" + q, headers={"User-Agent": "Mozilla/5.0 (cybernetic)"})
     with urllib.request.urlopen(req, timeout=30) as f:
@@ -77,7 +82,7 @@ def yt(q, n):
         st = g.find("m:community/m:statistics", NS) if g is not None else None
         out.append({"id": vid, "t": text(e.findtext("a:title", "", NS), 160), "at": e.findtext("a:published", "", NS),
                     "d": text(g.findtext("m:description", "", NS) if g is not None else "", 700),
-                    "views": int(st.get("views")) if st is not None and (st.get("views") or "").isdigit() else None})
+                    "views": rnd(int(st.get("views"))) if st is not None and (st.get("views") or "").isdigit() else None})
     return out
 
 

@@ -13,7 +13,7 @@ const TF = { "1g": { iv: "5m", ok: "5m", ms: 300e3, d: 1, n: "1 gün" }, "1h": {
 const PRESETS = [["Majörler", ["BTC", "ETH", "SOL", "HYPE"]], ["HYPE · LIT · VAR", ["HYPE", "LIT", "VAR"]], ["L1'ler", ["ETH", "SOL", "AVAX", "SUI", "APT"]], ["Memeler", ["DOGE", "PEPE", "WIF", "BONK"]]];
 
 const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY) || "{}"); return { coins: Array.isArray(s.coins) && s.coins.length ? s.coins.slice(0, MAX) : ["BTC", "ETH", "SOL", "HYPE"], tf: TF[s.tf] ? s.tf : "1h" }; } catch { return { coins: ["BTC", "ETH", "SOL", "HYPE"], tf: "1h" }; } };
-const C = Object.assign(load(), { res: {}, cd: {}, cdAt: {}, px: {}, pxAt: {}, prev: {}, prevAt: 0, main: null, dex: {}, dexAt: 0, ws: null, subs: new Set(), fails: 0, away: 0, dirty: false, lastDraw: 0, err: {} });
+const C = Object.assign(load(), { res: {}, cd: {}, cdAt: {}, px: {}, pxAt: {}, prev: {}, prevAt: 0, main: null, dex: {}, dexAt: 0, ws: null, subs: new Set(), bboAt: {}, shown: {}, fc: {}, fails: 0, away: 0, dirty: false, lastDraw: 0, err: {} });
 PA.cmp = C;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ coins: C.coins, tf: C.tf })); } catch { } };
 const post = b => fetch(HL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b), signal: AbortSignal.timeout(10000) }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
@@ -67,16 +67,21 @@ async function candles(s, force) {
   } catch (e) { C.err[s] = "grafik alınamadı (" + (e.message || "ağ") + ")"; C.cdAt[k] = Date.now() - 240e3; }
 }
 
-/* canlı fiyat: Hyperliquid allMids (ana + yan borsalar) */
-function wsNeed() { const n = new Set(); for (const s of C.coins) { const r = C.res[s]; if (r?.src === "hl") n.add(r.id.includes(":") ? r.id.split(":")[0] : ""); } return n; }
-function sub(ws, dx) { ws.send(JSON.stringify({ method: "subscribe", subscription: dx ? { type: "allMids", dex: dx } : { type: "allMids" } })); C.subs.add(dx); }
+/* canlı fiyat: Hyperliquid coin başına bbo (en iyi alış/satış; her değişimde, saniyede birkaç kez) + allMids yedek (ana + yan borsalar; ~12 sn'de bir) */
+function wsNeed() { const n = new Set(); for (const s of C.coins) { const r = C.res[s]; if (r?.src === "hl") { n.add("m:" + (r.id.includes(":") ? r.id.split(":")[0] : "")); n.add("b:" + r.id); } } return n; }
+function sub(ws, k) { const t = k.slice(0, 1), v = k.slice(2);
+  ws.send(JSON.stringify({ method: "subscribe", subscription: t === "b" ? { type: "bbo", coin: v } : v ? { type: "allMids", dex: v } : { type: "allMids" } })); C.subs.add(k); }
+const setPx = (id, v, t, bbo) => { if (!(v > 0)) return; if (!bbo && t - (C.bboAt[id] || 0) < 5000) return;   // bbo canlıyken yavaş toplu akış üzerine yazmaz
+  if (bbo) C.bboAt[id] = t; C.px[id] = v; C.pxAt[id] = t; C.dirty = true; };
 function wsOpen() {
   const need = wsNeed(); if (!need.size) return;
-  if (C.ws && C.ws.readyState <= 1) { if (C.ws.readyState === 1) for (const dx of need) if (!C.subs.has(dx)) sub(C.ws, dx); return; }
+  if (C.ws && C.ws.readyState <= 1) { if (C.ws.readyState === 1) for (const k of need) if (!C.subs.has(k)) sub(C.ws, k); return; }
   try { const ws = C.ws = new WebSocket(WSU); C.subs = new Set();
-    ws.onopen = () => { C.fails = 0; for (const dx of wsNeed()) sub(ws, dx); ws._p = setInterval(() => { try { ws.send('{"method":"ping"}'); } catch { } }, 30e3); };
-    ws.onmessage = m => { if (ws !== C.ws) return; let d; try { d = JSON.parse(m.data); } catch { return; } if (d.channel !== "allMids") return;
-      const mids = d.data?.mids || {}, t = Date.now(); for (const s of C.coins) { const r = C.res[s]; if (r?.src === "hl" && mids[r.id] != null) { C.px[r.id] = +mids[r.id]; C.pxAt[r.id] = t; C.dirty = true; } } };
+    ws.onopen = () => { C.fails = 0; for (const k of wsNeed()) sub(ws, k); ws._p = setInterval(() => { try { ws.send('{"method":"ping"}'); } catch { } }, 30e3); };
+    ws.onmessage = m => { if (ws !== C.ws) return; let d; try { d = JSON.parse(m.data); } catch { return; } const t = Date.now();
+      if (d.channel === "bbo") { const q = d.data?.bbo; if (q?.[0] && q?.[1]) setPx(d.data.coin, (+q[0].px + +q[1].px) / 2, t, true); return; }
+      if (d.channel !== "allMids") return;
+      const mids = d.data?.mids || {}; for (const s of C.coins) { const r = C.res[s]; if (r?.src === "hl" && mids[r.id] != null) setPx(r.id, +mids[r.id], t, false); } };
     ws.onclose = () => { clearInterval(ws._p); if (C.ws !== ws) return; C.ws = null; C.fails++; setTimeout(() => { if (on()) wsOpen(); }, Math.min(60e3, 2000 * 2 ** Math.min(5, C.fails))); };
   } catch { } }
 function wsClose() { const w = C.ws; C.ws = null; try { clearInterval(w?._p); w?.close(); } catch { } }
@@ -92,6 +97,8 @@ function series(s) { const r = C.res[s]; if (!r) return null; const L = C.cd[s +
 const disp = (s, v) => v;   // kPEPE gibi binlik kontratlar: Hyperliquid fiyatı 1000 adet içindir, olduğu gibi gösterilir
 
 /* ---- çizim ---- */
+/* gösterilen fiyat değiştiyse kısa yeşil/kırmızı yanıp sönme */
+function fl(s, px) { if (!px) return ""; const txt = sig(px), o = C.shown[s]; C.shown[s] = { txt, px }; const c = o && o.txt !== txt ? (px > o.px ? "flup" : "fldn") : ""; C.fc[s] = c; return c; }
 function ctlHtml() {
   const chips = C.coins.map(s => { const r = C.res[s]; const nm = r?.id?.includes(":") ? r.id : s;
     return `<span class="cmpchip" style="--c:${col(s)}"><i></i>${PA.hlIcon ? PA.hlIcon(r?.id || s, 16) : ""}<b>${esc(nm)}</b>${r?.src === "okx" ? '<span class="sub">OKX</span>' : ""}<button type="button" data-cmprm="${esc(s)}" aria-label="${esc(s)} çıkar">×</button></span>`; }).join("");
@@ -123,14 +130,14 @@ function draw() {
   rows.sort((a, b) => (b.chg ?? -1e9) - (a.chg ?? -1e9));
   tb.innerHTML = rows.length ? `<div class="tblwrap"><table><thead><tr><th>Coin</th><th class="r">Fiyat</th><th class="r">${esc(tf.n)}</th><th class="r">24 sa</th><th class="r">Aralık düşük / yüksek</th></tr></thead><tbody>${rows.map(x =>
     `<tr><td><span class="cmpdot" style="background:${col(x.s)}"></span><a href="#" class="vcoin" style="display:inline-flex" data-asset="crypto|${esc(x.s.split(":").pop())}|${esc(x.r?.id?.includes(":") ? x.r.id : "")}">${PA.hlIcon ? PA.hlIcon(x.r?.id || x.s, 16) : ""}<b>${esc(x.s)}</b></a>${C.err[x.s] && !x.px ? ` <span class="sub bad">${esc(C.err[x.s])}</span>` : ""}</td>
-      <td class="r">${x.px ? "$" + sig(disp(x.s, x.px)) : "—"} <span class="livedot${x.age == null || x.age > 30 ? " off" : x.age > 10 ? " warn" : ""}"></span></td><td class="r ${cls(x.chg)}">${pc(x.chg)}</td><td class="r ${cls(x.c24)}">${pc(x.c24)}</td>
+      <td class="r"><span class="${fl(x.s, x.px)}">${x.px ? "$" + sig(disp(x.s, x.px)) : "—"}</span> <span class="livedot${x.age == null || x.age > 30 ? " off" : x.age > 10 ? " warn" : ""}"></span></td><td class="r ${cls(x.chg)}">${pc(x.chg)}</td><td class="r ${cls(x.c24)}">${pc(x.c24)}</td>
       <td class="r sub">${x.lo ? "$" + sig(disp(x.s, x.lo)) + " / $" + sig(disp(x.s, x.hi)) : "—"}</td></tr>`).join("")}</tbody></table></div>` : "";
   /* ayrı ayrı fiyat grafikleri */
   const want = C.coins.join(",");
   if (grid.dataset.k !== want) { grid.dataset.k = want;
     grid.innerHTML = C.coins.map((s, i) => `<div class="cmpc"><div class="flex" style="justify-content:space-between;flex-wrap:nowrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;min-width:0"><span class="cmpdot" style="background:${col(s)}"></span>${PA.hlIcon ? PA.hlIcon(C.res[s]?.id || s, 18) : ""}<b>${esc(s)}</b></span><span id="cmpH${i}" class="sub"></span></div><div id="cmpG${i}" class="mt"></div></div>`).join(""); }
   S.forEach((x, i) => { const h = $("#cmpH" + i), g = $("#cmpG" + i); const rw = rows.find(r => r.s === x.s);
-    if (h) h.innerHTML = rw?.px ? `<b>$${sig(disp(x.s, rw.px))}</b> <span class="${cls(rw.chg)}">${pc(rw.chg)}</span>` : "";
+    if (h) h.innerHTML = rw?.px ? `<b class="${C.fc[x.s] || ""}">$${sig(disp(x.s, rw.px))}</b> <span class="${cls(rw.chg)}">${pc(rw.chg)}</span>` : "";
     if (g) { if (x.d) PA.lineChart(g, [{ name: x.s, color: col(x.s), w: 1.8, data: x.d.map(p => [p[0], disp(x.s, p[1])]) }], { fmt: v => sig(v), hfmt: v => "$" + sig(v), hover: true, h: 160, x0: Date.now() - tf.d * 864e5, x1: Date.now(), label: x.s + " fiyat" });
       else g.innerHTML = `<p class="sub">${esc(C.err[x.s] || "yükleniyor…")}</p>`; } });
   const st = $("#cmpSt"); if (st) { const live = rows.filter(r => r.age != null && r.age < 30).length;
@@ -167,7 +174,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id
 
 /* canlı döngü: çizim ≤ 1,5 sn'de bir; mumlar dakikada bir; sekmeden çıkınca 60 sn sonra bağlantı kapanır */
 setInterval(() => {
-  if (on()) { C.away = 0; if (!C.ws) wsOpen(); okxPoll(); if (C.dirty && Date.now() - C.lastDraw > 1400) draw();
+  if (on()) { C.away = 0; if (!C.ws) wsOpen(); okxPoll(); if (C.dirty && Date.now() - C.lastDraw > 900) draw();
     for (const s of C.coins) { const k = s + "|" + C.tf; if (C.res[s] && (!C.cdAt[k] || Date.now() - C.cdAt[k] > (C.tf === "1g" ? 60e3 : 300e3))) candles(s); }
     prevs(); }
   else if (C.ws) { C.away = C.away || Date.now(); if (Date.now() - C.away > 60e3) wsClose(); }

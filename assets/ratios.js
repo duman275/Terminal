@@ -8,7 +8,7 @@ const { $, esc } = PA;
 const HL = "https://api.hyperliquid.xyz/info";
 const COINS = ["BTC", "ETH", "SOL", "HYPE"];
 const PAIRS = [["ETH", "BTC"], ["HYPE", "BTC"], ["HYPE", "ETH"], ["HYPE", "SOL"]];
-const R = { px: {}, prev: {}, hist: {}, g: null, gAt: 0, prevAt: 0, histAt: 0, ws: null, wsAt: 0, retry: 3, closeT: null, drawT: null, lastDraw: 0 };
+const R = { bbo: {}, px: {}, prev: {}, hist: {}, g: null, gAt: 0, prevAt: 0, histAt: 0, ws: null, wsAt: 0, retry: 3, closeT: null, drawT: null, lastDraw: 0 };
 PA.ratios = R;
 
 const post = body => fetch(HL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -140,10 +140,12 @@ function open() {
   clearTimeout(R.closeT); R.closeT = null;
   if (R.ws && R.ws.readyState <= 1) return;
   let ws; try { ws = R.ws = new WebSocket("wss://api.hyperliquid.xyz/ws"); } catch { return; }
-  ws.onopen = () => { R.retry = 3; ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "allMids" } }));
+  ws.onopen = () => { R.retry = 3; ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "allMids" } })); for (const c of COINS) ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "bbo", coin: c } }));
     ws._ping = setInterval(() => { try { ws.send('{"method":"ping"}'); } catch { } }, 30e3); };
-  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } if (m.channel !== "allMids") return;
-    const md = m.data?.mids || {}; for (const c of COINS) if (md[c]) R.px[c] = +md[c]; R.wsAt = Date.now(); draw(); };
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } const t = Date.now();
+    if (m.channel === "bbo") { const q = m.data?.bbo, c = m.data?.coin; if (q?.[0] && q?.[1] && COINS.includes(c)) { R.px[c] = (+q[0].px + +q[1].px) / 2; R.bbo[c] = t; R.wsAt = t; draw(); } return; }
+    if (m.channel !== "allMids") return;
+    const md = m.data?.mids || {}; for (const c of COINS) if (md[c] && t - (R.bbo[c] || 0) > 5000) R.px[c] = +md[c]; R.wsAt = t; draw(); };
   ws.onclose = () => { clearInterval(ws._ping); if (R.ws === ws) R.ws = null; if (active()) { setTimeout(() => active() && open(), R.retry * 1000); R.retry = Math.min(60, R.retry * 2); } };
   ws.onerror = () => { try { ws.close(); } catch { } };
 }

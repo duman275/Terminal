@@ -69,13 +69,32 @@ function series(a, b) {
   const m = new Map(B.map(k => [k[0], k[1]])); const s = A.filter(k => m.get(k[0])).map(k => [k[0], k[1] / m.get(k[0])]);
   if (R.px[a] && R.px[b]) s.push([Date.now(), R.px[a] / R.px[b]]); return s;
 }
-function spark(s, w = 90, h = 26, n = 24) {
+/* küçük grafik; id verilirse üzerinde gezinince (telefonda dokununca) o andaki değer + saat gösterilir */
+const SP = new Map(); let HV = null;
+function spark(s, w = 90, h = 26, n = 24, id = "", fmt = sig) {
   if (!s || s.length < 3) return "";
-  const d = s.slice(-(n + 1)).map(k => k[1]); const lo = Math.min(...d), hi = Math.max(...d), rg = hi - lo || 1;
+  const sl = s.slice(-(n + 1)), d = sl.map(k => k[1]); const lo = Math.min(...d), hi = Math.max(...d), rg = hi - lo || 1;
   const pts = d.map((v, i) => `${(i / (d.length - 1) * w).toFixed(1)},${(h - 2 - (v - lo) / rg * (h - 4)).toFixed(1)}`).join(" ");
   const up = d.at(-1) >= d[0];
-  return `<svg class="rtsp" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline fill="none" stroke="${up ? "var(--good,#16a34a)" : "var(--bad,#dc2626)"}" stroke-width="1.6" points="${pts}"/></svg>`;
+  if (id) SP.set(id, { sl, w, h, lo, rg, fmt });
+  return `<svg class="rtsp" ${id ? `data-sp="${esc(id)}"` : ""} viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${up ? "var(--good,#16a34a)" : "var(--bad,#dc2626)"}" stroke-width="1.6" points="${pts}"/></svg>`;
 }
+const MO = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+const tm = t => { const d = new Date(t); return `${d.getUTCDate()} ${MO[d.getUTCMonth()]} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} UTC`; };
+function hover() {
+  if (!HV) return; const svg = document.querySelector(`svg.rtsp[data-sp="${CSS.escape(HV.id)}"]`), m = SP.get(HV.id); if (!svg || !m) return;
+  const n = m.sl.length, i = Math.max(0, Math.min(n - 1, Math.round(HV.f * (n - 1)))), [t, v] = m.sl[i], now = m.sl[n - 1][1];
+  const x = (i / (n - 1) * m.w).toFixed(1), y = (m.h - 2 - (v - m.lo) / m.rg * (m.h - 4)).toFixed(1);
+  svg.querySelector(".rthl")?.remove(); const rc = svg.getBoundingClientRect();
+  svg.insertAdjacentHTML("beforeend", `<g class="rthl"><line x1="${x}" x2="${x}" y1="0" y2="${m.h}" stroke="var(--ink)" stroke-opacity=".45" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/><ellipse cx="${x}" cy="${y}" rx="${(2.8 * m.w / (rc.width || m.w)).toFixed(2)}" ry="${(2.8 * m.h / (rc.height || m.h)).toFixed(2)}" fill="var(--ink)"/></g>`);
+  const box = svg.closest(".rt,.rtbig"); if (!box) return;
+  const vEl = box.querySelector(".rtv"), cEl = box.querySelector(".rtc"); if (vEl) vEl.textContent = m.fmt(v);
+  if (cEl) { const ch = i < n - 1 && v ? (now / v - 1) * 100 : null; cEl.className = "rtc"; cEl.innerHTML = `<span class="sub">${tm(t)}</span>${ch != null ? ` <span class="${PA.cls(ch)}" title="o andan bu yana">→ ${pct(ch)}</span>` : ""}`; }
+}
+const hvAt = e => { const svg = e.target.closest?.("svg.rtsp[data-sp]"); if (!svg) return false; const r = svg.getBoundingClientRect();
+  HV = { id: svg.dataset.sp, f: Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1))) }; hover(); return true; };
+document.addEventListener("pointermove", e => { if (!hvAt(e) && HV && e.pointerType === "mouse") { HV = null; R.lastDraw = 0; draw(); } });
+document.addEventListener("pointerdown", e => { if (!hvAt(e) && HV) { HV = null; R.lastDraw = 0; draw(); } });
 function pairData(a, b) {
   const v = R.px[a] && R.px[b] ? R.px[a] / R.px[b] : null;
   const p0 = R.prev[a] && R.prev[b] ? R.prev[a] / R.prev[b] : null;
@@ -90,14 +109,14 @@ function drawPanel() {
   const el = $("#ratioBar"); if (!el || el.offsetParent === null) return;
   const D = dom(); const live = R.ws?.readyState === 1 && Date.now() - R.wsAt < 15e3;
   const domTile = (k, n) => tile(n, D ? "%" + D[k].toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—", null,
-    R.dh.length > 2 ? spark([...R.dh.map(x => [x.t, x[k]]), [Date.now(), D?.[k]]].filter(x => x[1] != null), 90, 26, 96) : "",
+    R.dh.length > 2 ? spark([...R.dh.map(x => [x.t, x[k]]), [Date.now(), D?.[k]]].filter(x => x[1] != null), 90, 26, 96, n, v => "%" + v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : "",
     D?.d24 ? `<span class="${PA.cls(D.d24[k])}">${D.d24[k] >= 0 ? "+" : ""}${D.d24[k].toLocaleString("tr-TR", { maximumFractionDigits: 2, minimumFractionDigits: 2 })} puan</span><span class="sub"> 24 sa</span>` : `<span class="sub">24 sa: ölçülüyor</span>`);
   const totTile = (k, n) => tile(n, D ? PA.big(D[k]) : "—", null,
-    R.dh.filter(x => x[k]).length > 2 ? spark([...R.dh.filter(x => x[k]).map(x => [x.t, x[k]]), [Date.now(), D?.[k] / 1e6]].filter(x => x[1]), 90, 26, 96) : "",
+    R.dh.filter(x => x[k]).length > 2 ? spark([...R.dh.filter(x => x[k]).map(x => [x.t, x[k]]), [Date.now(), D?.[k] / 1e6]].filter(x => x[1]), 90, 26, 96, n, v => PA.big(v * 1e6)) : "",
     D?.d24?.[k] != null ? `<span class="${PA.cls(D.d24[k])}">${pct(D.d24[k])}</span><span class="sub"> 24 sa</span>` : `<span class="sub">${{ t1: "tüm kripto", t2: "BTC hariç", t3: "BTC+ETH hariç" }[k]}</span>`);
   el.innerHTML = `<div class="flex"><h2 style="margin:0">Piyasa ve oranlar <span class="livedot ${live ? "" : "warn"}"></span></h2><span class="sub">${live ? "canlı · Hyperliquid" : "bağlanıyor…"}${D ? ` · dominans CoinGecko ${PA.ago ? PA.ago(D.at) : ""}${D.old ? " (eski)" : ""} + canlı fiyat` : ""}</span></div>
     <div class="rtrow mt">${totTile("t1", "TOTAL")}${totTile("t2", "TOTAL2")}${totTile("t3", "TOTAL3")}${domTile("btc", "BTC.D")}${domTile("usdt", "USDT.D")}
-    ${PAIRS.map(([a, b]) => { const p = pairData(a, b); return tile(`${a}/${b}`, sig(p.v), p.ch, spark(p.s)); }).join("")}</div>`;
+    ${PAIRS.map(([a, b]) => { const p = pairData(a, b); return tile(`${a}/${b}`, sig(p.v), p.ch, spark(p.s, 90, 26, 24, `${a}/${b}`)); }).join("")}</div>`;
 }
 
 function drawHype() {
@@ -106,15 +125,15 @@ function drawHype() {
   el.innerHTML = `<div class="flex"><h2 style="margin:0">HYPE oranları <span class="livedot ${R.ws?.readyState === 1 ? "" : "warn"}"></span></h2><span class="sub">HYPE dolar dışında piyasaya göre güçlü mü?</span></div>
     <div class="rtgrid mt">${[["HYPE", "BTC"], ["HYPE", "ETH"], ["HYPE", "SOL"]].map(([a, b]) => { const p = pairData(a, b);
       return `<div class="rtbig"><div class="flex"><b>${a}/${b}</b><span class="rtv">${sig(p.v)}</span></div>
-        <div class="sub"><span class="${PA.cls(p.ch)}">${pct(p.ch)}</span> 24 sa · <span class="${PA.cls(p.ch7)}">${pct(p.ch7)}</span> 7 gün</div>
-        ${spark(p.s, 300, 70, 168).replace('class="rtsp"', 'class="rtsp big"')}
+        <div class="sub rtc"><span class="${PA.cls(p.ch)}">${pct(p.ch)}</span> 24 sa · <span class="${PA.cls(p.ch7)}">${pct(p.ch7)}</span> 7 gün</div>
+        ${spark(p.s, 300, 70, 168, `hy-${a}/${b}`).replace('class="rtsp"', 'class="rtsp big"')}
         <div class="sub">1 HYPE = ${sig(p.v)} ${b}${R.px[b] && hp ? ` · 1 ${b} = ${sig(R.px[b] / hp)} HYPE` : ""}</div></div>`; }).join("")}</div>
     <p class="sub mt">Oran yükseliyorsa HYPE, ${"BTC/ETH/SOL"}'a göre daha iyi performans gösteriyor. Fiyatlar Hyperliquid'den saniyelik; grafik son 7 gün (1 sa).</p>`;
 }
 
 function draw() {
   const now = Date.now(); if (now - R.lastDraw < 1000) { if (!R.drawT) R.drawT = setTimeout(() => { R.drawT = null; draw(); }, 1000 - (now - R.lastDraw)); return; }
-  R.lastDraw = now; try { drawPanel(); drawHype(); } catch (e) { console.error(e); }
+  R.lastDraw = now; try { drawPanel(); drawHype(); hover(); } catch (e) { console.error(e); }
 }
 
 function open() {

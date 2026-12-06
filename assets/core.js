@@ -374,7 +374,27 @@ function lineChartNow(el, series, opts = {}) {
     labels = L.map(l => `<text x="${W - P.r + 4}" y="${(l.y + 4).toFixed(1)}" style="fill:${l.s.color === "var(--ink)" ? "var(--ink)" : l.s.color};font-size:10.5px;font-weight:600">${esc(l.s.name)} ${fmt(l.v)}</text>`).join("");
   }
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(opts.label || "grafik")}">${g}${bands}${paths}${labels}</svg>`;
+  if (opts.hover) { el._lc = { W, H, P: { ...P }, x0, x1, X, Y, fmt, hfmt: opts.hfmt || fmt, S: series.filter(s => s.name && s.color !== "transparent").map(s => ({ n: s.name, c: s.color, d: s.data.filter(d => d[1] != null).map(d => [+new Date(d[0]), d[1]]) })) }; el.classList.add("lchov"); if (el._hv != null) lcHover(el); }
 };
+/* grafik imleci (opts.hover): üzerinde gezinince (telefonda dokununca) dikey çizgi + o andaki değerler */
+const LCM = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+function lcHover(el) {
+  const m = el._lc, svg = el.querySelector("svg"); if (!m || !svg) return; svg.querySelector(".lch")?.remove(); el.querySelector(".lchv")?.remove();
+  if (el._hv == null) return; const px = Math.max(m.P.l, Math.min(m.W - m.P.r, el._hv)); const t = m.x0 + (px - m.P.l) / (m.W - m.P.l - m.P.r || 1) * (m.x1 - m.x0);
+  const near = d => { let lo = 0, hi = d.length - 1; if (hi < 0) return null; while (lo < hi) { const md = (lo + hi) >> 1; if (d[md][0] < t) lo = md + 1; else hi = md; } const a = d[Math.max(0, lo - 1)], b = d[lo]; return Math.abs(a[0] - t) <= Math.abs(b[0] - t) ? a : b; };
+  const pts = m.S.map(s => ({ s, p: near(s.d) })).filter(x => x.p); if (!pts.length) return;
+  const tt = pts[0].p[0], x = m.X(tt); const d = new Date(tt);
+  svg.insertAdjacentHTML("beforeend", `<g class="lch"><line x1="${x}" x2="${x}" y1="${m.P.t}" y2="${m.H - m.P.b}" stroke="var(--ink)" stroke-opacity=".45" stroke-dasharray="3 3"/>${pts.map(({ s, p }) => `<circle cx="${m.X(p[0])}" cy="${m.Y(p[1])}" r="3.5" fill="${s.c}" stroke="var(--card,#fff)" stroke-width="1.5"/>`).join("")}</g>`);
+  const rows = pts.slice().sort((a, b) => b.p[1] - a.p[1]).map(({ s, p }) => `<div><i style="background:${s.c}"></i>${esc(s.n)} <b>${esc(String(m.hfmt(p[1])))}</b></div>`).join("");
+  const right = x > m.W / 2;
+  el.insertAdjacentHTML("beforeend", `<div class="lchv" style="${right ? "right" : "left"}:${right ? (100 - x / m.W * 100 + 1.5).toFixed(1) : (x / m.W * 100 + 1.5).toFixed(1)}%"><div class="sub">${d.getUTCDate()} ${LCM[d.getUTCMonth()]} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} UTC</div>${rows}</div>`);
+}
+PA.lcHover = lcHover;
+{ const at = e => { const el = e.target.closest?.(".lchov"); if (!el || !el._lc) return null; const svg = el.querySelector("svg"); if (!svg) return null; const r = svg.getBoundingClientRect();
+    if (e.clientY > r.bottom || e.clientY < r.top) return null; el._hv = (e.clientX - r.left) / (r.width || 1) * el._lc.W; lcHover(el); return el; };
+  let cur = null; const clr = () => { if (cur) { cur._hv = null; lcHover(cur); cur = null; } };
+  document.addEventListener("pointermove", e => { const el = at(e); if (el) { if (cur && cur !== el) clr(); cur = el; } else if (e.pointerType === "mouse") clr(); });
+  document.addEventListener("pointerdown", e => { const el = at(e); if (el) { if (cur && cur !== el) clr(); cur = el; } else clr(); }); }
 PA.spark = (vals, w = 90, h = 24) => {
   const v = (vals || []).filter(x => x != null); if (v.length < 2) return "";
   const lo = Math.min(...v), hi = Math.max(...v);

@@ -4,7 +4,7 @@
 "use strict";
 (() => {
 const { $, $$, S, esc } = PA;
-const CORE = ["panel", "canli", "portfoy", "cuzdan", "bot", "haber", "ayar"];
+const CORE = ["panel", "canli", "kars", "portfoy", "cuzdan", "bot", "haber", "ayar"];
 /* Panel kartları: anahtar → [başlık, öğeyi bulan seçici, Sade'de varsayılan açık mı] */
 const CARDS = [
   ["pos", "Pozisyonlarım", "#hlPos", true],

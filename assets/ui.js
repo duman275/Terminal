@@ -6,6 +6,7 @@ const { $, $$ } = PA;
 const P = {
   panel: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   canli: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  kars: '<path d="M3 20h18"/><path d="m4 15 5-6 4 3 7-8"/><path d="m4 18 5-3 4 1 7-5" stroke-dasharray="2 2.5"/>',
   portfoy: '<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.4A9 9 0 0 1 20.6 9H15z"/>',
   cuzdan: '<path d="M4 7.5V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-3"/><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3"/><path d="M20 12h-4a2 2 0 0 0 0 4h4z"/>',
   bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4v4M9.5 13h.01M14.5 13h.01M9.5 16h5"/>',
@@ -30,7 +31,7 @@ const P = {
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
 };
 /* her sekmenin kendi rengi (simgeler renkli) */
-const COL = { panel: "#6366f1", canli: "#ef4444", portfoy: "#8b5cf6", cuzdan: "#f59e0b", bot: "#14b8a6", haber: "#3b82f6", zincir: "#06b6d4",
+const COL = { panel: "#6366f1", canli: "#ef4444", kars: "#f43f5e", portfoy: "#8b5cf6", cuzdan: "#f59e0b", bot: "#14b8a6", haber: "#3b82f6", zincir: "#06b6d4",
   likid: "#f97316", transfer: "#10b981", opsiyon: "#a855f7", perp: "#0ea5e9", airdrop: "#ec4899", hisse: "#22c55e", duygu: "#eab308",
   ajan: "#d946ef", oneri: "#f59e0b", ayar: "#64748b", hype: "#2dd4bf", var: "#3b82f6", lighter: "#a3a3a3", metric: "#38bdf8", spx: "#eab308", wc: "#22c55e", menu: "currentColor" };
 PA.tabColor = k => COL[k] || "#6366f1";

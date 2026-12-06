@@ -82,7 +82,7 @@ const defaultState = PA.defaultState = () => ({
   analysts: PA.DEFAULT_ANALYSTS.map(a => ({ ...a, stance: null, note: "", source: "", updated: "", track: [] })),
   /* yeni kurulum boş airdrop listesiyle başlar (sahibinin takip ettiği projeler başkasına görünmez); kullanıcı kendi airdroplarını ekler */
   airdrops: [],
-  settings: { risk: "dengeli", mix: 20, intelW: 30, wVer: 1, th: 5, ccy: "usd", theme: "", accent: "", lang: "tr", dataUrl: "", mode: "sade", pcShow: {}, hideTabs: [], owner: false, addedAirdrops: PA.DEFAULT_AIRDROPS.map(a => a.id) },
+  settings: { risk: "dengeli", mix: 20, intelW: 30, th: 5, ccy: "usd", theme: "", accent: "", lang: "tr", dataUrl: "", mode: "sade", pcShow: {}, hideTabs: [], owner: false, addedAirdrops: PA.DEFAULT_AIRDROPS.map(a => a.id) },
 });
 function load() {
   let s = null;
@@ -125,7 +125,7 @@ function load() {
   if (!s.settings.rmExtended) { s.airdrops = (s.airdrops || []).filter(a => !/extended/i.test((a.id || "") + " " + (a.name || ""))); s.settings.rmExtended = 1; }
   /* uygulama adı Cybernetic: simge bir kez Cybernetic'e çevrilir (sonra Ayarlar'dan değiştirilebilir) */
   if (s.settings.logoVer !== 2) { s.settings.logo = "cyb"; s.settings.logoVer = 2; }
-  if (s.settings.wVer !== 1) { s.settings.mix = 20; s.settings.intelW = 30; s.settings.wVer = 1; }
+  if (s.settings.wVer !== 2) { s.settings.mix = 20; s.settings.intelW = 30; s.settings.wVer = 2; }
   (s.airdrops || []).forEach(a => { if (a.id === "metric") { if (!a.start) a.start = "2026-10-15"; if (a.totalPoints === 6000000) a.totalPoints = 0; } });
   return s;
 }

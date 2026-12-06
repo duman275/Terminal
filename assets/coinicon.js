@@ -54,12 +54,13 @@ PA.coinIcon = (x, size = 20) => {
 };
 /* proje logosu (airdrop / perp DEX tablosu): tokenı olanlar coin simgesi, tokenı olmayanlar projenin kendi logosu ya da sitesinin simgesi */
 const FAV = d => `https://www.google.com/s2/favicons?domain=${d}&sz=64`;
+const LL = k => `https://icons.llamao.fi/icons/protocols/${k}?w=64&h=64`; /* DefiLlama protokol simgeleri */
 const PROJ = [
   [/variational/i, ["https://coin-images.coingecko.com/coins/images/102174412/small/Logo_Black.png"], "VAR", 1],
-  [/metric/i, ["icons/brand/metric.svg"], "M"],
-  [/risex|rise chain/i, [FAV("risechain.com")], "RISE"],
-  [/extended/i, [FAV("extended.exchange")], "EXT"],
-  [/apex/i, [FAV("apex.exchange")], "APEX"],
+  [/metric/i, ["icons/brand/metric.svg"], "M", 0, 1],
+  [/risex|rise chain/i, ["icons/brand/risex.svg"], "RISE"],
+  [/extended/i, [LL("extended"), FAV("extended.exchange")], "EXT"],
+  [/apex/i, [LL("apex-omni"), FAV("apex.exchange")], "APEX"],
   [/rialto/i, [FAV("rialto.xyz")], "R"],
   [/lighter/i, null, "LIT"], [/hyperliquid/i, null, "HYPE"], [/spx/i, null, "SPX"],
 ];
@@ -67,7 +68,7 @@ PA.projIcon = (name, sym, size = 18) => {
   const n = String(name || ""); const m = PROJ.find(([re]) => re.test(n));
   if (sym) return PA.coinIcon({ sym, kind: "crypto" }, size);
   if (m && !m[1]) return PA.coinIcon({ sym: m[2], kind: "crypto" }, size);
-  if (m) return `<img class="cimg${m[3] ? " nobg" : ""}" src="${esc(m[1][0])}" alt="" width="${size}" height="${size}" loading="lazy" data-sym="${esc(m[2])}">`;
+  if (m) return `<img class="cimg${m[3] ? " nobg" : ""}${m[4] ? " sq" : ""}" src="${esc(m[1][0])}" data-alt="${esc(m[1].slice(1).join(" "))}" alt="" width="${size}" height="${size}" loading="lazy" data-sym="${esc(m[2])}">`;
   return avatar(n.replace(/[^A-Za-z0-9]/g, "").slice(0, 1) || "?", size);
 };
 /* Hyperliquid piyasa adı → simge (xyz:NVDA → hisse rozeti, kPEPE → PEPE) */
@@ -84,6 +85,7 @@ document.addEventListener("change", e => { if (e.target.id !== "dustIn") return;
 document.addEventListener("click", e => { const b = e.target.closest("[data-pfview]"); if (!b) return; PA.S.settings.pfView = b.dataset.pfview; PA.save(); PA.render?.(); });
 /* resim yüklenemezse baş harf rozeti */
 document.addEventListener("error", e => { const im = e.target; if (!(im instanceof HTMLImageElement) || !im.classList.contains("cimg")) return; const s = im.width || 20;
+  const rest = (im.dataset.alt || "").split(" ").filter(Boolean); if (rest.length) { im.dataset.alt = rest.slice(1).join(" "); im.src = rest[0]; return; }
   if (im.dataset.logo) { LMISS.add(im.dataset.logo); try { localStorage.setItem(LMK, JSON.stringify(LMT)); } catch { } }
   im.outerHTML = avatar(im.dataset.sym, s); }, true);
 })();

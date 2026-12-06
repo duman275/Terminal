@@ -22,19 +22,25 @@ const STRONG = ["plunge", "plummet", "crash", "soar", "skyrocket", "surge", "tum
 const AS = [[/\bbitcoin\b|\bbtc\b/i, "crypto", "BTC"], [/\bether(eum)?\b|\beth\b/i, "crypto", "ETH"], [/\bsolana\b|\bsol\b/i, "crypto", "SOL"], [/hyperliquid|\bhype\b/i, "crypto", "HYPE"],
   [/\bxrp\b|ripple/i, "crypto", "XRP"], [/dogecoin|\bdoge\b/i, "crypto", "DOGE"], [/nvidia/i, "us", "NVDA"], [/tesla/i, "us", "TSLA"], [/\bapple\b/i, "us", "AAPL"], [/microsoft/i, "us", "MSFT"],
   [/amazon/i, "us", "AMZN"], [/alphabet|google/i, "us", "GOOGL"], [/\bmeta\b|facebook/i, "us", "META"], [/broadcom/i, "us", "AVGO"], [/s&p 500|s&p500/i, "us", "SP500"], [/nasdaq/i, "us", "XYZ100"],
+  [/\bionq\b/i, "us", "IONQ"], [/rigetti/i, "us", "RGTI"], [/d-wave/i, "us", "QBTS"],
   [/borsa istanbul|bist ?100/i, "bist", "XU100"], [/thy\b|türk hava|turkish airlines/i, "bist", "THYAO"], [/aselsan/i, "bist", "ASELS"]];
 const BIGS = new Set(["BTC", "ETH", "NVDA", "AAPL", "MSFT", "TSLA", "AMZN", "GOOGL", "META", "SP500", "XYZ100", "XU100"]);
 const FEEDS = [["CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html", "us"], ["CNBC Piyasalar", "https://www.cnbc.com/id/15839069/device/rss/rss.html", "us"],
   ["Nasdaq", "https://www.nasdaq.com/feed/rssoutbound?category=Markets", "us"], ["Google Haberler: ABD borsası", "https://news.google.com/rss/search?q=stock+market+when:1d&hl=en-US&gl=US&ceid=US:en", "us"],
   ["Google Haberler: Fed", "https://news.google.com/rss/search?q=Federal+Reserve+when:1d&hl=en-US&gl=US&ceid=US:en", "us"],
   ["Google Haberler: Borsa İstanbul", "https://news.google.com/rss/search?q=Borsa+%C4%B0stanbul+when:1d&hl=tr&gl=TR&ceid=TR:tr", "bist"],
-  ["Cointelegraph", "https://cointelegraph.com/rss", "crypto"]];
+  ["Cointelegraph", "https://cointelegraph.com/rss", "crypto"],
+  /* kuantum: kuantum bilgisayarların kripto güvenliğine etkisi + kuantum şirketleri (IonQ, Rigetti, D-Wave, Quantinuum…) */
+  ["Google Haberler: Kuantum ve kripto", "https://news.google.com/rss/search?q=quantum+(bitcoin+OR+crypto+OR+blockchain+OR+cryptography)+when:1d&hl=en-US&gl=US&ceid=US:en", "crypto"],
+  ["Google Haberler: Kuantum bilişim", "https://news.google.com/rss/search?q=(%22quantum+computing%22+OR+IonQ+OR+Rigetti+OR+D-Wave+OR+Quantinuum)+when:1d&hl=en-US&gl=US&ceid=US:en", "us"],
+  ["Google Haberler: Kuantum (TR)", "https://news.google.com/rss/search?q=kuantum+when:1d&hl=tr&gl=TR&ceid=TR:tr", "crypto"]];
 const h32 = s => { let h = 5381; for (const c of String(s)) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
 const nt = s => String(s || "").toLowerCase().replace(/[^a-z0-9ğüşıöç ]/g, " ").split(/\s+/).filter(w => w.length > 3);
 const LV = { items: [], at: 0, rssAt: 0, ok: {}, via: {} };
 function score(title, desc, src) { const low = (title + " " + (desc || "")).toLowerCase(); const why = ["canlı"]; let imp = 1.5; const a = [];
   for (const [re, k, s] of AS) if (re.test(title) && !a.some(x => x.s === s)) a.push({ k, s, hl: k === "crypto" ? s : k === "us" ? "xyz:" + s : undefined });
   if (a.some(x => BIGS.has(x.s))) { imp += 2; why.push("büyük şirket/coin"); } else if (a.length) imp += 1;
+  if (/quantum|kuantum/i.test(title)) { imp += 1; why.push("kuantum"); }
   const st = STRONG.filter(w => low.includes(w)); if (st.length) { imp += 2 + Math.min(st.length - 1, 2) * 0.5; why.push("güçlü olay: " + st.slice(0, 3).join(", ").trim()); }
   const mv = [...title.matchAll(/(\d{1,3}(?:\.\d+)?)\s?%/g)].map(m => +m[1]); if (mv.length && /jump|soar|surge|plunge|tumble|fall|drop|sink|rise|rall|crash|slump|spike|yüksel|düş/i.test(low)) { const b = Math.max(...mv); imp += b >= 10 ? 3 : b >= 5 ? 2 : .5; why.push(`%${b} hareket`); }
   if (/\b(says|predicts|could|may|might|opinion|why|here's|what to know|explained)\b|\?/i.test(title) && !/\d+\s?%/.test(title)) { imp -= 2; why.push("yorum"); }

@@ -5,41 +5,73 @@ const { S, M, clamp, sma, getJSON } = PA;
 
 /* ================= CÜZDANLAR (salt-okunur, adres ile) ================= */
 PA.WALLET_TYPES = { evm: "EVM (+ Hyperliquid ve Lighter hesabı)", sol: "Solana", btc: "Bitcoin", hl: "Hyperliquid", lighter: "Lighter" };
+const PN = c => `https://${c}-rpc.publicnode.com`;
+/* her zincir: birkaç anahtarsız sunucu (biri yanıt vermezse sıradaki); metric: Metric havuzlarındaki tüm tokenlar da okunur (fiyat Metric'ten) */
 const EVM = [
-  { id: "eth", name: "Ethereum", rpc: "https://ethereum-rpc.publicnode.com", native: ["ETH", "ethereum"], tokens: [
+  { id: "eth", name: "Ethereum", metric: 1, rpc: [PN("ethereum"), "https://eth.llamarpc.com", "https://1rpc.io/eth", "https://eth.drpc.org"], native: ["ETH", "ethereum"], tokens: [
     ["USDC", "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", 6], ["USDT", "0xdAC17F958D2ee523a2206206994597C13D831ec7", 6]] },
-  { id: "arb", name: "Arbitrum", rpc: "https://arbitrum-one-rpc.publicnode.com", native: ["ETH", "ethereum"], tokens: [
+  { id: "arb", name: "Arbitrum", rpc: [PN("arbitrum-one"), "https://arb1.arbitrum.io/rpc", "https://1rpc.io/arb", "https://arbitrum.drpc.org"], native: ["ETH", "ethereum"], tokens: [
     ["USDC", "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", 6], ["USDT", "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9", 6]] },
-  { id: "base", name: "Base", rpc: "https://base-rpc.publicnode.com", native: ["ETH", "ethereum"], tokens: [
+  { id: "base", name: "Base", rpc: [PN("base"), "https://mainnet.base.org", "https://1rpc.io/base", "https://base.drpc.org"], native: ["ETH", "ethereum"], tokens: [
     ["USDC", "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", 6]] },
-  { id: "op", name: "Optimism", rpc: "https://optimism-rpc.publicnode.com", native: ["ETH", "ethereum"], tokens: [
+  { id: "op", name: "Optimism", rpc: [PN("optimism"), "https://mainnet.optimism.io", "https://1rpc.io/op", "https://optimism.drpc.org"], native: ["ETH", "ethereum"], tokens: [
     ["USDC", "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", 6]] },
-  { id: "bsc", name: "BSC", rpc: "https://bsc-rpc.publicnode.com", native: ["BNB", "binancecoin"], tokens: [
+  { id: "bsc", name: "BSC", metric: 56, rpc: [PN("bsc"), "https://bsc-dataseed.bnbchain.org", "https://1rpc.io/bnb", "https://bsc.drpc.org"], native: ["BNB", "binancecoin"], tokens: [
     ["USDT", "0x55d398326f99059fF775485246999027B3197955", 18], ["USDC", "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", 18]] },
-  { id: "polygon", name: "Polygon", rpc: "https://polygon-bor-rpc.publicnode.com", native: ["POL", "polygon-ecosystem-token"], tokens: [
+  { id: "polygon", name: "Polygon", rpc: [PN("polygon-bor"), "https://polygon-rpc.com", "https://1rpc.io/matic", "https://polygon.drpc.org"], native: ["POL", "polygon-ecosystem-token"], tokens: [
     ["USDC", "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", 6]] },
+  { id: "rh", name: "Robinhood", metric: 4663, rpc: ["https://rpc.mainnet.chain.robinhood.com"], native: ["ETH", "ethereum"], tokens: [
+    ["USDG", "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168", 6]] },
 ];
-const rpc = (url, method, params) => getJSON(url, { method: "POST", headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then(d => { if (d.error) throw new Error(d.error.message); return d.result; });
-const hexToNum = (h, dec) => Number(BigInt(h || "0x0")) / 10 ** dec;
+/* 6 sn zaman aşımlı, önbelleksiz istek (tarayıcı eski bakiyeyi önbellekten vermesin) */
+const post6 = (url, body) => { const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 6000);
+  return getJSON(url, { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ac.signal }).finally(() => clearTimeout(t)); };
+const rpc = (url, method, params) => post6(url, { jsonrpc: "2.0", id: 1, method, params }).then(d => { if (d.error) throw new Error(d.error.message); return d.result; });
+/* zincirin sunucularını sırayla dene; çalışanı hatırla */
+async function rpcAny(ch, method, params) { const L = ch.rpc; let last; for (let k = 0; k < L.length; k++) { const i = ((ch.ok || 0) + k) % L.length;
+  try { const r = await rpc(L[i], method, params); ch.ok = i; return r; } catch (e) { last = e; } } throw last; }
+/* toplu sorgu (JSON-RPC dizi): 40'arlı parça; desteklemeyen sunucuda tek tek */
+async function rpcBatch(ch, calls) { const out = new Array(calls.length).fill(null);
+  for (let i = 0; i < calls.length; i += 40) { const part = calls.slice(i, i + 40).map((c, k) => ({ jsonrpc: "2.0", id: i + k, method: c[0], params: c[1] }));
+    let done = false; for (let k = 0; k < ch.rpc.length && !done; k++) { const u = ch.rpc[((ch.ok || 0) + k) % ch.rpc.length];
+      try { const r = await post6(u, part); if (!Array.isArray(r)) throw 0; for (const x of r) out[x.id] = x.result ?? null; done = true; } catch { } } }
+  return out; }
+const hexToNum = (h, dec) => { try { return Number(BigInt(h && h !== "0x" ? h : "0x0")) / 10 ** dec; } catch { return 0; } };
+/* Metric havuzlarındaki tokenlar (adres, sembol, ondalık, fiyat): zincir başına 30 dk önbellek */
+const MT = {};
+async function metricTokens(cid) { if (MT[cid] && Date.now() - MT[cid].at < 30 * 60e3) return MT[cid].m; const m = {};
+  try { let off = 0; for (let n = 0; n < 4 && off != null; n++) { const d = await getJSON(`https://api.metric.xyz/public/v1/evm/metadata?chainIds=${cid}&include24h=false&sortBy=tvl&count=500&offset=${off}`);
+      for (const p of d.data || []) for (const k of [0, 1]) { const a = (p["token" + k] || "").toLowerCase(); if (!a || m[a]) continue; m[a] = { sym: p[`token${k}Symbol`], dec: +p[`token${k}Decimals`] || 18, px: +p[`token${k}FiatPrice`] || null, img: p[`token${k}LogoUrl`] }; }
+      off = d.nextOffset ?? null; } } catch { }
+  MT[cid] = { at: Date.now(), m }; return m; }
+const STB = new Set(["USDC", "USDT", "USDG", "USD1", "USDE", "DAI", "FDUSD", "PYUSD", "USDS", "USDT0"]);
 
 PA.validAddress = (type, a) => ({
   evm: /^0x[0-9a-fA-F]{40}$/, hl: /^0x[0-9a-fA-F]{40}$/, lighter: /^0x[0-9a-fA-F]{40}$/,
   sol: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/, btc: /^(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,62}$/ }[type] || /./).test(a);
 
 async function scanEvm(addr) {
-  const items = [];
+  const items = []; const data = "0x70a08231" + addr.slice(2).toLowerCase().padStart(64, "0");
   await Promise.all(EVM.map(async ch => {
     try {
-      const bal = hexToNum(await rpc(ch.rpc, "eth_getBalance", [addr, "latest"]), 18);
+      const bal = hexToNum(await rpcAny(ch, "eth_getBalance", [addr, "latest"]), 18);
       if (bal > 1e-6) items.push({ sym: ch.native[0], cgId: ch.native[1], amt: bal, chain: ch.name });
-      await Promise.all(ch.tokens.map(async ([sym, ca, dec]) => {
-        const data = "0x70a08231" + addr.slice(2).toLowerCase().padStart(64, "0");
-        const v = hexToNum(await rpc(ch.rpc, "eth_call", [{ to: ca, data }, "latest"]), dec);
+      const seen = new Set();
+      await Promise.all(ch.tokens.map(async ([sym, ca, dec]) => { seen.add(ca.toLowerCase());
+        const v = hexToNum(await rpcAny(ch, "eth_call", [{ to: ca, data }, "latest"]), dec);
         if (v > 0.01) items.push({ sym, cgId: null, amt: v, price: 1, chain: ch.name, cat: "stable" });
       }));
-    } catch (e) { items.push({ sym: "?", chain: ch.name, err: "okunamadı" }); }
+      if (ch.metric) { const mt = await metricTokens(ch.metric); const list = Object.entries(mt).filter(([a]) => !seen.has(a));
+        const res = await rpcBatch(ch, list.map(([a]) => ["eth_call", [{ to: a, data }, "latest"]]));
+        list.forEach(([a, t], k) => { const v = hexToNum(res[k], t.dec); if (!(v > 0)) return; const st = STB.has((t.sym || "").toUpperCase()); const px = st ? 1 : t.px;
+          if (px == null ? v < 1e-9 : v * px < 0.5) return;   /* 0,5 $ altı kırıntı */
+          items.push({ sym: t.sym, amt: v, price: px ?? undefined, chain: ch.name, cat: st ? "stable" : t.sym === "WETH" ? "eth" : "alt", img: t.img, src: "Metric fiyatı" }); }); }
+    } catch (e) { items.push({ sym: "?", chain: ch.name, err: "okunamadı (sunucular yanıt vermedi)" }); }
   }));
+  /* Metric LP pozisyonları (havuzdaki para cüzdanda token olarak görünmez): Metric API'sinin güncel değeri */
+  await Promise.all([1, 56, 4663].map(async cid => { try { const d = await getJSON(`https://api.metric.xyz/public/v1/evm/${cid}/positions/${addr.toLowerCase()}?contract_version=v1&fiat=USD&periods=24h`, { cache: "no-store" });
+    for (const q of Array.isArray(d) ? d : []) { const v = +q.performance?.currentValueFiat || 0; if (v < 0.5) continue; const mt = MT[cid]?.m || {}; const s0 = mt[(q.token0 || "").toLowerCase()]?.sym || "?", s1 = mt[(q.token1 || "").toLowerCase()]?.sym || "?";
+      items.push({ sym: `LP ${s0}/${s1}`, amt: 1, price: v, chain: { 1: "Ethereum", 56: "BSC", 4663: "Robinhood" }[cid] + " · Metric LP", cat: "alt", src: "Metric API" }); } } catch { } }));
   // Aynı adresin Hyperliquid ve Lighter hesapları (varsa)
   const positions = [];
   const [hl, li] = await Promise.allSettled([scanHl(addr), scanLighter(addr)]);
@@ -55,7 +87,7 @@ async function scanSol(addr) {
   const items = [], notes = [];
   const bal = {}; let okProg = 0, solDone = false;
   /* 1) Jupiter bakiye uç noktası: SOL + tüm SPL/Token-2022 tokenları tek istekte, tarayıcıdan erişilebilir */
-  try { const j = await getJSON(`https://lite-api.jup.ag/ultra/v1/balances/${addr}`);
+  try { const j = await getJSON(`https://lite-api.jup.ag/ultra/v1/balances/${addr}`, { cache: "no-store" });
     for (const [m, v] of Object.entries(j || {})) { const amt = +v?.uiAmount; if (!(amt > 0)) continue;
       if (m === "SOL") { items.push({ sym: "SOL", cgId: "solana", amt, chain: "Solana" }); solDone = true; } else bal[m] = (bal[m] || 0) + amt; }
     okProg = 2; solDone = true; } catch { }

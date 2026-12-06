@@ -189,6 +189,21 @@ async function runAgent(agentId, messages, ui, depth = 0) {
   throw new Error("Ajan çok fazla adım attı; soruyu daralt.");
 }
 
+/* Tek seferlik yapılandırılmış karar (araçsız): yanıt verilen JSON şemasına uyar. Otomatik bot (claudebot.js) kullanır. */
+PA.claudeReady = () => !!getKey();
+PA.claudeJSON = async ({ system, user, schema, effort: ef, signal }) => {
+  const cl = await getClient(); const md = MODELS[model()] || MODELS["claude-opus-5-5"];
+  const params = { model: model(), max_tokens: 32000, system, messages: [{ role: "user", content: user }],
+    output_config: { effort: ef || effort(), format: { type: "json_schema", schema } } };
+  if (md.fallback) Object.assign(params, { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
+  const msg = await cl.beta.messages.stream(params, { signal }).finalMessage();
+  PA.addUsage(msg.usage, md);
+  if (msg.stop_reason === "refusal") throw new Error("Model bu isteği yanıtlamadı (refusal).");
+  if (msg.stop_reason === "max_tokens") throw new Error("Yanıt uzunluk sınırına takıldı.");
+  const txt = msg.content.filter(b => b.type === "text").map(b => b.text).join("");
+  return { data: JSON.parse(txt), usage: msg.usage, model: msg.model };
+};
+
 /* ---------------- Kullanım / maliyet ---------------- */
 PA.usage = (() => { try { return JSON.parse(localStorage.getItem("portfoy-asistani-usage")) || { usd: 0, calls: 0, month: "" }; } catch { return { usd: 0, calls: 0, month: "" }; } })();
 PA.addUsage = (u, md) => {

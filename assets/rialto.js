@@ -10,11 +10,14 @@ const ROUTERS0 = ["0xc94135b63772b91d79d0a2daab2a8801f32359bd", "0xb63cecf4aa3f0
 const REG = "0x71a120cbbf3ce7cd910a3c50ff77afc62735687e";
 const ETH = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", WETH = "0x0bd7d308f8e1639fab988df18a8011f41eacad73", USDG = "0x5fc5360d0400a0fd4f2af552add042d716f1d168";
 const BT = 0.111, SPAN = 10_000_000, KEEP = 35 * 86400e3, FIRST_DAYS = 30, REF = 10000;
-const KS = "pa-rialto-scan", KW = "pa-rialto-w";
+const KS = "pa-rialto-scan", KW = "pa-rialto-w", KG = "pa-rialto-lb";
+const EV_BIN = "0xcad09799f755048f0fd388c6b2fcc8e0cebefd15756c6903522cc2a95f661f70"; /* Metric havuzu bölme olayı */
+const CH = 99999, DAY = Math.floor(86400 / BT);
 const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
 const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 let st = ld(KS, {}); if (st.v !== 1) st = { v: 1, w: {} };
-const R = { tok: null, tokAt: 0, routers: null, routAt: 0, busy: false, err: "", at: 0, head: 0 };
+let G = ld(KG, {}); if (G.v !== 1) G = { v: 1, last: 0, back: 0, hrs: {} };
+const R = { win: "d1", tok: null, tokAt: 0, routers: null, routAt: 0, busy: false, err: "", at: 0, head: 0 };
 
 const post = async body => { let last; for (const u of RPC) { const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 15000);
   try { const r = await fetch(u, { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ac.signal });
@@ -73,13 +76,26 @@ async function scanOne(a, head, rs) { const pad = "0x" + "0".repeat(24) + a.slic
     try { ts = await batch(bl.map(b => ["eth_getBlockByNumber", ["0x" + b.toString(16), false]])); } catch { }
     const tm = new Map(bl.map((b, i) => [b, ts[i]?.timestamp ? parseInt(ts[i].timestamp, 16) * 1000 : 0]));
     for (const s of neu) s.t = tm.get(s.b) || (R.headT ? R.headT - (head - s.b) * BT * 1000 : Date.now() - (head - s.b) * BT * 1000);
+    try { const rc = await batch(neu.map(x => ["eth_getTransactionReceipt", [x.h]])); neu.forEach((x, i) => { if (rc[i]) x.m = (rc[i].logs || []).some(l => l.topics?.[0] === EV_BIN); }); } catch { }
     e.sw.push(...neu); e.sw.sort((x, y) => y.b - x.b || y.i - x.i); }
   e.sw = e.sw.filter(s => Date.now() - s.t < KEEP); e.last = head; }
+
+/* tüm Rialto swapları (herkes): saatlik kova × gönderen → $ ; önce son 24 sa, sonra geriye 7 güne kadar parça parça */
+const hourOf = (b, head) => Math.floor((R.headT - (head - b) * BT * 1000) / 3600e3);
+function addLogs(L, head) { for (const l of L || []) { const v = val({ ti: adr(l.topics[3]), to: adr(word(l.data, 0)), ai: word(l.data, 1), ao: word(l.data, 2) }); if (!v) continue;
+    const h = hourOf(parseInt(l.blockNumber, 16), head), k = l.topics[1].slice(26); const H = G.hrs[h] = G.hrs[h] || {}; H[k] = Math.round(((H[k] || 0) + v) * 100) / 100; } }
+async function scanAll(head, rs) { const q = (a, b) => rpc("eth_getLogs", [{ address: rs, fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16), topics: [SIG] }]);
+  if (!G.last || head - G.last > 7 * DAY) G = { v: 1, last: head - DAY, back: head - DAY, hrs: {} };
+  for (let n = 0; n < 12 && G.last < head; n++) { const a = G.last + 1, b = Math.min(head, a + CH); addLogs(await q(a, b), head); G.last = b; }
+  const aim = head - 7 * DAY; for (let n = 0; n < 4 && G.last >= head && G.back > aim; n++) { const b = G.back - 1, a = Math.max(aim, b - CH); addLogs(await q(a, b), head); G.back = a; }
+  const min = Math.floor(Date.now() / 3600e3) - 7 * 24 - 1; for (const h of Object.keys(G.hrs)) if (+h < min) delete G.hrs[h];
+  G.prog = Math.min(1, (G.last - G.back) / (7 * DAY)); sv(KG, G); }
 
 async function scan(force) { if (R.busy) return; R.busy = true;
   try { await tokens(); const rs = await routers(); const hb = await rpc("eth_getBlockByNumber", ["latest", false]);
     const head = parseInt(hb.number, 16); R.head = head; R.headT = parseInt(hb.timestamp, 16) * 1000;
     const W = wallets(); for (const w of W) { if (force) delete st.w[w.address]; await scanOne(w.address, head, rs); }
+    try { await scanAll(head, rs); } catch (e) { R.lbErr = String(e.message || e).slice(0, 100); }
     for (const a of Object.keys(st.w)) if (!W.some(w => w.address === a)) delete st.w[a];
     st.rs = rs.length; sv(KS, st); R.err = ""; R.at = Date.now(); }
   catch (e) { R.err = String(e.message || e).slice(0, 140); }
@@ -92,6 +108,26 @@ function sums(sw) { const n = Date.now(), o = { d1: 0, d7: 0, d30: 0, c1: 0, c7:
   const t0 = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
   for (const s of sw) { const v = val(s), age = n - s.t; o.last = Math.max(o.last, s.t); if (s.t >= t0) o.today += v;
     if (age < 86400e3) { o.d1 += v; o.c1++; } if (age < 7 * 86400e3) { o.d7 += v; o.c7++; } if (age < 30 * 86400e3) { o.d30 += v; o.c30++; } } return o; }
+
+function board(win) { const nowH = Math.floor(Date.now() / 3600e3), t0h = Math.floor(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()) / 3600e3);
+  const lo = win === "today" ? t0h : win === "d1" ? nowH - 23 : nowH - 7 * 24 + 1; const m = {};
+  for (const [h, H] of Object.entries(G.hrs)) if (+h >= lo) for (const [k, v] of Object.entries(H)) m[k] = (m[k] || 0) + v;
+  const L = Object.entries(m).sort((a, b) => b[1] - a[1]); return { L, tot: L.reduce((x, y) => x + y[1], 0) }; }
+function lbHtml(W) { const { L, tot } = board(R.win); const mine = new Set(W.map(w => w.address.slice(2)));
+  const need7 = R.win === "d7" && G.prog < 0.999; const at = n => L[n - 1] ? PA.usd(L[n - 1][1]) : "—";
+  const rows = W.map(w => { const k = w.address.slice(2); const i = L.findIndex(x => x[0] === k); const v = i >= 0 ? L[i][1] : 0;
+    return `<tr class="hl"><td>${esc(w.label ? w.label + " · " : "")}<span class="mono">${short(w.address)}</span></td><td class="r"><b>${i >= 0 ? "#" + (i + 1) : "—"}</b> / ${L.length}</td><td class="r">${PA.usd(v)}</td><td class="r">%${tot ? (v / tot * 100).toFixed(3) : "0"}</td><td class="r">${i >= 0 ? "ilk %" + Math.max(0.1, (i + 1) / L.length * 100).toFixed(1) : "—"}</td></tr>`; }).join("");
+  return `<h3 class="mt">${dot(R.at ? (Date.now() - R.at) / 1000 : null)}Sıralamadaki yerin (zincirden hesap)</h3>
+    <div class="seg seg-sm">${[["today", "Bugün (UTC)"], ["d1", "24 sa"], ["d7", "7 gün"]].map(([k, t]) => `<button data-rlwin="${k}" class="${R.win === k ? "on" : ""}">${t}</button>`).join("")}</div>
+    ${need7 ? `<p class="sub">7 günlük veri arka planda toplanıyor: %${Math.round(G.prog * 100)} (sekme açıkken; bir kez yapılır, sonra yalnızca yeni bloklar okunur).</p>` : ""}
+    <div class="grid g4 mt"><div class="stat"><div class="k">Rialto toplam hacim</div><div class="v sm">${PA.big(tot)}</div></div>
+      <div class="stat"><div class="k">İşlem yapan cüzdan</div><div class="v sm">${PA.num(L.length, 0)}</div></div>
+      <div class="stat"><div class="k">İlk 10 / ilk 20 sınırı</div><div class="v sm">${at(10)}</div><div class="d">ilk 20: ${at(20)}</div></div>
+      <div class="stat"><div class="k">İlk 50 / ilk 100 sınırı</div><div class="v sm">${at(50)}</div><div class="d">ilk 100: ${at(100)}</div></div></div>
+    <div class="scroll mt"><table><tr><th>Cüzdanın</th><th class="r">Sıra</th><th class="r">Hacim</th><th class="r">Pay</th><th class="r">Dilim</th></tr>${rows}</table></div>
+    <details class="mt"><summary class="sub">İlk 20 cüzdan</summary><div class="scroll"><table><tr><th>#</th><th>Cüzdan</th><th class="r">Hacim</th><th class="r">Pay</th></tr>
+      ${L.slice(0, 20).map(([k, v], i) => `<tr${mine.has(k) ? ' class="hl"' : ""}><td>${i + 1}</td><td class="mono">0x${k.slice(0, 4)}…${k.slice(-4)}${mine.has(k) ? " (sen)" : ""}</td><td class="r">${PA.usd(v)}</td><td class="r">%${(v / tot * 100).toFixed(2)}</td></tr>`).join("")}</table></div></details>
+    <p class="sub">Tüm Rialto yönlendiricilerinin swap kayıtları gönderen cüzdana göre toplanır. Rialto'nun resmi sıralaması dönem tanımı, fiyatlama ya da kendi kendine işlem süzgeci yüzünden biraz farklı olabilir; saatler UTC, kova 1 saat.</p>`; }
 
 function draw() { const box = $("#rialtoBox"); if (!box) return;
   const W = wallets(); const all = W.flatMap(w => (st.w[w.address]?.sw || []).map(s => Object.assign({ w: w.address }, s)));
@@ -116,20 +152,23 @@ function draw() { const box = $("#rialtoBox"); if (!box) return;
     <div style="display:flex;align-items:flex-end;gap:3px;height:70px">${days.map(d => `<div title="${new Date(d.d0).toISOString().slice(5, 10)}: ${PA.usd(d.v)} · ${d.c} swap" style="flex:1;background:${d.v ? "#6366f1" : "var(--line,#8883)"};height:${Math.max(3, d.v / mx * 100)}%;border-radius:2px"></div>`).join("")}</div>
     <div class="flex sub"><span>${new Date(days[0].d0).toISOString().slice(5, 10)}</span><span>bugün</span></div>
     ${all.length ? `<h3 class="mt">Son swaplar</h3><div class="scroll"><table><tr><th>Zaman (UTC)</th><th>Cüzdan</th><th>Swap</th><th class="r">Tutar</th></tr>
-      ${all.sort((x, y) => y.t - x.t).slice(0, 15).map(s => `<tr${Date.now() - s.t < 600e3 ? ' class="hl"' : ""}><td>${fmt(s.t)}</td><td class="mono">${short(s.w)}</td><td>${esc(sym(s.ti))} → ${esc(sym(s.to))}${s.gas ? ' <span class="pill">gasless</span>' : ""}</td><td class="r">${PA.usd(val(s))}</td></tr>`).join("")}</table></div>` : ""}
-    <p class="sub mt"><b>Sıralamada neden görünmüyorum?</b> Rialto sıralaması yalnızca <b>Rialto uygulamasından</b> (app.rialto.xyz) yapılan swapları sayar. Metric'in kendi arayüzünden ya da başka bir yönlendiriciden yapılan swaplar aynı havuzlardan geçse bile Rialto hacmine girmez. Sıralama dönemlik (günlük/haftalık) ve ilk sıralar yüksek hacim ister. Rialto'nun sıralama verisi yalnızca kendi anahtarıyla okunabildiği için burada sıra numarası yok; hacim zincirden birebir hesaplanır.</p>`}
+      ${all.sort((x, y) => y.t - x.t).slice(0, 15).map(s => `<tr${Date.now() - s.t < 600e3 ? ' class="hl"' : ""}><td>${fmt(s.t)}</td><td class="mono">${short(s.w)}</td><td>${esc(sym(s.ti))} → ${esc(sym(s.to))}${s.gas ? ' <span class="pill">gasless</span>' : ""}${s.m ? ' <span class="pill">Metric</span>' : ""}</td><td class="r">${PA.usd(val(s))}</td></tr>`).join("")}</table></div>` : ""}
+    ${lbHtml(W)}
+    ${all.some(s => s.m) ? `<p class="sub mt">Son 30 günde Rialto swaplarının <b>${PA.usd(all.filter(s => s.m).reduce((x, s) => x + val(s), 0))}</b> kadarı (${all.filter(s => s.m).length} swap) Metric havuzlarından geçti (listede "Metric" etiketi).</p>` : ""}
+    <p class="sub mt"><b>Sıralamada neden görünmüyorum?</b> Rialto sıralaması yalnızca <b>Rialto uygulamasından</b> (app.rialto.xyz) yapılan swapları sayar. Metric'in kendi arayüzünden ya da başka bir yönlendiriciden yapılan swaplar aynı havuzlardan geçse bile Rialto hacmine girmez. Sıralama dönemlik (günlük/haftalık) ve ilk sıralar yüksek hacim ister. Rialto'nun resmi sıralama verisi yalnızca kendi anahtarıyla okunabildiği için yukarıdaki sıra zincirden hesaplanan tahmindir.</p>`}
     <div class="flex mt" style="gap:6px"><input id="rlAdd" placeholder="Rialto için EVM adresi ekle (0x…)" style="flex:1"><button class="btn sm" data-rl="add">Ekle</button></div>
     ${ld(KW, []).length ? `<div class="sub">Burada eklenenler: ${ld(KW, []).map(a => `<span class="mono">${short(a)}</span> <button class="btn sm" data-rldel="${a}">×</button>`).join(" ")}</div>` : ""}
     <p class="sub">${R.listN ? `Rialto'da ${R.listN} token listeleniyor. ` : ""}Adresler yalnızca bu cihazda tutulur.${age != null ? ` Son tarama ${Math.round(age)} sn önce.` : ""}</p>`; }
 
-document.addEventListener("click", e => { const b = e.target.closest("[data-rl],[data-rldel]"); if (!b || !$("#rialtoBox")?.contains(b)) return;
+document.addEventListener("click", e => { const b = e.target.closest("[data-rl],[data-rldel],[data-rlwin]"); if (!b || !$("#rialtoBox")?.contains(b)) return;
+  if (b.dataset.rlwin) { R.win = b.dataset.rlwin; draw(); return; }
   if (b.dataset.rldel) { sv(KW, ld(KW, []).filter(a => a !== b.dataset.rldel)); draw(); return; }
   if (b.dataset.rl === "scan") scan(false);
   if (b.dataset.rl === "add") { const a = ($("#rlAdd").value || "").trim().toLowerCase();
     if (!/^0x[0-9a-f]{40}$/.test(a)) { PA.toast("Geçerli bir EVM adresi gir (0x + 40 karakter)"); return; }
     const L = ld(KW, []); if (!L.includes(a)) L.push(a); sv(KW, L); $("#rlAdd").value = ""; scan(false); } });
 
-/* yalnızca Airdroplar sekmesi açıkken: 30 sn'de bir yeni bloklar, 5 sn'de bir yeniden çizim */
+/* yalnızca Airdroplar sekmesi açıkken: 15 sn'de bir yeni bloklar, 5 sn'de bir yeniden çizim */
 PA.renderRialto = () => { draw(); if (!R.at || Date.now() - R.at > 25e3) scan(false); };
-setInterval(() => { if (PA.curTab?.() !== "airdrop" || document.hidden || !$("#rialtoBox")) return; if (Date.now() - R.at > 30e3) scan(false); else draw(); }, 5000);
+setInterval(() => { if (PA.curTab?.() !== "airdrop" || document.hidden || !$("#rialtoBox")) return; if (Date.now() - R.at > 15e3) scan(false); else draw(); }, 5000);
 })();

@@ -46,7 +46,7 @@ const BRAND = {
   spx: [CG + "31401/small/centeredcoin_%281%29.png"],
 };
 const bico = (k, s = 20) => { const L = BRAND[k]; if (!L) return ico(k, s);
-  return `<img class="ti tlogo" src="${L[0]}" data-alt="${L.slice(1).join(" ")}" data-k="${k}" width="${s}" height="${s}" alt="" loading="lazy" decoding="async">`; };
+  return `<img class="ti tlogo${k === "var" || k === "lighter" ? " nobg" : ""}" src="${L[0]}" data-alt="${L.slice(1).join(" ")}" data-k="${k}" width="${s}" height="${s}" alt="" loading="lazy" decoding="async">`; };
 document.addEventListener("error", e => { const im = e.target; if (!(im instanceof HTMLImageElement) || !im.classList.contains("tlogo")) return;
   const rest = (im.dataset.alt || "").split(" ").filter(Boolean); if (rest.length) { im.dataset.alt = rest.slice(1).join(" "); im.src = rest[0]; return; }
   const sz = +im.getAttribute("width") || 20; im.outerHTML = ico(im.dataset.k, sz); }, true);
@@ -105,8 +105,13 @@ function heads() {
     const ic = BRAND[k] ? bico(k, 22) : `<span class="tabic" style="--c:${COL[k] || "#6366f1"}">${ico(k, 18)}</span>`;
     sec.insertAdjacentHTML("afterbegin", `<div class="tabhd">${ic}<b>${PA.esc(label(tb))}</b></div>`); }
 }
+/* koyu zeminli logolar (.nobg): zemin açık mı koyu mu → kökte lt-bg sınıfı (siyah kare zemin görünmesin) */
+function lum() { const c = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || [0, 0, 0];
+  const L = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; document.documentElement.classList.toggle("lt-bg", L > 0.55); }
 function init() {
-  decorate(); heads(); header(); build(); sync();
+  decorate(); heads(); lum();
+  new MutationObserver(() => setTimeout(lum, 50)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => setTimeout(lum, 50)); header(); build(); sync();
   setInterval(() => { if (bar && !bar.isConnected) document.body.appendChild(bar); if (sheet && !sheet.isConnected) document.body.appendChild(sheet); }, 2000);
   const nav = $("#tabs"); if (nav) new MutationObserver(() => { decorate(); heads(); sync(); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
 }

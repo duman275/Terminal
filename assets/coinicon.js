@@ -52,6 +52,24 @@ PA.coinIcon = (x, size = 20) => {
   if (id) queue(id); else if (!stock) queueSym(sym);
   return avatar(sym, size);
 };
+/* proje logosu (airdrop / perp DEX tablosu): tokenı olanlar coin simgesi, tokenı olmayanlar projenin kendi logosu ya da sitesinin simgesi */
+const FAV = d => `https://www.google.com/s2/favicons?domain=${d}&sz=64`;
+const PROJ = [
+  [/variational/i, ["https://coin-images.coingecko.com/coins/images/102174412/small/Logo_Black.png"], "VAR", 1],
+  [/metric/i, ["icons/brand/metric.svg"], "M"],
+  [/risex|rise chain/i, [FAV("risechain.com")], "RISE"],
+  [/extended/i, [FAV("extended.exchange")], "EXT"],
+  [/apex/i, [FAV("apex.exchange")], "APEX"],
+  [/rialto/i, [FAV("rialto.xyz")], "R"],
+  [/lighter/i, null, "LIT"], [/hyperliquid/i, null, "HYPE"], [/spx/i, null, "SPX"],
+];
+PA.projIcon = (name, sym, size = 18) => {
+  const n = String(name || ""); const m = PROJ.find(([re]) => re.test(n));
+  if (sym) return PA.coinIcon({ sym, kind: "crypto" }, size);
+  if (m && !m[1]) return PA.coinIcon({ sym: m[2], kind: "crypto" }, size);
+  if (m) return `<img class="cimg${m[3] ? " nobg" : ""}" src="${esc(m[1][0])}" alt="" width="${size}" height="${size}" loading="lazy" data-sym="${esc(m[2])}">`;
+  return avatar(n.replace(/[^A-Za-z0-9]/g, "").slice(0, 1) || "?", size);
+};
 /* Hyperliquid piyasa adı → simge (xyz:NVDA → hisse rozeti, kPEPE → PEPE) */
 PA.hlIcon = (coin, size = 18) => { const c = String(coin || ""); const dex = c.includes(":"); const b = c.split(":").pop().replace(/^k(?=[A-Z]{2,})/, ""); return PA.coinIcon({ sym: b, kind: dex ? "us" : "crypto" }, size); };
 /* küçük bakiye eşiği (USD) ve özet satırı aç/kapa; yalnızca bu cihazda */

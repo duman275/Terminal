@@ -213,3 +213,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v222:** Hyperliquid/Variational/Lighter/Metric/SPX6900 sekmeleri açılınca: sekmenin başında logo + ad (`.tabhd`, ui.js `heads()`), telefonda alt çubuktaki "Menü" düğmesinde o sekmenin logosu (`sync`, `data-ik`).
 
 **v223:** her sekmenin başında renkli simge + sekme adı (`.tabhd`; platformlarda logo, diğerlerinde renkli rozet `.tabic`, `--c` rengi). Simgeler renkli (`ui.js` `COL`, `PA.tabColor`): kenar çubuğu, Menü sayfası, alt çubuk (seçili olmayan %75 opak).
+
+**v224:** Variational/Lighter logolarının siyah zemini CSS ile kaldırılır (`img.nobg`, LIT coin simgesi: koyu zeminde `mix-blend-mode:screen`, açık zeminde `invert+hue-rotate` + `multiply`; ui.js `lum()` gövde zemin parlaklığından kökte `lt-bg`). `PA.projIcon(ad, sembol, boyut)` (coinicon.js): tokenı olan proje coin simgesi, olmayan Variational (CoinGecko), Metric (depodaki svg), RISEx/Extended/ApeX/Rialto (Google favicon servisi, `www.google.com/s2/favicons`), yoksa baş harf. Airdroplar kart başlıkları ve Perp DEX tablosundaki TGE olmayan projeler logolu. Logo sunucuları bu ortamdan kapalı: sahte görselle doğrulandı.

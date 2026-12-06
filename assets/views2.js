@@ -156,7 +156,7 @@ V.perp = () => {
   const P = M.markets?.perps; if (!P) { $("#perpTbl").innerHTML = '<div class="sub">Günlük veri yüklenemedi.</div>'; return; }
   const exHL = $("#exHL").checked;
   $("#perpTbl").innerHTML = `<div class="scroll"><table><tr><th>Protokol</th><th class="r">Token</th><th class="r">FDV</th><th class="r">Piyasa değ.</th><th class="r">24s hacim</th><th class="r">Açık pozisyon</th><th class="r">Yıllık ücret</th><th class="r">FDV/OI</th><th class="r">FDV/günlük hacim</th><th class="r">FDV/ücret</th><th class="r">30g</th></tr>${P.slice().sort((a, b) => (b.vol24h || 0) - (a.vol24h || 0)).map(p =>
-    `<tr ${p.name === "Variational" ? 'class="hl"' : ""}><td><span class="coin">${p.symbol ? PA.coinIcon({ sym: p.symbol, cgId: p.cgId || p.gecko, kind: "crypto" }, 18) : ""}<b>${esc(p.name)}</b></span> ${p.tge ? "" : '<span class="pill warn">TGE yok</span>'}</td><td class="r">${p.symbol ? esc(p.symbol) + " " + PA.usd(p.price, p.price < 1 ? 4 : 2) : "—"}</td>
+    `<tr ${p.name === "Variational" ? 'class="hl"' : ""}><td><span class="coin">${p.symbol ? PA.coinIcon({ sym: p.symbol, cgId: p.cgId || p.gecko, kind: "crypto" }, 18) : PA.projIcon(p.name, null, 18)}<b>${esc(p.name)}</b></span> ${p.tge ? "" : '<span class="pill warn">TGE yok</span>'}</td><td class="r">${p.symbol ? esc(p.symbol) + " " + PA.usd(p.price, p.price < 1 ? 4 : 2) : "—"}</td>
     <td class="r">${PA.big(p.fdv)}</td><td class="r">${PA.big(p.mcap)}</td><td class="r">${PA.big(p.vol24h)}</td><td class="r">${PA.big(p.oi)}</td><td class="r">${PA.big(p.feesAnn)}</td>
     <td class="r">${PA.num(p.fdvOi, 1)}</td><td class="r">${PA.num(p.fdvVol, 2)}</td><td class="r">${PA.num(p.fdvFees, 1)}</td><td class="r ${PA.cls(p.chg30d)}">${PA.pct(p.chg30d)}</td></tr>`).join("")}</table></div>
     <p class="sub" style="margin-top:6px">Hacim ve OI: CoinGecko türev borsa verisi · ücretler: DefiLlama (son 30 gün × 12) · ${PA.ago(M.markets.updated)}. Variational sıfır ücretli RFQ modeli kullandığı için ücret çarpanı yok.</p>`;
@@ -262,7 +262,7 @@ V.airdrop = () => {
     const projTotal = PA.totPts(a) + (a.weekly || 0) * weeksLeft;
     const upd = intelA.find(x => x.id === a.id);
     return `<div class="card">
-      <div class="flex"><div><h2 style="margin:0">${esc(a.name)}</h2><div class="sub">${esc(a.status)}${a.tgeDate ? " · beklenen TGE " + PA.fmtDate(a.tgeDate) + ` (${PA.daysTo(a.tgeDate)} gün)` : ""}</div></div>
+      <div class="flex"><div><h2 style="margin:0;display:flex;align-items:center;gap:8px">${PA.projIcon(a.name, a.symbol, 24)}${esc(a.name)}</h2><div class="sub">${esc(a.status)}${a.tgeDate ? " · beklenen TGE " + PA.fmtDate(a.tgeDate) + ` (${PA.daysTo(a.tgeDate)} gün)` : ""}</div></div>
         <span><button class="btn sm" data-adedit="${i}">Düzenle</button> <button class="btn sm" data-adsim="${i}">Strateji →</button></span></div>
       <div class="grid g4" style="margin-top:10px">
         <div class="stat"><div class="k">Puanın</div><div class="v">${PA.num(a.points, 2)}</div></div>
@@ -393,7 +393,7 @@ V.haber = () => {
     const recs = [...tr.filter(t => t.analyst === a.id), ...(a.track || []).map(t => ({ ...t, mine: true }))];
     const done = recs.filter(t => t.outcome === "hit" || t.outcome === "miss"); const hit = done.filter(t => t.outcome === "hit").length;
     return `<div class="card">
-      <div class="flex"><div><h2 style="margin:0">${esc(a.name)}</h2>${a.handle ? `<a class="sub" href="https://x.com/${esc(a.handle)}" target="_blank" rel="noopener">@${esc(a.handle)}</a>` : '<span class="sub">X kullanıcı adı girilmedi</span>'}</div>
+      <div class="flex"><div><h2 style="margin:0;display:flex;align-items:center;gap:8px">${PA.projIcon(a.name, a.symbol, 24)}${esc(a.name)}</h2>${a.handle ? `<a class="sub" href="https://x.com/${esc(a.handle)}" target="_blank" rel="noopener">@${esc(a.handle)}</a>` : '<span class="sub">X kullanıcı adı girilmedi</span>'}</div>
         <span><span class="tag ${a.type}">${PA.TYPE_LBL[a.type] || a.type}</span> <span class="chip">${esc(a.horizon)}</span></span></div>
       <div class="sub" style="margin:6px 0">${esc(a.focus)}</div>
       ${String(a.handle).toLowerCase() === "efebulduk" && PA.efeSummary?.() ? `<div class="note" style="margin:6px 0"><b>Canlı cüzdan:</b> ${esc(PA.efeSummary())} · <a href="#haber" data-goefe>ayrıntı</a></div>` : ""}

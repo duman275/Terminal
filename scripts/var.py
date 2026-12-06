@@ -33,6 +33,50 @@ def get(url, body=None, tries=3, pause=1.5):
     return None
 
 
+VAPI = "https://omni-client-api.prod.ap-northeast-1.variational.io"
+
+
+def num(x):
+    try:
+        return float(x)
+    except Exception:  # noqa
+        return None
+
+
+def omni_api():
+    """Variational'ın resmi, anahtarsız salt okunur API'si: /metadata/v2/stats (yoksa v1 /metadata/stats).
+    Alan adları sürüme göre değişebildiği için savunmacı okunur."""
+    d = get(VAPI + "/metadata/v2/stats") or get(VAPI + "/metadata/stats")
+    if not isinstance(d, dict):
+        return None
+    oi = d.get("open_interest")
+    if isinstance(oi, dict):
+        oi = (num(oi.get("long_open_interest")) or 0) + (num(oi.get("short_open_interest")) or 0)
+    rows = []
+    for x in d.get("listings") or d.get("markets") or []:
+        o = x.get("open_interest") or {}
+        f = x.get("funding") or {}
+        last = f.get("last") or {}
+        fr = num(last.get("annualized_rate")) if isinstance(last, dict) else None
+        if fr is None:
+            fr = num(x.get("funding_rate"))
+        q = x.get("quotes") or {}
+        q1 = q.get("size_1k") or q.get("1k") or {} if isinstance(q, dict) else {}
+        bid, ask = num(q1.get("bid")), num(q1.get("ask"))
+        mp = num(x.get("mark_price") or x.get("price"))
+        rows.append({"t": x.get("ticker") or x.get("symbol"), "n": x.get("name"), "px": mp, "v": num(x.get("volume_24h")),
+                     "ol": num(o.get("long_open_interest")) if isinstance(o, dict) else None,
+                     "os": num(o.get("short_open_interest")) if isinstance(o, dict) else None,
+                     "f": fr, "sp": ((ask - bid) / mp * 1e4) if bid and ask and mp else None,
+                     "k": x.get("market_type") or x.get("type")})
+    rows.sort(key=lambda r: -(r["v"] or 0))
+    lr = d.get("loss_refund") or {}
+    return {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "vol24": num(d.get("total_volume_24h") or d.get("volume_24h")),
+            "cum": num(d.get("cumulative_volume") or d.get("total_volume")), "tvl": num(d.get("tvl")), "oi": num(oi),
+            "n": d.get("num_markets") or len(rows), "refundPool": num(lr.get("pool_size")) if isinstance(lr, dict) else None,
+            "refund24": num(lr.get("refunded_24h")) if isinstance(lr, dict) else None, "top": rows[:60]}
+
+
 def main():
     try:
         prev = json.load(open(OUT))
@@ -90,9 +134,18 @@ def main():
             pl.append([day, float(lt["last_trade_price"])])
         out["lighterLog"] = pl[-400:]
     out["token"] = tok
+    api = omni_api()
+    if api:
+        out["api"] = api
+        if api.get("vol24"):
+            out["omni"]["vol24"] = api["vol24"]
+        if api.get("oi"):
+            out["omni"]["oi"] = api["oi"]
+    elif prev.get("api"):
+        out["api"] = prev["api"]
     with open(OUT, "w") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
-    print("var ok listed=", tok["listed"], "vol", vol, "oi", out["omni"]["oi"], file=sys.stderr)
+    print("var ok listed=", tok["listed"], "vol", vol, "oi", out["omni"]["oi"], "api", "var" if api else "yok", len((api or {}).get("top") or []), file=sys.stderr)
     return out
 
 

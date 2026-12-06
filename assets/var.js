@@ -31,6 +31,7 @@ function render() {
   /* ---- Hyperliquid para:VAR ön piyasa (TGE öncesi VAR perp) ---- */
   h += `<div class="card mt"><div class="flex"><h2 style="margin:0">VAR canlı · ${SRC() === "both" ? "Hyperliquid + Lighter" : "Hyperliquid"}</h2><span id="vrLtSt" class="sub"></span></div>
     <div class="seg seg-sm mt"><button data-varsrc="hl" class="${SRC() === "hl" ? "on" : ""}">Yalnızca Hyperliquid</button><button data-varsrc="both" class="${SRC() === "both" ? "on" : ""}">Hyperliquid + Lighter</button></div><div id="vrLt" class="mt"><div class="sub">Yükleniyor…</div></div></div>`;
+  h += `<div class="card mt" id="vrOmniCard"><div class="sub">Variational Omni verisi yükleniyor…</div></div>`;
   /* ---- canlı piyasa (TGE sonrası) ---- */
   if (listed) {
     h += `<div class="card mt"><div class="flex"><h2 style="margin:0">Canlı işlem akışı ve emir defteri</h2><span id="vrSt" class="sub"></span></div>
@@ -177,6 +178,35 @@ function tapeHtml() { const now = Date.now(), MIN = 10, BIG = 5000;
   const st = [[5 * 60e3, "5 dk"], [3600e3, "1 saat"], [864e5, "24 saat"]].map(([ms, l]) => { const [bb, ss] = win(ms); return `<span>${l}: <b class="pos">${PA.big(bb)}</b> / <b class="neg">${PA.big(ss)}</b> · delta <b class="${PA.cls(bb - ss)}">${PA.big(bb - ss)}</b></span>`; }).join("");
   return `<div class="flex sub" style="flex-wrap:wrap;gap:10px">${st}<span>(yakalanan işlemler)</span></div>
     <div class="mt" style="height:300px;overflow-y:auto;border-radius:8px;background:#1a1a4a">${rows || '<div class="sub" style="padding:10px">İşlem bekleniyor…</div>'}</div>`; }
+/* ---- Variational Omni resmi API'si (anahtarsız, salt okunur): /metadata/v2/stats (yoksa v1); tarayıcı engellerse aracılar, o da olmazsa saatlik sunucu verisi (data/var.json → api) ---- */
+const VAPI = "https://omni-client-api.prod.ap-northeast-1.variational.io";
+const OM = PA.vom = PA.vom || { d: null, at: 0, src: "", busy: false, q: "", sort: "v" };
+const nm = x => { const v = parseFloat(x); return isFinite(v) ? v : null; };
+function omniNorm(d) { if (!d || typeof d !== "object") return null; let oi = d.open_interest; if (oi && typeof oi === "object") oi = (nm(oi.long_open_interest) || 0) + (nm(oi.short_open_interest) || 0);
+  const rows = (d.listings || d.markets || []).map(x => { const o = x.open_interest || {}, f = x.funding || {}, last = f.last || {}, q = x.quotes || {}, q1 = q.size_1k || q["1k"] || {}; const mp = nm(x.mark_price ?? x.price); const bid = nm(q1.bid), ask = nm(q1.ask);
+    return { t: x.ticker || x.symbol, n: x.name, px: mp, v: nm(x.volume_24h), ol: nm(o.long_open_interest), os: nm(o.short_open_interest), f: nm(last.annualized_rate) ?? nm(x.funding_rate), sp: bid && ask && mp ? (ask - bid) / mp * 1e4 : null, k: x.market_type || x.type }; });
+  const lr = d.loss_refund || {}; return { vol24: nm(d.total_volume_24h ?? d.volume_24h), cum: nm(d.cumulative_volume ?? d.total_volume), tvl: nm(d.tvl), oi: nm(oi), n: d.num_markets || rows.length, refundPool: nm(lr.pool_size), refund24: nm(lr.refunded_24h), top: rows.sort((a1, b1) => (b1.v || 0) - (a1.v || 0)) }; }
+async function omniFetch() { if (OM.busy || Date.now() - OM.at < 30e3) return; OM.busy = true;
+  const tries = [[VAPI + "/metadata/v2/stats", "API v2 (doğrudan)"], [VAPI + "/metadata/stats", "API v1 (doğrudan)"],
+    ["https://api.allorigins.win/raw?url=" + encodeURIComponent(VAPI + "/metadata/v2/stats"), "API v2 (aracı)"], ["https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(VAPI + "/metadata/v2/stats"), "API v2 (aracı 2)"]];
+  try { for (const [u, l] of OM.via != null ? [tries[OM.via], ...tries.filter((_, i) => i !== OM.via)] : tries) { try { const r = omniNorm(await PA.getJSON(u, { cache: "no-store" })); if (r && (r.top.length || r.vol24)) { OM.d = r; OM.at = Date.now(); OM.src = l; OM.via = tries.findIndex(t => t[0] === u); return; } } catch { } }
+    const sv = M.var?.api; if (sv) { OM.d = sv; OM.at = Date.parse(sv.at) || 0; OM.src = "saatlik sunucu verisi"; } else OM.src = "erişilemedi"; } finally { OM.busy = false; omniDraw(); } }
+function omniDraw() { const el = $("#vrOmniCard"); if (!el) return; const d = OM.d; const age = OM.at ? Math.round((Date.now() - OM.at) / 1000) : null;
+  if (!d) { el.innerHTML = `<h2>Variational Omni · resmi API</h2><p class="sub">${OM.src === "erişilemedi" ? "Variational API'sine bu cihazdan erişilemedi; saatlik sunucu verisi de henüz yok." : "Yükleniyor…"}</p>`; return; }
+  if (el.contains(document.activeElement) && document.activeElement.id === "vrOmQ") return;
+  const q = OM.q.trim().toUpperCase(); const list = d.top.filter(r => !q || String(r.t || "").toUpperCase().includes(q) || String(r.n || "").toUpperCase().includes(q));
+  const srt = { v: (a1, b1) => (b1.v || 0) - (a1.v || 0), oi: (a1, b1) => ((b1.ol || 0) + (b1.os || 0)) - ((a1.ol || 0) + (a1.os || 0)), f: (a1, b1) => Math.abs(b1.f || 0) - Math.abs(a1.f || 0) }[OM.sort];
+  const L = list.slice().sort(srt).slice(0, 40); const tot = d.top.reduce((a1, r) => a1 + (r.v || 0), 0);
+  el.innerHTML = `<div class="flex"><h2 style="margin:0"><span class="livedot${age == null || age > 600 ? " off" : age > 90 ? " warn" : ""}"></span>Variational Omni · resmi API</h2><span class="sub">${esc(OM.src)} · ${age != null ? (age < 60 ? age + " sn" : Math.round(age / 60) + " dk") + " önce" : ""}</span></div>
+    <div class="grid g4 mt">${stat("24 saat hacim", b(d.vol24), `${n(d.n, 0)} piyasa`)}${stat("Toplam hacim", b(d.cum), "Omni'nin başından beri")}${stat("TVL", b(d.tvl), "kasadaki teminat")}${stat("Açık pozisyon", b(d.oi), "long + short, USDC")}
+      ${d.refundPool != null ? stat("Zarar iadesi havuzu", b(d.refundPool), d.refund24 != null ? `son 24 sa iade ${b(d.refund24)}` : "") : ""}</div>
+    <div class="flex mt" style="flex-wrap:wrap;gap:6px"><input id="vrOmQ" placeholder="Piyasa ara (BTC, ETH…)" value="${esc(OM.q)}" style="max-width:220px"><div class="seg seg-sm">${[["v", "Hacim"], ["oi", "Açık poz."], ["f", "Fonlama"]].map(([k, l]) => `<button data-vromsort="${k}" class="${OM.sort === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
+    <div class="scroll mt" style="max-height:480px;overflow:auto"><table class="compact" style="min-width:600px"><tr><th>Piyasa</th><th class="r">Fiyat</th><th class="r">24s hacim</th><th class="r">Pay</th><th class="r">Long / short OI</th><th class="r">Fonlama (yıllık)</th><th class="r">Makas 1 Bin $</th></tr>
+      ${L.map(r => `<tr><td><b>${esc(r.t || "?")}</b> <span class="sub">${esc(r.n || "")}${r.k ? " · " + esc(r.k) : ""}</span></td><td class="r">${r.px != null ? PA.usd(r.px, r.px < 1 ? 5 : r.px < 100 ? 3 : 2) : "—"}</td><td class="r">${b(r.v)}</td><td class="r sub">${tot && r.v ? "%" + n(r.v / tot * 100, 1) : ""}</td>
+        <td class="r">${r.ol != null ? b(r.ol) + " / " + b(r.os) : "—"}${r.ol && r.os ? ` <span class="sub">(%${n(r.ol / (r.ol + r.os) * 100, 0)} long)</span>` : ""}</td><td class="r ${PA.cls(r.f)}">${r.f != null ? "%" + n(r.f * 100, 1) : "—"}</td><td class="r">${r.sp != null ? n(r.sp, 1) + " bps" : "—"}</td></tr>`).join("") || '<tr><td colspan="7" class="sub">Eşleşen piyasa yok</td></tr>'}</table></div>
+    <p class="sub">Kaynak: Variational'ın anahtarsız, salt okunur API'si (Omni'nin kendi verisi). Sekme açıkken 30 sn'de bir yenilenir; telefonun erişemezse saatlik sunucu verisi gösterilir. Fonlama yıllık oran; long/short OI yalnızca kullanıcı pozisyonları (USDC). Makas: 1 Bin $'lık alış-satış teklifleri arası fark.</p>`; }
+document.addEventListener("input", e => { if (e.target.id === "vrOmQ") { OM.q = e.target.value; clearTimeout(OM.qt); OM.qt = setTimeout(() => { const pos = e.target.selectionStart; e.target.blur(); omniDraw(); const i2 = $("#vrOmQ"); if (i2) { i2.focus(); try { i2.setSelectionRange(pos, pos); } catch { } } }, 400); } });
+document.addEventListener("click", e => { const s2 = e.target.closest("[data-vromsort]"); if (s2) { OM.sort = s2.dataset.vromsort; omniDraw(); } });
 PA.varLive = () => { const c = LS.ctx; const px = LS.last || +c?.markPx || 0; return px ? { px, ctx: c, at: LS.at } : null; };   /* üstteki fiyat kutusu ve diğer modüller için */
 function renderLt() {
   const box = $("#vrLt"); if (!box || PA.curTab?.() !== "var") return;
@@ -208,6 +238,7 @@ function renderLt() {
 }
 async function lighter() {
   const box = $("#vrLt"); if (!box || PA.curTab?.() !== "var") { clearInterval(ltTimer); ltTimer = 0; if (LS.sock) { const w = LS.sock; LS.sock = null; try { clearInterval(w._p); w.close(); } catch { } } if (LL.sock) { const w = LL.sock; LL.sock = null; try { w.close(); } catch { } } return; }
+  omniFetch(); if (!$("#vrOmniCard")?.querySelector("table") && OM.d) omniDraw();
   await discover(); await ltCandles(); ltWs();
   if (SRC() === "both") { ltlWs(); if (!LL.stats) ltlRest(); } else if (LL.sock) { const w = LL.sock; LL.sock = null; try { w.close(); } catch { } } if (LS.ws !== "ok" || !LS.ctx) await ltRest(); else if (Date.now() - (LS.restAt || 0) > 30e3) { LS.restAt = Date.now(); ltRest(); }
   renderLt();

@@ -47,11 +47,12 @@ function dom() {
   const btcM = g.total * g.btcP / 100 * rb, ethM = g.total * g.ethP / 100 * re;
   const tot = g.total + g.total * g.btcP / 100 * (rb - 1) + g.total * g.ethP / 100 * (re - 1);
   const usdtM = g.total * g.usdtP / 100;
-  const now = { btc: btcM / tot * 100, usdt: usdtM / tot * 100 };
+  const now = { btc: btcM / tot * 100, usdt: usdtM / tot * 100, t1: tot, t2: tot - btcM, t3: tot - btcM - ethM };
   // 24 sa değişim: CoinGecko'nun toplam piyasa değişimi coin fiyatlarıyla tutarsız olabiliyor → bu cihazda biriken gerçek ölçümlerden
   rec(now);
   const H = R.dh, t24 = Date.now() - 864e5; const old24 = H.filter(x => x.t <= t24 + 1800e3).at(-1);
-  const d24 = old24 && old24.t >= t24 - 3 * 3600e3 ? { btc: now.btc - old24.btc, usdt: now.usdt - old24.usdt } : null;
+  const d24 = old24 && old24.t >= t24 - 3 * 3600e3 ? { btc: now.btc - old24.btc, usdt: now.usdt - old24.usdt,
+    ...Object.fromEntries(["t1", "t2", "t3"].map(k => [k, old24[k] ? (now[k] / 1e6 / old24[k] - 1) * 100 : null])) } : null;
   return { ...now, d24, at: g.at, old: g.old };
 }
 
@@ -60,7 +61,7 @@ R.dh = (() => { try { return JSON.parse(localStorage.getItem("pa-rt-dom") || "[]
 function rec(now) {
   if (!R.g || R.g.old || !isFinite(now.btc)) return; const H = R.dh, last = H.at(-1);
   if (last && Date.now() - last.t < 900e3) return;
-  H.push({ t: Date.now(), btc: +now.btc.toFixed(3), usdt: +now.usdt.toFixed(3) }); while (H.length && H[0].t < Date.now() - 8 * 864e5) H.shift();
+  H.push({ t: Date.now(), btc: +now.btc.toFixed(3), usdt: +now.usdt.toFixed(3), t1: Math.round(now.t1 / 1e6), t2: Math.round(now.t2 / 1e6), t3: Math.round(now.t3 / 1e6) }); while (H.length && H[0].t < Date.now() - 8 * 864e5) H.shift();
   try { localStorage.setItem("pa-rt-dom", JSON.stringify(H)); } catch { }
 }
 function series(a, b) {
@@ -91,8 +92,11 @@ function drawPanel() {
   const domTile = (k, n) => tile(n, D ? "%" + D[k].toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—", null,
     R.dh.length > 2 ? spark([...R.dh.map(x => [x.t, x[k]]), [Date.now(), D?.[k]]].filter(x => x[1] != null), 90, 26, 96) : "",
     D?.d24 ? `<span class="${PA.cls(D.d24[k])}">${D.d24[k] >= 0 ? "+" : ""}${D.d24[k].toLocaleString("tr-TR", { maximumFractionDigits: 2, minimumFractionDigits: 2 })} puan</span><span class="sub"> 24 sa</span>` : `<span class="sub">24 sa: ölçülüyor</span>`);
-  el.innerHTML = `<div class="flex"><h2 style="margin:0">Oranlar <span class="livedot ${live ? "" : "warn"}"></span></h2><span class="sub">${live ? "canlı · Hyperliquid" : "bağlanıyor…"}${D ? ` · dominans CoinGecko ${PA.ago ? PA.ago(D.at) : ""}${D.old ? " (eski)" : ""} + canlı fiyat` : ""}</span></div>
-    <div class="rtrow mt">${domTile("btc", "BTC.D")}${domTile("usdt", "USDT.D")}
+  const totTile = (k, n) => tile(n, D ? PA.big(D[k]) : "—", null,
+    R.dh.filter(x => x[k]).length > 2 ? spark([...R.dh.filter(x => x[k]).map(x => [x.t, x[k]]), [Date.now(), D?.[k] / 1e6]].filter(x => x[1]), 90, 26, 96) : "",
+    D?.d24?.[k] != null ? `<span class="${PA.cls(D.d24[k])}">${pct(D.d24[k])}</span><span class="sub"> 24 sa</span>` : `<span class="sub">${{ t1: "tüm kripto", t2: "BTC hariç", t3: "BTC+ETH hariç" }[k]}</span>`);
+  el.innerHTML = `<div class="flex"><h2 style="margin:0">Piyasa ve oranlar <span class="livedot ${live ? "" : "warn"}"></span></h2><span class="sub">${live ? "canlı · Hyperliquid" : "bağlanıyor…"}${D ? ` · dominans CoinGecko ${PA.ago ? PA.ago(D.at) : ""}${D.old ? " (eski)" : ""} + canlı fiyat` : ""}</span></div>
+    <div class="rtrow mt">${totTile("t1", "TOTAL")}${totTile("t2", "TOTAL2")}${totTile("t3", "TOTAL3")}${domTile("btc", "BTC.D")}${domTile("usdt", "USDT.D")}
     ${PAIRS.map(([a, b]) => { const p = pairData(a, b); return tile(`${a}/${b}`, sig(p.v), p.ch, spark(p.s)); }).join("")}</div>`;
 }
 

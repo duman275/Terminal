@@ -281,3 +281,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v255:** oranlar satırı telefonda `scroll-snap-type: x proximity` (mandatory, içerik yenilenince satırı en yakın kutucuğa geri çekebiliyordu) + `overscroll-behavior-x: contain`.
 
 **v256:** telefonda oran grafiklerinde basılı tut + sürükle imleci: `touchstart` 220 ms bekler (titreşim), sonra `touchmove` (passive:false) `preventDefault` ile satır kaymaz ve imleç parmağı izler; 8 px içinde hareket edilirse normal kaydırma. Grafiklerde metin seçimi/uzun basma menüsü kapalı. CDP dokunma testi: tut+sürükle değer değişti, satır kaymadı; hızlı kaydırma satırı kaydırdı.
+
+**v257 (Karşılaştır gecikmesi):** ölçüm: ekrandaki fiyat Hyperliquid bbo akışının ortanca ~0,9 sn (en çok ~2 sn) gerisindeydi, çünkü her yenilemede tablo + 7 grafik baştan çiziliyordu (≤0,9 sn). Artık hızlı yol `quick()` (250 ms): `data-cpx` / `data-cch` / `data-c24` hücreleri yerinde güncellenir, değişen fiyat Web Animations ile yanıp söner (yerleşim ölçümü yok); grafik + tablo sıralaması 2 sn de bir. Sonuç: ortanca gecikme ~0,19 sn (CPU 1x ve 6x), 6x CPU uzun görev 13 → 9 (en uzun 111 ms).

@@ -72,7 +72,7 @@ function wsNeed() { const n = new Set(); for (const s of C.coins) { const r = C.
 function sub(ws, k) { const t = k.slice(0, 1), v = k.slice(2);
   ws.send(JSON.stringify({ method: "subscribe", subscription: t === "b" ? { type: "bbo", coin: v } : v ? { type: "allMids", dex: v } : { type: "allMids" } })); C.subs.add(k); }
 const setPx = (id, v, t, bbo) => { if (!(v > 0)) return; if (!bbo && t - (C.bboAt[id] || 0) < 5000) return;   // bbo canlıyken yavaş toplu akış üzerine yazmaz
-  if (bbo) C.bboAt[id] = t; C.px[id] = v; C.pxAt[id] = t; C.dirty = true; };
+  if (bbo) C.bboAt[id] = t; C.px[id] = v; C.pxAt[id] = t; C.dirty = true; C.qdirty = true; };
 function wsOpen() {
   const need = wsNeed(); if (!need.size) return;
   if (C.ws && C.ws.readyState <= 1) { if (C.ws.readyState === 1) for (const k of need) if (!C.subs.has(k)) sub(C.ws, k); return; }
@@ -88,7 +88,7 @@ function wsClose() { const w = C.ws; C.ws = null; try { clearInterval(w?._p); w?
 let okxAt = 0;
 async function okxPoll() { if (Date.now() - okxAt < 3000) return; okxAt = Date.now();
   await Promise.all(C.coins.map(s => C.res[s]).filter(r => r?.src === "okx").map(async r => { try { const t = (await getj(`${OKX}/ticker?instId=${r.id}`)).data?.[0];
-    if (t) { C.px[r.id] = +t.last; C.pxAt[r.id] = Date.now(); C.prev[r.id] = +t.open24h; C.dirty = true; } } catch { } })); }
+    if (t) { C.px[r.id] = +t.last; C.pxAt[r.id] = Date.now(); C.prev[r.id] = +t.open24h; C.dirty = true; C.qdirty = true; } } catch { } })); }
 
 /* seriler: mum kapanışları + şimdiki canlı fiyat */
 function series(s) { const r = C.res[s]; if (!r) return null; const L = C.cd[s + "|" + C.tf]; if (!L?.length) return null;
@@ -96,9 +96,18 @@ function series(s) { const r = C.res[s]; if (!r) return null; const L = C.cd[s +
   return out; }
 const disp = (s, v) => v;   // kPEPE gibi binlik kontratlar: Hyperliquid fiyatı 1000 adet içindir, olduğu gibi gösterilir
 
+/* ---- hızlı yol: fiyat, aralık % ve 24 sa hücreleri saniyede ~4 kez yerinde (grafikler 2 sn'de bir) ---- */
+const FLASH = { up: [{ background: "rgba(22,163,74,.38)" }, { background: "transparent" }], dn: [{ background: "rgba(220,38,38,.38)" }, { background: "transparent" }] };
+function quick() {
+  C.qdirty = false; const box = $("#t-kars"); if (!box) return;
+  for (const s of C.coins) { const r = C.res[s]; if (!r) continue; const px = C.px[r.id]; if (!px) continue;
+    const L = C.cd[s + "|" + C.tf], base = L?.[0]?.[1], p24 = C.prev[r.id];
+    const txt = "$" + sig(disp(s, px)), o = C.shown[s]; const dir = o && o.txt !== txt ? (px > o.px ? "up" : "dn") : null; C.shown[s] = { txt, px };
+    const chg = base ? (px / base - 1) * 100 : null, c24 = p24 ? (px / p24 - 1) * 100 : null;
+    box.querySelectorAll(`[data-cpx="${CSS.escape(s)}"]`).forEach(el => { if (el.textContent !== txt) { el.textContent = txt; if (dir) el.animate?.(FLASH[dir], { duration: 900, easing: "ease-out" }); } });
+    for (const [a, v] of [["cch", chg], ["c24", c24]]) box.querySelectorAll(`[data-${a}="${CSS.escape(s)}"]`).forEach(el => { const t = pc(v); if (el.textContent !== t) { el.textContent = t; el.classList.toggle("good", v != null && v >= 0); el.classList.toggle("bad", v != null && v < 0); } }); }
+}
 /* ---- çizim ---- */
-/* gösterilen fiyat değiştiyse kısa yeşil/kırmızı yanıp sönme */
-function fl(s, px) { if (!px) return ""; const txt = sig(px), o = C.shown[s]; C.shown[s] = { txt, px }; const c = o && o.txt !== txt ? (px > o.px ? "flup" : "fldn") : ""; C.fc[s] = c; return c; }
 function ctlHtml() {
   const chips = C.coins.map(s => { const r = C.res[s]; const nm = r?.id?.includes(":") ? r.id : s;
     return `<span class="cmpchip" style="--c:${col(s)}"><i></i>${PA.hlIcon ? PA.hlIcon(r?.id || s, 16) : ""}<b>${esc(nm)}</b>${r?.src === "okx" ? '<span class="sub">OKX</span>' : ""}<button type="button" data-cmprm="${esc(s)}" aria-label="${esc(s)} çıkar">×</button></span>`; }).join("");
@@ -130,16 +139,17 @@ function draw() {
   rows.sort((a, b) => (b.chg ?? -1e9) - (a.chg ?? -1e9));
   tb.innerHTML = rows.length ? `<div class="tblwrap"><table><thead><tr><th>Coin</th><th class="r">Fiyat</th><th class="r">${esc(tf.n)}</th><th class="r">24 sa</th><th class="r">Aralık düşük / yüksek</th></tr></thead><tbody>${rows.map(x =>
     `<tr><td><span class="cmpdot" style="background:${col(x.s)}"></span><a href="#" class="vcoin" style="display:inline-flex" data-asset="crypto|${esc(x.s.split(":").pop())}|${esc(x.r?.id?.includes(":") ? x.r.id : "")}">${PA.hlIcon ? PA.hlIcon(x.r?.id || x.s, 16) : ""}<b>${esc(x.s)}</b></a>${C.err[x.s] && !x.px ? ` <span class="sub bad">${esc(C.err[x.s])}</span>` : ""}</td>
-      <td class="r"><span class="${fl(x.s, x.px)}">${x.px ? "$" + sig(disp(x.s, x.px)) : "—"}</span> <span class="livedot${x.age == null || x.age > 30 ? " off" : x.age > 10 ? " warn" : ""}"></span></td><td class="r ${cls(x.chg)}">${pc(x.chg)}</td><td class="r ${cls(x.c24)}">${pc(x.c24)}</td>
+      <td class="r"><span data-cpx="${esc(x.s)}">${x.px ? "$" + sig(disp(x.s, x.px)) : "—"}</span> <span class="livedot${x.age == null || x.age > 30 ? " off" : x.age > 10 ? " warn" : ""}"></span></td><td class="r ${cls(x.chg)}" data-cch="${esc(x.s)}">${pc(x.chg)}</td><td class="r ${cls(x.c24)}" data-c24="${esc(x.s)}">${pc(x.c24)}</td>
       <td class="r sub">${x.lo ? "$" + sig(disp(x.s, x.lo)) + " / $" + sig(disp(x.s, x.hi)) : "—"}</td></tr>`).join("")}</tbody></table></div>` : "";
   /* ayrı ayrı fiyat grafikleri */
   const want = C.coins.join(",");
   if (grid.dataset.k !== want) { grid.dataset.k = want;
     grid.innerHTML = C.coins.map((s, i) => `<div class="cmpc"><div class="flex" style="justify-content:space-between;flex-wrap:nowrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;min-width:0"><span class="cmpdot" style="background:${col(s)}"></span>${PA.hlIcon ? PA.hlIcon(C.res[s]?.id || s, 18) : ""}<b>${esc(s)}</b></span><span id="cmpH${i}" class="sub"></span></div><div id="cmpG${i}" class="mt"></div></div>`).join(""); }
   S.forEach((x, i) => { const h = $("#cmpH" + i), g = $("#cmpG" + i); const rw = rows.find(r => r.s === x.s);
-    if (h) h.innerHTML = rw?.px ? `<b class="${C.fc[x.s] || ""}">$${sig(disp(x.s, rw.px))}</b> <span class="${cls(rw.chg)}">${pc(rw.chg)}</span>` : "";
+    if (h) h.innerHTML = rw?.px ? `<b data-cpx="${esc(x.s)}">$${sig(disp(x.s, rw.px))}</b> <span class="${cls(rw.chg)}" data-cch="${esc(x.s)}">${pc(rw.chg)}</span>` : "";
     if (g) { if (x.d) PA.lineChart(g, [{ name: x.s, color: col(x.s), w: 1.8, data: x.d.map(p => [p[0], disp(x.s, p[1])]) }], { fmt: v => sig(v), hfmt: v => "$" + sig(v), hover: true, h: 160, x0: Date.now() - tf.d * 864e5, x1: Date.now(), label: x.s + " fiyat" });
       else g.innerHTML = `<p class="sub">${esc(C.err[x.s] || "yükleniyor…")}</p>`; } });
+  quick();
   const st = $("#cmpSt"); if (st) { const live = rows.filter(r => r.age != null && r.age < 30).length;
     st.innerHTML = `<span class="livedot${live ? "" : " off"}"></span> ${live}/${rows.length} canlı · ${esc(tf.n)} · mum ${tf.iv}`; }
 }
@@ -174,9 +184,10 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id
 
 /* canlı döngü: çizim ≤ 1,5 sn'de bir; mumlar dakikada bir; sekmeden çıkınca 60 sn sonra bağlantı kapanır */
 setInterval(() => {
-  if (on()) { C.away = 0; if (!C.ws) wsOpen(); okxPoll(); if (C.dirty && Date.now() - C.lastDraw > 900) draw();
+  if (on()) { C.away = 0; if (!C.ws) wsOpen(); okxPoll(); if (C.dirty && Date.now() - C.lastDraw > 1900) draw();
     for (const s of C.coins) { const k = s + "|" + C.tf; if (C.res[s] && (!C.cdAt[k] || Date.now() - C.cdAt[k] > (C.tf === "1g" ? 60e3 : 300e3))) candles(s); }
     prevs(); }
   else if (C.ws) { C.away = C.away || Date.now(); if (Date.now() - C.away > 60e3) wsClose(); }
 }, 1000);
+setInterval(() => { if (C.qdirty && on()) quick(); }, 250);
 })();

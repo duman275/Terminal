@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796523719.1551712,
-    43600.1
+    1796551847.7294772,
+    44664.0
    ]
   ],
   "ETH": [
    [
-    1796523719.1551712,
-    1359.5
+    1796551847.7294772,
+    1405.7
    ]
   ],
   "SOL": [
    [
-    1796523719.1551712,
-    58.803
+    1796551847.7294772,
+    59.305
    ]
   ],
   "HYPE": [
    [
-    1796523719.1551712,
-    59.183
+    1796551847.7294772,
+    61.432
    ]
   ]
  },
@@ -32,11 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://www.aa.com.tr/tr/dunya/belcikada-120den-fazla-belediye-siber-saldiridan-etkilenmis-olabilir/4141638": 1795938944.7656639,
-  "news:https://www.bloomberght.com/abd-hava-kuvvetleri-nin-ana-bulut-sistemine-siber-saldiri-3795985": 1795938944.7656639,
-  "news:https://news.google.com/rss/articles/CBMiVkFVX3lxTFBEZGxOYS1XU3Z4SkdSc2c4SHQxUGJmRndOYU0wbS1TdUpFYnZEblp1cmpScGxBTkJ4dVAxV09xZVo4NGxxWW9SX01MWnpPSFRzc2wwNllR?oc=5": 1795938944.7656639,
-  "news:https://cointelegraph.com/news/binance-completes-withdrawal-recovery-four-weeks-after-63b-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795938944.7656639,
-  "news:https://decrypt.co/384027/uk-regulator-cites-binance-hack-as-it-plans-tougher-defi-rules-than-us-and-eu-report": 1795938944.7656639,
   "news:https://cointelegraph.com/news/pots-money-ibs-exploit-drains-571m-in-usdt-on-bnb-chain?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795950106.8695276,
   "news:https://cryptoslate.com/grayscale-ethereum-etf-cash-redemptions-staked-ether/": 1795950106.8695276,
   "news:https://news.google.com/rss/articles/CBMiowFBVV95cUxPX0hueXhhdTZ4VkpYenZ3RFNCMTc0VU5pSW1pNXRwYmh6T3RILWw5LS1BSE5KS0tWbHFoODBVSE9xa3R1aWxEUjFjMmZrR3lNMHQ1MnVTX2dDcXY3d0hJNlNCQWpMY1BrN3I1UDdiT2UzTE1FS29": 1795950106.8695276,
@@ -108,7 +103,10 @@
   "news:https://news.google.com/rss/articles/CBMinAFBVV95cUxOMmw4aWkyT3FhVGJsaDBrZTFfSUZqanNCS1M3QjB5ek1IQnJRY3Q4eGJ2Undsa21sRDdfRXRfYXdaNWNHUjltWnlvOF9mLXQ1MmxadXkwYk9teC1PYThJUHV2SzFGM0trZ3BoMXhVczM0b2pVZkx": 1796523719.1551712,
   "news:https://www.aljazeera.com/video/newsfeed/2026/12/6/why-are-israeli-quadcopters-dropping-cigarettes-on-gaza?traffic_source=rss": 1796523719.1551712,
   "news:https://www.coindesk.com/business/2026/12/04/hyperliquid-says-its-main-blockchain-is-well-positioned-to-move-to-post-quantum": 1796523719.1551712,
-  "news:https://news.google.com/rss/articles/CBMilwFBVV95cUxNRVdrYmxONGo1Mi1vVHI0QXFLUXZPalo2Ui1iSnh4S0MteGdRT0N2MmpOSGVOMF9QazN3Nkxta1R5VWpjM3RaOW5qc1RCaENPRklGbXQwM3J4RFBDdGN5RVdHVk8xZHJjOWQ0bXU4WGdPTGpfRFl": 1796523719.1551712
+  "news:https://news.google.com/rss/articles/CBMilwFBVV95cUxNRVdrYmxONGo1Mi1vVHI0QXFLUXZPalo2Ui1iSnh4S0MteGdRT0N2MmpOSGVOMF9QazN3Nkxta1R5VWpjM3RaOW5qc1RCaENPRklGbXQwM3J4RFBDdGN5RVdHVk8xZHJjOWQ0bXU4WGdPTGpfRFl": 1796523719.1551712,
+  "news:https://beincrypto.com/robert-kiyosaki-sells-all-crypto-ai/": 1796551847.7294772,
+  "news:https://tr.beincrypto.com/robert-kiyosaki-tum-kripto-paralarini-satti-yapay-zeka/": 1796551847.7294772,
+  "news:https://www.cnbc.com/2026/12/06/cyber-attacks-health-pharma-patients.html": 1796551847.7294772
  },
  "x": {
   "intocryptoverse": {
@@ -129,32 +127,35 @@
   },
   "efebulduk": {
    "ok": 1796502402.766353,
-   "n": 95
+   "n": 95,
+   "err": "HTTPError",
+   "errAt": 1796551847.7294772
   },
   "Efloud": {
    "ok": 1796502402.766353,
-   "n": 100
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1796551847.7294772
   },
   "benjamincowen": {
    "ok": 1796045343.0196319,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796523719.1551712
+   "errAt": 1796551847.7294772
   },
   "metricxyz": {
    "ok": 1796502402.766353,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1796523719.1551712
+   "errAt": 1796551847.7294772
   }
  },
- "lastRun": "2026-12-06T02:23:06+00:00",
+ "lastRun": "2026-12-06T10:11:59+00:00",
  "lastSent": [
-  "Haber · BTC, ETH, SOL",
-  "Haber · Lighter, Jeopolitik",
-  "Haber · HYPE, Perp DEX",
-  "Haber · ETH, HYPE",
-  "2 saatlik haber raporu: 10 haber, ton karışık"
+  "Haber · BTC, Hack",
+  "Haber · BTC, Hack",
+  "Haber · Hack",
+  "2 saatlik haber raporu: 32 haber, ton karışık"
  ],
- "xrr": 3
+ "xrr": 1
 }

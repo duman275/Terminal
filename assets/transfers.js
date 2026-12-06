@@ -252,14 +252,7 @@ async function query(addr) {
   const bal = (r, title) => { if (!r || r.err || !r.items?.length && !r.positions?.length) return ""; const tot = r.items.reduce((s, i) => s + (i.price ? i.amt * i.price : 0), 0);
     return `<h3 class="mt">${title} <span class="sub">${PA.big(tot)}</span></h3><div class="scroll"><table class="compact"><tr><th>Varlık</th><th class="r">Miktar</th><th class="r">Değer</th><th>Yer</th></tr>${r.items.filter(i => !i.price || i.amt * i.price > 1).sort((a, b) => (b.amt * (b.price || 0)) - (a.amt * (a.price || 0))).slice(0, 25).map(i => `<tr><td><b>${esc(i.sym)}</b></td><td class="r">${PA.num(i.amt, i.amt < 1 ? 4 : 2)}</td><td class="r">${i.price ? PA.big(i.amt * i.price) : "—"}</td><td class="sub">${esc(i.chain || "")}</td></tr>`).join("")}</table></div>
     ${r.positions?.length ? `<h3 class="mt">Açık pozisyonlar</h3><div class="scroll"><table class="compact"><tr><th>Coin</th><th class="r">Büyüklük</th><th class="r">Giriş</th><th class="r">Değer</th><th class="r">K/Z</th><th class="r">Likidasyon</th></tr>${r.positions.map(p => `<tr><td><b>${esc(p.coin)}</b> <span class="${p.size > 0 ? "pos" : "neg"}">${p.size > 0 ? "long" : "short"}${p.lev ? " " + p.lev + "x" : ""}</span></td><td class="r">${PA.num(Math.abs(p.size), 4)}</td><td class="r">${PA.usd(p.entry)}</td><td class="r">${PA.big(Math.abs(p.value))}</td><td class="r ${PA.cls(p.pnl)}">${PA.big(p.pnl)}</td><td class="r">${p.liq ? PA.usd(p.liq) : "—"}</td></tr>`).join("")}</table></div>` : ""}`; };
-  if (addr === "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa") { const px = pxOf("BTC") || 0;
-    parts.push(`<div class="card mt" style="background:var(--bg2,rgba(127,127,127,.06))"><h3 style="margin-top:0">Satoshi'nin ~1,1 milyon BTC'si neden burada görünmüyor?</h3>
-      <div class="grid g4"><div class="stat"><div class="k">Tahmini Satoshi varlığı</div><div class="v sm">~1,1 Mn BTC</div><div class="d">${px ? "≈ " + PA.big(1.1e6 * px) : ""}</div></div>
-        <div class="stat"><div class="k">Dağıldığı yer</div><div class="v sm">~22.000 çıktı</div><div class="d">2009–2010'da kazılan bloklar</div></div>
-        <div class="stat"><div class="k">Hareket</div><div class="v sm">hiç</div><div class="d">bu paralar hiç harcanmadı</div></div>
-        <div class="stat"><div class="k">Bu adres</div><div class="v sm">genesis</div><div class="d">ilk blok + bağışlar</div></div></div>
-      <p class="sub">Satoshi Nakamoto'nun paraları tek bir adreste durmuyor. Bitcoin'in ilk yılında kazdığı tahmini ~22.000 bloğun her birinin 50 BTC'lik ödülü ayrı ayrı, çoğu eski tip (P2PK, açık anahtara ödeme) çıktılarda duruyor. Bu bloklar araştırmacı Sergio Demian Lerner'in bulduğu "Patoshi" madencilik izinden tahmin ediliyor; Satoshi'nin kendisi doğrulamadı. Bu adres (1A1zP1…) yalnızca ilk bloğun (genesis) ödülünü ve sonradan insanların sembolik olarak gönderdiği bağışları tutar. İlk bloğun 50 BTC'si protokol gereği harcanamaz. Tüm Satoshi çıktılarını görmek için Arkham'da "Satoshi Nakamoto" varlığına bak.</p>
-      <div class="sub"><a href="https://intel.arkm.com/explorer/entity/satoshi-nakamoto" target="_blank" rel="noopener">Arkham: Satoshi Nakamoto ↗</a></div></div>`); }
+  if (addr === "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa") parts.push('<div id="satBox" class="mt"><div class="sub">Satoshi varlığı yükleniyor…</div></div>'), setTimeout(satRender, 50);
   try {
     if (ty === "evm") {
       const bs = `https://eth.blockscout.com/api/v2/addresses/${addr}`;
@@ -306,8 +299,11 @@ function hist(rows) {
 }
 
 /* ---------- Hızlı sorgu: ünlü cüzdanlar (herkese açık, kaynakla doğrulanmış) + kullanıcının kendi listesi (yalnızca cihazda, pa-trq-fav) ---------- */
-const FAMOUS = [["Satoshi (genesis)", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"], ["vitalik.eth", "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"],
+const FAMOUS = [["Satoshi Nakamoto (toplu)", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"], ["vitalik.eth", "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"],
   ["Loracle (Hyperliquid)", "0x8def9f50456c6c4e37fa5d3d57f108ed23992dae"],
+  /* @dimethyeth (X): ETH adresi paylaştığı cüzdan ekran görüntüsündeki birebir WOJAK miktarıyla (3.396.962.131.124,749) zincirde eşleştirildi (2026-12-06); Solana adresi kullanıcı verdi */
+  ["dimethyeth · ETH", "0x4a2C786651229175407d3A2D405d1998bcf40614"], ["dimethyeth · Solana", "4J5rDTvRbzjuKkB4B9rvNEvDz6f1BEBzUVT5mdctKHoT"],
+  ["an0n (7bfee.eth)", "0x7bfee91193d9df2ac0bfe90191d40f23c773c060"],   /* kullanıcı verdi (DeBank profili); ENS 7bfee.eth */
   /* Murad Mahmudov: ZachXBT (Ekim 2024) + Arkham "Muststopmurad"; data/spx.json murad.wallets ile aynı */
   ["Murad 1 (MustStopMurad)", "0x6b411100c72ba2445e50ffd20839c28b3546de7c"], ["Murad 2", "0x13fc38ec99a8217a06d1dc6db8c0bf0ee97ebf7f"], ["Murad 3", "0xcbd0dee0c3eed152c3398b062361becc4a15522b"], ["Murad 4", "0x52ba2171d6d0aaf6e817769b9d54576e79a98d1a"], ["Binance 8", "0xF977814e90dA44bFA03b6295A0616a897441aceC"], ["Binance soğuk BTC", "34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo"]];
 const FK = "pa-trq-fav";
@@ -326,6 +322,30 @@ document.addEventListener("click", e => {
     const l = favs().filter(x => x[1].toLowerCase() !== a.toLowerCase()); l.push([n || a.slice(0, 6) + "…" + a.slice(-4), a]); favSave(l.slice(-30)); const f = $("#trFav"); if (f) f.innerHTML = favHtml(); return; }
   const d = e.target.closest("[data-trfdel]"); if (d) { e.preventDefault(); const l = favs(); l.splice(+d.dataset.trfdel, 1); favSave(l); const f = $("#trFav"); if (f) f.innerHTML = favHtml(); }
 });
+/* ---------- Satoshi Nakamoto: Arkham benzeri toplu varlık görünümü (data/satoshi.json) ----------
+   ~22.000 "Patoshi" bloğu (Lerner 2013: nonce son baytı 0–9 / 19–58, blok ≤ 54.316); her bloğun coinbase ödülünün harcanıp harcanmadığı mempool.space'ten. */
+const SAT = { d: null, page: 0, f: "all" };
+async function satRender() {
+  const el = $("#satBox"); if (!el) return;
+  try { SAT.d = SAT.d || await PA.getJSON("data/satoshi.json"); } catch { el.innerHTML = '<p class="sub">Satoshi toplu verisi hazırlanıyor. Kısaca: ~1,1 Mn BTC tek adreste değil, 2009–2010 kazılan ~22.000 bloğun ödüllerine dağılmış; bu genesis adresi yalnızca ilk blok + bağışlardır.</p>'; return; }
+  const d = SAT.d, px = pxOf("BTC") || 0; let h = 0; const H = (d.hd || []).map(x => h += x); const sp = new Set(d.spentHeights || []);
+  const list = H.filter(x => SAT.f === "all" || (SAT.f === "spent" ? sp.has(x) : !sp.has(x))); const per = 50, pages = Math.max(1, Math.ceil(list.length / per)); SAT.page = Math.min(SAT.page, pages - 1);
+  const mo = Object.entries(d.months || {}); const mx = Math.max(1, ...mo.map(x => x[1]));
+  el.innerHTML = `<div class="card" style="margin:0"><div class="flex"><h3 style="margin:0">Satoshi Nakamoto <span class="pill">varlık · ${PA.num(d.n, 0)} çıktı</span></h3><span class="sub">kontrol: ${esc(PA.fmtDate(d.asOf))}</span></div>
+    <div class="grid g4 mt"><div class="stat"><div class="k">Toplam bakiye</div><div class="v">${PA.num(d.unspentBtc, 0)} BTC</div><div class="d">${px ? "≈ " + PA.big(d.unspentBtc * px) : ""}</div></div>
+      <div class="stat"><div class="k">Kazılan blok</div><div class="v sm">${PA.num(d.n, 0)}</div><div class="d">${esc(d.first || "")} → ${esc(d.last || "")}</div></div>
+      <div class="stat"><div class="k">Hareket eden</div><div class="v sm ${d.spentN ? "neg" : "pos"}">${PA.num(d.spentN, 0)} çıktı</div><div class="d">${PA.num(d.spentBtc || 0, 0)} BTC</div></div>
+      <div class="stat"><div class="k">BTC arzındaki payı</div><div class="v sm">%${PA.num(d.unspentBtc / 19.96e6 * 100, 2)}</div><div class="d">dolaşımdaki ~19,96 Mn BTC</div></div></div>
+    <h3 class="mt">Aylara göre kazılan bloklar</h3><div style="display:flex;align-items:flex-end;gap:3px;height:90px">${mo.map(([k, v]) => `<div title="${esc(k)}: ${v} blok" style="flex:1;background:var(--c1,#2563eb);opacity:.8;height:${Math.max(2, v / mx * 100)}%;border-radius:2px 2px 0 0"></div>`).join("")}</div>
+    <div class="flex sub"><span>${esc(mo[0]?.[0] || "")}</span><span>${esc(mo.at(-1)?.[0] || "")}</span></div>
+    <div class="flex mt" style="flex-wrap:wrap;gap:6px"><div class="seg seg-sm">${[["all", "Tümü"], ["unspent", "Hiç hareket etmeyen"], ["spent", "Harcanmış"]].map(([k, l]) => `<button data-satf="${k}" class="${SAT.f === k ? "on" : ""}">${l}</button>`).join("")}</div>
+      <span class="sub">${PA.num(list.length, 0)} çıktı · sayfa ${SAT.page + 1}/${pages} <button class="btn sm" data-satp="-1">‹</button> <button class="btn sm" data-satp="1">›</button></span></div>
+    <div class="scroll mt"><table class="compact"><tr><th>Blok</th><th class="r">Miktar</th><th>Durum</th><th>Bağlantı</th></tr>${list.slice(SAT.page * per, SAT.page * per + per).map(x => `<tr><td class="mono">${x}</td><td class="r">50 BTC</td><td class="${sp.has(x) ? "neg" : "pos"}">${sp.has(x) ? "harcanmış" : "hiç hareket etmedi"}</td><td><a href="https://mempool.space/block/${x}" target="_blank" rel="noopener">mempool ↗</a></td></tr>`).join("")}</table></div>
+    <p class="sub">Nasıl hesaplandı: Satoshi'ye atfedilen bloklar Sergio Lerner'in "Patoshi" madencilik izinden (2013) bulunur: 2009 – Mayıs 2010 arası (≤ ${PA.num(d.maxHeight || 54316, 0)}. blok) nonce değerinin son baytı 0–9 ya da 19–58 olan bloklar. Bu bir istatistiksel tahmindir, Satoshi doğrulamadı; Arkham ve diğer analiz şirketleri de benzer yöntem kullanır. Her bloğun 50 BTC'lik ödülünün harcanıp harcanmadığı mempool.space'ten kontrol edildi (${esc(PA.fmtDate(d.asOf))}). Paraların çoğu eski tip (P2PK) çıktıda durduğu için tek bir adresle görünmez. Genesis adresi (1A1zP1…) yalnızca ilk blok + bağışlardır.</p>
+    <div class="sub"><a href="https://intel.arkm.com/explorer/entity/satoshi-nakamoto" target="_blank" rel="noopener">Arkham'da aç ↗</a></div></div>`;
+}
+document.addEventListener("click", e => { const f = e.target.closest("[data-satf]"); if (f) { SAT.f = f.dataset.satf; SAT.page = 0; satRender(); return; }
+  const p = e.target.closest("[data-satp]"); if (p) { SAT.page = Math.max(0, SAT.page + +p.dataset.satp); satRender(); } });
 /* ---------- Sekme ---------- */
 function render() {
   const el = $("#trBox"); if (!el) return;

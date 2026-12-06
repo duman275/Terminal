@@ -140,7 +140,7 @@ async function scanHl(addr) {
     items.push({ sym: b.coin, amt, price: px, cat: stable ? "stable" : coin === "BTC" ? "btc" : coin === "ETH" ? "eth" : "alt", chain: "Hyperliquid spot" });
   }
   const positions = (perp.assetPositions || []).map(p => p.position).map(p => ({ coin: p.coin, size: +p.szi, entry: +p.entryPx, pnl: +p.unrealizedPnl,
-    lev: p.leverage?.value, liq: p.liquidationPx ? +p.liquidationPx : null, value: +p.positionValue }));
+    lev: p.leverage?.value, liq: p.liquidationPx ? +p.liquidationPx : null, value: +p.positionValue, src: "hl", fund: +(p.cumFunding?.sinceOpen || 0) }));
   return { items, positions };
 }
 async function scanLighter(addr) {
@@ -149,7 +149,7 @@ async function scanLighter(addr) {
   const accts = d.accounts || (d.account ? [d.account] : []);
   const total = accts.reduce((s, a) => s + (+a.total_asset_value || +a.collateral || 0), 0);
   const positions = accts.flatMap(a => (a.positions || []).filter(p => +p.position).map(p => ({ coin: p.symbol, size: +p.position * (p.sign === -1 ? -1 : 1),
-    entry: +p.avg_entry_price, pnl: +p.unrealized_pnl, value: +p.position_value })));
+    entry: +p.avg_entry_price, pnl: +p.unrealized_pnl, value: +p.position_value, src: "lighter" })));
   return { items: total ? [{ sym: "USDC", amt: total, price: 1, cat: "stable", chain: "Lighter hesabı" }] : [], positions };
 }
 PA.scanWallet = async w => {

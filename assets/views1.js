@@ -164,8 +164,8 @@ V.cuzdan = () => {
             <td class="r">${sh != null ? `${sh < 0.1 ? sh.toFixed(2) : sh.toFixed(1)}%<div class="pbar"><i style="width:${Math.min(100, sh).toFixed(1)}%"></i></div>` : "—"}</td></tr>`; };
         return `<div class="scroll"><table style="margin-top:8px"><tr><th>Varlık</th><th>Ağ</th><th class="r">Miktar</th><th class="r">Değer</th><th class="r">Pay</th></tr>${main.map(o => row(o, false)).join("")}
           ${dust.length ? `<tr class="dustsum" data-dust="${esc(key)}" role="button" tabindex="0" aria-expanded="${open}"><td colspan="5"><span class="dcaret">${open ? "▾" : "▸"}</span> <b>Küçük bakiyeler</b> <span class="sub">· ${dust.length} varlık · ${PA.money(dv)}${val ? " · " + (dv / val * 100).toFixed(2) + "%" : ""} · eşik ${PA.money(th)} altı ya da fiyatı yok</span></td></tr>${dust.map(o => row(o, true)).join("")}` : ""}</table></div>`; })() : d && !d.err ? '<div class="sub" style="margin-top:8px">Bakiye bulunamadı.</div>' : ""}
-      ${(d?.positions || []).length ? `<h3 style="margin-top:10px">Açık pozisyonlar</h3><div class="scroll"><table><tr><th>Piyasa</th><th class="r">Boyut</th><th class="r">Giriş</th><th class="r">Kaldıraç</th><th class="r">Likidasyon</th><th class="r">K/Z</th></tr>${d.positions.map(p =>
-        `<tr><td>${esc(p.coin)} <span class="pill ${p.size > 0 ? "good" : "bad"}">${p.size > 0 ? "Long" : "Short"}</span></td><td class="r">${PA.num(Math.abs(p.size), 4)}</td><td class="r">${PA.usd(p.entry, 2)}</td><td class="r">${p.lev ? p.lev + "x" : "—"}</td><td class="r">${p.liq ? PA.usd(p.liq, 2) : "—"}</td><td class="r ${PA.cls(p.pnl)}">${PA.usd(p.pnl, 2)}</td></tr>`).join("")}</table></div>` : ""}
+      ${(d?.positions || []).length ? `<h3 style="margin-top:10px">Açık pozisyonlar</h3><div class="scroll"><table><tr><th>Piyasa</th><th class="r">Boyut</th><th class="r">Giriş</th><th class="r">Kaldıraç</th><th class="r">Likidasyon</th><th class="r">K/Z</th><th class="r">Fonlama</th></tr>${PA.wFundLoad(d.positions)}${d.positions.map(p =>
+        `<tr><td>${esc(p.coin)} <span class="pill ${p.size > 0 ? "good" : "bad"}">${p.size > 0 ? "Long" : "Short"}</span></td><td class="r">${PA.num(Math.abs(p.size), 4)}</td><td class="r">${PA.usd(p.entry, 2)}</td><td class="r">${p.lev ? p.lev + "x" : "—"}</td><td class="r">${p.liq ? PA.usd(p.liq, 2) : "—"}</td><td class="r ${PA.cls(p.pnl)}">${PA.usd(p.pnl, 2)}</td><td class="r" >${PA.wFundCell(p)}</td></tr>`).join("")}</table></div>` : ""}
       ${d?.note ? `<div class="sub" style="margin-top:6px">${esc(d.note)}</div>` : ""}
       ${errs.length ? `<div class="sub" style="margin-top:6px">Okunamayan ağlar: ${esc(errs.join(", "))}</div>` : ""}
       <div class="flex" style="margin-top:10px"><label class="check"><input type="checkbox" data-winc="${i}" ${w.include !== false ? "checked" : ""}> Portföye dahil et</label>
@@ -242,3 +242,8 @@ V.hisse = () => {
   }
 };
 })();
+/* Cüzdanlar: cüzdan pozisyonlarında fonlama (Hyperliquid: açılıştan beri + saatlik oran; Lighter ve diğerleri: borsalar arası kıyas). Veri hltrade.js'den, 60 sn önbellek. */
+PA.wFundLoad = P => { const X = PA.hlx; if (!X?.loadXFund) return ""; Promise.all([X.loadFund([""]), X.loadXFund(P.map(p => p.coin))]).then(r => { if (r.some(Boolean) && PA.curTab?.() === "cuzdan") setTimeout(() => PA.renderSoon?.(), 1500); }).catch(() => { }); return ""; };
+PA.wFundCell = p => { const X = PA.hlx; if (!X?.fundTxt) return "—"; const mk = p.value && p.size ? Math.abs(p.value / p.size) : p.entry;
+  if (p.src === "hl") return X.fundTxt({ coin: p.coin, szi: p.size, fund: p.fund }, mk).html;
+  return (p.src === "lighter" ? '<span class="sub">Lighter</span>' : "") + (X.xFundHtml(p.coin, p.size).replace(/^<div class="sub"/, '<div class="sub"') || "—"); };

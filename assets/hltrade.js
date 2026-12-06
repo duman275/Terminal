@@ -16,32 +16,47 @@ const X = PA.hlx = PA.hlx || {};
    cumFunding.sinceOpen pozitifse pozisyon açıldığından beri ödenen, negatifse alınan. */
 const FR = { r: {}, at: {} };
 X.fundRate = coin => FR.r[coin] ?? null;
-X.loadFund = async dexs => { await Promise.all([...new Set(dexs || [""])].map(async d => { if (Date.now() - (FR.at[d] || 0) < 60e3) return; FR.at[d] = Date.now();
-  try { const [m, c] = await X.info(d ? { type: "metaAndAssetCtxs", dex: d } : { type: "metaAndAssetCtxs" }); m.universe.forEach((u, i) => { const f = c[i]?.funding; if (f != null) FR.r[u.name] = +f; }); } catch { FR.at[d] = 0; } })); };
-/* Diğer borsaların fonlaması (8 saate normalize): Lighter'ın toplu listesi (Binance, Bybit, Hyperliquid, Lighter; tek istek, CORS *)
-   + OKX doğrudan (dönem süresinden 8 saate çevrilir). 60 sn önbellek; yalnızca ana Hyperliquid (kripto) coinleri. */
-const XF = { lt: {}, ltAt: 0, ok: {}, okAt: {} };
+X.loadFund = async dexs => { let ch = false; await Promise.all([...new Set(dexs || [""])].map(async d => { if (Date.now() - (FR.at[d] || 0) < 60e3) return; FR.at[d] = Date.now(); ch = true;
+  try { const [m, c] = await X.info(d ? { type: "metaAndAssetCtxs", dex: d } : { type: "metaAndAssetCtxs" }); m.universe.forEach((u, i) => { const f = c[i]?.funding; if (f != null) FR.r[u.name] = +f; }); } catch { FR.at[d] = 0; } })); return ch; };
+/* Diğer borsaların fonlaması, her borsanın KENDİ döneminde (borsada ne yazıyorsa): {borsa: {r: dönem oranı, h: dönem saati, ok: doğrudan mı}}.
+   Hyperliquid 1 sa (kendi canlı oranı); Lighter 1 sa (toplu listesi 8 saate çevrili verir → ÷8; fundings geçmişiyle doğrulandı);
+   Binance: premiumIndex lastFundingRate + fundingInfo dönem süresi (listede yoksa 8 sa); Bybit: tickers fundingRate + fundingIntervalHour;
+   OKX: funding-rate, dönem = sonraki − bu fonlama zamanı. Binance/Bybit doğrudan okunamazsa (bölge engeli) Lighter listesindeki 8 saatlik değer kullanılır (ok: false).
+   60 sn önbellek; yalnızca ana Hyperliquid (kripto) coinleri. */
+const XF = { open: new Set(), lt: {}, ltAt: 0, at: {}, d: {}, bnInt: null, bnIntAt: 0, fail: {} };
 const xBase = c => { const b = String(c).split(":").pop(); return /^k[A-Z]/.test(b) ? "1000" + b.slice(1) : b; };
-X.loadXFund = async coins => { coins = [...new Set((coins || []).filter(c => c && !c.includes(":")))]; if (!coins.length) return; const now = Date.now(); const jobs = [];
-  if (now - XF.ltAt > 60e3) { XF.ltAt = now; jobs.push(fetch("https://mainnet.zklighter.elliot.ai/api/v1/funding-rates", { cache: "no-store" }).then(r => r.json()).then(d => { const o = {};
+const jget = u => fetch(u, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const canTry = k => Date.now() > (XF.fail[k] || 0), failed = k => { XF.fail[k] = Date.now() + 10 * 60e3; };
+X.loadXFund = async coins => { coins = [...new Set((coins || []).filter(c => c && !c.includes(":")))]; if (!coins.length) return false; const now = Date.now(); const jobs = [];
+  if (now - XF.ltAt > 60e3) { XF.ltAt = now; jobs.push(jget("https://mainnet.zklighter.elliot.ai/api/v1/funding-rates").then(d => { const o = {};
     for (const x of d.funding_rates || []) (o[x.symbol] = o[x.symbol] || {})[x.exchange] = +x.rate; XF.lt = o; }).catch(() => { XF.ltAt = now - 45e3; })); }
-  for (const c of coins) { const b = xBase(c); if (now - (XF.okAt[b] || 0) < 60e3) continue; XF.okAt[b] = now;
-    jobs.push(fetch(`https://www.okx.com/api/v5/public/funding-rate?instId=${encodeURIComponent(b)}-USDT-SWAP`, { cache: "no-store" }).then(r => r.json()).then(d => { const f = d?.data?.[0]; if (!f) { XF.ok[b] = null; return; }
-      const per = (+f.nextFundingTime - +f.fundingTime) / 36e5 || 8; XF.ok[b] = +f.fundingRate * 8 / per; }).catch(() => { })); }
-  await Promise.all(jobs); };
-/* {borsa: 8 saatlik oran}; Hyperliquid kendi canlı oranından */
-X.xFund = coin => { if (!coin || coin.includes(":")) return null; const b = xBase(coin), l = XF.lt[b] || XF.lt[String(coin)] || {}, out = {};
-  const hl = X.fundRate(coin); if (hl != null) out.Hyperliquid = hl * 8; else if (l.hyperliquid != null) out.Hyperliquid = l.hyperliquid;
-  if (l.binance != null) out.Binance = l.binance; if (l.bybit != null) out.Bybit = l.bybit; if (XF.ok[b] != null) out.OKX = XF.ok[b]; if (l.lighter != null) out.Lighter = l.lighter;
+  if (canTry("bn") && now - XF.bnIntAt > 6 * 3600e3) { XF.bnIntAt = now; jobs.push(jget("https://fapi.binance.com/fapi/v1/fundingInfo").then(d => { const o = {}; for (const x of d || []) o[x.symbol] = +x.fundingIntervalHours; XF.bnInt = o; }).catch(() => { XF.bnIntAt = 0; failed("bn"); })); }
+  for (const c of coins) { const b = xBase(c); if (now - (XF.at[b] || 0) < 60e3) continue; XF.at[b] = now; const d = XF.d[b] = XF.d[b] || {};
+    jobs.push(jget(`https://www.okx.com/api/v5/public/funding-rate?instId=${encodeURIComponent(b)}-USDT-SWAP`).then(j => { const f = j?.data?.[0]; d.OKX = f ? { r: +f.fundingRate, h: Math.round((+f.nextFundingTime - +f.fundingTime) / 36e5) || 8, ok: true } : null; }).catch(() => { }));
+    if (canTry("bn")) jobs.push(jget(`https://fapi.binance.com/fapi/v1/premiumIndex?symbol=${encodeURIComponent(b)}USDT`).then(j => { d.Binance = j?.lastFundingRate != null ? { r: +j.lastFundingRate, h: 0, ok: true } : null; })
+      .catch(e => { if (e.message !== "400") failed("bn"); d.Binance = null; }));
+    if (canTry("by")) jobs.push(jget(`https://api.bybit.com/v5/market/tickers?category=linear&symbol=${encodeURIComponent(b)}USDT`).then(j => { const t = j?.result?.list?.[0]; d.Bybit = t && t.fundingRate !== "" ? { r: +t.fundingRate, h: +t.fundingIntervalHour || 8, ok: true } : null; })
+      .catch(() => { failed("by"); d.Bybit = null; })); }
+  await Promise.all(jobs); return jobs.length > 0; };
+document.addEventListener("toggle", e => { const d = e.target; if (d?.dataset?.xf) d.open ? XF.open.add(d.dataset.xf) : XF.open.delete(d.dataset.xf); }, true);
+X.xFund = coin => { if (!coin || coin.includes(":")) return null; const b = xBase(coin), l = XF.lt[b] || XF.lt[String(coin)] || {}, d = XF.d[b] || {}, out = {};
+  const hl = X.fundRate(coin); if (hl != null) out.Hyperliquid = { r: hl, h: 1, ok: true }; else if (l.hyperliquid != null) out.Hyperliquid = { r: l.hyperliquid / 8, h: 1, ok: true };
+  if (d.Binance) out.Binance = { ...d.Binance, h: XF.bnInt?.[b + "USDT"] || 8 }; else if (l.binance != null) out.Binance = { r: l.binance, h: 8, ok: false };
+  if (d.Bybit) out.Bybit = d.Bybit; else if (l.bybit != null) out.Bybit = { r: l.bybit, h: 8, ok: false };
+  if (d.OKX) out.OKX = d.OKX; if (l.lighter != null) out.Lighter = { r: l.lighter / 8, h: 1, ok: true };
   return Object.keys(out).length > 1 ? out : null; };
-/* kıyas metni: yıllık %, pozisyon yönüne göre renk (yeşil = bu yönde fonlama alırsın); en iyi borsa */
-X.xFundHtml = (coin, szi) => { const f = X.xFund(coin); if (!f) return ""; const sgn = szi < 0 ? 1 : -1;
-  const best = Object.entries(f).sort((a, b) => sgn * b[1] - sgn * a[1])[0];
-  return `<div class="sub" title="Yıllık fonlama (8 saatlik oran × 3 × 365). Yeşil: ${szi < 0 ? "short" : "long"} pozisyon bu borsada fonlama alır.">${Object.entries(f).map(([k, v]) => `${k} <span class="${PA.cls(sgn * v)}">%${PA.num(v * 3 * 365 * 100, 1)}</span>`).join(" · ")}${best && best[0] !== "Hyperliquid" && sgn * best[1] > sgn * (f.Hyperliquid ?? -1e9) ? ` · ${szi < 0 ? "short" : "long"} için en iyi: <b>${best[0]}</b>` : ""}</div>`; };
+/* kıyas metni: her borsanın kendi dönem oranı ("%0,0050 / 4 sa"); renk pozisyon yönüne göre (yeşil = bu yönde fonlama alırsın);
+   en iyi borsa saatliğe çevrilmiş oranla seçilir. szi yoksa (pozisyon yok) renk: pozitif yeşil. */
+X.xFundHtml = (coin, szi) => { const f = X.xFund(coin); if (!f) return ""; const sgn = szi < 0 ? 1 : szi > 0 ? -1 : 1; const hr = v => v.r / v.h;
+  const E = Object.entries(f).filter(([k]) => k !== "Hyperliquid"), best = [...E].sort((a, b) => sgn * hr(b[1]) - sgn * hr(a[1]))[0];
+  const one = ([k, v]) => `${k} <span class="${PA.cls(sgn * v.r)}">%${PA.num(v.r * 100, 4)}</span>/${v.h} sa${v.ok ? "" : "*"}`;
+  const better = szi && best && sgn * hr(best[1]) > sgn * hr(f.Hyperliquid || { r: -1e9, h: 1 });
+  return `<details class="xfund sub" data-xf="${PA.esc(coin)}"${XF.open.has(coin) ? " open" : ""}><summary>${better ? `en iyi ${one(best)}` : `${E.length} borsa`}</summary>${E.map(one).join("<br>")}</details>`; };
 X.fundTxt = (p, mark) => { const got = -(p.fund || 0), r = X.fundRate(p.coin), nx = r == null || !mark ? null : -p.szi * mark * r;
   const u = v => (v >= 0 ? "+" : "−") + PA.usd(Math.abs(v), Math.abs(v) < 1 ? 3 : 2);
-  const gotH = `<span class="${PA.cls(got)}">${u(got)}</span>`, rateH = r != null ? `sa. %${PA.num(r * 100, 4)} · yıllık %${PA.num(r * 24 * 365 * 100, 1)}${nx != null ? ` · sonraki <span class="${PA.cls(nx)}">${u(nx)}</span>` : ""}` : "", xH = X.xFundHtml(p.coin, p.szi);
-  return { got, r, nx, gotH, rateH, xH, html: `${gotH}${rateH ? `<div class="sub">${rateH}</div>` : ""}${xH}` }; };
+  const tip = r != null ? `Hyperliquid saatlik %${PA.num(r * 100, 4)} · yıllık %${PA.num(r * 24 * 365 * 100, 1)}${nx != null ? ` · sonraki saat başı ${u(nx)}` : ""} · açılıştan beri ${u(got)}` : `açılıştan beri ${u(got)}`;
+  const gotH = `<span class="${PA.cls(got)}" title="${tip}">${u(got)}</span>`, rateH = r != null ? `<span title="${tip}">%${PA.num(r * 100, 4)}/1 sa</span>` : "", xH = X.xFundHtml(p.coin, p.szi);
+  return { got, r, nx, gotH, rateH, xH, html: `<div class="nowrap">${gotH}${rateH ? ` <span class="sub">${rateH}</span>` : ""}</div>${xH}` }; };
 
 /* ---- ethers (yalnızca gerekince yüklenir) ---- */
 let ethP = null;

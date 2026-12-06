@@ -15,6 +15,13 @@ async function markets(force) { if (!force && T.list.length && Date.now() - T.li
       .map(m => ({ id: m.market_id, s: m.symbol, px: +m.last_trade_price, chg: +m.daily_price_change, v: +m.daily_quote_token_volume, oi: (+m.open_interest || 0) * (+m.last_trade_price || 0), n: +m.daily_trades_count }));
     T.listAt = Date.now(); } catch { } return T.list; }
 
+/* market_stats/all: tüm perp piyasaları ~1 sn'de bir (open_interest burada tek taraf USD) */
+function allStats(o) { if (!o || !T.list.length) return; const ix = new Map(T.list.map(m => [m.id, m]));
+  for (const k in o) { const z = o[k], m = ix.get(+(z.market_id ?? k)); if (!m) continue;
+    if (z.last_trade_price != null) m.px = +z.last_trade_price; if (z.daily_price_change != null) m.chg = +z.daily_price_change;
+    if (z.daily_quote_token_volume != null) m.v = +z.daily_quote_token_volume; if (z.open_interest != null) m.oi = +z.open_interest;
+    if (z.daily_trades_count != null) m.n = +z.daily_trades_count; }
+  T.listAt = T.allAt = Date.now(); T.ldirty = true; }
 function sideOf(t) { return t.is_maker_ask ? "buy" : "sell"; }
 function addTrades(L) { const seen = new Set(T.trades.slice(0, 400).map(t => t.id));
   for (const t of L || []) { const id = t.trade_id_str || String(t.trade_id); if (seen.has(id)) continue; seen.add(id);
@@ -27,11 +34,12 @@ function book(ob, snap) { if (snap) { T.ask.clear(); T.bid.clear(); }
 
 function open() { if (T.sock && T.sock.readyState <= 1) return;
   try { const ws = T.sock = new WebSocket(WSU); const id = T.id;
-    ws.onopen = () => { T.fails = 0; for (const c of ["order_book/" + id, "trade/" + id, "market_stats/" + id]) ws.send(JSON.stringify({ type: "subscribe", channel: c })); };
+    ws.onopen = () => { T.fails = 0; for (const c of ["order_book/" + id, "trade/" + id, "market_stats/" + id, "market_stats/all"]) ws.send(JSON.stringify({ type: "subscribe", channel: c })); };
     ws.onmessage = m => { let d; try { d = JSON.parse(m.data); } catch { return; } if (d.type === "ping") { ws.send('{"type":"pong"}'); return; }
       if (ws !== T.sock) return;
       if (d.order_book) book(d.order_book, d.type === "subscribed/order_book");
       if (d.trades || d.liquidation_trades) addTrades([...(d.trades || []), ...(d.liquidation_trades || []).map(x => ({ ...x, type: "liquidation" }))]);
+      if (String(d.channel || "").startsWith("market_stats:all")) { allStats(d.market_stats); return; }
       if (d.market_stats) { T.st = { ...(T.st || {}), ...d.market_stats }; T.at = Date.now(); T.dirty = true; } };
     ws.onclose = () => { if (T.sock !== ws) return; T.sock = null; T.fails++; setTimeout(() => { if (PA.curTab?.() === "lighter" && !document.hidden) open(); }, Math.min(60e3, 2000 * 2 ** Math.min(5, T.fails))); };
   } catch { } }
@@ -57,20 +65,34 @@ function bookHtml() { const asks = [...T.ask].sort((a, c) => a[0] - c[0]).slice(
   const dA = asks.reduce((x, z) => x + z[0] * z[1], 0), dB = bids.reduce((x, z) => x + z[0] * z[1], 0);
   return `<div class="sub" style="display:grid;grid-template-columns:1fr 1fr 1fr;padding:0 8px"><span>Fiyat</span><span class="r">Miktar</span><span class="r">Tutar</span></div>
     ${asks.reverse().map(z => row(z[0], z[1], "a")).join("")}<div class="flex sub" style="padding:4px 8px;border-block:1px solid var(--line,#8883)"><span>makas ${spread != null ? n(spread, 2) + " bp" : "—"}</span><span>alış ${b(dB)} / satış ${b(dA)} (12 kademe)</span></div>${bids.map(z => row(z[0], z[1], "b")).join("")}`; }
-function listHtml() { const L = [...T.list].sort((a, c) => T.sort === "oi" ? c.oi - a.oi : T.sort === "chg" ? c.chg - a.chg : c.v - a.v).slice(0, 40);
+const sumTxt = (tv, toi) => `${dot(T.allAt ? (Date.now() - T.allAt) / 1000 : null)}${T.list.length} perp piyasası · toplam 24 sa hacim ${b(tv)} · toplam OI ${b(toi)} · ${T.allAt ? "canlı (WebSocket, ~1 sn)" : "bağlanıyor…"}.`;
+const order = () => [...T.list].sort((a, c) => T.sort === "oi" ? c.oi - a.oi : T.sort === "chg" ? c.chg - a.chg : c.v - a.v).slice(0, 40);
+/* hücreleri yerinde yaz (kaydırma bozulmaz); sıra değiştiyse en çok 15 sn'de bir tabloyu yeniden kur */
+let lastOrd = "", lastBuild = 0; const FL = { up: [{ background: "rgba(22,163,74,.35)" }, { background: "transparent" }], dn: [{ background: "rgba(220,38,38,.35)" }, { background: "transparent" }] };
+function listQuick() { T.ldirty = false; const box = $("#ltList"); if (!box || !box.firstChild) return;
+  const L = order(), sig = L.map(m => m.id).join(",");
+  if (sig !== lastOrd && Date.now() - lastBuild > 15e3) { const sc = box.querySelector(".scroll"), x = sc?.scrollLeft || 0; box.innerHTML = listHtml(); const s2 = box.querySelector(".scroll"); if (s2) s2.scrollLeft = x; return; }
+  const tv = T.list.reduce((x, m) => x + (m.v || 0), 0), toi = T.list.reduce((x, m) => x + (m.oi || 0), 0); const ix = new Map(T.list.map(m => [m.id, m]));
+  const sm = $("#ltSum"); if (sm) { const t = sumTxt(tv, toi); if (sm._h !== t) { sm._h = t; sm.innerHTML = t; } }
+  box.querySelectorAll("tr[data-ltmk]").forEach(tr => { const m = ix.get(+tr.dataset.ltmk); if (!m) return;
+    for (const td of tr.querySelectorAll("[data-lq]")) { const k = td.dataset.lq;
+      const t = k === "px" ? n(m.px, pd(m.px)) : k === "chg" ? PA.pct(m.chg, 2) : k === "v" ? b(m.v) : k === "sh" ? "%" + n(m.v / tv * 100, 1) : b(m.oi);
+      if (td.textContent === t) continue; const old = td._v; td.textContent = t;
+      if (k === "chg") { td.classList.toggle("pos", m.chg > 0); td.classList.toggle("neg", m.chg < 0); }
+      if (k === "px") { if (old != null && old !== m.px) td.animate?.(m.px > old ? FL.up : FL.dn, { duration: 800, easing: "ease-out" }); td._v = m.px; } } }); }
+function listHtml() { const L = order(); lastOrd = L.map(m => m.id).join(","); lastBuild = Date.now();
   const tv = T.list.reduce((x, m) => x + (m.v || 0), 0), toi = T.list.reduce((x, m) => x + (m.oi || 0), 0);
   return `<div class="flex"><h2 style="margin:0">Tüm Lighter piyasaları</h2><span class="seg seg-sm">${[["v", "Hacim"], ["oi", "OI"], ["chg", "Değişim"]].map(([k, l]) => `<button data-ltsort="${k}" class="${T.sort === k ? "on" : ""}">${l}</button>`).join("")}</span></div>
-    <p class="sub">${T.list.length} perp piyasası · toplam 24 sa hacim ${b(tv)} · toplam OI ${b(toi)} · dakikada bir yenilenir. Satıra dokununca istatistik ve emir defteri o piyasaya geçer.</p>
+    <p class="sub" id="ltSum">${sumTxt(tv, toi)}</p><p class="sub"> Satıra dokununca istatistik ve emir defteri o piyasaya geçer.</p>
     <div class="scroll"><table><tr><th>Piyasa</th><th class="r">Fiyat</th><th class="r">24 sa</th><th class="r">Hacim</th><th class="r">Pay</th><th class="r">OI</th></tr>
-      ${L.map(m => `<tr data-ltmk="${m.id}" style="cursor:pointer"${m.id === T.id ? ' class="hl"' : ""}><td><span class="coin">${PA.hlIcon(m.s, 18)}<b>${esc(m.s)}</b></span></td><td class="r">${n(m.px, pd(m.px))}</td><td class="r ${PA.cls(m.chg)}">${PA.pct(m.chg, 2)}</td><td class="r">${b(m.v)}</td><td class="r">%${n(m.v / tv * 100, 1)}</td><td class="r">${b(m.oi)}</td></tr>`).join("")}</table></div>`; }
+      ${L.map(m => `<tr data-ltmk="${m.id}" style="cursor:pointer"${m.id === T.id ? ' class="hl"' : ""}><td><span class="coin">${PA.hlIcon(m.s, 18)}<b>${esc(m.s)}</b></span></td><td class="r" data-lq="px">${n(m.px, pd(m.px))}</td><td class="r ${PA.cls(m.chg)}" data-lq="chg">${PA.pct(m.chg, 2)}</td><td class="r" data-lq="v">${b(m.v)}</td><td class="r" data-lq="sh">%${n(m.v / tv * 100, 1)}</td><td class="r" data-lq="oi">${b(m.oi)}</td></tr>`).join("")}</table></div>`; }
 
-let lastFull = 0;
 function draw(full) { const root = $("#t-lighter"); if (!root || root.hidden) return;
   const chips = ["BTC", "ETH", "LIT", "HYPE", "SOL"].map(s => T.list.find(m => m.s === s)).filter(Boolean);
   const ch = $("#ltChips"); if (ch && (full || !ch.firstChild)) ch.innerHTML = chips.map(m => `<button data-ltmk="${m.id}" class="${m.id === T.id ? "on" : ""}">${esc(m.s)}</button>`).join("") +
     `<select id="ltSel" aria-label="Piyasa seç"><option value="">Diğer…</option>${[...T.list].sort((a, c) => a.s.localeCompare(c.s)).map(m => `<option value="${m.id}" ${m.id === T.id ? "selected" : ""}>${esc(m.s)}</option>`).join("")}</select>`;
   $("#ltStats").innerHTML = statsHtml(); $("#ltBook").innerHTML = bookHtml();
-  if (full || Date.now() - lastFull > 60e3) { lastFull = Date.now(); $("#ltList").innerHTML = listHtml(); }
+  if (full || !$("#ltList").firstChild) $("#ltList").innerHTML = listHtml();
   T.dirty = false; }
 
 /* LIT canlı grafik: mumlar Lighter LIT perp (market 120; 1 hafta Hyperliquid), son mum tüm borsaların işlemleriyle anlık */
@@ -91,6 +113,6 @@ document.addEventListener("change", e => { if (e.target.id === "ltSel" && e.targ
 /* çizim saniyede en fazla bir; sekmeden çıkınca 60 sn sonra bağlantıyı kapat */
 let away = 0;
 setInterval(() => { const on = PA.curTab?.() === "lighter" && !document.hidden;
-  if (on) { away = 0; if (T.dirty) draw(false); if (!T.sock) open(); if (Date.now() - T.listAt > 60e3) markets(true); }
+  if (on) { away = 0; if (T.dirty) draw(false); if (!T.sock) open(); if (T.ldirty) listQuick(); if (Date.now() - T.listAt > 60e3) markets(true).then(() => { T.ldirty = true; }); }
   else if (T.sock) { away = away || Date.now(); if (Date.now() - away > 60e3) close(); } }, 1000);
 })();

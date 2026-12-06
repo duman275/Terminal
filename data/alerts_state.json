@@ -4,24 +4,40 @@
    [
     1796551847.7294772,
     44664.0
+   ],
+   [
+    1796557666.0695188,
+    45192.0
    ]
   ],
   "ETH": [
    [
     1796551847.7294772,
     1405.7
+   ],
+   [
+    1796557666.0695188,
+    1407.9
    ]
   ],
   "SOL": [
    [
     1796551847.7294772,
     59.305
+   ],
+   [
+    1796557666.0695188,
+    60.162
    ]
   ],
   "HYPE": [
    [
     1796551847.7294772,
     61.432
+   ],
+   [
+    1796557666.0695188,
+    61.872
    ]
   ]
  },
@@ -32,11 +48,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://cointelegraph.com/news/pots-money-ibs-exploit-drains-571m-in-usdt-on-bnb-chain?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1795950106.8695276,
-  "news:https://cryptoslate.com/grayscale-ethereum-etf-cash-redemptions-staked-ether/": 1795950106.8695276,
-  "news:https://news.google.com/rss/articles/CBMiowFBVV95cUxPX0hueXhhdTZ4VkpYenZ3RFNCMTc0VU5pSW1pNXRwYmh6T3RILWw5LS1BSE5KS0tWbHFoODBVSE9xa3R1aWxEUjFjMmZrR3lNMHQ1MnVTX2dDcXY3d0hJNlNCQWpMY1BrN3I1UDdiT2UzTE1FS29": 1795950106.8695276,
-  "news:https://news.google.com/rss/articles/CBMiVkFVX3lxTE5UcGFpb0dLV0dOekd2bDRGeFc3bnVnaDRmbk1lT2RZTjl6T19md2QxVVhhTGkxbGxidWVJZ2xpd2lrZnZ1b0x0LXpJcWhDWVFfMGJGaHpB?oc=5": 1795950106.8695276,
-  "news:https://news.google.com/rss/articles/CBMiV0FVX3lxTFB4YmU0clNKVUczVnBDSE1fN3NBZkcyZnZ4ZElvWHhzYUdTc0J1OGtsZUtCbm5zNHcxbG82M2V5a2pUbnlRNkxDSXF1eXJEVGdwdmJHTXotMA?oc=5": 1795950106.8695276,
   "news:https://news.google.com/rss/articles/CBMibkFVX3lxTFBPUUFwOHcwbmtnaEZ5WFBmUS13eWR2NllFbUZTWVlMSi1KYVlXaTNGRDNEbjRrUE9kY2xFVmtSam05dE5XZHpFRnNlSWU3RUpvdTVYbWxHUUFuM21PbmEtRFpaT3RqUHQ1TnRGbTBB?oc=5": 1795984262.8136568,
   "news:https://news.google.com/rss/articles/CBMif0FVX3lxTE9KZVRGOFVrZTA1OFlrZ2lMNjZsdWI0QXlVdlJaQTRUSXk3SC1QXy1GZjk5Qy1ZMmc4MWk1YnkwZGc5YzFHYVpjMmwxbFJLRHc0N3FoR1ZCMkIxVmNsWHFGNmpqdGJlc1kweUZlRTZDTTJLbzhVdV9": 1795984262.8136568,
   "news:https://news.google.com/rss/articles/CBMid0FVX3lxTFBpcnJUV3I3U0JGekJSVzdmeDdFMy02V0JWU1JTSG9kOWFrdzBIUTFjLTVOYnhYN29uby1NRGxGc3RkMk1SaHYweC1mZzdFLV9FdFFHdzh4RG5ma0tOUFlKYXZIZG9RVmxfZnkxbGNjWGRtb1V6ei1": 1795984262.8136568,
@@ -106,7 +117,10 @@
   "news:https://news.google.com/rss/articles/CBMilwFBVV95cUxNRVdrYmxONGo1Mi1vVHI0QXFLUXZPalo2Ui1iSnh4S0MteGdRT0N2MmpOSGVOMF9QazN3Nkxta1R5VWpjM3RaOW5qc1RCaENPRklGbXQwM3J4RFBDdGN5RVdHVk8xZHJjOWQ0bXU4WGdPTGpfRFl": 1796523719.1551712,
   "news:https://beincrypto.com/robert-kiyosaki-sells-all-crypto-ai/": 1796551847.7294772,
   "news:https://tr.beincrypto.com/robert-kiyosaki-tum-kripto-paralarini-satti-yapay-zeka/": 1796551847.7294772,
-  "news:https://www.cnbc.com/2026/12/06/cyber-attacks-health-pharma-patients.html": 1796551847.7294772
+  "news:https://www.cnbc.com/2026/12/06/cyber-attacks-health-pharma-patients.html": 1796551847.7294772,
+  "news:https://news.google.com/rss/articles/CBMi9AFBVV95cUxQbThWRnZMUmNaTzhISVlFYkFUNWJTVDNOdnhFOVozZlVpTl8zNmVZWEJ0WWRTbGpZT1drS1gtX1d0cEloVG1EU0Zpc3czejZHdGt4c0RqOG5VVUh5cTg1bl91akREdTE2RzdUdnFsemh2RjVwZ01": 1796557666.0695188,
+  "news:https://news.google.com/rss/articles/CBMiV0FVX3lxTE5XZnJnbnMzbDlaUXNRMzUtc20wOFZLVmhXZGdjd3BiNERVSkliVHVLM2NzeU13VUNQYVoyRlhGNXV5NFJnWmM0OUs5Ymh2V1dsTV9OazdQTQ?oc=5": 1796557666.0695188,
+  "news:https://www.youtube.com/watch?v=No0vAtraNq0": 1796557666.0695188
  },
  "x": {
   "intocryptoverse": {
@@ -117,19 +131,19 @@
    "ok": 1796168897.6326752,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1796523719.1551712
+   "errAt": 1796557666.0695188
   },
   "BobLoukas": {
    "ok": 1796502402.766353,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1796523719.1551712
+   "errAt": 1796557666.0695188
   },
   "efebulduk": {
    "ok": 1796502402.766353,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1796551847.7294772
+   "errAt": 1796557666.0695188
   },
   "Efloud": {
    "ok": 1796502402.766353,
@@ -147,15 +161,14 @@
    "ok": 1796502402.766353,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1796551847.7294772
+   "errAt": 1796557666.0695188
   }
  },
- "lastRun": "2026-12-06T10:11:59+00:00",
+ "lastRun": "2026-12-06T11:49:08+00:00",
  "lastSent": [
-  "Haber · BTC, Hack",
-  "Haber · BTC, Hack",
-  "Haber · Hack",
-  "2 saatlik haber raporu: 32 haber, ton karışık"
+  "Haber · HYPE, Düzenleme",
+  "Haber · SPX, Döviz",
+  "Haber · Analist, BTC"
  ],
- "xrr": 1
+ "xrr": 4
 }

@@ -222,10 +222,10 @@ V.zincir = () => {
 V.hisse = () => {
   const st = M.markets?.stocks; const cr = M.markets?.correlations;
   if (!st) { $("#stUS").innerHTML = '<div class="sub">Günlük veri yüklenemedi.</div>'; return; }
-  const tbl = list => `<div class="scroll"><table><tr><th>Sembol</th><th class="r">Son</th><th class="r">1G</th><th class="r">1H</th><th class="r">1A</th><th class="r">3A</th><th class="r">YB</th><th class="r">90 gün</th></tr>${list.map(s =>
-    `<tr><td><b>${esc(s.sym.replace(".IS", ""))}</b><div class="sub">${esc(s.name)}</div></td><td class="r">${s.ccy === "USD" ? PA.usd(s.last, 2) : PA.num(s.last, 2) + ` <span class="sub">${s.ccy === "TRY" ? "₺" : ""}</span>`}</td>
+  const tbl = (list, kind) => `<div class="scroll"><table><tr><th>Sembol</th><th class="r">Son</th><th class="r">1G</th><th class="r">1H</th><th class="r">1A</th><th class="r">3A</th><th class="r">YB</th><th class="r">90 gün</th></tr>${list.map(s =>
+    `<tr><td><div class="vcoin">${PA.coinIcon({ sym: kind === "crypto" ? s.sym.replace(/-USD$/, "") : s.sym.replace(/^\^/, "").replace(/=.*$|\..*$|-.*$/, ""), kind }, 22)}<div style="min-width:0"><b>${esc(s.sym.replace(".IS", ""))}</b><div class="sub">${esc(s.name)}</div></div></div></td><td class="r">${s.ccy === "USD" ? PA.usd(s.last, 2) : PA.num(s.last, 2) + ` <span class="sub">${s.ccy === "TRY" ? "₺" : ""}</span>`}</td>
     ${["d1", "w1", "m1", "m3", "ytd"].map(k => `<td class="r ${PA.cls(s[k])}">${PA.pct(s[k])}</td>`).join("")}<td class="r">${PA.spark(s.spark)}</td></tr>`).join("")}</table></div>`;
-  $("#stUS").innerHTML = tbl(st.us); $("#stBIST").innerHTML = tbl(st.bist); $("#stCrypto").innerHTML = tbl(st.crypto || []);
+  $("#stUS").innerHTML = tbl(st.us, "us"); $("#stBIST").innerHTML = tbl(st.bist, "bist"); $("#stCrypto").innerHTML = tbl(st.crypto || [], "crypto");
   $("#stAsOf").textContent = `Yahoo Finance · ${PA.ago(M.markets.updated)} güncellendi`;
   if (cr) {
     const win = $("#corrWin").value; const c = cr.windows[win];

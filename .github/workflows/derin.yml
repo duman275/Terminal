@@ -38,6 +38,12 @@ jobs:
           RISEX_WALLETS: ${{ secrets.RISEX_WALLETS }}
         run: |
           if [ -n "$RISEX_WALLETS" ]; then pip install -q cryptography && python3 scripts/risex.py || true; else echo "RISEX_WALLETS yok, atlandı"; fi
+      - name: Rialto swap hacmi (Robinhood Chain; tarayıcı zinciri okuyamazsa yedek, cüzdanlar şifreli)
+        env:
+          RISEX_WALLETS: ${{ secrets.RISEX_WALLETS }}
+        run: |
+          pip install -q cryptography 2>/dev/null || true
+          timeout 600 python3 scripts/rialto.py || true
       - name: Özel analist verisini şifreli dosyaya ayıkla (OZEL_ANAHTAR)
         env:
           OZEL_ANAHTAR: ${{ secrets.OZEL_ANAHTAR }}

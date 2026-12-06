@@ -152,7 +152,7 @@ function renderDuygu() {
   $("#dgWhaleMeta").textContent = W ? `${W.live ? "Canlı" : "Günlük"} · ${M.markets?.whales?.criteria || ""} · ${PA.ago(F.whalesAt ? new Date(F.whalesAt).toISOString() : M.markets?.whales?.asOf)}` : "";
   $("#dgWhales").innerHTML = agg.length ? `<tr><th>Coin</th><th>Yön</th><th class="r">Long</th><th class="r">Short</th><th class="r">Net</th><th class="r">Ort. giriş (L / S)</th><th class="r">Fiyat</th></tr>` + agg.slice(0, 20).map(a => {
     const tot = a.longUsd + a.shortUsd; const lp = tot ? a.longUsd / tot * 100 : 50; const px = PA.live?.px?.[a.coin]?.p;
-    return `<tr><td><b>${esc(a.coin)}</b><div class="sub">${a.nLong} long · ${a.nShort} short</div></td>
+    return `<tr><td><span class="coin">${PA.hlIcon(a.coin, 18)}<b>${esc(a.coin)}</b></span><div class="sub">${a.nLong} long · ${a.nShort} short</div></td>
       <td style="min-width:110px"><div class="bar thin"><b style="width:${lp.toFixed(0)}%;background:var(--good)"></b><b style="width:${(100 - lp).toFixed(0)}%;background:var(--bad)"></b></div></td>
       <td class="r">${PA.big(a.longUsd)}</td><td class="r">${PA.big(a.shortUsd)}</td><td class="r ${PA.cls(a.netUsd)}"><b>${PA.big(a.netUsd)}</b></td>
       <td class="r">${a.avgEntryLong ? PA.num(a.avgEntryLong, 4) : "—"} / ${a.avgEntryShort ? PA.num(a.avgEntryShort, 4) : "—"}</td><td class="r">${px ? PA.num(px, 4) : "—"}</td></tr>`; }).join("")

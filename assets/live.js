@@ -281,7 +281,7 @@ function renderStrip() {
   const items = STRIP.map(s => { const c = all.find(x => x.sym === s); const x = L.px[s] && Date.now() - L.px[s].at < 120000 ? L.px[s] : c ? { p: c.price, c24: c.c24 } : null; return x ? [s, x] : null; }).filter(Boolean);
   const sp = L.us.find(x => x.coin === "xyz:SP500"), nq = L.us.find(x => x.coin === "xyz:XYZ100"), au = L.us.find(x => x.coin === "xyz:GOLD"), ut = L.px.__USDTRY;
   const extra = [sp && ["S&P 500", { p: sp.p, c24: sp.c24 }], nq && ["Nasdaq 100", { p: nq.p, c24: nq.c24 }], au && ["Altın", { p: au.p, c24: au.c24 }], ut && ["USD/TRY", { p: ut.p, c24: ut.c24, tl: 1 }]].filter(Boolean);
-  const html = [...items, ...extra].map(([s, x]) => `<span class="lv-chip"><b>${esc(s)}</b> <span class="mono">${x.tl ? PA.num(x.p, 3) : fmtP(x.p)}</span> <span class="${PA.cls(x.c24)}">${PA.pct(x.c24, 2)}</span></span>`).join("");
+  const html = [...items.map(([s, x]) => [s, x, 1]), ...extra].map(([s, x, cr]) => `<span class="lv-chip">${cr ? PA.coinIcon({ sym: s, kind: "crypto" }, 15) + " " : ""}<b>${esc(s)}</b> <span class="mono">${x.tl ? PA.num(x.p, 3) : fmtP(x.p)}</span> <span class="${PA.cls(x.c24)}">${PA.pct(x.c24, 2)}</span></span>`).join("");
   /* kayan şerit: iki özdeş kopya yan yana, iz %50 kayınca başa sarar (kesintisiz). İz öğesi korunur, yalnızca içerik güncellenir; fiyat yenilenirken kayma sıfırlanmaz */
   let tr = el.querySelector(".lv-track");
   if (!tr) { el.innerHTML = `<div class="lv-track"><div class="lv-copy"></div><div class="lv-copy" aria-hidden="true"></div></div>`; tr = el.querySelector(".lv-track"); }

@@ -62,7 +62,7 @@ function listHtml() { const L = [...T.list].sort((a, c) => T.sort === "oi" ? c.o
   return `<div class="flex"><h2 style="margin:0">Tüm Lighter piyasaları</h2><span class="seg seg-sm">${[["v", "Hacim"], ["oi", "OI"], ["chg", "Değişim"]].map(([k, l]) => `<button data-ltsort="${k}" class="${T.sort === k ? "on" : ""}">${l}</button>`).join("")}</span></div>
     <p class="sub">${T.list.length} perp piyasası · toplam 24 sa hacim ${b(tv)} · toplam OI ${b(toi)} · dakikada bir yenilenir. Satıra dokununca istatistik ve emir defteri o piyasaya geçer.</p>
     <div class="scroll"><table><tr><th>Piyasa</th><th class="r">Fiyat</th><th class="r">24 sa</th><th class="r">Hacim</th><th class="r">Pay</th><th class="r">OI</th></tr>
-      ${L.map(m => `<tr data-ltmk="${m.id}" style="cursor:pointer"${m.id === T.id ? ' class="hl"' : ""}><td><b>${esc(m.s)}</b></td><td class="r">${n(m.px, pd(m.px))}</td><td class="r ${PA.cls(m.chg)}">${PA.pct(m.chg, 2)}</td><td class="r">${b(m.v)}</td><td class="r">%${n(m.v / tv * 100, 1)}</td><td class="r">${b(m.oi)}</td></tr>`).join("")}</table></div>`; }
+      ${L.map(m => `<tr data-ltmk="${m.id}" style="cursor:pointer"${m.id === T.id ? ' class="hl"' : ""}><td><span class="coin">${PA.hlIcon(m.s, 18)}<b>${esc(m.s)}</b></span></td><td class="r">${n(m.px, pd(m.px))}</td><td class="r ${PA.cls(m.chg)}">${PA.pct(m.chg, 2)}</td><td class="r">${b(m.v)}</td><td class="r">%${n(m.v / tv * 100, 1)}</td><td class="r">${b(m.oi)}</td></tr>`).join("")}</table></div>`; }
 
 let lastFull = 0;
 function draw(full) { const root = $("#t-lighter"); if (!root || root.hidden) return;

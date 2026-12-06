@@ -60,8 +60,25 @@ function usd(tok, amt) { const t = R.tok?.[tok] || {}; const v = num(amt, t.dec 
   if (t.stable) return { v, k: 3 }; if (tok === ETH || tok === WETH) { const p = ethPx(); return p ? { v: v * p, k: 2 } : null; }
   return t.px ? { v: v * t.px, k: 1 } : null; }
 /* işlem değeri: önce stabil taraf, sonra ETH, sonra fiyatı bilinen taraf */
-const val = s => { const a = usd(s.ti, s.ai), b = usd(s.to, s.ao); const best = [a, b].filter(Boolean).sort((x, y) => y.k - x.k)[0]; return best ? best.v : 0; };
+const val = s => { if (s.usd != null) return s.usd; const a = usd(s.ti, s.ai), b = usd(s.to, s.ao); const best = [a, b].filter(Boolean).sort((x, y) => y.k - x.k)[0]; return best ? best.v : 0; };
 const sym = a => a === ETH ? "ETH" : R.tok?.[a]?.sym || short(a);
+
+/* sunucu yedeği (data/rialto.json, saatlik): telefon Robinhood Chain sunucusuna ulaşamazsa (mobil ağ / Cloudflare) sıralama özeti
+   ve kendi swapların buradan. Cüzdan verisi her cüzdanın kendi adresinden türetilen anahtarla şifreli; çözme yalnızca bu cihazda. */
+const SV = { d: null, at: 0, w: {}, sig: "" };
+const sha = async t => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
+const hx = u => [...u].map(b => b.toString(16).padStart(2, "0")).join("");
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function srv(force) { if (!force && SV.d && Date.now() - SV.at < 5 * 60e3) return SV.d;
+  try { SV.d = await PA.getJSON("data/rialto.json?t=" + Math.floor(Date.now() / 300e3)); SV.at = Date.now(); } catch { return SV.d; }
+  const W = wallets(), sig = W.map(w => w.address).join() + "|" + SV.d?.asOf; if (sig === SV.sig || !crypto?.subtle) return SV.d; SV.sig = sig; SV.w = {};
+  for (const w of W) { const a = w.address; const id = hx(await sha("quantico-rialto-id|" + a)).slice(0, 24); const e = (SV.d?.walletsEnc || []).find(x => x.id === id); if (!e) continue;
+    try { const key = await crypto.subtle.importKey("raw", await sha("quantico-rialto|" + a), "AES-GCM", false, ["decrypt"]);
+      SV.w[a] = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.iv) }, key, b64(e.ct)))); } catch { } }
+  return SV.d; }
+/* yerel tarama yoksa/eskiyse sunucu kaydı */
+const useSrv = () => !!SV.d && (!!R.err || !R.at);
+const swOf = a => { const loc = st.w[a]?.sw; if (loc?.length && !useSrv()) return loc; const sv = SV.w[a]?.sw; return useSrv() && sv ? sv.map(x => ({ ...x, i: 0 })) : loc || []; };
 
 /* aktif yönlendiriciler: sabit liste + kayıt defterinde özellik 2 ve 3 (gasless) */
 async function routers() { if (R.routers && Date.now() - R.routAt < 6 * 3600e3) return R.routers; const s = new Set(ROUTERS0);
@@ -106,6 +123,7 @@ async function scan(force) { if (R.busy) return; R.busy = true;
     for (const a of Object.keys(st.w)) if (!W.some(w => w.address === a)) delete st.w[a];
     st.rs = rs.length; sv(KS, st); R.err = ""; R.at = Date.now(); }
   catch (e) { R.err = String(e.message || e).slice(0, 300); R.errAt = Date.now(); }
+  try { await srv(); } catch { }
   R.busy = false; draw(); }
 
 const fmt = t => new Date(t).toLocaleString("tr-TR", { timeZone: "UTC", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -116,13 +134,13 @@ function sums(sw) { const n = Date.now(), o = { d1: 0, d7: 0, d30: 0, c1: 0, c7:
   for (const s of sw) { const v = val(s), age = n - s.t; o.last = Math.max(o.last, s.t); if (s.t >= t0) o.today += v;
     if (age < 86400e3) { o.d1 += v; o.c1++; } if (age < 7 * 86400e3) { o.d7 += v; o.c7++; } if (age < 30 * 86400e3) { o.d30 += v; o.c30++; } } return o; }
 
-function board(win) { const nowH = Math.floor(Date.now() / 3600e3), t0h = Math.floor(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()) / 3600e3);
+function board(win) { if (useSrv() && SV.d?.board?.[win]) { const B = SV.d.board[win]; return { L: B.vols.map((v, i) => [B.top[i]?.[0] || "#" + i, v]), tot: B.tot, srv: true }; } const nowH = Math.floor(Date.now() / 3600e3), t0h = Math.floor(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()) / 3600e3);
   const lo = win === "today" ? t0h : win === "d1" ? nowH - 23 : nowH - 7 * 24 + 1; const m = {};
   for (const [h, H] of Object.entries(G.hrs)) if (+h >= lo) for (const [k, v] of Object.entries(H)) m[k] = (m[k] || 0) + v;
   const L = Object.entries(m).sort((a, b) => b[1] - a[1]); return { L, tot: L.reduce((x, y) => x + y[1], 0) }; }
-function lbHtml(W) { const { L, tot } = board(R.win); const mine = new Set(W.map(w => w.address.slice(2)));
-  const need7 = R.win === "d7" && G.prog < 0.999; const at = n => L[n - 1] ? PA.usd(L[n - 1][1]) : "—";
-  const rows = W.map(w => { const k = w.address.slice(2); const i = L.findIndex(x => x[0] === k); const v = i >= 0 ? L[i][1] : 0;
+function lbHtml(W) { const { L, tot, srv: isSrv } = board(R.win); const mine = new Set(W.flatMap(w => [w.address.slice(2), "0x" + w.address.slice(2, 6) + "…" + w.address.slice(-4)]));
+  const need7 = !isSrv && R.win === "d7" && G.prog < 0.999; const at = n => L[n - 1] ? PA.usd(L[n - 1][1]) : "—";
+  const rows = W.map(w => { const k = w.address.slice(2); let i = L.findIndex(x => x[0] === k), v = i >= 0 ? L[i][1] : 0; if (isSrv) { v = SV.w[w.address]?.win?.[R.win] || 0; i = v > 0 ? L.filter(x => x[1] > v).length : -1; }
     return `<tr class="hl"><td>${esc(w.label ? w.label + " · " : "")}<span class="mono">${short(w.address)}</span></td><td class="r"><b>${i >= 0 ? "#" + (i + 1) : "—"}</b> / ${L.length}</td><td class="r">${PA.usd(v)}</td><td class="r">%${tot ? (v / tot * 100).toFixed(3) : "0"}</td><td class="r">${i >= 0 ? "ilk %" + Math.max(0.1, (i + 1) / L.length * 100).toFixed(1) : "—"}</td></tr>`; }).join("");
   return `<h3 class="mt">${dot(R.at ? (Date.now() - R.at) / 1000 : null)}Sıralamadaki yerin (zincirden hesap)</h3>
     <div class="seg seg-sm">${[["today", "Bugün (UTC)"], ["d1", "24 sa"], ["d7", "7 gün"]].map(([k, t]) => `<button data-rlwin="${k}" class="${R.win === k ? "on" : ""}">${t}</button>`).join("")}</div>
@@ -133,18 +151,20 @@ function lbHtml(W) { const { L, tot } = board(R.win); const mine = new Set(W.map
       <div class="stat"><div class="k">İlk 50 / ilk 100 sınırı</div><div class="v sm">${at(50)}</div><div class="d">ilk 100: ${at(100)}</div></div></div>
     <div class="scroll mt"><table><tr><th>Cüzdanın</th><th class="r">Sıra</th><th class="r">Hacim</th><th class="r">Pay</th><th class="r">Dilim</th></tr>${rows}</table></div>
     <details class="mt"><summary class="sub">İlk 20 cüzdan</summary><div class="scroll"><table><tr><th>#</th><th>Cüzdan</th><th class="r">Hacim</th><th class="r">Pay</th></tr>
-      ${L.slice(0, 20).map(([k, v], i) => `<tr${mine.has(k) ? ' class="hl"' : ""}><td>${i + 1}</td><td class="mono">0x${k.slice(0, 4)}…${k.slice(-4)}${mine.has(k) ? " (sen)" : ""}</td><td class="r">${PA.usd(v)}</td><td class="r">%${(v / tot * 100).toFixed(2)}</td></tr>`).join("")}</table></div></details>
+      ${L.slice(0, 20).map(([k, v], i) => `<tr${mine.has(k) ? ' class="hl"' : ""}><td>${i + 1}</td><td class="mono">${k.startsWith("0x") ? esc(k) : `0x${k.slice(0, 4)}…${k.slice(-4)}`}${mine.has(k) ? " (sen)" : ""}</td><td class="r">${PA.usd(v)}</td><td class="r">%${(v / tot * 100).toFixed(2)}</td></tr>`).join("")}</table></div></details>
     <p class="sub">Tüm Rialto yönlendiricilerinin swap kayıtları gönderen cüzdana göre toplanır. Rialto'nun resmi sıralaması dönem tanımı, fiyatlama ya da kendi kendine işlem süzgeci yüzünden biraz farklı olabilir; saatler UTC, kova 1 saat.</p>`; }
 
 function draw() { const box = $("#rialtoBox"); if (!box) return;
-  const W = wallets(); const all = W.flatMap(w => (st.w[w.address]?.sw || []).map(s => Object.assign({ w: w.address }, s)));
-  const T = sums(all); const age = R.at ? (Date.now() - R.at) / 1000 : null;
+  const W = wallets(); const all = W.flatMap(w => swOf(w.address).map(s => Object.assign({ w: w.address }, s)));
+  const T = sums(all); const age = R.at && !R.err ? (Date.now() - R.at) / 1000 : useSrv() ? Math.min(250, (Date.now() - SV.d.asOf) / 1000) : null;
   const days = []; for (let k = 13; k >= 0; k--) { const d0 = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() - k); days.push({ d0, v: 0, c: 0 }); }
   for (const s of all) { const d = days.find(x => s.t >= x.d0 && s.t < x.d0 + 86400e3); if (d) { d.v += val(s); d.c++; } }
   const mx = Math.max(1, ...days.map(d => d.v)); const refPct = Math.min(100, T.d30 / REF * 100);
   box.innerHTML = `<div class="flex"><div><h2 style="margin:0">${dot(age)}Rialto · Robinhood Chain</h2><div class="sub">Puan sistemi yok; yalnızca swap hacmi. Hacim zincirden, Rialto yönlendiricisinin swap kayıtlarından (${st.rs || 4} sözleşme) hesaplanır. Saatler UTC.</div></div>
     <span><button class="btn sm" data-rl="scan">${R.busy ? "Taranıyor…" : "Yenile"}</button> <a class="btn sm" href="https://app.rialto.xyz/leaderboard" target="_blank" rel="noopener">Sıralama ↗</a></span></div>
-    ${R.err ? `<div class="note mt"><b class="neg">Robinhood zinciri okunamadı.</b> <span class="sub">${esc(R.err)}</span><br>
+    ${R.err && useSrv() ? `<div class="note mt"><b>Sunucu yedeği kullanılıyor</b> · son güncelleme ${ago(SV.d.asOf)} önce (saatte bir; ${PA.num(SV.d.swaps7d || 0, 0)} swap, 7 gün).${Object.keys(SV.w).length ? "" : " Cüzdanının kendi hacmi için adresinin GitHub'daki RISEX_WALLETS gizli ayarında olması gerekir."}
+      <details><summary class="sub">Telefondan zincir neden okunamıyor?</summary><span class="sub">${esc(R.err)}. Mobil ağ ya da Cloudflare isteği engelliyor olabilir; Wi-Fi ↔ mobil veri değiştirmek ya da aşağıya kendi Robinhood Chain RPC adresini girmek canlı (saniyelik) veriyi geri getirir. 30 sn'de bir yeniden denenir.</span></details></div>`
+    : R.err ? `<div class="note mt"><b class="neg">Robinhood zinciri okunamadı.</b> <span class="sub">${esc(R.err)}</span><br>
       <span class="sub">Hiçbir sunucu yanıt vermedi. "Failed to fetch" genelde ağın ya da Cloudflare'in isteği engellediği anlamına gelir. Wi-Fi ↔ mobil veri değiştirmeyi dene. Olmazsa ücretsiz bir Robinhood Chain RPC adresi (ör. Alchemy, dRPC) alıp aşağıya gir. Adres yalnızca bu cihazda tutulur. 30 sn'de bir yeniden denenir.</span></div>` : ""}
     ${!W.length ? '<p class="sub mt">EVM cüzdanı yok. Aşağıdan ekle ya da Cüzdanlar sekmesine EVM adresini gir.</p>' : `
     <div class="grid g4 mt">
@@ -155,7 +175,7 @@ function draw() { const box = $("#rialtoBox"); if (!box) return;
     <div class="mt"><div class="sub">Referans ücret payı eşiği (10.000 $ hacim): ${PA.usd(T.d30)} / ${PA.usd(REF)} · %${refPct.toFixed(1)} <span class="sub">(son 30 gün; daha eski hacim taranmaz)</span></div>
       <div style="height:8px;border-radius:4px;background:var(--line,#8883);overflow:hidden;margin-top:4px"><div style="height:100%;width:${refPct}%;background:#22c55e"></div></div></div>
     <div class="scroll mt"><table><tr><th>Cüzdan</th><th class="r">24 sa</th><th class="r">7 gün</th><th class="r">30 gün</th><th class="r">Swap (30 g)</th><th class="r">Son swap</th></tr>
-      ${W.map(w => { const o = sums(st.w[w.address]?.sw || []); return `<tr><td>${esc(w.label ? w.label + " · " : "")}<span class="mono">${short(w.address)}</span></td><td class="r">${PA.usd(o.d1)}</td><td class="r">${PA.usd(o.d7)}</td><td class="r"><b>${PA.usd(o.d30)}</b></td><td class="r">${o.c30}</td><td class="r">${o.last ? ago(o.last) : st.w[w.address] ? "yok" : "taranıyor"}</td></tr>`; }).join("")}</table></div>
+      ${W.map(w => { const o = sums(swOf(w.address)); return `<tr><td>${esc(w.label ? w.label + " · " : "")}<span class="mono">${short(w.address)}</span></td><td class="r">${PA.usd(o.d1)}</td><td class="r">${PA.usd(o.d7)}</td><td class="r"><b>${PA.usd(o.d30)}</b></td><td class="r">${o.c30}</td><td class="r">${o.last ? ago(o.last) : st.w[w.address] ? "yok" : "taranıyor"}</td></tr>`; }).join("")}</table></div>
     <h3 class="mt">Gün gün (UTC, son 14 gün)</h3>
     <div style="display:flex;align-items:flex-end;gap:3px;height:70px">${days.map(d => `<div title="${new Date(d.d0).toISOString().slice(5, 10)}: ${PA.usd(d.v)} · ${d.c} swap" style="flex:1;background:${d.v ? "#6366f1" : "var(--line,#8883)"};height:${Math.max(3, d.v / mx * 100)}%;border-radius:2px"></div>`).join("")}</div>
     <div class="flex sub"><span>${new Date(days[0].d0).toISOString().slice(5, 10)}</span><span>bugün</span></div>

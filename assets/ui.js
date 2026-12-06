@@ -79,6 +79,7 @@ function sync() {
 }
 document.addEventListener("click", e => {
   const bn = e.target.closest("[data-bn]"); if (bn) { if (bn.dataset.bn === "__menu") { sheet.hidden ? openSheet() : closeSheet(); } else { closeSheet(); go(bn.dataset.bn); } return; }
+  const hl = e.target.closest("#homeLink"); if (hl) { e.preventDefault(); closeSheet(); document.querySelectorAll("#sdModal,#assetModal").forEach(m => { if (!m.hidden) m.querySelector("#sdClose,#avClose")?.click(); }); go("panel"); return; }
   const ts = e.target.closest("[data-ts]"); if (ts) { closeSheet(); go(ts.dataset.ts); return; }
   if (e.target.closest("[data-tsx]") || e.target === sheet) closeSheet();
 });
@@ -90,6 +91,7 @@ function header() {
 }
 function init() {
   decorate(); header(); build(); sync();
+  setInterval(() => { if (bar && !bar.isConnected) document.body.appendChild(bar); if (sheet && !sheet.isConnected) document.body.appendChild(sheet); }, 2000);
   const nav = $("#tabs"); if (nav) new MutationObserver(() => { decorate(); sync(); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

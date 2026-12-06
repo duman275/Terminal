@@ -1,25 +1,22 @@
-"""Bir kerelik keşif: Variational hazine adresi ve gösterge panosu veri kaynakları; Hypurrscan TWAP uçları. Sonra silinir."""
+"""Bir kerelik keşif (2): Variational hazine bağlamı, Arbitrum bakiyeleri, Lighter metrikleri. Sonra silinir."""
 import re, json, urllib.request
-UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/130", "Accept": "*/*"}
-def get(u, n=3_000_000):
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/130", "Accept": "*/*", "Content-Type": "application/json"}
+def get(u, body=None, n=3_000_000):
     try:
-        r = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30); return r.status, r.read(n).decode("utf-8", "replace")
+        r = urllib.request.urlopen(urllib.request.Request(u, data=json.dumps(body).encode() if body else None, headers=UA), timeout=30); return r.status, r.read(n).decode("utf-8", "replace")
     except Exception as e: return str(e)[:80], ""
-for site in ["https://www.variational.money/", "https://variationalbuybackdashboard.vercel.app/"]:
-    st, h = get(site); print("==", site, st, len(h))
-    js = sorted(set(re.findall(r'(?:src|href)="([^"]+\.js[^"]*)"', h)))
-    texts = [h]
-    for j in js[:40]:
-        u = j if j.startswith("http") else site.rstrip("/") + "/" + j.lstrip("/")
-        s2, t = get(u); texts.append(t)
-    allt = "\n".join(texts)
-    for m in sorted(set(re.findall(r"0x[0-9a-fA-F]{40}", allt))):
-        i = allt.find(m); print("ADR", m, "|", re.sub(r"\s+", " ", allt[max(0, i - 90):i + 50]))
-    for m in sorted(set(re.findall(r"https?://[a-zA-Z0-9.\-]+(?:/[a-zA-Z0-9_\-./{}?=&]*)?", allt))):
-        if not re.search(r"(fonts|w3\.org|schema|reactjs|nextjs|vercel\.com/docs|github\.com/vercel|mozilla)", m): print("URL", m[:140])
-st, t = get("https://t.me/s/variational_io?q=treasury"); print("== telegram", st)
-for m in re.findall(r'tgme_widget_message_text[^>]*>(.*?)</div>', t, re.S)[-12:]:
-    s = re.sub(r"<[^>]+>", " ", m); s = re.sub(r"\s+", " ", s)
-    if re.search(r"treasur|revenue|0x", s, re.I): print("TG", s[:400])
-for u in ["https://api.hypurrscan.io/twap/*", "https://api.hypurrscan.io/twap/HYPE", "https://api.hypurrscan.io/twapsLive", "https://api.hypurrscan.io/tokenTwaps/HYPE"]:
-    st, t = get(u, 4000); print("HS", u, st, t[:300].replace("\n", " "))
+st, h = get("https://www.variational.money/")
+t = re.sub(r"<script[^>]*>.*?</script>", " ", h, flags=re.S); txt = re.sub(r"<[^>]+>", " ", t); txt = re.sub(r"\s+", " ", txt)
+for m in re.finditer(r"(?i)treasur|buyback|revenue|burn|OLP vault", txt):
+    pass
+for kw in ["Treasury", "treasury wallet", "Daily revenue", "buyback", "Buyback", "OLP", "burn"]:
+    for m in list(re.finditer(re.escape(kw), txt))[:4]: print("CTX", kw, "|", txt[max(0, m.start() - 160):m.start() + 220])
+for a in ["0x5e91b40467fb8902c46a7b6cb90482363188d645", "0x054d5A7856D88Ed44C78D4027A555f5eC6E55f8d", "0x0F820B9afC270d658a9fD7D16B1Bdc45b70f074C", "0x74bbbb0e7f0bad6938509dd4b556a39a4db1f2cd", "0x84be56470d45b7f6629a66a219a38681f6ba6172"]:
+    i = h.find(a); print("HCTX", a[:10], "|", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h[max(0, i - 700):i + 200]))[-500:])
+    st, r = get("https://arb1.arbitrum.io/rpc", {"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", "data": "0x70a08231" + "0" * 24 + a[2:].lower()}, "latest"]})
+    try: print("BAL", a[:10], int(json.loads(r)["result"], 16) / 1e6)
+    except Exception as e: print("BAL", a[:10], st, r[:100])
+for k in ["volume", "fees", "revenue", "buyback", "buybacks", "open_interest", "tvl", "lit_burn", "treasury"]:
+    st, r = get(f"https://api.rh.lighter.xyz/api/v1/exchangeMetrics?period=all&kind={k}", n=1500); print("LM", k, st, r[:300].replace("\n", " "))
+for k in ["d", "w", "m"]:
+    st, r = get(f"https://mainnet.zklighter.elliot.ai/api/v1/exchangeMetrics?period={k}&kind=volume", n=600); print("LM2", k, st, r[:200])

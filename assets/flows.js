@@ -145,7 +145,7 @@ function renderDuygu() {
   $("#dgCards").innerHTML = Object.entries(S).map(([k, v]) => `<div class="card">
     <div class="flex"><h3 style="margin:0">${SNAMES[k]}</h3><span class="pill ${PA.sentClass(v.score)}">${v.score ?? "—"} · ${PA.sentLabel(v.score)}</span></div>
     ${PA.meter(v.score == null ? null : v.score / 100)}
-    <div class="scroll"><table class="compact">${v.comps.map(c => `<tr><td style="overflow-wrap:anywhere">${esc(c.label)}<div class="sub">${esc(c.note || "")}</div></td><td class="r">${c.val == null ? "—" : esc(String(c.val))}</td><td class="r"><span class="pill ${PA.sentClass(c.score)}">${c.score ?? "—"}</span></td></tr>`).join("")}</table></div>
+    <div class="scroll"><table class="compact">${v.comps.map(c => `<tr><td style="width:55%;min-width:120px;white-space:normal">${esc(c.label)}<div class="sub">${esc(c.note || "")}</div></td><td class="r" style="white-space:normal;font-size:12px">${c.val == null ? "—" : esc(String(c.val))}</td><td class="r" style="white-space:nowrap"><span class="pill ${PA.sentClass(c.score)}">${c.score ?? "—"}</span></td></tr>`).join("")}</table></div>
     ${M.intel?.sentiment?.[k]?.summary ? `<p class="sub">${esc(M.intel.sentiment[k].summary)}</p>` : ""}</div>`).join("");
   // Balinalar
   const W = F.whales || M.markets?.whales; const agg = PA.whaleAgg();

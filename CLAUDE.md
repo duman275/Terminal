@@ -263,3 +263,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v246:** Winning Circle X kartına Selma (@WinC300R) ve Ramazan Fatih Topuz (@traderRFT) eklendi (kullanıcı verdi). Düğmeler: Efe Bulduk, Efe Gençelli, Selma, Ramazan Topuz, Winning Circle; `.seg` telefonda yatay kayar.
 
 **v247:** WC X akışı otomatik yüklenmez ("Rate limit exceeded": X, girişsiz gömülü akışa saatte çok az istek veriyor): her hesapta "Paylaşımları burada yükle" düğmesi (`data-wcxload`, oturumda yüklenen hesaplar `xLoaded`), üstte profili X'te açan düğme.
+
+**v248:** WC X kartında gömülü X akışı kaldırıldı (kullanıcının telefonunda X'e giriş yapılıyken de yüklenmedi: girişsiz istek sınırı + tarayıcı gömülü çerçevede X oturumunu kullanmıyor). Yerine 5 kişi kartı (`XP`: efebulduk, Gencelli_Eng, WinC300R, traderRFT, WinC300), her biri doğrudan x.com profilini (telefonda X uygulaması) açar.

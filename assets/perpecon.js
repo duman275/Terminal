@@ -79,10 +79,10 @@ function model(k) {
     const daily = (T.daily || []).map(([d, v]) => [Date.parse(d), v]); const eod = T.eod || [];
     const yEod = eod.filter(z => z[0] < day(Date.now())).slice(-1)[0]?.[1]; const bal = vt?.bal ?? T.bal;
     const today = vt && yEod != null ? vt.bal - yEod : T.today; const full = daily.filter(z => day(z[0]) < day(Date.now()));
-    let last = full.slice(-1)[0]?.[1] ?? null; const nd = full.slice(-30).length; let d30 = nd ? full.slice(-30).reduce((s, z) => s + z[1], 0) / nd * 30 : null; let est = false;
+    let last = full.slice(-1)[0]?.[1] ?? null; const nd = full.slice(-30).length; let d30 = nd ? full.slice(-30).reduce((s, z) => s + z[1], 0) / nd * 30 : null; let est = false; const w7 = full.slice(-7); const t7 = w7.length ? w7.reduce((s, z) => s + z[1], 0) / w7.length : null;
     if (last == null && today != null && today > 0) { const h = (Date.now() - Date.parse(day(Date.now()))) / 3600e3; if (h >= 1) { last = today / h * 24; d30 = last * 30; est = true; } }   /* tam gün yoksa bugünkü hızdan tahmin */   /* 30 günden az veri varsa ortalama × 30 */ const share = T.share || 0.2;
     return { k, name: "Variational", tok: "VAR", px, circ, tot, mcap: circ && px ? circ * px : null, fdv: px ? px * tot : null, pre: !tk.listed,
-      fees1: last != null ? last / share : null, fees30: d30 ? d30 / share : null, rev1: last, rev30: d30, hold1: last, hold30: d30, today, todayGross: today != null ? today / share : null,
+      fees1: t7 != null ? t7 / share : null, fees30: t7 != null ? t7 / share * 30 : null, t7, rev1: last != null ? last / share : null, rev30: d30 ? d30 / share : null, hold1: last, hold30: d30, today, todayGross: today != null ? today / share : null,
       est, holdCh: daily, revCh: daily, bbTok1: last && px ? last / px : null, bbTok30: d30 && px ? d30 / px : null, nd, bbNote: `Hazine girişinin %100'ü VAR geri alım + yakım için ayrılıyor (TGE sonrası; henüz uygulanmadı). Hazine = işlem makasının %${Math.round(share * 100)}'i`,
       tre: [["Protokol hazinesi (USDC)", bal]], vol: om.vol24 ?? M.var?.omni?.vol24, oi: om.oi ?? M.var?.omni?.oi, liveAt: vt?.at, src: "Arbitrum hazine cüzdanı · Variational API" }; }
 }
@@ -101,12 +101,12 @@ function card(k) { const m = model(k); if (!m) return ""; const px = m.px;
   const age = m.liveAt ? (Date.now() - m.liveAt) / 1000 : null;
   return `<div class="flex"><h2 style="margin:0">${dot(age)}${esc(m.name)} · gelir, hazine ve geri alım</h2><span class="sub">${esc(m.src)}${age != null ? ` · ${Math.round(age)} sn önce` : ""}</span></div>
     <div class="grid g4 mt">
-      ${stat("Günlük gelir (protokol)", b(m.rev1), `${m.est ? "bugünkü hızdan tahmin · " : ""}30 gün ${b(m.rev30)} · yıllık ≈ ${b(rv)}`, null, "pos")}
-      ${stat(k === "var" ? "Günlük işlem makası (tahmini)" : "Günlük ücret", b(m.fees1), `30 gün ${b(m.fees30)} · yıllık ≈ ${b(fe)}`)}
-      ${stat("Token sahiplerine (geri alım)", b(m.hold1), `30 gün ${b(m.hold30)} · yıllık ≈ ${b(yr)}`, esc(m.bbNote))}
+      ${stat(k === "var" ? "Günlük gelir (toplam işlem makası)" : "Günlük gelir (protokol)", b(m.rev1), `${m.est ? "bugünkü hızdan tahmin · " : ""}30 gün ${b(m.rev30)} · yıllık ≈ ${b(rv)}`, null, "pos")}
+      ${k === "var" ? stat("Son 7 gün ortalaması", b(m.fees1) + "/gün", `makas · yıllık ≈ ${b(m.fees1 != null ? m.fees1 * 365 : null)}<br>hazineye ${b(m.t7)}/gün · yıllık ≈ ${b(m.t7 != null ? m.t7 * 365 : null)}`, null, "pos") : stat("Günlük ücret", b(m.fees1), `30 gün ${b(m.fees30)} · yıllık ≈ ${b(fe)}`)}
+      ${stat(k === "var" ? "Hazineye giden (%20 · geri alım)" : "Token sahiplerine (geri alım)", b(m.hold1), `30 gün ${b(m.hold30)} · yıllık ≈ ${b(yr)}`, esc(m.bbNote))}
       ${stat("Hazine", b(treT), m.tre.map(z => `${esc(z[0])} ${b(z[1])}`).join(" · "))}
     </div>
-    ${k === "var" ? `<p class="sub mt">${m.today != null ? `Bugün (UTC, şu ana kadar) hazineye giriş <b>${b(m.today)}</b> · ima edilen işlem makası ${b(m.todayGross)}. ` : ""}Hazine bakiyesi canlı (Arbitrum, 60 sn). Günlük gelir = hazinenin UTC gün sonu bakiye farkı; ${m.nd != null && m.nd < 30 ? `şimdilik ${m.nd} günlük veri var (herkese açık Arbitrum sunucusu yalnızca son ~2 günün geçmiş bakiyesini veriyor), 30 gün değerleri bu günlerin ortalamasından. Seri her gün uzar.` : "son 30 gün."}</p>` : ""}
+    ${k === "var" ? `<p class="sub mt">${m.today != null ? `Bugün (UTC, şu ana kadar) hazineye giriş <b>${b(m.today)}</b> · ima edilen işlem makası ${b(m.todayGross)}. ` : ""}Hazine bakiyesi canlı (Arbitrum, 60 sn). Hazineye giden = hazinenin UTC gün sonu bakiye farkı; toplam işlem makası = bunun 5 katı (hazine makasın %20'sini alır, gerisi OLP kasasına). ${m.nd != null && m.nd < 30 ? `şimdilik ${m.nd} günlük veri var (herkese açık Arbitrum sunucusu yalnızca son ~2 günün geçmiş bakiyesini veriyor), 30 gün değerleri bu günlerin ortalamasından. Seri her gün uzar.` : "son 30 gün."}</p>` : ""}
     <div class="grid g4 mt">
       ${stat("24 sa hacim", b(m.vol), m.vol && val ? `${valLbl === "FDV" ? "FDV'nin" : "piyasa değerinin"} %${n(m.vol / val * 100, 1)}'i` : "")}
       ${stat("Açık pozisyon (OI)", b(m.oi), m.oi && m.vol ? `OI/hacim ${n(m.oi / m.vol, 2)}` : "")}

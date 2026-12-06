@@ -41,6 +41,16 @@ function render(force) {
   if (!W) { a.innerHTML = b.innerHTML = c.innerHTML = '<div class="sub">Yükleniyor…</div>'; return; }
   a.innerHTML = brief(W); b.innerHTML = blog(W); c.innerHTML = ind(W);
 }
-PA.renderWc = render;
-document.addEventListener("click", e => { const b = e.target.closest("[data-wcday]"); if (b) { day = +b.dataset.wcday; render(true); } });
+/* X paylaşımları: X'in kendi çerçevesi (sunucunun X akışı Efe için aylar önceki paylaşımları döndürüyor) */
+let xh = "efebulduk";
+function xRender(force) {
+  const box = $("#wcX"); if (!box || (!force && box.dataset.h === xh)) return; box.dataset.h = xh; box.innerHTML = "";
+  box.insertAdjacentHTML("beforeend", `<a class="btn" style="display:block;text-align:center;margin-bottom:8px" href="https://x.com/${esc(xh)}" target="_blank" rel="noopener">En yeni paylaşımlar için @${esc(xh)} profilini X'te aç ↗</a>`);
+  box.appendChild(PA.frame(`https://syndication.twitter.com/srv/timeline-profile/screen-name/${encodeURIComponent(xh)}?dnt=true&theme=${PA.themeName?.() || "light"}&chrome=noheader%20nofooter&lang=tr`, 620));
+  box.insertAdjacentHTML("beforeend", `<div class="sub mt"><a href="https://x.com/${esc(xh)}" target="_blank" rel="noopener">@${esc(xh)} X'te aç ↗</a> · Bu kutu X'in kendi gömülü akışıdır; X, giriş yapmamış gömülü akışlarda en yeni yerine "öne çıkan" (bazen aylar önceki) paylaşımları gösteriyor ve bunu değiştirmek mümkün değil. En güncel için üstteki düğme.</div>`);
+}
+PA.renderWc = () => { render(); xRender(); };
+document.addEventListener("click", e => { const x = e.target.closest("[data-wcx]");
+  if (x) { xh = x.dataset.wcx; x.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === x)); xRender(true); return; }
+  const b = e.target.closest("[data-wcday]"); if (b) { day = +b.dataset.wcday; render(true); } });
 })();

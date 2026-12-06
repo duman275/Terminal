@@ -297,6 +297,25 @@ function hist(rows) {
       <td class="r"><a href="${r.btc ? "https://mempool.space/tx/" : "https://etherscan.io/tx/"}${esc(r.h)}" target="_blank" rel="noopener">${PA.num(r.amt, r.amt < 1 ? 4 : 2)} ${esc(r.sym)}</a></td><td class="r">${r.usd ? PA.big(r.usd) : "—"}</td><td>${cp ? who(cp, nm) : "—"}</td></tr>`; }).join("")}</table></div>`;
 }
 
+/* ---------- Hızlı sorgu: ünlü cüzdanlar (herkese açık, kaynakla doğrulanmış) + kullanıcının kendi listesi (yalnızca cihazda, pa-trq-fav) ---------- */
+const FAMOUS = [["Satoshi (genesis)", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"], ["vitalik.eth", "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"],
+  ["Loracle (Hyperliquid)", "0x8def9f50456c6c4e37fa5d3d57f108ed23992dae"], ["Binance 8", "0xF977814e90dA44bFA03b6295A0616a897441aceC"], ["Binance soğuk BTC", "34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo"]];
+const FK = "pa-trq-fav";
+const favs = () => { try { const a = JSON.parse(localStorage.getItem(FK) || "[]"); return Array.isArray(a) ? a.filter(x => Array.isArray(x) && x[1]) : []; } catch { return []; } };
+const favSave = a => { try { localStorage.setItem(FK, JSON.stringify(a)); } catch { } };
+function favHtml() {
+  const link = ([n, a], i) => `<a href="#" data-trq="${esc(a)}" title="${esc(a)}">${esc(n)}</a>${i != null ? ` <a href="#" data-trfdel="${i}" title="Listemden çıkar" aria-label="Çıkar">×</a>` : ""}`;
+  const mine = favs(), own = (PA.S.wallets || []).slice(0, 4).map(w => [w.name || w.label || "Cüzdanım", w.address]);
+  return `<div><b>Ünlü cüzdanlar:</b> ${FAMOUS.map(x => link(x)).join(" · ")}</div>
+    <div class="mt"><b>Listem:</b> ${mine.length ? mine.map((x, i) => link(x, i)).join(" · ") : '<span class="sub">boş — sorguladığın adresi aşağıdan ad vererek ekle</span>'}${own.length ? " · " + own.map(x => link(x)).join(" · ") : ""}</div>
+    <div class="row mt" style="gap:6px;flex-wrap:wrap"><input id="trFavName" placeholder="Ad (ör. dimethylether)" style="width:170px" autocomplete="off"><button class="btn sm" id="trFavAdd">Kutudaki adresi listeme ekle</button></div>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#trFavAdd")) { const a = ($("#trQ")?.value || "").trim(), n = ($("#trFavName")?.value || "").trim();
+    if (!/^(0x[0-9a-fA-F]{40}|bc1[0-9a-z]{20,90}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(a)) return PA.toast?.("Önce üstteki kutuya geçerli bir adres yaz");
+    const l = favs().filter(x => x[1].toLowerCase() !== a.toLowerCase()); l.push([n || a.slice(0, 6) + "…" + a.slice(-4), a]); favSave(l.slice(-30)); const f = $("#trFav"); if (f) f.innerHTML = favHtml(); return; }
+  const d = e.target.closest("[data-trfdel]"); if (d) { e.preventDefault(); const l = favs(); l.splice(+d.dataset.trfdel, 1); favSave(l); const f = $("#trFav"); if (f) f.innerHTML = favHtml(); }
+});
 /* ---------- Sekme ---------- */
 function render() {
   const el = $("#trBox"); if (!el) return;
@@ -304,7 +323,7 @@ function render() {
     el.innerHTML = `<div class="card"><h2>ETF giriş ve çıkışları</h2><div id="trEtf"></div></div>
       <div class="card mt"><h2>Cüzdan sorgula</h2>
         <div class="row" style="flex-wrap:nowrap"><input id="trQ" placeholder="EVM 0x…, Bitcoin bc1…/1…/3… veya Solana adresi" style="flex:1" autocomplete="off" spellcheck="false"><button class="btn pri" id="trQBtn">Sorgula</button></div>
-        <div class="sub mt">Hızlı: ${[["Binance 8", "0xF977814e90dA44bFA03b6295A0616a897441aceC"], ["Binance soğuk BTC", "34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo"], ["vitalik.eth", "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"], ...(PA.S.wallets || []).slice(0, 4).map(w => [w.name || w.label || "Cüzdanım", w.address])].map(([n, a]) => `<a href="#" data-trq="${esc(a)}">${esc(n)}</a>`).join(" · ")}</div>
+        <div class="sub mt" id="trFav">${favHtml()}</div>
         <div id="trQOut" class="mt"></div>
         <p class="sub">EVM adreslerinde Ethereum bakiyeleri ve transfer geçmişi (Blockscout), Hyperliquid ve Lighter pozisyonları; Bitcoin'de mempool.space; Solana'da bakiyeler ve son işlemler gösterilir. Listedeki herhangi bir adrese dokununca o cüzdan sorgulanır.</p></div>
       <div class="card mt"><div class="flex"><h2 style="margin:0">Balina transferleri (canlı)</h2><button class="btn sm" id="trClear">Temizle</button></div>

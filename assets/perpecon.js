@@ -12,7 +12,7 @@ const dot = age => `<span class="livedot${age == null || age > 300 ? " off" : ag
 const E = PA.econ = PA.econ || { L: {}, at: {}, live: {} };
 const LTA = "https://mainnet.zklighter.elliot.ai/api/v1";
 const VTRE = "0x5e91b40467fb8902c46a7b6cb90482363188d645", USDC_ARB = "0xaf88d065e77c8cc2239327c5edb3a432268e5831";
-const ARB = ["https://arb1.arbitrum.io/rpc", "https://arbitrum-one-rpc.publicnode.com", "https://arbitrum.drpc.org"];
+const ARB = ["https://arb1.arbitrum.io/rpc", "https://arbitrum-one-rpc.publicnode.com", "https://arbitrum.drpc.org", "https://arbitrum-one.public.blastapi.io", "https://arb-pokt.nodies.app"];
 const post = (url, body) => PA.getJSON(url, { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const fresh = (k, ms) => E.at[k] && Date.now() - E.at[k] < ms;
 const day = t => new Date(t).toISOString().slice(0, 10);
@@ -79,16 +79,17 @@ function model(k) {
     const daily = (T.daily || []).map(([d, v]) => [Date.parse(d), v]); const eod = T.eod || [];
     const yEod = eod.filter(z => z[0] < day(Date.now())).slice(-1)[0]?.[1]; const bal = vt?.bal ?? T.bal;
     const today = vt && yEod != null ? vt.bal - yEod : T.today; const full = daily.filter(z => day(z[0]) < day(Date.now()));
-    const last = full.slice(-1)[0]?.[1] ?? null; const nd = full.slice(-30).length; const d30 = nd ? full.slice(-30).reduce((s, z) => s + z[1], 0) / nd * 30 : null;   /* 30 günden az veri varsa ortalama × 30 */ const share = T.share || 0.2;
+    let last = full.slice(-1)[0]?.[1] ?? null; const nd = full.slice(-30).length; let d30 = nd ? full.slice(-30).reduce((s, z) => s + z[1], 0) / nd * 30 : null; let est = false;
+    if (last == null && today != null && today > 0) { const h = (Date.now() - Date.parse(day(Date.now()))) / 3600e3; if (h >= 1) { last = today / h * 24; d30 = last * 30; est = true; } }   /* tam gün yoksa bugünkü hızdan tahmin */   /* 30 günden az veri varsa ortalama × 30 */ const share = T.share || 0.2;
     return { k, name: "Variational", tok: "VAR", px, circ, tot, mcap: circ && px ? circ * px : null, fdv: px ? px * tot : null, pre: !tk.listed,
       fees1: last != null ? last / share : null, fees30: d30 ? d30 / share : null, rev1: last, rev30: d30, hold1: last, hold30: d30, today, todayGross: today != null ? today / share : null,
-      holdCh: daily, revCh: daily, bbTok1: last && px ? last / px : null, bbTok30: d30 && px ? d30 / px : null, nd, bbNote: `Hazine girişinin %100'ü VAR geri alım + yakım için ayrılıyor (TGE sonrası; henüz uygulanmadı). Hazine = işlem makasının %${Math.round(share * 100)}'i`,
+      est, holdCh: daily, revCh: daily, bbTok1: last && px ? last / px : null, bbTok30: d30 && px ? d30 / px : null, nd, bbNote: `Hazine girişinin %100'ü VAR geri alım + yakım için ayrılıyor (TGE sonrası; henüz uygulanmadı). Hazine = işlem makasının %${Math.round(share * 100)}'i`,
       tre: [["Protokol hazinesi (USDC)", bal]], vol: om.vol24 ?? M.var?.omni?.vol24, oi: om.oi ?? M.var?.omni?.oi, liveAt: vt?.at, src: "Arbitrum hazine cüzdanı · Variational API" }; }
 }
 async function load(k) { const jobs = [];
   if (k === "hype" || k === "all") jobs.push(llama("hyperliquid"), hlLive(), hlTwap());
   if (k === "lit" || k === "all") jobs.push(llama("lighter"), litLive(), litSlow());
-  if (k === "var" || k === "all") jobs.push(varLive());
+  if (k === "var" || k === "all") jobs.push(varLive(), PA.vomFetch?.());
   await Promise.all(jobs); }
 
 /* ---------- çizim ---------- */
@@ -100,7 +101,7 @@ function card(k) { const m = model(k); if (!m) return ""; const px = m.px;
   const age = m.liveAt ? (Date.now() - m.liveAt) / 1000 : null;
   return `<div class="flex"><h2 style="margin:0">${dot(age)}${esc(m.name)} · gelir, hazine ve geri alım</h2><span class="sub">${esc(m.src)}${age != null ? ` · ${Math.round(age)} sn önce` : ""}</span></div>
     <div class="grid g4 mt">
-      ${stat("Günlük gelir (protokol)", b(m.rev1), `30 gün ${b(m.rev30)} · yıllık ≈ ${b(rv)}`, null, "pos")}
+      ${stat("Günlük gelir (protokol)", b(m.rev1), `${m.est ? "bugünkü hızdan tahmin · " : ""}30 gün ${b(m.rev30)} · yıllık ≈ ${b(rv)}`, null, "pos")}
       ${stat(k === "var" ? "Günlük işlem makası (tahmini)" : "Günlük ücret", b(m.fees1), `30 gün ${b(m.fees30)} · yıllık ≈ ${b(fe)}`)}
       ${stat("Token sahiplerine (geri alım)", b(m.hold1), `30 gün ${b(m.hold30)} · yıllık ≈ ${b(yr)}`, esc(m.bbNote))}
       ${stat("Hazine", b(treT), m.tre.map(z => `${esc(z[0])} ${b(z[1])}`).join(" · "))}

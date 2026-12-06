@@ -206,16 +206,22 @@ PA.liveChart = cfg => {
   const alive = () => PA.curTab?.() === cfg.tab && !document.hidden;
   async function load(force) {
     if (!force && S.c.length && Date.now() - S.at < 120e3) return; const [ms, , days] = RES[S.res];
+    if (cfg.candles) { try { const c = await cfg.candles(S.res, ms, days); if (c?.length) { S.c = c.slice(-400); S.at = Date.now(); return; } } catch { } }   /* özel kaynak (ör. Lighter), olmazsa Hyperliquid */
     try { const d = await PA.getJSON(HL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "candleSnapshot", req: { coin: cfg.coin, interval: S.res, startTime: Date.now() - days * 864e5, endTime: Date.now() } }) });
       S.c = d.map(k => ({ t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, buy: 0, sell: 0, v: +k.v * +k.c })).slice(-400); S.at = Date.now(); } catch { }
   }
   function onTrade(px, usd, side, src) {
     if (!px || !S.c.length) return; S.src[src] = Date.now(); const ms = RES[S.res][0]; let k = S.c[S.c.length - 1];
     if (Date.now() >= k.t + ms) { k = { t: k.t + Math.floor((Date.now() - k.t) / ms) * ms, o: k.c, h: px, l: px, c: px, buy: 0, sell: 0, v: 0 }; S.c.push(k); if (S.c.length > 400) S.c.shift(); }
-    if (src === "Hyperliquid" || !S.last || Date.now() - S.last > 3000) { k.h = Math.max(k.h, px); k.l = Math.min(k.l, px); k.c = px; }
-    if (src === "Hyperliquid") S.last = Date.now(); k[side] += usd; k.v += usd; tick();
+    const main = cfg.main || "Hyperliquid";
+    if (src === main || !S.last || Date.now() - S.last > 3000) { k.h = Math.max(k.h, px); k.l = Math.min(k.l, px); k.c = px; }
+    if (src === main) S.last = Date.now(); k[side] += usd; k.v += usd; tick();
   }
   function connect() {
+    if (cfg.lighter != null) sock(S.ws, "lt", "wss://mainnet.zklighter.elliot.ai/stream?readonly=true", ws => ws.send(JSON.stringify({ type: "subscribe", channel: "trade/" + cfg.lighter })),
+      m => { if (m.type === "ping") { try { S.ws.lt?.send('{"type":"pong"}'); } catch { } return; } if (m.type === "subscribed/trade") return; for (const x of m.trades || []) if (x.type !== "liquidation") onTrade(+x.price, +x.usd_amount || +x.price * +x.size, x.is_maker_ask ? "buy" : "sell", "Lighter"); }, null, alive);
+    if (cfg.coinbase) sock(S.ws, "cb", "wss://ws-feed.exchange.coinbase.com", ws => ws.send(JSON.stringify({ type: "subscribe", product_ids: [cfg.coinbase], channels: ["matches"] })),
+      m => { if (m.type === "match" || m.type === "last_match") onTrade(+m.price, +m.price * +m.size, m.side === "sell" ? "buy" : "sell", "Coinbase"); }, null, alive);
     sock(S.ws, "hl", "wss://api.hyperliquid.xyz/ws", ws => ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "trades", coin: cfg.coin } })),
       m => { if (m.channel === "trades") for (const x of m.data || []) onTrade(+x.px, +x.px * +x.sz, x.side === "B" ? "buy" : "sell", "Hyperliquid"); }, '{"method":"ping"}', alive);
     if (cfg.bybit) sock(S.ws, "by", "wss://stream.bybit.com/v5/public/spot", ws => ws.send(JSON.stringify({ op: "subscribe", args: ["publicTrade." + cfg.bybit] })),
@@ -233,7 +239,7 @@ PA.liveChart = cfg => {
     PA.drawCandles(cv, C, { digits: dg, res: S.res, levels: (PA.srLevels || {})[cfg.tab] || [] });
     const vis = C.slice(-150); const last = C[C.length - 1].c; const hi = Math.max(...vis.map(k => k.h)), lo = Math.min(...vis.map(k => k.l)); const ch = (last / vis[0].o - 1) * 100;
     const inf = el.querySelector("[data-lcinfo]"); if (inf) inf.innerHTML = `Görünen aralıkta <b class="${ch >= 0 ? "pos" : "neg"}">${ch >= 0 ? "+" : ""}${PA.num(ch, 1)}%</b> · en yüksek ${PA.usd(hi, dg)} · en düşük ${PA.usd(lo, dg)}`;
-    const sr = el.querySelector("[data-lcsrc]"); if (sr) sr.innerHTML = `Mumlar Hyperliquid; son mum anlık: ${["Hyperliquid", ...(cfg.binance ? ["Binance F", "Binance"] : []), ...(cfg.bybit ? ["Bybit"] : []), ...(cfg.okx ? ["OKX"] : [])].map(v => `<span style="color:${VC[v]}">●</span> ${v === "Binance F" ? "Binance vadeli" : v === "Binance" ? "Binance spot" : v} ${S.src[v] && Date.now() - S.src[v] < 60e3 ? "canlı" : "bekleniyor"}`).join(" · ")}.${(PA.srLevels || {})[cfg.tab]?.length ? " Kesikli çizgiler: yeşil destek, kırmızı direnç" + (cfg.tab === "hype" ? ", mavi Destek Fonu maliyeti" : "") + "." : ""} İndikatör seçimi tüm grafiklerde ortaktır.`;
+    const sr = el.querySelector("[data-lcsrc]"); if (sr) sr.innerHTML = `Mumlar ${cfg.candleSrc || "Hyperliquid"}; son mum anlık: ${[...(cfg.lighter != null ? ["Lighter"] : []), "Hyperliquid", ...(cfg.coinbase ? ["Coinbase"] : []), ...(cfg.binance ? ["Binance F", "Binance"] : []), ...(cfg.bybit ? ["Bybit"] : []), ...(cfg.okx ? ["OKX"] : [])].map(v => `<span style="color:${VC[v]}">●</span> ${v === "Binance F" ? "Binance vadeli" : v === "Binance" ? "Binance spot" : v} ${S.src[v] && Date.now() - S.src[v] < 60e3 ? "canlı" : "bekleniyor"}`).join(" · ")}.${(PA.srLevels || {})[cfg.tab]?.length ? " Kesikli çizgiler: yeşil destek, kırmızı direnç" + (cfg.tab === "hype" ? ", mavi Destek Fonu maliyeti" : "") + "." : ""} İndikatör seçimi tüm grafiklerde ortaktır.`;
   }
   PA.onInd(() => draw());
   document.addEventListener("click", async e => { const b = e.target.closest(`[data-lc${cfg.key}]`); if (!b) return; S.res = b.dataset["lc" + cfg.key]; b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); await load(true); draw(); });

@@ -1,10 +1,10 @@
-/* Quantico – Lighter sekmesi: canlı işlem akışı, emir defteri, piyasa istatistikleri (WebSocket), tüm piyasalar tablosu,
+/* Quantico – Lighter sekmesi: LIT canlı grafiği (Lighter + Hyperliquid + Coinbase + Bybit + OKX), emir defteri, piyasa istatistikleri (WebSocket), tüm piyasalar tablosu,
    gelir / hazine / LIT geri alımı ve Hyperliquid–Variational kıyası (perpecon.js). Bağlantı yalnızca sekme açıkken; çıkınca 60 sn sonra kapanır. */
 "use strict";
 (() => {
 const { $, esc } = PA;
 const API = "https://mainnet.zklighter.elliot.ai/api/v1", WSU = "wss://mainnet.zklighter.elliot.ai/stream?readonly=true";
-const K = "pa-lighter-mk";
+const K = "pa-lighter-mk", LIT_ID = 120;
 const T = PA.lighterLive = { id: (() => { try { return +localStorage.getItem(K) || 1; } catch { return 1; } })(), sym: "", trades: [], ask: new Map(), bid: new Map(), st: null, sock: null, fails: 0, at: 0, dirty: false, list: [], listAt: 0, sort: "v" };
 const n = (v, d = 2) => v == null || isNaN(v) ? "—" : PA.num(v, d), b = v => PA.big(v);
 const dot = age => `<span class="livedot${age == null || age > 30 ? " off" : age > 10 ? " warn" : ""}"></span>`;
@@ -57,18 +57,10 @@ function bookHtml() { const asks = [...T.ask].sort((a, c) => a[0] - c[0]).slice(
   const dA = asks.reduce((x, z) => x + z[0] * z[1], 0), dB = bids.reduce((x, z) => x + z[0] * z[1], 0);
   return `<div class="sub" style="display:grid;grid-template-columns:1fr 1fr 1fr;padding:0 8px"><span>Fiyat</span><span class="r">Miktar</span><span class="r">Tutar</span></div>
     ${asks.reverse().map(z => row(z[0], z[1], "a")).join("")}<div class="flex sub" style="padding:4px 8px;border-block:1px solid var(--line,#8883)"><span>makas ${spread != null ? n(spread, 2) + " bp" : "—"}</span><span>alış ${b(dB)} / satış ${b(dA)} (12 kademe)</span></div>${bids.map(z => row(z[0], z[1], "b")).join("")}`; }
-function tapeHtml() { const now = Date.now(), MIN = 10, BIG = 25000;
-  const rows = T.trades.slice(0, 60).map(r => { const k = Math.min(1, Math.log10(Math.max(r.usd, MIN) / MIN) / Math.log10(BIG / MIN * 2)); const ag = Math.round((now - r.t) / 1000);
-    const bg = r.side === "buy" ? `rgba(34,197,94,${0.18 + k * 0.7})` : `rgba(239,68,68,${0.18 + k * 0.7})`;
-    return `<div style="display:grid;grid-template-columns:1fr 1fr 44px;align-items:center;padding:3px 8px;background:${bg};color:#fff;font:${r.usd >= BIG ? "700 14px" : "500 12.5px"} ui-monospace,monospace;border-bottom:1px solid rgba(0,0,0,.15)">
-      <span>${n(r.px, pd(r.px))}${r.liq ? ' <b title="tasfiye">⚡</b>' : ""}</span><span>${r.usd < 1000 ? PA.usd(r.usd, 0) : b(r.usd)}</span><span style="opacity:.7;text-align:right;font-size:10px">${ag < 60 ? ag + "s" : ag < 3600 ? Math.round(ag / 60) + "dk" : Math.round(ag / 3600) + "sa"}</span></div>`; }).join("");
-  const win = ms => { const w = T.trades.filter(t => now - t.t < ms); const bb = w.filter(t => t.side === "buy").reduce((x, t) => x + t.usd, 0), ss = w.filter(t => t.side === "sell").reduce((x, t) => x + t.usd, 0); return [bb, ss]; };
-  const st = [[60e3, "1 dk"], [5 * 60e3, "5 dk"], [3600e3, "1 saat"]].map(([ms, l]) => { const [bb, ss] = win(ms); return `<span>${l}: <b class="pos">${b(bb)}</b> / <b class="neg">${b(ss)}</b> · delta <b class="${PA.cls(bb - ss)}">${b(bb - ss)}</b></span>`; }).join("");
-  return `<div class="flex sub" style="flex-wrap:wrap;gap:10px">${st}</div><div class="mt" style="height:330px;overflow-y:auto;border-radius:8px;background:#1a1a4a">${rows || '<div class="sub" style="padding:10px">İşlem bekleniyor…</div>'}</div>`; }
 function listHtml() { const L = [...T.list].sort((a, c) => T.sort === "oi" ? c.oi - a.oi : T.sort === "chg" ? c.chg - a.chg : c.v - a.v).slice(0, 40);
   const tv = T.list.reduce((x, m) => x + (m.v || 0), 0), toi = T.list.reduce((x, m) => x + (m.oi || 0), 0);
   return `<div class="flex"><h2 style="margin:0">Tüm Lighter piyasaları</h2><span class="seg seg-sm">${[["v", "Hacim"], ["oi", "OI"], ["chg", "Değişim"]].map(([k, l]) => `<button data-ltsort="${k}" class="${T.sort === k ? "on" : ""}">${l}</button>`).join("")}</span></div>
-    <p class="sub">${T.list.length} perp piyasası · toplam 24 sa hacim ${b(tv)} · toplam OI ${b(toi)} · dakikada bir yenilenir. Satıra dokununca canlı akış ve defter o piyasaya geçer.</p>
+    <p class="sub">${T.list.length} perp piyasası · toplam 24 sa hacim ${b(tv)} · toplam OI ${b(toi)} · dakikada bir yenilenir. Satıra dokununca istatistik ve emir defteri o piyasaya geçer.</p>
     <div class="scroll"><table><tr><th>Piyasa</th><th class="r">Fiyat</th><th class="r">24 sa</th><th class="r">Hacim</th><th class="r">Pay</th><th class="r">OI</th></tr>
       ${L.map(m => `<tr data-ltmk="${m.id}" style="cursor:pointer"${m.id === T.id ? ' class="hl"' : ""}><td><b>${esc(m.s)}</b></td><td class="r">${n(m.px, pd(m.px))}</td><td class="r ${PA.cls(m.chg)}">${PA.pct(m.chg, 2)}</td><td class="r">${b(m.v)}</td><td class="r">%${n(m.v / tv * 100, 1)}</td><td class="r">${b(m.oi)}</td></tr>`).join("")}</table></div>`; }
 
@@ -77,12 +69,20 @@ function draw(full) { const root = $("#t-lighter"); if (!root || root.hidden) re
   const chips = ["BTC", "ETH", "LIT", "HYPE", "SOL"].map(s => T.list.find(m => m.s === s)).filter(Boolean);
   const ch = $("#ltChips"); if (ch && (full || !ch.firstChild)) ch.innerHTML = chips.map(m => `<button data-ltmk="${m.id}" class="${m.id === T.id ? "on" : ""}">${esc(m.s)}</button>`).join("") +
     `<select id="ltSel" aria-label="Piyasa seç"><option value="">Diğer…</option>${[...T.list].sort((a, c) => a.s.localeCompare(c.s)).map(m => `<option value="${m.id}" ${m.id === T.id ? "selected" : ""}>${esc(m.s)}</option>`).join("")}</select>`;
-  $("#ltStats").innerHTML = statsHtml(); $("#ltBook").innerHTML = bookHtml(); $("#ltTape").innerHTML = tapeHtml();
+  $("#ltStats").innerHTML = statsHtml(); $("#ltBook").innerHTML = bookHtml();
   if (full || Date.now() - lastFull > 60e3) { lastFull = Date.now(); $("#ltList").innerHTML = listHtml(); }
   T.dirty = false; }
 
+/* LIT canlı grafik: mumlar Lighter LIT perp (market 120; 1 hafta Hyperliquid), son mum tüm borsaların işlemleriyle anlık */
+let chart = null;
+const ltCandles = async (res, ms, days) => { if (res === "1w") return null; const e = Math.floor(Date.now() / 1000), st = e - Math.min(days * 86400, ms / 1000 * 480);
+  const d = await PA.getJSON(`${API}/candles?market_id=${LIT_ID}&resolution=${res}&start_timestamp=${st}&end_timestamp=${e}&count_back=480`);
+  return (d.c || []).map(k => ({ t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, buy: 0, sell: 0, v: +k.V || +k.v * +k.c })); };
+function startChart() { if (!PA.liveChart) return; chart = chart || PA.liveChart({ key: "lt", el: "#ltChart", tab: "lighter", coin: "LIT", lighter: LIT_ID, main: "Lighter", candles: ltCandles, candleSrc: "Lighter (LIT perp)",
+  coinbase: "LIGHTER-USD", bybit: "LITUSDT", okx: "LIT-USDT", digits: 4, res: "1h" }); chart.start(); }
+
 PA.views = PA.views || {};
-PA.views.lighter = async () => { await markets(); if (!T.sym) T.sym = (T.list.find(m => m.id === T.id) || {}).s || "";
+PA.views.lighter = async () => { startChart(); PA.econRender?.("lit", $("#econ-lit")); await markets(); if (!T.sym) T.sym = (T.list.find(m => m.id === T.id) || {}).s || "";
   if (!T.sock) { if (!T.trades.length) try { const r = await PA.getJSON(`${API}/recentTrades?market_id=${T.id}&limit=60`); addTrades(r.trades || []); } catch { } open(); }
   draw(true); PA.econRender?.("lit", $("#econ-lit")); };
 document.addEventListener("click", e => { const r = e.target.closest("[data-ltmk]"); if (r && $("#t-lighter")?.contains(r)) { select(r.dataset.ltmk); return; }

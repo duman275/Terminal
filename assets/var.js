@@ -192,6 +192,7 @@ async function omniFetch() { if (OM.busy || Date.now() - OM.at < 30e3) return; O
     ["https://api.allorigins.win/raw?url=" + encodeURIComponent(VAPI + "/metadata/v2/stats"), "API v2 (aracı)"], ["https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(VAPI + "/metadata/v2/stats"), "API v2 (aracı 2)"]];
   try { for (const [u, l] of OM.via != null ? [tries[OM.via], ...tries.filter((_, i) => i !== OM.via)] : tries) { try { const r = omniNorm(await PA.getJSON(u, { cache: "no-store" })); if (r && (r.top.length || r.vol24)) { OM.d = r; OM.at = Date.now(); OM.src = l; OM.via = tries.findIndex(t => t[0] === u); return; } } catch { } }
     const sv = M.var?.api; if (sv) { OM.d = sv; OM.at = Date.parse(sv.at) || 0; OM.src = "saatlik sunucu verisi"; } else OM.src = "erişilemedi"; } finally { OM.busy = false; omniDraw(); } }
+PA.vomFetch = omniFetch;
 function omniDraw() { const el = $("#vrOmniCard"); if (!el) return; const d = OM.d; const age = OM.at ? Math.round((Date.now() - OM.at) / 1000) : null;
   if (!d) { el.innerHTML = `<h2>Variational Omni · resmi API</h2><p class="sub">${OM.src === "erişilemedi" ? "Variational API'sine bu cihazdan erişilemedi; saatlik sunucu verisi de henüz yok." : "Yükleniyor…"}</p>`; return; }
   if (el.contains(document.activeElement) && document.activeElement.id === "vrOmQ") return;

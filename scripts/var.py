@@ -79,7 +79,7 @@ def omni_api():
 
 TRE = "0x5e91b40467fb8902c46a7b6cb90482363188d645"      # Variational protokol hazinesi (Arbitrum, USDC; herkese açık, variational.money)
 USDC_ARB = "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
-ARB = ["https://arb1.arbitrum.io/rpc", "https://arbitrum-one-rpc.publicnode.com", "https://arbitrum.drpc.org"]
+ARB = ["https://arb1.arbitrum.io/rpc", "https://arbitrum-one-rpc.publicnode.com", "https://arbitrum.drpc.org", "https://arbitrum-one.public.blastapi.io", "https://arb-pokt.nodies.app"]
 TRT = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 
 

@@ -33,6 +33,22 @@ function ind(W) {
     <p class="sub">${esc(x.d)}</p>${u(x.tv) ? `<a href="${esc(u(x.tv))}" target="_blank" rel="noopener">TradingView'da aç ↗</a>` : ""}</div>`).join("")}</div>`;
 }
 
+const thumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
+const ytUrl = id => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+const views = v => v == null ? "" : ` · ${PA.num(v, 0)} izlenme`;
+function eu(W) {
+  const E = W.eu || []; if (!E.length) return '<div class="sub">Bölüm verisi bir sonraki güncellemede gelecek.</div>';
+  const [a, ...rest] = E;
+  return `<button class="wcvid" data-wcplay="${esc(a.id)}" aria-label="Oynat"><img src="${thumb(a.id)}" alt="" loading="lazy"><i>▶</i><span>${esc(a.t)}</span></button>
+    <p class="sub mt">${esc(dd(a.at))}${views(a.views)} · <a href="${ytUrl(a.id)}" target="_blank" rel="noopener">YouTube'da aç ↗</a></p>
+    <details class="wcart"><summary><b>Bu bölümde neler var?</b></summary><p style="white-space:pre-line">${esc(a.d)}</p></details>
+    ${rest.length ? `<h3 class="mt">Önceki bölümler</h3><div class="wcarts">${rest.map(x => `<a class="wcart" style="display:block;color:inherit;text-decoration:none" href="${ytUrl(x.id)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b><div class="sub">${esc(dd(x.at))}${views(x.views)} ↗</div></a>`).join("")}</div>` : ""}
+    <p class="sub mt">Tüm bölümler: <a href="https://www.youtube.com/playlist?list=PLb1zRcfEhPW8" target="_blank" rel="noopener">Erken Uyarı oynatma listesi ↗</a> · X'te @WinC300 hesabından da yayınlanır.</p>`;
+}
+function ytList(W) {
+  const Y = W.yt || []; if (!Y.length) return '<div class="sub">Video verisi bir sonraki güncellemede gelecek.</div>';
+  return `<div class="wcgrid">${Y.map(x => `<a class="wcpost" href="${ytUrl(x.id)}" target="_blank" rel="noopener"><img src="${thumb(x.id)}" alt="" loading="lazy"><b>${esc(x.t)}</b><span class="sub">${esc(dd(x.at))}${views(x.views)}</span></a>`).join("")}</div>`;
+}
 let last = null;
 function render(force) {
   const W = M.wc; const a = $("#wcBrief"), b = $("#wcBlog"), c = $("#wcInd"); if (!a) return;
@@ -40,6 +56,7 @@ function render(force) {
   last = W; a.dataset.ok = W ? "1" : "";
   if (!W) { a.innerHTML = b.innerHTML = c.innerHTML = '<div class="sub">Yükleniyor…</div>'; return; }
   a.innerHTML = brief(W); b.innerHTML = blog(W); c.innerHTML = ind(W);
+  const e = $("#wcEU"), y = $("#wcYT"); if (e) e.innerHTML = W ? eu(W) : ""; if (y) y.innerHTML = W ? ytList(W) : "";
 }
 /* X paylaşımları: X'in kendi çerçevesi (sunucunun X akışı Efe için aylar önceki paylaşımları döndürüyor) */
 let xh = "efebulduk";
@@ -52,5 +69,8 @@ function xRender(force) {
 PA.renderWc = () => { render(); xRender(); };
 document.addEventListener("click", e => { const x = e.target.closest("[data-wcx]");
   if (x) { xh = x.dataset.wcx; x.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === x)); xRender(true); return; }
-  const b = e.target.closest("[data-wcday]"); if (b) { day = +b.dataset.wcday; render(true); } });
+  const pl = e.target.closest("[data-wcplay]");
+  if (pl) { const f = document.createElement("iframe"); f.className = "wcyt"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(pl.dataset.wcplay)}?autoplay=1&rel=0`; pl.replaceWith(f); return; }
+  const b = e.target.closest("[data-wcday]"); if (b) { day = +b.dataset.wcday; if (M.wc && $("#wcBrief")) $("#wcBrief").innerHTML = brief(M.wc); } });
 })();

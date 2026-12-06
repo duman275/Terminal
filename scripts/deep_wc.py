@@ -4,6 +4,7 @@ api.winningcircle.io tarayıcıdan başka siteye CORS izni vermediği için sunu
 sabah bülteni "Kıssadan Hisse", blog/Candle Club yazıları, WinCAlgo TradingView göstergeleri.
 Kişisel veri yok. Log'a yalnızca sayı ve hata türü yazılır. Dosya yalnızca içerik değişince yazılır."""
 import html, json, os, re, urllib.request
+import xml.etree.ElementTree as ET
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "wc.json")
 API = "https://api.winningcircle.io/"
@@ -58,6 +59,28 @@ def indicators():
     return out
 
 
+YT_CH = "UC_1JvKdZlMvfCurbnUHVIHQ"      # youtube.com/@WinningCircle300
+YT_EU = "PLb1zRcfEhPW8"                 # "Erken Uyarı" oynatma listesi (haftalık, Pazartesi 11:00 TSİ)
+NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "m": "http://search.yahoo.com/mrss/"}
+
+
+def yt(q, n):
+    req = urllib.request.Request("https://www.youtube.com/feeds/videos.xml?" + q, headers={"User-Agent": "Mozilla/5.0 (cybernetic)"})
+    with urllib.request.urlopen(req, timeout=30) as f:
+        root = ET.fromstring(f.read())
+    out = []
+    for e in root.findall("a:entry", NS)[:n]:
+        vid = e.findtext("yt:videoId", "", NS)
+        if not re.match(r"^[\w-]{6,20}$", vid):
+            continue
+        g = e.find("m:group", NS)
+        st = g.find("m:community/m:statistics", NS) if g is not None else None
+        out.append({"id": vid, "t": text(e.findtext("a:title", "", NS), 160), "at": e.findtext("a:published", "", NS),
+                    "d": text(g.findtext("m:description", "", NS) if g is not None else "", 700),
+                    "views": int(st.get("views")) if st is not None and (st.get("views") or "").isdigit() else None})
+    return out
+
+
 old = {}
 try:
     with open(OUT) as f:
@@ -65,7 +88,8 @@ try:
 except Exception:
     pass
 new = dict(old)
-for k, fn in (("brief", briefs), ("blog", blog), ("ind", indicators)):
+for k, fn in (("brief", briefs), ("blog", blog), ("ind", indicators),
+              ("eu", lambda: yt("playlist_id=" + YT_EU, 15)), ("yt", lambda: yt("channel_id=" + YT_CH, 12))):
     try:
         new[k] = fn()
         print(k, "ok", len(new[k]) if isinstance(new[k], list) else len(new[k].get("items", [])))

@@ -11,6 +11,16 @@ const BRIDGE = "0x2df1c51e09aecf9cacb7bc98cb1742757f163df7";
 const USDC_ARB = "0xaf88d065e77c8cC2239327C5EDb3A432268e5831";
 const AK = "pa-hl-agent";
 const X = PA.hlx = PA.hlx || {};
+/* Fonlama: saatlik oran önbelleği (DEX başına metaAndAssetCtxs, en sık 60 sn) ve pozisyon satırı metni.
+   Hyperliquid fonlamayı saat başı öder; ödeme = −büyüklük × işaret fiyatı × oran (pozitif oranda long öder, short alır).
+   cumFunding.sinceOpen pozitifse pozisyon açıldığından beri ödenen, negatifse alınan. */
+const FR = { r: {}, at: {} };
+X.fundRate = coin => FR.r[coin] ?? null;
+X.loadFund = async dexs => { await Promise.all([...new Set(dexs || [""])].map(async d => { if (Date.now() - (FR.at[d] || 0) < 60e3) return; FR.at[d] = Date.now();
+  try { const [m, c] = await X.info(d ? { type: "metaAndAssetCtxs", dex: d } : { type: "metaAndAssetCtxs" }); m.universe.forEach((u, i) => { const f = c[i]?.funding; if (f != null) FR.r[u.name] = +f; }); } catch { FR.at[d] = 0; } })); };
+X.fundTxt = (p, mark) => { const got = -(p.fund || 0), r = X.fundRate(p.coin), nx = r == null || !mark ? null : -p.szi * mark * r;
+  const u = v => (v >= 0 ? "+" : "−") + PA.usd(Math.abs(v), Math.abs(v) < 1 ? 3 : 2);
+  return { got, r, nx, html: `<span class="${PA.cls(got)}">${u(got)}</span>${r != null ? `<div class="sub">sa. %${PA.num(r * 100, 4)} · yıllık %${PA.num(r * 24 * 365 * 100, 1)}${nx != null ? ` · sonraki <span class="${PA.cls(nx)}">${u(nx)}</span>` : ""}</div>` : ""}` }; };
 
 /* ---- ethers (yalnızca gerekince yüklenir) ---- */
 let ethP = null;
@@ -246,7 +256,7 @@ X.state = async user => {
   const all = [["", main], ...dexs.map((d, i) => [d, others[i]])];
   const positions = []; let eq = 0, avail = 0, ntl = 0;
   for (const [dex, s] of all) { if (!s) continue; eq += +(s.marginSummary?.accountValue || 0); avail += +(s.withdrawable || 0); ntl += +(s.marginSummary?.totalNtlPos || 0);
-    for (const ap of s.assetPositions || []) { const p = ap.position; positions.push({ dex, coin: p.coin, szi: +p.szi, entry: +p.entryPx, upnl: +p.unrealizedPnl, liq: p.liquidationPx ? +p.liquidationPx : null, lev: p.leverage?.value, ntl: +p.positionValue, roe: +p.returnOnEquity }); } }
+    for (const ap of s.assetPositions || []) { const p = ap.position; positions.push({ dex, coin: p.coin, szi: +p.szi, entry: +p.entryPx, upnl: +p.unrealizedPnl, liq: p.liquidationPx ? +p.liquidationPx : null, lev: p.leverage?.value, ntl: +p.positionValue, roe: +p.returnOnEquity, fund: +(p.cumFunding?.sinceOpen || 0) }); } }
   const usdcSpot = +((spot?.balances || []).find(b => b.coin === "USDC")?.total || 0);
   const spotList = await X.spotValue(spot); const spotVal = spotList.reduce((a, b) => a + b.usd, 0);
   /* açık emirler (ağırlık 20): yalnızca bakiyesi ya da pozisyonu olan DEX'ler */

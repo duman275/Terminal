@@ -108,7 +108,7 @@ PA.tradePanel = (el, markets) => {
       ${S.msg ? `<div class="note mt">${S.msg}</div>` : ""}
       ${p ? `<div class="mt"><b>Pozisyon</b> <span class="pill ${p.szi > 0 ? "good" : "bad"}">${p.szi > 0 ? "LONG" : "SHORT"} ${p.lev || ""}x</span>
         ${(() => { const mk = markOf(p, S.book?.bid && S.book?.ask ? (S.book.bid + S.book.ask) / 2 : null), up = p.szi * (mk - p.entry), roe = p.entry && p.lev ? up / (Math.abs(p.szi) * p.entry / p.lev) : p.roe;
-          return `<div class="sub">${Math.abs(p.szi)} · ${PA.usd(Math.abs(p.szi) * mk, 0)} · giriş ${fmtP(p.entry)} · <b>şimdi ${fmtP(mk)}</b> · K/Z <span class="${PA.cls(up)}">${PA.usd(up, 2)} (${PA.pct(roe * 100, 1)})</span> · likidasyon ${fmtP(p.liq)}</div>`; })()}
+          return `<div class="sub">${Math.abs(p.szi)} · ${PA.usd(Math.abs(p.szi) * mk, 0)} · giriş ${fmtP(p.entry)} · <b>şimdi ${fmtP(mk)}</b> · K/Z <span class="${PA.cls(up)}">${PA.usd(up, 2)} (${PA.pct(roe * 100, 1)})</span> · likidasyon ${fmtP(p.liq)}</div><div class="sub">Fonlama (açılıştan beri) ${(() => { const f = X.fundTxt(p, mk); return f.html.replace('<div class="sub">', ' · ').replace(/<\/div>$/, ''); })()}</div>`; })()}
         <div class="row mt" style="gap:6px"><button class="btn" data-tclose="1">Kapat</button><button class="btn" data-tclose="0.5">%50 kapat</button><button class="btn" data-ttpsl>TP/SL ekle</button></div></div>` : ""}
       ${S.orders.length ? `<div class="mt"><b>Açık emirler</b>${S.orders.map(o => `<div class="flex sub" style="padding:3px 0"><span>${o.side === "B" ? "Al" : "Sat"} ${o.sz} @ ${o.isTrigger ? "tetik " + o.triggerPx : o.limitPx} ${o.orderType || ""}${o.reduceOnly ? " · azaltma" : ""}</span><button class="btn sm" data-tcan="${o.oid}">İptal</button></div>`).join("")}</div>` : ""}`;
   }
@@ -173,7 +173,7 @@ PA.tradePanel = (el, markets) => {
         wantO ? X.info(dex ? { type: "frontendOpenOrders", user: ag.user, dex } : { type: "frontendOpenOrders", user: ag.user }) : Promise.resolve(null)]);
       S.eq = +(st.marginSummary?.accountValue || 0); S.avail = +(st.withdrawable || 0);
       const ap = (st.assetPositions || []).map(x => x.position).find(x => x.coin === S.coin);
-      S.pos = ap ? { szi: +ap.szi, entry: +ap.entryPx, upnl: +ap.unrealizedPnl, liq: ap.liquidationPx ? +ap.liquidationPx : null, lev: ap.leverage?.value, ntl: +ap.positionValue, roe: +ap.returnOnEquity } : null;
+      S.pos = ap ? { szi: +ap.szi, entry: +ap.entryPx, upnl: +ap.unrealizedPnl, liq: ap.liquidationPx ? +ap.liquidationPx : null, lev: ap.leverage?.value, ntl: +ap.positionValue, roe: +ap.returnOnEquity, fund: +(ap.cumFunding?.sinceOpen || 0), coin: ap.coin } : null; if (S.pos) X.loadFund([dex || ""]);
       if (oo) S.orders = oo.filter(o => o.coin === S.coin); if (!PA.editing?.()) render(); } catch { }
   }
   const say = (m, ok) => { S.msg = `<span class="${ok ? "pos" : "neg"}">${m}</span>`; render(); };

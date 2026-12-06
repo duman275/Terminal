@@ -62,6 +62,27 @@ def whales(n=60):
             "top": sorted(hold, key=lambda r: -(abs(r["perpNtl"]) + r["spot"] * 0))[:15]}
 
 
+def twaps():
+    """Hypurrscan: HYPE TWAP emirleri → aktif alım/satım özeti (kalan miktar süreye göre orantılı)."""
+    L = get("https://api.hypurrscan.io/twap/HYPE") or []
+    now = time.time() * 1000; out = {"act": 0, "buy": 0.0, "sell": 0.0, "nb": 0, "ns": 0, "recent": []}
+    for r in L:
+        tw = (r.get("action") or {}).get("twap")
+        if not tw or r.get("error"):
+            continue
+        m = f(tw.get("m")) or 1; sz = f(tw.get("s")); end = r["time"] + m * 60e3; buy = bool(tw.get("b"))
+        o = {"t": r["time"], "end": end, "buy": buy, "sz": sz, "min": m, "spot": int(tw.get("a") or 0) >= 10000}
+        if end > now:
+            left = sz * (end - now) / (m * 60e3)
+            if buy:
+                out["buy"] += left; out["nb"] += 1
+            else:
+                out["sell"] += left; out["ns"] += 1
+        out["recent"].append(o)
+    out["recent"] = sorted(out["recent"], key=lambda o: -o["t"])[:12]; out["at"] = now
+    return out
+
+
 def main():
     try:
         prev = json.load(open(OUT))
@@ -108,6 +129,10 @@ def main():
         else:
             log.append([day, af_bal])
     try:
+        _tw = twaps()
+    except Exception as e:  # noqa
+        print("hype twap hata", type(e).__name__, file=sys.stderr); _tw = prev.get("twap")
+    try:
         wh = whales()
     except Exception as e:  # noqa
         print("hype whales hata", e, file=sys.stderr); wh = prev.get("whales")
@@ -129,6 +154,7 @@ def main():
                    "chg1y": md.get("price_change_percentage_1y"), "vol24": (md.get("total_volume") or {}).get("usd"), "rank": cg.get("market_cap_rank"),
                    "up": cg.get("sentiment_votes_up_percentage"), "watch": cg.get("watchlist_portfolio_users")},
         "whales": wh,
+        "twap": _tw,
     }
     with open(OUT, "w") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))

@@ -286,5 +286,5 @@ async function lighter() {
   if (SRC() === "both") { ltlWs(); if (!LL.stats) ltlRest(); } else if (LL.sock) { const w = LL.sock; LL.sock = null; try { w.close(); } catch { } } if (LS.ws !== "ok" || !LS.ctx) await ltRest(); else if (Date.now() - (LS.restAt || 0) > 30e3) { LS.restAt = Date.now(); ltRest(); }
   renderLt();
 }
-PA.views.var = () => { render(); lighter(); if (!ltTimer) ltTimer = setInterval(() => { if (!document.hidden) lighter(); }, 2000); };
+PA.views.var = () => { render(); lighter(); PA.econRender?.("var", $("#econ-var")); if (!ltTimer) ltTimer = setInterval(() => { if (!document.hidden) lighter(); }, 2000); };
 })();

@@ -85,7 +85,7 @@ TRT = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 
 def arb(method, params):
     for u in ARB:
-        r = get(u, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, tries=2, pause=1)
+        r = get(u, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, tries=2, pause=0.1)
         if r and "result" in r:
             return r["result"]
     return None

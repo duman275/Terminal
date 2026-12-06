@@ -10,7 +10,8 @@ const { $, esc, S, M } = PA;
 let xSel = null, wjs = null;
 const allPosts = () => { const m = new Map();
   for (const p of [...(M.xfeed?.posts || []), ...(M.intel?.xPosts || [])]) { const k = p.url || p.id || p.handle + p.date + (p.text || "").slice(0, 30); if (!m.has(k)) m.set(k, p); }
-  const mine = PA.myHandles(); return [...m.values()].filter(p => mine.has(String(p.handle || "").toLowerCase())).sort((a, b) => String(b.date).localeCompare(String(a.date))); };
+  const mine = PA.myHandles(); const cut = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);   /* X'in sunucu akışı bazen aylar önceki paylaşımları verir: 60 günden eskiler gösterilmez */
+  return [...m.values()].filter(p => mine.has(String(p.handle || "").toLowerCase()) && String(p.date || "") >= cut).sort((a, b) => String(b.date).localeCompare(String(a.date))); };
 PA.xAllPosts = allPosts;
 function renderX() {
   const list = S.analysts.filter(a => a.handle);
@@ -34,7 +35,7 @@ function renderAnalystSummary() {
   $("#anSummary").innerHTML = `<div class="grid g2">
     <div>${m(c.all, "<b>Toplu analist skoru</b>")}${m(c.makro, "Makro")}${m(c.dongu, "Döngü")}${m(c.mikro, "Mikro / Teknik")}
       <div class="sub">${c.n}/${c.total} analist için görüş var: ${c.mine} senin işaretlemen, ${c.ai} Claude taramasından. −100 çok ayı, +100 çok boğa; ağırlıklar kartlardan değiştirilebilir.</div></div>
-    <div class="scroll"><table><tr><th>Analist</th><th>Claude tespiti</th><th>Senin görüşün</th><th>Kullanılan</th><th class="r">Ağırlık</th><th class="r">İsabet</th><th class="r">Son paylaşım</th></tr>${S.analysts.map(a => {
+    <div class="scroll"><table><tr><th>Analist</th><th>Claude tespiti</th><th>Senin görüşün</th><th>Kullanılan</th><th class="r">Ağırlık</th><th class="r">İsabet</th><th class="r">Son paylaşım</th></tr>${(() => { const cs = PA.claudeStance?.(); return cs ? `<tr class="hl"><td><b>Claude</b><div class="sub">otomatik</div></td><td>${pill(cs.v)}<div class="sub">${M.intel?.updated ? PA.fmtDate(M.intel.updated.slice(0, 10)) : ""}</div></td><td>—</td><td>${pill(cs.v)}<div class="sub">günlük tarama</div></td><td class="r">—</td><td class="r">—</td><td class="r sub">—</td></tr>` : ""; })()}${S.analysts.map(a => {
       const sc = (M.intel?.analysts || []).find(x => x.id === a.id || x.name === a.name || (x.handle && a.handle && x.handle.toLowerCase() === a.handle.toLowerCase())); const v = PA.analystView(a);
       const recs = [...tr.filter(t => t.analyst === a.id), ...(a.track || [])].filter(t => t.outcome === "hit" || t.outcome === "miss"); const hit = recs.filter(t => t.outcome === "hit").length;
       const lp = posts.find(p => (p.handle || "").toLowerCase() === (a.handle || "").toLowerCase());

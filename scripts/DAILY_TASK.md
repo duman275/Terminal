@@ -36,6 +36,8 @@ Bu dosya, her sabah çalışan zamanlanmış Claude görevinin talimatıdır. G�
    - Dil Türkçe olsun, sade ve somut yaz.
    - Her haber ve analist özeti gerçek bir kaynağa (URL) dayanmalı. Kaynağı olmayan iddia yazma.
    - Analist görüşü (`stance`) yalnızca kaynakta açıkça görülüyorsa ver, yoksa `null` bırak.
+   - **Güncellik (zorunlu):** her analist için her gün son 72 saatin paylaşımlarını ayrı ayrı ara (ör. `"<ad>" site:x.com`, `from:<kullanıcı adı>`, X'teki son gönderi bağlantıları, YouTube/blog son içerik, haberlerde alıntılar). `date` alanı bulunan EN YENİ paylaşımın tarihidir; önceki günün özetini tarihini yenileyerek kopyalama. Yeni paylaşım bulunamazsa önceki özeti ve tarihini koru, özetin başına "Son 72 saatte erişilebilir yeni paylaşım bulunamadı." yaz. Kullanıcı analistlerin sık paylaşım yaptığını söylüyor; tek aramayla yetinme, en az iki farklı sorgu dene.
+   - **Claude görüşü:** `stance.score` (−1..+1), `stance.label` ve `stance.rationale` her gün yeniden hesaplanır; uygulama bunu analist kartlarının başında "Claude · otomatik görüş" kartı ve toplu tabloda bir satır olarak gösterir (−1 çok ayı, +1 çok boğa). Gerekçede analistlerin son görüşlerine ve piyasa verisine açıkça değin.
    - Öngörüleri (`forecasts`) her gün yeniden değerlendir. BTC ve ETH için şu vadeleri kullan:
      - 3 ay
      - Mart 2027 Deribit vadesi (2027-03-26; geçtiyse bir sonraki çeyreklik vade)

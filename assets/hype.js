@@ -131,6 +131,6 @@ function whaleMkt() {
   const at = $("#hyWMktAt"); if (at) at.textContent = PA.whalesAt?.() ? "canlı · " + new Date(PA.whalesAt()).toLocaleTimeString("tr-TR") : "günlük veri";
 }
 setInterval(() => { if (PA.curTab?.() === "hype" && !document.hidden) whaleMkt(); }, 30e3);
-PA.views.hype = () => { header(); body(); whaleMkt(); mk.start(); mk.renderTape(); mk.renderBook(); };
+PA.views.hype = () => { header(); body(); whaleMkt(); PA.econRender?.("hype", $("#econ-hype")); mk.start(); mk.renderTape(); mk.renderBook(); };
 setInterval(() => { if (PA.curTab?.() === "hype" && !document.hidden) header(); }, 3000);
 })();

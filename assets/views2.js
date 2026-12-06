@@ -381,7 +381,13 @@ V.haber = () => {
     : `<div class="sub">${I ? "Bu etiketle haber yok." : "Günlük Claude taraması henüz çalışmadı."}</div>`;
   $("#newsAsOf").textContent = I ? `Claude taraması · ${PA.ago(I.updated)}` : "";
   const f = $("#aFilter").value; const scans = I?.analysts || []; const tr = I?.trackRecord || [];
-  $("#analystList").innerHTML = S.analysts.map((a, i) => {
+  const cst = PA.claudeStance(); const ageD = d => d ? Math.floor((Date.now() - Date.parse(d)) / 864e5) : null;
+  const claudeCard = cst ? `<div class="card" style="border-color:var(--c2,#6366f1)"><div class="flex"><div><h2 style="margin:0">Claude · otomatik görüş</h2><span class="sub">her sabahki tarama: piyasa verisi + tüm analistler + haberler</span></div>
+      <span class="pill ${cst.v > 0 ? "good" : cst.v < 0 ? "bad" : ""}">${PA.STANCES.find(x => x[0] === cst.v)?.[1]}</span></div>
+      <div class="mt">${PA.meter((cst.score + 1) / 2)}</div><div class="flex sub"><span>Çok ayı</span><span>skor ${(cst.score * 100).toFixed(0)}</span><span>Çok boğa</span></div>
+      ${cst.label ? `<p style="margin:8px 0 4px"><b>${esc(cst.label)}</b></p>` : ""}${cst.rationale ? `<p class="sub">${esc(cst.rationale)}</p>` : ""}
+      <div class="sub">Güncelleme: ${PA.ago(I.updated)}${ageD(I.updated) >= 2 ? ' · <span class="neg">günlük tarama gecikmiş görünüyor</span>' : ""}</div></div>` : "";
+  $("#analystList").innerHTML = claudeCard + S.analysts.map((a, i) => {
     if (f !== "all" && a.type !== f) return "";
     const sc = scans.find(x => x.id === a.id || x.name === a.name || (x.handle && a.handle && x.handle.toLowerCase() === a.handle.toLowerCase()));
     const recs = [...tr.filter(t => t.analyst === a.id), ...(a.track || []).map(t => ({ ...t, mine: true }))];
@@ -392,9 +398,10 @@ V.haber = () => {
       <div class="sub" style="margin:6px 0">${esc(a.focus)}</div>
       ${String(a.handle).toLowerCase() === "efebulduk" && PA.efeSummary?.() ? `<div class="note" style="margin:6px 0"><b>Canlı cüzdan:</b> ${esc(PA.efeSummary())} · <a href="#haber" data-goefe>ayrıntı</a></div>` : ""}
       <details><summary class="sub">Yöntem ve göstergeler</summary><div style="font-size:14px;margin:6px 0">${esc(a.method)}</div><div>${(a.indicators || []).map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div></details>
-      ${sc ? `<div class="note" style="margin-top:10px"><div class="flex"><b>Claude taraması · ${PA.fmtDate(sc.date)}</b>${sc.stance != null ? `<span class="pill ${sc.stance > 0 ? "good" : sc.stance < 0 ? "bad" : ""}">${PA.STANCES.find(s => s[0] === sc.stance)?.[1] || ""}</span>` : ""}</div>
+      ${sc ? `<div class="note" style="margin-top:10px"><div class="flex"><b>Claude taraması · ${PA.fmtDate(sc.date)}${ageD(sc.date) >= 3 ? ` <span class="pill" title="Claude bu analistin daha yeni bir paylaşımını bulamadı">${ageD(sc.date)} gün önce</span>` : ""}</b>${sc.stance != null ? `<span class="pill ${sc.stance > 0 ? "good" : sc.stance < 0 ? "bad" : ""}">${PA.STANCES.find(s => s[0] === sc.stance)?.[1] || ""}</span>` : ""}</div>
         <div style="margin-top:4px">${esc(sc.summary)}</div>${(sc.sources || []).length ? `<div class="sub" style="margin-top:4px">${sc.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || "kaynak")}</a>`).join(" · ")}</div>` : ""}
         ${sc.stance != null && sc.stance !== a.stance ? `<button class="btn sm" style="margin-top:6px" data-adopt="${i}" data-v="${sc.stance}">Bu görüşü benimse</button>` : ""}</div>` : ""}
+      ${a.handle ? `<details class="anX" data-h="${esc(a.handle)}" style="margin-top:8px"><summary class="sub"><b>Son paylaşımlar · X'ten canlı</b> (açınca yüklenir)</summary><div class="anXf"></div></details>` : ""}
       <label style="margin-top:12px">Senin işaretlemen ${a.updated ? `<span class="sub">· ${esc(a.updated)}</span>` : ""}</label>
       <div class="stance">${PA.STANCES.map(([v, l]) => `<button class="s${v} ${a.stance === v ? "on" : ""}" data-st="${i}" data-v="${v}">${l}</button>`).join("")}</div>
       <label style="margin-top:8px" for="note${i}">Not</label><textarea id="note${i}" data-note="${i}" placeholder="Ana tez, seviyeler, vade">${esc(a.note)}</textarea>
@@ -470,4 +477,12 @@ V.ayar = () => {
   $("#theme").value = S.settings.theme; $("#ccy").value = S.settings.ccy; $("#dataUrl").value = S.settings.dataUrl || "";
   $("#dataInfo").innerHTML = `markets.json: ${M.markets ? PA.ago(M.markets.updated) + " · " + esc(PA.M.loaded.markets) : "yüklenemedi"}<br>intel.json: ${M.intel ? PA.ago(M.intel.updated) + " · " + esc(PA.M.loaded.intel) : "yüklenemedi"}`;
 };
+/* Claude'un genel görüşü (intel.stance.score −1..+1) → analist ölçeği −2..+2 */
+PA.claudeStance = () => { const st = M.intel?.stance; if (!st || st.score == null) return null; const score = Math.max(-1, Math.min(1, +st.score));
+  return { score, v: Math.max(-2, Math.min(2, Math.round(score * 2.5))), label: st.label, rationale: st.rationale }; };
+/* analist kartında X zaman akışı: yalnızca açılınca, X'in kendi çerçevesinde */
+document.addEventListener("toggle", e => { const d = e.target; if (!d?.classList?.contains("anX") || !d.open) return; const box = d.querySelector(".anXf"); if (!box || box.firstChild) return;
+  box.appendChild(PA.frame(`https://syndication.twitter.com/srv/timeline-profile/screen-name/${encodeURIComponent(d.dataset.h)}?dnt=true&theme=${PA.themeName?.() || "light"}&chrome=noheader%20nofooter&lang=tr`, 520));
+  box.insertAdjacentHTML("beforeend", `<div class="sub"><a href="https://x.com/${esc(d.dataset.h)}" target="_blank" rel="noopener">@${esc(d.dataset.h)} X'te aç ↗</a> · X bazen en yeni yerine öne çıkan paylaşımları gösterir; en güncel için profili aç.</div>`); }, true);
+
 })();

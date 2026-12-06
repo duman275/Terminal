@@ -79,9 +79,10 @@ function render(only) {
   else $("#efeChart").innerHTML = '<div class="sub">Grafik için yeterli veri yok.</div>';
 }
 PA.renderEfe = render;
+PA.views.wc = () => render();
 /* Analist kartı ve ajanlar için kısa özet */
 PA.efeSummary = () => { const E = M.efe_wallet; if (!E?.positions) return null;
   return E.positions.map(p => `${sym(p.instId)} ${p.side === "long" ? "long" : "short"} ${p.lever}x (${PA.big(p.notionalUsd)})`).join(", ") || "açık pozisyon yok"; };
 document.addEventListener("click", e => { const b = e.target.closest("[data-efe]"); if (b) { PA.efeFilter = b.dataset.efe; render(); } });
-setInterval(() => { if (PA.curTab?.() === "haber" && !document.hidden) render(true); }, 5000);
+setInterval(() => { if (PA.curTab?.() === "wc" && !document.hidden) render(true); }, 5000);
 })();

@@ -3,7 +3,7 @@
 (() => {
 const { $, $$, S, M } = PA; const V = PA.views;
 const save = PA.save; const today = () => new Date().toLocaleDateString("tr-TR");
-const TABS = ["panel", "canli", "portfoy", "cuzdan", "bot", "haber", "hype", "var", "lighter", "metric", "spx", "zincir", "likid", "transfer", "opsiyon", "perp", "airdrop", "hisse", "duygu", "ajan", "oneri", "ayar"];
+const TABS = ["panel", "canli", "portfoy", "cuzdan", "bot", "haber", "wc", "hype", "var", "lighter", "metric", "spx", "zincir", "likid", "transfer", "opsiyon", "perp", "airdrop", "hisse", "duygu", "ajan", "oneri", "ayar"];
 let tab = "panel";
 
 /* Kullanıcı bir kutuya yazarken sayfayı yeniden çizme (yoksa dokunduğu kutu silinir ve klavye boşa yazar);
@@ -12,7 +12,7 @@ const editing = PA.editing = () => { const a = document.activeElement; return !!
 let pending = false;
 document.addEventListener("focusout", () => setTimeout(() => { if (pending && !editing()) { pending = false; render(); } }, 350));
 PA.renderSoon = () => setTimeout(() => { if (editing()) pending = true; else render(); }, 300);
-const render = () => { if (editing()) { pending = true; return; } try { V[tab](); if (tab === "haber") { PA.renderEfe?.(); PA.renderAnalystSummary?.(); PA.renderX?.(); } if (tab === "opsiyon") PA.renderOptLive?.(); if (tab === "ayar") PA.renderAlerts?.(); } catch (e) { console.error(e); } if (tab !== "duygu") PA.renderStrategy?.(tab); };
+const render = () => { if (editing()) { pending = true; return; } try { V[tab](); if (tab === "haber") { PA.renderAnalystSummary?.(); PA.renderX?.(); } if (tab === "wc") PA.renderEfe?.(); if (tab === "opsiyon") PA.renderOptLive?.(); if (tab === "ayar") PA.renderAlerts?.(); } catch (e) { console.error(e); } if (tab !== "duygu") PA.renderStrategy?.(tab); };
 PA.curTab = () => tab;
 PA.render = render;
 PA.go = t => go(t);
@@ -24,7 +24,7 @@ new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType 
 document.addEventListener("input", e => { const el = e.target; if (el.dataset?.num && /,/.test(el.value) && !/\./.test(el.value)) { const p = el.selectionStart; el.value = el.value.replace(/,/g, "."); try { el.setSelectionRange(p, p); } catch { } } });
 document.addEventListener("focusin", e => { const el = e.target; if (!el.dataset?.num) return; const v0 = el.value;
   try { el.select(); } catch { } setTimeout(() => { if (document.activeElement === el && el.value === v0 && el.selectionStart === el.selectionEnd) try { el.select(); } catch { } }, 30); });
-document.addEventListener("click", e => { if (e.target.closest("[data-goefe]")) { e.preventDefault(); go("haber"); setTimeout(() => document.getElementById("efeCard")?.scrollIntoView({ behavior: "smooth" }), 50); } });
+document.addEventListener("click", e => { if (e.target.closest("[data-goefe]")) { e.preventDefault(); go("wc"); setTimeout(() => document.getElementById("efeCard")?.scrollIntoView({ behavior: "smooth" }), 50); } });
 function go(t, push = true) {
   if (!TABS.includes(t) || (PA.tabHidden ? PA.tabHidden(t) : (S.settings.hideTabs || []).includes(t))) t = "panel"; tab = t;
   $$("#tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === t); if (b.dataset.t === t) b.scrollIntoView({ block: "nearest", inline: "nearest" }); });

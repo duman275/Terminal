@@ -26,12 +26,13 @@ const P = {
   ajan: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
   oneri: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
   ayar: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M2.5 12h3M18.5 12h3M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  wc: '<circle cx="12" cy="12" r="8"/><path d="m8 9 2.5 7L12 11l1.5 5L16 9"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
 };
 /* her sekmenin kendi rengi (simgeler renkli) */
 const COL = { panel: "#6366f1", canli: "#ef4444", portfoy: "#8b5cf6", cuzdan: "#f59e0b", bot: "#14b8a6", haber: "#3b82f6", zincir: "#06b6d4",
   likid: "#f97316", transfer: "#10b981", opsiyon: "#a855f7", perp: "#0ea5e9", airdrop: "#ec4899", hisse: "#22c55e", duygu: "#eab308",
-  ajan: "#d946ef", oneri: "#f59e0b", ayar: "#64748b", hype: "#2dd4bf", var: "#3b82f6", lighter: "#a3a3a3", metric: "#38bdf8", spx: "#eab308", menu: "currentColor" };
+  ajan: "#d946ef", oneri: "#f59e0b", ayar: "#64748b", hype: "#2dd4bf", var: "#3b82f6", lighter: "#a3a3a3", metric: "#38bdf8", spx: "#eab308", wc: "#22c55e", menu: "currentColor" };
 PA.tabColor = k => COL[k] || "#6366f1";
 const ico = (k, s = 20) => `<svg class="ti" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${COL[k] || "currentColor"}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || P.panel}</svg>`;
 PA.ico = ico;
@@ -43,6 +44,7 @@ const BRAND = {
   var: [CG + "102174412/small/Logo_Black.png", CG + "102180344/small/7.png"],
   lighter: [CG + "71121/small/lighter.png"],
   metric: ["icons/brand/metric.svg"],
+  wc: ["icons/brand/wc.svg"],
   spx: [CG + "31401/small/centeredcoin_%281%29.png"],
 };
 const bico = (k, s = 20) => { const L = BRAND[k]; if (!L) return ico(k, s);

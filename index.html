@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="217">
+<meta name="app-version" content="218">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -256,7 +256,7 @@ svg text{fill:var(--muted);font-size:11px;font-family:var(--mono)}
 #tabs button.tabhid{display:none!important}
 nav button.morebtn{color:var(--accent)}
 html:not([data-mode="sade"]) nav button.morebtn{display:none}
-html[data-mode="sade"] nav:not(.more) button[data-t]:not(.core):not(.on){display:none}
+html[data-mode="sade"] nav:not(.more) button[data-t]:not(.core):not(.on){display:none!important}
 html[data-mode="sade"] header .sub{display:none}
 .pcl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 12px;margin-top:6px}
 .pci{display:flex;align-items:center;gap:8px;font-weight:500;margin:0;cursor:pointer}
@@ -439,8 +439,116 @@ tr.dustsum td{white-space:normal}
 .wstar:hover{color:#f5b301}
 .wltab td{vertical-align:middle}
 img.slogo{border-radius:50%;background:#fff;object-fit:contain}
+
+/* ================= Arayüz v2 (v218): sade, yoğun ve dokunmaya uygun ================= */
+:root{--r:14px;--r-sm:10px;--gap:14px;--bn-h:62px}
+body{font-size:14.5px;line-height:1.5}
+.card{border-radius:var(--r);padding:16px}
+section[id^=t-]>*+*{margin-top:var(--gap)}
+section[id^=t-]>.stwrap:empty+*{margin-top:0}
+.grid{gap:var(--gap)}
+h2{font-size:16.5px;font-weight:650;letter-spacing:-.005em}
+h3{font-weight:650}
+.stat .k{font-size:11px;letter-spacing:.04em}
+.stat .v{font-weight:600}
+th{font-size:11.5px;text-transform:none;letter-spacing:.01em}
+tbody tr:hover td,table tr:hover>td{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.obt tr:hover>td,tr.dustsum:hover td{background:revert}
+button.btn{border-radius:var(--r-sm);transition:border-color .15s,background .15s,transform .05s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.btn:active{transform:translateY(1px)}
+button.btn.sm{border-radius:8px}
+button.pri:hover{filter:brightness(1.06)}
+input,select,textarea{border-radius:var(--r-sm);transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.seg{border-radius:var(--r-sm)}
+.note{border-radius:var(--r-sm)}
+.pill{border-radius:7px}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 45%,transparent) transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 40%,transparent);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+.strat>summary{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* başlık */
+header{align-items:center;margin-bottom:12px}
+header h1 img{box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#refresh.spin svg{animation:rspin 1s linear infinite}
+@keyframes rspin{to{transform:rotate(360deg)}}
+#sdBar{border:1px solid color-mix(in srgb,var(--bad) 25%,var(--line));background:color-mix(in srgb,var(--bad) 5%,var(--panel));padding:8px 10px}
+#sdBar a{font-weight:600;color:var(--ink);text-decoration:none}
+#sdBar a:hover{color:var(--accent)}
+/* sekme simgeleri */
+nav#tabs button{display:inline-flex;align-items:center;gap:7px}
+nav#tabs button svg.ti{flex:none;opacity:.75}
+nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
+@media (min-width:1100px){
+  .wrap>nav#tabs{padding-top:6px}
+  nav#tabs button{display:flex;width:100%;font-size:13.5px;padding:8px 12px;border-radius:9px;border-left:0;margin:0}
+  nav#tabs button.on{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--ink)}
+  nav#tabs{border-right:0!important;padding-right:0!important}
+  .wrap{column-gap:24px}
+}
+/* telefon alt çubuğu ve menü sayfası (yalnızca dar ekranda) */
+#botNav,#tabSheet{display:none}
+.poscards{display:none}
+@media (max-width:600px){
+  .poscards{display:grid;gap:8px}.poscards+.scroll{display:none}
+  .pcard{border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:var(--bg)}
+  .pcard .flex{gap:6px}
+  .pkv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin-top:9px}
+  .pkv div{display:flex;flex-direction:column;min-width:0}
+  .pkv span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .pkv b{font-family:var(--mono);font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+  .pkv i{font-style:normal;font-size:11px;color:var(--muted)}
+  .pfund{margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline}
+  .pfund .xfund{flex-basis:100%}
+}
+@media (max-width:760px){
+  :root{--gap:10px}
+  .wrap{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-bottom:calc(var(--bn-h) + 18px + env(safe-area-inset-bottom,0px))}
+  .card{padding:13px 12px;border-radius:12px}
+  header{flex-wrap:nowrap;margin-bottom:8px;gap:8px}
+  header>div:first-child{min-width:0}
+  header h1{font-size:18px}
+  header h1 img{width:26px;height:26px}
+  header .sub{display:none}
+  header .row{flex-wrap:nowrap;gap:6px}
+  header .row .lbl{display:none}
+  header .row .btn{width:38px;height:38px;padding:0}
+  header #installBtn{width:auto!important;padding:0 10px!important;font-size:12.5px}
+  header #ccy{width:auto;padding:7px 6px;font-size:13px;height:38px}
+  #sdBar{flex-wrap:nowrap!important;padding:6px 8px;margin-bottom:8px!important;font-size:13px}
+  #sdBar a{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #sdBar .pill{font-size:10.5px;padding:1px 5px}
+  #sdBar .btn{width:28px;height:28px;padding:0;flex:none}
+  .live-strip{padding:2px 0 8px;font-size:12.5px;border-bottom:0}
+  nav#tabs{display:none!important}
+  .strat>summary{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  .strat>summary .sub{display:none}
+  .stat .v{font-size:18px}
+  .stat .v.sm{font-size:15.5px}
+  h2{font-size:15.5px}
+  .toast{bottom:calc(var(--bn-h) + 14px + env(safe-area-inset-bottom,0px))}
+  .upd{bottom:calc(var(--bn-h) + 12px + env(safe-area-inset-bottom,0px))}
+  #botNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--bn-h) + env(safe-area-inset-bottom,0px));padding:0 4px env(safe-area-inset-bottom,0px);
+    background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid var(--line)}
+  #botNav button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--muted);font:inherit;font-size:10.5px;font-weight:600;cursor:pointer;padding:6px 0;-webkit-tap-highlight-color:transparent;position:relative}
+  #botNav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #botNav button.on{color:var(--accent)}
+  #botNav button.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+  #botNav button[hidden]{display:none}
+  #tabSheet:not([hidden]){display:flex;position:fixed;inset:0;z-index:39;background:rgba(5,8,14,.45);align-items:flex-end;animation:tsfade .15s ease-out}
+  .tsbox{width:100%;max-height:calc(86dvh - var(--bn-h));overflow-y:auto;background:var(--panel);border-radius:18px 18px 0 0;padding:14px 12px calc(var(--bn-h) + 12px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.25);animation:tsup .2s ease-out}
+  .tshd{display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px}
+  .tsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tsgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;font-weight:600;text-align:center;line-height:1.2;cursor:pointer}
+  .tsgrid button svg{color:var(--accent)}
+  .tsgrid button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+  html.ts-open body{overflow:hidden}
+  .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}.seg button{flex:none}
+}
+@keyframes tsup{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes tsfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.tsbox,#tabSheet{animation:none!important}}
 </style>
-<script src="assets/boot.js?v=217"></script>
+<script src="assets/boot.js?v=218"></script>
 </head>
 <body>
 <div class="wrap">
@@ -1037,61 +1145,62 @@ img.slogo{border-radius:50%;background:#fff;object-fit:contain}
 </div>
 <div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
 <div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
-<script src="assets/core.js?v=217"></script>
-<script src="assets/translate.js?v=217"></script>
-<script src="assets/i18n.js?v=217"></script>
-<script src="assets/mode.js?v=217"></script>
-<script src="assets/coinicon.js?v=217"></script>
-<script src="assets/pfcharts.js?v=217"></script>
-<script src="assets/logic.js?v=217"></script>
-<script src="assets/views1.js?v=217"></script>
-<script src="assets/views2.js?v=217"></script>
-<script src="assets/live.js?v=217"></script>
-<script src="assets/flows.js?v=217"></script>
-<script src="assets/strategy.js?v=217"></script>
-<script src="assets/optlive.js?v=217"></script>
-<script src="assets/search.js?v=217"></script>
-<script src="assets/efe.js?v=217"></script>
-<script src="assets/risex.js?v=217"></script>
-<script src="assets/chains.js?v=217"></script>
-<script src="assets/pro.js?v=217"></script>
-<script src="assets/realized.js?v=217"></script>
-<script src="assets/liqmap.js?v=217"></script>
-<script src="assets/aggtape.js?v=217"></script>
-<script src="assets/transfers.js?v=217"></script>
-<script src="assets/metric.js?v=217"></script>
-<script src="assets/livemkt.js?v=217"></script>
-<script src="assets/hype.js?v=217"></script>
-<script src="assets/var.js?v=217"></script>
-<script src="assets/rialto.js?v=217"></script>
-<script src="assets/perpecon.js?v=217"></script>
-<script src="assets/lighter.js?v=217"></script>
-<script src="assets/spx.js?v=217"></script>
-<script src="assets/spx2.js?v=217"></script>
-<script src="assets/spx3.js?v=217"></script>
-<script src="assets/spx4.js?v=217"></script>
-<script src="assets/livechart.js?v=217"></script>
-<script src="assets/optdeep.js?v=217"></script>
-<script src="assets/deeponchain.js?v=217"></script>
-<script src="assets/deepwhales.js?v=217"></script>
-<script src="assets/deepderivs.js?v=217"></script>
-<script src="assets/livederivs.js?v=217"></script>
-<script src="assets/social.js?v=217"></script>
-<script src="assets/agents.js?v=217"></script>
-<script src="assets/newsfeed.js?v=217"></script>
-<script src="assets/localagent.js?v=217"></script>
-<script src="assets/hltrade.js?v=217"></script>
-<script src="assets/hlaccount.js?v=217"></script>
-<script src="assets/terminal.js?v=217"></script>
-<script src="assets/autobot.js?v=217"></script>
-<script src="assets/claudebot.js?v=217"></script>
-<script src="assets/levels.js?v=217"></script>
-<script src="assets/asset.js?v=217"></script>
-<script src="assets/sondakika.js?v=217"></script>
-<script src="assets/bistlive.js?v=217"></script>
-<script src="assets/watch.js?v=217"></script>
-<script src="assets/ozel.js?v=217"></script>
-<script src="assets/livedata.js?v=217"></script>
-<script src="assets/app.js?v=217"></script>
+<script src="assets/core.js?v=218"></script>
+<script src="assets/translate.js?v=218"></script>
+<script src="assets/i18n.js?v=218"></script>
+<script src="assets/mode.js?v=218"></script>
+<script src="assets/ui.js?v=218"></script>
+<script src="assets/coinicon.js?v=218"></script>
+<script src="assets/pfcharts.js?v=218"></script>
+<script src="assets/logic.js?v=218"></script>
+<script src="assets/views1.js?v=218"></script>
+<script src="assets/views2.js?v=218"></script>
+<script src="assets/live.js?v=218"></script>
+<script src="assets/flows.js?v=218"></script>
+<script src="assets/strategy.js?v=218"></script>
+<script src="assets/optlive.js?v=218"></script>
+<script src="assets/search.js?v=218"></script>
+<script src="assets/efe.js?v=218"></script>
+<script src="assets/risex.js?v=218"></script>
+<script src="assets/chains.js?v=218"></script>
+<script src="assets/pro.js?v=218"></script>
+<script src="assets/realized.js?v=218"></script>
+<script src="assets/liqmap.js?v=218"></script>
+<script src="assets/aggtape.js?v=218"></script>
+<script src="assets/transfers.js?v=218"></script>
+<script src="assets/metric.js?v=218"></script>
+<script src="assets/livemkt.js?v=218"></script>
+<script src="assets/hype.js?v=218"></script>
+<script src="assets/var.js?v=218"></script>
+<script src="assets/rialto.js?v=218"></script>
+<script src="assets/perpecon.js?v=218"></script>
+<script src="assets/lighter.js?v=218"></script>
+<script src="assets/spx.js?v=218"></script>
+<script src="assets/spx2.js?v=218"></script>
+<script src="assets/spx3.js?v=218"></script>
+<script src="assets/spx4.js?v=218"></script>
+<script src="assets/livechart.js?v=218"></script>
+<script src="assets/optdeep.js?v=218"></script>
+<script src="assets/deeponchain.js?v=218"></script>
+<script src="assets/deepwhales.js?v=218"></script>
+<script src="assets/deepderivs.js?v=218"></script>
+<script src="assets/livederivs.js?v=218"></script>
+<script src="assets/social.js?v=218"></script>
+<script src="assets/agents.js?v=218"></script>
+<script src="assets/newsfeed.js?v=218"></script>
+<script src="assets/localagent.js?v=218"></script>
+<script src="assets/hltrade.js?v=218"></script>
+<script src="assets/hlaccount.js?v=218"></script>
+<script src="assets/terminal.js?v=218"></script>
+<script src="assets/autobot.js?v=218"></script>
+<script src="assets/claudebot.js?v=218"></script>
+<script src="assets/levels.js?v=218"></script>
+<script src="assets/asset.js?v=218"></script>
+<script src="assets/sondakika.js?v=218"></script>
+<script src="assets/bistlive.js?v=218"></script>
+<script src="assets/watch.js?v=218"></script>
+<script src="assets/ozel.js?v=218"></script>
+<script src="assets/livedata.js?v=218"></script>
+<script src="assets/app.js?v=218"></script>
 </body>
 </html>

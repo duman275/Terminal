@@ -43,9 +43,9 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-acc]
 
 $("#tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) go(b.dataset.t); /* "Daha fazla" gibi sekme olmayan düğmeler sekmeyi değiştirmez */ });
 window.addEventListener("hashchange", () => { document.querySelectorAll("#sdModal,#assetModal").forEach(m => { if (!m.hidden) m.querySelector("#sdClose,#avClose")?.click(); }); go(location.hash.slice(1), false); });
-$("#refresh").onclick = async () => { $("#refresh").disabled = true; $("#refresh").textContent = "Yenileniyor…";
+$("#refresh").onclick = async () => { const rb = $("#refresh"), rl = () => rb.querySelector(".lbl") || rb; rb.disabled = true; rb.classList.add("spin"); rl().textContent = "Yenileniyor…";
   await Promise.all([PA.loadDaily(), PA.loadMarket(), PA.scanAllWallets()]); await PA.loadMarket();
-  $("#refresh").disabled = false; $("#refresh").textContent = "Verileri yenile"; stamp(); render(); };
+  rb.disabled = false; rb.classList.remove("spin"); rl().textContent = "Verileri yenile"; stamp(); render(); };
 $("#ccy").onchange = e => { S.settings.ccy = e.target.value; save(); render(); };
 const stamp = () => { $("#stamp").textContent = `Canlı: ${new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })} UTC · Günlük: ${M.markets ? PA.ago(M.markets.updated) : "—"}`; };
 

@@ -1,0 +1,81 @@
+/* Quantico – arayüz katmanı: sekme simgeleri, telefonda alt gezinme çubuğu ve "Menü" sayfası.
+   Sekme mantığı app.js/mode.js'de kalır; burası yalnızca #tabs düğmelerini yansıtır (tıklama = asıl sekme düğmesine tıklama). */
+"use strict";
+(() => {
+const { $, $$ } = PA;
+const P = {
+  panel: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  canli: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  portfoy: '<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.4A9 9 0 0 1 20.6 9H15z"/>',
+  cuzdan: '<path d="M4 7.5V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-3"/><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3"/><path d="M20 12h-4a2 2 0 0 0 0 4h4z"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4v4M9.5 13h.01M14.5 13h.01M9.5 16h5"/>',
+  haber: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>',
+  hype: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  var: '<path d="M4 5l8 14 8-14"/>',
+  lighter: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+  metric: '<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>',
+  spx: '<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6-4.5-4.1 6-.7z"/>',
+  zincir: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  likid: '<path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 2 1.5 3 2.5 3 0-3-1-5 0-8z"/>',
+  transfer: '<path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/>',
+  opsiyon: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
+  perp: '<path d="M7 3v4M7 15v6M17 3v7M17 17v4"/><rect x="5" y="7" width="4" height="8" rx="1"/><rect x="15" y="10" width="4" height="7" rx="1"/>',
+  airdrop: '<path d="M3 11a9 9 0 0 1 18 0z"/><path d="m3 11 9 8 9-8M12 11v8"/>',
+  hisse: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  duygu: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
+  ajan: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  oneri: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  ayar: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M2.5 12h3M18.5 12h3M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+};
+const ico = (k, s = 20) => `<svg class="ti" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || P.panel}</svg>`;
+PA.ico = ico;
+/* telefonda alttaki 5 sekme (+ Menü) */
+const BAR = [["panel", "Panel"], ["canli", "Piyasa"], ["portfoy", "Portföy"], ["cuzdan", "Cüzdan"], ["bot", "Bot"]];
+const tabs = () => $$("#tabs button[data-t]");
+const visible = b => !b.classList.contains("tabhid");
+const label = b => b.textContent.trim();
+
+function decorate() { for (const b of tabs()) if (!b.querySelector("svg.ti")) b.insertAdjacentHTML("afterbegin", ico(b.dataset.t, 18)); }
+
+let bar, sheet;
+function build() {
+  bar = document.createElement("div"); bar.id = "botNav"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "Ana sekmeler");
+  bar.innerHTML = BAR.map(([t, n]) => `<button type="button" data-bn="${t}">${ico(t, 22)}<span>${n}</span></button>`).join("") + `<button type="button" data-bn="__menu" aria-haspopup="dialog">${ico("menu", 22)}<span>Menü</span></button>`;
+  document.body.appendChild(bar);
+  sheet = document.createElement("div"); sheet.id = "tabSheet"; sheet.hidden = true; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Tüm sekmeler");
+  document.body.appendChild(sheet);
+}
+function sheetHtml() {
+  const cur = PA.curTab?.();
+  return `<div class="tsbox"><div class="tshd"><b>Tüm sekmeler</b><button type="button" class="btn sm" data-tsx aria-label="Kapat">✕</button></div>
+    <div class="tsgrid">${tabs().filter(visible).map(b => `<button type="button" data-ts="${b.dataset.t}" class="${b.dataset.t === cur ? "on" : ""}">${ico(b.dataset.t, 22)}<span>${PA.esc(label(b))}</span></button>`).join("")}</div></div>`;
+}
+const openSheet = () => { sheet.innerHTML = sheetHtml(); sheet.hidden = false; document.documentElement.classList.add("ts-open"); };
+const closeSheet = () => { sheet.hidden = true; document.documentElement.classList.remove("ts-open"); };
+function go(t) { const b = tabs().find(x => x.dataset.t === t); if (b) b.click(); else PA.go?.(t); scrollTo({ top: 0 }); }
+function sync() {
+  const cur = PA.curTab?.(); if (!bar) return;
+  let inBar = false;
+  for (const b of bar.querySelectorAll("[data-bn]")) { const t = b.dataset.bn; if (t === "__menu") continue; const tb = tabs().find(x => x.dataset.t === t);
+    b.hidden = !!tb && !visible(tb); const on = t === cur; b.classList.toggle("on", on); if (on) inBar = true; }
+  const m = bar.querySelector('[data-bn="__menu"]'); const tb = tabs().find(x => x.dataset.t === cur);
+  m.classList.toggle("on", !inBar); m.querySelector("span").textContent = !inBar && tb ? label(tb).split(/[ &]/)[0] : "Menü";
+}
+document.addEventListener("click", e => {
+  const bn = e.target.closest("[data-bn]"); if (bn) { if (bn.dataset.bn === "__menu") { sheet.hidden ? openSheet() : closeSheet(); } else { closeSheet(); go(bn.dataset.bn); } return; }
+  const ts = e.target.closest("[data-ts]"); if (ts) { closeSheet(); go(ts.dataset.ts); return; }
+  if (e.target.closest("[data-tsx]") || e.target === sheet) closeSheet();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && sheet && !sheet.hidden) closeSheet(); });
+/* Yenile düğmesi: telefonda yalnızca simge */
+function header() {
+  const r = $("#refresh"); if (r && !r.querySelector("svg")) { r.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg> <span class="lbl">Verileri yenile</span>`; r.setAttribute("aria-label", "Verileri yenile"); }
+  const s = $("#searchBtn"); if (s && !s.querySelector(".lbl")) { const t = [...s.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (t) { const sp = document.createElement("span"); sp.className = "lbl"; sp.textContent = t.textContent.trim(); t.replaceWith(" ", sp); } }
+}
+function init() {
+  decorate(); header(); build(); sync();
+  const nav = $("#tabs"); if (nav) new MutationObserver(() => { decorate(); sync(); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();

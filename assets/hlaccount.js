@@ -96,6 +96,16 @@ function connect() {
 }
 function note(txt, id) { A.events.unshift({ t: Date.now(), txt }); A.events.length = Math.min(A.events.length, 20); PA.toast?.(txt); PA.notify?.(id, "Hyperliquid", txt, 6); }
 
+/* telefonda pozisyon kartları (tablo yerine); Cüzdanlar terminali de kullanır */
+function posCards(P, attr, canClose) { return `<div class="poscards mt">${P.map(p => { const ts = tpslOf(p.coin, p.acct); const danger = p.toLiq != null && p.toLiq < 10; const f = X.fundTxt(p, p.mark);
+        return `<div class="pcard"><div class="flex" style="flex-wrap:nowrap"><a href="#" class="vcoin" style="display:inline-flex;min-width:0" data-asset="${p.dex ? "us" : "crypto"}|${esc(p.coin.split(":").pop())}|${esc(p.dex ? p.coin : "")}">${PA.hlIcon ? PA.hlIcon(p.coin, 22) : ""}<b>${esc(p.coin.split(":").pop())}</b></a>
+          <span class="pill ${p.szi > 0 ? "good" : "bad"}">${p.szi > 0 ? "LONG" : "SHORT"} ${p.lev || ""}x</span>${!p.dex && PA.bot?.st?.owned?.[p.coin] ? '<span class="pill good">bot</span>' : ""}<span style="flex:1"></span>
+          <span class="r ${PA.cls(p.upnl)}" style="text-align:right"><b class="mono">${PA.usd(p.upnl, 2)}</b> <span class="sub ${PA.cls(p.upnl)}">${PA.pct(p.roe * 100, 1)}</span></span></div>
+          <div class="pkv"><div><span>Büyüklük</span><b>${PA.usd(Math.abs(p.szi) * p.mark, 0)}</b></div><div><span>Giriş</span><b>${fmtP(p.entry)}</b></div><div><span>Şimdi</span><b>${fmtP(p.mark)}</b></div>
+            <div><span>Likidasyon</span><b class="${danger ? "neg" : ""}">${fmtP(p.liq)}</b>${p.toLiq != null ? `<i>%${PA.num(p.toLiq, 1)} uzakta</i>` : ""}</div><div><span>TP</span><b class="pos">${ts.tp ? fmtP(ts.tp) : "—"}</b></div><div><span>SL</span><b class="neg">${ts.sl ? fmtP(ts.sl) : "—"}</b></div></div>
+          <div class="pfund"><span class="sub">Fonlama</span> ${f.gotH}${f.rateH ? ` <span class="sub">${f.rateH}</span>` : ""}${f.xH}</div>
+          ${canClose(p) ? `<button class="btn sm" style="width:100%;margin-top:8px" ${attr}="${esc(p.coin)}">Kapat</button>` : ""}</div>`; }).join("")}</div>`; }
+PA.hlPosCards = (P, attr, canClose) => posCards(P.map(live), attr, canClose || (() => true));
 /* ---- ana ekran: Pozisyonlarım ---- */
 let renderCard = function () {
   const el = $("#hlPos"); if (!el) return; const u = A.userOf(); const s = A.st;
@@ -108,6 +118,7 @@ let renderCard = function () {
       <div class="stat"><div class="k">Açık K/Z (canlı)</div><div class="v sm ${PA.cls(tot)}">${PA.usd(tot, 2)}</div><div class="d">${P.length} pozisyon${(s.accts || []).length > 1 ? " · " + s.accts.length + " hesap" : ""} · ${PA.big(P.reduce((a, p) => a + Math.abs(p.szi) * p.mark, 0))}</div></div>
       <div class="stat"><div class="k">Kaldıraç (hesap)</div><div class="v sm">${s.eq > 0 ? PA.num(P.reduce((a, p) => a + Math.abs(p.szi) * p.mark, 0) / s.eq, 2) + "x" : "—"}</div><div class="d">pozisyon ÷ hesap değeri</div></div>
       <div class="stat"><div class="k">Açık emir</div><div class="v sm">${s.orders.length}</div><div class="d">${A.busy || X.busy() ? "Hyperliquid yoğun, kısa süre bekleniyor · " : ""}güncelleme ${(() => { const s2 = Math.max(0, Math.round((Date.now() - A.at) / 1000)); return s2 < 10 ? "az önce" : Math.round(s2 / 10) * 10 + " sn önce"; })()}</div></div></div>` : `<p class="sub mt">${A.err ? "Okunamadı: " + esc(A.err) : X.busy() ? "Hyperliquid yoğun; birkaç saniye içinde yeniden denenecek…" : "Hesap yükleniyor…"}</p>`}
+    ${P.length ? posCards(P, "data-hpclose", p => X.agent()?.user === p.acct) : ""}
     ${P.length ? `<div class="scroll mt"><table class="compact" style="min-width:660px"><tr><th>Varlık</th><th>Yön</th><th class="r">Büyüklük</th><th class="r">Giriş / şimdi</th><th class="r">K/Z</th><th class="r" title="Açılıştan beri alınan (+) / ödenen (−) fonlama; saatlik oran ve bir sonraki saat başı tahmini">Fonlama</th><th class="r">Likidasyon</th><th class="r">TP / SL</th><th></th></tr>
       ${P.map(p => { const ts = tpslOf(p.coin, p.acct); const danger = p.toLiq != null && p.toLiq < 10;
         return `<tr><td><a href="#" class="vcoin" style="display:inline-flex" data-asset="${p.dex ? "us" : "crypto"}|${esc(p.coin.split(":").pop())}|${esc(p.dex ? p.coin : "")}">${PA.hlIcon ? PA.hlIcon(p.coin, 18) : ""}<b>${esc(p.coin.split(":").pop())}</b></a> ${!p.dex && PA.bot?.st?.owned?.[p.coin] ? '<span class="pill good">bot</span> ' : ""}<span class="sub">${dexName(p.dex)}${(s.accts || []).length > 1 ? " · " + short(p.acct) : ""}</span></td>

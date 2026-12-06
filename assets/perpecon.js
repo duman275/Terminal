@@ -142,7 +142,7 @@ function compare() { const rows = ["hype", "var", "lit"].map(model).filter(Boole
   return `<div class="scroll"><table><tr><th></th>${rows.map(m => `<th class="r">${esc(m.name)}<div class="sub">${m.tok}</div></th>`).join("")}</tr>
     ${cols.map(([l, fn]) => `<tr><td>${l}</td>${rows.map(m => `<td class="r">${f(m, fn) ?? "—"}</td>`).join("")}</tr>`).join("")}</table></div>
     <p class="sub">F/K = değerleme ÷ son 30 günün yıllıklandırılmış token sahibi geliri (geri alım). Düşük F/K, gelirine göre daha ucuz demektir. Variational TGE öncesi olduğu için ön piyasa fiyatı × 1 Mr arz (FDV) kullanılır; dolaşım arzı açıklanınca piyasa değeri devreye girer. Variational geliri = Arbitrum'daki hazine cüzdanına günlük net USDC girişi (UTC gün); para çekme/iç transferler de bakiyeyi etkileyebilir.</p>`; }
-function chart(el, k) { const m = model(k); const s = (m.holdCh || []).slice(-90).filter(z => z[1] != null); if (!s.length || !PA.lineChart) return;
+function chart(el, k) { const m = model(k); const s = (m.holdCh || []).slice(-90).filter(z => z[1] != null); if (s.length < 3 || !PA.lineChart) { el.innerHTML = s.length ? `<p class="sub">Grafik için en az 3 günlük veri gerekiyor (şimdi ${s.length}).</p>` : ""; return; }
   PA.lineChart(el, [{ data: s.map(z => [day(z[0]), z[1]]), color: "var(--c2)", w: 1.5 }], { fmt: v => PA.big(v), label: k === "var" ? "Günlük hazine girişi ($, UTC)" : "Günlük geri alım / token sahibi geliri ($)", h: 170 }); }
 
 PA.econRender = async (k, el) => { if (!el) return; if (!el.innerHTML) el.innerHTML = `<h2>Gelir ve hazine</h2><p class="sub">Yükleniyor…</p>`;

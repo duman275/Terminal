@@ -25,12 +25,13 @@ function render() {
   const peers = (M.markets?.perps || []).filter(x => x.fdv && x.name !== "Variational");
   const fdvs = [1e9, 1.5e9, 2e9, 2.5e9, 3e9, ...(v?.mid ? [v.mid] : []), ...(listed && T.fdv ? [T.fdv] : [])].sort((x, y) => x - y);
   let h = "";
-  /* ---- durum ve TGE ---- */
-  h += `<div class="card"><div class="flex"><h2 style="margin:0">${listed ? "VAR tokeni işlemde" : "TGE bekleniyor"}</h2><span class="pill ${listed ? "good" : "warn"}">${listed ? "TGE yapıldı" : days != null ? `≈ ${days} gün (tahmini ${PA.fmtDate(a.tgeDate)})` : "Q4 2026"}</span></div>
-    ${listed ? `<div id="vrPx" class="mt"></div>` : `<p class="sub mt">${esc(a.status || "TGE Q4 2026 hedefinde, kesin tarih açıklanmadı.")} VAR CoinGecko'da ön listelemede (${n(T.watch, 0)} kişi izliyor). Fiyat oluştuğu gün bu sekme kendiliğinden canlı piyasa moduna geçer.</p>`}</div>`;
   /* ---- Hyperliquid para:VAR ön piyasa (TGE öncesi VAR perp) ---- */
-  h += `<div class="card mt"><div class="flex"><h2 style="margin:0">VAR canlı · ${SRC() === "both" ? "Hyperliquid + Lighter" : "Hyperliquid"}</h2><span id="vrLtSt" class="sub"></span></div>
+  h += `<div class="card"><div class="flex"><h2 style="margin:0">VAR canlı · ${SRC() === "both" ? "Hyperliquid + Lighter" : "Hyperliquid"}</h2><span id="vrLtSt" class="sub"></span></div>
     <div class="seg seg-sm mt"><button data-varsrc="hl" class="${SRC() === "hl" ? "on" : ""}">Yalnızca Hyperliquid</button><button data-varsrc="both" class="${SRC() === "both" ? "on" : ""}">Hyperliquid + Lighter</button></div><div id="vrLt" class="mt"><div class="sub">Yükleniyor…</div></div></div>`;
+  h += `<div class="card mt" id="econ-var"></div>`;   /* gelir, hazine, F/K (perpecon.js); yeniden çizimde içerik korunur */
+  /* ---- durum ve TGE ---- */
+  h += `<div class="card mt"><div class="flex"><h2 style="margin:0">${listed ? "VAR tokeni işlemde" : "TGE bekleniyor"}</h2><span class="pill ${listed ? "good" : "warn"}">${listed ? "TGE yapıldı" : days != null ? `≈ ${days} gün (tahmini ${PA.fmtDate(a.tgeDate)})` : "Q4 2026"}</span></div>
+    ${listed ? `<div id="vrPx" class="mt"></div>` : `<p class="sub mt">${esc(a.status || "TGE Q4 2026 hedefinde, kesin tarih açıklanmadı.")} VAR CoinGecko'da ön listelemede (${n(T.watch, 0)} kişi izliyor). Fiyat oluştuğu gün bu sekme kendiliğinden canlı piyasa moduna geçer.</p>`}</div>`;
   h += `<div class="card mt" id="vrOmniCard"><div class="sub">Variational Omni verisi yükleniyor…</div></div>`;
   h += `<div class="card mt" id="vrApiCard"><div class="sub">Variational API durumu kontrol ediliyor…</div></div>`;
   /* ---- canlı piyasa (TGE sonrası) ---- */
@@ -73,7 +74,7 @@ function render() {
   </div>
   <div class="scroll mt"><table><tr><th>TGE FDV</th><th class="r">Airdrop havuzu (%32)</th><th class="r">Senin payın</th><th class="r">1 puan</th></tr>${fdvs.map(f => `<tr class="${listed && Math.abs(f - T.fdv) < 1 ? "hl" : ""}"><td>${b(f)}</td><td class="r">${b(f * 0.32)}</td><td class="r"><b>${u(f * 0.32 * share)}</b></td><td class="r">${u(tot ? f * 0.32 / tot : null)}</td></tr>`).join("")}</table></div>
   <p class="sub">${esc(a.note || "")} TGE sonrası "tut mu sat mı" senaryoları için Airdrop sekmesindeki Strateji düğmesini kullan.</p></div>`;
-  el.innerHTML = h;
+  const econPrev = $("#econ-var")?.innerHTML || ""; el.innerHTML = h; if (econPrev) $("#econ-var").innerHTML = econPrev;
   const oh = O.oiHist || []; if (oh.length > 5) PA.lineChart($("#vrOi"), [{ data: oh, color: "var(--c2)", w: 1.6 }], { fmt: v => PA.big(v), label: "Omni açık pozisyon", h: 180 });
   if (listed) {
     if ((T.history || []).length > 1) PA.lineChart($("#vrChart"), [{ data: T.history, color: "var(--c1)", w: 1.6 }], { fmt: v => PA.usd(v), label: "VAR fiyatı", h: 200 });
@@ -287,5 +288,5 @@ async function lighter() {
   if (SRC() === "both") { ltlWs(); if (!LL.stats) ltlRest(); } else if (LL.sock) { const w = LL.sock; LL.sock = null; try { w.close(); } catch { } } if (LS.ws !== "ok" || !LS.ctx) await ltRest(); else if (Date.now() - (LS.restAt || 0) > 30e3) { LS.restAt = Date.now(); ltRest(); }
   renderLt();
 }
-PA.views.var = () => { render(); lighter(); PA.econRender?.("var", $("#econ-var")); if (!ltTimer) ltTimer = setInterval(() => { if (!document.hidden) lighter(); }, 2000); };
+PA.views.var = () => { try { render(); } catch (e) { console.error(e); const el = $("#varBody"); if (el && !el.innerHTML) el.innerHTML = `<div class="card"><p class="sub">Variational sekmesi çizilemedi: ${esc(String(e?.message || e))}</p><div id="vrLt"></div></div><div class="card mt" id="econ-var"></div>`; } lighter(); PA.econRender?.("var", $("#econ-var")); if (!ltTimer) ltTimer = setInterval(() => { if (!document.hidden) lighter(); }, 2000); };
 })();

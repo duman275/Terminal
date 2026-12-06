@@ -3,7 +3,7 @@
 Kişisel veri okumaz/yazdırmaz; yalnızca herkese açık sayfalar ve uç noktalar."""
 import json, re, urllib.request
 
-UA = {"User-Agent": "Mozilla/5.0 (keşif)", "Accept": "*/*"}
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36", "Accept": "*/*"}
 
 def get(u, n=3_000_000):
     try:

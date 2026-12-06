@@ -252,7 +252,7 @@ async function query(addr) {
   const bal = (r, title) => { if (!r || r.err || !r.items?.length && !r.positions?.length) return ""; const tot = r.items.reduce((s, i) => s + (i.price ? i.amt * i.price : 0), 0);
     return `<h3 class="mt">${title} <span class="sub">${PA.big(tot)}</span></h3><div class="scroll"><table class="compact"><tr><th>Varlık</th><th class="r">Miktar</th><th class="r">Değer</th><th>Yer</th></tr>${r.items.filter(i => !i.price || i.amt * i.price > 1).sort((a, b) => (b.amt * (b.price || 0)) - (a.amt * (a.price || 0))).slice(0, 25).map(i => `<tr><td><b>${esc(i.sym)}</b></td><td class="r">${PA.num(i.amt, i.amt < 1 ? 4 : 2)}</td><td class="r">${i.price ? PA.big(i.amt * i.price) : "—"}</td><td class="sub">${esc(i.chain || "")}</td></tr>`).join("")}</table></div>
     ${r.positions?.length ? `<h3 class="mt">Açık pozisyonlar</h3><div class="scroll"><table class="compact"><tr><th>Coin</th><th class="r">Büyüklük</th><th class="r">Giriş</th><th class="r">Değer</th><th class="r">K/Z</th><th class="r">Likidasyon</th></tr>${r.positions.map(p => `<tr><td><b>${esc(p.coin)}</b> <span class="${p.size > 0 ? "pos" : "neg"}">${p.size > 0 ? "long" : "short"}${p.lev ? " " + p.lev + "x" : ""}</span></td><td class="r">${PA.num(Math.abs(p.size), 4)}</td><td class="r">${PA.usd(p.entry)}</td><td class="r">${PA.big(Math.abs(p.value))}</td><td class="r ${PA.cls(p.pnl)}">${PA.big(p.pnl)}</td><td class="r">${p.liq ? PA.usd(p.liq) : "—"}</td></tr>`).join("")}</table></div>` : ""}`; };
-  if (addr === "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa") parts.push('<div id="satBox" class="mt"><div class="sub">Satoshi varlığı yükleniyor…</div></div>'), setTimeout(satRender, 50);
+  if (addr === "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa") parts.push('<div id="satBox" class="mt"><div class="sub">Satoshi varlığı yükleniyor…</div></div>'), setTimeout(satRender, 300);
   try {
     if (ty === "evm") {
       const bs = `https://eth.blockscout.com/api/v2/addresses/${addr}`;
@@ -323,10 +323,10 @@ document.addEventListener("click", e => {
   const d = e.target.closest("[data-trfdel]"); if (d) { e.preventDefault(); const l = favs(); l.splice(+d.dataset.trfdel, 1); favSave(l); const f = $("#trFav"); if (f) f.innerHTML = favHtml(); }
 });
 /* ---------- Satoshi Nakamoto: Arkham benzeri toplu varlık görünümü (data/satoshi.json) ----------
-   ~22.000 "Patoshi" bloğu (Lerner 2013: nonce son baytı 0–9 / 19–58, blok ≤ 54.316); her bloğun coinbase ödülünün harcanıp harcanmadığı mempool.space'ten. */
+   21.953 "Patoshi" bloğu (Jameson Lopp 2022 listesi, bensig/patoshi-addresses; Lerner 2013 yönteminin ayıklanmış hali); her bloğun coinbase ödülünün harcanıp harcanmadığı mempool.space'ten. */
 const SAT = { d: null, page: 0, f: "all" };
-async function satRender() {
-  const el = $("#satBox"); if (!el) return;
+async function satRender(n = 0) {
+  const el = $("#satBox"); if (!el) { if (n < 40) setTimeout(() => satRender(n + 1), 250); return; }
   try { SAT.d = SAT.d || await PA.getJSON("data/satoshi.json"); } catch { el.innerHTML = '<p class="sub">Satoshi toplu verisi hazırlanıyor. Kısaca: ~1,1 Mn BTC tek adreste değil, 2009–2010 kazılan ~22.000 bloğun ödüllerine dağılmış; bu genesis adresi yalnızca ilk blok + bağışlardır.</p>'; return; }
   const d = SAT.d, px = pxOf("BTC") || 0; let h = 0; const H = (d.hd || []).map(x => h += x); const sp = new Set(d.spentHeights || []);
   const list = H.filter(x => SAT.f === "all" || (SAT.f === "spent" ? sp.has(x) : !sp.has(x))); const per = 50, pages = Math.max(1, Math.ceil(list.length / per)); SAT.page = Math.min(SAT.page, pages - 1);
@@ -341,7 +341,7 @@ async function satRender() {
     <div class="flex mt" style="flex-wrap:wrap;gap:6px"><div class="seg seg-sm">${[["all", "Tümü"], ["unspent", "Hiç hareket etmeyen"], ["spent", "Harcanmış"]].map(([k, l]) => `<button data-satf="${k}" class="${SAT.f === k ? "on" : ""}">${l}</button>`).join("")}</div>
       <span class="sub">${PA.num(list.length, 0)} çıktı · sayfa ${SAT.page + 1}/${pages} <button class="btn sm" data-satp="-1">‹</button> <button class="btn sm" data-satp="1">›</button></span></div>
     <div class="scroll mt"><table class="compact"><tr><th>Blok</th><th class="r">Miktar</th><th>Durum</th><th>Bağlantı</th></tr>${list.slice(SAT.page * per, SAT.page * per + per).map(x => `<tr><td class="mono">${x}</td><td class="r">50 BTC</td><td class="${sp.has(x) ? "neg" : "pos"}">${sp.has(x) ? "harcanmış" : "hiç hareket etmedi"}</td><td><a href="https://mempool.space/block/${x}" target="_blank" rel="noopener">mempool ↗</a></td></tr>`).join("")}</table></div>
-    <p class="sub">Nasıl hesaplandı: Satoshi'ye atfedilen bloklar Sergio Lerner'in "Patoshi" madencilik izinden (2013) bulunur: 2009 – Mayıs 2010 arası (≤ ${PA.num(d.maxHeight || 54316, 0)}. blok) nonce değerinin son baytı 0–9 ya da 19–58 olan bloklar. Bu bir istatistiksel tahmindir, Satoshi doğrulamadı; Arkham ve diğer analiz şirketleri de benzer yöntem kullanır. Her bloğun 50 BTC'lik ödülünün harcanıp harcanmadığı mempool.space'ten kontrol edildi (${esc(PA.fmtDate(d.asOf))}). Paraların çoğu eski tip (P2PK) çıktıda durduğu için tek bir adresle görünmez. Genesis adresi (1A1zP1…) yalnızca ilk blok + bağışlardır.</p>
+    <p class="sub">Nasıl hesaplandı: Satoshi'ye atfedilen bloklar Sergio Lerner'in 2013'te bulduğu "Patoshi" madencilik izine dayanır (nonce ve extraNonce deseni). Liste, Jameson Lopp'un 2022'de bu izi ayıklayarak yayımladığı 21.953 bloktur (2009 – Nisan 2010, en son ${PA.num(d.maxHeight || 49973, 0)}. blok). Bu bir istatistiksel tahmindir, Satoshi doğrulamadı; Arkham ve diğer analiz şirketleri de benzer yöntem kullanır. Her bloğun 50 BTC'lik ödülünün harcanıp harcanmadığı mempool.space'ten kontrol edildi (${esc(PA.fmtDate(d.asOf))}). Paraların çoğu eski tip (P2PK) çıktıda durduğu için tek bir adresle görünmez. Genesis adresi (1A1zP1…) yalnızca ilk blok + bağışlardır.</p>
     <div class="sub"><a href="https://intel.arkm.com/explorer/entity/satoshi-nakamoto" target="_blank" rel="noopener">Arkham'da aç ↗</a></div></div>`;
 }
 document.addEventListener("click", e => { const f = e.target.closest("[data-satf]"); if (f) { SAT.f = f.dataset.satf; SAT.page = 0; satRender(); return; }

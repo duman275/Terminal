@@ -34,7 +34,7 @@ PA.ico = ico;
    (uygulamanın coin simgeleri de buradan gelir). Yüklenemezse sıradaki adres, hiçbiri olmazsa çizgi simge. */
 const CG = "https://coin-images.coingecko.com/coins/images/";
 const BRAND = {
-  hype: [CG + "50882/small/hyperliquid.jpg", "https://app.hyperliquid.xyz/coins/HYPE.svg"],
+  hype: ["https://app.hyperliquid.xyz/coins/HYPE.svg", CG + "50882/small/hyperliquid.jpg"],
   var: [CG + "102174412/small/Logo_Black.png", CG + "102180344/small/7.png"],
   lighter: [CG + "71121/small/lighter.png"],
   metric: ["icons/brand/metric.svg"],

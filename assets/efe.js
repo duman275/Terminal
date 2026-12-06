@@ -58,7 +58,13 @@ function render(only) {
 `;
   const lv = $("#efeLive"); if (only && lv) { lv.innerHTML = live; return; }
   el.innerHTML = `<div id="efeLive">${live}</div>
-    <div class="grid mt"><div><h3>Bakiye ve gerçekleşen kâr</h3><div id="efeChart"></div></div>
+    <div class="grid mt"><div><h3>Cüzdan nasıl büyüdü?</h3>
+      <div class="efeleg"><span><i style="background:var(--c2)"></i><b>Kapanan işlemlerin kârı</b> — başlangıç parası + kapatılan her işlemin kâr/zararı. İşlem kapandıkça basamak basamak yükselir/düşer.</span>
+        <span><i style="background:var(--c1)"></i><b>Hesaptaki gerçek bakiye</b> — açık pozisyonların o anki kâr/zararı dahil. Kayıt ${E.equityLog?.length ? dt(E.equityLog[0][0]) : "—"} tarihinden beri tutuluyor.</span>
+        <span><i class="dash"></i><b>Başlangıç</b> ${PA.usd(start, 0)}</span></div>
+      <div id="efeChart"></div>
+      <p class="sub">Şu an: kapanan işlemlerden <b class="${PA.cls(st.tot)}">${PA.usd(st.tot, 0)}</b> kâr, açık pozisyonda <b class="${PA.cls(uplLive)}">${PA.usd(uplLive, 0)}</b> → bakiye <b>${PA.usd(eqLive, 0)}</b>.
+        Mavi çizgi morun altındaysa açık pozisyon zararda, üstündeyse kârda demektir (aradaki fark = açık pozisyonun kâr/zararı; fonlama ve ücretler de küçük fark yaratır).</p></div>
       <div><h3>Varlığa göre sonuç</h3><div class="scroll"><table><tr><th>Varlık</th><th class="r">İşlem</th><th class="r">Başarı</th><th class="r">Toplam K/Z</th></tr>${st.by.map(([k, g]) => `<tr><td><b>${esc(k)}</b></td><td class="r">${g.n}</td><td class="r">%${PA.num(g.w / g.n * 100, 0)}</td><td class="r ${PA.cls(g.pnl)}">${PA.usd(g.pnl, 0)}</td></tr>`).join("")}</table></div>
       <p class="sub">En iyi: ${st.best ? `${esc(sym(st.best.instId))} ${PA.usd(st.best.pnl, 0)}` : "—"} · en kötü: ${st.worst ? `${esc(sym(st.worst.instId))} ${PA.usd(st.worst.pnl, 0)}` : "—"} · long/short: ${st.longs}/${st.n - st.longs}</p></div></div>
     ${(E.events || []).length ? `<h3 class="mt">Son hareketler</h3><div class="scroll"><table>${E.events.filter(inF).slice(0, 12).map(e => `<tr><td class="sub mono">${dt(e.t)}</td><td><b>${esc(e.sym)}</b> <span class="pill ${e.side === "long" ? "good" : "bad"}">${e.side === "long" ? "LONG" : "SHORT"}${e.lever ? " " + e.lever + "x" : ""}</span></td>
@@ -74,8 +80,10 @@ function render(only) {
   const cum = asc.map(h => [h.closedAt, start + (c += h.pnl || 0)]);
   const idx = f === "manual" ? 2 : f === "bot" ? 3 : 1;
   const eq = (E.equityLog || []).map(x => [x[0], x[idx]]).filter(x => x[1]);
-  const series = [...(cum.length > 1 ? [{ data: cum, color: "var(--c2)", w: 2 }] : []), ...(eq.length > 1 ? [{ data: [...eq, [Date.now(), eqLive]], color: "var(--c1)", w: 2 }] : [])];
-  if (series.length) PA.lineChart($("#efeChart"), series, { fmt: v => "$" + (v / 1000).toFixed(1) + "k", label: "Efe Bulduk cüzdan", h: 220 });
+  const t0 = Math.min(cum[0]?.[0] ?? Infinity, eq[0]?.[0] ?? Infinity);
+  const series = [...(cum.length > 1 ? [{ data: [...cum, [Date.now(), cum.at(-1)[1]]], color: "var(--c2)", w: 2, name: "Kapanan" }] : []), ...(eq.length > 1 ? [{ data: [...eq, [Date.now(), eqLive]], color: "var(--c1)", w: 2, name: "Bakiye" }] : [])];
+  if (series.length && isFinite(t0)) series.push({ data: [[t0, start], [Date.now(), start]], color: "var(--muted)", w: 1, dash: true });
+  if (series.length) PA.lineChart($("#efeChart"), series, { fmt: v => "$" + (v / 1000).toFixed(1) + "k", label: "Efe Bulduk cüzdan", h: 240, endLabels: true });
   else $("#efeChart").innerHTML = '<div class="sub">Grafik için yeterli veri yok.</div>';
 }
 PA.renderEfe = render;

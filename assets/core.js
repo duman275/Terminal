@@ -189,7 +189,7 @@ PA.parseNum = v => { let t = String(v ?? "").trim().replace(/\s/g, ""); if (!t) 
 /* ---------------- Veri yükleme ---------------- */
 PA.loadDaily = async () => {
   const bases = [PA.S.settings.dataUrl, "data/", ...REPO_RAW].filter(Boolean);
-  for (const name of ["markets", "intel", "xfeed", "notify", "alerts_state", "derive", "efe_wallet", "risex", "spx", "pfcf", "chains", "pro", "hype", "var"]) {
+  for (const name of ["markets", "intel", "xfeed", "notify", "alerts_state", "derive", "efe_wallet", "risex", "spx", "pfcf", "chains", "pro", "hype", "var", "wc"]) {
     for (const b of bases) {
       try { PA.M[name] = await getJSON(b.replace(/\/?$/, "/") + name + ".json?t=" + Math.floor(Date.now() / 6e5)); PA.M.loaded[name] = b; break; } catch { }
     }

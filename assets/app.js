@@ -12,7 +12,7 @@ const editing = PA.editing = () => { const a = document.activeElement; return !!
 let pending = false;
 document.addEventListener("focusout", () => setTimeout(() => { if (pending && !editing()) { pending = false; render(); } }, 350));
 PA.renderSoon = () => setTimeout(() => { if (editing()) pending = true; else render(); }, 300);
-const render = () => { if (editing()) { pending = true; return; } try { V[tab](); if (tab === "haber") { PA.renderAnalystSummary?.(); PA.renderX?.(); } if (tab === "wc") PA.renderEfe?.(); if (tab === "opsiyon") PA.renderOptLive?.(); if (tab === "ayar") PA.renderAlerts?.(); } catch (e) { console.error(e); } if (tab !== "duygu") PA.renderStrategy?.(tab); };
+const render = () => { if (editing()) { pending = true; return; } try { V[tab](); if (tab === "haber") { PA.renderAnalystSummary?.(); PA.renderX?.(); } if (tab === "wc") { PA.renderEfe?.(); PA.renderWc?.(); } if (tab === "opsiyon") PA.renderOptLive?.(); if (tab === "ayar") PA.renderAlerts?.(); } catch (e) { console.error(e); } if (tab !== "duygu") PA.renderStrategy?.(tab); };
 PA.curTab = () => tab;
 PA.render = render;
 PA.go = t => go(t);

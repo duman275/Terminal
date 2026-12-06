@@ -48,7 +48,7 @@ const BRAND = {
   spx: [CG + "31401/small/centeredcoin_%281%29.png"],
 };
 const bico = (k, s = 20) => { const L = BRAND[k]; if (!L) return ico(k, s);
-  return `<img class="ti tlogo${k === "var" || k === "lighter" ? " nobg" : ""}" src="${L[0]}" data-alt="${L.slice(1).join(" ")}" data-k="${k}" width="${s}" height="${s}" alt="" loading="lazy" decoding="async">`; };
+  return `<img class="ti tlogo${k === "var" || k === "lighter" ? " nobg" : k === "wc" ? " dkinv" : ""}" src="${L[0]}" data-alt="${L.slice(1).join(" ")}" data-k="${k}" width="${s}" height="${s}" alt="" loading="lazy" decoding="async">`; };
 document.addEventListener("error", e => { const im = e.target; if (!(im instanceof HTMLImageElement) || !im.classList.contains("tlogo")) return;
   const rest = (im.dataset.alt || "").split(" ").filter(Boolean); if (rest.length) { im.dataset.alt = rest.slice(1).join(" "); im.src = rest[0]; return; }
   const sz = +im.getAttribute("width") || 20; im.outerHTML = ico(im.dataset.k, sz); }, true);

@@ -1,0 +1,46 @@
+/* Cybernetic – Winning Circle sekmesi: sabah bülteni, yazılar, WinCAlgo göstergeleri
+   Veri: data/wc.json (scripts/deep_wc.py saatte bir; api.winningcircle.io tarayıcıya CORS izni vermediği için sunucuda okunur). */
+"use strict";
+(() => {
+const { $, esc, M } = PA;
+const SITE = "https://winningcircle.io";
+let day = 0;
+const u = x => /^https?:\/\//i.test(String(x || "")) ? String(x) : "";
+const tm = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleString("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); };
+const dd = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" }); };
+
+function brief(W) {
+  const B = W.brief || []; if (!B.length) return '<div class="sub">Bülten verisi bir sonraki güncellemede gelecek.</div>';
+  const b = B[Math.min(day, B.length - 1)];
+  return `<div class="seg seg-sm">${B.map((x, i) => `<button data-wcday="${i}" class="${i === day ? "on" : ""}">${esc(new Date(x.date + "T12:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "short" }))}</button>`).join("")}</div>
+    <p class="sub mt">${esc(b.title)} · ${esc(b.label || b.date)} (TSİ) · ${b.arts.length} haber</p>
+    <div class="wcarts">${b.arts.map(a => `<details class="wcart"><summary><b>${esc(a.t)}</b><div class="sub">${esc(a.src || "")}${a.at ? " · " + esc(tm(a.at)) + " UTC" : ""}</div></summary>
+      <p>${esc(a.s)}</p>${u(a.u) ? `<a href="${esc(u(a.u))}" target="_blank" rel="noopener">Kaynağa git ↗</a>` : ""}</details>`).join("")}</div>`;
+}
+
+function blog(W) {
+  const I = W.blog?.items || []; if (!I.length) return '<div class="sub">Yazı verisi bir sonraki güncellemede gelecek.</div>';
+  return `<div class="wcgrid">${I.map(x => `<a class="wcpost" href="${SITE}/view-blog/${encodeURIComponent(x.id)}" target="_blank" rel="noopener">
+    ${u(x.img) ? `<img src="${esc(u(x.img))}" alt="" loading="lazy">` : ""}<b>${esc(x.t)}</b><span class="sub">${esc(x.cat || "")} · ${esc(dd(x.at))}</span></a>`).join("")}</div>
+    <p class="sub mt">Toplam ${W.blog.total ?? "—"} yazı. Tamamı <a href="${SITE}/blogs" target="_blank" rel="noopener">winningcircle.io/blogs ↗</a></p>`;
+}
+
+function ind(W) {
+  const I = W.ind || []; if (!I.length) return '<div class="sub">Gösterge verisi bir sonraki güncellemede gelecek.</div>';
+  return `<div class="wcgrid">${[...I].sort((a, b) => b.free - a.free).map(x => `<div class="wcind">
+    ${u(x.img) ? `<img src="${esc(u(x.img))}" alt="" loading="lazy">` : ""}
+    <div class="flex"><b>${esc(x.n)}</b><span class="pill ${x.free ? "good" : ""}">${x.free ? "ücretsiz" : "abonelik"}</span></div>
+    <p class="sub">${esc(x.d)}</p>${u(x.tv) ? `<a href="${esc(u(x.tv))}" target="_blank" rel="noopener">TradingView'da aç ↗</a>` : ""}</div>`).join("")}</div>`;
+}
+
+let last = null;
+function render(force) {
+  const W = M.wc; const a = $("#wcBrief"), b = $("#wcBlog"), c = $("#wcInd"); if (!a) return;
+  if (!force && W && W === last && a.isConnected && a.dataset.ok) return;   // aynı veriyle yeniden çizme (açık haberler kapanmasın)
+  last = W; a.dataset.ok = W ? "1" : "";
+  if (!W) { a.innerHTML = b.innerHTML = c.innerHTML = '<div class="sub">Yükleniyor…</div>'; return; }
+  a.innerHTML = brief(W); b.innerHTML = blog(W); c.innerHTML = ind(W);
+}
+PA.renderWc = render;
+document.addEventListener("click", e => { const b = e.target.closest("[data-wcday]"); if (b) { day = +b.dataset.wcday; render(true); } });
+})();

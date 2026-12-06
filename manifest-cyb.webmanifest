@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f1a33",
-  "theme_color": "#0f1a33",
+  "background_color": "#0e1626",
+  "theme_color": "#0e1626",
   "icons": [
     {
       "src": "icons/cyb-192.png",

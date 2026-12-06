@@ -39,7 +39,7 @@ function apply() {
 PA.applyMode = apply;
 
 /* uygulama simgesi (logo + sekme simgesi); yalnızca bu cihazda saklanır */
-const LOGOS = [["cyb", "Cybernetic"], ["q-turkuaz", "Turkuaz"], ["q-turkuaz-sade", "Turkuaz, sade"], ["q-indigo", "İndigo"], ["q-indigo-sade", "İndigo, sade"], ["q-eski", "Eski Quantico", "png"]];
+const LOGOS = [["cyb", "Camgöbeği-navi", "png"], ["cyb-tq", "Turkuaz", "png"], ["cyb-bz", "Buz mavisi", "png"], ["cyb-mor", "Mor", "png"], ["cyb-md", "Mürdüm", "png"], ["cyb-zm", "Zümrüt", "png"], ["q-turkuaz", "Turkuaz"], ["q-turkuaz-sade", "Turkuaz, sade"], ["q-indigo", "İndigo"], ["q-indigo-sade", "İndigo, sade"], ["q-eski", "Eski Quantico", "png"]];
 const logoSrc = k => "icons/" + k + "." + ((LOGOS.find(l => l[0] === k) || [])[2] || "svg");
 const logo = () => LOGOS.some(l => l[0] === S.settings.logo) ? S.settings.logo : "cyb";
 function applyLogo() {

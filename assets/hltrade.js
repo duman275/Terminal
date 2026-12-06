@@ -18,9 +18,30 @@ const FR = { r: {}, at: {} };
 X.fundRate = coin => FR.r[coin] ?? null;
 X.loadFund = async dexs => { await Promise.all([...new Set(dexs || [""])].map(async d => { if (Date.now() - (FR.at[d] || 0) < 60e3) return; FR.at[d] = Date.now();
   try { const [m, c] = await X.info(d ? { type: "metaAndAssetCtxs", dex: d } : { type: "metaAndAssetCtxs" }); m.universe.forEach((u, i) => { const f = c[i]?.funding; if (f != null) FR.r[u.name] = +f; }); } catch { FR.at[d] = 0; } })); };
+/* Diğer borsaların fonlaması (8 saate normalize): Lighter'ın toplu listesi (Binance, Bybit, Hyperliquid, Lighter; tek istek, CORS *)
+   + OKX doğrudan (dönem süresinden 8 saate çevrilir). 60 sn önbellek; yalnızca ana Hyperliquid (kripto) coinleri. */
+const XF = { lt: {}, ltAt: 0, ok: {}, okAt: {} };
+const xBase = c => { const b = String(c).split(":").pop(); return /^k[A-Z]/.test(b) ? "1000" + b.slice(1) : b; };
+X.loadXFund = async coins => { coins = [...new Set((coins || []).filter(c => c && !c.includes(":")))]; if (!coins.length) return; const now = Date.now(); const jobs = [];
+  if (now - XF.ltAt > 60e3) { XF.ltAt = now; jobs.push(fetch("https://mainnet.zklighter.elliot.ai/api/v1/funding-rates", { cache: "no-store" }).then(r => r.json()).then(d => { const o = {};
+    for (const x of d.funding_rates || []) (o[x.symbol] = o[x.symbol] || {})[x.exchange] = +x.rate; XF.lt = o; }).catch(() => { XF.ltAt = now - 45e3; })); }
+  for (const c of coins) { const b = xBase(c); if (now - (XF.okAt[b] || 0) < 60e3) continue; XF.okAt[b] = now;
+    jobs.push(fetch(`https://www.okx.com/api/v5/public/funding-rate?instId=${encodeURIComponent(b)}-USDT-SWAP`, { cache: "no-store" }).then(r => r.json()).then(d => { const f = d?.data?.[0]; if (!f) { XF.ok[b] = null; return; }
+      const per = (+f.nextFundingTime - +f.fundingTime) / 36e5 || 8; XF.ok[b] = +f.fundingRate * 8 / per; }).catch(() => { })); }
+  await Promise.all(jobs); };
+/* {borsa: 8 saatlik oran}; Hyperliquid kendi canlı oranından */
+X.xFund = coin => { if (!coin || coin.includes(":")) return null; const b = xBase(coin), l = XF.lt[b] || XF.lt[String(coin)] || {}, out = {};
+  const hl = X.fundRate(coin); if (hl != null) out.Hyperliquid = hl * 8; else if (l.hyperliquid != null) out.Hyperliquid = l.hyperliquid;
+  if (l.binance != null) out.Binance = l.binance; if (l.bybit != null) out.Bybit = l.bybit; if (XF.ok[b] != null) out.OKX = XF.ok[b]; if (l.lighter != null) out.Lighter = l.lighter;
+  return Object.keys(out).length > 1 ? out : null; };
+/* kıyas metni: yıllık %, pozisyon yönüne göre renk (yeşil = bu yönde fonlama alırsın); en iyi borsa */
+X.xFundHtml = (coin, szi) => { const f = X.xFund(coin); if (!f) return ""; const sgn = szi < 0 ? 1 : -1;
+  const best = Object.entries(f).sort((a, b) => sgn * b[1] - sgn * a[1])[0];
+  return `<div class="sub" title="Yıllık fonlama (8 saatlik oran × 3 × 365). Yeşil: ${szi < 0 ? "short" : "long"} pozisyon bu borsada fonlama alır.">${Object.entries(f).map(([k, v]) => `${k} <span class="${PA.cls(sgn * v)}">%${PA.num(v * 3 * 365 * 100, 1)}</span>`).join(" · ")}${best && best[0] !== "Hyperliquid" && sgn * best[1] > sgn * (f.Hyperliquid ?? -1e9) ? ` · ${szi < 0 ? "short" : "long"} için en iyi: <b>${best[0]}</b>` : ""}</div>`; };
 X.fundTxt = (p, mark) => { const got = -(p.fund || 0), r = X.fundRate(p.coin), nx = r == null || !mark ? null : -p.szi * mark * r;
   const u = v => (v >= 0 ? "+" : "−") + PA.usd(Math.abs(v), Math.abs(v) < 1 ? 3 : 2);
-  return { got, r, nx, html: `<span class="${PA.cls(got)}">${u(got)}</span>${r != null ? `<div class="sub">sa. %${PA.num(r * 100, 4)} · yıllık %${PA.num(r * 24 * 365 * 100, 1)}${nx != null ? ` · sonraki <span class="${PA.cls(nx)}">${u(nx)}</span>` : ""}</div>` : ""}` }; };
+  const gotH = `<span class="${PA.cls(got)}">${u(got)}</span>`, rateH = r != null ? `sa. %${PA.num(r * 100, 4)} · yıllık %${PA.num(r * 24 * 365 * 100, 1)}${nx != null ? ` · sonraki <span class="${PA.cls(nx)}">${u(nx)}</span>` : ""}` : "", xH = X.xFundHtml(p.coin, p.szi);
+  return { got, r, nx, gotH, rateH, xH, html: `${gotH}${rateH ? `<div class="sub">${rateH}</div>` : ""}${xH}` }; };
 
 /* ---- ethers (yalnızca gerekince yüklenir) ---- */
 let ethP = null;

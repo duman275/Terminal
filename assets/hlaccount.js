@@ -67,7 +67,7 @@ async function load() {
   A.at = Date.now(); A.err = realErr;
 }
 async function mids() {
-  const dexs = [...new Set((A.st?.positions || []).map(p => p.dex))]; if (!dexs.length) return; X.loadFund(dexs);
+  const dexs = [...new Set((A.st?.positions || []).map(p => p.dex))]; if (!dexs.length) return; X.loadFund(dexs); X.loadXFund((A.st?.positions || []).map(p => p.coin));
   await Promise.all(dexs.map(async d => { try { Object.assign(A.mids, await X.info(d ? { type: "allMids", dex: d } : { type: "allMids" })); } catch { } }));
 }
 /* canlı K/Z: son fiyatla yeniden hesap */
@@ -114,7 +114,7 @@ let renderCard = function () {
           <td class="${p.szi > 0 ? "pos" : "neg"}"><b>${p.szi > 0 ? "LONG" : "SHORT"}</b> ${p.lev || ""}x</td><td class="r">${PA.usd(Math.abs(p.szi) * p.mark, 0)}<div class="sub">${Math.abs(p.szi)}</div></td>
           <td class="r">${fmtP(p.entry)}<div class="sub">${fmtP(p.mark)}</div></td>
           <td class="r ${PA.cls(p.upnl)}"><b>${PA.usd(p.upnl, 2)}</b><div>${PA.pct(p.roe * 100, 1)}</div></td>
-          <td class="r">${X.fundTxt(p, p.mark).html}</td>
+          <td class="r" style="min-width:170px;max-width:260px;white-space:normal">${X.fundTxt(p, p.mark).html}</td>
           <td class="r ${danger ? "neg" : ""}">${fmtP(p.liq)}<div class="sub">${p.toLiq != null ? "%" + PA.num(p.toLiq, 1) + " uzakta" : "—"}</div></td>
           <td class="r sub">${ts.tp ? fmtP(ts.tp) : "—"}<div>${ts.sl ? fmtP(ts.sl) : "—"}</div></td>
           <td>${X.agent()?.user === p.acct ? `<button class="btn sm" data-hpclose="${esc(p.coin)}">Kapat</button>` : ""}</td></tr>`; }).join("")}</table></div>`

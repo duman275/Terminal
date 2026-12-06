@@ -9,7 +9,7 @@ PA.card = card;
 const sigRow = s => {
   const sc = s.key === "dom" ? s.altScore : s.score;
   const lbl = s.key === "dom" ? (sc > 0.2 ? "Alt lehine" : sc < -0.2 ? "BTC lehine" : "Nötr") : (sc > 0.2 ? "Pozitif" : sc < -0.2 ? "Negatif" : "Nötr");
-  return `<div class="sig"><div><div class="n">${esc(s.name)} <span class="chip">${esc(s.who)}</span></div><div class="x">${s.note}</div></div>
+  return `<div class="sig"><div><div class="n">${esc(s.name)} <span class="chip">${esc(s.who)}</span>${PA.NOSCORE?.has(s.key) && s.key !== "dom" ? ' <span class="chip" title="Geriye dönük testte sonraki getirilerle ilişkisiz çıktı">skora katılmaz</span>' : ""}</div><div class="x">${s.note}</div></div>
     <div class="sigv"><div>${esc(s.val)}</div><div class="x ${PA.cls(sc)}">${lbl}</div></div></div>`;
 };
 PA.sigRow = sigRow;

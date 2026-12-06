@@ -38,13 +38,15 @@ function syncWeeks() {
   PA.save();
 }
 const total = () => { const m = ST(); return (+m.baseTotal || 0) + m.weeks.reduce((s, w) => s + (+w.pts || 0), 0); };
+/* haftanın hacmi: kullanıcının elle düzelttiği değer (BNB geçmişi tarayıcıdan okunamıyor) önceliklidir */
+const vOf = end => +(ST().weeks.find(w => w.end === end)?.vol) || L.weekVol?.[end] || 0;
 function estWeek(end) { // hacim payı × 1.000.000; hacim yoksa son gerçek haftaların ortalaması
-  const m = ST(); const v = L.weekVol?.[end]; const protoWeek = protoVolWeek(end);
+  const m = ST(); const v = vOf(end); const protoWeek = protoVolWeek(end);
   if (v && protoWeek) return Math.round(1e6 * v / protoWeek * (calib() || 1));
   const real = m.weeks.filter(w => !w.est).slice(-4); return real.length ? Math.round(real.reduce((s, w) => s + +w.pts, 0) / real.length) : 0;
 }
 function calib() { // gerçek puan / hacim payı tahmini oranı (geçmiş haftalardan)
-  const m = ST(); const r = m.weeks.filter(w => !w.est && L.weekVol?.[w.end] && protoVolWeek(w.end)).map(w => +w.pts / (1e6 * L.weekVol[w.end] / protoVolWeek(w.end)));
+  const m = ST(); const r = m.weeks.filter(w => !w.est && vOf(w.end) && protoVolWeek(w.end)).map(w => +w.pts / (1e6 * vOf(w.end) / protoVolWeek(w.end)));
   return r.length ? PA.median(r) : null;
 }
 function protoVolWeek(end) { const h = M.metricData?.history || []; const r = h.find(x => x.d >= end) || h[h.length - 1]; return r?.vol7 || M.metricData?.total?.vol7 || null; }
@@ -62,14 +64,14 @@ function weekModel() {
   let twc = 0, apiLp = 0, useApi = ST().wallets.length && ST().wallets.every(w => apiOk(w.address));
   if (useApi) for (const w of ST().wallets) for (const q of apiPos(w.address)) { twc += q.twc7; apiLp += q.usd; }
   if (useApi) lpUsd = apiLp;
-  const kL = +ST().kL || 30; const trade = ppt ? vol / ppt : 0, lp = useApi ? twc / 1000 * kL : lpUsd / 1000 * kL * frac;
+  const kL = +ST().kL || 30; const cf = calib(); const trade = ppt ? vol / ppt : 0, lp = useApi ? twc / 1000 * kL : lpUsd / 1000 * kL * frac;
   let lb7 = 0, lb1 = 0, lbLp = 0, lbOk = false; for (const w of ST().wallets) { const sc = L.q[w.address]?.r?.scopes?.["0"]; if (!sc) continue; lbOk = true; lb7 += +sc.d7?.volumeUsd || 0; lb1 += +sc.d1?.volumeUsd || 0; lbLp += +sc.lp?.activeUsd || 0; }
   const noHist = ST().wallets.some(w => LP[w.address + "@56"]?.noHist);
   /* sıralama sitesi gecikmeli: son kaydından (lastActive) sonra zincirde yakalanan işlemlerini ekle → güncel */
   let lbLast = 0; for (const w of ST().wallets) lbLast = Math.max(lbLast, (+L.q[w.address]?.r?.scopes?.["0"]?.d7?.lastActive || 0) * 1000);
   let fresh = 0; if (lbLast) for (const w of ST().wallets) for (const id of Object.keys(CH)) for (const x of LP[w.address + "@" + id]?.swaps || []) if (x.t > lbLast + 60e3 && x.t >= t0) fresh += x.usd || 0;
   const lbWeek = lbOk ? lb7 * Math.min(1, (now - t0) / (7 * 864e5)) + fresh : 0; const tradeLb = ppt ? lbWeek / ppt : 0; const useLb = tradeLb > trade;
-  return { ppt, vol: useLb ? lbWeek : vol, volSrc: useLb ? `Metric sıralaması (7 g hacmin haftaya düşen payı)${fresh ? " + sonrasında zincirde yakalanan " + PA.big(fresh) : ""}` : "zincir üstü", n, lpUsd, kL, trade: Math.max(trade, tradeLb), lp, est: Math.max(trade, tradeLb) + lp, frac, t0, end: t0 + 7 * 864e5, lb7, lb1, lbLp, lbOk, noHist, lbAsOf: M.markets?.metric?.leaderboard?.asOf };
+  const f = cf || 1; return { cf, ppt: ppt && ppt / f, vol: useLb ? lbWeek : vol, volSrc: useLb ? `Metric sıralaması (7 g hacmin haftaya düşen payı)${fresh ? " + sonrasında zincirde yakalanan " + PA.big(fresh) : ""}` : "zincir üstü", n, lpUsd, kL, trade: Math.max(trade, tradeLb) * f, lp, est: Math.max(trade, tradeLb) * f + lp, frac, t0, end: t0 + 7 * 864e5, lb7, lb1, lbLp, lbOk, noHist, lbAsOf: M.markets?.metric?.leaderboard?.asOf };
 }
 
 /* ---------- canlı protokol verisi ---------- */
@@ -705,9 +707,9 @@ function render() {
       <div class="stat"><div class="k">Sonraki dağıtım</div><div class="v sm">${nextDist.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "short" })}</div><div class="d">dönem çarşamba 15:00'te (TSİ) kapanır</div></div></div>
     ${(() => { const q = weekModel(); const need = q.ppt ? Math.max(0, (Math.ceil(q.est + 0.5) - 0.5 - q.est) * q.ppt) : null; const left = Math.max(0, q.end - Date.now());
       return `<h3 class="mt">Bu haftanın puan tahmini <span class="sub">(${PA.fmtDate(new Date(q.t0).toISOString())} → ${PA.fmtDate(new Date(q.end).toISOString())} 12:00 UTC, kalan ${PA.num(left / 36e5, 0)} sa)</span></h3>
-      <div class="grid g4"><div class="stat"><div class="k">Tahmini puan</div><div class="v ${q.est >= 0.5 ? "pos" : "neg"}">${q.est < 0.5 ? "0" : PA.num(Math.round(q.est), 0)}</div><div class="d">işlem ${PA.num(q.trade, 1)} + LP ${PA.num(q.lp, 1)} · ham ${PA.num(q.est, 2)}</div></div>
+      <div class="grid g4"><div class="stat"><div class="k">Tahmini puan</div><div class="v ${q.est >= 0.5 ? "pos" : "neg"}">${q.est < 0.5 ? "0" : PA.num(Math.round(q.est), 0)}</div><div class="d">işlem ${PA.num(q.trade, 1)} + LP ${PA.num(q.lp, 1)} · ham ${PA.num(q.est, 2)}${q.cf ? ` · kalibrasyon ×${PA.num(q.cf, 2)}` : ""}</div></div>
         <div class="stat"><div class="k">Bu haftaki swap hacmin</div><div class="v sm">${big(q.vol)}</div><div class="d">${esc(q.volSrc)}</div></div>
-        <div class="stat"><div class="k">1 puan için hacim</div><div class="v sm">${q.ppt ? big(q.ppt) : "—"}</div><div class="d">7 günlük protokol hacmi ÷ 1 Mn</div></div>
+        <div class="stat"><div class="k">1 puan için hacim</div><div class="v sm">${q.ppt ? big(q.ppt) : "—"}</div><div class="d">7 günlük protokol hacmi ÷ 1 Mn${q.cf ? " ÷ kalibrasyon" : ""}</div></div>
         <div class="stat"><div class="k">Sonraki puana</div><div class="v sm">${need != null ? "+" + big(need) : "—"}</div><div class="d">ek hacim (yuvarlama eşiği)</div></div></div>
       ${q.lbOk ? `<p class="sub"><b>Metric sıralama sitesine göre</b> (tüm zincirler, kendi dizinleyicisi; tarayıcının göremediği BNB geçmişi dahil): son 7 gün ${big(q.lb7)}${q.ppt ? ` ≈ ${PA.num(q.lb7 / q.ppt, 1)} puan` : ""} · son 24 saat ${big(q.lb1)}${q.lpUsd > 0 ? "" : " · açık LP " + big(q.lbLp)} <span class="sub">(sıralama sitesi ~13–20 saat gecikmeli)</span>.${q.noHist ? ' BNB\'de zincirden yalnızca son ~1 gün okunabildiği için haftalık hacimde bu satır esas alınır; son işlemlerin en üstteki "Benim işlemlerim" kartında canlı.' : ""}</p>` : ""}
       ${(() => { const g = ST().goal || {}; const target = +g.pts || 0, tge = g.tge || ""; const have = total(); const wl = tge ? Math.max(1, Math.floor((Date.parse(tge + "T12:00:00Z") - Date.now()) / (7 * 864e5))) : null;
@@ -719,11 +721,11 @@ function render() {
           <div class="stat"><div class="k">Günlük tempo</div><div class="v sm">${volW ? big(volW / 7) : "—"}</div><div class="d">bu haftadan kalan ${volW ? big(Math.max(0, volW - q.vol)) : "—"}</div></div></div>
           <div style="height:6px;background:var(--line);border-radius:3px;margin-top:6px"><div style="height:6px;width:${pct}%;background:var(--c1,#2563eb);border-radius:3px"></div></div>
           <p class="sub">Hesap: (hedef − şu anki toplam) ÷ kalan hafta × 1 puan için hacim. Toplamını yukarıdaki "Toplam puanım"a ve haftaları tabloya yazdıkça güncellenir. TGE tarihi resmi değil; puan başına hacim protokol büyüdükçe artabilir.</p>` : '<p class="sub">Hedef puanını ve tahmini TGE tarihini yaz; haftalık ve günlük gereken hacmi hesaplayayım.</p>'}`; })()}
-      <p class="sub">Model (resmi değil, veriden çıkarıldı): puan ≈ senin hacmin ÷ (protokol hacmi ÷ 1 Mn) + açık LP × ${q.kL} puan/1.000 $/hafta, tam sayıya yuvarlanır; ~0,5 puanın altı 0 olur. LP katsayısı <input id="mtKL" data-num inputmode="decimal" value="${q.kL}" style="width:56px"> (topluluk tahmini 40–50). Gerçek puanını aşağıya yazınca karşılaştırabilirsin. Yalnızca Metric uygulamasında puan rozetli rota sayılır; aggregator (0x, Kyber, OKX) rotası sayılmayabilir. BNB geçmişi anahtarsız sunucularda yalnızca birkaç saat; eksikse alttaki Metric sıralaması satırını esas al.</p>`; })()}
+      <p class="sub">Model (resmi değil, veriden çıkarıldı): puan ≈ senin hacmin ÷ (protokol hacmi ÷ 1 Mn) + açık LP × ${q.kL} puan/1.000 $/hafta, tam sayıya yuvarlanır; ~0,5 puanın altı 0 olur. LP katsayısı <input id="mtKL" data-num inputmode="decimal" value="${q.kL}" style="width:56px"> (topluluk tahmini 40–50). Gerçek puanını (ve gerekirse o haftanın hacmini) aşağıdaki tabloya yazınca tahmin <b>kalibre olur</b>: oran = gerçek puan ÷ hacimden beklenen puan (geçmiş haftaların ortancası)${q.cf ? `; şu an ×${PA.num(q.cf, 2)} — yani hacminin yaklaşık %${PA.num(q.cf * 100, 0)}'i puana dönüşüyor` : ""}. Yalnızca Metric uygulamasında puan rozetli rota sayılır; aggregator (0x, Kyber, OKX) rotası sayılmayabilir. BNB geçmişi anahtarsız sunucularda yalnızca birkaç saat; eksikse alttaki Metric sıralaması satırını esas al.</p>`; })()}
     <div class="row mt" style="align-items:end;flex-wrap:wrap;gap:8px"><label class="sub">Toplam puanım (${esc(m.baseDate)} itibarıyla)<input id="mtBase" data-num inputmode="decimal" value="${m.baseTotal}" style="width:110px"></label>
       <label class="sub">Tarih<input id="mtBaseDate" type="date" value="${esc(m.baseDate)}" style="width:150px"></label></div>
-    ${m.weeks.length ? `<table class="compact mt"><tr><th>Hafta (bitiş)</th><th class="r">Puan</th><th>Durum</th><th class="r">Swap hacmin</th></tr>${m.weeks.slice().reverse().map(w => `<tr><td>${PA.fmtDate(w.end)}</td>
-      <td class="r"><input data-mtw="${esc(w.end)}" data-num inputmode="decimal" value="${w.pts}" style="width:90px;text-align:right"></td><td class="sub">${w.est ? "tahmini · gerçeği yaz" : "gerçek"}</td><td class="r">${L.weekVol?.[w.end] ? big(L.weekVol[w.end]) : "—"}</td></tr>`).join("")}</table>` : `<p class="sub mt">Bu haftanın puanı perşembe dağıtımdan sonra otomatik eklenecek (önce tahmini olarak; gerçek değeri yazınca güncellenir).</p>`}
+    ${m.weeks.length ? `<table class="compact mt"><tr><th>Hafta (bitiş)</th><th class="r">Puan</th><th>Durum</th><th class="r">Swap hacmin ($)</th></tr>${m.weeks.slice().reverse().map(w => `<tr><td>${PA.fmtDate(w.end)}</td>
+      <td class="r"><input data-mtw="${esc(w.end)}" data-num inputmode="decimal" value="${w.pts}" style="width:90px;text-align:right"></td><td class="sub">${w.est ? "tahmini · gerçeği yaz" : "gerçek"}</td><td class="r"><input data-mtwv="${esc(w.end)}" data-num inputmode="decimal" value="${w.vol ? Math.round(w.vol) : ""}" placeholder="${L.weekVol?.[w.end] ? Math.round(L.weekVol[w.end]) : "—"}" style="width:90px;text-align:right" title="Boşsa zincir taramasından (BNB geçmişi eksik olabilir); düzeltmek için yaz"></td></tr>`).join("")}</table>` : `<p class="sub mt">Bu haftanın puanı perşembe dağıtımdan sonra otomatik eklenecek (önce tahmini olarak; gerçek değeri yazınca güncellenir).</p>`}
     <h3 class="mt">Airdrop değerleme senaryoları</h3>
     <div class="seg seg-sm"><button data-mtvh="now" class="${(L.vh || "now") === "now" ? "on" : ""}">Program bugün biterse</button><button data-mtvh="6m" class="${L.vh === "6m" ? "on" : ""}">6 ay daha sürerse</button></div>
     <div class="scroll mt"><table class="compact"><tr><th>Airdrop payı \ FDV</th>${(a.fdvs || []).map(f => `<th class="r">${big(f * 1e6)}</th>`).join("")}</tr>
@@ -809,6 +811,7 @@ document.addEventListener("change", e => {
   if (e.target.id === "mtKL") { const v = PA.parseNum(e.target.value); if (v >= 0) { m.kL = v; PA.save(); render(); } }
   if (e.target.id === "mtBase") { const v = PA.parseNum(e.target.value); if (v >= 0) { m.baseTotal = v; PA.save(); render(); } }
   if (e.target.id === "mtBaseDate" && e.target.value) { m.baseDate = e.target.value; m.weeks = m.weeks.filter(w => w.end > m.baseDate); PA.save(); render(); }
+  const wv = e.target.closest?.("[data-mtwv]"); if (wv) { const x = m.weeks.find(k => k.end === wv.dataset.mtwv); const v = PA.parseNum(wv.value); if (x) { x.vol = v > 0 ? v : 0; m.weeks.forEach(k => { if (k.est) k.pts = estWeek(k.end); }); PA.save(); render(); } return; }
   const w = e.target.closest?.("[data-mtw]"); if (w) { const x = m.weeks.find(k => k.end === w.dataset.mtw); const v = PA.parseNum(w.value); if (x && v >= 0) { x.pts = v; x.est = false; PA.save(); render(); } }
 });
 async function loadSnap() { try { M.metricData = await PA.getJSON("data/metric.json?t=" + Math.floor(Date.now() / 6e5)); } catch { } }

@@ -229,6 +229,7 @@ PA.holdings = () => {
 };
 
 /* ================= SİNYALLER ================= */
+PA.NOSCORE = new Set(["dom", "season", "fng"]);
 PA.computeSignals = () => {
   const sig = []; const oc = M.markets?.onchain; const cyc = M.markets?.cycle?.projection;
   const btcP = M.prices.bitcoin?.usd ?? oc?.price;
@@ -313,7 +314,8 @@ PA.intelScore = () => { const v = M.intel?.stance?.score; return v == null ? nul
 /* ================= ÖNERİ ================= */
 PA.recommend = () => {
   const sigs = PA.computeSignals();
-  const ms = sigs.filter(s => s.key !== "dom").map(s => s.score);
+  /* 2015–2026 geriye dönük test (v233): mevsimsellik ve Korku & Açgözlülük sonraki 1–12 ay getirisiyle ilişkisiz/ters → skora katılmaz (bilgi olarak gösterilir) */
+  const ms = sigs.filter(s => !PA.NOSCORE.has(s.key)).map(s => s.score);
   const market = ms.length ? sma(ms) : 0;
   const c = PA.consensus(); const ai = PA.intelScore();
   const parts = [[market, 1 - S.settings.mix / 100 - S.settings.intelW / 100], [c.all, S.settings.mix / 100], [ai, S.settings.intelW / 100]].filter(p => p[0] != null && p[1] > 0);

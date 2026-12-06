@@ -432,7 +432,8 @@ V.oneri = () => {
   const wA = S.settings.mix, wI = S.settings.intelW;
   $("#scoreBox").innerHTML = `<div class="flex"><span>Bileşik skor</span><b class="${PA.cls(comp)}" style="font-size:24px">${(comp * 100).toFixed(0)}</b></div>${PA.meter((comp + 1) / 2)}
     <div class="flex sub"><span>Savunmacı −100</span><span>+100 Risk-açık</span></div>
-    ${row("Piyasa + zincir üstü sinyaller", r.market, Math.max(0, 100 - wA - wI))}${row("Analist konsensüsü (senin)", r.c.all, wA)}${row("Claude günlük görüşü", r.ai, wI)}${row("Altcoin eğilimi", r.altTilt)}`;
+    ${row("Piyasa + zincir üstü sinyaller", r.market, Math.max(0, 100 - wA - wI))}${row("Analist konsensüsü (senin)", r.c.all, wA)}${row("Claude günlük görüşü", r.ai, wI)}${row("Altcoin eğilimi", r.altTilt)}
+    <p class="sub" style="margin-top:8px"><b>Nasıl okunur:</b> uzun vade (6–12 ay) göstergesidir, kısa vade için değil. 2015–2026 testinde skor en yüksek %20'lik dilimdeyken sonraki 12 ayın medyan getirisi +%115, en düşük dilimde −%6 oldu; 1–3 ay için ilişki neredeyse yok. Mevsimsellik ve Korku & Açgözlülük testte işe yaramadığı için skora katılmaz. Claude ve analist kısmının geçmiş kaydı olmadığı için test edilemedi.</p>`;
   const cur = {}; Object.keys(PA.CATS).forEach(k => cur[k] = h.total ? h.byCat[k] / h.total * 100 : 0);
   $("#targetBox").innerHTML = `<div class="sub" style="margin-bottom:6px">Hedef</div>${PA.allocBar(r.t)}<div class="sub" style="margin:10px 0 6px">Mevcut</div>${h.total ? PA.allocBar(cur) : '<div class="sub">Portföy boş</div>'}
     <table style="margin-top:10px"><tr><th>Kategori</th><th class="r">Mevcut</th><th class="r">Hedef</th><th class="r">Fark</th></tr>${Object.keys(PA.CATS).filter(k => r.t[k] > 0.05 || cur[k] > 0.05).map(k => { const d = r.t[k] - cur[k];

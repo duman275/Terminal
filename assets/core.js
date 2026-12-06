@@ -206,6 +206,11 @@ PA.loadMarket = async () => {
     getJSON(`${CG}/coins/ethereum/market_chart?vs_currency=btc&days=120&interval=daily`).then(d => { M.ethbtc = d.prices; }),
     getJSON(`${CG}/global`).then(d => { M.global = d.data; }).catch(() => getJSON("data/categories.json?t=" + Math.floor(Date.now() / 9e5)).then(d => { if (d.global) M.global = d.global; }).catch(() => { })),
     getJSON(`https://api.alternative.me/fng/?limit=30`).then(d => { M.fng = d.data; }),
+    /* CMC korku endeksi (Binance'teki de CMC verisi): önce doğrudan, olmazsa saatlik sunucu dosyası data/fng.json */
+    (async () => { const now = Math.floor(Date.now() / 1000);
+      try { const d = (await getJSON(`https://api.coinmarketcap.com/data-api/v3/fear-greed/chart?start=${now - 864000}&end=${now}`, { signal: AbortSignal.timeout(8000) })).data;
+        const nw = d.historicalValues?.now || d.dataList?.at(-1); if (nw?.score == null) throw 0; M.fngCmc = { v: Math.round(+nw.score), c: nw.name, src: "canlı" }; }
+      catch { try { const f = await getJSON("data/fng.json?t=" + Math.floor(Date.now() / 9e5)); if (f.cmc?.v != null) M.fngCmc = { ...f.cmc, src: "saatlik" }; } catch { } } })(),
     PA.loadOpt("BTC"), PA.loadOpt("ETH"), PA.loadOpt("SOL"), PA.loadOpt("HYPE"),
   ];
   const res = await Promise.allSettled(jobs);

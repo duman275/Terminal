@@ -85,7 +85,7 @@ const clampS = x => Math.max(0, Math.min(100, x));
 const socialScore = key => { const s = M.intel?.sentiment?.[key]; return s?.score == null ? null : clampS(50 + 50 * s.score); };
 const hlFunding = sym => { const x = PA.live?.hl?.[sym]; return x?.funding == null ? null : x.funding * 24 * 365 * 100; }; // yıllık %
 const fmtF = arr => { const v = arr.filter(x => x != null); return v.length ? PA.pct(PA.sma(v)) : null; };
-const fundScore = arr => { const v = arr.filter(x => x != null); if (!v.length) return null; const a = PA.sma(v); return clampS(50 + a * 1.2); };
+const fundScore = arr => { const v = arr.filter(x => x != null); if (!v.length) return null; const a = PA.sma(v); return clampS(50 + (a - 11) * 1.2); }; // HL taban fonlaması ~%11/yıl (saatte %0,00125) = nötr
 PA.sentiment = () => {
   const out = {};
   const comp = (label, val, score, note) => ({ label, val, score: score == null ? null : Math.round(score), note });
@@ -95,7 +95,9 @@ PA.sentiment = () => {
   const bn = F.binance?.BTCUSDT; const cg = M.markets?.cgSentiment;
   const flowB = F.opt.BTC?.agg; const cpRatio = flowB ? (flowB.callBuy + 1) / (flowB.putBuy + 1) : null;
   const wn = PA.whaleNet("BTC");
-  out.kripto = [comp("Korku & Açgözlülük", fng, fng, "alternative.me"),
+  const cmc = M.fngCmc?.v ?? null;
+  out.kripto = [comp("Korku & Açgözlülük", fng == null && cmc == null ? null : [fng != null && fng + " alt.me", cmc != null && cmc + " CMC"].filter(Boolean).join(" · "),
+      fng == null && cmc == null ? null : PA.sma([fng, cmc].filter(x => x != null)), cmc != null ? "alternative.me + CoinMarketCap (Binance'teki endeks CMC'nin)" : "alternative.me"),
     comp("Fonlama (BTC+ETH, yıllık)", fmtF([hlFunding("BTC"), hlFunding("ETH")]), fundScore([hlFunding("BTC"), hlFunding("ETH")]), "Hyperliquid"),
     comp("Opsiyon put eğimi", e30 ? r1(e30.skew90_110) + " puan" : null, e30 ? clampS(60 - e30.skew90_110 * 1.5) : null, "Deribit ~1 ay"),
     comp("Opsiyon alım akışı (call/put)", cpRatio ? r1(cpRatio) + "x" : null, cpRatio ? clampS(50 + Math.log(cpRatio) * 35) : null, "Deribit 24s"),
@@ -135,8 +137,9 @@ PA.sentiment = () => {
   const total = a => { const v = a.filter(c => c.score != null); return v.length ? Math.round(PA.sma(v.map(c => c.score))) : null; };
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, { comps: v, score: total(v) }]));
 };
-PA.sentLabel = s => s == null ? "—" : s < 20 ? "Aşırı korku" : s < 40 ? "Korku" : s <= 60 ? "Nötr" : s <= 80 ? "Açgözlülük" : "Aşırı açgözlülük";
-PA.sentClass = s => s == null ? "" : s < 40 ? "bad" : s > 60 ? "good" : "";
+/* bantlar alternative.me/CMC ile aynı: 0–24 aşırı korku, 25–46 korku, 47–54 nötr, 55–75 açgözlülük, 76–100 aşırı açgözlülük */
+PA.sentLabel = s => s == null ? "—" : s < 25 ? "Aşırı korku" : s < 47 ? "Korku" : s < 55 ? "Nötr" : s < 76 ? "Açgözlülük" : "Aşırı açgözlülük";
+PA.sentClass = s => s == null ? "" : s < 47 ? "bad" : s >= 55 ? "good" : "";
 
 /* ---------- Görünüm: Duygu & Balinalar sekmesi ---------- */
 const SNAMES = { kripto: "Kripto", memecoin: "Memecoin", abd: "ABD hisseleri", bist: "BIST", airdrop: "Airdrop & Perp DEX" };

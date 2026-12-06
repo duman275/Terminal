@@ -299,7 +299,9 @@ function hist(rows) {
 
 /* ---------- Hızlı sorgu: ünlü cüzdanlar (herkese açık, kaynakla doğrulanmış) + kullanıcının kendi listesi (yalnızca cihazda, pa-trq-fav) ---------- */
 const FAMOUS = [["Satoshi (genesis)", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"], ["vitalik.eth", "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"],
-  ["Loracle (Hyperliquid)", "0x8def9f50456c6c4e37fa5d3d57f108ed23992dae"], ["Binance 8", "0xF977814e90dA44bFA03b6295A0616a897441aceC"], ["Binance soğuk BTC", "34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo"]];
+  ["Loracle (Hyperliquid)", "0x8def9f50456c6c4e37fa5d3d57f108ed23992dae"],
+  /* Murad Mahmudov: ZachXBT (Ekim 2024) + Arkham "Muststopmurad"; data/spx.json murad.wallets ile aynı */
+  ["Murad 1 (MustStopMurad)", "0x6b411100c72ba2445e50ffd20839c28b3546de7c"], ["Murad 2", "0x13fc38ec99a8217a06d1dc6db8c0bf0ee97ebf7f"], ["Murad 3", "0xcbd0dee0c3eed152c3398b062361becc4a15522b"], ["Murad 4", "0x52ba2171d6d0aaf6e817769b9d54576e79a98d1a"], ["Binance 8", "0xF977814e90dA44bFA03b6295A0616a897441aceC"], ["Binance soğuk BTC", "34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo"]];
 const FK = "pa-trq-fav";
 const favs = () => { try { const a = JSON.parse(localStorage.getItem(FK) || "[]"); return Array.isArray(a) ? a.filter(x => Array.isArray(x) && x[1]) : []; } catch { return []; } };
 const favSave = a => { try { localStorage.setItem(FK, JSON.stringify(a)); } catch { } };

@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796502402.766353,
-    43435.0
+    1796523719.1551712,
+    43600.1
    ]
   ],
   "ETH": [
    [
-    1796502402.766353,
-    1320.35
+    1796523719.1551712,
+    1359.5
    ]
   ],
   "SOL": [
    [
-    1796502402.766353,
-    56.66
+    1796523719.1551712,
+    58.803
    ]
   ],
   "HYPE": [
    [
-    1796502402.766353,
-    59.6637
+    1796523719.1551712,
+    59.183
    ]
   ]
  },
@@ -104,7 +104,11 @@
   "news:https://news.google.com/rss/articles/CBMitwFBVV95cUxPckZwNTlKa2hJVDRubUh1ZUpZYWJyLXM4MHpycmloeHVMeHFKUTJSTVZnOG9pZXN3MTFtdG4zdzlJaldSR3ZkVDhQYjB0UnByUndRd2tMOGktVDJQdnNQYmszb0RhUlhJRVdwNmtPUHlTeUtENWp": 1796437805.5220797,
   "news:https://www.bbc.co.uk/news/articles/c804wv23dk5yo?at_medium=RSS&at_campaign=rss": 1796437805.5220797,
   "news:https://decrypt.co/384639/if-ai-helps-hack-your-company-who-pays-big-companies": 1796502402.766353,
-  "news:https://www.bbc.co.uk/news/articles/c615ex72kw9ko?at_medium=RSS&at_campaign=rss": 1796502402.766353
+  "news:https://www.bbc.co.uk/news/articles/c615ex72kw9ko?at_medium=RSS&at_campaign=rss": 1796502402.766353,
+  "news:https://news.google.com/rss/articles/CBMinAFBVV95cUxOMmw4aWkyT3FhVGJsaDBrZTFfSUZqanNCS1M3QjB5ek1IQnJRY3Q4eGJ2Undsa21sRDdfRXRfYXdaNWNHUjltWnlvOF9mLXQ1MmxadXkwYk9teC1PYThJUHV2SzFGM0trZ3BoMXhVczM0b2pVZkx": 1796523719.1551712,
+  "news:https://www.aljazeera.com/video/newsfeed/2026/12/6/why-are-israeli-quadcopters-dropping-cigarettes-on-gaza?traffic_source=rss": 1796523719.1551712,
+  "news:https://www.coindesk.com/business/2026/12/04/hyperliquid-says-its-main-blockchain-is-well-positioned-to-move-to-post-quantum": 1796523719.1551712,
+  "news:https://news.google.com/rss/articles/CBMilwFBVV95cUxNRVdrYmxONGo1Mi1vVHI0QXFLUXZPalo2Ui1iSnh4S0MteGdRT0N2MmpOSGVOMF9QazN3Nkxta1R5VWpjM3RaOW5qc1RCaENPRklGbXQwM3J4RFBDdGN5RVdHVk8xZHJjOWQ0bXU4WGdPTGpfRFl": 1796523719.1551712
  },
  "x": {
   "intocryptoverse": {
@@ -115,11 +119,13 @@
    "ok": 1796168897.6326752,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1796471510.6416125
+   "errAt": 1796523719.1551712
   },
   "BobLoukas": {
    "ok": 1796502402.766353,
-   "n": 101
+   "n": 101,
+   "err": "HTTPError",
+   "errAt": 1796523719.1551712
   },
   "efebulduk": {
    "ok": 1796502402.766353,
@@ -133,24 +139,22 @@
    "ok": 1796045343.0196319,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796471510.6416125
+   "errAt": 1796523719.1551712
   },
   "metricxyz": {
    "ok": 1796502402.766353,
-   "n": 20
+   "n": 20,
+   "err": "HTTPError",
+   "errAt": 1796523719.1551712
   }
  },
- "lastRun": "2026-12-05T20:28:07+00:00",
+ "lastRun": "2026-12-06T02:23:06+00:00",
  "lastSent": [
-  "Haber · Hack",
-  "Haber · Hack",
-  "2 saatlik haber raporu: 21 haber, ton olumsuz",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@metricxyz yeni paylaşım",
-  "@metricxyz yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@metricxyz yeni paylaşım"
+  "Haber · BTC, ETH, SOL",
+  "Haber · Lighter, Jeopolitik",
+  "Haber · HYPE, Perp DEX",
+  "Haber · ETH, HYPE",
+  "2 saatlik haber raporu: 10 haber, ton karışık"
  ],
- "xrr": 0
+ "xrr": 3
 }

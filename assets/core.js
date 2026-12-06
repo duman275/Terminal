@@ -47,9 +47,17 @@ PA.setHTML = (el, html) => { if (!el) return false; if (el._h === html && el.fir
 try { Object.defineProperty(Element.prototype, "__set", { set(v) { PA.setHTML(this, v); }, configurable: true }); } catch { }
 PA.patchRows = (el, head, rows) => {
   if (!el) return; const keys = rows.map(r => r.k).join("\u0001");
-  if (el._head !== head || el._keys !== keys || !el._rows || el.firstChild !== el._f) { el.innerHTML = head + rows.map(r => r.html).join(""); el._head = head; el._keys = keys; el._rows = rows.map(r => r.html); el._h = null; el._f = el.firstChild; return; }
+  if (el._head !== head || el._keys !== keys || !el._rows || el.firstChild !== el._f) { el.innerHTML = head + rows.map(r => r.html).join(""); el._head = head; el._keys = keys; el._rows = rows.map(r => r.html); el._rc = []; el._h = null; el._f = el.firstChild; return; }
   const trs = el.querySelectorAll(":scope > tbody > tr, :scope > tr"); const off = trs.length - rows.length;
-  rows.forEach((r, i) => { if (el._rows[i] !== r.html) { const tr = trs[i + off]; if (tr) { const t = document.createElement("template"); t.innerHTML = r.html.trim(); const n = t.content.firstElementChild; if (n) tr.replaceWith(n); } el._rows[i] = r.html; } });
+  /* değişen satırda yalnızca değişen hücre yazılır (satırı/resmi baştan kurmak tüm tabloyu yeniden yerleştiriyordu) */
+  const rc = el._rc || (el._rc = []);
+  rows.forEach((r, i) => { if (el._rows[i] === r.html) return; el._rows[i] = r.html; const tr = trs[i + off]; if (!tr) return;
+    const t = document.createElement("template"); t.innerHTML = r.html.trim(); const n = t.content.firstElementChild; if (!n) return;
+    const nc = [...n.children].map(c => c.outerHTML), oc = rc[i];
+    if (!oc || oc.length !== nc.length || n.tagName !== tr.tagName || n.getAttribute("data-asset") !== tr.getAttribute("data-asset") || tr.children.length !== nc.length) { tr.replaceWith(n); rc[i] = nc; return; }
+    for (let j = 0; j < nc.length; j++) if (nc[j] !== oc[j]) { const a = tr.children[j], b = n.children[j];
+      if (a.className !== b.className) a.className = b.className; if (a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML; }
+    rc[i] = nc; });
 };
 PA.TYPE_LBL = { makro: "Makro", dongu: "Döngü", mikro: "Mikro / Teknik" };
 PA.STANCES = [[-2, "Çok ayı"], [-1, "Ayı"], [0, "Nötr"], [1, "Boğa"], [2, "Çok boğa"]];
@@ -403,3 +411,22 @@ PA.spark = (vals, w = 90, h = 24) => {
 };
 PA.allocBar = byPct => `<div class="bar">${Object.keys(PA.CATS).map(k => byPct[k] > 0 ? `<b style="width:${byPct[k]}%;background:${PA.CAT_COL[k]}" title="${PA.CATS[k]} ${byPct[k].toFixed(1)}%"></b>` : "").join("")}</div>`;
 PA.meter = (v, cls = "grad") => `<div class="meter ${cls}">${v == null ? "" : `<i style="left:${PA.clamp(v, 0, 1) * 100}%"></i>`}</div>`;
+/* Haber tonu (kelime tahmini): başlık ×2, açıklama ×1 → {s: 1 olumlu | -1 olumsuz | 0 nötr, w: bulunan kelimeler}. Yatırım tavsiyesi değil. */
+(() => {
+  const POS = ["surge", "soar", "rally", "rallies", "record high", "all-time high", "ath", "approve", "approval", "approved", "gain", "jump", "bullish", "inflow", "partnership", "partners with", "launch", "beats", "beat estimates", "upgrade", "upgraded", "buyback", "adopt", "adoption", "etf filing", "listing", "lists", "integrat", "breakout", "rebound", "recover", "outperform", "raises guidance", "strong demand", "accumulat", "acquire", "wins", "boost", "rate cut", "cuts rates", "climb", "rises", "rose", "spike",
+    "yüksel", "rekor", "onay", "artış", "toparlan", "ralli", "zirve", "ortaklık", "alım", "geri alım", "listelen", "güçlü", "kazanç", "faiz indirimi", "pozitif", "olumlu"];
+  const NEG = ["crash", "plunge", "tumble", "slump", "hack", "hacked", "exploit", "lawsuit", "sues", "sued", "ban", "sell-off", "selloff", "outflow", "liquidat", "bearish", "fraud", "scam", "rug", "delist", "downgrade", "misses", "missed estimates", "cuts guidance", "warns", "warning", "probe", "investigat", "sec charges", "charged", "fine", "fined", "layoff", "bankrupt", "insolven", "default", "halt", "paused", "outage", "drain", "stolen", "dump", "sink", "slide", "falls", "fell", "drop", "decline", "loss", "losses", "rate hike", "hikes rates", "recession", "tariff",
+    "düş", "çöküş", "çöktü", "sert satış", "kayıp", "dava", "soruşturma", "ceza", "iflas", "gerile", "negatif", "olumsuz", "faiz artır", "endişe", "zarar"];
+  const RX = new Map(), asc = w => /^[a-z ]+$/.test(w);
+  const hits = (t, L) => L.filter(w => { if (!asc(w) || w.length > 6) return t.includes(w);
+    let r = RX.get(w); if (!r) RX.set(w, r = new RegExp("\\b" + w + "(s|es|ed|d|ned|ning|ing)?\\b")); return r.test(t); });
+  PA.newsTone = (title, desc) => { const a = String(title || "").toLowerCase(), b = String(desc || "").toLowerCase();
+    const pa = hits(a, POS), na = hits(a, NEG), pb = hits(b, POS), nb = hits(b, NEG);
+    /* başlıkta önce gelen kelime ana olaydır ("X jumps 5% after selloff" → olumlu) */
+    const first = L => Math.min(...L.map(w => { const i = a.indexOf(w); return i < 0 ? 1e9 : i; }), 1e9), fp = first(pa), fn = first(na);
+    const sc = 2 * (pa.length - na.length) + (pb.length - nb.length) * 0.5 + (fp < fn ? 1 : fn < fp ? -1 : 0);
+    return { s: sc >= 1 ? 1 : sc <= -1 ? -1 : 0, w: [...new Set(sc > 0 ? [...pa, ...pb] : sc < 0 ? [...na, ...nb] : [])].slice(0, 4) }; };
+  PA.tonePill = (t, assets) => { const on = (assets || []).map(a => a.s || a).filter(Boolean).slice(0, 3).join(", ");
+    const [c, l] = t.s > 0 ? ["good", "▲ olumlu"] : t.s < 0 ? ["bad", "▼ olumsuz"] : ["", "● nötr"];
+    return `<span class="pill ${c}" title="Haber tonu (başlıktaki kelimelerden tahmin${t.w.length ? ": " + PA.esc(t.w.join(", ")) : ""}). Yatırım tavsiyesi değildir.">${l}${on ? " · " + PA.esc(on) : ""}</span>`; };
+})();

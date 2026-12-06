@@ -165,9 +165,9 @@ async function pollCG() {
 /* ---------- Görünüm ---------- */
 let raf = 0;
 let lastStrip = 0, lastLive = 0, tickT = 0;
-const tick = () => { if (raf || tickT || document.hidden) return; const now = Date.now(); const wait = Math.max(0, Math.min(1000 - (now - lastStrip), PA.curTab?.() === "canli" ? 1500 - (now - lastLive) : 1e9));
+const tick = () => { if (raf || tickT || document.hidden) return; const now = Date.now(); const wait = Math.max(0, Math.min(1000 - (now - lastStrip), PA.curTab?.() === "canli" ? 2100 - (now - lastLive) : 1e9));
   tickT = setTimeout(() => { tickT = 0; raf = requestAnimationFrame(() => { raf = 0; const t = Date.now(); if (t - lastStrip >= 950) { lastStrip = t; renderStrip(); }
-    if (PA.curTab?.() === "canli" && t - lastLive >= 1400) { lastLive = t; renderLive(); } }); }, wait); };
+    if (PA.curTab?.() === "canli" && t - lastLive >= 2000) { lastLive = t; renderLive(); } }); }, wait); };
 const status = () => { const el = $("#lvStatus"); if (el) el.innerHTML = L.wsOk ? '<span class="pill good">● canlı</span> Binance akışı' : '<span class="pill warn">● yedek</span> 5-60 sn güncelleme'; };
 /* Canlı fiyat yalnızca CoinGecko fiyatıyla uyumluysa kullanılır (aynı sembollü farklı coinlerin karışmaması için) */
 const priceOf = c => { const x = L.px[c.sym]; const ok = x && Date.now() - x.at < 120000 && (!c.price || Math.abs(x.p / c.price - 1) < 0.2);

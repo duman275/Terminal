@@ -46,7 +46,7 @@ function render() {
     <div class="mt" style="max-height:640px;overflow-y:auto">${list.map(i => `<div class="news" style="padding:8px 0;border-bottom:1px solid var(--line)">
       <div class="flex"><a href="${esc(i.url)}" target="_blank" rel="noopener"><b>${esc(PA.trT(i.title))}</b></a><span class="sub" style="white-space:nowrap">${esc(i.src)} · ${ago(i.t)}</span></div>
       ${i.desc ? `<div class="sub">${esc(PA.trT(i.desc.slice(0, 200)))}</div>` : ""}
-      <div>${(i.tags || []).map(t => `<span class="pill">${esc(t)}</span>`).join(" ")} ${i.tone ? `<span class="pill ${i.tone > 0 ? "good" : "bad"}">${i.tone > 0 ? "olumlu" : "olumsuz"}</span>` : ""}</div></div>`).join("") || '<div class="sub">Eşleşen haber yok.</div>'}</div>
+      <div>${(i.tags || []).map(t => `<span class="pill">${esc(t)}</span>`).join(" ")} ${(() => { const t = PA.newsTone(i.title, i.desc || i.summary); if (!t.s && i.tone) t.s = i.tone > 0 ? 1 : -1; return PA.tonePill(t, i.assets); })()}</div></div>`).join("") || '<div class="sub">Eşleşen haber yok.</div>'}</div>
     <p class="sub">Kaynaklar: ${esc((D.sources || []).join(", "))}. Analistlerden Benjamin Cowen'ın YouTube videoları, Lyn Alden'ın blogu ve Efe Bulduk'un Substack yazıları otomatik gelir ve yeni içerikte bildirim gönderilir. X (Twitter) paylaşımları ücretsiz ve otomatik okunamıyor; onlar için aşağıdaki X bildirim zillerini kullan, günlük Claude görevi de her sabah özetler.</p>`;
 }
 document.addEventListener("click", e => {

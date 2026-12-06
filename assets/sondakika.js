@@ -102,11 +102,13 @@ async function loadChg() {
 const chgOf = a => { if (a.hl && CHG[a.hl] != null) return CHG[a.hl]; if (a.k === "crypto" && CHG[a.s] != null) return CHG[a.s]; if (a.k === "us" && CHG["xyz:" + a.s] != null) return CHG["xyz:" + a.s];
   if (a.k === "bist") { const q = PA.bist?.q?.[a.s]; if (q?.d1 != null) return q.d1; } return null; };
 const chip = (a, id) => { const c = chgOf(a); return `<button class="pill ${c == null ? "" : c >= 0 ? "good" : "bad"}" data-sda="${esc(id)}|${esc(a.k)}|${esc(a.s)}|${esc(a.hl || "")}" title="${KN[a.k] || ""} · 24 saatlik değişim · grafiği aç">${esc(a.s)}${c == null ? "" : " " + (c >= 0 ? "+" : "") + PA.num(c, 2) + "%"}</button>`; };
+/* haber tonu: önce sunucunun değeri (news.py tone), yoksa tarayıcıda kelime tahmini; başlığın orijinal diliyle */
+const toneOf = i => { if (i._tone) return i._tone; const t = PA.newsTone(i.title, i.desc); if (!t.s && i.tone) { t.s = i.tone > 0 ? 1 : -1; } return (i._tone = t); };
 function row(i) {
   const [l, c] = lvl(i);
   return `<div class="news" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer" data-sdo="${esc(i.id)}">
     <div class="flex"><span><span class="pill ${c}">${l}</span> <b>${esc(PA.trT(i.title))}</b></span><span class="sub" style="white-space:nowrap">${ago(i.t)}</span></div>
-    <div class="sub">${esc(i.src)}${(i.srcs || []).length > 1 ? ` +${i.srcs.length - 1} kaynak` : ""} ${(i.assets || []).map(a => chip(a, i.id)).join(" ")}</div></div>`;
+    <div class="sub">${esc(i.src)}${(i.srcs || []).length > 1 ? ` +${i.srcs.length - 1} kaynak` : ""} ${PA.tonePill(toneOf(i), i.assets)} ${(i.assets || []).map(a => chip(a, i.id)).join(" ")}</div></div>`;
 }
 function renderCard() {
   const L = top(), F = feed(); const nOk = Object.values(LV.ok).filter(Boolean).length, nAll = Object.keys(LV.ok).length;
@@ -114,7 +116,7 @@ function renderCard() {
   const html = `<div class="flex" style="flex-wrap:wrap;gap:6px"><h2 style="margin:0">Son dakika</h2><span class="sub">${st} ${F[0] ? "son haber " + ago(F[0].t) + " önce" : ""}</span><button class="btn sm" data-trtog style="margin-left:auto">${localStorage.getItem("pa-tr-off") === "1" ? "Türkçe göster" : "Orijinal dil"}</button></div>
     ${L.length ? L.filter(i => i.imp >= 4).slice(0, 5).map(row).join("") || '<p class="sub mt">Şu an çok önemli haber yok.</p>' : '<p class="sub mt">Haberler yükleniyor…</p>'}
     <details class="mt" ${F.length ? "open" : ""}><summary><b>Canlı akış</b> <span class="sub">en yeni ${Math.min(12, F.length)} haber</span></summary>${F.slice(0, 12).map(row).join("")}</details>
-    <p class="sub mt">Kripto haberleri dakikada, ABD/makro/BIST haberleri 2 dakikada bir tarayıcıdan gelir; GitHub saatlik taramasıyla birleşir. Habere dokun: özet, kaynak ve ilgili varlığın canlı grafiği. Çok önemli yeni haberde bildirim gelir.</p>`;
+    <p class="sub mt">Kripto haberleri dakikada, ABD/makro/BIST haberleri 2 dakikada bir tarayıcıdan gelir; GitHub saatlik taramasıyla birleşir. Habere dokun: özet, kaynak ve ilgili varlığın canlı grafiği. ▲ olumlu / ▼ olumsuz / ● nötr: haberin tonu (başlıktaki kelimelerden tahmin); coin etiketindeki % ise 24 saatlik fiyat değişimi. Çok önemli yeni haberde bildirim gelir.</p>`;
   for (const el of document.querySelectorAll("#sdBox, #sdBoxH")) el.__set = html;
 }
 function renderBar() {
@@ -134,6 +136,7 @@ function openItem(id, pick) {
     <h2 class="mt" style="margin-bottom:4px">${esc(PA.trT(i.title))}</h2>
     <div class="sub">${esc(i.src)} · ${ago(i.t)} önce${(i.srcs || []).length > 1 ? ` · ${i.srcs.length} kaynak: ${esc(i.srcs.join(", "))}` : ""}</div>
     ${i.desc ? `<p>${esc(PA.trT(i.desc, 400))}</p>` : ""}
+    <div class="mt">${PA.tonePill(toneOf(i), i.assets)} <span class="sub">haber tonu${toneOf(i).w.length ? ": " + esc(toneOf(i).w.join(", ")) : ""} · başlıktaki kelimelerden tahmin, yatırım tavsiyesi değildir</span></div>
     ${(i.why || []).length ? `<div class="sub">Neden önemli: ${(i.why || []).map(w => `<span class="pill">${esc(w)}</span>`).join(" ")}</div>` : ""}
     <div class="row mt"><a class="btn pri" href="${esc(i.url)}" target="_blank" rel="noopener">Haberin tamamı ↗</a>
       ${A.map(a => `<button class="btn ${sel && a.s === sel.s ? "pri" : ""}" data-sda="${esc(i.id)}|${esc(a.k)}|${esc(a.s)}|${esc(a.hl || "")}">${esc(a.s)} <span class="sub">${KN[a.k] || ""}</span></button>`).join("")}</div>

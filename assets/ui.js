@@ -28,7 +28,12 @@ const P = {
   ayar: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M2.5 12h3M18.5 12h3M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
 };
-const ico = (k, s = 20) => `<svg class="ti" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || P.panel}</svg>`;
+/* her sekmenin kendi rengi (simgeler renkli) */
+const COL = { panel: "#6366f1", canli: "#ef4444", portfoy: "#8b5cf6", cuzdan: "#f59e0b", bot: "#14b8a6", haber: "#3b82f6", zincir: "#06b6d4",
+  likid: "#f97316", transfer: "#10b981", opsiyon: "#a855f7", perp: "#0ea5e9", airdrop: "#ec4899", hisse: "#22c55e", duygu: "#eab308",
+  ajan: "#d946ef", oneri: "#f59e0b", ayar: "#64748b", hype: "#2dd4bf", var: "#3b82f6", lighter: "#a3a3a3", metric: "#38bdf8", spx: "#eab308", menu: "currentColor" };
+PA.tabColor = k => COL[k] || "#6366f1";
+const ico = (k, s = 20) => `<svg class="ti" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${COL[k] || "currentColor"}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || P.panel}</svg>`;
 PA.ico = ico;
 /* platform sekmeleri: kendi logoları. Metric depoda (icons/brand, Metric uygulamasının simgesi); diğerleri CoinGecko'nun herkese açık resim adresi
    (uygulamanın coin simgeleri de buradan gelir). Yüklenemezse sıradaki adres, hiçbiri olmazsa çizgi simge. */
@@ -70,6 +75,7 @@ const openSheet = () => { sheet.innerHTML = sheetHtml(); sheet.hidden = false; d
 const closeSheet = () => { sheet.hidden = true; document.documentElement.classList.remove("ts-open"); };
 function go(t) { const b = tabs().find(x => x.dataset.t === t); if (b) b.click(); else PA.go?.(t); scrollTo({ top: 0 }); }
 function sync() {
+  heads();
   const cur = PA.curTab?.(); if (!bar) return;
   let inBar = false;
   for (const b of bar.querySelectorAll("[data-bn]")) { const t = b.dataset.bn; if (t === "__menu") continue; const tb = tabs().find(x => x.dataset.t === t);
@@ -92,11 +98,12 @@ function header() {
   const r = $("#refresh"); if (r && !r.querySelector("svg")) { r.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg> <span class="lbl">Verileri yenile</span>`; r.setAttribute("aria-label", "Verileri yenile"); }
   const s = $("#searchBtn"); if (s && !s.querySelector(".lbl")) { const t = [...s.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (t) { const sp = document.createElement("span"); sp.className = "lbl"; sp.textContent = t.textContent.trim(); t.replaceWith(" ", sp); } }
 }
-/* platform sekmelerinin başında küçük logo + ad */
+/* her sekmenin başında simge/logo + ad (platformlarda logo, diğerlerinde renkli simge) */
 function heads() {
-  for (const k of Object.keys(BRAND)) { const sec = document.getElementById("t-" + k); const tb = tabs().find(x => x.dataset.t === k);
-    if (!sec || !tb || sec.querySelector(":scope > .tabhd")) continue;
-    sec.insertAdjacentHTML("afterbegin", `<div class="tabhd">${bico(k, 22)}<b>${PA.esc(label(tb))}</b></div>`); }
+  for (const tb of tabs()) { const k = tb.dataset.t; const sec = document.getElementById("t-" + k);
+    if (!sec || sec.querySelector(":scope > .tabhd")) continue;
+    const ic = BRAND[k] ? bico(k, 22) : `<span class="tabic" style="--c:${COL[k] || "#6366f1"}">${ico(k, 18)}</span>`;
+    sec.insertAdjacentHTML("afterbegin", `<div class="tabhd">${ic}<b>${PA.esc(label(tb))}</b></div>`); }
 }
 function init() {
   decorate(); heads(); header(); build(); sync();

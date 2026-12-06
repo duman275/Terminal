@@ -211,3 +211,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v221:** Hyperliquid, Variational ve Lighter sekme logoları da çerçevesiz (yuvarlak kırpma kaldırıldı, logo olduğu gibi); Hyperliquid önce şeffaf HYPE.svg, yoksa CoinGecko.
 
 **v222:** Hyperliquid/Variational/Lighter/Metric/SPX6900 sekmeleri açılınca: sekmenin başında logo + ad (`.tabhd`, ui.js `heads()`), telefonda alt çubuktaki "Menü" düğmesinde o sekmenin logosu (`sync`, `data-ik`).
+
+**v223:** her sekmenin başında renkli simge + sekme adı (`.tabhd`; platformlarda logo, diğerlerinde renkli rozet `.tabic`, `--c` rengi). Simgeler renkli (`ui.js` `COL`, `PA.tabColor`): kenar çubuğu, Menü sayfası, alt çubuk (seçili olmayan %75 opak).

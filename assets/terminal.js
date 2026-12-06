@@ -9,6 +9,18 @@ const UK = "pa-hl-ui";
 const U = (() => { try { return { lev: {}, cross: true, confirm: true, slip: 0.01, maxSpread: 0.005, tif: "Gtc", maxUsd: 60000, sizes: [1000, 5000, 10000, 50000], ...JSON.parse(localStorage.getItem(UK) || "{}") }; } catch { return { lev: {}, cross: true, confirm: true, slip: 0.01, sizes: [1000, 5000, 10000, 50000] }; } })();
 const PLK = ["riskPct", "minRR", "maxStop", "slMode", "trendTf", "trendVd"];
 const saveU = () => { try { const old = JSON.parse(localStorage.getItem(UK) || "{}"); const u = { ...U }; PLK.forEach(k => delete u[k]); localStorage.setItem(UK, JSON.stringify({ ...old, ...u })); } catch { } };
+/* Koruma: tek işlemde kayıp sınırı (hesabın %'si) ve stop uzaklaştırma uyarısı. Hesap = perp + spot USDC (tek teminatta spot da teminattır). */
+let eqC = { t: 0, v: 0 };
+async function totalEq() { if (Date.now() - eqC.t < 20e3 && eqC.v > 0) return eqC.v; const ag = X.agent(); if (!ag?.user) return 0;
+  const [p, s] = await Promise.all([X.info({ type: "clearinghouseState", user: ag.user }).catch(() => null), X.info({ type: "spotClearinghouseState", user: ag.user }).catch(() => null)]);
+  const v = +(p?.marginSummary?.accountValue || 0) + +((s?.balances || []).find(b => b.coin === "USDC")?.total || 0); eqC = { t: Date.now(), v }; return v; }
+const riskMax = () => U.riskMax ?? 0.03;
+/* sınır aşılırsa "onaysız tek tık" açık olsa bile ayrıca sorar; stop yoksa da sorar */
+async function riskOk(loss, what, hint) { const eq = await totalEq().catch(() => 0); if (!(eq > 0)) return true; const lim = eq * riskMax();
+  if (loss == null) return confirm(`⚠ ${what}\nSTOP YOK: fiyat ters giderse kayıp likidasyona kadar büyüyebilir (hesap ~${PA.usd(eq, 0)}).\n\nYine de gönderilsin mi?`);
+  if (loss <= lim) return true;
+  return confirm(`⚠ Risk sınırı aşılıyor\n${what}\nStop olursa kayıp ≈ ${PA.usd(loss, 2)} = hesabın %${PA.num(loss / eq * 100, 1)}'i\nSınır: %${PA.num(riskMax() * 100, 1)} = ${PA.usd(lim, 2)}${hint ? "\n" + hint(lim) : ""}\n\nYine de gönderilsin mi?`); }
+const isStop = o => !!o && /stop/i.test(o.orderType || "");
 const short = a => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
 const k = n => n >= 1000 ? (n / 1000) + "k" : String(n);
 const dexName = d => ({ "": "Hyperliquid", xyz: "trade[XYZ]", io: "Entropi" }[d] ?? d);
@@ -178,6 +190,8 @@ PA.tradePanel = (el, markets) => {
     const txt = `${buy ? "LONG" : "SHORT"} ${S.coin} · ${PA.usd(usd, 0)} (${lev}x, ${U.cross ? "çapraz" : "izole"}) · ${S.kind === "limit" ? "limit " + { Gtc: "GTC", Alo: "Post-only", Ioc: "IOC" }[U.tif] + " " + fmtP(lpx) : "piyasa ~" + fmtP(ref) + " (kayma %" + PA.num(U.slip * 100, 2) + ")"}${tp ? " · TP " + fmtP(tp) : ""}${sl ? " · SL " + fmtP(sl) : ""}`;
     if (U.confirm && !S.pvOk) { const m0 = (await Promise.race([X.meta().catch(() => null), new Promise(r => setTimeout(() => r(null), 400))]))?.coins?.[S.coin]; S.pv = { buy, usd, ref, tp, sl, lev, kind: S.kind, c: rrCalc(buy, usd, ref, tp, sl, lev, m0?.maxLev, S.eq) }; render(); el.querySelector(".rrcard")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
     S.pv = null; S.pvOk = false; if (!ag) { say("Emir göndermek için önce bu cihazda terminali kur (paneldeki üst kutu: Terminali kur ya da Aktarım kodu ile ekle)."); return; }
+    { const d = sl ? Math.abs(ref - sl) / ref : null;
+      if (!(await riskOk(d == null ? null : usd * d + usd * 0.0009, txt, d ? lim => `Bu stop mesafesiyle (%${PA.num(d * 100, 1)}) sınıra uyan büyüklük ≈ ${PA.usd(lim / d, 0)}` : null))) return say("Emir gönderilmedi (risk sınırı)"); }
     S.busy = true; say("Gönderiliyor… " + esc(txt), true);
     try {
       const m = (await X.meta()).coins[S.coin]; if (S.levSet !== `${S.coin}|${lev}|${U.cross}`) { await X.leverage(S.coin, Math.min(lev, m.maxLev || lev), U.cross); S.levSet = `${S.coin}|${lev}|${U.cross}`; }
@@ -204,8 +218,17 @@ PA.tradePanel = (el, markets) => {
       try { const r = await X.close(S.coin, +cl.dataset.tclose, U.slip); const f = r.res?.data?.statuses?.[0]?.filled; say(f ? `Kapatıldı: ${f.totalSz} @ ${fmtP(+f.avgPx)}` : "Kapatma emri gönderildi", true); } catch (er) { say("Hata: " + esc(er.message || er)); } refresh(); return; }
     if (t.closest("[data-ttpsl]")) { const ref = S.pos?.entry; const tp = lvl(el.querySelector("#tTp")?.value, ref, S.pos?.szi > 0, true), sl = lvl(el.querySelector("#tSl")?.value, ref, S.pos?.szi > 0, false);
       if (!tp && !sl) return say("Önce TP ve/veya SL kutusunu doldur");
+      if (sl && S.pos) { const long = S.pos.szi > 0, sz = Math.abs(S.pos.szi), lossAt = px => (long ? S.pos.entry - px : px - S.pos.entry) * sz; const dex = X.dexOf(S.coin);
+        const oo = await X.info(dex ? { type: "frontendOpenOrders", user: X.agent()?.user, dex } : { type: "frontendOpenOrders", user: X.agent()?.user }).catch(() => []);
+        const stops = (oo || []).filter(o => o.coin === S.coin && isStop(o)).map(o => +o.triggerPx).filter(x => x > 0);
+        const cur = stops.length ? (long ? Math.max(...stops) : Math.min(...stops)) : null;   /* en yakın (koruyan) stop */
+        if (cur != null && (long ? sl < cur : sl > cur)) {
+          if (!confirm(`⚠ Stop UZAKLAŞIYOR\n${S.coin} ${long ? "LONG" : "SHORT"} · giriş ${fmtP(S.pos.entry)}\nŞimdiki stop ${fmtP(cur)} → kayıp ≈ ${PA.usd(Math.max(0, lossAt(cur)), 2)}\nYeni stop ${fmtP(sl)} → kayıp ≈ ${PA.usd(Math.max(0, lossAt(sl)), 2)} (${PA.usd(lossAt(sl) - lossAt(cur), 2)} daha fazla)\n\nZararda olan pozisyonda stop'u uzaklaştırmak kaybı büyütür. Yine de değiştirilsin mi?`)) return say("Stop değiştirilmedi");
+        } else if (!(await riskOk(Math.max(0, lossAt(sl)), `${S.coin} ${long ? "LONG" : "SHORT"} · yeni stop ${fmtP(sl)}`))) return say("Stop değiştirilmedi"); }
       try { await X.tpsl(S.coin, tp, sl); say(`TP/SL kuruldu${tp ? " · TP " + fmtP(tp) : ""}${sl ? " · SL " + fmtP(sl) : ""}`, true); } catch (er) { say("Hata: " + esc(er.message || er)); } refresh(); return; }
-    const cn = t.closest("[data-tcan]"); if (cn) { try { await X.cancel(S.coin, +cn.dataset.tcan); say("Emir iptal edildi", true); } catch (er) { say("Hata: " + esc(er.message || er)); } refresh(); }
+    const cn = t.closest("[data-tcan]"); if (cn) { const o = (S.orders || []).find(x => x.oid === +cn.dataset.tcan);
+      if (S.pos && isStop(o) && (S.orders || []).filter(isStop).length <= 1 && !confirm(`⚠ Bu, ${S.coin} pozisyonunun tek stop emri. Silinirse pozisyon korumasız kalır.\nSilinsin mi?`)) return;
+      try { await X.cancel(S.coin, +cn.dataset.tcan); say("Emir iptal edildi", true); } catch (er) { say("Hata: " + esc(er.message || er)); } refresh(); }
   };
   el.onchange = e => { const id = e.target.id; const v = parseFloat(String(e.target.value || "").replace(",", "."));
     if (id === "tOne") { U.confirm = !e.target.checked; saveU(); }
@@ -305,6 +328,7 @@ function renderCard() {
       ${a.unlocked ? '<button class="btn sm" id="hlLock">Şimdi kilitle</button>' : '<button class="btn sm" id="hlUnlock">Kilidi aç</button>'}<button class="btn sm" id="hlPinSet">${a.sealed ? "PIN değiştir" : "PIN belirle"}</button>
       <button class="btn sm" id="hlExp">Başka tarayıcıya aktar</button>
       <span class="sub">Kilit süresi</span><select id="hlLockMin" style="width:auto">${[[15, "15 dk"], [60, "1 saat"], [480, "8 saat"], [1440, "24 saat"], [10080, "7 gün"]].map(([v, l]) => `<option value="${v}" ${(U.lockMin || 480) === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <span class="sub">Tek işlemde en fazla kayıp</span><select id="hlRisk" style="width:auto">${[0.01, 0.02, 0.03, 0.05, 0.1].map(v => `<option value="${v}" ${riskMax() === v ? "selected" : ""}>hesabın %${v * 100}'i</option>`).join("")}</select>
       <span class="sub">Emir üst sınırı</span><input id="hlCap" inputmode="decimal" style="width:100px" value="${U.maxUsd || 60000}"><button class="btn sm" id="hlCapSet">Kaydet</button></div>
     <div class="mt"><b>Anahtarı aktarım koduyla değiştir</b> <span class="sub">(başka cihazda terminali yeniden kurduysan: oradan aldığın QNT1… kodunu yapıştır, o cihazdaki PIN'i gir; buradaki eski anahtarın yerini alır)</span>
       <div class="row mt" style="gap:6px;flex-wrap:nowrap"><input id="hlImp" class="notranslate" placeholder="QNT1.… aktarım kodu" autocomplete="off" spellcheck="false" style="flex:1" value="${esc(T.imp || "")}"><button class="btn pri" id="hlImpGo">Değiştir</button></div></div>
@@ -315,7 +339,8 @@ function renderCard() {
 PA.hlTermRender = () => { const u = X.agent()?.user || PA.hlAcct?.userOf?.(); const st = PA.hlAcct?.accts?.[u]?.st; if (st) { T.st = st; T.at = PA.hlAcct.at; } renderCard(); };
 const say = (m, ok) => { T.msg = `<span class="${ok ? "pos" : "neg"}">${m}</span>`; renderCard(); };
 document.addEventListener("toggle", e => { if (e.target.id === "hlMore") T.moreOpen = e.target.open; }, true);
-document.addEventListener("change", e => { if (e.target.id === "hlLockMin") { U.lockMin = +e.target.value; saveU(); PA.toast?.("Kilit süresi kaydedildi"); } });
+document.addEventListener("change", e => { if (e.target.id === "hlLockMin") { U.lockMin = +e.target.value; saveU(); PA.toast?.("Kilit süresi kaydedildi"); }
+  if (e.target.id === "hlRisk") { U.riskMax = +e.target.value; saveU(); PA.toast?.(`Kayıp sınırı: hesabın %${U.riskMax * 100}'i`); } });
 document.addEventListener("click", async e => {
   const t = e.target; if (!t.closest("#hlTerm, #hlTermTop")) return; const num = id => parseFloat(($(id)?.value || "").replace(",", "."));
   try {

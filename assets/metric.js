@@ -228,8 +228,11 @@ async function pullChain(id) {
     F.st[id] = "canlı"; F.fail = F.fail || {}; F.fail[id] = 0;
   } catch (e) { F.fail = F.fail || {}; F.fail[id] = (F.fail[id] || 0) + 1; if (F.fail[id] >= 3 || !F.st[id]) F.st[id] = "yeniden bağlanıyor"; F.err = F.err || {}; F.err[id] = e.message;
     if (F.fail[id] >= 2 && CH[id].rpc.length > 1) CH[id].ok = ((CH[id].ok || 0) + 1) % CH[id].rpc.length; }
-  F.busy[id] = false; feedDraw();
+  F.busy[id] = false; feedSoon(F.trades.length + "|" + (F.trades[0]?.id || "") + "|" + Object.values(F.st).join());
 }
+/* akış tablosu: yalnızca yeni işlem / durum değişince ve en fazla 2 sn'de bir yeniden çizilir (telefonda takılmasın) */
+let fdSig = "", fdT = 0, fdAt = 0;
+function feedSoon(sig) { if (sig === fdSig) return; fdSig = sig; if (fdT) return; const w = Math.max(0, 2000 - (Date.now() - fdAt)); fdT = setTimeout(() => { fdT = 0; fdAt = Date.now(); feedDraw(); }, w); }
 function feedStart() {
   if (F.timers) return; F.timers = Object.entries(CH).map(([id, c]) => setInterval(() => { if (!document.hidden && !$("#t-metric")?.hidden) pullChain(+id); }, c.every));
   for (const id of Object.keys(CH)) pullChain(+id);

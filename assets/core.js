@@ -150,10 +150,10 @@ PA.usd = (v, d) => { if (v == null || isNaN(v)) return "—"; v = v * PA.fx(); c
   if (d == null) d = a >= 1000 || a === 0 ? 0 : a >= 1 ? 2 : Math.min(8, 1 - Math.floor(Math.log10(a)) + 2);
   return PA.cs() + PA.nf(d).format(v); };
 PA.bigN = v => { if (v == null || isNaN(v)) return "—"; const a = Math.abs(v); // birimsiz kısaltma (adet, puan, adres sayısı)
-  return a >= 1e12 ? (v / 1e12).toFixed(2) + " T" : a >= 1e9 ? (v / 1e9).toFixed(2) + " Mr" : a >= 1e6 ? (v / 1e6).toFixed(1) + " Mn" : a >= 1e3 ? (v / 1e3).toFixed(1) + " Bin" : v.toFixed(0); };
+  const f = (x, d) => PA.nf(d).format(+x.toFixed(d)); return a >= 1e12 ? f(v / 1e12, 2) + " T" : a >= 1e9 ? f(v / 1e9, 2) + " Mr" : a >= 1e6 ? f(v / 1e6, 1) + " Mn" : a >= 1e3 ? f(v / 1e3, 1) + " Bin" : f(v, 0); };
 PA.big = v => v == null || isNaN(v) ? "—" : (v < 0 ? "-" : "") + PA.cs() + PA.bigN(Math.abs(v * PA.fx()));
 PA.num = (v, d = 2) => v == null || isNaN(v) ? "—" : PA.nf(d).format(v);
-PA.pct = (x, d = 1) => x == null || isNaN(x) ? "—" : (x > 0 ? "+" : "") + x.toFixed(d) + "%";
+PA.pct = (x, d = 1) => x == null || isNaN(x) ? "—" : (x > 0 ? "+" : "") + PA.nf(d, { minimumFractionDigits: d }).format(+x.toFixed(d) || 0) + "%";
 /* Borsa renkleri (tüm grafik, emir defteri ve akışlarda ortak; birbirinden bariz ayrı) */
 PA.EXC = { "Hyperliquid": "#14b8a6", "Binance F": "#eab308", "Binance": "#f97316", "Bybit F": "#ec4899", "Bybit": "#a855f7", "OKX F": "#6366f1", "OKX": "#0ea5e9", "Coinbase": "#1e3a8a", "Lighter": "#84cc16", "trade[XYZ]": "#0d9488", "Entropi": "#f43f5e" };
 PA.exColor = src => { const s = String(src || ""); if (/hyperliquid|^hl/i.test(s)) return PA.EXC.Hyperliquid; if (/binance/i.test(s)) return /vadeli| F$|perp|fut/i.test(s) ? PA.EXC["Binance F"] : PA.EXC.Binance;

@@ -268,7 +268,7 @@ PA.computeSignals = () => {
   }
   const se = M.markets?.seasonality;
   if (se) {
-    const m = new Date().getMonth(), y = new Date().getFullYear(); const mid = y % 4 === 2, post = y % 4 === 3;
+    const m = new Date().getUTCMonth(), y = new Date().getUTCFullYear(); const mid = y % 4 === 2, post = y % 4 === 3;
     const vals = Object.entries(se.monthly).filter(([yy]) => +yy >= 2013 && +yy < y).map(([, a]) => a[m]).filter(x => x != null);
     const med = PA.median(vals); const pos = vals.filter(x => x > 0).length / (vals.length || 1);
     sig.push({ key: "season", group: "Döngü", name: "Mevsimsellik", who: "Cowen · ara seçim yılı", score: clamp((med || 0) / 15, -0.6, 0.6),

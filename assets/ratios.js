@@ -93,8 +93,14 @@ function hover() {
 }
 const hvAt = e => { const svg = e.target.closest?.("svg.rtsp[data-sp]"); if (!svg) return false; const r = svg.getBoundingClientRect();
   HV = { id: svg.dataset.sp, f: Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1))) }; hover(); return true; };
-document.addEventListener("pointermove", e => { if (!hvAt(e) && HV && e.pointerType === "mouse") { HV = null; R.lastDraw = 0; draw(); } });
-document.addEventListener("pointerdown", e => { if (!hvAt(e) && HV) { HV = null; R.lastDraw = 0; draw(); } });
+const hvOff = () => { HV = null; document.querySelectorAll("#ratioBar .rt").forEach(c => c._h = null); R.lastDraw = 0; draw(); };
+/* fare: üzerinde gezinince; dokunmatik: yalnızca kaydırmadan yapılan dokunuşta (kaydırma imleci açmaz) */
+let tp = null;
+document.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; if (!hvAt(e) && HV) hvOff(); });
+document.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") { if (!hvAt(e) && HV) hvOff(); return; } tp = { x: e.clientX, y: e.clientY }; });
+document.addEventListener("pointerup", e => { if (e.pointerType === "mouse" || !tp) return; const moved = Math.hypot(e.clientX - tp.x, e.clientY - tp.y) > 10; tp = null; if (moved) return;
+  if (!hvAt(e) && HV) hvOff(); });
+document.addEventListener("pointercancel", () => { tp = null; });
 function pairData(a, b) {
   const v = R.px[a] && R.px[b] ? R.px[a] / R.px[b] : null;
   const p0 = R.prev[a] && R.prev[b] ? R.prev[a] / R.prev[b] : null;
@@ -102,8 +108,8 @@ function pairData(a, b) {
   return { v, ch: v && p0 ? (v / p0 - 1) * 100 : null, ch7: v && w0 ? (v / w0 - 1) * 100 : null, s };
 }
 
-const tile = (name, val, ch, sp, sub) => `<div class="rt"><div class="rtn">${esc(name)}</div><div class="rtv">${val}</div>
-  ${sub ? `<div class="rtc">${sub}</div>` : `<div class="rtc ${PA.cls(ch)}">${pct(ch)}<span class="sub"> 24 sa</span></div>`}${sp || ""}</div>`;
+const tile = (name, val, ch, sp, sub) => `<div class="rtn">${esc(name)}</div><div class="rtv">${val}</div>
+  ${sub ? `<div class="rtc">${sub}</div>` : `<div class="rtc ${PA.cls(ch)}">${pct(ch)}<span class="sub"> 24 sa</span></div>`}${sp || ""}`;
 
 function drawPanel() {
   const el = $("#ratioBar"); if (!el || el.offsetParent === null) return;
@@ -114,9 +120,14 @@ function drawPanel() {
   const totTile = (k, n) => tile(n, D ? PA.big(D[k]) : "—", null,
     R.dh.filter(x => x[k]).length > 2 ? spark([...R.dh.filter(x => x[k]).map(x => [x.t, x[k]]), [Date.now(), D?.[k] / 1e6]].filter(x => x[1]), 90, 26, 96, n, v => PA.big(v * 1e6)) : "",
     D?.d24?.[k] != null ? `<span class="${PA.cls(D.d24[k])}">${pct(D.d24[k])}</span><span class="sub"> 24 sa</span>` : `<span class="sub">${{ t1: "tüm kripto", t2: "BTC hariç", t3: "BTC+ETH hariç" }[k]}</span>`);
-  el.innerHTML = `<div class="flex"><h2 style="margin:0">Piyasa ve oranlar <span class="livedot ${live ? "" : "warn"}"></span></h2><span class="sub">${live ? "canlı · Hyperliquid" : "bağlanıyor…"}${D ? ` · dominans CoinGecko ${PA.ago ? PA.ago(D.at) : ""}${D.old ? " (eski)" : ""} + canlı fiyat` : ""}</span></div>
-    <div class="rtrow mt">${totTile("t1", "TOTAL")}${totTile("t2", "TOTAL2")}${totTile("t3", "TOTAL3")}${domTile("btc", "BTC.D")}${domTile("usdt", "USDT.D")}
-    ${PAIRS.map(([a, b]) => { const p = pairData(a, b); return tile(`${a}/${b}`, sig(p.v), p.ch, spark(p.s, 90, 26, 24, `${a}/${b}`)); }).join("")}</div>`;
+  const head = `<h2 style="margin:0">Piyasa ve oranlar <span class="livedot ${live ? "" : "warn"}"></span></h2><span class="sub">${live ? "canlı · Hyperliquid" : "bağlanıyor…"}${D ? ` · dominans CoinGecko ${PA.ago ? PA.ago(D.at) : ""}${D.old ? " (eski)" : ""} + canlı fiyat` : ""}</span>`;
+  const tiles = [totTile("t1", "TOTAL"), totTile("t2", "TOTAL2"), totTile("t3", "TOTAL3"), domTile("btc", "BTC.D"), domTile("usdt", "USDT.D"),
+    ...PAIRS.map(([a, b]) => { const p = pairData(a, b); return tile(`${a}/${b}`, sig(p.v), p.ch, spark(p.s, 90, 26, 24, `${a}/${b}`)); })];
+  /* yerinde güncelle: kayan satır yeniden kurulmaz (telefonda kaydırma konumu korunur, titreme olmaz); yalnızca değişen kutucuğun içi yazılır */
+  const row = el.querySelector(":scope > .rtrow");
+  if (!row || row.children.length !== tiles.length) { el.innerHTML = `<div class="flex rthd">${head}</div><div class="rtrow mt">${tiles.map(t => `<div class="rt">${t}</div>`).join("")}</div>`; return; }
+  const hd = el.querySelector(":scope > .rthd"); if (hd && hd._h !== head) { hd._h = head; hd.innerHTML = head; }
+  tiles.forEach((t, i) => { const c = row.children[i]; if (c._h !== t) { c._h = t; c.innerHTML = t; } });
 }
 
 function drawHype() {

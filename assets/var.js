@@ -32,6 +32,7 @@ function render() {
   h += `<div class="card mt"><div class="flex"><h2 style="margin:0">VAR canlı · ${SRC() === "both" ? "Hyperliquid + Lighter" : "Hyperliquid"}</h2><span id="vrLtSt" class="sub"></span></div>
     <div class="seg seg-sm mt"><button data-varsrc="hl" class="${SRC() === "hl" ? "on" : ""}">Yalnızca Hyperliquid</button><button data-varsrc="both" class="${SRC() === "both" ? "on" : ""}">Hyperliquid + Lighter</button></div><div id="vrLt" class="mt"><div class="sub">Yükleniyor…</div></div></div>`;
   h += `<div class="card mt" id="vrOmniCard"><div class="sub">Variational Omni verisi yükleniyor…</div></div>`;
+  h += `<div class="card mt" id="vrApiCard"><div class="sub">Variational API durumu kontrol ediliyor…</div></div>`;
   /* ---- canlı piyasa (TGE sonrası) ---- */
   if (listed) {
     h += `<div class="card mt"><div class="flex"><h2 style="margin:0">Canlı işlem akışı ve emir defteri</h2><span id="vrSt" class="sub"></span></div>
@@ -207,6 +208,47 @@ function omniDraw() { const el = $("#vrOmniCard"); if (!el) return; const d = OM
     <p class="sub">Kaynak: Variational'ın anahtarsız, salt okunur API'si (Omni'nin kendi verisi). Sekme açıkken 30 sn'de bir yenilenir; telefonun erişemezse saatlik sunucu verisi gösterilir. Fonlama yıllık oran; long/short OI yalnızca kullanıcı pozisyonları (USDC). Makas: 1 Bin $'lık alış-satış teklifleri arası fark.</p>`; }
 document.addEventListener("input", e => { if (e.target.id === "vrOmQ") { OM.q = e.target.value; clearTimeout(OM.qt); OM.qt = setTimeout(() => { const pos = e.target.selectionStart; e.target.blur(); omniDraw(); const i2 = $("#vrOmQ"); if (i2) { i2.focus(); try { i2.setSelectionRange(pos, pos); } catch { } } }, 400); } });
 document.addEventListener("click", e => { const s2 = e.target.closest("[data-vromsort]"); if (s2) { OM.sort = s2.dataset.vromsort; omniDraw(); } });
+/* ---- Variational yeni API (Omni API, /v1): her istek Ed25519 ile imzalanır (x-variational-key, x-request-timestamp-ms, x-variational-signature).
+   İmza dizesi: "variational-omni-api/v1\n<ortam>\n<açık anahtar>\n<ms>\n<METOT>\n<yol+sorgu>\n<gövdenin SHA-256'sı>". Gizli anahtar YALNIZCA bu cihazda
+   (localStorage "pa-var-api"), yalnızca api.omni[.testnet].variational.io'ya imza gönderilir; depoya, yedeğe, sunucuya gitmez. Durum 10 dk'da bir izlenir. ---- */
+const VK = "pa-var-api"; const VH = { mainnet: "https://api.omni.variational.io", testnet: "https://api.omni.testnet.variational.io" };
+const VA = PA.vapi = PA.vapi || { st: {}, stAt: 0, d: null, at: 0, err: null, busy: false, off: 0 };
+const vKey = () => { try { const k = JSON.parse(localStorage.getItem(VK) || "null"); return k && /^0x[0-9a-f]{64}$/.test(k.pub) && /^[0-9a-f]{64}$/.test(k.seed) ? k : null; } catch { return null; } };
+const hexB = h => Uint8Array.from(h.match(/../g).map(x => parseInt(x, 16))); const bHex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+async function vSign(k, method, pq, body) { const ts = Date.now() + (VA.off || 0); const sha = bHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body || "")));
+  const msg = ["variational-omni-api/v1", k.env, k.pub, String(ts), method.toUpperCase(), pq, sha].join("\n");
+  const pk = await crypto.subtle.importKey("pkcs8", hexB("302e020100300506032b657004220420" + k.seed), { name: "Ed25519" }, false, ["sign"]);   /* 32 baytlık tohum → PKCS#8 */
+  const sig = await crypto.subtle.sign({ name: "Ed25519" }, pk, new TextEncoder().encode(msg)); return { ts, sig: "0x" + bHex(sig) }; }
+async function vGet(k, pq) { const { ts, sig } = await vSign(k, "GET", pq, "");
+  const r = await fetch(VH[k.env] + pq, { cache: "no-store", headers: { "x-variational-key": k.pub, "x-request-timestamp-ms": String(ts), "x-variational-signature": sig } });
+  const j = await r.json().catch(() => ({})); if (!r.ok) { if (j.server_time_ms) VA.off = j.server_time_ms - Date.now(); throw new Error(`${r.status} ${j.error_code || ""} ${j.error_message || ""}`.trim()); } return j; }
+async function vStatus() { if (Date.now() - VA.stAt < 10 * 60e3) return; VA.stAt = Date.now();
+  for (const env of ["mainnet", "testnet"]) { try { const r = await fetch(VH[env] + "/v1/tickers", { cache: "no-store" }); const j = await r.json().catch(() => ({}));
+      VA.st[env] = j.error_code === "ip_not_allowed" ? "beta: yalnızca izin listesi" : j.error_code === "missing_credentials" || r.ok ? "açık (anahtarla)" : `${r.status} ${j.error_code || ""}`; }
+    catch { VA.st[env] = "tarayıcıdan erişilemedi (CORS/ağ)"; } }
+  if (VA.st.mainnet === "açık (anahtarla)" && !VA.notified) { VA.notified = true; PA.notify?.("var-api-open", "Variational API ana ağda açıldı", "Variational sekmesinde anahtarını girersen hesabın ve pozisyonların canlı gelir.", 72); } }
+async function vPoll() { const k = vKey(); if (!k || VA.busy || Date.now() - VA.at < 15e3) return; VA.busy = true;
+  try { const [acc, pos, fills, tk] = await Promise.all([vGet(k, "/v1/account"), vGet(k, "/v1/positions"), vGet(k, "/v1/fills?limit=20").catch(() => null), vGet(k, "/v1/tickers").catch(() => null)]);
+    VA.d = { acc, pos, fills, tk }; VA.at = Date.now(); VA.err = null; } catch (e) { VA.err = String(e.message || e); } finally { VA.busy = false; apiDraw(); } }
+const arr = x => Array.isArray(x) ? x : x?.data || x?.positions || x?.fills || x?.tickers || x?.items || [];
+function apiDraw() { const el = $("#vrApiCard"); if (!el || el.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return; const k = vKey(); const d = VA.d; const age = VA.at ? Math.round((Date.now() - VA.at) / 1000) : null;
+  const a = d?.acc || {}; const P = arr(d?.pos); const Fl = arr(d?.fills); const f = (v, dg = 2) => v == null || v === "" ? "—" : PA.usd(+v, dg);
+  el.innerHTML = `<div class="flex"><h2 style="margin:0">${k && d ? `<span class="livedot${age > 60 ? " warn" : ""}"></span>` : ""}Variational API · hesabım</h2><span class="sub">ana ağ: <b>${esc(VA.st.mainnet || "…")}</b> · testnet: ${esc(VA.st.testnet || "…")}</span></div>
+    ${k ? `${VA.err ? `<p class="neg mt">Hata: ${esc(VA.err)}${/ip_not_allowed/.test(VA.err) ? " — ana ağ API'si henüz herkese açık değil; açılınca kendiliğinden bağlanır." : /Ed25519|NotSupported|algorithm/i.test(VA.err) ? " — bu tarayıcı Ed25519 imzasını desteklemiyor (Chrome/Safari'yi güncelle)." : /Failed to fetch|NetworkError/i.test(VA.err) ? " — tarayıcı erişimine (CORS) izin verilmiyor olabilir." : ""}</p>` : ""}
+      ${d ? `<div class="grid g4 mt">${stat("Hesap değeri", f(a.equity ?? a.total_equity ?? a.account_value), `${k.env}`)}${stat("Gerçekleşmemiş K/Z", f(a.unrealized_pnl ?? a.upnl), "", null, PA.cls(+(a.unrealized_pnl ?? a.upnl)))}${stat("Kullanılan teminat", f(a.margin_used ?? a.initial_margin ?? a.used_margin), a.margin_usage != null ? "%" + n(+a.margin_usage * 100, 1) : "")}${stat("Açık pozisyon", String(P.length), `${f(P.reduce((s3, p) => s3 + Math.abs(+(p.notional ?? p.value ?? 0)), 0), 0)} büyüklük`)}</div>
+        ${P.length ? `<div class="scroll mt"><table class="compact" style="min-width:560px"><tr><th>Piyasa</th><th>Yön</th><th class="r">Büyüklük</th><th class="r">Giriş</th><th class="r">K/Z</th><th class="r">Likidasyon</th><th class="r">Kaldıraç</th></tr>${P.map(p => { const sz = +(p.size ?? p.qty ?? 0); return `<tr><td><b>${esc(p.symbol || p.instrument || "")}</b></td><td class="${sz >= 0 && p.side !== "sell" && p.side !== "short" ? "pos" : "neg"}">${esc(p.side || (sz >= 0 ? "long" : "short"))}</td><td class="r">${n(Math.abs(sz), 4)}</td><td class="r">${f(p.entry_price ?? p.avg_entry_price, 4)}</td><td class="r ${PA.cls(+(p.unrealized_pnl ?? p.upnl))}">${f(p.unrealized_pnl ?? p.upnl)}</td><td class="r">${f(p.liquidation_price ?? p.estimated_liquidation_price, 4)}</td><td class="r">${p.leverage != null ? n(+p.leverage, 1) + "x" : "—"}</td></tr>`; }).join("")}</table></div>` : '<p class="sub mt">Açık pozisyon yok.</p>'}
+        ${Fl.length ? `<h3 class="mt">Son işlemlerin</h3><div class="scroll"><table class="compact"><tr><th>Zaman (UTC)</th><th>Piyasa</th><th>Yön</th><th class="r">Fiyat</th><th class="r">Büyüklük</th></tr>${Fl.slice(0, 20).map(x => `<tr><td class="sub">${esc(String(x.created_at || x.time || x.timestamp || "").replace("T", " ").slice(0, 19))}</td><td>${esc(x.symbol || "")}</td><td class="${x.side === "buy" ? "pos" : "neg"}">${esc(x.side || "")}</td><td class="r">${f(x.price, 4)}</td><td class="r">${n(+(x.size ?? x.qty ?? 0), 4)}</td></tr>`).join("")}</table></div>` : ""}
+        <p class="sub">${age != null ? `${age} sn önce · ` : ""}15 sn'de bir, imzalı istekle. ${arr(d.tk).length ? arr(d.tk).length + " piyasanın fiyatı alındı." : ""}</p>` : !VA.err ? '<p class="sub mt">Bağlanıyor…</p>' : ""}
+      <div class="row mt" style="gap:6px"><span class="sub">Anahtar: ${esc(k.pub.slice(0, 10))}…${esc(k.pub.slice(-6))} · ${esc(k.env)}</span><button class="btn sm" id="vrKeyDel">Anahtarı bu cihazdan sil</button></div>`
+    : `<p class="sub mt">Variational'ın yeni API'si her isteği senin anahtarınla imzalatıyor. Omni uygulamasında (Ayarlar → API) <b>yalnızca "read" yetkili</b> bir anahtar oluştur; açık anahtarı (0x + 64 hane) ve gizli anahtarı (64 hane) buraya gir. Gizli anahtar <b>yalnızca bu cihazda</b> saklanır, istekleri telefonun imzalar; hiçbir sunucuya, yedeğe ya da depoya gönderilmez. Ana ağ API'si herkese açılınca kendiliğinden bağlanır, açıldığında bildirim gelir.</p>
+      <div class="row mt" style="gap:6px;flex-wrap:wrap"><input id="vrKeyPub" placeholder="Açık anahtar 0x…" autocomplete="off" spellcheck="false" style="flex:2;min-width:200px"><input id="vrKeySeed" type="password" placeholder="Gizli anahtar (64 hane)" autocomplete="off" style="flex:2;min-width:200px">
+        <select id="vrKeyEnv" style="width:auto"><option value="mainnet">Ana ağ</option><option value="testnet">Testnet</option></select><button class="btn pri" id="vrKeySave">Kaydet</button></div>`}`; }
+document.addEventListener("click", e => {
+  if (e.target.closest("#vrKeySave")) { const pub = ($("#vrKeyPub")?.value || "").trim().toLowerCase(); const seed = ($("#vrKeySeed")?.value || "").trim().toLowerCase().replace(/^0x/, ""); const env = $("#vrKeyEnv")?.value || "mainnet";
+    if (!/^0x[0-9a-f]{64}$/.test(pub)) return PA.toast?.("Açık anahtar 0x + 64 hane olmalı"); if (!/^[0-9a-f]{64}$/.test(seed)) return PA.toast?.("Gizli anahtar 64 onaltılık hane olmalı (32 bayt)");
+    try { localStorage.setItem(VK, JSON.stringify({ pub, seed, env })); } catch { } VA.at = 0; VA.err = null; PA.toast?.("Anahtar bu cihaza kaydedildi"); apiDraw(); vPoll(); return; }
+  if (e.target.closest("#vrKeyDel")) { if (!confirm("Variational API anahtarı bu cihazdan silinsin mi?")) return; try { localStorage.removeItem(VK); } catch { } VA.d = null; VA.err = null; apiDraw(); }
+});
 PA.varLive = () => { const c = LS.ctx; const px = LS.last || +c?.markPx || 0; return px ? { px, ctx: c, at: LS.at } : null; };   /* üstteki fiyat kutusu ve diğer modüller için */
 function renderLt() {
   const box = $("#vrLt"); if (!box || PA.curTab?.() !== "var") return;
@@ -239,6 +281,7 @@ function renderLt() {
 async function lighter() {
   const box = $("#vrLt"); if (!box || PA.curTab?.() !== "var") { clearInterval(ltTimer); ltTimer = 0; if (LS.sock) { const w = LS.sock; LS.sock = null; try { clearInterval(w._p); w.close(); } catch { } } if (LL.sock) { const w = LL.sock; LL.sock = null; try { w.close(); } catch { } } return; }
   omniFetch(); if (!$("#vrOmniCard")?.querySelector("table") && OM.d) omniDraw();
+  vStatus().then(() => { if (!$("#vrApiCard")?.querySelector("h2")) apiDraw(); }); vPoll(); if ($("#vrApiCard") && !$("#vrApiCard").querySelector("h2")) apiDraw();
   await discover(); await ltCandles(); ltWs();
   if (SRC() === "both") { ltlWs(); if (!LL.stats) ltlRest(); } else if (LL.sock) { const w = LL.sock; LL.sock = null; try { w.close(); } catch { } } if (LS.ws !== "ok" || !LS.ctx) await ltRest(); else if (Date.now() - (LS.restAt || 0) > 30e3) { LS.restAt = Date.now(); ltRest(); }
   renderLt();

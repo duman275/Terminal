@@ -20,7 +20,7 @@ const EVM = [
     ["USDT", "0x55d398326f99059fF775485246999027B3197955", 18], ["USDC", "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", 18]] },
   { id: "polygon", name: "Polygon", rpc: [PN("polygon-bor"), "https://polygon-rpc.com", "https://1rpc.io/matic", "https://polygon.drpc.org"], native: ["POL", "polygon-ecosystem-token"], tokens: [
     ["USDC", "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", 6]] },
-  { id: "rh", name: "Robinhood", metric: 4663, rpc: ["https://rpc.mainnet.chain.robinhood.com"], native: ["ETH", "ethereum"], tokens: [
+  { id: "rh", name: "Robinhood", metric: 4663, rpc: ["https://rpc.mainnet.chain.robinhood.com", "https://robinhood.drpc.org", "https://robinhood-rpc.publicnode.com"], native: ["ETH", "ethereum"], tokens: [
     ["USDG", "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168", 6]] },
 ];
 /* 6 sn zaman aşımlı, önbelleksiz istek (tarayıcı eski bakiyeyi önbellekten vermesin) */

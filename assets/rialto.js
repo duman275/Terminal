@@ -4,7 +4,10 @@
    istediği için kullanılmaz. Cüzdanlar ve tarama kaydı yalnızca bu cihazda (localStorage). */
 (() => {
 const { $, esc, S } = PA;
-const RPC = ["https://rpc.mainnet.chain.robinhood.com"];
+/* Robinhood Chain sunucuları: kullanıcının kendi adresi (varsa) → resmi → herkese açık yedekler; çalışan hatırlanır */
+const RPC0 = ["https://rpc.mainnet.chain.robinhood.com", "https://robinhood.drpc.org", "https://robinhood-rpc.publicnode.com", "https://robinhood-mainnet.g.alchemy.com/public"];
+const KR = "pa-rh-rpc";
+const RPC = () => { let own = ""; try { own = (localStorage.getItem(KR) || "").trim(); } catch { } return /^https:\/\//.test(own) ? [own, ...RPC0] : RPC0; };
 const SIG = "0x9a989e5e46c6033afc8355005be1837c4f1d05a2a79acb3d63f7d371d74698f7";
 const ROUTERS0 = ["0xc94135b63772b91d79d0a2daab2a8801f32359bd", "0xb63cecf4aa3f0e31bd58496b2487e9ce3521b8b3", "0x9b86f2a57c693d7c3013992cb4d858f4c3dd32f0", "0xf90ee4b4f069bc5ccd6b97fc7005ee735983a7db"];
 const REG = "0x71a120cbbf3ce7cd910a3c50ff77afc62735687e";
@@ -19,9 +22,13 @@ let st = ld(KS, {}); if (st.v !== 1) st = { v: 1, w: {} };
 let G = ld(KG, {}); if (G.v !== 1) G = { v: 1, last: 0, back: 0, hrs: {} };
 const R = { win: "d1", tok: null, tokAt: 0, routers: null, routAt: 0, busy: false, err: "", at: 0, head: 0 };
 
-const post = async body => { let last; for (const u of RPC) { const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 15000);
-  try { const r = await fetch(u, { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ac.signal });
-    if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); } catch (e) { last = e; } finally { clearTimeout(t); } } throw last; };
+const post = async body => { const L = RPC(); let last; R.fails = [];
+  for (let k = 0; k < L.length; k++) { const i = ((R.ok || 0) + k) % L.length, u = L[i]; const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 15000);
+    try { const r = await fetch(u, { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ac.signal });
+      if (!r.ok) throw new Error("HTTP " + r.status); const j = await r.json(); if (!Array.isArray(j) && j.error && /rate|limit|exceed/i.test(j.error.message || "")) throw new Error(j.error.message);
+      R.ok = i; R.via = u.replace(/^https:\/\//, "").split("/")[0]; return j; }
+    catch (e) { last = e; R.fails.push(u.replace(/^https:\/\//, "").split("/")[0] + ": " + (e.name === "AbortError" ? "zaman aşımı" : e.message)); } finally { clearTimeout(t); } }
+  throw new Error(R.fails.join(" · ") || String(last)); };
 const rpc = async (m, p) => { const d = await post({ jsonrpc: "2.0", id: 1, method: m, params: p }); if (d.error) throw new Error(d.error.message); return d.result; };
 const batch = async calls => { const out = []; for (let i = 0; i < calls.length; i += 40) {
   const r = await post(calls.slice(i, i + 40).map((c, k) => ({ jsonrpc: "2.0", id: k, method: c[0], params: c[1] })));
@@ -98,7 +105,7 @@ async function scan(force) { if (R.busy) return; R.busy = true;
     try { await scanAll(head, rs); } catch (e) { R.lbErr = String(e.message || e).slice(0, 100); }
     for (const a of Object.keys(st.w)) if (!W.some(w => w.address === a)) delete st.w[a];
     st.rs = rs.length; sv(KS, st); R.err = ""; R.at = Date.now(); }
-  catch (e) { R.err = String(e.message || e).slice(0, 140); }
+  catch (e) { R.err = String(e.message || e).slice(0, 300); R.errAt = Date.now(); }
   R.busy = false; draw(); }
 
 const fmt = t => new Date(t).toLocaleString("tr-TR", { timeZone: "UTC", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -137,7 +144,8 @@ function draw() { const box = $("#rialtoBox"); if (!box) return;
   const mx = Math.max(1, ...days.map(d => d.v)); const refPct = Math.min(100, T.d30 / REF * 100);
   box.innerHTML = `<div class="flex"><div><h2 style="margin:0">${dot(age)}Rialto · Robinhood Chain</h2><div class="sub">Puan sistemi yok; yalnızca swap hacmi. Hacim zincirden, Rialto yönlendiricisinin swap kayıtlarından (${st.rs || 4} sözleşme) hesaplanır. Saatler UTC.</div></div>
     <span><button class="btn sm" data-rl="scan">${R.busy ? "Taranıyor…" : "Yenile"}</button> <a class="btn sm" href="https://app.rialto.xyz/leaderboard" target="_blank" rel="noopener">Sıralama ↗</a></span></div>
-    ${R.err ? `<p class="neg sub">Zincir okunamadı: ${esc(R.err)} · 1 dk sonra yeniden denenecek</p>` : ""}
+    ${R.err ? `<div class="note mt"><b class="neg">Robinhood zinciri okunamadı.</b> <span class="sub">${esc(R.err)}</span><br>
+      <span class="sub">Hiçbir sunucu yanıt vermedi. "Failed to fetch" genelde ağın ya da Cloudflare'in isteği engellediği anlamına gelir. Wi-Fi ↔ mobil veri değiştirmeyi dene. Olmazsa ücretsiz bir Robinhood Chain RPC adresi (ör. Alchemy, dRPC) alıp aşağıya gir. Adres yalnızca bu cihazda tutulur. 30 sn'de bir yeniden denenir.</span></div>` : ""}
     ${!W.length ? '<p class="sub mt">EVM cüzdanı yok. Aşağıdan ekle ya da Cüzdanlar sekmesine EVM adresini gir.</p>' : `
     <div class="grid g4 mt">
       <div class="stat"><div class="k">Bugün (UTC)</div><div class="v sm">${PA.usd(T.today)}</div><div class="d">son 24 sa ${PA.usd(T.d1)} · ${T.c1} swap</div></div>
@@ -156,19 +164,22 @@ function draw() { const box = $("#rialtoBox"); if (!box) return;
     ${lbHtml(W)}
     ${all.some(s => s.m) ? `<p class="sub mt">Son 30 günde Rialto swaplarının <b>${PA.usd(all.filter(s => s.m).reduce((x, s) => x + val(s), 0))}</b> kadarı (${all.filter(s => s.m).length} swap) Metric havuzlarından geçti (listede "Metric" etiketi).</p>` : ""}
     <p class="sub mt"><b>Sıralamada neden görünmüyorum?</b> Rialto sıralaması yalnızca <b>Rialto uygulamasından</b> (app.rialto.xyz) yapılan swapları sayar. Metric'in kendi arayüzünden ya da başka bir yönlendiriciden yapılan swaplar aynı havuzlardan geçse bile Rialto hacmine girmez. Sıralama dönemlik (günlük/haftalık) ve ilk sıralar yüksek hacim ister. Rialto'nun resmi sıralama verisi yalnızca kendi anahtarıyla okunabildiği için yukarıdaki sıra zincirden hesaplanan tahmindir.</p>`}
+    <div class="flex mt" style="gap:6px"><input id="rlRpc" placeholder="Kendi Robinhood Chain RPC adresin (https://…, isteğe bağlı)" value="${esc((() => { try { return localStorage.getItem(KR) || ""; } catch { return ""; } })())}" style="flex:1"><button class="btn sm" data-rl="rpc">Kaydet</button></div>
     <div class="flex mt" style="gap:6px"><input id="rlAdd" placeholder="Rialto için EVM adresi ekle (0x…)" style="flex:1"><button class="btn sm" data-rl="add">Ekle</button></div>
     ${ld(KW, []).length ? `<div class="sub">Burada eklenenler: ${ld(KW, []).map(a => `<span class="mono">${short(a)}</span> <button class="btn sm" data-rldel="${a}">×</button>`).join(" ")}</div>` : ""}
-    <p class="sub">${R.listN ? `Rialto'da ${R.listN} token listeleniyor. ` : ""}Adresler yalnızca bu cihazda tutulur.${age != null ? ` Son tarama ${Math.round(age)} sn önce.` : ""}</p>`; }
+    <p class="sub">${R.listN ? `Rialto'da ${R.listN} token listeleniyor. ` : ""}Adresler yalnızca bu cihazda tutulur.${R.via ? ` Sunucu: ${esc(R.via)}.` : ""}${age != null ? ` Son tarama ${Math.round(age)} sn önce.` : ""}</p>`; }
 
 document.addEventListener("click", e => { const b = e.target.closest("[data-rl],[data-rldel],[data-rlwin]"); if (!b || !$("#rialtoBox")?.contains(b)) return;
   if (b.dataset.rlwin) { R.win = b.dataset.rlwin; draw(); return; }
   if (b.dataset.rldel) { sv(KW, ld(KW, []).filter(a => a !== b.dataset.rldel)); draw(); return; }
   if (b.dataset.rl === "scan") scan(false);
+  if (b.dataset.rl === "rpc") { const u = ($("#rlRpc").value || "").trim(); if (u && !/^https:\/\/[^\s"'<>]+$/.test(u)) { PA.toast("Adres https:// ile başlamalı"); return; }
+    try { u ? localStorage.setItem(KR, u) : localStorage.removeItem(KR); } catch { } R.ok = 0; PA.toast(u ? "Kaydedildi, deneniyor" : "Kendi adresin silindi"); scan(false); }
   if (b.dataset.rl === "add") { const a = ($("#rlAdd").value || "").trim().toLowerCase();
     if (!/^0x[0-9a-f]{40}$/.test(a)) { PA.toast("Geçerli bir EVM adresi gir (0x + 40 karakter)"); return; }
     const L = ld(KW, []); if (!L.includes(a)) L.push(a); sv(KW, L); $("#rlAdd").value = ""; scan(false); } });
 
 /* yalnızca Airdroplar sekmesi açıkken: 15 sn'de bir yeni bloklar, 5 sn'de bir yeniden çizim */
 PA.renderRialto = () => { draw(); if (!R.at || Date.now() - R.at > 25e3) scan(false); };
-setInterval(() => { if (PA.curTab?.() !== "airdrop" || document.hidden || !$("#rialtoBox")) return; if (Date.now() - R.at > 15e3) scan(false); else draw(); }, 5000);
+setInterval(() => { if (PA.curTab?.() !== "airdrop" || document.hidden || !$("#rialtoBox")) return; if (Date.now() - R.at > 15e3 && !(R.err && Date.now() - (R.errAt || 0) < 30e3)) scan(false); else draw(); }, 5000);
 })();

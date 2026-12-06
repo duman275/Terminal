@@ -9,7 +9,7 @@ const { $ } = PA;
 const SECRET = new Set(["pa-hl-agent", "portfoy-asistani-apikey", "pa-var-api", "pa-mt-bnbrpc", "pa-rh-rpc"]);
 const CACHE = /^(pa-coinimg|pa-tr$|pa-logo-miss|pa-i18n|pa-mt-hist|pa-rialto-lb|pa-transfers|pa-sd-seen|portfoy-asistani-live|portfoy-asistani-primed|portfoy-asistani-v1$)/;
 const te = new TextEncoder(), td = new TextDecoder();
-const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const b64 = u => { const a = new Uint8Array(u); let s = ""; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); };
 const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function key(pw, salt) {
   const base = await crypto.subtle.importKey("raw", te.encode(pw), "PBKDF2", false, ["deriveKey"]);
@@ -62,10 +62,31 @@ function mount() {
       <button class="btn" id="bkRepo">Depodaki yedekten geri yükle</button></div>
     <p class="sub" id="bkMsg"></p></div>`);
   const msg = t => { const m = $("#bkMsg"); if (m) m.textContent = t; };
+  let last = null;
   $("#bkSave").onclick = async () => { const pw = askPw("Yedek parolası (en az 10 karakter; unutma, kurtarılamaz):", true); if (pw == null) return;
     if (askPw("Parolayı tekrar yaz:") !== pw) return alert("Parolalar aynı değil.");
-    try { const f = await encrypt(pw); download(f); msg(`yedek.json indirildi (${Math.round(JSON.stringify(f).length / 1024)} KB). Depoya koymak için: github.com/${PA.GH_REPO || "duman275/Terminal"} → Add file → Upload files → klasör "yedek", dosya adı yedek.json.`); }
-    catch (e) { msg("Yedek alınamadı: " + e.message); } };
+    msg("Şifreleniyor…");
+    try { const f = await encrypt(pw); last = JSON.stringify(f); showOut(); }
+    catch (e) { msg("Yedek alınamadı: " + (e && e.message || e)); } };
+  const repo = PA.GH_REPO || "duman275/Terminal";
+  function showOut() {
+    const url = URL.createObjectURL(new Blob([last], { type: "application/json" }));
+    const box = $("#bkOut") || (() => { $("#bkBox").insertAdjacentHTML("beforeend", '<div id="bkOut" class="mt"></div>'); return $("#bkOut"); })();
+    box.innerHTML = `<p class="sub">Şifreli yedek hazır (${Math.round(last.length / 1024)} KB). Kaydetmek için birini seç:</p>
+      <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn" id="bkShare">Paylaş / Dosyalara kaydet</button>
+      <a class="btn" id="bkDl" href="${url}" download="yedek.json">İndir</a>
+      <button class="btn" id="bkCopy">Metni kopyala</button>
+      <a class="btn" href="https://github.com/${repo}/new/main?filename=yedek/yedek.json" target="_blank" rel="noopener">Depoya yapıştır (GitHub)</a></div>
+      <p class="sub">Depoya kaydetmek için: "Metni kopyala" → "Depoya yapıştır" → açılan sayfada metni kutuya yapıştır → "Commit changes". Dosya adı yedek/yedek.json olmalı (zaten yazılı gelir). Varsa önce eski yedek/yedek.json'ı sil ya da düzenle.</p>
+      <textarea id="bkTxt" readonly style="width:100%;min-height:70px;font-family:var(--mono);font-size:11px"></textarea>`;
+    $("#bkTxt").value = last.length > 200000 ? last.slice(0, 2000) + " … (tamamı için 'Metni kopyala')" : last;
+    msg("");
+    $("#bkShare").onclick = async () => { try { const file = new File([last], "yedek.json", { type: "application/json" });
+        if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: "Cybernetic yedek" });
+        else { $("#bkDl").click(); } } catch (e) { if (e.name !== "AbortError") msg("Paylaşılamadı: " + e.message + " — 'İndir' ya da 'Metni kopyala'yı dene."); } };
+    $("#bkCopy").onclick = async () => { try { await navigator.clipboard.writeText(last); msg("Kopyalandı. Şimdi 'Depoya yapıştır'a bas."); }
+      catch { const t = $("#bkTxt"); t.value = last; t.focus(); t.select(); try { document.execCommand("copy"); msg("Kopyalandı."); } catch { msg("Kopyalanamadı; kutudaki metni elle seç."); } } };
+  }
   $("#bkFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { await fromFile(f); } catch (er) { msg("Geri yüklenemedi: " + (er.name === "OperationError" ? "parola yanlış" : er.message)); } };
   $("#bkRepo").onclick = async () => { msg("Depodaki yedek aranıyor…"); try { await fromRepo(); } catch (er) { msg("Geri yüklenemedi: " + (er.name === "OperationError" ? "parola yanlış" : er.message)); } };
 }

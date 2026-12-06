@@ -19,7 +19,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ coins: C.c
 const post = b => fetch(HL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b), signal: AbortSignal.timeout(10000) }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
 const getj = u => fetch(u, { signal: AbortSignal.timeout(10000) }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
 const on = () => PA.curTab?.() === "kars" && !document.hidden;
-const sig = v => { if (v == null || !isFinite(v)) return "—"; const d = Math.max(0, Math.min(8, 3 - Math.floor(Math.log10(Math.abs(v) || 1)))); return v.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d }); };
+const sig = v => { if (v == null || !isFinite(v)) return "—"; const d = Math.max(0, Math.min(8, 4 - Math.floor(Math.log10(Math.abs(v) || 1)))); return v.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d }); };
 const pc = v => v == null || !isFinite(v) ? "—" : PA.pct(v);
 const cls = v => v == null ? "" : v >= 0 ? "good" : "bad";
 const col = s => COLS[C.coins.indexOf(s) % COLS.length];

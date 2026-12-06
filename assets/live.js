@@ -37,7 +37,7 @@ PA.LIVE_TABS = TABS;
 const NOT_LAUNCH = new Set(["jupiter-exchange-solana", "pancakeswap-token", "raydium", "binancecoin", "okb", "kucoin-shares", "gate", "bitget-token", "mx-token", "htx-dao", "cronos", "leo-token", "kaito", "camelot-token", "orca", "bonk", "wink", "sun-token", "dydx-chain"]);
 const NOT_PERP = new Set(["pancakeswap-token", "raydium", "jupiter-exchange-solana", "arkham", "coin98", "thena", "mango-markets", "cryptex-finance", "woo-network", "genius-3", "flying-tulip", "nomina"]);
 const SRC = {
-  tge: [{ cat: "decentralized-perpetuals", n: 50 }, { ids: "hyperliquid,aster-2,lighter,edgex,backpack,paradex,grvt,apex-token-2,avantis,drift-protocol,dydx-chain" }],
+  tge: [{ cat: "decentralized-perpetuals", n: 50 }, { ids: "hyperliquid,aster-2,lighter,edgex,backpack,paradex,grvt,extended-2,apex-token-2,avantis,drift-protocol,dydx-chain" }],
   platform: [{ ids: "pump-fun,virtual-protocol,pons,stonk-3" }, { cat: "launchpad", n: 40 }],
   pumpfun: [{ cat: "pump-fun", n: 50 }], virtuals: [{ cat: "virtuals-protocol-ecosystem", n: 50 }], pons: [{ cat: "pons-launchpad", n: 50 }],
   rhmeme: [{ cat: "robinhood-chain-meme", n: 50 }], rhstocks: [{ cat: "robinhood-chain-stocks-ecosystem", n: 50 }], rheco: [{ cat: "robinhood-ecosystem", n: 50 }],
@@ -58,7 +58,7 @@ async function loadCat(sub, force) {
 }
 /* TGE yapmamış perp DEX'ler: token yok, CoinGecko türev borsa verisi (hacim, açık pozisyon) */
 const PRE = [["variational-omni", "Variational", "Puan programı; TGE Q4 2026 hedefi, arzın %32'si airdrop"], ["pacifica", "Pacifica", "Puan programı (Solana)"], ["nado", "Nado", "Puan programı"],
-  ["antarctic", "Antarctic", "Puan programı"], ["extended", "Extended", "Puan programı"], ["sodex-futures", "SoDEX", "Puan programı"], ["bulk", "BULK", "Puan programı"]];
+  ["antarctic", "Antarctic", "Puan programı"], ["sodex-futures", "SoDEX", "Puan programı"], ["bulk", "BULK", "Puan programı"]];
 async function loadPreTge() {
   const [ex, btc] = await Promise.all([PA.getJSON(`${PA.CG}/derivatives/exchanges?per_page=250`), Promise.resolve(M.prices.bitcoin?.usd || L.px.BTC?.p)]);
   const m = Object.fromEntries(ex.map(e => [e.id, e]));

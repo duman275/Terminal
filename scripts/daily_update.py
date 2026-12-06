@@ -193,7 +193,7 @@ PERPS = [
     {"name": "GRVT", "token": "grvt", "ex": "grvt_futures", "fees": ["grvt-perps"], "oi": ["grvt-perps"], "tge": None},
     {"name": "Paradex", "token": "paradex", "ex": "paradex", "fees": ["paradex-perps"], "oi": ["paradex-perps"], "tge": None},
     {"name": "Variational", "token": None, "ex": "variational-omni", "fees": [], "oi": ["variational"], "tge": None},
-    {"name": "Extended", "token": None, "ex": "extended", "fees": ["extended-perps"], "oi": ["extended-perps"], "tge": None},
+    {"name": "Extended", "token": "extended-2", "ex": "extended", "fees": ["extended-perps"], "oi": ["extended-perps"], "tge": "2026-12-01"},
     {"name": "ApeX", "token": None, "ex": "apex-omni", "fees": [], "oi": [], "tge": None},
 ]
 CEX = ["binance_futures", "okex_swap", "bybit", "bitget_futures", "gate_futures", "mxc_futures",
@@ -644,7 +644,7 @@ def hl_whales(top_n=40):
 
 
 CAT_SNAPSHOT = {
-    "tge": [("cat", "decentralized-perpetuals", 50), ("ids", "hyperliquid,aster-2,lighter,edgex,backpack,paradex,grvt,apex-token-2,avantis,drift-protocol,dydx-chain", 0)],
+    "tge": [("cat", "decentralized-perpetuals", 50), ("ids", "hyperliquid,aster-2,lighter,edgex,backpack,paradex,grvt,extended-2,apex-token-2,avantis,drift-protocol,dydx-chain", 0)],
     "platform": [("ids", "pump-fun,virtual-protocol,pons,stonk-3", 0), ("cat", "launchpad", 40)],
     "pumpfun": [("cat", "pump-fun", 50)], "virtuals": [("cat", "virtuals-protocol-ecosystem", 50)], "pons": [("cat", "pons-launchpad", 50)],
     "rhmeme": [("cat", "robinhood-chain-meme", 50)], "rhstocks": [("cat", "robinhood-chain-stocks-ecosystem", 50)], "rheco": [("cat", "robinhood-ecosystem", 50)],

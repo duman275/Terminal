@@ -19,14 +19,14 @@ NOT_LAUNCH = {"jupiter-exchange-solana", "pancakeswap-token", "raydium", "binanc
 SPEC = {
     "memes": [("cat", "meme-token", 60)],
     "majors": [("top", "", 150)],
-    "tge": [("cat", "decentralized-perpetuals", 50), ("ids", "hyperliquid,aster-2,lighter,edgex,backpack,paradex,grvt,apex-token-2,avantis,drift-protocol,dydx-chain", 0)],
+    "tge": [("cat", "decentralized-perpetuals", 50), ("ids", "hyperliquid,aster-2,lighter,edgex,backpack,paradex,grvt,extended-2,apex-token-2,avantis,drift-protocol,dydx-chain", 0)],
     "platform": [("ids", "pump-fun,virtual-protocol,pons,stonk-3", 0), ("cat", "launchpad", 40)],
     "pumpfun": [("cat", "pump-fun", 60)], "virtuals": [("cat", "virtuals-protocol-ecosystem", 60)], "pons": [("cat", "pons-launchpad", 60)],
     "rhmeme": [("cat", "robinhood-chain-meme", 60)], "rhstocks": [("cat", "robinhood-chain-stocks-ecosystem", 60)], "rheco": [("cat", "robinhood-ecosystem", 60)],
     "stonk": [("ids", "stonk-3,anonymous-cat,nullmask", 0), ("cat", "stonk-ecosystem", 60)],
 }
 PRE = [("variational-omni", "Variational", "Puan programı; TGE Q4 2026 hedefi, arzın %32'si airdrop"), ("pacifica", "Pacifica", "Puan programı (Solana)"), ("nado", "Nado", "Puan programı"),
-       ("antarctic", "Antarctic", "Puan programı"), ("extended", "Extended", "Puan programı"), ("sodex-futures", "SoDEX", "Puan programı"), ("bulk", "BULK", "Puan programı")]
+       ("antarctic", "Antarctic", "Puan programı"), ("sodex-futures", "SoDEX", "Puan programı"), ("bulk", "BULK", "Puan programı")]
 
 
 def get(url):

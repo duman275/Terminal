@@ -33,6 +33,22 @@ async function hlTwap() { if (fresh("twap", 3 * 60e3)) return; E.at.twap = Date.
   try { const L = await PA.getJSON("https://api.hypurrscan.io/twap/HYPE"); E.live.twap = twapSum(L); E.live.twap.src = "Hypurrscan · canlı"; }
   catch { E.live.twap = M.hype?.twap ? { ...M.hype.twap, src: "saatlik sunucu verisi" } : { none: true }; } }
 /* TWAP emirleri: süresi dolmamış olanlar aktif; spot HYPE (10107) ve HYPE perp */
+/* Destek Fonu'nun zincirdeki gerçek HYPE alımları (userFillsByTime, UTC gün başına; 10 dk) — DefiLlama ile karşılaştırma için */
+const AF = "0xfefefefefefefefefefefefefefefefefefefefe";
+async function hlAf() { if (fresh("af", 10 * 60e3)) return; E.at.af = Date.now();
+  const now = Date.now(), d0 = now - now % 864e5, st = d0 - 7 * 864e5; const by = {}; let cur = st, guard = 0;
+  try { while (cur < now && guard++ < 25) { const f = await post("https://api.hyperliquid.xyz/info", { type: "userFillsByTime", user: AF, startTime: cur, endTime: now });
+      for (const z of f || []) { if (z.side !== "B") continue; const d = day(z.time); const r = by[d] || (by[d] = { usd: 0, tok: 0, n: 0 }); r.usd += +z.px * +z.sz; r.tok += +z.sz; r.n++; }
+      if (!f || f.length < 2000) break; cur = Math.max(...f.map(z => z.time)) + 1; }
+    E.live.af = { by, at: Date.now() }; } catch { } }
+function afHtml() { const A = E.live.af; const L = E.L.hyperliquid || {}; if (!A) return '<p class="sub mt">Destek Fonu alımları yükleniyor…</p>';
+  const ll = ch => Object.fromEntries((ch || []).map(([t, v]) => [day(t), v])); const fe = ll(L.fees?.ch), rv = ll(L.hold?.ch || L.rev?.ch);
+  const days = Object.keys(A.by).sort().reverse().slice(0, 8); const today = day(Date.now());
+  const s7 = days.filter(d => d !== today).slice(0, 7); const sum = o => s7.reduce((a, d) => a + (o[d] || 0), 0); const afs = s7.reduce((a, d) => a + A.by[d].usd, 0);
+  return `<h3 class="mt">Günlük gelir kontrolü: DefiLlama ↔ Destek Fonu alımı (zincir)</h3><div class="scroll"><table class="compact"><tr><th>Gün (UTC)</th><th class="r">Ücret (DefiLlama)</th><th class="r">Gelir (DefiLlama)</th><th class="r">Destek Fonu alımı</th><th class="r">HYPE</th></tr>
+    ${days.map(d => `<tr><td>${d.slice(5)}${d === today ? " (bugün, sürüyor)" : ""}</td><td class="r">${b(fe[d])}</td><td class="r">${b(rv[d])}</td><td class="r pos">${b(A.by[d].usd)}</td><td class="r">${n(A.by[d].tok / 1e3, 1)} Bin</td></tr>`).join("")}
+    <tr><th>Son 7 gün</th><th class="r">${b(sum(fe))}</th><th class="r">${b(sum(rv))}</th><th class="r">${b(afs)}</th><th class="r">ort. ${b(afs / (s7.length || 1))}/gün</th></tr></table></div>
+    <p class="sub">Destek Fonu ücretleri USDC olarak biriktirip piyasadan parça parça HYPE alır; alım günü ücretin oluştuğu günden kayabilir (bazı günler birikmiş tutar topluca alınır), bu yüzden tek gün farklı, haftalık toplam daha anlamlıdır. Ücret = kullanıcıların ödediği toplam; gelir = Destek Fonu'na giden kısım (DefiLlama).</p>`; }
 function twapSum(L) { const now = Date.now(); const out = { act: [], buy: 0, sell: 0, nb: 0, ns: 0, recent: [] };
   for (const r of L || []) { const tw = r.action?.twap; if (!tw || r.error) continue; const end = r.time + (+tw.m || 0) * 60e3; const sz = +tw.s || 0;
     const o = { t: r.time, end, buy: !!tw.b, sz, min: +tw.m, spot: +tw.a >= 10000, user: r.user };
@@ -87,7 +103,7 @@ function model(k) {
       tre: [["Protokol hazinesi (USDC)", bal]], vol: om.vol24 ?? M.var?.omni?.vol24, oi: om.oi ?? M.var?.omni?.oi, liveAt: vt?.at, src: "Arbitrum hazine cüzdanı · Variational API" }; }
 }
 async function load(k) { const jobs = [];
-  if (k === "hype" || k === "all") jobs.push(llama("hyperliquid"), hlLive(), hlTwap());
+  if (k === "hype" || k === "all") jobs.push(llama("hyperliquid"), hlLive(), hlTwap(), hlAf());
   if (k === "lit" || k === "all") jobs.push(llama("lighter"), litLive(), litSlow());
   if (k === "var" || k === "all") jobs.push(varLive(), PA.vomFetch?.());
   await Promise.all(jobs); }
@@ -119,7 +135,7 @@ function card(k) { const m = model(k); if (!m) return ""; const px = m.px;
       ${stat("PD/Hazine", x(pt), "≈ PD/DD: değerleme ÷ hazine")}
       ${stat("Geri alım getirisi", yr && val ? "%" + n(yr / val * 100, 1) : "—", `yıllık geri alım ÷ ${valLbl}`, null, "pos")}
     </div>
-    ${k === "hype" ? twapHtml() : ""}
+    ${k === "hype" ? afHtml() + twapHtml() : ""}
     <div class="ecoCh mt" data-k="${k}"></div>
     <h3 class="mt">Kıyas: Hyperliquid · Variational · Lighter</h3><div class="ecoCmp"></div>`; }
 function twapHtml() { const t = E.live.twap; if (!t) return '<p class="sub mt">HYPE TWAP verisi yükleniyor…</p>';

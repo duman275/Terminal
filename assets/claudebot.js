@@ -14,7 +14,12 @@ const { $, esc } = PA; const X = PA.hlx;
 const K = "pa-cbot", HOUR = 3600e3;
 const HZ = { scalp: { n: "Scalp (kısa vade)", min: 0.004, max: 0.02, hold: 8 * HOUR }, swing: { n: "Swing (orta vade)", min: 0.012, max: 0.06, hold: 5 * 24 * HOUR },
   position: { n: "Pozisyon (uzun vade)", min: 0.03, max: 0.12, hold: 30 * 24 * HOUR } };
-const DEF = { on: false, cap: 50, lev: 3, maxPos: 2, risk: 0.01, dls: 0.05, maxOrder: 150, minConf: 0.6, n: 12 };
+const DEF = { on: false, cap: 50, lev: 3, maxPos: 2, risk: 0.01, dls: 0.05, maxOrder: 150, minConf: 0.6, n: 12, budget: 5, dayBudget: 1 };
+/* Claude harcaması: botun kendi sayacı (ay/gün, UTC); sınırda Claude çağrılmaz, bot durur */
+const spendOf = () => { const sp = C.st.spend || {}, m = new Date().toISOString().slice(0, 7), d = new Date().toISOString().slice(0, 10);
+  return { m: sp.m === m ? sp.mu || 0 : 0, d: sp.d === d ? sp.du || 0 : 0 }; };
+const addSpend = usd => { const x = spendOf(); C.st.spend = { m: new Date().toISOString().slice(0, 7), mu: x.m + usd, d: new Date().toISOString().slice(0, 10), du: x.d + usd }; };
+const budgetLeft = () => { const x = spendOf(), est = C.last?.cost || 0; return x.m + est > C.cfg.budget ? `aylık Claude bütçesi doldu (${PA.num(x.m, 2)} / ${PA.num(C.cfg.budget, 2)} $)` : x.d + est > C.cfg.dayBudget ? `günlük Claude bütçesi doldu (${PA.num(x.d, 2)} / ${PA.num(C.cfg.dayBudget, 2)} $)` : ""; };
 const load = () => { try { const v = JSON.parse(localStorage.getItem(K) || "{}"); return { cfg: { ...DEF, ...(v.cfg || {}) }, st: { owned: {}, ...(v.st || {}) }, log: v.log || [], last: v.last || null }; } catch { return { cfg: { ...DEF }, st: { owned: {} }, log: [], last: null }; } };
 const C = PA.cbot = load(); C.busy = false;
 const save = () => { try { localStorage.setItem(K, JSON.stringify({ cfg: C.cfg, st: C.st, log: C.log.slice(0, 200), last: C.last })); } catch { } };
@@ -110,13 +115,14 @@ async function run(live) {
   if (C.busy) return; C.busy = true; render();
   try {
     if (!PA.claudeReady?.()) { say("Claude API anahtarı yok: Ajanlar sekmesinde anahtarını kaydet.", true); return; }
+    const bl = budgetLeft(); if (bl) { const was = live && C.cfg.on; if (was) { C.cfg.on = false; save(); } say(`Claude çağrılmadı: ${bl}.${was ? " Bot durduruldu (açık pozisyonların borsadaki stop/hedefi duruyor)." : ""} Bütçeyi bot ayarlarından değiştirebilirsin.`, true); return; }
     const ag = X.agent(); let A = { eq: C.cfg.cap, pos: () => null, acct: null };
     if (live) { if (!ag?.unlocked) { say("Claude botu bekliyor: terminal kilitli. Cüzdanlar sekmesinde PIN ile aç.", true); return; }
       A = await upkeep(ag); if (C.st.paused) return; if (A.eq < 11) { say(`Bot sermayesi yetersiz (${PA.num(A.eq, 2)} $). Hesaba USDC yatır.`, true); return; } }
     else if (ag?.unlocked) try { A = await account(ag); } catch { }
     C.phase = "piyasa verisi"; render(); const mkt = await market();
     C.phase = "Claude düşünüyor"; render(); const u0 = PA.usage?.usd || 0; const { data: d, usage } = await decide(mkt, A, live ? C.st.owned : {});
-    const cost = (PA.usage?.usd || 0) - u0;
+    const cost = Math.max(0, (PA.usage?.usd || 0) - u0); addSpend(cost);
     C.last = { t: Date.now(), live, d, cost, tok: (usage?.input_tokens || 0) + (usage?.output_tokens || 0), coins: mkt.map(m => m.coin) }; save();
     say(`Claude kararı: ${HZ[d.horizon]?.n || "işlem yok"} · ${d.summary}${cost ? ` · maliyet ~${PA.num(cost, 3)} $` : ""}`);
     if (!live) return;
@@ -144,7 +150,7 @@ const sel = (id, cur, opts) => `<select id="${id}">${opts.map(([v, n]) => `<opti
 function box() { let el = $("#cbotBox"); const b = $("#botBox"); if (!el && b) { el = document.createElement("div"); el.id = "cbotBox"; el.className = "card mt"; b.before(el); } return el; }
 function render() {
   const el = box(); if (!el || PA.curTab?.() !== "bot") return; if (el.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
-  const c = C.cfg, own = C.st.owned || {}, ag = X.agent(), key = PA.claudeReady?.(); const L = C.last; const next = (Math.floor(Date.now() / HOUR) + 1) * HOUR + 120e3;
+  const c = C.cfg, own = C.st.owned || {}, ag = X.agent(), key = PA.claudeReady?.(); const L = C.last, sp = spendOf(); const next = (Math.floor(Date.now() / HOUR) + 1) * HOUR + 120e3;
   const act = L?.d?.actions || [];
   el.innerHTML = `<div class="flex"><h2 style="margin:0">Claude otomatik işlem <span class="sub">vade + parite seçimi Claude'da, sınırlar sende</span></h2><span class="pill ${c.on ? "bad" : ""}">${c.on ? "ÇALIŞIYOR (canlı)" : "kapalı"}</span></div>
     <p class="sub mt">Saatte bir en hacimli ${c.n} Hyperliquid perp'inin 15 dk / 1 sa / 4 sa göstergeleri, fonlama ve OI'si Claude'a gider; Claude <b>scalp, swing, pozisyon ya da işlem yok</b> kararı verir. Uygulama kararı aşağıdaki sınırlardan geçirip uygular: stop her emirle borsada, büyüklük risk ve kaldıraca göre, günlük zarar sınırında durur. <b>Yapay zekâ kararları test edilmiş bir strateji değildir; küçük sermayeyle başla.</b></p>
@@ -158,7 +164,9 @@ function render() {
       <div class="stat"><div class="k">Günlük zarar sınırı</div><div class="v sm">${sel("cbDls", c.dls, [0.03, 0.05, 0.1, 0.2].map(v => [v, "%" + v * 100]))}</div><div class="d">aşılınca kapatır, gün sonuna kadar durur</div></div>
       <div class="stat"><div class="k">Tek emir üst sınırı ($)</div><div class="v sm"><input id="cbMaxO" data-num inputmode="decimal" value="${c.maxOrder}" style="width:90px"></div><div class="d">güvenlik kilidi</div></div>
       <div class="stat"><div class="k">En düşük güven</div><div class="v sm">${sel("cbConf", c.minConf, [0.55, 0.6, 0.65, 0.7].map(v => [v, "%" + v * 100]))}</div><div class="d">Claude'un güveni bunun altındaysa açmaz</div></div>
-      <div class="stat"><div class="k">Taranan pariteler</div><div class="v sm">${sel("cbN", c.n, [6, 12, 20].map(v => [v, "En hacimli " + v]))}</div><div class="d">fazlası = daha uzun analiz, daha yüksek maliyet</div></div></div>
+      <div class="stat"><div class="k">Taranan pariteler</div><div class="v sm">${sel("cbN", c.n, [6, 12, 20].map(v => [v, "En hacimli " + v]))}</div><div class="d">fazlası = daha uzun analiz, daha yüksek maliyet</div></div>
+      <div class="stat"><div class="k">Claude aylık bütçe ($)</div><div class="v sm"><input id="cbBud" data-num inputmode="decimal" value="${c.budget}" style="width:90px"></div><div class="d">bu ay ${PA.num(sp.m, 2)} $ harcandı; dolunca Claude çağrılmaz, bot durur</div></div>
+      <div class="stat"><div class="k">Claude günlük bütçe ($)</div><div class="v sm"><input id="cbDBud" data-num inputmode="decimal" value="${c.dayBudget}" style="width:90px"></div><div class="d">bugün (UTC) ${PA.num(sp.d, 2)} $${L?.cost ? ` · son analiz ~${PA.num(L.cost, 3)} $` : ""}</div></div></div>
     <div class="row mt" style="gap:6px;flex-wrap:wrap">
       <button class="btn ${c.on ? "" : "pri"}" id="cbOn"${C.busy ? " disabled" : ""}>${c.on ? "Durdur" : "Çalıştır"}</button>
       <button class="btn" id="cbDry"${C.busy ? " disabled" : ""}>Şimdi analiz et (emir yok)</button>
@@ -183,7 +191,7 @@ document.addEventListener("click", async e => {
     if (!PA.claudeReady?.()) { alert("Önce Ajanlar sekmesinde Claude API anahtarını kaydet."); return; }
     const ag = X.agent(); if (!ag) { alert("Bu cihazda işlem terminali kurulu değil: Cüzdanlar → Terminali kur."); return; }
     if (!ag.unlocked) { alert("Terminal kilitli: Cüzdanlar sekmesinde PIN ile kilidi aç."); return; }
-    if (!confirm(`Claude botu CANLI başlayacak ve onay sormadan gerçek emir verecek.\nSermaye: ${C.cfg.cap} $ · işlem başına risk %${PA.num(C.cfg.risk * 100, 1)} (≈ ${PA.num(C.cfg.cap * C.cfg.risk, 2)} $) · en fazla ${C.cfg.maxPos} pozisyon · kaldıraç ≤ ${C.cfg.lev}x · günlük zarar sınırı %${C.cfg.dls * 100}\nSaatte bir analiz; her analiz birkaç sent Claude ücreti.\nDevam edilsin mi?`)) return;
+    if (!confirm(`Claude botu CANLI başlayacak ve onay sormadan gerçek emir verecek.\nSermaye: ${C.cfg.cap} $ · işlem başına risk %${PA.num(C.cfg.risk * 100, 1)} (≈ ${PA.num(C.cfg.cap * C.cfg.risk, 2)} $) · en fazla ${C.cfg.maxPos} pozisyon · kaldıraç ≤ ${C.cfg.lev}x · günlük zarar sınırı %${C.cfg.dls * 100}\nSaatte bir analiz; Claude bütçesi: günde en fazla ${C.cfg.dayBudget} $, ayda en fazla ${C.cfg.budget} $ (dolunca bot durur).\nDevam edilsin mi?`)) return;
     C.cfg.on = true; C.st.lastHour = Math.floor(Date.now() / HOUR); save(); say("Claude botu başlatıldı (canlı, tam otomatik)"); run(true); return; }
   if (t.closest("#cbDry")) { run(false); return; }
   if (t.closest("#cbKill")) { if (!confirm("Claude'un açtığı tüm pozisyonlar piyasa emriyle kapatılsın ve bot durdurulsun mu?")) return;
@@ -192,6 +200,7 @@ document.addEventListener("click", async e => {
 document.addEventListener("change", e => {
   const id = e.target.id, v = e.target.value;
   if (id === "cbCap") { const n = PA.parseNum(v); if (n >= 11) { C.cfg.cap = n; save(); render(); } return; }
+  if (id === "cbBud" || id === "cbDBud") { const n = PA.parseNum(v); if (n >= 0) { C.cfg[id === "cbBud" ? "budget" : "dayBudget"] = n; save(); render(); } return; }
   if (id === "cbMaxO") { const n = PA.parseNum(v); if (n >= 11) { C.cfg.maxOrder = n; save(); render(); } return; }
   const map = { cbRisk: "risk", cbLev: "lev", cbMax: "maxPos", cbDls: "dls", cbConf: "minConf", cbN: "n" };
   if (map[id]) { C.cfg[map[id]] = +v; save(); render(); }

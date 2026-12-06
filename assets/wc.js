@@ -60,15 +60,22 @@ function render(force) {
 }
 /* X paylaşımları: X'in kendi çerçevesi (sunucunun X akışı Efe için aylar önceki paylaşımları döndürüyor) */
 let xh = "efebulduk";
+const xLoaded = new Set();   // X gömülü akışı giriş yapmamış kullanıcıya çok az istek veriyor ("Rate limit exceeded") → yalnızca dokununca yükle
 function xRender(force) {
   const box = $("#wcX"); if (!box || (!force && box.dataset.h === xh)) return; box.dataset.h = xh; box.innerHTML = "";
-  box.insertAdjacentHTML("beforeend", `<a class="btn" style="display:block;text-align:center;margin-bottom:8px" href="https://x.com/${esc(xh)}" target="_blank" rel="noopener">En yeni paylaşımlar için @${esc(xh)} profilini X'te aç ↗</a>`);
+  box.insertAdjacentHTML("beforeend", `<a class="btn" style="display:block;text-align:center;margin-bottom:8px" href="https://x.com/${esc(xh)}" target="_blank" rel="noopener">@${esc(xh)} profilini X'te aç (en güncel) ↗</a>`);
+  if (!xLoaded.has(xh)) {
+    box.insertAdjacentHTML("beforeend", `<button class="btn" style="width:100%" data-wcxload="1">Paylaşımları burada yükle</button>
+      <p class="sub mt">X, giriş yapılmadan gömülen akışlara saatte çok az istek veriyor; sınır dolunca "Rate limit exceeded" yazar (birkaç dakika–1 saat sonra açılır). Bu yüzden akış yalnızca istersen yüklenir. En güncel ve sınırsız görünüm için üstteki düğmeyle X uygulamasında aç.</p>`);
+    return;
+  }
   box.appendChild(PA.frame(`https://syndication.twitter.com/srv/timeline-profile/screen-name/${encodeURIComponent(xh)}?dnt=true&theme=${PA.themeName?.() || "light"}&chrome=noheader%20nofooter&lang=tr`, 620));
-  box.insertAdjacentHTML("beforeend", `<div class="sub mt"><a href="https://x.com/${esc(xh)}" target="_blank" rel="noopener">@${esc(xh)} X'te aç ↗</a> · Bu kutu X'in kendi gömülü akışıdır; X, giriş yapmamış gömülü akışlarda en yeni yerine "öne çıkan" (bazen aylar önceki) paylaşımları gösteriyor ve bunu değiştirmek mümkün değil. En güncel için üstteki düğme.</div>`);
+  box.insertAdjacentHTML("beforeend", `<div class="sub mt">X'in kendi gömülü akışı: en yeni yerine öne çıkan paylaşımları gösterebilir; "Rate limit exceeded" yazarsa X'in istek sınırı dolmuştur, bir süre sonra yeniden dene ya da profili X'te aç.</div>`);
 }
 PA.renderWc = () => { render(); xRender(); };
 document.addEventListener("click", e => { const x = e.target.closest("[data-wcx]");
   if (x) { xh = x.dataset.wcx; x.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === x)); xRender(true); return; }
+  if (e.target.closest("[data-wcxload]")) { xLoaded.add(xh); xRender(true); return; }
   const pl = e.target.closest("[data-wcplay]");
   if (pl) { const f = document.createElement("iframe"); f.className = "wcyt"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin";
     f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(pl.dataset.wcplay)}?autoplay=1&rel=0`; pl.replaceWith(f); return; }

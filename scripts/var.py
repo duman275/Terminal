@@ -92,55 +92,45 @@ def arb(method, params):
 
 
 def treasury(prev):
-    """Hazine USDC bakiyesi + UTC gün sonu bakiyeleri ve günlük net giriş (Transfer kayıtlarından)."""
-    pad = "0x" + "0" * 24 + TRE[2:]
-    bal = arb("eth_call", [{"to": USDC_ARB, "data": "0x70a08231" + pad[2:]}, "latest"])
+    """Hazine USDC bakiyesi (canlı) + her UTC gece yarısındaki bakiye (geçmiş blokta eth_call) → günlük net giriş.
+    Hazine işlem başına çok sayıda küçük transfer aldığı için transfer kayıtlarından toplamak pratik değil."""
+    data = "0x70a08231" + "0" * 24 + TRE[2:]
     head = arb("eth_getBlockByNumber", ["latest", False])
-    if not bal or not head:
+    if not head:
         return prev.get("treasury")
-    bal = int(bal, 16) / 1e6; hb = int(head["number"], 16); ht = int(head["timestamp"], 16)
+    hb = int(head["number"], 16); ht = int(head["timestamp"], 16)
+    def bal_at(blk):
+        r = arb("eth_call", [{"to": USDC_ARB, "data": data}, hex(blk) if blk != "latest" else "latest"])
+        return int(r, 16) / 1e6 if r else None
+    def block_at(t):   # t anındaki (≤ t) son blok: tahmin + iki düzeltme
+        blk = hb - int((ht - t) / 0.25)
+        for _ in range(3):
+            r = arb("eth_getBlockByNumber", [hex(blk), False])
+            if not r:
+                return blk
+            d = int(r["timestamp"], 16) - t
+            if abs(d) <= 2:
+                break
+            blk -= int(d / 0.25) if abs(d) > 1 else (1 if d > 0 else 0)
+        return blk
+    bal = bal_at("latest")
+    if bal is None:
+        return prev.get("treasury")
     old = prev.get("treasury") or {}
-    days = 3 if old.get("daily") else 60
-    start = hb - int(days * 86400 / 0.25)
-    flows = {}   # blok → net değişim
-    b = start; span = 2_000_000
-    while b <= hb:
-        e = min(hb, b + span - 1); got = None
-        for topics in ([TRT, None, pad], [TRT, pad]):
-            L = arb("eth_getLogs", [{"address": USDC_ARB, "fromBlock": hex(b), "toBlock": hex(e), "topics": topics}])
-            if L is None:
-                got = None; break
-            got = (got or []) + [(int(l["blockNumber"], 16), int(l["data"], 16) / 1e6 * (1 if topics[2] else -1)) for l in L]
-        if got is None:
-            if span > 50_000:
-                span //= 4; continue
-            return old or None
-        for blk, v in got:
-            flows[blk] = flows.get(blk, 0) + v
-        b = e + 1
-    # blok zamanları (az sayıda) → UTC gün
-    tcache = {}
-    for blk in flows:
-        r = arb("eth_getBlockByNumber", [hex(blk), False]); tcache[blk] = int(r["timestamp"], 16) if r else ht - (hb - blk) * 0.25
-    daily = {}
-    for blk, v in flows.items():
-        d = time.strftime("%Y-%m-%d", time.gmtime(tcache[blk])); daily[d] = daily.get(d, 0) + v
-    od = dict(old.get("daily") or [])
-    first = time.strftime("%Y-%m-%d", time.gmtime(ht - days * 86400 + 86400))   # ilk tam gün
-    for d, v in daily.items():
-        if d >= first:
-            od[d] = round(v, 2)
-    for k in range(days - 1):
-        d = time.strftime("%Y-%m-%d", time.gmtime(ht - k * 86400)); od.setdefault(d, 0.0)
-    dl = sorted(od.items())[-120:]
-    # gün sonu bakiyeleri: bugünden geriye
-    eod, cur = [], bal
-    for d, v in reversed(dl):
-        eod.append([d, round(cur, 2)]); cur -= v
-    today = time.strftime("%Y-%m-%d", time.gmtime(ht))
-    return {"addr": TRE, "bal": round(bal, 2), "at": ht, "daily": [[d, v] for d, v in dl], "eod": sorted(eod),
-            "today": od.get(today, 0.0), "share": 0.20}
-
+    eod = dict(old.get("eod") or [])
+    today0 = ht - ht % 86400
+    for k in range(1, 46):          # son 45 günün gece yarıları (yalnızca eksik olanlar)
+        t = today0 - (k - 1) * 86400; d = time.strftime("%Y-%m-%d", time.gmtime(t - 1))   # t = d gününün bitişi
+        if d in eod:
+            continue
+        v = bal_at(block_at(t))
+        if v is None:
+            break
+        eod[d] = round(v, 2)
+    el = sorted(eod.items())[-120:]
+    daily = [[el[i][0], round(el[i][1] - el[i - 1][1], 2)] for i in range(1, len(el))]
+    today = round(bal - el[-1][1], 2) if el else None
+    return {"addr": TRE, "bal": round(bal, 2), "at": ht, "eod": [list(x) for x in el], "daily": daily, "today": today, "share": 0.20}
 
 def main():
     try:

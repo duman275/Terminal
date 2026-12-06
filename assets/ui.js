@@ -76,6 +76,9 @@ function sync() {
     b.hidden = !!tb && !visible(tb); const on = t === cur; b.classList.toggle("on", on); if (on) inBar = true; }
   const m = bar.querySelector('[data-bn="__menu"]'); const tb = tabs().find(x => x.dataset.t === cur);
   m.classList.toggle("on", !inBar); m.querySelector("span").textContent = !inBar && tb ? label(tb).split(/[ &]/)[0] : "Menü";
+  /* platform sekmesi açıksa Menü düğmesinde o sekmenin logosu */
+  const mk = !inBar && BRAND[cur] ? cur : "menu";
+  if (m.dataset.ik !== mk) { m.dataset.ik = mk; m.querySelector(".ti")?.remove(); m.insertAdjacentHTML("afterbegin", mk === "menu" ? ico("menu", 22) : bico(mk, 22)); }
 }
 document.addEventListener("click", e => {
   const bn = e.target.closest("[data-bn]"); if (bn) { if (bn.dataset.bn === "__menu") { sheet.hidden ? openSheet() : closeSheet(); } else { closeSheet(); go(bn.dataset.bn); } return; }
@@ -89,10 +92,16 @@ function header() {
   const r = $("#refresh"); if (r && !r.querySelector("svg")) { r.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg> <span class="lbl">Verileri yenile</span>`; r.setAttribute("aria-label", "Verileri yenile"); }
   const s = $("#searchBtn"); if (s && !s.querySelector(".lbl")) { const t = [...s.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (t) { const sp = document.createElement("span"); sp.className = "lbl"; sp.textContent = t.textContent.trim(); t.replaceWith(" ", sp); } }
 }
+/* platform sekmelerinin başında küçük logo + ad */
+function heads() {
+  for (const k of Object.keys(BRAND)) { const sec = document.getElementById("t-" + k); const tb = tabs().find(x => x.dataset.t === k);
+    if (!sec || !tb || sec.querySelector(":scope > .tabhd")) continue;
+    sec.insertAdjacentHTML("afterbegin", `<div class="tabhd">${bico(k, 22)}<b>${PA.esc(label(tb))}</b></div>`); }
+}
 function init() {
-  decorate(); header(); build(); sync();
+  decorate(); heads(); header(); build(); sync();
   setInterval(() => { if (bar && !bar.isConnected) document.body.appendChild(bar); if (sheet && !sheet.isConnected) document.body.appendChild(sheet); }, 2000);
-  const nav = $("#tabs"); if (nav) new MutationObserver(() => { decorate(); sync(); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
+  const nav = $("#tabs"); if (nav) new MutationObserver(() => { decorate(); heads(); sync(); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

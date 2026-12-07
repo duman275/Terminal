@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796610716.6828785,
-    46997.0
+    1796649101.2394633,
+    46637.0
    ]
   ],
   "ETH": [
    [
-    1796610716.6828785,
-    1457.27
+    1796649101.2394633,
+    1460.1
    ]
   ],
   "SOL": [
    [
-    1796610716.6828785,
-    61.732
+    1796649101.2394633,
+    61.444
    ]
   ],
   "HYPE": [
    [
-    1796610716.6828785,
-    62.206
+    1796649101.2394633,
+    59.251
    ]
   ]
  },
@@ -32,11 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://tr.beincrypto.com/blackrock-bitcoin-etf-kasim-2026-rekor-cikis/": 1796006719.7482996,
-  "news:https://news.google.com/rss/articles/CBMijAFBVV95cUxQU0Y3UmNKWUl2Tzl1UTI1Z2RaUVk3OFFtN3NDQmFNbEd6T0ZJUENiVHJ4LWgtTDItLUZyNjh0enlTem03RkVnSDZFeUp0UDhybUJ4YWRSSG1ZYVVsNXlFRkdXeU02ODFvQmw2SC1hOGRpZE5EOTg": 1796006719.7482996,
-  "news:https://news.google.com/rss/articles/CBMie0FVX3lxTE9GZ2VGWXhha2VyOE95Q2dzMlVlU3JCdWNZQV9wdU15ZzdiZllGUTBPa09SMWtPOGV2SG1QaFJkU1JXZ1ZRREc2d1ZhYnRNV0FFRlEwQ3lVV0pyX092cjFQbERXOGUzU1FzMGtTc1Q2X0t6Z2d6NHZ": 1796006719.7482996,
-  "news:https://beincrypto.com/blackrock-bitcoin-etf-record-outflows-november-2026/": 1796006719.7482996,
-  "news:https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5ZWU8tQjd5X1lFR0d4N1pwYTk5MUVMUFFNYmdxbTlyZVN6UWZ6NTgxNTN3U20zRUh2VkhoYVNtdzJUc0JKU0lfQXJPM3FvcDJWdGYzbWNNNko1Rll3THJBcXJtTFlmekE?oc=5": 1796006719.7482996,
   "news:https://cointelegraph.com/news/buda-says-hacker-accessed-190k-customers-data-by-guessing-password?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796045343.0196319,
   "news:https://www.theblock.co/learn/defi/defi-basics-444901": 1796045343.0196319,
   "news:https://news.google.com/rss/articles/CBMi7wFBVV95cUxNcldRa3piNGg0QVprdkVocFJ1bFItQk5pNk1mTXNuc2dvcDhqeGhKd0pXdEo2YTVSeHhoLS1XLVBPdHd3N3VrNWUtUmJsYzRMZ2I2WmlTR1M2UERqalhxTHdpWEpoNWM5dThhZldnZzZBSDJ4SEc": 1796045343.0196319,
@@ -108,7 +103,12 @@
   "news:https://news.google.com/rss/articles/CBMinAFBVV95cUxOcUN0UWNFWXROMThUdUJPbmI4VDNUZzhmWWFhYTVYQ2VWSmNNOGFVUzhLWWQyR3FwOVlRbndnaHRvVS1LT1VDWUNPTS0yaTREQ3Q0NHYwV1hVTGg0bnJQNW5TY3BYWHdBdnFGQTRaYjdBZ2lkc29": 1796610716.6828785,
   "news:https://news.google.com/rss/articles/CBMiXEFVX3lxTE1Ia0Y1bGV2YUZFYVpSZTN4MTh2OXltdkMyeDVQTHY1NEdLZ0ZCbnhnMzUxaUpPTHdUQXlTWnVNeFpkN3ZNMkp1ajJUeU94dmxqSDAwRGFnbnRrbnVy?oc=5": 1796610716.6828785,
   "news:https://www.theblock.co/news/regulation/2026-12-04-wall-street-giant-fidelity-files-for-near-and-hyperliquid-etfs-450740": 1796610716.6828785,
-  "news:https://decrypt.co/384602/cathie-woods-ark-buys-37-million-crypto-stocks-bitcoin-etf": 1796610716.6828785
+  "news:https://decrypt.co/384602/cathie-woods-ark-buys-37-million-crypto-stocks-bitcoin-etf": 1796610716.6828785,
+  "news:https://www.aa.com.tr/tr/ekonomi/guney-afrikada-limanlara-yonelik-siber-saldiri-nedeniyle-mucbir-sebep-ilan-edildi/4150417": 1796649101.2394633,
+  "news:https://www.aa.com.tr/tr/dunya/yunanistanda-enformasyon-sistemlerine-yonelik-siber-saldiri-nedeniyle-vatandaslara-sifre-degistirme-tavsiyesi/4150241": 1796649101.2394633,
+  "news:https://beincrypto.com/upbit-listing-starknet-sapien-price-impact/": 1796649101.2394633,
+  "news:https://cryptoslate.com/binance-and-coinbase-resume-apecoin-transfers-but-a-9-9-million-exploit-leaves-apechain-users-stranded/": 1796649101.2394633,
+  "news:https://beincrypto.com/ethereum-etfs-record-outflow-streak-bitcoin/": 1796649101.2394633
  },
  "x": {
   "intocryptoverse": {
@@ -119,11 +119,13 @@
    "ok": 1796168897.6326752,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1796588874.2225091
+   "errAt": 1796649101.2394633
   },
   "BobLoukas": {
    "ok": 1796610716.6828785,
-   "n": 101
+   "n": 101,
+   "err": "HTTPError",
+   "errAt": 1796649101.2394633
   },
   "efebulduk": {
    "ok": 1796610716.6828785,
@@ -137,25 +139,23 @@
    "ok": 1796045343.0196319,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796588874.2225091
+   "errAt": 1796649101.2394633
   },
   "metricxyz": {
    "ok": 1796610716.6828785,
-   "n": 20
+   "n": 20,
+   "err": "HTTPError",
+   "errAt": 1796649101.2394633
   }
  },
- "lastRun": "2026-12-07T02:33:16+00:00",
+ "lastRun": "2026-12-07T13:13:10+00:00",
  "lastSent": [
-  "Haber · ETH, SOL, HYPE",
-  "Haber · HYPE, Düzenleme",
-  "Haber · BTC, ETF",
-  "2 saatlik haber raporu: 21 haber, ton karışık",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım"
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "Haber · BTC, Listeleme",
+  "Haber · Hack",
+  "Haber · BTC, ETH, ETF",
+  "2 saatlik haber raporu: 81 haber, ton karışık"
  ],
- "xrr": 0
+ "xrr": 3
 }

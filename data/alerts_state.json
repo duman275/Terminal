@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796588874.2225091,
-    46798.0
+    1796610716.6828785,
+    46997.0
    ]
   ],
   "ETH": [
    [
-    1796588874.2225091,
-    1454.5
+    1796610716.6828785,
+    1457.27
    ]
   ],
   "SOL": [
    [
-    1796588874.2225091,
-    62.122
+    1796610716.6828785,
+    61.732
    ]
   ],
   "HYPE": [
    [
-    1796588874.2225091,
-    62.3895
+    1796610716.6828785,
+    62.206
    ]
   ]
  },
@@ -32,11 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://news.google.com/rss/articles/CBMibkFVX3lxTFBPUUFwOHcwbmtnaEZ5WFBmUS13eWR2NllFbUZTWVlMSi1KYVlXaTNGRDNEbjRrUE9kY2xFVmtSam05dE5XZHpFRnNlSWU3RUpvdTVYbWxHUUFuM21PbmEtRFpaT3RqUHQ1TnRGbTBB?oc=5": 1795984262.8136568,
-  "news:https://news.google.com/rss/articles/CBMif0FVX3lxTE9KZVRGOFVrZTA1OFlrZ2lMNjZsdWI0QXlVdlJaQTRUSXk3SC1QXy1GZjk5Qy1ZMmc4MWk1YnkwZGc5YzFHYVpjMmwxbFJLRHc0N3FoR1ZCMkIxVmNsWHFGNmpqdGJlc1kweUZlRTZDTTJLbzhVdV9": 1795984262.8136568,
-  "news:https://news.google.com/rss/articles/CBMid0FVX3lxTFBpcnJUV3I3U0JGekJSVzdmeDdFMy02V0JWU1JTSG9kOWFrdzBIUTFjLTVOYnhYN29uby1NRGxGc3RkMk1SaHYweC1mZzdFLV9FdFFHdzh4RG5ma0tOUFlKYXZIZG9RVmxfZnkxbGNjWGRtb1V6ei1": 1795984262.8136568,
-  "news:https://www.marketwatch.com/story/how-to-spot-bogus-boutiques-and-other-black-friday-shopping-scams-86cc182d?mod=mw_rss_topstories": 1795984262.8136568,
-  "news:https://news.google.com/rss/articles/CBMiX0FVX3lxTFBvMGdrckU3S2FROEZtMWpTNUtNRmllWkxVVWp5ZlRTZzFLQnNjc2laeEF0NEEtbFZPa01qTHZwUUE5WHFlMFZmN2dNd1cyR052SWlNTnpwSUpkTTRQSnJn?oc=5": 1795984262.8136568,
   "news:https://tr.beincrypto.com/blackrock-bitcoin-etf-kasim-2026-rekor-cikis/": 1796006719.7482996,
   "news:https://news.google.com/rss/articles/CBMijAFBVV95cUxQU0Y3UmNKWUl2Tzl1UTI1Z2RaUVk3OFFtN3NDQmFNbEd6T0ZJUENiVHJ4LWgtTDItLUZyNjh0enlTem03RkVnSDZFeUp0UDhybUJ4YWRSSG1ZYVVsNXlFRkdXeU02ODFvQmw2SC1hOGRpZE5EOTg": 1796006719.7482996,
   "news:https://news.google.com/rss/articles/CBMie0FVX3lxTE9GZ2VGWXhha2VyOE95Q2dzMlVlU3JCdWNZQV9wdU15ZzdiZllGUTBPa09SMWtPOGV2SG1QaFJkU1JXZ1ZRREc2d1ZhYnRNV0FFRlEwQ3lVV0pyX092cjFQbERXOGUzU1FzMGtTc1Q2X0t6Z2d6NHZ": 1796006719.7482996,
@@ -108,7 +103,12 @@
   "24h:BTC:2026-12-06:u": 1796588874.2225091,
   "24h:ETH:2026-12-06:u": 1796588874.2225091,
   "news:https://bitcoinmagazine.com/news/robert-kiyosaki-out-of-crypto-ai": 1796588874.2225091,
-  "news:https://www.youtube.com/watch?v=oGzMA9J2Qr0": 1796588874.2225091
+  "news:https://www.youtube.com/watch?v=oGzMA9J2Qr0": 1796588874.2225091,
+  "opt:ETH-323625784": 1796610716.6828785,
+  "news:https://news.google.com/rss/articles/CBMinAFBVV95cUxOcUN0UWNFWXROMThUdUJPbmI4VDNUZzhmWWFhYTVYQ2VWSmNNOGFVUzhLWWQyR3FwOVlRbndnaHRvVS1LT1VDWUNPTS0yaTREQ3Q0NHYwV1hVTGg0bnJQNW5TY3BYWHdBdnFGQTRaYjdBZ2lkc29": 1796610716.6828785,
+  "news:https://news.google.com/rss/articles/CBMiXEFVX3lxTE1Ia0Y1bGV2YUZFYVpSZTN4MTh2OXltdkMyeDVQTHY1NEdLZ0ZCbnhnMzUxaUpPTHdUQXlTWnVNeFpkN3ZNMkp1ajJUeU94dmxqSDAwRGFnbnRrbnVy?oc=5": 1796610716.6828785,
+  "news:https://www.theblock.co/news/regulation/2026-12-04-wall-street-giant-fidelity-files-for-near-and-hyperliquid-etfs-450740": 1796610716.6828785,
+  "news:https://decrypt.co/384602/cathie-woods-ark-buys-37-million-crypto-stocks-bitcoin-etf": 1796610716.6828785
  },
  "x": {
   "intocryptoverse": {
@@ -122,22 +122,16 @@
    "errAt": 1796588874.2225091
   },
   "BobLoukas": {
-   "ok": 1796502402.766353,
-   "n": 101,
-   "err": "HTTPError",
-   "errAt": 1796557666.0695188
+   "ok": 1796610716.6828785,
+   "n": 101
   },
   "efebulduk": {
-   "ok": 1796502402.766353,
-   "n": 95,
-   "err": "HTTPError",
-   "errAt": 1796557666.0695188
+   "ok": 1796610716.6828785,
+   "n": 95
   },
   "Efloud": {
-   "ok": 1796502402.766353,
-   "n": 100,
-   "err": "HTTPError",
-   "errAt": 1796588874.2225091
+   "ok": 1796610716.6828785,
+   "n": 100
   },
   "benjamincowen": {
    "ok": 1796045343.0196319,
@@ -146,19 +140,22 @@
    "errAt": 1796588874.2225091
   },
   "metricxyz": {
-   "ok": 1796502402.766353,
-   "n": 20,
-   "err": "HTTPError",
-   "errAt": 1796588874.2225091
+   "ok": 1796610716.6828785,
+   "n": 20
   }
  },
- "lastRun": "2026-12-06T20:29:11+00:00",
+ "lastRun": "2026-12-07T02:33:16+00:00",
  "lastSent": [
-  "BTC 24 saatte +8.1%",
-  "ETH 24 saatte +10.3%",
-  "Haber · BTC, Hack",
-  "Haber · Analist, BTC",
-  "2 saatlik haber raporu: 27 haber, ton karışık"
+  "Haber · ETH, SOL, HYPE",
+  "Haber · HYPE, Düzenleme",
+  "Haber · BTC, ETF",
+  "2 saatlik haber raporu: 21 haber, ton karışık",
+  "@BobLoukas yeni paylaşım",
+  "@BobLoukas yeni paylaşım",
+  "@BobLoukas yeni paylaşım",
+  "@BobLoukas yeni paylaşım",
+  "@BobLoukas yeni paylaşım",
+  "@BobLoukas yeni paylaşım"
  ],
- "xrr": 2
+ "xrr": 0
 }

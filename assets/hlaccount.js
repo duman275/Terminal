@@ -76,7 +76,7 @@ const live = p => { const m = +A.mids[p.coin] || null; const mark = m || (p.szi 
     toLiq: p.liq ? (p.szi > 0 ? (mark - p.liq) / mark : (p.liq - mark) / mark) * 100 : null }; };
 A.livePositions = () => (A.st?.positions || []).map(live);
 /* TP/SL ve beklenen kâr/zarar: (tetik − giriş) × kapanacak miktar, çıkış ücreti (~%0,045) düşülmüş; birden çok TP varsa hepsi dolarsa toplam */
-const tpslOf = (coin, acct, p) => { const o = (A.st?.orders || []).filter(x => x.coin === coin && x.isTrigger && x.reduceOnly && (!acct || x.acct === acct));
+const tpslOf = (coin, acct, p, list) => { const o = (list || A.st?.orders || []).filter(x => x.coin === coin && x.isTrigger && x.reduceOnly && (!acct || x.acct === acct));
   const tps = o.filter(x => /take profit/i.test(x.orderType || "")), sls = o.filter(x => /stop/i.test(x.orderType || ""));
   const r = { tp: tps.length ? +tps[0].triggerPx : null, sl: null, tpPnl: null, slPnl: null };
   if (p && p.szi) { const big = Math.abs(p.szi), dir = p.szi > 0 ? 1 : -1;
@@ -89,6 +89,26 @@ const tpslOf = (coin, acct, p) => { const o = (A.st?.orders || []).filter(x => x
       for (const x of tps) { if (left <= 0) break; const y = pnl(x); const q = Math.min(y.q, left); v += y.v * q / y.q; left -= q; } r.tpPnl = v; r.tpN = tps.length; } }
   else if (sls[0]) r.sl = +sls[0].triggerPx;
   return r; };
+/* mevcut TP/SL kontrolü (v265): stop yok, stop limit, eksik miktar, likidasyon ötesinde stop, ters tarafta tetik */
+function tpCheck(p, list) { const o = (list || A.st?.orders || []).filter(x => x.coin === p.coin && x.isTrigger && x.reduceOnly && (!p.acct || !x.acct || x.acct === p.acct));
+  const big = Math.abs(p.szi || 0), dir = p.szi > 0 ? 1 : -1, mark = p.mark || p.entry, out = []; if (!big) return out;
+  const close = x => dir > 0 ? x.side === "A" : x.side === "B";
+  const sls = o.filter(x => /stop/i.test(x.orderType || "") && close(x)), tps = o.filter(x => /take profit/i.test(x.orderType || "") && close(x));
+  const cover = L => L.some(x => x.isPositionTpsl || !(+x.sz > 0)) ? 1 : L.reduce((a, x) => a + +x.sz, 0) / big;
+  if (!sls.length) out.push({ bad: 1, t: "Stop yok" + (p.liq ? ": fiyat likidasyona giderse zarar ≈ " + PA.usd(Math.abs(dir * (p.liq - p.entry) * big), 0) : "") });
+  else { const c = cover(sls); if (c < 0.995) out.push({ bad: 1, t: `Stop pozisyonun yalnızca %${Math.round(c * 100)}'ini kapatıyor` });
+    if (sls.some(x => /stop limit/i.test(x.orderType || ""))) out.push({ bad: 1, t: "Stop limit emri: hızlı harekette dolmayabilir (kilit açıkken otomatik piyasa stopuna çevrilir)" });
+    const near = sls.map(x => +x.triggerPx).sort((a, b) => dir * (b - a))[0];
+    if (p.liq && dir * (near - p.liq) <= 0) out.push({ bad: 1, t: "Stop likidasyon fiyatının ötesinde: önce likidasyon olur" });
+    if (dir * (near - mark) >= 0) out.push({ bad: 1, t: "Stop şimdiki fiyatın ters tarafında" }); }
+  if (tps.length) { const c = cover(tps); if (c < 0.995) out.push({ t: `TP pozisyonun %${Math.round(c * 100)}'ini kapatıyor (kalanı açık kalır)` }); if (c > 1.005) out.push({ t: `TP'ler toplamı pozisyondan büyük (%${Math.round(c * 100)}); fazlası dolmaz` });
+    if (tps.some(x => dir * (+x.triggerPx - mark) <= 0)) out.push({ t: "Bir TP şimdiki fiyatın ters tarafında (hemen tetiklenir)" }); }
+  else out.push({ t: "TP yok" });
+  const wrong = o.filter(x => !close(x)); if (wrong.length) out.push({ bad: 1, t: `${wrong.length} TP/SL emri pozisyonla aynı yönde (kapatmaz; eski pozisyondan kalmış olabilir)` });
+  return out; }
+const chkHtml = (p, list) => { const c = tpCheck(p, list); const bad = c.filter(x => x.bad);
+  return `<div class="tpchk sub${bad.length ? " bad" : ""}">${bad.length ? "⚠ " : "✓ "}<b>TP/SL kontrolü:</b> ${c.length ? c.map(x => `<span class="${x.bad ? "neg" : ""}">${esc(x.t)}</span>`).join(" · ") : "stop ve TP tüm pozisyonu kapsıyor"}</div>`; };
+PA.hlTpCheck = tpCheck; PA.hlTpChkHtml = chkHtml;
 const expTxt = v => v == null ? "" : `<i class="${PA.cls(v)}">${v >= 0 ? "+" : "−"}${PA.usd(Math.abs(v), 2)}</i>`;
 
 /* ---- anlık olaylar (WebSocket) ---- */
@@ -116,14 +136,15 @@ function posCards(P, attr, canClose) { return `<div class="poscards mt">${P.map(
           <div class="pkv"><div><span>Büyüklük</span><b>${PA.usd(Math.abs(p.szi) * p.mark, 0)}</b></div><div><span>Giriş</span><b>${fmtP(p.entry)}</b></div><div><span>Şimdi</span><b>${fmtP(p.mark)}</b></div>
             <div><span>Likidasyon</span><b class="${danger ? "neg" : ""}">${fmtP(p.liq)}</b>${p.toLiq != null ? `<i>%${PA.num(p.toLiq, 1)} uzakta</i>` : ""}${expTxt(ts.liqPnl)}</div><div><span>TP${ts.tpN > 1 ? " (" + ts.tpN + ")" : ""}</span><b class="pos">${ts.tp ? fmtP(ts.tp) : "—"}</b>${expTxt(ts.tpPnl)}</div><div><span>SL</span><b class="neg">${ts.sl ? fmtP(ts.sl) : "—"}</b>${expTxt(ts.slPnl)}</div></div>
           ${ts.tpPnl != null || ts.slPnl != null ? `<div class="pexp sub" title="Tetik fiyatından kapanırsa, çıkış ücreti (~%0,045) düşülmüş tahmin. Stop piyasa emriyse kayma olabilir.">Beklenen: ${ts.tpPnl != null ? `TP'de <b class="pos">+${PA.usd(Math.abs(ts.tpPnl), 2)}</b>` : "TP yok"} · ${ts.slPnl != null ? `SL'de <b class="${PA.cls(ts.slPnl)}">${ts.slPnl >= 0 ? "+" : "−"}${PA.usd(Math.abs(ts.slPnl), 2)}</b>` : "SL yok"}${ts.tpPnl != null && ts.slPnl < 0 ? ` · R:R 1:${PA.num(ts.tpPnl / -ts.slPnl, 1)}` : ""}${ts.liqPnl != null ? ` · likidasyonda <b class="neg">−${PA.usd(Math.abs(ts.liqPnl), 2)}</b>` : ""}</div>` : ts.liqPnl != null ? `<div class="pexp sub">Stop yok: likidasyona kadar zarar <b class="neg">−${PA.usd(Math.abs(ts.liqPnl), 2)}</b></div>` : ""}
+          ${chkHtml(p)}
           ${canClose(p) ? `<button class="btn sm" style="width:100%;margin-top:8px" data-hltpe="${esc(p.coin)}">${ts.tp || ts.sl ? "TP/SL düzenle" : "TP/SL ekle"}</button>` : ""}
           <div class="pfund"><span class="sub">Fonlama</span> ${f.gotH}${f.rateH ? ` <span class="sub">${f.rateH}</span>` : ""}${f.xH}</div>
           ${canClose(p) ? `<button class="btn sm" style="width:100%;margin-top:8px" ${attr}="${esc(p.coin)}">Kapat</button>` : ""}</div>`; }).join("")}</div>`; }
 PA.hlPosCards = (P, attr, canClose) => posCards(P.map(live), attr, canClose || (() => true));
 /* ---- elle TP/SL (Hyperliquid "TP/SL ekle" gibi): fiyat ya da kâr/zarar % (teminata göre, kaldıraçlı), miktar, önizleme ---- */
-function tpEdit(coin) {
-  const P0 = (A.st?.positions || []).find(x => x.coin === coin) || (PA.hlTermPos?.() || []).find(x => x.coin === coin); if (!P0) { PA.toast?.("Pozisyon bulunamadı"); return; }
-  const p = live(P0), ts = tpslOf(coin, p.acct, p), dir = p.szi > 0 ? 1 : -1, big = Math.abs(p.szi), lev = +p.lev || 1;
+function tpEdit(coin, P1, list) {
+  const P0 = P1 || (A.st?.positions || []).find(x => x.coin === coin); if (!P0) { PA.toast?.("Pozisyon bulunamadı"); return; }
+  const p = P1 ? { ...P1, coin, mark: P1.mark || +A.mids[coin] || P1.entry } : live(P0), ts = tpslOf(coin, p.acct, p, list), dir = p.szi > 0 ? 1 : -1, big = Math.abs(p.szi), lev = +p.lev || 1;
   let md = $("#tpEd"); if (!md) { md = document.createElement("div"); md.id = "tpEd"; md.className = "modal"; md.setAttribute("role", "dialog"); md.setAttribute("aria-modal", "true"); document.body.appendChild(md); }
   const nm = esc(coin.split(":").pop());
   md.innerHTML = `<div class="mbox tpbox"><div class="flex"><b>${nm} ${dir > 0 ? "LONG" : "SHORT"} ${lev}x · TP/SL</b><span style="flex:1"></span><button class="btn sm" data-tpx>✕</button></div>

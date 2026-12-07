@@ -87,7 +87,9 @@ function render() {
   const T = H.user === u ? H.trips : []; const closed = T.filter(x => x.t1);
   const sum = k => closed.reduce((a, x) => a + x[k], 0); const win = closed.filter(x => x.net > 0).length;
   const list = H.more ? T : T.slice(0, 15);
-  const html = `<div class="flex mt" style="gap:6px;flex-wrap:wrap"><h3 style="margin:0">İşlem geçmişi</h3><span style="flex:1"></span>
+  const head = `<summary class="hhsec"><b>İşlem geçmişi</b><span class="sub">${H.user === u && T.length ? `${H.days} gün · ${closed.length} kapanan · net <b class="${PA.cls(sum("net"))}">${sg(sum("net"))}</b>` : "K/Z, ücret, fonlama"}</span><span class="hhcar">▸</span></summary>`;
+  if (!H.secOpen) { PA.setHTML(el, `<details class="hhwrap mt">${head}</details>`); return; }
+  const html = `<details class="hhwrap mt" open>${head}<div class="flex mt" style="gap:6px;flex-wrap:wrap"><span style="flex:1"></span>
       <span class="seg seg-sm">${[7, 30, 90].map(d => `<button data-hhd="${d}" class="${H.days === d ? "on" : ""}">${d} gün</button>`).join("")}</span><button class="btn sm" data-hhr>Yenile</button></div>
     ${H.err ? `<p class="neg sub">Geçmiş okunamadı: ${esc(H.err)}</p>` : ""}
     ${H.user !== u ? '<p class="sub mt">Yükleniyor…</p>' : !T.length ? `<p class="sub mt">Son ${H.days} günde işlem yok.</p>` : `
@@ -101,9 +103,10 @@ function render() {
       <span class="hhr"><b class="${PA.cls(x.net)}">${sg(x.net)}</b><span class="sub">${x.t1 ? "" : "kapanan kısım · "}K/Z ${sg(x.pnl)} · ücret −${PA.usd(Math.abs(x.fee), 2)}${x.fund.length ? " · fonl. " + sg(x.fsum) : ""}</span></span></summary>${H.open.has(x.id) ? detail(x) : ""}</details>`).join("")}</div>
     ${T.length > 15 ? `<button class="btn sm mt" data-hhm>${H.more ? "Daha az göster" : `Tümünü göster (${T.length})`}</button>` : ""}
     <p class="sub mt">Her satır bir işlem: pozisyon açılışından sıfırlanana kadar. Dokununca dolumlar, ücretler ve fonlama ayrıntısı açılır. ${H.nf >= 10000 ? "En fazla 10.000 dolum gösterilir." : ""}</p>`}`;
-  PA.setHTML(el, html);
+  PA.setHTML(el, html + "</details>");
 }
 
+document.addEventListener("toggle", e => { if (e.target.matches?.("details.hhwrap")) { if (H.secOpen === e.target.open) return; H.secOpen = e.target.open; try { localStorage.setItem("pa-hh-open", H.secOpen ? "1" : ""); } catch { } render(); if (H.secOpen) load(false); } }, true);
 document.addEventListener("toggle", e => { const d = e.target; if (!d.matches?.("details.hhrow")) return; const id = d.dataset.hhid;
   if (d.open) { H.open.add(id); const T = H.trips.find(x => x.id === id); if (T && !d.querySelector(".hhdet")) d.insertAdjacentHTML("beforeend", detail(T)); } else H.open.delete(id);
   const el = document.getElementById("hlHist"); if (el) el._h = null; }, true);
@@ -113,7 +116,8 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-hhm]")) { H.more = !H.more; render(); }
 });
 /* Pozisyonlarım kartı çizildikçe: gerekirse yükle (60 sn'de bir), yeni dolumda hemen */
-H.tick = () => { if (document.getElementById("hlHist")?.innerHTML === "" || H.user !== PA.hlAcct?.userOf?.()) render(); load(false); };
-H.refresh = () => { H.at = 0; setTimeout(() => load(true), 1500); };
+try { H.secOpen = localStorage.getItem("pa-hh-open") === "1"; } catch { }
+H.tick = () => { if (document.getElementById("hlHist")?.innerHTML === "" || H.user !== PA.hlAcct?.userOf?.()) render(); if (H.secOpen) load(false); };
+H.refresh = () => { H.at = 0; if (H.secOpen) setTimeout(() => load(true), 1500); };
 H.render = render;
 })();

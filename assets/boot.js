@@ -23,15 +23,14 @@ document.addEventListener("click", function (e) { var a = e.target && e.target.c
   var h = (a.getAttribute("href") || "").trim().toLowerCase(); if (/^(javascript|data|vbscript):/.test(h)) { e.preventDefault(); e.stopPropagation(); } }, true);
 /* Hyperliquid herkese açık okuma sorguları paylaşılır: aynı sorgu (ör. metaAndAssetCtxs, ~70 KB) birkaç modülden
    art arda istendiğinde 3 sn içinde tek istek gider, yanıtın kopyası herkese verilir. Emir/imza uçları (exchange) etkilenmez. */
-(function () { var of = window.fetch; if (!of) return; var C = new Map(), T = 3000;
-  var RE = /^\{"type":"(metaAndAssetCtxs|spotMetaAndAssetCtxs|meta|spotMeta|perpDexs|allMids)"(,"dex":"[^"]*")?\}$/;
+(function () { var of = window.fetch; if (!of) return; var C = new Map();
+  /* Hyperliquid salt-okuma: yalnızca AYNI ANDA uçuşta olan aynı istek tekilleşir (önbellek yok: fiyat bayatlamaz) */
+  var RE = /^\{"type":"(metaAndAssetCtxs|spotMetaAndAssetCtxs|meta|spotMeta|perpDexs)"(,"dex":"[^"]*")?\}$/;
   window.fetch = function (u, o) {
     if (o && o.method === "POST" && !o.signal && typeof u === "string" && u.indexOf("https://api.hyperliquid.xyz/info") === 0 && typeof o.body === "string" && RE.test(o.body)) {
-      var k = o.body, now = Date.now(), c = C.get(k);
-      if (c && now - c.t < T) return c.p.then(function (r) { return r.clone(); });
-      var p = of.call(window, u, o); C.set(k, { t: now, p: p });
-      p.then(function (r) { if (!r.ok) C.delete(k); }, function () { C.delete(k); });
-      if (C.size > 40) C.forEach(function (v, kk) { if (now - v.t > T) C.delete(kk); });
+      var k = o.body, c = C.get(k); if (c) return c.then(function (r) { return r.clone(); });
+      var p = of.call(window, u, o); C.set(k, p);
+      p.then(function () { C.delete(k); }, function () { C.delete(k); });
       return p.then(function (r) { return r.clone(); });
     }
     return of.apply(window, arguments); }; })();

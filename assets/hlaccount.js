@@ -68,8 +68,20 @@ async function load() {
 }
 async function mids() {
   const dexs = [...new Set((A.st?.positions || []).map(p => p.dex))]; if (!dexs.length) return; X.loadFund(dexs); X.loadXFund((A.st?.positions || []).map(p => p.coin));
-  await Promise.all(dexs.map(async d => { try { Object.assign(A.mids, await X.info(d ? { type: "allMids", dex: d } : { type: "allMids" })); } catch { } }));
+  subBbo(); const t = Date.now();
+  await Promise.all(dexs.map(async d => { try { const m = await X.info(d ? { type: "allMids", dex: d } : { type: "allMids" });
+    for (const k in m) if (t - (A.bboAt[k] || 0) > 4000) A.mids[k] = m[k]; } catch { } }));   // canlı bbo varsa REST onu ezmez
 }
+/* canlı fiyat: pozisyon coinleri için Hyperliquid bbo (her değişimde); çizim en çok ~0,8 sn'de bir */
+A.bboAt = {}; A.bboSub = new Set();
+function subBbo() { const ws = A.ws; if (!ws || ws.readyState !== 1) return;
+  const want = new Set((A.st?.positions || []).map(p => p.coin));
+  for (const c of want) if (!A.bboSub.has(c)) { ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "bbo", coin: c } })); A.bboSub.add(c); }
+  for (const c of [...A.bboSub]) if (!want.has(c)) { ws.send(JSON.stringify({ method: "unsubscribe", subscription: { type: "bbo", coin: c } })); A.bboSub.delete(c); } }
+let bboT = 0, bboLast = 0;
+function onBbo(d) { const q = d?.bbo; if (!d?.coin || !q?.[0] || !q?.[1]) return; A.mids[d.coin] = String((+q[0].px + +q[1].px) / 2); A.bboAt[d.coin] = Date.now();
+  if (bboT || !vis() || PA.editing?.()) return; const w = Math.max(0, 800 - (Date.now() - bboLast));
+  bboT = setTimeout(() => { bboT = 0; bboLast = Date.now(); if (vis() && !PA.editing?.()) { renderCard(); if (PA.curTab?.() === "cuzdan") PA.hlTermRender?.(); } }, w); }
 /* canlı K/Z: son fiyatla yeniden hesap */
 const live = p => { const m = +A.mids[p.coin] || null; const mark = m || (p.szi ? p.entry + p.upnl / p.szi : p.entry);
   const upnl = p.szi * (mark - p.entry); const margin = p.ntl / (p.lev || 1); return { ...p, mark, upnl, roe: margin ? upnl / (Math.abs(p.szi) * p.entry / (p.lev || 1)) : p.roe,
@@ -117,8 +129,9 @@ function connect() {
   const ws = A.ws = new WebSocket("wss://api.hyperliquid.xyz/ws");
   ws.onopen = () => { ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "userNonFundingLedgerUpdates", user: u } }));
     ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "userFills", user: u, aggregateByTime: true } }));
-    ws._p = setInterval(() => { try { ws.send('{"method":"ping"}'); } catch { } }, 30000); };
-  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } const d = m.data || {}; if (d.isSnapshot || d.user && d.user.toLowerCase() !== u) return;
+    ws._p = setInterval(() => { try { ws.send('{"method":"ping"}'); } catch { } }, 30000); A.bboSub = new Set(); subBbo(); };
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } const d = m.data || {};
+    if (m.channel === "bbo") return onBbo(d); if (m.channel === "pong" || m.channel === "subscriptionResponse") return; if (d.isSnapshot || d.user && d.user.toLowerCase() !== u) return;
     if (m.channel === "userNonFundingLedgerUpdates") for (const x of d.nonFundingLedgerUpdates || []) { const t = x.delta || {}; const amt = +(t.usdc || t.amount || 0);
       const lbl = { deposit: "Yatırma geldi", withdraw: "Çekim gönderildi", accountClassTransfer: "Hesap içi transfer", send: "USDC transferi", internalTransfer: "USDC transferi", subAccountTransfer: "Alt hesap transferi", spotTransfer: "Spot transfer" }[t.type] || t.type;
       note(`${lbl}: ${amt ? PA.usd(Math.abs(amt), 2) : ""}`, "hl-l-" + x.hash); }

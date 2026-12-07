@@ -7,7 +7,10 @@ const esc = PA.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp
 const CG = PA.CG = "https://api.coingecko.com/api/v3";
 const KEY = "portfoy-asistani-v2";
 /* depo adresi sitenin kendi adresinden çıkarılır (kullanici.github.io/Depo): depo adı değişse de çalışır, kod içinde sabit depo adı yok */
-const GH_REPO = PA.GH_REPO = (() => { const m = location.hostname.match(/^([^.]+)\.github\.io$/); const r = location.pathname.split("/").filter(Boolean)[0]; return m && r ? `${m[1]}/${r}` : null; })();
+/* kendi alan adı (app.cybernetic.xyz): site aynı depodan yayınlanır, veri yedeği için depo adı bilinir */
+const OWN = { "cybernetic.xyz": "duman275/Terminal" };
+const GH_REPO = PA.GH_REPO = (() => { const h = location.hostname.toLowerCase(); const own = Object.keys(OWN).find(d => h === d || h.endsWith("." + d)); if (own) return OWN[own];
+  const m = h.match(/^([^.]+)\.github\.io$/); const r = location.pathname.split("/").filter(Boolean)[0]; return m && r ? `${m[1]}/${r}` : null; })();
 const REPO_RAW = GH_REPO ? [`https://raw.githubusercontent.com/${GH_REPO}/HEAD/data/`] : [];
 
 /* ---------------- Analist profilleri (yöntem özetleri; görüş uydurulmaz) ---------------- */
@@ -195,13 +198,20 @@ PA.parseNum = v => { let t = String(v ?? "").trim().replace(/\s/g, ""); if (!t) 
   return parseFloat(t); };
 
 /* ---------------- Veri yükleme ---------------- */
+/* Paralel indirilir (eskiden 15 dosya sırayla bekleniyordu). Tarayıcı önbelleği doğrulanır (cache: no-cache → ETag / Last-Modified):
+   dosya değişmediyse sunucu 304 döner, veri yeniden inmez; içerik aynıysa (aynı ETag) yeniden ayrıştırılmaz, eski nesne kalır. */
+const DV = {};
 PA.loadDaily = async () => {
   const bases = [PA.S.settings.dataUrl, "data/", ...REPO_RAW].filter(Boolean);
-  for (const name of ["markets", "intel", "xfeed", "notify", "alerts_state", "derive", "efe_wallet", "risex", "spx", "pfcf", "chains", "pro", "hype", "var", "wc"]) {
+  await Promise.all(["markets", "intel", "xfeed", "notify", "alerts_state", "derive", "efe_wallet", "risex", "spx", "pfcf", "chains", "pro", "hype", "var", "wc"].map(async name => {
     for (const b of bases) {
-      try { PA.M[name] = await getJSON(b.replace(/\/?$/, "/") + name + ".json?t=" + Math.floor(Date.now() / 6e5)); PA.M.loaded[name] = b; break; } catch { }
+      try { const u = b.replace(/\/?$/, "/") + name + ".json"; const raw = !/^(data\/|\.\/data\/)$/.test(b);
+        const r = await fetch(raw ? u + "?t=" + Math.floor(Date.now() / 6e5) : u, { cache: "no-cache" }); if (!r.ok) throw 0;
+        const v = r.headers.get("etag") || r.headers.get("last-modified"); const k = b + name;
+        if (v && DV[k] === v && PA.M[name]) { PA.M.loaded[name] = b; return; }
+        PA.M[name] = await r.json(); PA.M.loaded[name] = b; if (v) DV[k] = v; return; } catch { }
     }
-  }
+  }));
 };
 
 PA.loadMarket = async () => {
@@ -233,12 +243,18 @@ PA.OPT_ASSETS = ["BTC", "ETH", "SOL", "HYPE"];
 /* spot: önce uygulamadaki canlı fiyat (Binance/Hyperliquid akışı, 2 dk'dan yeni), yoksa CoinGecko (5 dk), yoksa günlük veri */
 PA.spotOf = a => { const lv = PA.live?.px?.[a]; if (lv?.p && Date.now() - (lv.at || 0) < 120e3) return lv.p; return spotSlow(a); };
 const spotSlow = a => ({ BTC: PA.M.prices.bitcoin?.usd ?? PA.M.markets?.onchain?.price, ETH: PA.M.prices.ethereum?.usd ?? PA.M.markets?.onchain?.eth?.price, SOL: PA.M.prices.solana?.usd, HYPE: PA.M.prices.hyperliquid?.usd })[a] ?? PA.live?.px?.[a]?.p ?? PA.M.derive?.assets?.[a]?.spot;
+/* aynı adres 60 sn içinde yeniden istenirse paylaşılır (SOL ve HYPE aynı ~190 KB'lık USDC opsiyon listesini kullanır) */
+/* Hyperliquid metaAndAssetCtxs ortak önbellek: aynı veri birden çok modülde (live.js, sondakika.js) ayrı ayrı istenmesin */
+const HLC = {}; PA.hlCtx = (dex, maxAge = 4e3) => { const k = dex || ""; const c = HLC[k]; if (c && Date.now() - c.t < maxAge) return c.p;
+  const p = PA.getJSON("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dex ? { type: "metaAndAssetCtxs", dex } : { type: "metaAndAssetCtxs" }) });
+  HLC[k] = { t: Date.now(), p }; p.catch(() => { if (HLC[k]?.p === p) delete HLC[k]; }); return p; };
+const SH = {}; const shared = u => { const c = SH[u]; if (c && Date.now() - c.t < 60e3) return c.p; const p = getJSON(u); SH[u] = { t: Date.now(), p }; p.catch(() => delete SH[u]); return p; };
 PA.loadDeribit = async cur => {
   const base = "https://www.deribit.com/api/v2/public/get_book_summary_by_currency";
   /* BTC/ETH: ters (coin cinsinden) opsiyonlar; SOL/HYPE: USDC ile işlem gören doğrusal opsiyonlar.
      Fiyatlar her durumda "dayanak birimi" cinsine çevrilir, böylece mark × F = dolar fiyatı olur. */
   const lin = PA.LINEAR_OPT.includes(cur);
-  const [o, f] = await Promise.all([getJSON(`${base}?currency=${lin ? "USDC" : cur}&kind=option`), lin ? Promise.resolve({ result: [] }) : getJSON(`${base}?currency=${cur}&kind=future`)]);
+  const [o, f] = await Promise.all([shared(`${base}?currency=${lin ? "USDC" : cur}&kind=option`), lin ? Promise.resolve({ result: [] }) : getJSON(`${base}?currency=${cur}&kind=future`)]);
   const by = {}; const now = Date.now();
   for (const x of o.result) {
     if (lin && !x.instrument_name.startsWith(cur + "_USDC-")) continue;

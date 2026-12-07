@@ -96,7 +96,7 @@ const CHG = {}; let chgAt = 0;
 async function loadChg() {
   if (Date.now() - chgAt < 55e3) return; chgAt = Date.now();
   await Promise.all([null, "xyz", "io"].map(async dex => { try {
-    const [m, c] = await PA.getJSON("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dex ? { type: "metaAndAssetCtxs", dex } : { type: "metaAndAssetCtxs" }) });
+    const [m, c] = await PA.hlCtx(dex, 60e3);
     m.universe.forEach((u, i) => { const x = c[i] || {}; const p = +(x.markPx || x.midPx), pv = +x.prevDayPx; if (p && pv) CHG[u.name] = (p / pv - 1) * 100; }); } catch { } }));
 }
 const chgOf = a => { if (a.hl && CHG[a.hl] != null) return CHG[a.hl]; if (a.k === "crypto" && CHG[a.s] != null) return CHG[a.s]; if (a.k === "us" && CHG["xyz:" + a.s] != null) return CHG["xyz:" + a.s];

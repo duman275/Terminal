@@ -1,6 +1,6 @@
 /* Quantico service worker: uygulama kabuğunu önbelleğe alır (çevrimdışı açılış),
    günlük veriyi önce ağdan dener, dış API'lere dokunmaz. */
-const VERSION = "pa-v269";
+const VERSION = "pa-v270";
 const SHELL = ["./", "index.html", "version.json", "manifest.webmanifest", "assets/boot.js", "assets/core.js", "assets/translate.js", "assets/i18n.js", "assets/mode.js", "assets/ui.js", "assets/coinicon.js", "assets/pfcharts.js", "assets/logic.js", "assets/views1.js", "assets/views2.js", "assets/live.js", "assets/flows.js", "assets/strategy.js", "assets/optlive.js", "assets/search.js", "assets/efe.js", "assets/ratios.js", "assets/compare.js", "assets/livedata.js", "assets/watch.js", "icons/brand/metric.svg", "icons/brand/risex.svg", "icons/brand/wc.svg", "assets/wc.js", "assets/risex.js", "assets/chains.js", "assets/pro.js", "assets/realized.js", "assets/liqmap.js", "assets/aggtape.js", "assets/transfers.js", "assets/metric.js", "assets/livechart.js", "assets/optdeep.js", "assets/deeponchain.js", "assets/deepwhales.js", "assets/deepderivs.js", "assets/livederivs.js", "assets/livemkt.js", "assets/hype.js", "assets/var.js", "assets/rialto.js", "assets/perpecon.js", "assets/lighter.js", "assets/spx.js", "assets/newsfeed.js", "assets/localagent.js", "assets/spx2.js", "assets/spx3.js", "assets/spx4.js", "assets/social.js", "assets/agents.js", "assets/vendor/anthropic-sdk-1.6.0.mjs", "assets/hltrade.js", "assets/hlaccount.js", "assets/hlhist.js", "assets/terminal.js", "assets/autobot.js", "assets/claudebot.js", "assets/levels.js", "assets/asset.js", "assets/sondakika.js", "assets/bistlive.js", "assets/ozel.js", "assets/app.js", "assets/backup.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png", "icons/cyb.png", "icons/cyb-tq.png", "icons/cyb-bz.png", "icons/cyb-mor.png", "icons/cyb-md.png", "icons/cyb-zm.png", "icons/cyb-apple.png", "manifest-cyb.webmanifest", "icons/q-turkuaz.svg", "icons/q-turkuaz-sade.svg", "icons/q-indigo.svg", "icons/q-indigo-sade.svg", "icons/q-eski.png", "manifest-q-indigo.webmanifest", "manifest-q-indigo-sade.webmanifest", "manifest-q-turkuaz.webmanifest", "manifest-q-turkuaz-sade.webmanifest", "manifest-q-eski.webmanifest"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -9,7 +9,14 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;           // dış API'ler: doğrudan ağ
   if (url.pathname.includes("/data/")) {                                               // günlük veri: önce ağ, sonra önbellek
-    e.respondWith(fetch(e.request.url, { cache: "no-store" }).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+    /* sunucuyla doğrula (değişmediyse 304, yeniden inmez); çevrimdışı yedek sorgu parametresiz tek kayıt (eskiden ?t= ile her 10 dk yeni kayıt birikiyordu) */
+    const key = url.origin + url.pathname;
+    e.respondWith(fetch(e.request.url, { cache: "no-cache" }).then(r => { if (r.ok) { const c = r.clone(); caches.open(VERSION).then(x => x.put(key, c)); } return r; }).catch(() => caches.match(key, { ignoreSearch: true })));
+    return;
+  }
+  /* sürüm numaralı dosyalar (?v=N): adres her sürümde değiştiği için önce önbellek (her açılışta 60+ doğrulama isteği gitmez) */
+  if (/[?&]v=\d+/.test(url.search) && /\/(assets|icons)\//.test(url.pathname)) {
+    e.respondWith(caches.open(VERSION).then(x => x.match(e.request).then(m => m || fetch(e.request).then(r => { if (r.ok) x.put(e.request, r.clone()); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })))));
     return;
   }
   e.respondWith(fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" }).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(e.request, c)); return r; })   // kabuk: her seferinde sunucuyla doğrula (eski sürüm kalmasın)

@@ -11,14 +11,26 @@ const hl = body => PA.getJSON("https://api.hyperliquid.xyz/info", { method: "POS
 const r1 = x => x == null || isNaN(x) ? null : Math.round(x * 10) / 10;
 
 /* ---------- Deribit opsiyon akışı ---------- */
-async function loadOptionFlow(cur) {
-  const end = Date.now(), start = end - 24 * 3600e3; let trades = [], endTs = end;
+/* son 24 saatin işlemleri cihazda tutulur: ilk turda tamamı, sonraki turlarda yalnızca son alınandan sonrakiler
+   (eskiden her 3 dk'da 24 saatin tamamı baştan iniyordu, ~700 KB). SOL/HYPE aynı USDC listesini paylaşır (tek istek). */
+const TR = {}, TRP = {};
+const pullTrades = src => TRP[src] || (TRP[src] = (async () => {
+  const end = Date.now(), cut = end - 24 * 3600e3, S = TR[src] = TR[src] || { last: 0, list: [] };
+  const start = Math.max(cut, S.last + 1); let got = [], endTs = end;
   for (let page = 0; page < 4; page++) {
-    const lin = PA.LINEAR_OPT.includes(cur);
-    const d = await PA.getJSON(`https://www.deribit.com/api/v2/public/get_last_trades_by_currency_and_time?currency=${lin ? "USDC" : cur}&kind=option&start_timestamp=${start}&end_timestamp=${endTs}&count=1000&sorting=desc`);
-    const t = d.result?.trades || []; trades = trades.concat(lin ? t.filter(x => x.instrument_name.startsWith(cur + "_USDC-")) : t);
+    const d = await PA.getJSON(`https://www.deribit.com/api/v2/public/get_last_trades_by_currency_and_time?currency=${src}&kind=option&start_timestamp=${start}&end_timestamp=${endTs}&count=1000&sorting=desc`);
+    const t = d.result?.trades || []; got = got.concat(t);
     if (!d.result?.has_more || !t.length) break; endTs = t[t.length - 1].timestamp - 1;
   }
+  const seen = new Set(S.list.map(x => x.trade_id));
+  S.list = S.list.concat(got.filter(x => !seen.has(x.trade_id)).map(x => ({ trade_id: x.trade_id, timestamp: x.timestamp, instrument_name: x.instrument_name, amount: x.amount, index_price: x.index_price, price: x.price, direction: x.direction, iv: x.iv, block_trade_id: x.block_trade_id })))
+    .filter(x => x.timestamp >= cut);
+  if (got.length) S.last = Math.max(S.last, ...got.map(x => x.timestamp));
+  return S.list;
+})().finally(() => { TRP[src] = null; }));
+async function loadOptionFlow(cur) {
+  const lin = PA.LINEAR_OPT.includes(cur); const all = await pullTrades(lin ? "USDC" : cur);
+  const trades = lin ? all.filter(x => x.instrument_name.startsWith(cur + "_USDC-")) : all;
   const agg = { callBuy: 0, callSell: 0, putBuy: 0, putSell: 0, premCallBuy: 0, premPutBuy: 0, n: trades.length, block: 0 };
   const big = [];
   for (const t of trades) {

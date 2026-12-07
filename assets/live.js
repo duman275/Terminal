@@ -122,7 +122,7 @@ function connectWS() {
 const hl = body => PA.getJSON("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 async function pollHLcrypto() {
   try {
-    const [meta, ctx] = await hl({ type: "metaAndAssetCtxs" }); const now = Date.now();
+    const [meta, ctx] = await PA.hlCtx(null, 3e3); const now = Date.now();
     meta.universe.forEach((a, i) => {
       const c = ctx[i]; if (!c || a.isDelisted) return;
       const k = a.name; const sym = k.replace(/^k(?=[A-Z]{3,})/, ""); const mult = sym !== k ? 1000 : 1;
@@ -142,7 +142,7 @@ const US_GROUPS = {
 };
 async function pollUS() {
   try {   // trade[XYZ] + Entropi (io): ikisinde de olan sembolde hacmi yüksek olan satırda, diğer DEX "ayrıca" olarak gösterilir
-    const [X, I] = await Promise.all([hl({ type: "metaAndAssetCtxs", dex: "xyz" }), hl({ type: "metaAndAssetCtxs", dex: "io" }).catch(() => null)]); const now = Date.now();
+    const [X, I] = await Promise.all([PA.hlCtx("xyz", 3e3), PA.hlCtx("io", 3e3).catch(() => null)]); const now = Date.now();
     const rows = [];
     for (const [dex, D] of [["xyz", X], ["io", I]]) { if (!D) continue; const [meta, ctx] = D;
       meta.universe.forEach((a, i) => { if (a.isDelisted) return; const c = ctx[i] || {}; const sym = a.name.split(":").pop(); const p = +(c.markPx || c.midPx); if (!p) return;

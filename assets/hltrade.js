@@ -344,4 +344,54 @@ X.sendAsset = async (fromDex, toDex, amount) => {
   const action = { type: "sendAsset", signatureChainId: "0x0", hyperliquidChain: "Mainnet", destination: addr.toLowerCase(), sourceDex: fromDex, destinationDex: toDex, token: "USDC", amount: X.wire(amount), fromSubAccount: "", nonce: n };
   const { sig } = await X.signUserWallet("HyperliquidTransaction:SendAsset", action); return X.post(action, n, sig);
 };
+/* ---- eski stop limit emirlerini piyasa stopuna çevir (v262) ----
+   Aynı tetik fiyatı ve miktar; önce yeni piyasa stopu konur, sonra eski emir iptal edilir (pozisyon hiç stopsuz kalmaz).
+   Eski stop limit elle iptal edildiyse (son 3 gün, pozisyon hâlâ açık ve stopsuz) aynı tetik fiyatıyla piyasa stopu olarak geri kurulur.
+   Her eski emir bir kez işlenir (pa-hl-slfix, yalnızca cihazda). "İkisi limit" seçiliyse hiçbir şey yapmaz. */
+const FXK = "pa-hl-slfix"; let FX_RUN = false;
+X.fixStops = async () => {
+  const ag = X.agent(); if (FX_RUN || !ag?.unlocked || !ag.user || X.lockLeft() < 60e3 || tpslCfg().mode === "limit" || X.busy()) return null;
+  FX_RUN = true; let done = {}; try { done = JSON.parse(localStorage.getItem(FXK) || "{}"); } catch { }
+  const save = () => { const k = Object.keys(done); if (k.length > 300) k.slice(0, k.length - 300).forEach(x => delete done[x]); try { localStorage.setItem(FXK, JSON.stringify(done)); } catch { } };
+  const out = { conv: 0, back: 0, err: [] };
+  try {
+    const st = await X.state(ag.user); const M = await X.meta(); const mids = await X.info({ type: "allMids" }).catch(() => ({}));
+    const pos = {}; st.positions.forEach(p => { if (p.szi) pos[p.coin] = p; });
+    const oldSl = o => o && o.isTrigger && o.reduceOnly && /^stop limit$/i.test(o.orderType || "") && +o.triggerPx > 0;
+    const hasSl = c => (st.orders || []).some(o => o.coin === c && o.isTrigger && /^stop/i.test(o.orderType || ""));
+    const mkt = (o, size) => { const m = M.coins[o.coin]; const b = o.side === "B"; const t = +o.triggerPx;
+      return { a: m.asset, b, p: X.wire(X.px(t * (b ? 1.1 : 0.9), m.sz)), s: X.wire(X.sz(size, m.sz)), r: true, t: { trigger: { isMarket: true, triggerPx: X.wire(t), tpsl: "sl" } } }; };
+    /* pozisyonu kapatan yönde mi: long → satış (A), short → alış (B) */
+    const fits = (o, p) => p && M.coins[o.coin] && (p.szi > 0 ? o.side === "A" : o.side === "B");
+    const sizeOf = (o, p) => o.isPositionTpsl || !(+o.sz > 0) ? Math.abs(p.szi) : Math.min(+o.sz, Math.abs(p.szi));
+    /* 1) borsada duran stop limitler */
+    for (const o of (st.orders || []).filter(oldSl)) {
+      const p = pos[o.coin]; if (!fits(o, p) || done[o.oid]) continue;
+      try { await X.l1({ type: "order", orders: [mkt(o, sizeOf(o, p))], grouping: o.isPositionTpsl ? "positionTpsl" : "na" });
+        done[o.oid] = Date.now(); save();
+        try { await X.cancel(o.coin, o.oid); } catch (e) { if (!/cancel|filled|never placed/i.test(String(e.message || e))) out.err.push(o.coin + ": eski emir iptal edilemedi (" + (e.message || e) + ")"); }
+        out.conv++; }
+      catch (e) { out.err.push(o.coin + ": " + (e.message || e)); }
+    }
+    /* 2) elle iptal edilmiş stop limitler: aynı fiyatla geri kur */
+    const H = await X.info({ type: "historicalOrders", user: ag.user }).catch(() => []);
+    const lim = Date.now() - 3 * 864e5, best = {};
+    for (const h of H || []) { const o = h.order || h; const ts = +(h.statusTimestamp || o.timestamp || 0);
+      if (h.status !== "canceled" || ts < lim || !oldSl(o) || done[o.oid]) continue;
+      if (!best[o.coin] || ts > best[o.coin].ts) best[o.coin] = { o, ts }; }
+    for (const c in best) { const { o } = best[c]; const p = pos[c]; if (!fits(o, p) || hasSl(c)) continue;
+      const mid = +mids[c] || 0, t = +o.triggerPx;
+      if (mid && (p.szi > 0 ? t >= mid : t <= mid)) { done[o.oid] = Date.now(); save(); out.err.push(c + ": eski stop fiyatı geçilmiş, geri kurulmadı"); continue; }
+      try { await X.l1({ type: "order", orders: [mkt(o, sizeOf(o, p))], grouping: o.isPositionTpsl ? "positionTpsl" : "na" }); done[o.oid] = Date.now(); save(); out.back++; }
+      catch (e) { out.err.push(c + ": " + (e.message || e)); }
+    }
+  } catch (e) { if (!/HL_BUSY/.test(String(e.message || e))) out.err.push(String(e.message || e)); }
+  finally { FX_RUN = false; }
+  X.fixLast = { at: Date.now(), ...out };
+  if (out.conv || out.back) { const m = [out.conv && `${out.conv} stop limit emri piyasa stopuna çevrildi`, out.back && `${out.back} iptal edilmiş stop aynı fiyatla piyasa stopu olarak geri kuruldu`].filter(Boolean).join(", ") + " (tetik fiyatları aynı).";
+    PA.toast?.(m); try { PA.notify?.("Stoplar güncellendi", m); } catch { } }
+  if (out.err.length) console.warn("fixStops", out.err.length + " hata");
+  return out;
+};
+setTimeout(() => { X.fixStops(); setInterval(() => X.fixStops(), 120e3); }, 15e3);
 })();

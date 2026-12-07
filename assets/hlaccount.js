@@ -75,9 +75,20 @@ const live = p => { const m = +A.mids[p.coin] || null; const mark = m || (p.szi 
   const upnl = p.szi * (mark - p.entry); const margin = p.ntl / (p.lev || 1); return { ...p, mark, upnl, roe: margin ? upnl / (Math.abs(p.szi) * p.entry / (p.lev || 1)) : p.roe,
     toLiq: p.liq ? (p.szi > 0 ? (mark - p.liq) / mark : (p.liq - mark) / mark) * 100 : null }; };
 A.livePositions = () => (A.st?.positions || []).map(live);
-const tpslOf = (coin, acct) => { const o = (A.st?.orders || []).filter(x => x.coin === coin && x.isTrigger && x.reduceOnly && (!acct || x.acct === acct));
-  const tp = o.find(x => /take profit/i.test(x.orderType || "")), sl = o.find(x => /stop/i.test(x.orderType || ""));
-  return { tp: tp ? +tp.triggerPx : null, sl: sl ? +sl.triggerPx : null }; };
+/* TP/SL ve beklenen kâr/zarar: (tetik − giriş) × kapanacak miktar, çıkış ücreti (~%0,045) düşülmüş; birden çok TP varsa hepsi dolarsa toplam */
+const tpslOf = (coin, acct, p) => { const o = (A.st?.orders || []).filter(x => x.coin === coin && x.isTrigger && x.reduceOnly && (!acct || x.acct === acct));
+  const tps = o.filter(x => /take profit/i.test(x.orderType || "")), sls = o.filter(x => /stop/i.test(x.orderType || ""));
+  const r = { tp: tps.length ? +tps[0].triggerPx : null, sl: null, tpPnl: null, slPnl: null };
+  if (p && p.szi) { const big = Math.abs(p.szi), dir = p.szi > 0 ? 1 : -1;
+    /* SL: pozisyona en yakın (önce tetiklenecek) stop */
+    const sl = sls.sort((a, b) => dir * (+b.triggerPx - +a.triggerPx))[0]; if (sl) r.sl = +sl.triggerPx;
+    const pnl = x => { const t = +x.triggerPx, q = x.isPositionTpsl || !(+x.sz > 0) ? big : Math.min(+x.sz, big); return { q, v: dir * (t - p.entry) * q - t * q * 0.00045 }; };
+    if (sl) r.slPnl = pnl(sl).v;
+    if (tps.length) { tps.sort((a, b) => dir * (+a.triggerPx - +b.triggerPx)); r.tp = +tps[0].triggerPx; let left = big, v = 0;
+      for (const x of tps) { if (left <= 0) break; const y = pnl(x); const q = Math.min(y.q, left); v += y.v * q / y.q; left -= q; } r.tpPnl = v; r.tpN = tps.length; } }
+  else if (sls[0]) r.sl = +sls[0].triggerPx;
+  return r; };
+const expTxt = v => v == null ? "" : `<i class="${PA.cls(v)}">${v >= 0 ? "+" : "−"}${PA.usd(Math.abs(v), 2)}</i>`;
 
 /* ---- anlık olaylar (WebSocket) ---- */
 function connect() {
@@ -97,12 +108,13 @@ function connect() {
 function note(txt, id) { A.events.unshift({ t: Date.now(), txt }); A.events.length = Math.min(A.events.length, 20); PA.toast?.(txt); PA.notify?.(id, "Hyperliquid", txt, 6); }
 
 /* telefonda pozisyon kartları (tablo yerine); Cüzdanlar terminali de kullanır */
-function posCards(P, attr, canClose) { return `<div class="poscards mt">${P.map(p => { const ts = tpslOf(p.coin, p.acct); const danger = p.toLiq != null && p.toLiq < 10; const f = X.fundTxt(p, p.mark);
+function posCards(P, attr, canClose) { return `<div class="poscards mt">${P.map(p => { const ts = tpslOf(p.coin, p.acct, p); const danger = p.toLiq != null && p.toLiq < 10; const f = X.fundTxt(p, p.mark);
         return `<div class="pcard"><div class="flex" style="flex-wrap:nowrap"><a href="#" class="vcoin" style="display:inline-flex;min-width:0" data-asset="${p.dex ? "us" : "crypto"}|${esc(p.coin.split(":").pop())}|${esc(p.dex ? p.coin : "")}">${PA.hlIcon ? PA.hlIcon(p.coin, 22) : ""}<b>${esc(p.coin.split(":").pop())}</b></a>
           <span class="pill ${p.szi > 0 ? "good" : "bad"}">${p.szi > 0 ? "LONG" : "SHORT"} ${p.lev || ""}x</span>${!p.dex && PA.bot?.st?.owned?.[p.coin] ? '<span class="pill good">bot</span>' : ""}<span style="flex:1"></span>
           <span class="r ${PA.cls(p.upnl)}" style="text-align:right"><b class="mono">${PA.usd(p.upnl, 2)}</b> <span class="sub ${PA.cls(p.upnl)}">${PA.pct(p.roe * 100, 1)}</span></span></div>
           <div class="pkv"><div><span>Büyüklük</span><b>${PA.usd(Math.abs(p.szi) * p.mark, 0)}</b></div><div><span>Giriş</span><b>${fmtP(p.entry)}</b></div><div><span>Şimdi</span><b>${fmtP(p.mark)}</b></div>
-            <div><span>Likidasyon</span><b class="${danger ? "neg" : ""}">${fmtP(p.liq)}</b>${p.toLiq != null ? `<i>%${PA.num(p.toLiq, 1)} uzakta</i>` : ""}</div><div><span>TP</span><b class="pos">${ts.tp ? fmtP(ts.tp) : "—"}</b></div><div><span>SL</span><b class="neg">${ts.sl ? fmtP(ts.sl) : "—"}</b></div></div>
+            <div><span>Likidasyon</span><b class="${danger ? "neg" : ""}">${fmtP(p.liq)}</b>${p.toLiq != null ? `<i>%${PA.num(p.toLiq, 1)} uzakta</i>` : ""}</div><div><span>TP${ts.tpN > 1 ? " (" + ts.tpN + ")" : ""}</span><b class="pos">${ts.tp ? fmtP(ts.tp) : "—"}</b>${expTxt(ts.tpPnl)}</div><div><span>SL</span><b class="neg">${ts.sl ? fmtP(ts.sl) : "—"}</b>${expTxt(ts.slPnl)}</div></div>
+          ${ts.tpPnl != null || ts.slPnl != null ? `<div class="pexp sub" title="Tetik fiyatından kapanırsa, çıkış ücreti (~%0,045) düşülmüş tahmin. Stop piyasa emriyse kayma olabilir.">Beklenen: ${ts.tpPnl != null ? `TP'de <b class="pos">+${PA.usd(Math.abs(ts.tpPnl), 2)}</b>` : "TP yok"} · ${ts.slPnl != null ? `SL'de <b class="${PA.cls(ts.slPnl)}">${ts.slPnl >= 0 ? "+" : "−"}${PA.usd(Math.abs(ts.slPnl), 2)}</b>` : "SL yok"}${ts.tpPnl != null && ts.slPnl < 0 ? ` · R:R 1:${PA.num(ts.tpPnl / -ts.slPnl, 1)}` : ""}</div>` : ""}
           <div class="pfund"><span class="sub">Fonlama</span> ${f.gotH}${f.rateH ? ` <span class="sub">${f.rateH}</span>` : ""}${f.xH}</div>
           ${canClose(p) ? `<button class="btn sm" style="width:100%;margin-top:8px" ${attr}="${esc(p.coin)}">Kapat</button>` : ""}</div>`; }).join("")}</div>`; }
 PA.hlPosCards = (P, attr, canClose) => posCards(P.map(live), attr, canClose || (() => true));
@@ -119,15 +131,15 @@ let renderCard = function () {
       <div class="stat"><div class="k">Kaldıraç (hesap)</div><div class="v sm">${s.eq > 0 ? PA.num(P.reduce((a, p) => a + Math.abs(p.szi) * p.mark, 0) / s.eq, 2) + "x" : "—"}</div><div class="d">pozisyon ÷ hesap değeri</div></div>
       <div class="stat"><div class="k">Açık emir</div><div class="v sm">${s.orders.length}</div><div class="d">${A.busy || X.busy() ? "Hyperliquid yoğun, kısa süre bekleniyor · " : ""}güncelleme ${(() => { const s2 = Math.max(0, Math.round((Date.now() - A.at) / 1000)); return s2 < 10 ? "az önce" : Math.round(s2 / 10) * 10 + " sn önce"; })()}</div></div></div>` : `<p class="sub mt">${A.err ? "Okunamadı: " + esc(A.err) : X.busy() ? "Hyperliquid yoğun; birkaç saniye içinde yeniden denenecek…" : "Hesap yükleniyor…"}</p>`}
     ${P.length ? posCards(P, "data-hpclose", p => X.agent()?.user === p.acct) : ""}
-    ${P.length ? `<div class="scroll mt"><table class="compact" style="min-width:660px"><tr><th>Varlık</th><th>Yön</th><th class="r">Büyüklük</th><th class="r">Giriş / şimdi</th><th class="r">K/Z</th><th class="r" title="Açılıştan beri alınan (+) / ödenen (−) fonlama; saatlik oran ve bir sonraki saat başı tahmini">Fonlama</th><th class="r">Likidasyon</th><th class="r">TP / SL</th><th></th></tr>
-      ${P.map(p => { const ts = tpslOf(p.coin, p.acct); const danger = p.toLiq != null && p.toLiq < 10;
+    ${P.length ? `<div class="scroll mt"><table class="compact" style="min-width:660px"><tr><th>Varlık</th><th>Yön</th><th class="r">Büyüklük</th><th class="r">Giriş / şimdi</th><th class="r">K/Z</th><th class="r" title="Açılıştan beri alınan (+) / ödenen (−) fonlama; saatlik oran ve bir sonraki saat başı tahmini">Fonlama</th><th class="r">Likidasyon</th><th class="r" title="Tetik fiyatı ve oradan kapanırsa beklenen kâr/zarar (ücret düşülmüş)">TP / SL · beklenen</th><th></th></tr>
+      ${P.map(p => { const ts = tpslOf(p.coin, p.acct, p); const danger = p.toLiq != null && p.toLiq < 10;
         return `<tr><td><a href="#" class="vcoin" style="display:inline-flex" data-asset="${p.dex ? "us" : "crypto"}|${esc(p.coin.split(":").pop())}|${esc(p.dex ? p.coin : "")}">${PA.hlIcon ? PA.hlIcon(p.coin, 18) : ""}<b>${esc(p.coin.split(":").pop())}</b></a> ${!p.dex && PA.bot?.st?.owned?.[p.coin] ? '<span class="pill good">bot</span> ' : ""}<span class="sub">${dexName(p.dex)}${(s.accts || []).length > 1 ? " · " + short(p.acct) : ""}</span></td>
           <td class="${p.szi > 0 ? "pos" : "neg"}"><b>${p.szi > 0 ? "LONG" : "SHORT"}</b> ${p.lev || ""}x</td><td class="r">${PA.usd(Math.abs(p.szi) * p.mark, 0)}<div class="sub">${Math.abs(p.szi)}</div></td>
           <td class="r">${fmtP(p.entry)}<div class="sub">${fmtP(p.mark)}</div></td>
           <td class="r ${PA.cls(p.upnl)}"><b>${PA.usd(p.upnl, 2)}</b><div>${PA.pct(p.roe * 100, 1)}</div></td>
           <td class="r" >${X.fundTxt(p, p.mark).html}</td>
           <td class="r ${danger ? "neg" : ""}">${fmtP(p.liq)}<div class="sub">${p.toLiq != null ? "%" + PA.num(p.toLiq, 1) + " uzakta" : "—"}</div></td>
-          <td class="r sub">${ts.tp ? fmtP(ts.tp) : "—"}<div>${ts.sl ? fmtP(ts.sl) : "—"}</div></td>
+          <td class="r sub">${ts.tp ? fmtP(ts.tp) : "—"}${ts.tpPnl != null ? ` <span class="pos">+${PA.usd(Math.abs(ts.tpPnl), 2)}</span>` : ""}<div>${ts.sl ? fmtP(ts.sl) : "—"}${ts.slPnl != null ? ` <span class="${PA.cls(ts.slPnl)}">${ts.slPnl >= 0 ? "+" : "−"}${PA.usd(Math.abs(ts.slPnl), 2)}</span>` : ""}</div></td>
           <td>${X.agent()?.user === p.acct ? `<button class="btn sm" data-hpclose="${esc(p.coin)}">Kapat</button>` : ""}</td></tr>`; }).join("")}</table></div>`
       : s ? '<p class="sub mt">Açık pozisyon yok. Bir habere ya da varlığa dokunup grafiğin altından işlem açabilirsin.</p>' : ""}
     ${A.events.length ? `<div class="sub mt">Son olaylar: ${A.events.slice(0, 3).map(e => `${new Date(e.t).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })} ${esc(e.txt)}`).join(" · ")}</div>` : ""}

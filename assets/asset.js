@@ -91,7 +91,7 @@ PA.assetView = (el, a) => {
   const dg = p => p == null ? 2 : p >= 1000 ? 1 : p >= 1 ? 2 : p >= 0.01 ? 4 : 6;
   el.innerHTML = `<div id="avHead"><span class="sub">${esc(a.s)} piyasaları aranıyor…</span></div>`;
   function draw() {
-    if (st.dead) return; const mp = st.px[st.main?.id]; const d = dg(mp); const ch = st.prev && mp ? (mp / st.prev - 1) * 100 : null;
+    if (st.dead) return; st.lastD = Date.now(); const mp = st.px[st.main?.id]; const d = dg(mp); const ch = st.prev && mp ? (mp / st.prev - 1) * 100 : null;
     const head = el.querySelector("#avHead"); if (head) head.innerHTML = mp == null ? '<span class="sub">Fiyat bekleniyor…</span>' :
       `<b style="font-size:20px">${PA.usd(mp, d)}</b> ${ch != null ? `<span class="${PA.cls(ch)}">${PA.pct(ch, 2)}</span> <span class="sub">dünkü kapanışa göre</span>` : ""} <span class="pill good">canlı</span> <span class="sub">${esc(st.main?.name || "")}</span>`;
     const tb = el.querySelector("#avTbl"); if (tb) tb.innerHTML = `<tr><th>Piyasa</th><th class="r">Son fiyat</th><th class="r">Fark</th><th class="r">İşlem / hacim</th><th class="r">Son işlem</th></tr>` +
@@ -110,7 +110,7 @@ PA.assetView = (el, a) => {
         const tp = /take profit/i.test(o.orderType || ""); L.push({ p: +o.triggerPx, c: tp ? "#0ea5e9" : "#a855f7", l: (tp ? "TP " : "SL ") + PA.usd(+o.triggerPx, dg(+o.triggerPx)), tag: true, fit: true, edge: true }); } }
     for (const o of (A.orders || []).filter(o => coins.has(o.coin) && !o.isTrigger && !o.reduceOnly)) L.push({ p: +o.limitPx, c: "#64748b", l: `Limit ${o.side === "B" ? "al" : "sat"} ${o.sz}`, fit: true });
     return L; };
-  const soon = () => { if (!st.raf) st.raf = requestAnimationFrame(() => { st.raf = 0; draw(); }); };
+  const soon = () => { if (st.raf) return; const w = Math.max(0, 800 - (Date.now() - (st.lastD || 0))); st.raf = setTimeout(() => requestAnimationFrame(() => { st.raf = 0; draw(); }), w); };
   function onTrade(v, px, usd, side) {
     if (st.dead || !(px > 0)) return; st.px[v.id] = px; st.at[v.id] = Date.now(); st.cnt[v.id] = (st.cnt[v.id] || 0) + 1; st.vol[v.id] = (st.vol[v.id] || 0) + (usd || 0);
     const ms = RES[st.res][0]; let k = st.c[st.c.length - 1];   // yeni mum yalnızca son mumun süresi dolunca (haftalık mum pazartesi başlar)
@@ -149,9 +149,9 @@ PA.openAsset = a => {
   let m = $("#assetModal"); if (!m) { m = document.createElement("div"); m.className = "modal"; m.id = "assetModal"; m.hidden = true; m.innerHTML = '<div class="mbox"></div>'; document.body.appendChild(m); }
   cur?.close(); const box = m.querySelector(".mbox");
   box.innerHTML = `<div class="flex"><h2 style="margin:0">${esc(a.s)} <span class="sub">${{ us: "ABD / emtia", crypto: "Kripto", bist: "BIST" }[a.k] || ""}</span></h2><span class="row"><button class="btn" data-avs="${esc(a.s)}">Ayrıntılı analiz</button><button class="btn" id="avClose">Kapat</button></span></div><div id="avBody" class="mt"></div>`;
-  m.hidden = false; document.body.style.overflow = "hidden"; cur = PA.assetView(box.querySelector("#avBody"), a);
+  m.hidden = false; document.body.style.overflow = "hidden"; document.body.classList.add("avopen"); cur = PA.assetView(box.querySelector("#avBody"), a);
 };
-const closeA = () => { const m = $("#assetModal"); cur?.close(); cur = null; if (m) { m.hidden = true; m.querySelector(".mbox").innerHTML = ""; } document.body.style.overflow = ""; };
+const closeA = () => { const m = $("#assetModal"); cur?.close(); cur = null; if (m) { m.hidden = true; m.querySelector(".mbox").innerHTML = ""; } document.body.style.overflow = ""; document.body.classList.remove("avopen"); };
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-asset]"); if (t) { e.preventDefault(); const [k, s, hl] = t.dataset.asset.split("|"); PA.openAsset({ k, s, hl: hl || undefined }); return; }
   if (e.target.closest("#avClose") || e.target.id === "assetModal") { closeA(); return; }

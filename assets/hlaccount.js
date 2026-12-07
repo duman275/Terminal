@@ -84,6 +84,7 @@ const tpslOf = (coin, acct, p) => { const o = (A.st?.orders || []).filter(x => x
     const sl = sls.sort((a, b) => dir * (+b.triggerPx - +a.triggerPx))[0]; if (sl) r.sl = +sl.triggerPx;
     const pnl = x => { const t = +x.triggerPx, q = x.isPositionTpsl || !(+x.sz > 0) ? big : Math.min(+x.sz, big); return { q, v: dir * (t - p.entry) * q - t * q * 0.00045 }; };
     if (sl) r.slPnl = pnl(sl).v;
+    if (p.liq > 0) r.liqPnl = dir * (p.liq - p.entry) * big;
     if (tps.length) { tps.sort((a, b) => dir * (+a.triggerPx - +b.triggerPx)); r.tp = +tps[0].triggerPx; let left = big, v = 0;
       for (const x of tps) { if (left <= 0) break; const y = pnl(x); const q = Math.min(y.q, left); v += y.v * q / y.q; left -= q; } r.tpPnl = v; r.tpN = tps.length; } }
   else if (sls[0]) r.sl = +sls[0].triggerPx;
@@ -113,8 +114,9 @@ function posCards(P, attr, canClose) { return `<div class="poscards mt">${P.map(
           <span class="pill ${p.szi > 0 ? "good" : "bad"}">${p.szi > 0 ? "LONG" : "SHORT"} ${p.lev || ""}x</span>${!p.dex && PA.bot?.st?.owned?.[p.coin] ? '<span class="pill good">bot</span>' : ""}<span style="flex:1"></span>
           <span class="r ${PA.cls(p.upnl)}" style="text-align:right"><b class="mono">${PA.usd(p.upnl, 2)}</b> <span class="sub ${PA.cls(p.upnl)}">${PA.pct(p.roe * 100, 1)}</span></span></div>
           <div class="pkv"><div><span>Büyüklük</span><b>${PA.usd(Math.abs(p.szi) * p.mark, 0)}</b></div><div><span>Giriş</span><b>${fmtP(p.entry)}</b></div><div><span>Şimdi</span><b>${fmtP(p.mark)}</b></div>
-            <div><span>Likidasyon</span><b class="${danger ? "neg" : ""}">${fmtP(p.liq)}</b>${p.toLiq != null ? `<i>%${PA.num(p.toLiq, 1)} uzakta</i>` : ""}</div><div><span>TP${ts.tpN > 1 ? " (" + ts.tpN + ")" : ""}</span><b class="pos">${ts.tp ? fmtP(ts.tp) : "—"}</b>${expTxt(ts.tpPnl)}</div><div><span>SL</span><b class="neg">${ts.sl ? fmtP(ts.sl) : "—"}</b>${expTxt(ts.slPnl)}</div></div>
-          ${ts.tpPnl != null || ts.slPnl != null ? `<div class="pexp sub" title="Tetik fiyatından kapanırsa, çıkış ücreti (~%0,045) düşülmüş tahmin. Stop piyasa emriyse kayma olabilir.">Beklenen: ${ts.tpPnl != null ? `TP'de <b class="pos">+${PA.usd(Math.abs(ts.tpPnl), 2)}</b>` : "TP yok"} · ${ts.slPnl != null ? `SL'de <b class="${PA.cls(ts.slPnl)}">${ts.slPnl >= 0 ? "+" : "−"}${PA.usd(Math.abs(ts.slPnl), 2)}</b>` : "SL yok"}${ts.tpPnl != null && ts.slPnl < 0 ? ` · R:R 1:${PA.num(ts.tpPnl / -ts.slPnl, 1)}` : ""}</div>` : ""}
+            <div><span>Likidasyon</span><b class="${danger ? "neg" : ""}">${fmtP(p.liq)}</b>${p.toLiq != null ? `<i>%${PA.num(p.toLiq, 1)} uzakta</i>` : ""}${expTxt(ts.liqPnl)}</div><div><span>TP${ts.tpN > 1 ? " (" + ts.tpN + ")" : ""}</span><b class="pos">${ts.tp ? fmtP(ts.tp) : "—"}</b>${expTxt(ts.tpPnl)}</div><div><span>SL</span><b class="neg">${ts.sl ? fmtP(ts.sl) : "—"}</b>${expTxt(ts.slPnl)}</div></div>
+          ${ts.tpPnl != null || ts.slPnl != null ? `<div class="pexp sub" title="Tetik fiyatından kapanırsa, çıkış ücreti (~%0,045) düşülmüş tahmin. Stop piyasa emriyse kayma olabilir.">Beklenen: ${ts.tpPnl != null ? `TP'de <b class="pos">+${PA.usd(Math.abs(ts.tpPnl), 2)}</b>` : "TP yok"} · ${ts.slPnl != null ? `SL'de <b class="${PA.cls(ts.slPnl)}">${ts.slPnl >= 0 ? "+" : "−"}${PA.usd(Math.abs(ts.slPnl), 2)}</b>` : "SL yok"}${ts.tpPnl != null && ts.slPnl < 0 ? ` · R:R 1:${PA.num(ts.tpPnl / -ts.slPnl, 1)}` : ""}${ts.liqPnl != null ? ` · likidasyonda <b class="neg">−${PA.usd(Math.abs(ts.liqPnl), 2)}</b>` : ""}</div>` : ts.liqPnl != null ? `<div class="pexp sub">Stop yok: likidasyona kadar zarar <b class="neg">−${PA.usd(Math.abs(ts.liqPnl), 2)}</b></div>` : ""}
+          ${canClose(p) && (ts.tp || ts.sl) ? `<button class="btn sm" style="width:100%;margin-top:8px" data-hlretp="${esc(p.coin)}|${ts.tp || ""}|${ts.sl || ""}" title="Aynı tetik fiyatlarıyla, tüm pozisyon büyüklüğünde yeni TP/SL emri kurar; eski TP/SL emirleri iptal edilir">TP/SL'yi aynı fiyatlarla yeniden kur</button>` : ""}
           <div class="pfund"><span class="sub">Fonlama</span> ${f.gotH}${f.rateH ? ` <span class="sub">${f.rateH}</span>` : ""}${f.xH}</div>
           ${canClose(p) ? `<button class="btn sm" style="width:100%;margin-top:8px" ${attr}="${esc(p.coin)}">Kapat</button>` : ""}</div>`; }).join("")}</div>`; }
 PA.hlPosCards = (P, attr, canClose) => posCards(P.map(live), attr, canClose || (() => true));
@@ -138,7 +140,7 @@ let renderCard = function () {
           <td class="r">${fmtP(p.entry)}<div class="sub">${fmtP(p.mark)}</div></td>
           <td class="r ${PA.cls(p.upnl)}"><b>${PA.usd(p.upnl, 2)}</b><div>${PA.pct(p.roe * 100, 1)}</div></td>
           <td class="r" >${X.fundTxt(p, p.mark).html}</td>
-          <td class="r ${danger ? "neg" : ""}">${fmtP(p.liq)}<div class="sub">${p.toLiq != null ? "%" + PA.num(p.toLiq, 1) + " uzakta" : "—"}</div></td>
+          <td class="r ${danger ? "neg" : ""}">${fmtP(p.liq)}<div class="sub">${p.toLiq != null ? "%" + PA.num(p.toLiq, 1) + " uzakta" : "—"}${ts.liqPnl != null ? ` <span class="neg">−${PA.usd(Math.abs(ts.liqPnl), 0)}</span>` : ""}</div></td>
           <td class="r sub">${ts.tp ? fmtP(ts.tp) : "—"}${ts.tpPnl != null ? ` <span class="pos">+${PA.usd(Math.abs(ts.tpPnl), 2)}</span>` : ""}<div>${ts.sl ? fmtP(ts.sl) : "—"}${ts.slPnl != null ? ` <span class="${PA.cls(ts.slPnl)}">${ts.slPnl >= 0 ? "+" : "−"}${PA.usd(Math.abs(ts.slPnl), 2)}</span>` : ""}</div></td>
           <td>${X.agent()?.user === p.acct ? `<button class="btn sm" data-hpclose="${esc(p.coin)}">Kapat</button>` : ""}</td></tr>`; }).join("")}</table></div>`
       : s ? '<p class="sub mt">Açık pozisyon yok. Bir habere ya da varlığa dokunup grafiğin altından işlem açabilirsin.</p>' : ""}
@@ -160,6 +162,13 @@ document.addEventListener("click", async e => {
   if (e.target.closest("#hlManualGo")) { const v = ($("#hlManual")?.value || "").trim(); if (!isAddr(v)) { PA.toast?.("Geçerli bir 0x adresi yapıştır"); return; }
     try { localStorage.setItem("pa-hl-manual", v.toLowerCase()); } catch { } A.makeFirst(v); await scanAll(); await load(); renderAll(); PA.toast?.("Hyperliquid hesabı eklendi"); return; }
   if (e.target.closest("#hlRescan")) { await scanAll(); await load(); renderAll(); PA.toast?.("Hyperliquid hesapları tarandı"); return; }
+  const rt = e.target.closest("[data-hlretp]");
+  if (rt) { const [coin, tp, sl] = rt.dataset.hlretp.split("|"); const P = (A.st?.positions || []).find(x => x.coin === coin) || {};
+    const ts = tpslOf(coin, P.acct, P); const q = Math.abs(P.szi || 0), d = P.szi > 0 ? 1 : -1;
+    const f = t => !q || !(P.entry > 0) ? "" : (v => ` (${v >= 0 ? "+" : "−"}${PA.usd(Math.abs(v), 2)})`)(d * (t - P.entry) * q - t * q * 0.00045);
+    if (!confirm(`${coin}: TP/SL aynı fiyatlarla, tüm pozisyon için yeniden kurulsun mu?\n\nTP ${tp ? fmtP(+tp) + f(+tp) + (ts.tpN > 1 ? " · şu an " + ts.tpN + " TP var, tek TP'ye iner" : "") : "yok"}\nSL ${sl ? fmtP(+sl) + f(+sl) : "yok"}\n\nEski TP/SL emirleri iptal edilir. SL tetiklenince piyasa emri olur.`)) return;
+    rt.disabled = true; try { const r = await X.reTpsl(coin, tp ? +tp : null, sl ? +sl : null); PA.toast?.(`${coin} TP/SL yeniden kuruldu (${r.canceled} eski emir iptal)`); }
+    catch (er) { PA.toast?.("Hata: " + (er.message || er)); } rt.disabled = false; load().then(renderAll); return; }
   const c = e.target.closest("[data-hpclose]"); if (!c) return; if (!confirm(c.dataset.hpclose + " pozisyonu piyasadan kapatılsın mı?")) return;
   try { await X.close(c.dataset.hpclose, 1); PA.toast?.(c.dataset.hpclose + " kapatma emri gönderildi"); } catch (er) { PA.toast?.("Hata: " + (er.message || er)); } load().then(renderAll);
 });

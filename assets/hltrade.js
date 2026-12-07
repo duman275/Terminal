@@ -274,6 +274,16 @@ X.tpsl = async (coin, tp, sl) => {
   if (tp) orders.push(trig(tp, "tp")); if (sl) orders.push(trig(sl, "sl")); if (!orders.length) throw new Error("TP ya da SL gir");
   return X.l1({ type: "order", orders, grouping: "positionTpsl" });
 };
+/* pozisyonun TP/SL'sini aynı tetik fiyatlarıyla, tüm pozisyon büyüklüğünde yeniden kur (TP limit, SL ayara göre; v263).
+   Önce yeni emirler konur, sonra bu coinin eski TP/SL emirleri iptal edilir. */
+X.reTpsl = async (coin, tp, sl) => {
+  const u = X.agent()?.user; if (!u) throw new Error("Terminal kurulmadı"); const m = (await X.meta()).coins[coin]; if (!m) throw new Error(coin + " bulunamadı");
+  const oo = await X.info(m.dex ? { type: "frontendOpenOrders", user: u, dex: m.dex } : { type: "frontendOpenOrders", user: u }).catch(() => []);
+  const old = (oo || []).filter(o => o.coin === coin && o.isTrigger && o.reduceOnly).map(o => o.oid);
+  await X.tpsl(coin, tp || null, sl || null); let n = 0;
+  for (const oid of old) { try { await X.cancel(coin, oid); n++; } catch { } }
+  return { old: old.length, canceled: n };
+};
 /* tek teminat: tüm DEX'lerde (trade[XYZ], Entropi…) aynı USDC bakiyesi */
 X.unify = async () => {
   /* önce işlem anahtarıyla (agentSetAbstraction "u"); borsa reddederse ve tarayıcıda cüzdan varsa ana cüzdan imzasıyla (userSetAbstraction "unifiedAccount") */

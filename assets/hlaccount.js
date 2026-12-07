@@ -116,10 +116,56 @@ function posCards(P, attr, canClose) { return `<div class="poscards mt">${P.map(
           <div class="pkv"><div><span>Büyüklük</span><b>${PA.usd(Math.abs(p.szi) * p.mark, 0)}</b></div><div><span>Giriş</span><b>${fmtP(p.entry)}</b></div><div><span>Şimdi</span><b>${fmtP(p.mark)}</b></div>
             <div><span>Likidasyon</span><b class="${danger ? "neg" : ""}">${fmtP(p.liq)}</b>${p.toLiq != null ? `<i>%${PA.num(p.toLiq, 1)} uzakta</i>` : ""}${expTxt(ts.liqPnl)}</div><div><span>TP${ts.tpN > 1 ? " (" + ts.tpN + ")" : ""}</span><b class="pos">${ts.tp ? fmtP(ts.tp) : "—"}</b>${expTxt(ts.tpPnl)}</div><div><span>SL</span><b class="neg">${ts.sl ? fmtP(ts.sl) : "—"}</b>${expTxt(ts.slPnl)}</div></div>
           ${ts.tpPnl != null || ts.slPnl != null ? `<div class="pexp sub" title="Tetik fiyatından kapanırsa, çıkış ücreti (~%0,045) düşülmüş tahmin. Stop piyasa emriyse kayma olabilir.">Beklenen: ${ts.tpPnl != null ? `TP'de <b class="pos">+${PA.usd(Math.abs(ts.tpPnl), 2)}</b>` : "TP yok"} · ${ts.slPnl != null ? `SL'de <b class="${PA.cls(ts.slPnl)}">${ts.slPnl >= 0 ? "+" : "−"}${PA.usd(Math.abs(ts.slPnl), 2)}</b>` : "SL yok"}${ts.tpPnl != null && ts.slPnl < 0 ? ` · R:R 1:${PA.num(ts.tpPnl / -ts.slPnl, 1)}` : ""}${ts.liqPnl != null ? ` · likidasyonda <b class="neg">−${PA.usd(Math.abs(ts.liqPnl), 2)}</b>` : ""}</div>` : ts.liqPnl != null ? `<div class="pexp sub">Stop yok: likidasyona kadar zarar <b class="neg">−${PA.usd(Math.abs(ts.liqPnl), 2)}</b></div>` : ""}
-          ${canClose(p) && (ts.tp || ts.sl) ? `<button class="btn sm" style="width:100%;margin-top:8px" data-hlretp="${esc(p.coin)}|${ts.tp || ""}|${ts.sl || ""}" title="Aynı tetik fiyatlarıyla, tüm pozisyon büyüklüğünde yeni TP/SL emri kurar; eski TP/SL emirleri iptal edilir">TP/SL'yi aynı fiyatlarla yeniden kur</button>` : ""}
+          ${canClose(p) ? `<button class="btn sm" style="width:100%;margin-top:8px" data-hltpe="${esc(p.coin)}">${ts.tp || ts.sl ? "TP/SL düzenle" : "TP/SL ekle"}</button>` : ""}
           <div class="pfund"><span class="sub">Fonlama</span> ${f.gotH}${f.rateH ? ` <span class="sub">${f.rateH}</span>` : ""}${f.xH}</div>
           ${canClose(p) ? `<button class="btn sm" style="width:100%;margin-top:8px" ${attr}="${esc(p.coin)}">Kapat</button>` : ""}</div>`; }).join("")}</div>`; }
 PA.hlPosCards = (P, attr, canClose) => posCards(P.map(live), attr, canClose || (() => true));
+/* ---- elle TP/SL (Hyperliquid "TP/SL ekle" gibi): fiyat ya da kâr/zarar % (teminata göre, kaldıraçlı), miktar, önizleme ---- */
+function tpEdit(coin) {
+  const P0 = (A.st?.positions || []).find(x => x.coin === coin) || (PA.hlTermPos?.() || []).find(x => x.coin === coin); if (!P0) { PA.toast?.("Pozisyon bulunamadı"); return; }
+  const p = live(P0), ts = tpslOf(coin, p.acct, p), dir = p.szi > 0 ? 1 : -1, big = Math.abs(p.szi), lev = +p.lev || 1;
+  let md = $("#tpEd"); if (!md) { md = document.createElement("div"); md.id = "tpEd"; md.className = "modal"; md.setAttribute("role", "dialog"); md.setAttribute("aria-modal", "true"); document.body.appendChild(md); }
+  const nm = esc(coin.split(":").pop());
+  md.innerHTML = `<div class="mbox tpbox"><div class="flex"><b>${nm} ${dir > 0 ? "LONG" : "SHORT"} ${lev}x · TP/SL</b><span style="flex:1"></span><button class="btn sm" data-tpx>✕</button></div>
+    <div class="sub mt">Giriş <b class="mono">${fmtP(p.entry)}</b> · şimdi (mark) <b class="mono">${fmtP(p.mark)}</b> · büyüklük ${PA.usd(big * p.mark, 0)}${p.liq ? ` · likidasyon ${fmtP(p.liq)}` : ""}</div>
+    <div class="tpgrid mt"><label>TP fiyatı<input id="tpP" inputmode="decimal" autocomplete="off" value="${ts.tp ?? ""}"></label><label>Kâr %<input id="tpR" inputmode="decimal" autocomplete="off"></label>
+      <label>SL fiyatı<input id="slP" inputmode="decimal" autocomplete="off" value="${ts.sl ?? ""}"></label><label>Zarar %<input id="slR" inputmode="decimal" autocomplete="off"></label></div>
+    <div class="row mt" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="sub">Miktar</span>${[25, 50, 75, 100].map(v => `<button class="btn sm${v === 100 ? " on" : ""}" data-tpf="${v}">%${v}</button>`).join("")}</div>
+    <label class="mt" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="tpRep" checked style="width:auto;flex:none;margin-top:3px"><span class="sub">Mevcut TP/SL emirlerini değiştir (girdiğin türdeki eski emirler iptal edilir)</span></label>
+    <div id="tpPrev" class="note mt"></div><div class="row mt" style="gap:6px"><button class="btn pri" id="tpGo" style="flex:1">Kaydet</button><button class="btn" data-tpx>Vazgeç</button></div>
+    <p class="sub mt">Tetik MARK fiyatına göredir. TP limit, SL tetiklenince ${X.tpslCfg().slLim ? "limit" : "piyasa"} emri olur (Terminal → Emir ayarları). Kâr/zarar % teminata göredir: fiyat değişimi × kaldıraç (Hyperliquid'deki gibi). %100 seçiliyse pozisyon büyüyüp küçülse de tümünü kapatır.</p></div>`;
+  md.hidden = false; let frac = 1;
+  const num = id => { const v = parseFloat(String($("#" + id).value).replace(/\s/g, "").replace(",", ".")); return isFinite(v) && v > 0 ? v : null; };
+  const pxOfR = (r, sgn) => p.entry * (1 + sgn * dir * r / 100 / lev), rOfPx = (x, sgn) => sgn * dir * (x - p.entry) / p.entry * lev * 100;
+  const pnl = x => { const q = big * frac; return dir * (x - p.entry) * q - x * q * 0.00045; };
+  const prev = () => { const tp = num("tpP"), sl = num("slP"), out = [], warn = [];
+    if (tp) { out.push(`TP'de <b class="pos">${pnl(tp) >= 0 ? "+" : "−"}${PA.usd(Math.abs(pnl(tp)), 2)}</b>`); if (dir * (tp - p.mark) <= 0) warn.push("TP şimdiki fiyatın " + (dir > 0 ? "altında" : "üstünde") + ": hemen tetiklenir"); }
+    if (sl) { out.push(`SL'de <b class="neg">${pnl(sl) >= 0 ? "+" : "−"}${PA.usd(Math.abs(pnl(sl)), 2)}</b>`); if (dir * (sl - p.mark) >= 0) warn.push("SL şimdiki fiyatın " + (dir > 0 ? "üstünde" : "altında") + ": hemen tetiklenir");
+      if (p.liq && dir * (sl - p.liq) <= 0) warn.push("SL likidasyon fiyatının ötesinde: önce likidasyon olur"); }
+    if (tp && sl && pnl(sl) < 0) out.push(`R:R 1:${PA.num(pnl(tp) / -pnl(sl), 1)}`);
+    $("#tpPrev").innerHTML = (out.length ? `Beklenen (${frac < 1 ? "%" + Math.round(frac * 100) + " · " : ""}ücret düşülmüş): ${out.join(" · ")}` : "TP ya da SL fiyatı gir") + warn.map(w => `<div class="neg">⚠ ${w}</div>`).join(""); };
+  const sync = (src) => { const tp = num("tpP"), sl = num("slP"), tr = num("tpR"), sr = num("slR");
+    if (src === "tpP") $("#tpR").value = tp ? PA.num(rOfPx(tp, 1), 1) : ""; if (src === "slP") $("#slR").value = sl ? PA.num(-rOfPx(sl, 1), 1) : "";
+    if (src === "tpR") $("#tpP").value = tr ? String(X.px(pxOfR(tr, 1), M.sz ?? 4)) : ""; if (src === "slR") $("#slP").value = sr ? String(X.px(pxOfR(sr, -1), M.sz ?? 4)) : "";
+    prev(); };
+  let M = {}; X.meta().then(mm => { M = mm.coins[coin] || {}; }).catch(() => { });
+  sync("tpP"); sync("slP");
+  md.oninput = e => { if (e.target.id) sync(e.target.id); };
+  md.onclick = async e => {
+    if (e.target === md || e.target.closest("[data-tpx]")) { md.hidden = true; return; }
+    const f = e.target.closest("[data-tpf]"); if (f) { frac = +f.dataset.tpf / 100; md.querySelectorAll("[data-tpf]").forEach(b => b.classList.toggle("on", b === f)); prev(); return; }
+    if (!e.target.closest("#tpGo")) return;
+    const tp = num("tpP"), sl = num("slP"); if (!tp && !sl) { PA.toast?.("TP ya da SL fiyatı gir"); return; }
+    if (tp && dir * (tp - p.mark) <= 0 && !confirm("TP şimdiki fiyatın ters tarafında, hemen tetiklenir. Yine de gönderilsin mi?")) return;
+    if (sl && dir * (sl - p.mark) >= 0 && !confirm("SL şimdiki fiyatın ters tarafında, hemen tetiklenir (pozisyon kapanır). Yine de gönderilsin mi?")) return;
+    if (sl && ts.sl && dir * (ts.sl - sl) > 0 && $("#tpRep").checked && !confirm(`⚠ Stop UZAKLAŞIYOR: ${fmtP(ts.sl)} → ${fmtP(sl)}\nKayıp ≈ ${PA.usd(Math.abs(pnl(ts.sl)), 2)} → ${PA.usd(Math.abs(pnl(sl)), 2)}. Devam edilsin mi?`)) return;
+    const b = $("#tpGo"); b.disabled = true; b.textContent = "Gönderiliyor…";
+    try { const r = await X.setTpsl(coin, { tp, sl, frac, replace: $("#tpRep").checked }); md.hidden = true;
+      PA.toast?.(`${nm} TP/SL kuruldu${r.canceled ? ` (${r.canceled} eski emir iptal)` : ""}`); }
+    catch (er) { b.disabled = false; b.textContent = "Kaydet"; PA.toast?.("Hata: " + (er.message || er)); $("#tpPrev").insertAdjacentHTML("beforeend", `<div class="neg">Hata: ${esc(er.message || er)}</div>`); return; }
+    load().then(renderAll); };
+}
+PA.hlTpEdit = tpEdit;
 /* ---- ana ekran: Pozisyonlarım ---- */
 let renderCard = function () {
   const el = $("#hlPos"); if (!el) return; const u = A.userOf(); const s = A.st;
@@ -142,7 +188,7 @@ let renderCard = function () {
           <td class="r" >${X.fundTxt(p, p.mark).html}</td>
           <td class="r ${danger ? "neg" : ""}">${fmtP(p.liq)}<div class="sub">${p.toLiq != null ? "%" + PA.num(p.toLiq, 1) + " uzakta" : "—"}${ts.liqPnl != null ? ` <span class="neg">−${PA.usd(Math.abs(ts.liqPnl), 0)}</span>` : ""}</div></td>
           <td class="r sub">${ts.tp ? fmtP(ts.tp) : "—"}${ts.tpPnl != null ? ` <span class="pos">+${PA.usd(Math.abs(ts.tpPnl), 2)}</span>` : ""}<div>${ts.sl ? fmtP(ts.sl) : "—"}${ts.slPnl != null ? ` <span class="${PA.cls(ts.slPnl)}">${ts.slPnl >= 0 ? "+" : "−"}${PA.usd(Math.abs(ts.slPnl), 2)}</span>` : ""}</div></td>
-          <td>${X.agent()?.user === p.acct ? `<button class="btn sm" data-hpclose="${esc(p.coin)}">Kapat</button>` : ""}</td></tr>`; }).join("")}</table></div>`
+          <td>${X.agent()?.user === p.acct ? `<button class="btn sm" data-hltpe="${esc(p.coin)}">TP/SL</button> <button class="btn sm" data-hpclose="${esc(p.coin)}">Kapat</button>` : ""}</td></tr>`; }).join("")}</table></div>`
       : s ? '<p class="sub mt">Açık pozisyon yok. Bir habere ya da varlığa dokunup grafiğin altından işlem açabilirsin.</p>' : ""}
     ${A.events.length ? `<div class="sub mt">Son olaylar: ${A.events.slice(0, 3).map(e => `${new Date(e.t).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })} ${esc(e.txt)}`).join(" · ")}</div>` : ""}
     <details class="mt" id="hlAcctBox"><summary class="sub">Hesap ayarları: ${short(u)} · hesap değiştir, adres ekle, tanılama</summary>
@@ -162,13 +208,7 @@ document.addEventListener("click", async e => {
   if (e.target.closest("#hlManualGo")) { const v = ($("#hlManual")?.value || "").trim(); if (!isAddr(v)) { PA.toast?.("Geçerli bir 0x adresi yapıştır"); return; }
     try { localStorage.setItem("pa-hl-manual", v.toLowerCase()); } catch { } A.makeFirst(v); await scanAll(); await load(); renderAll(); PA.toast?.("Hyperliquid hesabı eklendi"); return; }
   if (e.target.closest("#hlRescan")) { await scanAll(); await load(); renderAll(); PA.toast?.("Hyperliquid hesapları tarandı"); return; }
-  const rt = e.target.closest("[data-hlretp]");
-  if (rt) { const [coin, tp, sl] = rt.dataset.hlretp.split("|"); const P = (A.st?.positions || []).find(x => x.coin === coin) || {};
-    const ts = tpslOf(coin, P.acct, P); const q = Math.abs(P.szi || 0), d = P.szi > 0 ? 1 : -1;
-    const f = t => !q || !(P.entry > 0) ? "" : (v => ` (${v >= 0 ? "+" : "−"}${PA.usd(Math.abs(v), 2)})`)(d * (t - P.entry) * q - t * q * 0.00045);
-    if (!confirm(`${coin}: TP/SL aynı fiyatlarla, tüm pozisyon için yeniden kurulsun mu?\n\nTP ${tp ? fmtP(+tp) + f(+tp) + (ts.tpN > 1 ? " · şu an " + ts.tpN + " TP var, tek TP'ye iner" : "") : "yok"}\nSL ${sl ? fmtP(+sl) + f(+sl) : "yok"}\n\nEski TP/SL emirleri iptal edilir. SL tetiklenince piyasa emri olur.`)) return;
-    rt.disabled = true; try { const r = await X.reTpsl(coin, tp ? +tp : null, sl ? +sl : null); PA.toast?.(`${coin} TP/SL yeniden kuruldu (${r.canceled} eski emir iptal)`); }
-    catch (er) { PA.toast?.("Hata: " + (er.message || er)); } rt.disabled = false; load().then(renderAll); return; }
+  const te = e.target.closest("[data-hltpe]"); if (te) { tpEdit(te.dataset.hltpe); return; }
   const c = e.target.closest("[data-hpclose]"); if (!c) return; if (!confirm(c.dataset.hpclose + " pozisyonu piyasadan kapatılsın mı?")) return;
   try { await X.close(c.dataset.hpclose, 1); PA.toast?.(c.dataset.hpclose + " kapatma emri gönderildi"); } catch (er) { PA.toast?.("Hata: " + (er.message || er)); } load().then(renderAll);
 });

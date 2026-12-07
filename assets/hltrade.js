@@ -274,14 +274,20 @@ X.tpsl = async (coin, tp, sl) => {
   if (tp) orders.push(trig(tp, "tp")); if (sl) orders.push(trig(sl, "sl")); if (!orders.length) throw new Error("TP ya da SL gir");
   return X.l1({ type: "order", orders, grouping: "positionTpsl" });
 };
-/* pozisyonun TP/SL'sini aynı tetik fiyatlarıyla, tüm pozisyon büyüklüğünde yeniden kur (TP limit, SL ayara göre; v263).
-   Önce yeni emirler konur, sonra bu coinin eski TP/SL emirleri iptal edilir. */
-X.reTpsl = async (coin, tp, sl) => {
-  const u = X.agent()?.user; if (!u) throw new Error("Terminal kurulmadı"); const m = (await X.meta()).coins[coin]; if (!m) throw new Error(coin + " bulunamadı");
+/* pozisyona elle TP/SL (Hyperliquid "TP/SL ekle" gibi; v264). frac 1 = tüm pozisyon (positionTpsl, büyüklük değişse de geçerli),
+   daha azı = o miktarda ayrı tetik emirleri. replace: önce yeniler konur, sonra bu coinin aynı türdeki (TP ve/veya SL) eski emirleri iptal edilir. */
+X.setTpsl = async (coin, { tp, sl, frac = 1, replace = true } = {}) => {
+  const u = X.agent()?.user; if (!u) throw new Error("Terminal kurulmadı"); if (!tp && !sl) throw new Error("TP ya da SL fiyatı gir");
+  const m = (await X.meta()).coins[coin]; if (!m) throw new Error(coin + " bulunamadı");
+  const st = await X.state(u); const p = st.positions.find(x => x.coin === coin); if (!p) throw new Error("Açık pozisyon yok");
   const oo = await X.info(m.dex ? { type: "frontendOpenOrders", user: u, dex: m.dex } : { type: "frontendOpenOrders", user: u }).catch(() => []);
-  const old = (oo || []).filter(o => o.coin === coin && o.isTrigger && o.reduceOnly).map(o => o.oid);
-  await X.tpsl(coin, tp || null, sl || null); let n = 0;
-  for (const oid of old) { try { await X.cancel(coin, oid); n++; } catch { } }
+  const old = (oo || []).filter(o => o.coin === coin && o.isTrigger && o.reduceOnly && (tp && /take profit/i.test(o.orderType || "") || sl && /stop/i.test(o.orderType || ""))).map(o => o.oid);
+  const buy = p.szi > 0, big = Math.abs(p.szi);
+  if (frac >= 0.999) await X.tpsl(coin, tp || null, sl || null);
+  else { const size = X.sz(big * frac, m.sz); if (!(size > 0)) throw new Error("Miktar çok küçük"); const orders = [];
+    if (tp) orders.push(trigOrder(m, tp, "tp", !buy, size)); if (sl) orders.push(trigOrder(m, sl, "sl", !buy, size));
+    await X.l1({ type: "order", orders, grouping: "na" }); }
+  let n = 0; if (replace) for (const oid of old) { try { await X.cancel(coin, oid); n++; } catch { } }
   return { old: old.length, canceled: n };
 };
 /* tek teminat: tüm DEX'lerde (trade[XYZ], Entropi…) aynı USDC bakiyesi */

@@ -93,8 +93,8 @@ PA.tradePanel = (el, markets) => {
           <span class="sub">Kayma (piyasa)</span><input id="tSlip" inputmode="decimal" style="width:70px" value="${PA.num(U.slip * 100, 2)}"><span class="sub">%</span>
           <span class="sub">Maks. spread</span><input id="tMaxSp" inputmode="decimal" style="width:70px" value="${PA.num(U.maxSpread * 100, 2)}"><span class="sub">%</span>
           <span class="sub">Limit türü</span><div class="seg seg-sm">${[["Gtc", "GTC"], ["Alo", "Post-only"], ["Ioc", "IOC"]].map(([k2, l]) => `<button data-ttif="${k2}" class="${U.tif === k2 ? "on" : ""}">${l}</button>`).join("")}</div>
-          <span class="sub">TP/SL emri</span><div class="seg seg-sm"><button data-ttpt="limit" class="${U.tpslType !== "market" ? "on" : ""}">Limit</button><button data-ttpt="market" class="${U.tpslType === "market" ? "on" : ""}">Piyasa</button></div>
-          ${U.tpslType !== "market" ? `<span class="sub">SL limit payı</span><input id="tSlOff" inputmode="decimal" style="width:60px" value="${PA.num((U.slLimOff ?? 0.003) * 100, 2)}"><span class="sub">%</span>` : ""}</div>
+          <span class="sub">TP/SL emri</span><div class="seg seg-sm"><button data-ttpt="mix" class="${X.tpslCfg().mode === "mix" ? "on" : ""}" title="Stop tetiklenince piyasa emriyle kesin kapanır; TP limitle (ücret düşük)">TP limit · SL piyasa (önerilen)</button><button data-ttpt="limit" class="${X.tpslCfg().mode === "limit" ? "on" : ""}" title="Hızlı harekette stop limiti dolmayabilir">İkisi limit</button><button data-ttpt="market" class="${X.tpslCfg().mode === "market" ? "on" : ""}">İkisi piyasa</button></div>
+          ${X.tpslCfg().mode === "limit" ? `<span class="sub">SL limit payı</span><input id="tSlOff" inputmode="decimal" style="width:60px" value="${PA.num((U.slLimOff ?? 0.003) * 100, 2)}"><span class="sub">%</span>` : ""}</div>
         <p class="sub">Kayma: piyasa emrinin en kötü dolum fiyatı (orta fiyattan ± %). Maks. spread: alış-satış farkı bunu aşarsa piyasa emri gönderilmez (ince likiditede kötü dolumu önler). GTC: iptal edilene kadar defterde; Post-only: yalnızca yapıcı (anında dolacaksa iptal, düşük ücret); IOC: hemen dolan kısım, kalanı iptal. TP/SL Limit: tetiklenince limit emir girer (TP tetik fiyatında; SL tetiğin "SL limit payı" kadar ötesinde, hızlı harekette dolabilsin). Pay 0 olursa SL tam tetik fiyatında bekler; fiyat hızla geçerse dolmayabilir.</p></details>
       <div class="tauto mt" id="tAutoBox">${autoRow()}</div>
       <div class="row mt" style="gap:6px"><input id="tTp" placeholder="TP: fiyat ya da %" style="flex:1" value="${esc(S.tp || "")}"><input id="tSl" placeholder="SL: fiyat ya da %" style="flex:1" value="${esc(S.sl || "")}"></div>
@@ -104,7 +104,7 @@ PA.tradePanel = (el, markets) => {
       <div class="tq mt"><span class="sub">Short</span>${U.sizes.map(n => `<button class="tqb tqS" data-tgo="0|${n}" ${S.busy ? "disabled" : ""}>${k(n)}</button>`).join("")}</div>
       <div class="row mt" style="gap:6px;align-items:center"><input id="tUsd" inputmode="decimal" placeholder="Özel tutar $" style="width:110px;padding:5px 8px" value="${esc(S.usdTxt || "")}"><button class="tqb tqL" data-tgo="1|x">Long</button><button class="tqb tqS" data-tgo="0|x">Short</button>
         <label class="sub" style="display:flex;gap:4px;align-items:center;margin-left:auto"><input type="checkbox" id="tOne" style="width:auto" ${U.confirm ? "" : "checked"}> onaysız tek tık</label></div>
-      <p class="sub">Tutarlar pozisyon büyüklüğüdür (teminat = tutar ÷ kaldıraç; 10k @ ${lev}x ≈ ${PA.usd(10000 / lev, 0)} teminat). TP/SL "%5" yazarsan giriş fiyatına göre hesaplanır; TP/SL tetiklenince ${U.tpslType === "market" ? "piyasa emriyle" : "limit emirle"} kapanır.</p>
+      <p class="sub">Tutarlar pozisyon büyüklüğüdür (teminat = tutar ÷ kaldıraç; 10k @ ${lev}x ≈ ${PA.usd(10000 / lev, 0)} teminat). TP/SL "%5" yazarsan giriş fiyatına göre hesaplanır; Hyperliquid TP/SL'yi <b>mark fiyatına</b> göre tetikler (son işlem fiyatına değil; kısa iğneler mark'a yansımayabilir). Tetiklenince ${({ mix: "TP limit emirle, SL piyasa emriyle", limit: "ikisi de limit emirle (hızlı harekette SL dolmayabilir!)", market: "ikisi de piyasa emriyle" })[X.tpslCfg().mode]} kapanır.</p>
       ${S.msg ? `<div class="note mt">${S.msg}</div>` : ""}
       ${p ? `<div class="mt"><b>Pozisyon</b> <span class="pill ${p.szi > 0 ? "good" : "bad"}">${p.szi > 0 ? "LONG" : "SHORT"} ${p.lev || ""}x</span>
         ${(() => { const mk = markOf(p, S.book?.bid && S.book?.ask ? (S.book.bid + S.book.ask) / 2 : null), up = p.szi * (mk - p.entry), roe = p.entry && p.lev ? up / (Math.abs(p.szi) * p.entry / p.lev) : p.roe;
@@ -147,7 +147,7 @@ PA.tradePanel = (el, markets) => {
         <tr><td class="neg">Zarar (SL'de)</td><td class="r neg">${v.sl ? `${f(v.sl)} · ${PA.pct(c.slPct, 2)} · −${$(c.loss)}${c.riskEq != null ? ` · hesabın %${PA.num(c.riskEq, 2)}'i` : ""}` : "SL yok"}</td></tr>
         <tr><td class="pos">Kâr (TP'de)</td><td class="r pos">${v.tp ? `${f(v.tp)} · ${PA.pct(c.tpPct, 2)} · +${$(c.gain)}` : "TP yok"}</td></tr>
         <tr><td>Başa baş isabet</td><td class="r">${c.win != null ? `%${PA.num(c.win, 0)} (her ${PA.num(100 / c.win, 1)} işlemden 1'i tutmalı)` : "—"}</td></tr>
-        <tr><td>TP/SL emri</td><td class="r">${U.tpslType === "market" ? "tetiklenince piyasa" : `tetiklenince limit (SL payı %${PA.num((U.slLimOff ?? 0.003) * 100, 2)})`}</td></tr>
+        <tr><td>TP/SL emri (mark fiyatı tetikler)</td><td class="r">${({ mix: "TP limit · SL piyasa", market: "ikisi piyasa", limit: `ikisi limit (SL payı %${PA.num((U.slLimOff ?? 0.003) * 100, 2)})` })[X.tpslCfg().mode]}</td></tr>
         <tr><td>Tahmini ücret</td><td class="r">${$(c.fee)} (giriş + çıkış)</td></tr>
         <tr><td>Tahmini likidasyon</td><td class="r">≈ ${f(c.liq)}${!v.sl && c.liqLoss ? ` · SL yoksa zarar ~${$(c.liqLoss)}` : ""}</td></tr></table>
       ${!v.sl ? '<div class="note warn mt" style="padding:6px 10px">SL yok: zarar likidasyona kadar açık. Seviye planından SL eklemen önerilir.</div>' : ""}
@@ -200,7 +200,7 @@ PA.tradePanel = (el, markets) => {
     } catch (e) { const t = String(e.message || e); say("Hata: " + esc(t) + (/insufficient|margin/i.test(t) && X.dexOf(S.coin) ? " · trade[XYZ]/Entropi için Cüzdanlar → Terminal'de \"Tek teminat\"ı aç ya da USDC aktar." : "")); }
     S.busy = false; refresh();
   }
-  el.addEventListener("click", e => { const tt = e.target.closest("[data-ttpt]"); if (tt) { U.tpslType = tt.dataset.ttpt; saveU(); keep(); render(); return; } });
+  el.addEventListener("click", e => { const tt = e.target.closest("[data-ttpt]"); if (tt) { U.tpslType = tt.dataset.ttpt; U.slVer = 1; saveU(); keep(); render(); return; } });
   el.addEventListener("click", e => { const z = e.target.closest("[data-tpvsize]"); if (z && S.pv) { const v = S.pv; S.pv = null; go(v.buy, +z.dataset.tpvsize); } });
   el.addEventListener("click", e => { if (e.target.closest("[data-tpvno]")) { S.pv = null; render(); } else if (e.target.closest("[data-tpvok]") && S.pv) { const v = S.pv; S.pvOk = true; go(v.buy, v.usd); } });
   el.onclick = async e => {

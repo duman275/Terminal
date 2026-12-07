@@ -234,11 +234,15 @@ X.l1 = async action => { const w = await X.wallet(); const n = nonce(); const si
 X.leverage = async (coin, lev, cross) => { const m = (await X.meta()).coins[coin]; return X.l1({ type: "updateLeverage", asset: m.asset, isCross: !!cross && !m.onlyIso, leverage: Math.round(lev) }); };
 /* TP/SL tetik emri. Varsayılan LİMİT: TP tetik fiyatında limit; SL tetiğin slOff kadar ötesinde limit (hızlı harekette dolabilsin).
    Ayar (Emir ayarları → TP/SL emir türü) "Piyasa" ise tetiklenince piyasa emri (%10 koruma bandı). closeBuy: kapanış emri alış mı. */
-const tpslCfg = () => { try { const u = JSON.parse(localStorage.getItem("pa-hl-ui") || "{}"); return { lim: u.tpslType !== "market", off: u.slLimOff != null ? +u.slLimOff : 0.003 }; } catch { return { lim: true, off: 0.003 }; } };
+/* TP/SL emir türü. Hyperliquid tetiği MARK fiyatına göre verir. Varsayılan "mix": TP limit, SL tetiklenince piyasa
+   (stop limit, fiyat limit payını hızla geçerse dolmaz ve pozisyon açık kalır). "limit"/"market" yalnızca kullanıcı seçerse (slVer 1). */
+const tpslCfg = () => { let u = {}; try { u = JSON.parse(localStorage.getItem("pa-hl-ui") || "{}"); } catch { }
+  const mode = u.tpslType === "market" ? "market" : u.tpslType === "limit" && u.slVer >= 1 ? "limit" : "mix";
+  return { mode, tpLim: mode !== "market", slLim: mode === "limit", lim: mode !== "market", off: u.slLimOff != null ? +u.slLimOff : 0.003 }; };
 X.tpslCfg = tpslCfg;
 function trigOrder(m, px, tpsl, closeBuy, size) {
   const c = tpslCfg(); const t = X.px(px, m.sz);
-  if (!c.lim) return { a: m.asset, b: closeBuy, p: X.wire(X.px(t * (closeBuy ? 1.1 : 0.9), m.sz)), s: X.wire(size), r: true, t: { trigger: { isMarket: true, triggerPx: X.wire(t), tpsl } } };
+  if (!(tpsl === "sl" ? c.slLim : c.tpLim)) return { a: m.asset, b: closeBuy, p: X.wire(X.px(t * (closeBuy ? 1.1 : 0.9), m.sz)), s: X.wire(size), r: true, t: { trigger: { isMarket: true, triggerPx: X.wire(t), tpsl } } };
   const lp = tpsl === "sl" ? X.px(t * (closeBuy ? 1 + c.off : 1 - c.off), m.sz) : t;
   return { a: m.asset, b: closeBuy, p: X.wire(lp), s: X.wire(size), r: true, t: { trigger: { isMarket: false, triggerPx: X.wire(t), tpsl } } };
 }

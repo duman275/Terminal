@@ -123,6 +123,7 @@ function connect() {
       const lbl = { deposit: "Yatırma geldi", withdraw: "Çekim gönderildi", accountClassTransfer: "Hesap içi transfer", send: "USDC transferi", internalTransfer: "USDC transferi", subAccountTransfer: "Alt hesap transferi", spotTransfer: "Spot transfer" }[t.type] || t.type;
       note(`${lbl}: ${amt ? PA.usd(Math.abs(amt), 2) : ""}`, "hl-l-" + x.hash); }
     if (m.channel === "userFills") for (const f of d.fills || []) note(`${f.coin} ${f.dir || (f.side === "B" ? "Alış" : "Satış")}: ${f.sz} @ ${fmtP(+f.px)}${+f.closedPnl ? ` · K/Z ${PA.usd(+f.closedPnl, 2)}` : ""}`, "hl-f-" + f.hash + f.oid);
+    if (m.channel === "userFills" && (d.fills || []).length) PA.hlHist?.refresh?.();
     clearTimeout(A._t); A._t = setTimeout(() => load().then(renderAll), 700); };
   ws.onclose = () => { clearInterval(ws._p); if (A.ws === ws) setTimeout(() => { if (A.ws === ws) connect(); }, 5000); };
 }
@@ -188,13 +189,15 @@ function tpEdit(coin, P1, list) {
 }
 PA.hlTpEdit = tpEdit;
 /* ---- ana ekran: Pozisyonlarım ---- */
+/* kart iki bölüm: üstte pozisyonlar (sık yeniden çizilir), altta işlem geçmişi (hlhist.js, ayrı çizilir) */
+const slot = el => { let m = el.querySelector(":scope > #hlPosMain"); if (!m) { el.innerHTML = '<div id="hlPosMain"></div><div id="hlHist"></div>'; m = el.firstChild; } return m; };
 let renderCard = function () {
   const el = $("#hlPos"); if (!el) return; const u = A.userOf(); const s = A.st;
-  if (!u) { el.hidden = false; el.innerHTML = `<h2 style="margin:0">Pozisyonlarım</h2><p class="sub mt">Hyperliquid hesabının adresini yapıştır (ya da uygulamayı Rabby tarayıcısında aç); bakiye ve pozisyonlar otomatik görünür.</p>
+  if (!u) { el.hidden = false; slot(el).innerHTML = `<h2 style="margin:0">Pozisyonlarım</h2><p class="sub mt">Hyperliquid hesabının adresini yapıştır (ya da uygulamayı Rabby tarayıcısında aç); bakiye ve pozisyonlar otomatik görünür.</p>
     <div class="row mt" style="gap:6px;flex-wrap:nowrap"><input id="hlManual" class="notranslate" placeholder="0x… Hyperliquid adresi" autocomplete="off" style="flex:1"><button class="btn sm" id="hlManualGo">Ekle ve 1. yap</button></div>`; return; } el.hidden = false;
   const P = (s?.positions || []).map(live); const tot = P.reduce((a, p) => a + p.upnl, 0); const ro = !X.agent();
   const C = A.candidates(); const wasOpen = !!el.querySelector("#hlAcctBox")?.open;
-  PA.setHTML(el, `<div class="flex"><h2 style="margin:0">Pozisyonlarım</h2><span class="sub">${ro ? "salt okunur · " : ""}<a href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Hyperliquid'de aç ↗</a></span></div>
+  PA.setHTML(slot(el), `<div class="flex"><h2 style="margin:0">Pozisyonlarım</h2><span class="sub">${ro ? "salt okunur · " : ""}<a href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Hyperliquid'de aç ↗</a></span></div>
     ${s ? `<div class="grid g4 mt"><div class="stat"><div class="k">Hesap değeri (perp + spot)</div><div class="v sm">${PA.usd(s.eq + (s.spotVal ?? s.usdcSpot), 2)}</div><div class="d">perp ${PA.usd(s.eq, 2)} · spot ${PA.usd(s.spotVal ?? s.usdcSpot, 2)}${(s.spotList || []).filter(b => b.usd > 0.01).length ? " (" + s.spotList.filter(b => b.usd > 0.01).map(b => `${PA.num(b.total, 4)} ${esc(b.coin)}`).join(", ") + ")" : ""} · kullanılabilir ${PA.usd(s.avail, 2)}</div></div>
       <div class="stat"><div class="k">Açık K/Z (canlı)</div><div class="v sm ${PA.cls(tot)}">${PA.usd(tot, 2)}</div><div class="d">${P.length} pozisyon${(s.accts || []).length > 1 ? " · " + s.accts.length + " hesap" : ""} · ${PA.big(P.reduce((a, p) => a + Math.abs(p.szi) * p.mark, 0))}</div></div>
       <div class="stat"><div class="k">Kaldıraç (hesap)</div><div class="v sm">${s.eq > 0 ? PA.num(P.reduce((a, p) => a + Math.abs(p.szi) * p.mark, 0) / s.eq, 2) + "x" : "—"}</div><div class="d">pozisyon ÷ hesap değeri</div></div>
@@ -221,7 +224,7 @@ let renderCard = function () {
     ${ro ? '<p class="sub mt">Bu, Cüzdanlar\'daki adresinin Hyperliquid hesabı (salt okunur). İşlem için Cüzdanlar → Hyperliquid işlem terminali → "Terminali kur".</p>' : ""}`);
 }
 const _rc = renderCard;
-renderCard = function () { const el = $("#hlPos"); const was = !!el?.querySelector("#hlAcctBox")?.open; _rc(); if (was) { const d = el?.querySelector("#hlAcctBox"); if (d) d.open = true; } };
+renderCard = function () { const el = $("#hlPos"); const was = !!el?.querySelector("#hlAcctBox")?.open; _rc(); if (was) { const d = el?.querySelector("#hlAcctBox"); if (d) d.open = true; } PA.hlHist?.tick?.(); };
 function renderAll() { renderCard(); if (PA.curTab?.() === "cuzdan") PA.hlTermRender?.(); }
 document.addEventListener("change", e => { if (e.target.id === "hlAcctSel") A.pick(e.target.value); });
 document.addEventListener("click", async e => {

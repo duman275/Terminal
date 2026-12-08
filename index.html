@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="280">
+<meta name="app-version" content="281">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -199,7 +199,20 @@ svg text{fill:var(--muted);font-size:11px;font-family:var(--mono)}
 .seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:var(--panel);color:var(--muted);padding:6px 10px;cursor:pointer}
 .seg button.on{background:var(--accent);color:var(--accent-ink)}
 .seg-sm button{font-size:12px;padding:4px 9px}
-.qtrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.qtrow>.k{width:62px;font-size:13px;color:var(--muted);font-weight:600}.qtgos{gap:10px}.qtgo{flex:1;min-height:58px;border:0;border-radius:12px;color:#fff;font:inherit;font-size:19px;font-weight:800;letter-spacing:.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation}.qtgo small{font-size:12px;font-weight:600;opacity:.9}.qtgo.l{background:#16a34a}.qtgo.s{background:#dc2626}.qtgo:active{transform:scale(.98)}.qtgo.off{opacity:.55}.qtline{font-size:14px;line-height:1.5}@media (max-width:600px){.qtrow>.k{width:100%}.qtrow .seg{max-width:100%}}
+.qthd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.qthd h2{margin:0;font-size:16px}.qthd .sub{font-size:12px}.qtacct{text-align:right;display:flex;flex-direction:column;line-height:1.2}.qtacct b{font-size:15px;font-variant-numeric:tabular-nums}
+.qtbar{display:flex;align-items:center;gap:7px;margin-top:10px;padding:7px 10px;border-radius:10px;background:var(--chip);font-size:13px;font-weight:600;flex-wrap:wrap}.qtbar .sub{font-weight:400;font-size:12px}.qtbar .btn{margin-left:auto}.qtdot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}.qtdot.on{background:var(--good)}.qtdot.warn{background:var(--warn)}
+.qtpin .qtPin{width:92px;margin-left:auto;padding:5px 8px;font-size:14px}.qtpin .btn{margin-left:0}
+.qtchips{display:flex;gap:6px;overflow-x:auto;margin:12px -2px 0;padding:2px;scrollbar-width:none}.qtchips::-webkit-scrollbar{display:none}.qtchips button{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 11px 5px 6px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.qtchips button .cimg,.qtcn .cimg{border-radius:50%}.qtchips button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--ink)}.qtchips .qtmore{padding:5px 11px;color:var(--muted);border-style:dashed}
+.qtcin{display:flex;gap:6px;margin-top:8px}.qtcin input{flex:1;min-width:0}
+.qtpx{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}.qtcn{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px}.qtpx b{font-size:22px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.qtgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.qtgrid label{display:flex;flex-direction:column;gap:2px;background:var(--chip);border-radius:10px;padding:6px 8px 4px;min-width:0}.qtgrid label>span{font-size:11px;color:var(--muted);font-weight:600}.qtSel{appearance:none;-webkit-appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23889' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 2px center;color:var(--ink);font:inherit;font-size:15px;font-weight:700;padding:0 14px 2px 0;width:100%;cursor:pointer;outline-offset:2px}.qtSel option{color:#111;background:#fff}
+.qtstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.qtstats>div{border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;min-width:0}.qtstats span{font-size:11px;color:var(--muted)}.qtstats b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}.qtstats i{font-style:normal;font-size:11px;color:var(--muted)}
+.qtwarn{margin-top:6px;font-size:12px;color:var(--warn);padding-left:8px;border-left:2px solid var(--warn)}
+.qtgos{display:flex;gap:8px;margin-top:12px}.qtgo{flex:1;min-height:50px;border:0;border-radius:12px;color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:manipulation;transition:filter .15s,transform .08s}.qtgo span{font-size:16px;font-weight:800;letter-spacing:.6px}.qtgo small{font-size:11px;font-weight:500;opacity:.85;font-variant-numeric:tabular-nums}.qtgo.l{background:linear-gradient(180deg,#22b35e,#15924a)}.qtgo.s{background:linear-gradient(180deg,#ea4b40,#c8322a)}.qtgo:hover{filter:brightness(1.06)}.qtgo:active{transform:scale(.98)}.qtgo.off{opacity:.45}
+.qtmsg{margin-top:8px;font-size:12.5px;padding:7px 10px;border-radius:10px;background:var(--chip)}.qtmsg.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.qtpos{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}.qtposh{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}.qtposh b{margin-left:auto;font-variant-numeric:tabular-nums}.qtside{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;color:#fff}.qtside.l{background:var(--good)}.qtside.s{background:var(--bad)}.qtposb{display:flex;gap:6px;margin-top:8px}.qtposb button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 4px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.qtdet{margin-top:10px;font-size:13px}.qtdet summary{color:var(--muted);cursor:pointer;font-size:12.5px}.qtdet p{margin:6px 0 0;font-size:11.5px}.qtlv{margin-top:6px}
+@media (max-width:420px){.qtgrid{grid-template-columns:repeat(2,1fr)}}
 
 .coin{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .coin img{border-radius:50%}
@@ -581,7 +594,7 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 @keyframes tsfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.tsbox,#tabSheet{animation:none!important}}
 </style>
-<script src="assets/boot.js?v=280"></script>
+<script src="assets/boot.js?v=281"></script>
 </head>
 <body>
 <div class="wrap">
@@ -1242,70 +1255,70 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 </div>
 <div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
 <div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
-<script src="assets/core.js?v=280"></script>
-<script src="assets/translate.js?v=280"></script>
-<script src="assets/i18n.js?v=280"></script>
-<script src="assets/mode.js?v=280"></script>
-<script src="assets/ui.js?v=280"></script>
-<script src="assets/coinicon.js?v=280"></script>
-<script src="assets/pfcharts.js?v=280"></script>
-<script src="assets/logic.js?v=280"></script>
-<script src="assets/views1.js?v=280"></script>
-<script src="assets/views2.js?v=280"></script>
-<script src="assets/live.js?v=280"></script>
-<script src="assets/flows.js?v=280"></script>
-<script src="assets/strategy.js?v=280"></script>
-<script src="assets/optlive.js?v=280"></script>
-<script src="assets/search.js?v=280"></script>
-<script src="assets/efe.js?v=280"></script>
-<script src="assets/wc.js?v=280"></script>
-<script src="assets/risex.js?v=280"></script>
-<script src="assets/chains.js?v=280"></script>
-<script src="assets/pro.js?v=280"></script>
-<script src="assets/realized.js?v=280"></script>
-<script src="assets/liqmap.js?v=280"></script>
-<script src="assets/aggtape.js?v=280"></script>
-<script src="assets/transfers.js?v=280"></script>
-<script src="assets/metric.js?v=280"></script>
-<script src="assets/livemkt.js?v=280"></script>
-<script src="assets/hype.js?v=280"></script>
-<script src="assets/var.js?v=280"></script>
-<script src="assets/rialto.js?v=280"></script>
-<script src="assets/perpecon.js?v=280"></script>
-<script src="assets/lighter.js?v=280"></script>
-<script src="assets/spx.js?v=280"></script>
-<script src="assets/spx2.js?v=280"></script>
-<script src="assets/spx3.js?v=280"></script>
-<script src="assets/spx4.js?v=280"></script>
-<script src="assets/livechart.js?v=280"></script>
-<script src="assets/optdeep.js?v=280"></script>
-<script src="assets/deeponchain.js?v=280"></script>
-<script src="assets/deepwhales.js?v=280"></script>
-<script src="assets/deepderivs.js?v=280"></script>
-<script src="assets/livederivs.js?v=280"></script>
-<script src="assets/social.js?v=280"></script>
-<script src="assets/agents.js?v=280"></script>
-<script src="assets/newsfeed.js?v=280"></script>
-<script src="assets/localagent.js?v=280"></script>
-<script src="assets/hltrade.js?v=280"></script>
-<script src="assets/hlaccount.js?v=280"></script>
-<script src="assets/hlhist.js?v=280"></script>
-<script src="assets/terminal.js?v=280"></script>
-<script src="assets/autobot.js?v=280"></script>
-<script src="assets/claudebot.js?v=280"></script>
-<script src="assets/quick.js?v=280"></script>
-<script src="assets/levels.js?v=280"></script>
-<script src="assets/asset.js?v=280"></script>
-<script src="assets/sondakika.js?v=280"></script>
-<script src="assets/bistlive.js?v=280"></script>
-<script src="assets/watch.js?v=280"></script>
-<script src="assets/ozel.js?v=280"></script>
-<script src="assets/livedata.js?v=280"></script>
-<script src="assets/ratios.js?v=280"></script>
-<script src="assets/compare.js?v=280"></script>
-<script src="assets/cexflow.js?v=280"></script>
-<script src="assets/gncq.js?v=280"></script>
-<script src="assets/app.js?v=280"></script>
-<script src="assets/backup.js?v=280"></script>
+<script src="assets/core.js?v=281"></script>
+<script src="assets/translate.js?v=281"></script>
+<script src="assets/i18n.js?v=281"></script>
+<script src="assets/mode.js?v=281"></script>
+<script src="assets/ui.js?v=281"></script>
+<script src="assets/coinicon.js?v=281"></script>
+<script src="assets/pfcharts.js?v=281"></script>
+<script src="assets/logic.js?v=281"></script>
+<script src="assets/views1.js?v=281"></script>
+<script src="assets/views2.js?v=281"></script>
+<script src="assets/live.js?v=281"></script>
+<script src="assets/flows.js?v=281"></script>
+<script src="assets/strategy.js?v=281"></script>
+<script src="assets/optlive.js?v=281"></script>
+<script src="assets/search.js?v=281"></script>
+<script src="assets/efe.js?v=281"></script>
+<script src="assets/wc.js?v=281"></script>
+<script src="assets/risex.js?v=281"></script>
+<script src="assets/chains.js?v=281"></script>
+<script src="assets/pro.js?v=281"></script>
+<script src="assets/realized.js?v=281"></script>
+<script src="assets/liqmap.js?v=281"></script>
+<script src="assets/aggtape.js?v=281"></script>
+<script src="assets/transfers.js?v=281"></script>
+<script src="assets/metric.js?v=281"></script>
+<script src="assets/livemkt.js?v=281"></script>
+<script src="assets/hype.js?v=281"></script>
+<script src="assets/var.js?v=281"></script>
+<script src="assets/rialto.js?v=281"></script>
+<script src="assets/perpecon.js?v=281"></script>
+<script src="assets/lighter.js?v=281"></script>
+<script src="assets/spx.js?v=281"></script>
+<script src="assets/spx2.js?v=281"></script>
+<script src="assets/spx3.js?v=281"></script>
+<script src="assets/spx4.js?v=281"></script>
+<script src="assets/livechart.js?v=281"></script>
+<script src="assets/optdeep.js?v=281"></script>
+<script src="assets/deeponchain.js?v=281"></script>
+<script src="assets/deepwhales.js?v=281"></script>
+<script src="assets/deepderivs.js?v=281"></script>
+<script src="assets/livederivs.js?v=281"></script>
+<script src="assets/social.js?v=281"></script>
+<script src="assets/agents.js?v=281"></script>
+<script src="assets/newsfeed.js?v=281"></script>
+<script src="assets/localagent.js?v=281"></script>
+<script src="assets/hltrade.js?v=281"></script>
+<script src="assets/hlaccount.js?v=281"></script>
+<script src="assets/hlhist.js?v=281"></script>
+<script src="assets/terminal.js?v=281"></script>
+<script src="assets/autobot.js?v=281"></script>
+<script src="assets/claudebot.js?v=281"></script>
+<script src="assets/quick.js?v=281"></script>
+<script src="assets/levels.js?v=281"></script>
+<script src="assets/asset.js?v=281"></script>
+<script src="assets/sondakika.js?v=281"></script>
+<script src="assets/bistlive.js?v=281"></script>
+<script src="assets/watch.js?v=281"></script>
+<script src="assets/ozel.js?v=281"></script>
+<script src="assets/livedata.js?v=281"></script>
+<script src="assets/ratios.js?v=281"></script>
+<script src="assets/compare.js?v=281"></script>
+<script src="assets/cexflow.js?v=281"></script>
+<script src="assets/gncq.js?v=281"></script>
+<script src="assets/app.js?v=281"></script>
+<script src="assets/backup.js?v=281"></script>
 </body>
 </html>

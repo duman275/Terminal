@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796698858.3864458,
-    46858.0
+    1796739575.828333,
+    47557.0
    ]
   ],
   "ETH": [
    [
-    1796698858.3864458,
-    1431.1
+    1796739575.828333,
+    1447.0
    ]
   ],
   "SOL": [
    [
-    1796698858.3864458,
-    59.286
+    1796739575.828333,
+    59.75
    ]
   ],
   "HYPE": [
    [
-    1796698858.3864458,
-    58.074
+    1796739575.828333,
+    59.2522
    ]
   ]
  },
@@ -32,11 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://bitcoinmagazine.com/news/malaysias-first-spot-bitcoin-etf-wednesday": 1796100222.305513,
-  "news:https://www.aa.com.tr/tr/dunya/ingiliz-basbakan-burnham-calisma-bakanligi-siber-saldirisinda-yapay-zeka-kullanildigini-soyledi/4143251": 1796100222.305513,
-  "news:https://cointelegraph.com/news/mercado-bitcoin-restores-trading-services-49m-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796100222.305513,
-  "news:https://www.coindesk.com/business/2026/11/28/bybit-s-usd1-4-billion-hack-postmortem-is-ready-you-won-t-get-to-see-it": 1796100222.305513,
-  "news:https://cointelegraph.com/news/cosmos-hub-validators-halt-blockchain-to-patch-security-flaw?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796100222.305513,
   "news:https://bitcoinmagazine.com/news/abu-dhabi-exchange-bitcoin-etf-gbtc": 1796168897.6326752,
   "news:https://www.aa.com.tr/tr/dunya/kanada-basbakani-carney-hukumet-aglarina-siber-saldirilarda-bazi-verilerin-ele-gecirildigini-acikladi/4144337": 1796168897.6326752,
   "news:https://www.theblock.co/news/regulation/2026-12-01-binance-dusts-thousands-bitcoin-addresses-court-orders-tied-6-4-billion-hack-448314": 1796168897.6326752,
@@ -107,7 +102,12 @@
   "news:https://www.bloomberght.com/lg-energy-solution-siber-saldirinin-ardindan-uretime-yeniden-basladi-3796992": 1796698858.3864458,
   "news:https://cointelegraph.com/news/bitcoin-regains-ground-investors-weigh-quantum-risks-fed-decision?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796698858.3864458,
   "news:https://decrypt.co/384761/nestle-probes-breach-hackers-demand-80-million-bitcoin-monero": 1796698858.3864458,
-  "news:https://www.cnbc.com/2026/12/08/state-department-cybersecurity-hack.html": 1796698858.3864458
+  "news:https://www.cnbc.com/2026/12/08/state-department-cybersecurity-hack.html": 1796698858.3864458,
+  "news:https://www.aa.com.tr/tr/dunya/avustralyada-posta-sirketine-yonelik-siber-saldirida-5-milyondan-fazla-kisinin-verileri-calindi/4151769": 1796739575.828333,
+  "news:https://www.aa.com.tr/tr/dunya/avustralyada-buyuk-perakende-sirketi-siber-saldirinin-ardindan-cevrim-ici-alisverisi-askiya-aldi/4151543": 1796739575.828333,
+  "news:https://www.bloomberght.com/siber-saldirilar-gundemden-dusmuyor-iste-son-donemin-one-cikan-ornekleri-3797055": 1796739575.828333,
+  "news:https://www.bloomberght.com/abd-disisleri-bakanligi-nin-kuresel-odeme-sistemine-siber-saldiri-3797019": 1796739575.828333,
+  "news:https://cointelegraph.com/news/qivalis-euro-stablecoin-rollout-ethereum-partners?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796739575.828333
  },
  "x": {
   "intocryptoverse": {
@@ -118,19 +118,19 @@
    "ok": 1796168897.6326752,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1796649101.2394633
+   "errAt": 1796739575.828333
   },
   "BobLoukas": {
    "ok": 1796610716.6828785,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1796649101.2394633
+   "errAt": 1796739575.828333
   },
   "efebulduk": {
    "ok": 1796610716.6828785,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1796698858.3864458
+   "errAt": 1796739575.828333
   },
   "Efloud": {
    "ok": 1796610716.6828785,
@@ -148,16 +148,17 @@
    "ok": 1796610716.6828785,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1796698858.3864458
+   "errAt": 1796739575.828333
   }
  },
- "lastRun": "2026-12-08T03:02:13+00:00",
+ "lastRun": "2026-12-08T14:21:02+00:00",
  "lastSent": [
   "Haber · Hack, Jeopolitik",
-  "Haber · BTC, Makro, ETF",
-  "Haber · BTC, Hack",
-  "Haber · Hack",
-  "2 saatlik haber raporu: 23 haber, ton karışık"
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "Haber · ETH, Listeleme, Döviz",
+  "2 saatlik haber raporu: 79 haber, ton karışık"
  ],
- "xrr": 1
+ "xrr": 4
 }

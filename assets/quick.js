@@ -9,7 +9,7 @@ const ld = () => { try { return JSON.parse(localStorage.getItem(K) || "{}"); } c
 const Q = { cfg: { coin: "BTC", usd: 25, lev: 5, sl: 3, rr: 3, ...ld() }, px: {}, S: null, sAt: 0, busy: false, msg: null };
 const save = () => { try { localStorage.setItem(K, JSON.stringify(Q.cfg)); } catch { } };
 const ui = () => { try { return JSON.parse(localStorage.getItem("pa-hl-ui") || "{}"); } catch { return {}; } };
-const COINS = ["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE"];
+const COINS = ["BTC", "ETH", "SOL", "HYPE"];
 const SIZES = [12, 25, 50, 100, 250, 500];
 const LEVS = [1, 2, 3, 5, 10, 20];
 const SLS = [[0, "Yok"], [1, "%1"], [2, "%2"], [3, "%3"], [5, "%5"], [8, "%8"]];

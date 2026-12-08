@@ -9,8 +9,9 @@
 "use strict";
 (() => {
 const { $, esc } = PA;
-const COINS = ["BTC", "ETH", "SOL", "HYPE", "VAR"];
-const DEC = { BTC: 2, ETH: 1, SOL: 0, HYPE: 0, VAR: 0 };
+const COINS = ["BTC", "ETH", "SOL", "HYPE", "USD", "VAR"];
+const NAME = c => c === "USD" ? "USDT+USDC" : c;
+const DEC = { BTC: 2, ETH: 1, SOL: 0, HYPE: 0, VAR: 0, USD: 0 };
 const KEY = "pa-cf-coin";
 const F = PA.cflow = { coin: (() => { try { return localStorage.getItem(KEY) || "BTC"; } catch { return "BTC"; } })(),
   res: null, resAt: 0, book: null, bookAt: 0, idx: {}, ent: {}, eidx: {}, wal: {}, px: {}, pxAt: 0, L: {}, dirty: true, raf: 0, stopT: 0 };
@@ -21,7 +22,8 @@ const usd = (v, c) => F.px[c] ? PA.big(v * F.px[c]) : "";
 const tUTC = t => new Date(t).toISOString().slice(11, 19);
 const norm = (c, a) => c === "BTC" || c === "SOL" ? a : String(a || "").toLowerCase();
 const lab = (c, a) => { const k = norm(c, a); const ex = F.idx[c]?.get(k); if (ex) return { n: ex, k: "ex" }; const en = F.eidx[c]?.get(k); return en ? { n: en, k: "ent" } : null; };
-const BIGKEY = "pa-cf-big";
+const BIGKEY = "pa-cf-big", NTFKEY = "pa-cf-ntf";
+const ntfTh = () => { try { return +localStorage.getItem(NTFKEY) || 0; } catch { return 0; } };
 const st = c => F.L[c] || (F.L[c] = { blocks: [], since: Date.now(), tin: 0, tout: 0, ex: {}, err: "", src: "", last: 0, bal: {}, busy: false });
 
 /* ---------- veri dosyaları ---------- */
@@ -29,7 +31,7 @@ async function loadFiles() {
   const now = Date.now();
   if (now - F.resAt > 10 * 60e3) { try { F.res = await PA.getJSON("data/cexflow.json?t=" + Math.floor(now / 600e3)); F.resAt = now; F.dirty = true; } catch { F.resAt = now - 8 * 60e3; } }
   if (now - F.bookAt > 6 * 3600e3) {
-    try { const b = await PA.getJSON("data/cexbook.json?t=" + Math.floor(now / 3600e3)); F.book = b.book || {}; F.bookAt = now; F.ent = b.ent || {}; F.wal = b.wal || {};
+    try { const b = await PA.getJSON("data/cexbook.json?t=" + Math.floor(now / 3600e3)); F.book = b.book || {}; if (F.book.ETH) F.book.USD = F.book.ETH; F.bookAt = now; F.ent = b.ent || {}; F.wal = b.wal || {};
       F.idx = {}; for (const [c, m] of Object.entries(F.book)) { const ix = F.idx[c] = new Map(); for (const [ex, lst] of Object.entries(m)) for (const a of lst) ix.set(norm(c, a), ex); }
       F.eidx = {}; for (const [c, l] of Object.entries(F.ent)) { const ix = F.eidx[c] = new Map(); for (const e of l) for (const a of e.a) ix.set(norm(c, a), e.n); }
       F.dirty = true;
@@ -38,7 +40,7 @@ async function loadFiles() {
 async function loadPx() {
   if (Date.now() - F.pxAt < 30e3) return; F.pxAt = Date.now();
   try { const [m, c] = await PA.hlCtx(null, 15e3); m.universe.forEach((u, i) => { if (["BTC", "ETH", "SOL", "HYPE"].includes(u.name)) F.px[u.name] = +(c[i]?.markPx || 0); }); } catch { }
-  const v = PA.varLive?.(); if (v?.px) F.px.VAR = +v.px;
+  const v = PA.varLive?.(); if (v?.px) F.px.VAR = +v.px; F.px.USD = 1;
 }
 
 /* ---------- bir işlemin / bloğun borsa akışı ---------- */
@@ -57,15 +59,17 @@ let bigSave = 0;
 function pushBig(c, ev) {
   const l = big[c] || (big[c] = []); if (l.some(x => x.id === ev.id)) return;
   l.push(ev); l.sort((a, b) => b.t - a.t); l.length = Math.min(l.length, 40); F.dirty = true;
+  const th = ntfTh(), u = ev.v * (F.px[c] || 0);
+  if (th && u >= th && Date.now() - ev.t < 30 * 60e3) PA.notify?.("cf:" + ev.id, `${NAME(c)} ${ev.m ? (ev.m === "mint" ? "basıldı" : "yakıldı") : "büyük transfer"}: ${PA.big(u)}`, `${ev.f || (ev.m ? "" : "bilinmeyen")} → ${ev.to || (ev.m ? "" : "bilinmeyen")}`.replace(/^ → | → $/g, ""), 24);
   clearTimeout(bigSave); bigSave = setTimeout(() => { try { localStorage.setItem(BIGKEY, JSON.stringify(big)); } catch { } }, 2000);
 }
 /* eşik (USD): borsa ya da kurum içeren transfer ≥ 1 Mn $ (kurum ≥ 250 Bin $); sahibi bilinmeyen iki cüzdan arası ≥ 10 Mn $ (BTC) / 5 Mn $ */
-const MINC = { BTC: 20, ETH: 700, SOL: 7000, HYPE: 20000, VAR: 1e9 };   // fiyat gelmeden önceki yedek eşik (~1 Mn $)
+const MINC = { BTC: 20, ETH: 700, SOL: 7000, HYPE: 20000, VAR: 1e9, USD: 1e6 };   // fiyat gelmeden önceki yedek eşik (~1 Mn $)
 function bigCheck(c, id, v, from, to, t, addr) {
   if (from && to && from.n === to.n) return;   // aynı borsa / kurum içi aktarım
   const px = F.px[c], u = px ? v * px : v / MINC[c] * 1e6;
   const ent = from?.k === "ent" || to?.k === "ent", ex = from?.k === "ex" || to?.k === "ex";
-  const need = ent ? 2.5e5 : ex ? 1e6 : 5e6;
+  const need = ent ? 2.5e5 : ex ? 1e6 : c === "USD" ? 2e7 : 5e6;
   if (u >= need) pushBig(c, { id, t, v, f: from?.n || "", fk: from?.k || "", to: to?.n || "", tk: to?.k || "", a: addr ? 1 : 0 });
 }
 function addBlock(c, b) {   // b: {h, t, n, tx:[{id, ex:{borsa:net}}], src}
@@ -166,6 +170,46 @@ async function btcBal() {
     F.dirty = true; } else S.wbErr = "mempool.space adres sorgusu yanıt vermedi";
   S.wbBusy = false;
 }
+/* ---------- USDT + USDC (Ethereum): Transfer / Issue / Redeem olayları, her yeni blok ---------- */
+const STB = { "0xdac17f958d2ee523a2206206994597c13d831ec7": "USDT", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "USDC" };
+const T_TR = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef", T_IS = "0xcb8241adb0c3fdb35b70c24ce35c5eb0c17af7431c99f827d44a445ca624176a", T_RD = "0x702d5967f45f6513a38ffc42d6ba9bf230bd40e8f53b16363c7eb4fd2deb9a44";
+const ZERO = "0x0000000000000000000000000000000000000000";
+let usdHead = 0;
+async function usdTick() {
+  const S = st("USD"); if (S.busy) return; S.busy = true;
+  try { const head = parseInt(await ethCall("eth_blockNumber", []), 16); let from = usdHead ? usdHead + 1 : head - 3; if (head - from > 5) from = head - 5;
+    if (from <= head) {
+      const logs = await ethCall("eth_getLogs", [{ fromBlock: "0x" + from.toString(16), toBlock: "0x" + head.toString(16), address: Object.keys(STB), topics: [[T_TR, T_IS, T_RD]] }]);
+      const by = {}; for (const l of logs || []) (by[parseInt(l.blockNumber, 16)] = by[parseInt(l.blockNumber, 16)] || []).push(l);
+      for (let n = from; n <= head; n++) { const L = by[n] || []; const tx = []; let t = 0;
+        for (const l of L) { if (l.blockTimestamp) t = parseInt(l.blockTimestamp, 16) * 1000; const tk = STB[l.address.toLowerCase()]; const v = Number(BigInt(l.data.slice(0, 66))) / 1e6; if (!(v > 0)) continue;
+          const id = l.transactionHash + ":" + parseInt(l.logIndex, 16);
+          if (l.topics[0] === T_IS || l.topics[0] === T_RD) { mintEv(S, l.topics[0] === T_IS ? "mint" : "burn", v, tk, l.transactionHash, t); continue; }
+          const fr = "0x" + l.topics[1].slice(26), to = "0x" + l.topics[2].slice(26);
+          if (fr === ZERO || to === ZERO) { mintEv(S, fr === ZERO ? "mint" : "burn", v, tk, l.transactionHash, t); continue; }
+          const ex = txFlows("USD", [[fr, v]], [[to, v]]); if (ex) tx.push({ id: l.transactionHash, ex });
+          if (v >= 2.5e5) bigCheck("USD", id, v, lab("USD", fr), lab("USD", to), t || Date.now()); }
+        addBlock("USD", { h: n, t: t || Date.now(), n: L.length, tx, src: "Ethereum" }); }
+      usdHead = head; }
+    S.err = ""; S.src = "Ethereum · " + new URL(ETH_RPC[ethRi]).host; } catch (e) { S.err = "Ethereum RPC: " + (e.message || e); F.dirty = true; }
+  S.busy = false;
+}
+function mintEv(S, k, v, tk, hash, t) {
+  S.mint = S.mint || { mint: 0, burn: 0 }; S.mint[k] += v; F.dirty = true;
+  if (v >= 1e6) pushBig("USD", { id: hash + ":" + k, t: t || Date.now(), v, f: k === "mint" ? tk + " basımı" : "", to: k === "burn" ? tk + " yakımı" : "", m: k });
+}
+/* USDT + USDC bakiyeleri: toplu balanceOf (60 sn) */
+async function usdBal() {
+  const S = st("USD"); const lst = [...Object.values(F.book?.ETH || {}).flat(), ...(F.ent.USD || []).flatMap(e => e.a)]; if (!lst.length || S.wbBusy) return; S.wbBusy = true;
+  try { const calls = []; for (const a of lst) for (const tk of Object.keys(STB)) calls.push([a, tk]); const out = {};
+    for (let i = 0; i < calls.length; i += 100) { const part = calls.slice(i, i + 100);
+      const r = await fetch(ETH_RPC[0], { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
+        body: JSON.stringify(part.map(([a, tk], j) => ({ jsonrpc: "2.0", id: j, method: "eth_call", params: [{ to: tk, data: "0x70a08231" + a.slice(2).toLowerCase().padStart(64, "0") }, "latest"] }))) }).then(r => r.json());
+      if (!Array.isArray(r)) throw new Error("toplu istek reddedildi");
+      r.forEach(x => { if (x.result && x.result.length > 2) { const a = part[x.id][0]; out[a] = (out[a] || 0) + Number(BigInt(x.result)) / 1e6; } }); }
+    S.wb = out; S.wbT = Date.now(); if (!S.wbBase) S.wbBase = out; F.dirty = true; } catch (e) { S.wbErr = String(e.message || e); }
+  S.wbBusy = false;
+}
 /* Solana: resmi RPC tek istekte 100 adres; olmazsa publicnode (istek başına en çok 10 adres, 3 paralel) */
 const SOL_RPC = [["https://api.mainnet-beta.solana.com", 100], ["https://solana-rpc.publicnode.com", 10]]; let solRi = 0;
 const solGet = async (u, part) => { const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
@@ -203,10 +247,10 @@ let timer = 0;
 function start() {
   clearTimeout(F.stopT); if (timer) return;
   const tick = async () => { if (!on()) return; await loadFiles(); loadPx();
-    const c = F.coin; if (c === "BTC") btcStart(); else if (c === "ETH") ethTick(); else if (c === "SOL") solTick(); else if (c === "HYPE") hypeTick(); };
+    const c = F.coin; if (c === "BTC") btcStart(); else if (c === "ETH") ethTick(); else if (c === "SOL") solTick(); else if (c === "HYPE") hypeTick(); else if (c === "USD") usdTick(); };
   tick(); let n = 0;
   timer = setInterval(() => { if (!on()) return; n++; const c = F.coin;
-    if (c === "ETH" && n % 4 === 0) ethTick(); if (c === "ETH" && (n % 60 === 3 || !st("ETH").wbT) && n % 5 === 3) ethBal(); if (c === "SOL" && n % 15 === 0) solTick(); if (c === "HYPE" && n % 20 === 0) hypeTick(); if (c === "BTC") { btcSock(); if (n % 180 === 5 || (!st("BTC").wbT && n % 20 === 5)) btcBal(); }
+    if (c === "ETH" && n % 4 === 0) ethTick(); if (c === "USD" && n % 6 === 0) usdTick(); if (c === "USD" && (n % 60 === 7 || (!st("USD").wbT && n % 10 === 7))) usdBal(); if (c === "ETH" && (n % 60 === 3 || !st("ETH").wbT) && n % 5 === 3) ethBal(); if (c === "SOL" && n % 15 === 0) solTick(); if (c === "HYPE" && n % 20 === 0) hypeTick(); if (c === "BTC") { btcSock(); if (n % 180 === 5 || (!st("BTC").wbT && n % 20 === 5)) btcBal(); }
     if (n % 60 === 0) { loadFiles(); loadPx(); } if (F.dirty) draw(); }, 1000);
 }
 function stop() { clearInterval(timer); timer = 0; if (btcWs) { const w = btcWs; btcWs = null; try { w.close(); } catch { } } }
@@ -227,6 +271,10 @@ function cell(v, c, base) { if (v == null) return '<td class="r sub">—</td>'; 
 function resVerdict(c, t) {
   const p = (x) => t.now ? (x / (t.now - x) * 100) : 0; const f = v => (v > 0 ? "+" : "") + PA.num(v, 2) + "%";
   const d7 = p(t.d7), d30 = p(t.d30);
+  if (c === "USD") return (d30 > 2 ? "30 günde borsalardaki stabil para (USDT+USDC) <b>arttı</b> (" + f(d30) + "): kenarda bekleyen alım gücü büyüyor, genelde olumlu." :
+    d30 < -2 ? "30 günde borsalardaki stabil para <b>azaldı</b> (" + f(d30) + "): alım gücü borsalardan çekiliyor (ya da coine dönüştü), genelde olumsuz." :
+    "30 günde borsalardaki stabil para yatay (" + f(d30) + ").") + (Math.sign(t.d7) !== Math.sign(t.d30) && Math.abs(d7) > 0.5 ? ` Son 7 gün ters yönde (${f(d7)}).` : "") +
+    ' <span class="sub">Stabil parada renkler terstir: borsaya giriş = alım gücü (yeşil), çıkış = kırmızı.</span>';
   const tr = d30 > 2 ? "30 günde borsalardaki " + c + " belirgin <b>arttı</b> (" + f(d30) + "): satılmaya hazır arz büyüyor, genelde olumsuz." :
     d30 < -2 ? "30 günde borsalardaki " + c + " belirgin <b>azaldı</b> (" + f(d30) + "): coinler cüzdanlara çekiliyor, genelde olumlu (birikim)." :
     "30 günde rezerv yatay (" + f(d30) + "): belirgin birikim ya da dağıtım yok.";
@@ -240,7 +288,7 @@ function drawRes(c) {
   const t = Math.max(...rows.map(r => r.t)) * 1000;
   PA.setHTML(el, `<div class="statgrid">
       <div class="stat"><div class="k">Toplam borsa rezervi</div><div class="v">${nfmt(tot.now, c)} ${c}</div><div class="sub">${usd(tot.now, c)} · ${rows.length} borsa</div></div>
-      <div class="stat"><div class="k">24 saat net</div><div class="v ${PA.cls(-tot.d1)}">${sgn(tot.d1, c)}</div><div class="sub">${tot.d1 > 0 ? "borsalara giriş (satış baskısı olabilir)" : "borsalardan çıkış (birikim)"} · ${usd(Math.abs(tot.d1), c)}</div></div>
+      <div class="stat"><div class="k">24 saat net</div><div class="v ${PA.cls(-tot.d1)}">${sgn(tot.d1, c)}</div><div class="sub">${c === "USD" ? (tot.d1 > 0 ? "borsalara stabil para girişi (alım gücü)" : "borsalardan stabil para çıkışı") : tot.d1 > 0 ? "borsalara giriş (satış baskısı olabilir)" : "borsalardan çıkış (birikim)"} · ${usd(Math.abs(tot.d1), c)}</div></div>
       <div class="stat"><div class="k">7 gün net</div><div class="v ${PA.cls(-tot.d7)}">${sgn(tot.d7, c)}</div><div class="sub">${usd(Math.abs(tot.d7), c)}</div></div>
       <div class="stat"><div class="k">30 gün net</div><div class="v ${PA.cls(-tot.d30)}">${sgn(tot.d30, c)}</div><div class="sub">${usd(Math.abs(tot.d30), c)}</div></div>
     </div>
@@ -248,7 +296,7 @@ function drawRes(c) {
     <div class="scroll mt"><table class="tbl"><thead><tr><th>Borsa</th><th class="r">Rezerv</th><th class="r">24 sa</th><th class="r">7 gün</th><th class="r">30 gün</th><th class="r" title="Bu sayfayı açtığından beri zincirde görülen net akış (yalnızca adresi bilinen borsalar)">Canlı (oturum)</th><th>30 gün</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td>${PA.exDot(r.n)}<b>${esc(r.n)}</b></td><td class="r">${nfmt(r.now, c)}<div class="sub">${usd(r.now, c)}</div></td>${cell(r.d1, c, r.now)}${cell(r.d7, c, r.now)}${cell(r.d30, c, r.now)}${r.live == null ? '<td class="r sub">—</td>' : cell(r.live, c)}<td>${PA.spark(r.ser, 80, 22)}</td></tr>`).join("")}
     </tbody></table></div>
-    <p class="sub">Rezerv: DefiLlama borsa takibi (borsaların açıkladığı ve etiketlenmiş cüzdanlar) · son ölçüm ${new Date(t).toISOString().slice(0, 16).replace("T", " ")} UTC.${c === "ETH" ? " ETH = yerel ETH + sarılı ETH (tüm zincirler)." : ""} Kırmızı = borsaya net giriş, yeşil = borsadan net çıkış.</p>`);
+    <p class="sub">Rezerv: DefiLlama borsa takibi (borsaların açıkladığı ve etiketlenmiş cüzdanlar) · son ölçüm ${new Date(t).toISOString().slice(0, 16).replace("T", " ")} UTC.${c === "ETH" ? " ETH = yerel ETH + sarılı ETH (tüm zincirler)." : c === "USD" ? " USDT + USDC + USDT0 + FDUSD, tüm zincirler." : ""} ${c === "USD" ? "Yeşil = borsaya stabil para girişi, kırmızı = çıkış." : "Kırmızı = borsaya net giriş, yeşil = borsadan net çıkış."}</p>`);
   const ch = $("#cfChart"); if (ch) { const ser = {}; for (const r of F.res.cex) { const s = r.tok?.[c]; if (!s) continue; for (const [d, v] of s) { const k = d >= (r.tok[c].at(-1)[0]) ? "now" : d; ser[k] = (ser[k] || 0) + v; } }
     const pts = Object.entries(ser).filter(([k]) => k !== "now").map(([k, v]) => [+k * 1000, v]).sort((a, b) => a[0] - b[0]); if (ser.now) pts.push([t, ser.now]);
     if (pts.length > 2) PA.lineChart(ch, [{ name: c + " rezervi", color: "#f97316", w: 2, data: pts }], { fmt: v => PA.bigN(v), hfmt: v => nfmt(v, c) + " " + c, hover: true, h: 180, label: "Toplam borsa rezervi" }); }
@@ -257,7 +305,7 @@ function drawLive(c) {
   const el = $("#cfLive"); if (!el) return; const S = st(c);
   if (c === "VAR") { el.innerHTML = '<p class="sub">VAR canlı akışı TGE sonrası açılır: borsaların VAR cüzdanları belli olunca adres defterine eklenir.</p>'; return; }
   const nAddr = Object.values(F.book?.[c] || {}).reduce((s, l) => s + l.length, 0); const exs = Object.keys(F.book?.[c] || {});
-  const how = { BTC: "Her yeni Bitcoin bloğundaki tüm işlemler taranır (~10 dk'da bir blok).", ETH: "Her Ethereum bloğundaki (12 sn) ETH aktarımları taranır.", SOL: "Borsa adreslerinin bakiyesi 15 sn'de bir okunur; değişim = net akış.", HYPE: "Borsa adreslerinin HyperCore spot HYPE bakiyesi 20 sn'de bir okunur; değişim = net akış." }[c];
+  const how = { BTC: "Her yeni Bitcoin bloğundaki tüm işlemler taranır (~10 dk'da bir blok).", ETH: "Her Ethereum bloğundaki (12 sn) ETH aktarımları taranır.", SOL: "Borsa adreslerinin bakiyesi 15 sn'de bir okunur; değişim = net akış.", HYPE: "Kurum cüzdanlarının HyperCore spot HYPE bakiyesi 20 sn'de bir okunur; değişim = net akış.", USD: "Ethereum'daki her yeni bloğun USDT ve USDC aktarımları ile basım/yakım olayları taranır (Tron ve diğer zincirler dahil değil)." }[c];
   const net = S.tin - S.tout; const mins = Math.max(1, Math.round((Date.now() - S.since) / 60e3));
   const blocks = S.blocks.slice(0, 25);
   const exNet = Object.entries(S.ex).map(([k, v]) => [k, v.in - v.out, v]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
@@ -268,6 +316,7 @@ function drawLive(c) {
       <div class="stat"><div class="k">Giriş (${mins} dk)</div><div class="v neg">${nfmt(S.tin, c)}</div><div class="sub">${usd(S.tin, c)}</div></div>
       <div class="stat"><div class="k">Çıkış (${mins} dk)</div><div class="v pos">${nfmt(S.tout, c)}</div><div class="sub">${usd(S.tout, c)}</div></div>
       <div class="stat"><div class="k">Net</div><div class="v ${PA.cls(-net)}">${sgn(net, c)}</div><div class="sub">${net > 0 ? "net giriş" : net < 0 ? "net çıkış" : "—"}</div></div>
+      ${c === "USD" ? `<div class="stat"><div class="k">Basılan / yakılan (${mins} dk)</div><div class="v"><span style="color:var(--good)">+${PA.bigN(S.mint?.mint || 0)}</span> / <span style="color:var(--bad)">−${PA.bigN(S.mint?.burn || 0)}</span></div><div class="sub">yeni basım = piyasaya yeni para</div></div>` : ""}
       <div class="stat"><div class="k">Taranan ${c === "SOL" || c === "HYPE" ? "okuma" : "blok"}</div><div class="v">${S.blocks.length}</div><div class="sub">${esc(S.src || "")}</div></div>
     </div>
     ${exNet.length ? `<div class="mt">${exNet.map(([k, n, v]) => `<span class="pill ${n > 0 ? "bad" : n < 0 ? "good" : ""}" title="giriş ${nfmt(v.in, c)} · çıkış ${nfmt(v.out, c)}">${esc(k)} ${sgn(n, c)}</span>`).join(" ")}</div>` : ""}
@@ -281,6 +330,9 @@ function drawLive(c) {
 /* bir işlemin anlamı */
 function meaning(x, c, bal) {
   const e = Object.entries(x.ex).filter(([, v]) => v); const pos = e.filter(([, v]) => v > 0), neg = e.filter(([, v]) => v < 0);
+  if (c === "USD") { if (pos.length && neg.length) return `<b>borsalar arası aktarım</b> (${esc(neg[0][0])} → ${esc(pos[0][0])})`;
+    if (pos.length) return `<b>${esc(pos[0][0])}'a stabil para yatırma</b>: coin almak ya da teminat için → alım gücü artar`;
+    if (neg.length) return `<b>${esc(neg[0][0])}'tan stabil para çekme</b>: kâr alma sonrası çıkış, DeFi ya da saklama → borsadaki alım gücü azalır`; return ""; }
   if (bal) return pos.length ? `${esc(pos[0][0])} cüzdanının bakiyesi arttı: borsaya ${c} geldi (yatırma ya da borsanın kendi cüzdanları arası aktarım)` : `${esc(neg[0][0])} cüzdanından ${c} çıktı (müşteri çekimi ya da borsa içi aktarım)`;
   if (pos.length && neg.length) return `<b>borsalar arası aktarım</b> (${esc(neg[0][0])} → ${esc(pos[0][0])}): piyasa etkisi zayıf`;
   if (pos.length) return `<b>${esc(pos[0][0])} borsasına yatırma</b>: genelde satmak ya da teminat için yapılır → olası satış baskısı`;
@@ -292,14 +344,15 @@ function liveVerdict(c, S) {
   const r = net / tot, u = Math.abs(net) * (F.px[c] || 0);
   const big = u > 5e6 ? "büyük" : u > 1e6 ? "orta" : "küçük";
   if (Math.abs(r) < 0.15) return `Giriş ve çıkış dengeli: belirgin bir yön yok.`;
+  if (c === "USD") return net > 0 ? `Borsalara <b>net stabil para girişi</b> (${big}, ${usd(net, c)}): alım gücü artıyor; genelde olumlu.` : `Borsalardan <b>net stabil para çıkışı</b> (${big}, ${usd(-net, c)}): borsadaki alım gücü azalıyor.`;
   return net > 0 ? `Borsalara <b>net giriş</b> (${big}, ${usd(net, c)}): satılabilir arz artıyor; kısa vadede satış baskısı ihtimali.`
     : `Borsalardan <b>net çıkış</b> (${big}, ${usd(-net, c)}): coin cüzdanlara çekiliyor; arz azalır, genelde birikim işareti.`;
 }
-const link = (c, x) => { const id = String(x.id || ""); const short = id.slice(0, 8) + "…" + id.slice(-4);
-  const u = x.addr ? { SOL: "https://solscan.io/account/", HYPE: "https://app.hyperliquid.xyz/explorer/address/" }[c] : { BTC: "https://mempool.space/tx/", ETH: "https://etherscan.io/tx/" }[c];
+const link = (c, x) => { const id = String(x.id || "").split(":")[0]; const short = id.slice(0, 8) + "…" + id.slice(-4);
+  const u = x.addr ? { SOL: "https://solscan.io/account/", HYPE: "https://app.hyperliquid.xyz/explorer/address/" }[c] : { BTC: "https://mempool.space/tx/", ETH: "https://etherscan.io/tx/", USD: "https://etherscan.io/tx/" }[c];
   return u ? `<a href="${esc(u + id)}" target="_blank" rel="noopener">${esc(short)}</a>` : esc(short); };
-const exLink = (c, a) => ({ BTC: "https://mempool.space/address/", ETH: "https://etherscan.io/address/", SOL: "https://solscan.io/account/", HYPE: "https://app.hyperliquid.xyz/explorer/address/" }[c] || "") + a;
-const balOf = c => { const S = st(c); return c === "BTC" || c === "ETH" ? [S.wb, S.wbBase, c === "BTC" ? S.wbT : S.wbT] : [S.bal, S.base, S.last]; };
+const exLink = (c, a) => ({ BTC: "https://mempool.space/address/", ETH: "https://etherscan.io/address/", USD: "https://etherscan.io/address/", SOL: "https://solscan.io/account/", HYPE: "https://app.hyperliquid.xyz/explorer/address/" }[c] || "") + a;
+const balOf = c => { const S = st(c); return c === "BTC" || c === "ETH" || c === "USD" ? [S.wb, S.wbBase, c === "BTC" ? S.wbT : S.wbT] : [S.bal, S.base, S.last]; };
 function drawWal(c) {
   const el = $("#cfWal"); if (!el) return; const S = st(c);
   if (c === "VAR") { el.innerHTML = '<p class="sub">TGE sonrası.</p>'; return; }
@@ -308,7 +361,7 @@ function drawWal(c) {
   if (!lst.length) { el.innerHTML = `<p class="sub">${c === "HYPE" ? "Tier-1 borsaların HyperCore HYPE cüzdanları herkese açık değil (Bybit ~2,8 Mn HYPE tutuyor ama adresleri yayımlanmıyor). HYPE için kurum cüzdanları aşağıda." : S.wbErr ? esc(S.wbErr) : "Cüzdan bakiyeleri okunuyor…"}</p>`; return; }
   const by = {}; for (const [a, v] of lst) { const ex = ix.get(norm(c, a)); (by[ex] = by[ex] || { s: 0, n: 0, l: [], d: 0 }); by[ex].s += v; by[ex].n++; by[ex].l.push([a, v]); if (base && a in base) by[ex].d += v - base[a]; }
   const rows = Object.entries(by).sort((a, b) => b[1].s - a[1].s); const tot = rows.reduce((s, [, v]) => s + v.s, 0);
-  const every = { BTC: "3 dk", ETH: "60 sn", SOL: "15 sn", HYPE: "20 sn" }[c];
+  const every = { BTC: "3 dk", ETH: "60 sn", SOL: "15 sn", HYPE: "20 sn", USD: "60 sn" }[c];
   PA.setHTML(el, `<p class="sub">Tier-1 borsaların adresi herkesçe bilinen cüzdanlarının şu anki bakiyesi (zincirden, ${every}'da bir${c === "BTC" ? "; her borsanın en büyük 20 cüzdanı" : ""}). Toplam rezervin bir kısmıdır.${t ? ` Son okuma ${tUTC(t)} UTC.` : ""}</p>
     <div class="statgrid"><div class="stat"><div class="k">İzlenen borsa cüzdanlarında</div><div class="v">${nfmt(tot, c)} ${c}</div><div class="sub">${usd(tot, c)} · ${lst.length} cüzdan</div></div></div>
     <div class="scroll mt"><table class="tbl"><thead><tr><th>Borsa</th><th class="r">Cüzdan</th><th class="r">Bakiye</th><th class="r" title="Sayfayı açtığından beri">Değişim</th><th>En büyük cüzdanlar</th></tr></thead><tbody>
@@ -333,6 +386,10 @@ function drawEnt(c) {
     <p class="sub">MicroStrategy (Strategy), ETF'ler (BlackRock, Fidelity) ve çoğu kurum adreslerini açıklamıyor; saklayıcı (Coinbase Prime vb.) cüzdanlarında dururlar, bu yüzden listede yoklar.</p>`);
 }
 const kindTxt = (e, c) => {
+  if (e.m) return e.m === "mint" ? "<b>yeni stabil para basıldı</b>: piyasaya taze likidite (genelde borsalara ve kurumlara dağıtılır; olumlu)" : "<b>stabil para yakıldı</b>: geri ödeme / piyasadan likidite çıkışı";
+  if (c === "USD" && !e.a) { if (e.fk === "ex" && e.tk === "ex") return "borsalar arası stabil para aktarımı";
+    if (e.tk === "ex") return `<b>${esc(e.to)}'a stabil para girişi</b>: coin alımı ya da teminat için → alım gücü`;
+    if (e.fk === "ex") return `<b>${esc(e.f)}'tan stabil para çıkışı</b>: borsadaki alım gücü azalır`; }
   if (e.a) return e.tk === "ent" ? `${esc(e.to)} bakiyesi arttı` : e.fk === "ent" ? `${esc(e.f)} bakiyesi azaldı` : e.tk ? `${esc(e.to)} cüzdanına geldi` : `${esc(e.f)} cüzdanından çıktı`;
   if (e.fk === "ex" && e.tk === "ex") return "borsalar arası aktarım: arz değişmez";
   if (e.tk === "ex") return `<b>${esc(e.to)}'a yatırma</b>: satış ya da teminat için olabilir → satış baskısı ihtimali`;
@@ -343,23 +400,40 @@ const kindTxt = (e, c) => {
 function drawBig(c) {
   const el = $("#cfBig"); if (!el) return; const l = big[c] || [];
   if (c === "VAR") { el.innerHTML = '<p class="sub">TGE sonrası.</p>'; return; }
-  const th = { BTC: "≥ 1 Mn $ borsa/kurum işlemleri, ≥ 5 Mn $ diğer", ETH: "≥ 1 Mn $ borsa/kurum, ≥ 5 Mn $ diğer", SOL: "tier-1 borsa ve kurum cüzdanlarında ≥ 1 Mn $ değişim", HYPE: "kurum cüzdanlarında ≥ 250 Bin $ değişim" }[c];
-  PA.setHTML(el, `<p class="sub">${th}. Bu cihazda, sekme açıkken görülenler (son 40). Aynı borsa/kurum içindeki aktarımlar gösterilmez.</p>
+  const th = { BTC: "≥ 1 Mn $ borsa/kurum işlemleri, ≥ 5 Mn $ diğer", ETH: "≥ 1 Mn $ borsa/kurum, ≥ 5 Mn $ diğer", SOL: "tier-1 borsa ve kurum cüzdanlarında ≥ 1 Mn $ değişim", HYPE: "kurum cüzdanlarında ≥ 250 Bin $ değişim", USD: "≥ 1 Mn $ borsa/ihraççı aktarımları, ≥ 1 Mn $ basım/yakım, ≥ 20 Mn $ diğer (Ethereum)" }[c];
+  const nt = ntfTh(); const ntf = `<div class="flex mt" style="gap:6px;flex-wrap:wrap"><span class="sub">Bildirim:</span>${[[0, "kapalı"], [1e6, "≥ 1 Mn $"], [5e6, "≥ 5 Mn $"], [2e7, "≥ 20 Mn $"], [5e7, "≥ 50 Mn $"]].map(([v, t]) => `<button class="btn sm ${nt === v ? "on" : ""}" data-cfntf="${v}">${t}</button>`).join("")}</div>
+    <p class="sub">Bildirim, sekme açıkken (ya da 60 sn içinde) görülen transferler için gelir; tüm coinlerde aynı eşik.</p>`;
+  PA.setHTML(el, `<p class="sub">${th}. Bu cihazda, sekme açıkken görülenler (son 40). Aynı borsa/kurum içindeki aktarımlar gösterilmez.</p>${ntf}
     ${l.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Saat (UTC)</th><th class="r">Miktar</th><th>Kimden → kime</th></tr></thead><tbody>
-    ${l.map(e => `<tr><td class="mono">${new Date(e.t).toISOString().slice(5, 16).replace("T", " ")}</td><td class="r"><b>${nfmt(e.v, c)}</b> ${c}<div class="sub">${usd(e.v, c)}</div></td>
-      <td>${e.a ? "" : `<span class="${e.fk === "ex" ? "pos" : ""}">${esc(e.f || "bilinmeyen")}</span> → <span class="${e.tk === "ex" ? "neg" : ""}">${esc(e.to || "bilinmeyen")}</span> · `}${e.a ? "" : link(c, { id: e.id })}<div class="sub">→ ${kindTxt(e, c)}</div></td></tr>`).join("")}
+    ${l.map(e => `<tr><td class="mono">${new Date(e.t).toISOString().slice(5, 16).replace("T", " ")}</td><td class="r"><b>${c === "USD" ? PA.big(e.v) : nfmt(e.v, c) + " " + c}</b><div class="sub">${c === "USD" ? "" : usd(e.v, c)}</div></td>
+      <td>${e.a || e.m ? (e.m ? `<span class="${e.m === "mint" ? "pos" : "neg"}">${esc(e.f || e.to)}</span> · ${link(c, { id: e.id })}` : "") : `<span class="${e.fk === "ex" ? "pos" : ""}">${esc(e.f || "bilinmeyen")}</span> → <span class="${e.tk === "ex" ? "neg" : ""}">${esc(e.to || "bilinmeyen")}</span> · `}${e.a || e.m ? "" : link(c, { id: e.id })}<div class="sub">→ ${kindTxt(e, c)}</div></td></tr>`).join("")}
     </tbody></table></div>` : `<p class="sub">${c === "BTC" ? "Yeni blok taranınca büyük transferler burada görünür (~10 dk'da bir blok)." : "Henüz eşiği aşan transfer yok."}</p>`}`);
 }
 function ctl() {
   const el = $("#cfCtl"); if (!el) return;
-  el.innerHTML = `<div class="seg">${COINS.map(c => `<button data-cfc="${c}" class="${F.coin === c ? "on" : ""}">${PA.coinIcon({ sym: c }, 16)} ${c}${c === "VAR" ? ' <span class="sub">TGE</span>' : ""}</button>`).join("")}</div>`;
+  el.innerHTML = `<div class="seg">${COINS.map(c => `<button data-cfc="${c}" class="${F.coin === c ? "on" : ""}">${PA.coinIcon({ sym: c === "USD" ? "USDT" : c }, 16)} ${NAME(c)}${c === "VAR" ? ' <span class="sub">TGE</span>' : ""}</button>`).join("")}</div>`;
 }
-function draw() { F.dirty = false; if (!on()) return; const c = F.coin; drawRes(c); drawBig(c); drawEnt(c); drawWal(c); drawLive(c); const s = $("#cfSt"); if (s) s.textContent = F.px[c] ? `1 ${c} = ${PA.usd(F.px[c])}` : ""; }
+function draw() { F.dirty = false; if (!on()) return; const c = F.coin; $("#t-borsa")?.classList.toggle("cfinv", c === "USD"); drawSum(); drawRes(c); drawBig(c); drawEnt(c); drawWal(c); drawLive(c); const s = $("#cfSt"); if (s) s.textContent = F.px[c] && c !== "USD" ? `1 ${c} = ${PA.usd(F.px[c])}` : ""; }
+/* genel görünüm: tüm coinlerde tier-1 rezerv değişimi + oturumdaki canlı net */
+function drawSum() {
+  const el = $("#cfSum"); if (!el || !F.res) return; let score = 0, n = 0;
+  const rows = ["BTC", "ETH", "SOL", "HYPE", "USD"].map(c => { const r = resRows(c); if (!r.length) return "";
+    const t = { now: 0, d1: 0, d7: 0 }; for (const x of r) for (const k in t) t[k] += x[k] || 0;
+    const p1 = t.now ? t.d1 / (t.now - t.d1) * 100 : 0, p7 = t.now ? t.d7 / (t.now - t.d7) * 100 : 0;
+    const good = c === "USD" ? p7 > 0 : p7 < 0; if (Math.abs(p7) > 0.3) { score += good ? 1 : -1; n++; }
+    const cl = v => (c === "USD" ? v > 0 : v < 0) ? "pos" : v === 0 ? "" : "neg"; const S = F.L[c]; const lv = S ? S.tin - S.tout : 0;
+    return `<tr data-cfc="${c}" style="cursor:pointer"><td>${PA.coinIcon({ sym: c === "USD" ? "USDT" : c }, 16)} <b>${NAME(c)}</b></td><td class="r ${cl(p1)}">${(p1 > 0 ? "+" : "") + PA.num(p1, 2)}%</td><td class="r ${cl(p7)}">${(p7 > 0 ? "+" : "") + PA.num(p7, 2)}%<div class="sub">${PA.big(Math.abs(t.d7) * (F.px[c] || 0))}</div></td><td class="r ${lv ? cl(lv) : "sub"}">${lv ? sgn(lv, c) : "—"}</td><td class="sub">${good ? (c === "USD" ? "alım gücü artıyor" : "borsadan çıkış (birikim)") : (c === "USD" ? "alım gücü azalıyor" : "borsaya giriş (arz artıyor)")}</td></tr>`; }).join("");
+  const v = !n ? "" : score >= 2 ? "Genel tablo <b>olumlu</b>: coinler borsalardan çekiliyor ve/veya stabil para borsalara giriyor." : score <= -2 ? "Genel tablo <b>olumsuz</b>: coinler borsalara giriyor ve/veya stabil para borsalardan çıkıyor." : "Genel tablo <b>karışık</b>: coinler arasında yön birliği yok.";
+  PA.setHTML(el, `<div class="scroll"><table class="tbl"><thead><tr><th>Varlık</th><th class="r">24 sa rezerv</th><th class="r">7 gün rezerv</th><th class="r" title="Bu oturumda canlı zincirden görülen net">Canlı net</th><th>Anlamı (7 gün)</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${v ? `<div class="note mt">${v} <span class="sub">Tier-1 borsalar, DefiLlama rezervi; yatırım tavsiyesi değildir.</span></div>` : ""}`);
+}
 
 PA.views.borsa = async () => { ctl(); start(); await loadFiles(); await loadPx(); draw(); };
+document.addEventListener("click", e => { const nb = e.target.closest("[data-cfntf]");
+  if (nb) { const v = +nb.dataset.cfntf; try { localStorage.setItem(NTFKEY, String(v)); } catch { } if (v && "Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => { }); F.dirty = true; draw(); return; } });
 document.addEventListener("click", e => { const b = e.target.closest("[data-cfc]"); if (!b) return;
   F.coin = b.dataset.cfc; try { localStorage.setItem(KEY, F.coin); } catch { } if (btcWs && F.coin !== "BTC") { const w = btcWs; btcWs = null; try { w.close(); } catch { } }
-  ctl(); draw(); const c = F.coin; if (c === "BTC") btcStart(); else if (c === "ETH") ethTick(); else if (c === "SOL") solTick(); else if (c === "HYPE") hypeTick(); });
+  ctl(); draw(); const c = F.coin; if (c === "BTC") btcStart(); else if (c === "ETH") ethTick(); else if (c === "SOL") solTick(); else if (c === "HYPE") hypeTick(); else if (c === "USD") usdTick(); });
 /* sekmeden çıkınca 60 sn sonra kapanır */
 setInterval(() => { if (!on() && timer && !F.stopT) F.stopT = setTimeout(() => { F.stopT = 0; if (!on()) stop(); }, 60e3); if (on()) { clearTimeout(F.stopT); F.stopT = 0; if (!timer) start(); } }, 5000);
 })();

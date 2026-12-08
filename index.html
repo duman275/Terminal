@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="273">
+<meta name="app-version" content="274">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -116,6 +116,8 @@ li{overflow-wrap:anywhere}
 .stat .d{font-size:12px;color:var(--muted)}
 .v2{font-size:18px;font-weight:500}
 .pos{color:var(--good)} .neg{color:var(--bad)}
+#t-borsa.cfinv #cfRes .pos,#t-borsa.cfinv #cfLive .pos,#t-borsa.cfinv #cfWal .pos{color:var(--bad)} #t-borsa.cfinv #cfRes .neg,#t-borsa.cfinv #cfLive .neg,#t-borsa.cfinv #cfWal .neg{color:var(--good)}
+#t-borsa.cfinv #cfLive .pill.bad{color:var(--good);background:color-mix(in srgb,var(--good) 16%,transparent)} #t-borsa.cfinv #cfLive .pill.good{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
 th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
@@ -577,7 +579,7 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 @keyframes tsfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.tsbox,#tabSheet{animation:none!important}}
 </style>
-<script src="assets/boot.js?v=273"></script>
+<script src="assets/boot.js?v=274"></script>
 </head>
 <body>
 <div class="wrap">
@@ -696,7 +698,7 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 
   <!-- BORSA AKIŞLARI -->
   <section id="t-borsa" hidden>
-    <div class="card"><div class="flex"><h2 style="margin:0">Borsa giriş / çıkış ve rezervler</h2><span class="sub" id="cfSt"></span></div><div id="cfCtl" class="mt"></div>
+    <div class="card"><div class="flex"><h2 style="margin:0">Borsa giriş / çıkış ve rezervler</h2><span class="sub" id="cfSt"></span></div><div id="cfCtl" class="mt"></div><h3 class="mt">Genel görünüm · tier-1 borsalar</h3><div id="cfSum"></div><p class="sub">Satıra dokununca o varlığa geçer.</p>
       <p class="sub mt">Borsaya giren coin genelde satılmak için gelir (satış baskısı), borsadan çıkan coin cüzdana çekilir (birikim). Kırmızı = giriş, yeşil = çıkış.</p></div>
     <div class="card mt"><h2>Tier-1 borsa rezervleri</h2><div id="cfRes"></div><div id="cfChart" class="mt"></div></div>
     <div class="card mt"><h2><span class="livedot"></span> Önemli transferler</h2><div id="cfBig"></div></div>
@@ -1222,68 +1224,68 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 </div>
 <div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
 <div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
-<script src="assets/core.js?v=273"></script>
-<script src="assets/translate.js?v=273"></script>
-<script src="assets/i18n.js?v=273"></script>
-<script src="assets/mode.js?v=273"></script>
-<script src="assets/ui.js?v=273"></script>
-<script src="assets/coinicon.js?v=273"></script>
-<script src="assets/pfcharts.js?v=273"></script>
-<script src="assets/logic.js?v=273"></script>
-<script src="assets/views1.js?v=273"></script>
-<script src="assets/views2.js?v=273"></script>
-<script src="assets/live.js?v=273"></script>
-<script src="assets/flows.js?v=273"></script>
-<script src="assets/strategy.js?v=273"></script>
-<script src="assets/optlive.js?v=273"></script>
-<script src="assets/search.js?v=273"></script>
-<script src="assets/efe.js?v=273"></script>
-<script src="assets/wc.js?v=273"></script>
-<script src="assets/risex.js?v=273"></script>
-<script src="assets/chains.js?v=273"></script>
-<script src="assets/pro.js?v=273"></script>
-<script src="assets/realized.js?v=273"></script>
-<script src="assets/liqmap.js?v=273"></script>
-<script src="assets/aggtape.js?v=273"></script>
-<script src="assets/transfers.js?v=273"></script>
-<script src="assets/metric.js?v=273"></script>
-<script src="assets/livemkt.js?v=273"></script>
-<script src="assets/hype.js?v=273"></script>
-<script src="assets/var.js?v=273"></script>
-<script src="assets/rialto.js?v=273"></script>
-<script src="assets/perpecon.js?v=273"></script>
-<script src="assets/lighter.js?v=273"></script>
-<script src="assets/spx.js?v=273"></script>
-<script src="assets/spx2.js?v=273"></script>
-<script src="assets/spx3.js?v=273"></script>
-<script src="assets/spx4.js?v=273"></script>
-<script src="assets/livechart.js?v=273"></script>
-<script src="assets/optdeep.js?v=273"></script>
-<script src="assets/deeponchain.js?v=273"></script>
-<script src="assets/deepwhales.js?v=273"></script>
-<script src="assets/deepderivs.js?v=273"></script>
-<script src="assets/livederivs.js?v=273"></script>
-<script src="assets/social.js?v=273"></script>
-<script src="assets/agents.js?v=273"></script>
-<script src="assets/newsfeed.js?v=273"></script>
-<script src="assets/localagent.js?v=273"></script>
-<script src="assets/hltrade.js?v=273"></script>
-<script src="assets/hlaccount.js?v=273"></script>
-<script src="assets/hlhist.js?v=273"></script>
-<script src="assets/terminal.js?v=273"></script>
-<script src="assets/autobot.js?v=273"></script>
-<script src="assets/claudebot.js?v=273"></script>
-<script src="assets/levels.js?v=273"></script>
-<script src="assets/asset.js?v=273"></script>
-<script src="assets/sondakika.js?v=273"></script>
-<script src="assets/bistlive.js?v=273"></script>
-<script src="assets/watch.js?v=273"></script>
-<script src="assets/ozel.js?v=273"></script>
-<script src="assets/livedata.js?v=273"></script>
-<script src="assets/ratios.js?v=273"></script>
-<script src="assets/compare.js?v=273"></script>
-<script src="assets/cexflow.js?v=273"></script>
-<script src="assets/app.js?v=273"></script>
-<script src="assets/backup.js?v=273"></script>
+<script src="assets/core.js?v=274"></script>
+<script src="assets/translate.js?v=274"></script>
+<script src="assets/i18n.js?v=274"></script>
+<script src="assets/mode.js?v=274"></script>
+<script src="assets/ui.js?v=274"></script>
+<script src="assets/coinicon.js?v=274"></script>
+<script src="assets/pfcharts.js?v=274"></script>
+<script src="assets/logic.js?v=274"></script>
+<script src="assets/views1.js?v=274"></script>
+<script src="assets/views2.js?v=274"></script>
+<script src="assets/live.js?v=274"></script>
+<script src="assets/flows.js?v=274"></script>
+<script src="assets/strategy.js?v=274"></script>
+<script src="assets/optlive.js?v=274"></script>
+<script src="assets/search.js?v=274"></script>
+<script src="assets/efe.js?v=274"></script>
+<script src="assets/wc.js?v=274"></script>
+<script src="assets/risex.js?v=274"></script>
+<script src="assets/chains.js?v=274"></script>
+<script src="assets/pro.js?v=274"></script>
+<script src="assets/realized.js?v=274"></script>
+<script src="assets/liqmap.js?v=274"></script>
+<script src="assets/aggtape.js?v=274"></script>
+<script src="assets/transfers.js?v=274"></script>
+<script src="assets/metric.js?v=274"></script>
+<script src="assets/livemkt.js?v=274"></script>
+<script src="assets/hype.js?v=274"></script>
+<script src="assets/var.js?v=274"></script>
+<script src="assets/rialto.js?v=274"></script>
+<script src="assets/perpecon.js?v=274"></script>
+<script src="assets/lighter.js?v=274"></script>
+<script src="assets/spx.js?v=274"></script>
+<script src="assets/spx2.js?v=274"></script>
+<script src="assets/spx3.js?v=274"></script>
+<script src="assets/spx4.js?v=274"></script>
+<script src="assets/livechart.js?v=274"></script>
+<script src="assets/optdeep.js?v=274"></script>
+<script src="assets/deeponchain.js?v=274"></script>
+<script src="assets/deepwhales.js?v=274"></script>
+<script src="assets/deepderivs.js?v=274"></script>
+<script src="assets/livederivs.js?v=274"></script>
+<script src="assets/social.js?v=274"></script>
+<script src="assets/agents.js?v=274"></script>
+<script src="assets/newsfeed.js?v=274"></script>
+<script src="assets/localagent.js?v=274"></script>
+<script src="assets/hltrade.js?v=274"></script>
+<script src="assets/hlaccount.js?v=274"></script>
+<script src="assets/hlhist.js?v=274"></script>
+<script src="assets/terminal.js?v=274"></script>
+<script src="assets/autobot.js?v=274"></script>
+<script src="assets/claudebot.js?v=274"></script>
+<script src="assets/levels.js?v=274"></script>
+<script src="assets/asset.js?v=274"></script>
+<script src="assets/sondakika.js?v=274"></script>
+<script src="assets/bistlive.js?v=274"></script>
+<script src="assets/watch.js?v=274"></script>
+<script src="assets/ozel.js?v=274"></script>
+<script src="assets/livedata.js?v=274"></script>
+<script src="assets/ratios.js?v=274"></script>
+<script src="assets/compare.js?v=274"></script>
+<script src="assets/cexflow.js?v=274"></script>
+<script src="assets/app.js?v=274"></script>
+<script src="assets/backup.js?v=274"></script>
 </body>
 </html>

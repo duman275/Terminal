@@ -45,8 +45,13 @@ ENT = {
         {"n": "Destek Fonu (Assistance Fund)", "a": ["0xfefefefefefefefefefefefefefefefefefefefe"], "d": "Borsa ücretleriyle piyasadan HYPE geri alır"},
     ],
     "VAR": [],
+    # USDT + USDC (Ethereum): ihraççı cüzdanları (Etherscan etiketi). Buradan çıkış = piyasaya yeni stabil para
+    "USD": [
+        {"n": "Tether Hazinesi", "a": ["0x5754284f345afc66a98fbB0a0Afe71e0F007B949"], "d": "Yeni basılan USDT önce buraya gelir, sonra borsalara/kurumlara dağıtılır"},
+        {"n": "Circle", "a": ["0x55FE002aefF02F77364de339a1292923A15844B8"], "d": "USDC ihraççısı (Etherscan etiketi)"},
+    ],
 }
-TOK = {"BTC": ["BTC"], "ETH": ["ETH", "WETH"], "SOL": ["SOL"], "HYPE": ["HYPE"], "VAR": ["VAR"]}
+TOK = {"BTC": ["BTC"], "ETH": ["ETH", "WETH"], "SOL": ["SOL"], "HYPE": ["HYPE"], "VAR": ["VAR"], "USD": ["USDT", "USDC", "USDT0", "FDUSD"]}
 
 
 def get(url, timeout=90, raw=False):

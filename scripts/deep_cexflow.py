@@ -18,9 +18,9 @@ RAW = "https://raw.githubusercontent.com/DefiLlama/DefiLlama-Adapters/main/"
 
 # Yalnızca tier-1 borsalar. DefiLlama kimliği → görünen ad (Coinbase ve Kraken DefiLlama'da veri vermiyor:
 # onların rezervi izlenen cüzdanlardan, tarayıcıda)
-TIER = ["Binance", "Coinbase", "Kraken", "Bybit", "Robinhood", "Hyperliquid", "Upbit"]
+TIER = ["Binance", "Coinbase", "OKX", "Kraken", "Bybit", "Robinhood", "Hyperliquid", "Upbit"]
 # Hyperliquid: borsadaki USDC = Hyperliquid Bridge (Arbitrum köprüsü + HyperCore yerel USDC), DefiLlama "hyperliquid-bridge"
-CEX = [("binance-cex", "Binance"), ("bybit", "Bybit"), ("robinhood", "Robinhood"), ("hyperliquid-bridge", "Hyperliquid")]
+CEX = [("binance-cex", "Binance"), ("okx", "OKX"), ("bybit", "Bybit"), ("robinhood", "Robinhood"), ("hyperliquid-bridge", "Hyperliquid")]
 # Etherscan etiketlerinin açık kopyası (github.com/brianleect/etherscan-labels): tier-1 borsaların ETH cüzdanları
 LABELS = "https://raw.githubusercontent.com/brianleect/etherscan-labels/main/data/etherscan/combined/combinedAccountLabels.json"
 # Önemli kurum / kişi cüzdanları (herkese açık, haberlerde ve kurumların kendi açıklamalarında geçen; 2026-12-08'de bakiyeleri kontrol edildi).
@@ -122,6 +122,7 @@ TRX = re.compile(r"^T[1-9A-HJ-NP-Za-km-z]{33}$")
 CH = {"bitcoin": ("BTC", BTC), "ethereum": ("ETH", EVM), "solana": ("SOL", SOL), "hyperliquid": ("HYPE", EVM), "tron": ("TRX", TRX)}
 # DefiLlama-Adapters cex/index.js içindeki borsa blokları (anahtar, görünen ad); "bitcoin: 'kraken'" → bitcoin-book listesi
 SRC = [("kraken", "Kraken"), ("robinhood", "Robinhood")]
+FILES = [("OKX", "projects/okex/index.js")]   # borsanın kendi adaptör dosyası (tüm zincirler, Tron dahil)
 BTCBOOK = {"Binance": "binance", "Bybit": "bybit", "Kraken": "kraken", "Robinhood": "robinhood"}
 # bilinen büyük borsa cüzdanları (Etherscan/Solscan etiketleri; bakiyeleri 2026-12-08'de kontrol edildi)
 KNOWN = {
@@ -141,13 +142,13 @@ KNOWN = {
 
 def etherscan_labels(book):
     d = get(LABELS, timeout=90)
-    rx = re.compile(r"^(Binance|Coinbase|Bybit|Kraken|Robinhood|Upbit)(\s+\d+|:\s*(Hot|Cold) Wallet.*|\s+(Hot|Cold) Wallet.*|\s+Prime.*)?$", re.I)
+    rx = re.compile(r"^(Binance|Coinbase|OKX|OKEx|Bybit|Kraken|Robinhood|Upbit)(\s+\d+|:\s*(Hot|Cold) Wallet.*|\s+(Hot|Cold) Wallet.*|\s+Prime.*)?$", re.I)
     n = 0
     for a, v in d.items():
         m = rx.match((v.get("name") or "").strip())
         if not m or not EVM.match(a):
             continue
-        ex = next(t for t in TIER if t.lower() == m.group(1).lower())
+        ex = "OKX" if m.group(1).lower() == "okex" else next(t for t in TIER if t.lower() == m.group(1).lower())
         book.setdefault("ETH", {}).setdefault(ex, set()).add(a)
         n += 1
     return n
@@ -271,6 +272,11 @@ def adapters(book):
         m = re.search(r"['\"]" + key + r"['\"]\s*:\s*\{", s)
         if m:
             chains(block(s, m.end() - 1), name, book)
+    for name, path in FILES:
+        try:
+            chains(strip(get(RAW + path, raw=True).decode()), name, book)
+        except Exception as e:
+            print("adres kaynağı hata:", type(e).__name__)
     for name, ref in BTCBOOK.items():
         book.setdefault("BTC", {}).setdefault(name, set()).update(btc_book(ref))
 
@@ -359,7 +365,7 @@ else:
     print("rezerv taze, atlandı")
 
 bk = load(BOOK)
-if bk.get("v") != 2 or now - int(bk.get("t") or 0) >= 24 * 3600 - 600:
+if bk.get("v") != 3 or now - int(bk.get("t") or 0) >= 24 * 3600 - 600:
     b = address_book()
     n = sum(len(v) for m in b.values() for v in m.values())
     if n >= 50:
@@ -373,7 +379,7 @@ if bk.get("v") != 2 or now - int(bk.get("t") or 0) >= 24 * 3600 - 600:
         except Exception as e:
             ttop = (bk.get("wal") or {}).get("TRX") or {}
             print("tron bakiye hata:", type(e).__name__)
-        save(BOOK, {"v": 2, "t": now, "book": b, "wal": {"BTC": top, "TRX": ttop}, "ent": ENT, "tier": TIER})
+        save(BOOK, {"v": 3, "t": now, "book": b, "wal": {"BTC": top, "TRX": ttop}, "ent": ENT, "tier": TIER})
     print("adres defteri:", n)
 else:
     print("adres defteri taze, atlandı")

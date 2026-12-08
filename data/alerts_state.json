@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796649101.2394633,
-    46637.0
+    1796698858.3864458,
+    46858.0
    ]
   ],
   "ETH": [
    [
-    1796649101.2394633,
-    1460.1
+    1796698858.3864458,
+    1431.1
    ]
   ],
   "SOL": [
    [
-    1796649101.2394633,
-    61.444
+    1796698858.3864458,
+    59.286
    ]
   ],
   "HYPE": [
    [
-    1796649101.2394633,
-    59.251
+    1796698858.3864458,
+    58.074
    ]
   ]
  },
@@ -32,11 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://cointelegraph.com/news/buda-says-hacker-accessed-190k-customers-data-by-guessing-password?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796045343.0196319,
-  "news:https://www.theblock.co/learn/defi/defi-basics-444901": 1796045343.0196319,
-  "news:https://news.google.com/rss/articles/CBMi7wFBVV95cUxNcldRa3piNGg0QVprdkVocFJ1bFItQk5pNk1mTXNuc2dvcDhqeGhKd0pXdEo2YTVSeHhoLS1XLVBPdHd3N3VrNWUtUmJsYzRMZ2I2WmlTR1M2UERqalhxTHdpWEpoNWM5dThhZldnZzZBSDJ4SEc": 1796045343.0196319,
-  "news:https://news.google.com/rss/articles/CBMi-wFBVV95cUxOekRjNU1sdm53WjA0SFZfNlpldUFVV1Uyc0ZuRHFDWFZRYXdOZ2c2SmZMTDhMNnRHeDR5LXdlczZvYlpvNm15d2NXX3dBalZHM2k5ZXJWUnhEeFRKVERZb21PUWRrQWF1YWdXSUgyYzhGVUNrRDd": 1796045343.0196319,
-  "news:https://news.google.com/rss/articles/CBMixAFBVV95cUxNclZFQ2ZDUThsamo2RkxSMk1tSTR4bjNWQmsyZUZQRng3Vzk3RWJXci1UVUtibDhxXzl1dU9rUDBlS2hDVHVKbTRzcm5VclVTdHJHZHpqeVFDV1dMSURFb0pZSGt6QUxPd0RFdlkxUFN0ejJWc1d": 1796045343.0196319,
   "news:https://bitcoinmagazine.com/news/malaysias-first-spot-bitcoin-etf-wednesday": 1796100222.305513,
   "news:https://www.aa.com.tr/tr/dunya/ingiliz-basbakan-burnham-calisma-bakanligi-siber-saldirisinda-yapay-zeka-kullanildigini-soyledi/4143251": 1796100222.305513,
   "news:https://cointelegraph.com/news/mercado-bitcoin-restores-trading-services-49m-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796100222.305513,
@@ -108,7 +103,11 @@
   "news:https://www.aa.com.tr/tr/dunya/yunanistanda-enformasyon-sistemlerine-yonelik-siber-saldiri-nedeniyle-vatandaslara-sifre-degistirme-tavsiyesi/4150241": 1796649101.2394633,
   "news:https://beincrypto.com/upbit-listing-starknet-sapien-price-impact/": 1796649101.2394633,
   "news:https://cryptoslate.com/binance-and-coinbase-resume-apecoin-transfers-but-a-9-9-million-exploit-leaves-apechain-users-stranded/": 1796649101.2394633,
-  "news:https://beincrypto.com/ethereum-etfs-record-outflow-streak-bitcoin/": 1796649101.2394633
+  "news:https://beincrypto.com/ethereum-etfs-record-outflow-streak-bitcoin/": 1796649101.2394633,
+  "news:https://www.bloomberght.com/lg-energy-solution-siber-saldirinin-ardindan-uretime-yeniden-basladi-3796992": 1796698858.3864458,
+  "news:https://cointelegraph.com/news/bitcoin-regains-ground-investors-weigh-quantum-risks-fed-decision?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796698858.3864458,
+  "news:https://decrypt.co/384761/nestle-probes-breach-hackers-demand-80-million-bitcoin-monero": 1796698858.3864458,
+  "news:https://www.cnbc.com/2026/12/08/state-department-cybersecurity-hack.html": 1796698858.3864458
  },
  "x": {
   "intocryptoverse": {
@@ -129,33 +128,36 @@
   },
   "efebulduk": {
    "ok": 1796610716.6828785,
-   "n": 95
+   "n": 95,
+   "err": "HTTPError",
+   "errAt": 1796698858.3864458
   },
   "Efloud": {
    "ok": 1796610716.6828785,
-   "n": 100
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1796698858.3864458
   },
   "benjamincowen": {
    "ok": 1796045343.0196319,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796649101.2394633
+   "errAt": 1796698858.3864458
   },
   "metricxyz": {
    "ok": 1796610716.6828785,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1796649101.2394633
+   "errAt": 1796698858.3864458
   }
  },
- "lastRun": "2026-12-07T13:13:10+00:00",
+ "lastRun": "2026-12-08T03:02:13+00:00",
  "lastSent": [
   "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "Haber · BTC, Listeleme",
+  "Haber · BTC, Makro, ETF",
+  "Haber · BTC, Hack",
   "Haber · Hack",
-  "Haber · BTC, ETH, ETF",
-  "2 saatlik haber raporu: 81 haber, ton karışık"
+  "2 saatlik haber raporu: 23 haber, ton karışık"
  ],
- "xrr": 3
+ "xrr": 1
 }

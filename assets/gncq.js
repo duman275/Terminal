@@ -77,7 +77,17 @@ async function slow() {
   if (s?.peggedAssets) { G.stable = s.peggedAssets.filter(a => a.pegType === "peggedUSD").reduce((a, x) => a + (+x.circulating?.peggedUSD || 0), 0);
     G.stable1d = s.peggedAssets.filter(a => a.pegType === "peggedUSD").reduce((a, x) => a + (+x.circulatingPrevDay?.peggedUSD || 0), 0); }
   if (f?.data?.[0]) G.fng = +f.data[0].value;
+  await miners();
   G.at.slow = Date.now(); G.dirty = true;
+}
+
+/* madenciler (mempool.space, CORS açık): hash oranı, zorluk ayarı, 24 sa gelir ve ücret payı, hashprice */
+async function miners() {
+  const MP = "https://mempool.space/api/v1/";
+  const [da, rw, hr, fe] = await Promise.all([tryOff("mda", () => j(MP + "difficulty-adjustment"), 120e3), tryOff("mrw", () => j(MP + "mining/reward-stats/144"), 120e3),
+    tryOff("mhr", () => j(MP + "mining/hashrate/3m"), 120e3), tryOff("mfe", () => j(MP + "fees/recommended"), 120e3)]);
+  if (da) G.diff = da; if (rw) G.rew = { tot: +rw.totalReward / 1e8, fee: +rw.totalFee / 1e8, tx: +rw.totalTx };
+  if (hr?.hashrates?.length) G.hash = hr.hashrates.map(h => [h.timestamp * 1000, h.avgHashrate / 1e18]); if (fe) G.fee = fe;
 }
 
 /* ---- yardımcı hesaplar ---- */
@@ -220,8 +230,22 @@ function drawBottom() {
     <p class="sub">Glassnode'un 9 dip sinyaline benzer liste (raporunda 8 Ara'da 5/9; 2018 ve 2022 diplerinde 8–9). Eşikler geçmiş dip seviyelerine göre seçildi, Glassnode'un sıralama yöntemiyle birebir aynı değil. Fiyat, MVRV, STH-MVRV, haftalık RSI ve zirveden düşüş canlı fiyatla; kârdaki arz, Puell ve LTH-SOPR BGeometrics'in gecikmeli değeriyle.</p>`;
 }
 
+function drawMiner() {
+  const el = $("#gnMin"); if (!el) return; if (!G.hash && !G.diff) { el.innerHTML = '<p class="sub">Madenci verisi yükleniyor…</p>'; return; }
+  const H = G.hash || [], h3 = H.slice(-3).reduce((a, r) => a + r[1], 0) / Math.max(1, H.slice(-3).length), h30 = H.length > 33 ? H.slice(-33, -30).reduce((a, r) => a + r[1], 0) / 3 : null;
+  const peak = H.length ? Math.max(...H.map(r => r[1])) : null, p = G.px.btc, R = G.rew, D = G.diff;
+  const revUsd = R && p ? R.tot * p : null, hp = revUsd && h3 ? revUsd / (h3 * 1000) : null;   /* $ / PH/s / gün (EH/s × 1000 = PH/s) */
+  el.innerHTML = `<div class="grid g4">
+    ${stat("Hash oranı (3 gün ort.)", h3 ? n(h3, 0) + " EH/s" : "—", h30 ? `30 gün önce ${n(h30, 0)} · ${pp((h3 / h30 - 1) * 100, 1)} · zirveden ${pp((h3 / peak - 1) * 100, 1)}` : "", h30 && h3 < h30 ? "neg" : "", "Ağı koruyan toplam işlem gücü. Fiyat düşüp hash oranı da gerilerse madenciler kapanıyor (teslimiyet); toparlanması dip sonrası işaret sayılır.")}
+    ${stat("Sonraki zorluk ayarı", D ? pp(D.difficultyChange, 2) : "—", D ? `%${n(D.progressPercent, 0)} tamam · ${D.remainingBlocks} blok · önceki ${pp(D.previousRetarget, 2)}` : "", D?.difficultyChange < 0 ? "neg" : "pos", "Bloklar 10 dakikadan yavaş geliyorsa zorluk düşer: madenciler ağdan çekiliyor demektir.")}
+    ${stat("Madenci geliri · 24 sa", revUsd ? PA.big(revUsd) : "—", R ? `${n(R.tot, 1)} BTC · ücret payı %${n(R.fee / R.tot * 100, 2)}` : "", "", "Son 144 bloğun ödülü + işlem ücretleri. Ücret payının düşük olması zincir üstü talebin zayıf olduğunu gösterir.")}
+    ${stat("Hashprice", hp ? "$" + n(hp, 1) : "—", "PH/s başına günlük gelir" + (G.fee ? ` · ücret ${G.fee.fastestFee} sat/vB` : ""), "", "Madencinin 1 PH/s gücünden günde kazandığı $. Düşük hashprice verimsiz madencileri satışa ya da kapanmaya zorlar.")}
+    </div><div id="gnHash" class="mt"></div><p class="sub">Kaynak mempool.space (canlı, 2 dk'da bir). Glassnode/CryptoQuant'taki madenci rezervi ve madenci çıkışı ücretsiz kaynakta yok; Zincir Üstü sekmesinde Puell çarpanı ve hash ribbons var.</p>`;
+  if (H.length) PA.lineChart($("#gnHash"), [{ name: "Hash", data: H, color: "#eab308", w: 1.4 }], { h: 170, fmt: v => PA.num(v, 0) + " EH", hover: true });
+}
+
 function draw() { G.dirty = false; G.last = Date.now(); drawFresh(); drawLive(); drawBottom(); }
-function drawAll() { draw(); drawCost(); drawDeriv(); drawFlow(); G.costAt = Date.now(); }
+function drawAll() { draw(); drawCost(); drawDeriv(); drawFlow(); drawMiner(); G.costAt = Date.now(); }
 
 PA.views = PA.views || {};
 PA.views.gn = async () => { await loadFile(); drawAll(); prices().then(() => { draw(); drawCost(); }); oi(); slow().then(drawAll); };
@@ -232,6 +256,6 @@ setInterval(() => {
   if (!G.at.oi || t - G.at.oi > 20e3) oi();
   if (!G.at.slow || t - G.at.slow > 120e3) slow();
   if (!G.fileAt || t - G.fileAt > 600e3) { G.fileAt = t; loadFile().then(drawAll); }
-  if (G.dirty && t - G.last > 1000) { draw(); if (t - (G.costAt || 0) > 30e3) { drawCost(); G.costAt = t; } }
+  if (G.dirty && t - G.last > 1000) { draw(); if (t - (G.costAt || 0) > 30e3) { drawCost(); drawMiner(); G.costAt = t; } }
 }, 1000);
 })();

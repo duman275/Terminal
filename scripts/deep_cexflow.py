@@ -16,10 +16,36 @@ OUT, BOOK = os.path.join(D, "cexflow.json"), os.path.join(D, "cexbook.json")
 UA = {"User-Agent": "Mozilla/5.0 (cybernetic)", "Accept": "*/*"}
 RAW = "https://raw.githubusercontent.com/DefiLlama/DefiLlama-Adapters/main/"
 
-# DefiLlama kimliği → görünen ad (en büyük borsalar)
-CEX = [("binance-cex", "Binance"), ("okx", "OKX"), ("bybit", "Bybit"), ("bitfinex", "Bitfinex"), ("robinhood", "Robinhood"),
-       ("bitget", "Bitget"), ("gate", "Gate"), ("gemini", "Gemini"), ("bitstamp", "Bitstamp"), ("htx", "HTX"),
-       ("kucoin", "KuCoin"), ("deribit", "Deribit"), ("mexc", "MEXC"), ("crypto-com", "Crypto.com")]
+# Yalnızca tier-1 borsalar. DefiLlama kimliği → görünen ad (Coinbase ve Kraken DefiLlama'da veri vermiyor:
+# onların rezervi izlenen cüzdanlardan, tarayıcıda)
+TIER = ["Binance", "Coinbase", "OKX", "Bybit", "Bitfinex", "Kraken", "Robinhood"]
+CEX = [("binance-cex", "Binance"), ("okx", "OKX"), ("bybit", "Bybit"), ("bitfinex", "Bitfinex"), ("robinhood", "Robinhood")]
+# Etherscan etiketlerinin açık kopyası (github.com/brianleect/etherscan-labels): tier-1 borsaların ETH cüzdanları
+LABELS = "https://raw.githubusercontent.com/brianleect/etherscan-labels/main/data/etherscan/combined/combinedAccountLabels.json"
+# Önemli kurum / kişi cüzdanları (herkese açık, haberlerde ve kurumların kendi açıklamalarında geçen; 2026-12-08'de bakiyeleri kontrol edildi).
+# d = kısa açıklama. Satoshi ayrıca data/satoshi.json'dan.
+ENT = {
+    "BTC": [
+        {"n": "Tether (BTC rezervi)", "a": ["bc1qjasf9z3h7w3jspkhtgatgpyvvzgpa2wwd2lr0eh5tx44reyn2k7sfc27a4"], "d": "USDT ihraççısının BTC rezervi (Tether CEO'su doğruladı)"},
+        {"n": "ABD Hükümeti (Bitfinex hack)", "a": ["bc1qazcm763858nkj2dj986etajv6wquslv8uxwczt"], "d": "2022'de el konulan Bitfinex hack BTC'leri"},
+        {"n": "ABD Hükümeti (Silk Road)", "a": ["bc1qa5wkgaew2dkv56kfvj49j0av5nml45x9ek9hz6"], "d": "2020'de el konulan 69.370 BTC"},
+        {"n": "Mt.Gox hack (1Feex)", "a": ["1FeexV6bAHb8ybZjqQMjJrcCrHGW9sb6uF"], "d": "2011 Mt.Gox hırsızlığı; 79.957 BTC, hiç hareket etmedi"},
+    ],
+    "ETH": [
+        {"n": "Ethereum stake (Beacon)", "a": ["0x00000000219ab540356cBB839Cbe05303d7705Fa"], "d": "Stake'e yatırılan ETH; buraya giriş = yeni stake"},
+        {"n": "Arbitrum köprüsü", "a": ["0x8315177aB297bA92A06054cE80a67Ed4DBd7ed3a"], "d": "Arbitrum'a köprülenen ETH"},
+        {"n": "Ethereum Vakfı", "a": ["0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe"], "d": "Ethereum Foundation; satışları piyasada izlenir"},
+        {"n": "Jump Trading", "a": ["0xf584F8728B874a6a5c7A8d4d387C9aae9172D621"], "d": "Piyasa yapıcı (Etherscan etiketi)"},
+        {"n": "FalconX", "a": ["0x1157A2076b9bB22a85CC2C162f20fAB3898F4101"], "d": "Kurumsal aracı (Etherscan etiketi)"},
+        {"n": "Vitalik Buterin", "a": ["0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"], "d": "vitalik.eth"},
+    ],
+    "SOL": [],
+    "HYPE": [
+        {"n": "Hyper Foundation (dolaşım dışı)", "a": ["0x43e9abea1910387c4292bca4b94de81462f8a251"], "d": "Hyperliquid'in dolaşım dışı saydığı HYPE (gelecek dağıtım)"},
+        {"n": "Destek Fonu (Assistance Fund)", "a": ["0xfefefefefefefefefefefefefefefefefefefefe"], "d": "Borsa ücretleriyle piyasadan HYPE geri alır"},
+    ],
+    "VAR": [],
+}
 TOK = {"BTC": ["BTC"], "ETH": ["ETH", "WETH"], "SOL": ["SOL"], "HYPE": ["HYPE"], "VAR": ["VAR"]}
 
 
@@ -85,9 +111,7 @@ BTC = re.compile(r"^(bc1[a-z0-9]{25,90}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$")
 EVM = re.compile(r"^0x[0-9a-fA-F]{40}$")
 SOL = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
 CH = {"bitcoin": ("BTC", BTC), "ethereum": ("ETH", EVM), "solana": ("SOL", SOL), "hyperliquid": ("HYPE", EVM)}
-SRC = [("OKX", "projects/okex/index.js"), ("Bitfinex", "projects/bitfinex/index.js"), ("Bitget", "projects/bitget/index.js"),
-       ("Gate", "projects/gate-io/index.js"), ("Gemini", "projects/gemini/index.js"), ("Bitstamp", "projects/bitstamp/index.js"),
-       ("HTX", "projects/huobi/index.js"), ("KuCoin", "projects/kucoin/index.js")]
+SRC = [("OKX", "projects/okex/index.js"), ("Bitfinex", "projects/bitfinex/index.js")]
 # bilinen büyük borsa cüzdanları (Etherscan/Solscan etiketleri; bakiyeleri 2026-12-08'de kontrol edildi)
 KNOWN = {
     "Binance": {"ETH": ["0x28C6c06298d514Db089934071355E5743bf21d60", "0x21a31Ee1afC51d94C2eFcCAa2092aD1028285549",
@@ -99,8 +123,46 @@ KNOWN = {
                 "SOL": ["9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"]},
     "Coinbase": {"ETH": ["0x71660c4005BA85c37ccec55d0C4493E66Fe775d3", "0x503828976D22510aad0201ac7EC88293211D23Da",
                          "0xA9D1e08C7793af67e9d92fe308d5697FB81d3E43"]},
-    "Robinhood": {"ETH": ["0x40B38765696e3d5d8d9d834D8AaD4bB6e418E489"]},
+    "Robinhood": {"ETH": ["0x40B38765696e3d5d8d9d834D8AaD4bB6e418E489"],
+                  "BTC": ["bc1ql49ydapnjafl5t2cp9zqpjwe6pdgmxy98859v2"]},   # Robinhood doğruladı (CryptoSlate)
+    "Bitfinex": {"BTC": ["bc1qgdjqv0av3q56jvd82tkdjpy7gdp9ut8tlqmgrpmv24sq90ecnvqqjwvw97"]},
 }
+
+
+def etherscan_labels(book):
+    d = get(LABELS, timeout=90)
+    rx = re.compile(r"^(Binance|Coinbase|OKX|OKEx|Bybit|Bitfinex|Kraken|Robinhood)(\s+\d+|:\s*(Hot|Cold) Wallet.*|\s+(Hot|Cold) Wallet.*|\s+Prime.*)?$", re.I)
+    n = 0
+    for a, v in d.items():
+        m = rx.match((v.get("name") or "").strip())
+        if not m or not EVM.match(a):
+            continue
+        ex = {"okex": "OKX"}.get(m.group(1).lower(), next(t for t in TIER if t.lower() == m.group(1).lower()))
+        book.setdefault("ETH", {}).setdefault(ex, set()).add(a)
+        n += 1
+    return n
+
+
+def btc_top(book):
+    """Tier-1 borsaların BTC adreslerinden bakiyesi ≥ 1 BTC olanlar (borsa başına en büyük 20) → tarayıcı bunları canlı sorar."""
+    out, t0 = {}, time.time()
+    for ex, lst in (book.get("BTC") or {}).items():
+        bal = []
+        for a in lst:
+            if time.time() - t0 > 300:   # en çok 5 dk
+                break
+            try:
+                c = get("https://mempool.space/api/address/" + a, timeout=20)["chain_stats"]
+                v = (c["funded_txo_sum"] - c["spent_txo_sum"]) / 1e8
+                if v >= 1:
+                    bal.append([a, round(v, 2)])
+            except Exception:
+                pass
+            time.sleep(0.15)
+        bal.sort(key=lambda x: -x[1])
+        if bal:
+            out[ex] = bal[:20]
+    return out
 
 
 def strip(s):
@@ -215,7 +277,7 @@ def address_book():
         for sym, lst in m.items():
             book.setdefault(sym, {}).setdefault(ex, set()).update(lst)
     adapters(book)
-    for fn in (binance_por, bybit_por):
+    for fn in (binance_por, bybit_por, etherscan_labels):
         try:
             print(fn.__name__, "adres:", fn(book))
         except Exception as e:
@@ -228,14 +290,15 @@ def address_book():
         for ex in sorted(m, key=lambda k: -len(m[k])):
             lst = sorted(a for a in m[ex] if (a.lower() if sym != "BTC" and sym != "SOL" else a) not in seen)
             seen.update(a.lower() if sym not in ("BTC", "SOL") else a for a in lst)
-            if lst:
+            if lst and ex in TIER:
                 out[sym][ex] = lst
     return out
 
 
 now = int(time.time())
+FORCE = os.environ.get("CF_FORCE") == "1"
 cur = load(OUT)
-if now - int(cur.get("t") or 0) >= 2 * 3600 - 300:
+if FORCE or now - int(cur.get("t") or 0) >= 2 * 3600 - 300:
     rows, err = reserves()
     if rows:
         cur = {"t": now, "src": "DefiLlama CEX", "cex": rows}
@@ -249,7 +312,12 @@ if now - int(bk.get("t") or 0) >= 24 * 3600 - 600:
     b = address_book()
     n = sum(len(v) for m in b.values() for v in m.values())
     if n >= 50:
-        save(BOOK, {"t": now, "book": b})
+        try:
+            top = btc_top(b)
+        except Exception as e:
+            top = (bk.get("wal") or {}).get("BTC") or {}
+            print("btc bakiye hata:", type(e).__name__)
+        save(BOOK, {"t": now, "book": b, "wal": {"BTC": top}, "ent": ENT, "tier": TIER})
     print("adres defteri:", n)
 else:
     print("adres defteri taze, atlandı")

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="274">
+<meta name="app-version" content="275">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -579,7 +579,7 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 @keyframes tsfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.tsbox,#tabSheet{animation:none!important}}
 </style>
-<script src="assets/boot.js?v=274"></script>
+<script src="assets/boot.js?v=275"></script>
 </head>
 <body>
 <div class="wrap">
@@ -710,13 +710,14 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
         <li><b>Rezerv</b>: borsaların cüzdanlarında duran coin miktarı. Borsadaki coin satılmaya hazır arzdır.</li>
         <li><b>Borsaya giriş (kırmızı)</b>: biri coinini borsaya yatırıyor. Çoğu zaman satmak ya da vadeli işlemde teminat yapmak için → satış baskısı ihtimali.</li>
         <li><b>Borsadan çıkış (yeşil)</b>: coin borsadan kişisel cüzdana / saklamaya çekiliyor. Kısa vadede satılmayacak demektir → arz azalır, genelde birikim.</li>
-        <li><b>Borsalar arası aktarım</b>: bir borsadan diğerine (ör. OKX → Binance). Arz değişmez, piyasa etkisi zayıftır.</li>
+        <li><b>Borsalar arası aktarım</b>: bir borsadan diğerine (ör. Bybit → Binance). Arz değişmez, piyasa etkisi zayıftır.</li>
         <li><b>Borsa içi aktarım</b>: borsanın kendi sıcak/soğuk cüzdanları arasında taşıma. Aynı borsada giriş ve çıkış birbirini götürür, net akışa yansımaz.</li>
         <li><b>Büyük tek giriş</b> (ör. 1.000 BTC Binance'e): balina satışa hazırlanıyor olabilir; ama ETF saklayıcıları, piyasa yapıcılar ve OTC işlemler de büyük aktarım yapar. Tek işlem değil, saatler/günler boyunca biriken net yön önemlidir.</li>
         <li><b>Rezerv eğilimi</b>: haftalar boyunca düşen rezerv tarihsel olarak yükseliş dönemlerine, artan rezerv dağıtım/düşüş dönemlerine eşlik etmiştir. Tek başına al-sat sinyali değildir.</li>
         <li><b>Kurum hareketi</b>: Tether, ABD Hükümeti, Ethereum Vakfı gibi büyük sahiplerin cüzdanından çıkış genelde satış/aktarım hazırlığıdır (ör. hükümet cüzdanından Coinbase Prime'a giden BTC açık artırma ya da satış için olabilir); girişler alım ya da birikimdir. Ethereum stake sözleşmesine giriş, ETH'nin uzun süre kilitlendiği anlamına gelir.</li>
         <li><b>Sahibi bilinmeyen büyük transfer</b>: balina, saklayıcı (ETF/Coinbase Prime), OTC ya da cüzdan değiştirme olabilir; yönü belli olmadığı için tek başına yorum yapılmaz.</li>
-        <li><b>Tier-1</b>: Binance, Coinbase, OKX, Bybit, Bitfinex, Kraken, Robinhood. Rezerv tablosu DefiLlama'nın takip ettiği borsalardan (Coinbase ve Kraken orada veri vermiyor, onlar cüzdan tablosunda).</li>
+        <li><b>İzlenen borsalar</b>: Binance, Coinbase, Kraken, Bybit, Robinhood, Hyperliquid, Upbit. Rezerv tablosu DefiLlama'nın takip ettiği borsalardan (Binance, Bybit, Robinhood; Hyperliquid yalnızca USDC, Hyperliquid köprüsü). Coinbase, Kraken ve Upbit DefiLlama'da veri vermiyor: onlar cüzdan tablosunda. Adresler: Binance ve Bybit'in kendi rezerv kanıtı (PoR) listeleri, DefiLlama ve Etherscan etiketleri.</li>
+        <li><b>Tron USDT</b>: Tron'daki USDT aktarımları (dünyadaki USDT'nin büyük kısmı) TronGrid'den 5 sn'de bir okunur; Binance ve Bybit'in Tron cüzdanlarına giriş/çıkış ve ≥ 20 Mn $ sahibi bilinmeyen aktarımlar gösterilir. Tron'da Tether yeni USDT'yi sözleşme sahibinin adresine basar (Issue).</li>
         <li><b>Sınırlar</b>: yalnızca adresi herkesçe bilinen cüzdanlar görülür; Binance ve Bybit'in tüm adresleri açık değil, Coinbase'in çoğu adresi etiketsiz. Bu yüzden canlı akış toplam akışın bir kısmıdır.</li>
       </ul></details>
     <p class="sub mt">Canlı akış yalnızca adresi herkese açık olarak bilinen borsa cüzdanlarını kapsar (DefiLlama-Adapters listeleri ve borsaların rezerv kanıtı); her borsanın tüm adresleri bilinmediği için gerçek akışın bir kısmıdır. Saatler UTC.</p>
@@ -1224,68 +1225,68 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 </div>
 <div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
 <div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
-<script src="assets/core.js?v=274"></script>
-<script src="assets/translate.js?v=274"></script>
-<script src="assets/i18n.js?v=274"></script>
-<script src="assets/mode.js?v=274"></script>
-<script src="assets/ui.js?v=274"></script>
-<script src="assets/coinicon.js?v=274"></script>
-<script src="assets/pfcharts.js?v=274"></script>
-<script src="assets/logic.js?v=274"></script>
-<script src="assets/views1.js?v=274"></script>
-<script src="assets/views2.js?v=274"></script>
-<script src="assets/live.js?v=274"></script>
-<script src="assets/flows.js?v=274"></script>
-<script src="assets/strategy.js?v=274"></script>
-<script src="assets/optlive.js?v=274"></script>
-<script src="assets/search.js?v=274"></script>
-<script src="assets/efe.js?v=274"></script>
-<script src="assets/wc.js?v=274"></script>
-<script src="assets/risex.js?v=274"></script>
-<script src="assets/chains.js?v=274"></script>
-<script src="assets/pro.js?v=274"></script>
-<script src="assets/realized.js?v=274"></script>
-<script src="assets/liqmap.js?v=274"></script>
-<script src="assets/aggtape.js?v=274"></script>
-<script src="assets/transfers.js?v=274"></script>
-<script src="assets/metric.js?v=274"></script>
-<script src="assets/livemkt.js?v=274"></script>
-<script src="assets/hype.js?v=274"></script>
-<script src="assets/var.js?v=274"></script>
-<script src="assets/rialto.js?v=274"></script>
-<script src="assets/perpecon.js?v=274"></script>
-<script src="assets/lighter.js?v=274"></script>
-<script src="assets/spx.js?v=274"></script>
-<script src="assets/spx2.js?v=274"></script>
-<script src="assets/spx3.js?v=274"></script>
-<script src="assets/spx4.js?v=274"></script>
-<script src="assets/livechart.js?v=274"></script>
-<script src="assets/optdeep.js?v=274"></script>
-<script src="assets/deeponchain.js?v=274"></script>
-<script src="assets/deepwhales.js?v=274"></script>
-<script src="assets/deepderivs.js?v=274"></script>
-<script src="assets/livederivs.js?v=274"></script>
-<script src="assets/social.js?v=274"></script>
-<script src="assets/agents.js?v=274"></script>
-<script src="assets/newsfeed.js?v=274"></script>
-<script src="assets/localagent.js?v=274"></script>
-<script src="assets/hltrade.js?v=274"></script>
-<script src="assets/hlaccount.js?v=274"></script>
-<script src="assets/hlhist.js?v=274"></script>
-<script src="assets/terminal.js?v=274"></script>
-<script src="assets/autobot.js?v=274"></script>
-<script src="assets/claudebot.js?v=274"></script>
-<script src="assets/levels.js?v=274"></script>
-<script src="assets/asset.js?v=274"></script>
-<script src="assets/sondakika.js?v=274"></script>
-<script src="assets/bistlive.js?v=274"></script>
-<script src="assets/watch.js?v=274"></script>
-<script src="assets/ozel.js?v=274"></script>
-<script src="assets/livedata.js?v=274"></script>
-<script src="assets/ratios.js?v=274"></script>
-<script src="assets/compare.js?v=274"></script>
-<script src="assets/cexflow.js?v=274"></script>
-<script src="assets/app.js?v=274"></script>
-<script src="assets/backup.js?v=274"></script>
+<script src="assets/core.js?v=275"></script>
+<script src="assets/translate.js?v=275"></script>
+<script src="assets/i18n.js?v=275"></script>
+<script src="assets/mode.js?v=275"></script>
+<script src="assets/ui.js?v=275"></script>
+<script src="assets/coinicon.js?v=275"></script>
+<script src="assets/pfcharts.js?v=275"></script>
+<script src="assets/logic.js?v=275"></script>
+<script src="assets/views1.js?v=275"></script>
+<script src="assets/views2.js?v=275"></script>
+<script src="assets/live.js?v=275"></script>
+<script src="assets/flows.js?v=275"></script>
+<script src="assets/strategy.js?v=275"></script>
+<script src="assets/optlive.js?v=275"></script>
+<script src="assets/search.js?v=275"></script>
+<script src="assets/efe.js?v=275"></script>
+<script src="assets/wc.js?v=275"></script>
+<script src="assets/risex.js?v=275"></script>
+<script src="assets/chains.js?v=275"></script>
+<script src="assets/pro.js?v=275"></script>
+<script src="assets/realized.js?v=275"></script>
+<script src="assets/liqmap.js?v=275"></script>
+<script src="assets/aggtape.js?v=275"></script>
+<script src="assets/transfers.js?v=275"></script>
+<script src="assets/metric.js?v=275"></script>
+<script src="assets/livemkt.js?v=275"></script>
+<script src="assets/hype.js?v=275"></script>
+<script src="assets/var.js?v=275"></script>
+<script src="assets/rialto.js?v=275"></script>
+<script src="assets/perpecon.js?v=275"></script>
+<script src="assets/lighter.js?v=275"></script>
+<script src="assets/spx.js?v=275"></script>
+<script src="assets/spx2.js?v=275"></script>
+<script src="assets/spx3.js?v=275"></script>
+<script src="assets/spx4.js?v=275"></script>
+<script src="assets/livechart.js?v=275"></script>
+<script src="assets/optdeep.js?v=275"></script>
+<script src="assets/deeponchain.js?v=275"></script>
+<script src="assets/deepwhales.js?v=275"></script>
+<script src="assets/deepderivs.js?v=275"></script>
+<script src="assets/livederivs.js?v=275"></script>
+<script src="assets/social.js?v=275"></script>
+<script src="assets/agents.js?v=275"></script>
+<script src="assets/newsfeed.js?v=275"></script>
+<script src="assets/localagent.js?v=275"></script>
+<script src="assets/hltrade.js?v=275"></script>
+<script src="assets/hlaccount.js?v=275"></script>
+<script src="assets/hlhist.js?v=275"></script>
+<script src="assets/terminal.js?v=275"></script>
+<script src="assets/autobot.js?v=275"></script>
+<script src="assets/claudebot.js?v=275"></script>
+<script src="assets/levels.js?v=275"></script>
+<script src="assets/asset.js?v=275"></script>
+<script src="assets/sondakika.js?v=275"></script>
+<script src="assets/bistlive.js?v=275"></script>
+<script src="assets/watch.js?v=275"></script>
+<script src="assets/ozel.js?v=275"></script>
+<script src="assets/livedata.js?v=275"></script>
+<script src="assets/ratios.js?v=275"></script>
+<script src="assets/compare.js?v=275"></script>
+<script src="assets/cexflow.js?v=275"></script>
+<script src="assets/app.js?v=275"></script>
+<script src="assets/backup.js?v=275"></script>
 </body>
 </html>

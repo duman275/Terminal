@@ -20,7 +20,12 @@ const nfmt = (v, c) => PA.num(v, Math.abs(v) >= 1000 ? 0 : DEC[c] ?? 2);
 const sgn = (v, c) => (v > 0 ? "+" : v < 0 ? "−" : "") + nfmt(Math.abs(v), c);
 const usd = (v, c) => F.px[c] ? PA.big(v * F.px[c]) : "";
 const tUTC = t => new Date(t).toISOString().slice(11, 19);
-const norm = (c, a) => c === "BTC" || c === "SOL" ? a : String(a || "").toLowerCase();
+/* Tron adresi (T…, base58check) → EVM biçimi "0x" + 20 bayt (TronGrid olaylarındaki biçim) */
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz", TRXRX = /^T[1-9A-HJ-NP-Za-km-z]{33}$/, trxC = new Map();
+function trxHex(a) { let h = trxC.get(a); if (h) return h; let n = 0n; for (const ch of a) { const i = B58.indexOf(ch); if (i < 0) return ""; n = n * 58n + BigInt(i); }
+  h = "0x" + n.toString(16).padStart(50, "0").slice(2, 42); trxC.set(a, h); return h; }
+const isTrx = a => TRXRX.test(String(a || ""));
+const norm = (c, a) => c === "BTC" || c === "SOL" ? a : c === "USD" && isTrx(a) ? trxHex(a) : String(a || "").toLowerCase();
 const lab = (c, a) => { const k = norm(c, a); const ex = F.idx[c]?.get(k); if (ex) return { n: ex, k: "ex" }; const en = F.eidx[c]?.get(k); return en ? { n: en, k: "ent" } : null; };
 const BIGKEY = "pa-cf-big", NTFKEY = "pa-cf-ntf";
 const ntfTh = () => { try { return +localStorage.getItem(NTFKEY) || 0; } catch { return 0; } };
@@ -31,7 +36,7 @@ async function loadFiles() {
   const now = Date.now();
   if (now - F.resAt > 10 * 60e3) { try { F.res = await PA.getJSON("data/cexflow.json?t=" + Math.floor(now / 600e3)); F.resAt = now; F.dirty = true; } catch { F.resAt = now - 8 * 60e3; } }
   if (now - F.bookAt > 6 * 3600e3) {
-    try { const b = await PA.getJSON("data/cexbook.json?t=" + Math.floor(now / 3600e3)); F.book = b.book || {}; if (F.book.ETH) F.book.USD = F.book.ETH; F.bookAt = now; F.ent = b.ent || {}; F.wal = b.wal || {};
+    try { const b = await PA.getJSON("data/cexbook.json?t=" + Math.floor(now / 3600e3)); F.book = b.book || {}; { const U = {}; for (const [ex, l] of Object.entries(F.book.ETH || {})) U[ex] = [...l]; for (const [ex, l] of Object.entries(F.book.TRX || {})) (U[ex] = U[ex] || []).push(...l); F.book.USD = U; } F.bookAt = now; F.ent = b.ent || {}; F.wal = b.wal || {};
       F.idx = {}; for (const [c, m] of Object.entries(F.book)) { const ix = F.idx[c] = new Map(); for (const [ex, lst] of Object.entries(m)) for (const a of lst) ix.set(norm(c, a), ex); }
       F.eidx = {}; for (const [c, l] of Object.entries(F.ent)) { const ix = F.eidx[c] = new Map(); for (const e of l) for (const a of e.a) ix.set(norm(c, a), e.n); }
       F.dirty = true;
@@ -47,7 +52,7 @@ async function loadPx() {
 /* ins: [[adres, miktar]] (harcanan), outs: [[adres, miktar]] (alınan). Borsa başına net = alınan − harcanan
    (borsanın kendi içindeki aktarım ve para üstü 0 çıkar; borsadan borsaya aktarım birinden çıkış, diğerine giriş). */
 function txFlows(c, ins, outs) {
-  const ix = F.idx[c]; if (!ix) return null; const key = a => c === "BTC" || c === "SOL" ? a : String(a || "").toLowerCase();
+  const ix = F.idx[c]; if (!ix) return null; const key = a => norm(c, a);
   const m = {}; for (const [a, v] of outs) { const ex = ix.get(key(a)); if (ex) m[ex] = (m[ex] || 0) + v; }
   for (const [a, v] of ins) { const ex = ix.get(key(a)); if (ex) m[ex] = (m[ex] || 0) - v; }
   for (const k in m) if (Math.abs(m[k]) < 1e-9) delete m[k];
@@ -65,19 +70,19 @@ function pushBig(c, ev) {
 }
 /* eşik (USD): borsa ya da kurum içeren transfer ≥ 1 Mn $ (kurum ≥ 250 Bin $); sahibi bilinmeyen iki cüzdan arası ≥ 10 Mn $ (BTC) / 5 Mn $ */
 const MINC = { BTC: 20, ETH: 700, SOL: 7000, HYPE: 20000, VAR: 1e9, USD: 1e6 };   // fiyat gelmeden önceki yedek eşik (~1 Mn $)
-function bigCheck(c, id, v, from, to, t, addr) {
+function bigCheck(c, id, v, from, to, t, addr, ch) {
   if (from && to && from.n === to.n) return;   // aynı borsa / kurum içi aktarım
   const px = F.px[c], u = px ? v * px : v / MINC[c] * 1e6;
   const ent = from?.k === "ent" || to?.k === "ent", ex = from?.k === "ex" || to?.k === "ex";
   const need = ent ? 2.5e5 : ex ? 1e6 : c === "USD" ? 2e7 : 5e6;
-  if (u >= need) pushBig(c, { id, t, v, f: from?.n || "", fk: from?.k || "", to: to?.n || "", tk: to?.k || "", a: addr ? 1 : 0 });
+  if (u >= need) pushBig(c, { id, t, v, f: from?.n || "", fk: from?.k || "", to: to?.n || "", tk: to?.k || "", a: addr ? 1 : 0, ...(ch ? { ch } : {}) });
 }
 function addBlock(c, b) {   // b: {h, t, n, tx:[{id, ex:{borsa:net}}], src}
-  const S = st(c); if (S.blocks.some(x => x.h === b.h)) return;
+  const S = st(c); if (S.blocks.some(x => x.h === b.h && x.src === b.src)) return;
   b.in = 0; b.out = 0; b.ex = {};
   for (const x of b.tx) for (const [ex, v] of Object.entries(x.ex)) { if (v > 0) b.in += v; else b.out -= v; b.ex[ex] = (b.ex[ex] || 0) + v;
     const e = S.ex[ex] || (S.ex[ex] = { in: 0, out: 0 }); if (v > 0) e.in += v; else e.out -= v; }
-  S.tin += b.in; S.tout += b.out; S.blocks.unshift(b); S.blocks.sort((x, y) => y.h - x.h); S.blocks.length = Math.min(S.blocks.length, 60);
+  S.tin += b.in; S.tout += b.out; S.blocks.unshift(b); S.blocks.sort((x, y) => (y.t - x.t) || (y.h - x.h)); S.blocks.length = Math.min(S.blocks.length, 60);
   S.last = Date.now(); F.dirty = true;
 }
 
@@ -207,8 +212,57 @@ async function usdBal() {
         body: JSON.stringify(part.map(([a, tk], j) => ({ jsonrpc: "2.0", id: j, method: "eth_call", params: [{ to: tk, data: "0x70a08231" + a.slice(2).toLowerCase().padStart(64, "0") }, "latest"] }))) }).then(r => r.json());
       if (!Array.isArray(r)) throw new Error("toplu istek reddedildi");
       r.forEach(x => { if (x.result && x.result.length > 2) { const a = part[x.id][0]; out[a] = (out[a] || 0) + Number(BigInt(x.result)) / 1e6; } }); }
-    S.wb = out; S.wbT = Date.now(); if (!S.wbBase) S.wbBase = out; F.dirty = true; } catch (e) { S.wbErr = String(e.message || e); }
+    Object.assign(out, T.wb); S.wb = out; S.wbT = Date.now(); if (!S.wbBase) S.wbBase = { ...out }; else for (const a in out) if (!(a in S.wbBase)) S.wbBase[a] = out[a]; F.dirty = true; } catch (e) { S.wbErr = String(e.message || e); }
   S.wbBusy = false;
+}
+/* ---------- Tron USDT (TRC-20): TronGrid olay akışı (CORS *, anahtarsız) ---------- */
+/* Tron'da USDT aktarımı saniyede ~60; her 6 sn'de bir son olaylar (200'lük sayfalar, en çok 3 sayfa) okunur.
+   Geride kalınırsa aradaki olaylar atlanır (kartta "örneklem" notu). Basım/yakım (Issue/Redeem) 5 dk'da bir. */
+const TG = "https://api.trongrid.io", TUSDT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+const T = F.trx = { ts: 0, seen: new Set(), busy: false, back: 0, err: "", gap: 0, n: 0, last: 0, mintAt: 0, wb: {}, wbT: 0, wbBusy: false };
+/* TronGrid anahtarsız: saniyede ~3 istek üstünde 429 verir (ölçüm) → tüm istekler sıraya, aralarında ≥ 1 sn (sıralı saniyede ~0,7 istekte 80 istekte hata yok, 2026-12-08) */
+let tgQ = Promise.resolve(), tgLast = 0;
+const tgGet = u => { const job = tgQ.then(async () => { const w = tgLast + 1000 - Date.now(); if (w > 0) await new Promise(z => setTimeout(z, w)); tgLast = Date.now(); return tgFetch(u); }); tgQ = job.catch(() => { }); return job; };
+const tgFetch = async u => { const r = await fetch(TG + u, { cache: "no-store" }); if (r.status === 429) throw new Error("TronGrid hız sınırı (429)"); if (!r.ok) throw new Error("TronGrid " + r.status); return r.json(); };
+async function trxTick() {
+  if (T.busy || Date.now() < T.back) return; T.busy = true; const S = st("USD");
+  try { if (!T.ts) T.ts = Date.now() - 6e3;
+    let url = `/v1/contracts/${TUSDT}/events?event_name=Transfer&limit=200&order_by=block_timestamp,asc&min_block_timestamp=${T.ts}`; const ev = [];
+    for (let p = 0; p < 3 && url; p++) { const d = await tgGet(url); for (const e of d.data || []) ev.push(e);
+      const nx = d.meta?.links?.next; url = nx && (d.data || []).length === 200 ? nx.replace(TG, "") : ""; }
+    if (url) { T.gap++; }   // 800'den fazla olay: geri kalanı atlanır, bir sonraki tur güncel zamandan devam eder
+    const tx = []; let h = 0, t = 0, n = 0;
+    for (const e of ev) { const id = e.transaction_id + ":" + e.event_index; if (T.seen.has(id)) continue; T.seen.add(id); n++;
+      h = Math.max(h, e.block_number); t = Math.max(t, e.block_timestamp);
+      const r = e.result || {}; const v = Number(r.value || r[2] || 0) / 1e6; if (!(v > 0)) continue;
+      const fr = String(r.from || r[0] || "").toLowerCase(), to = String(r.to || r[1] || "").toLowerCase();
+      const ex = txFlows("USD", [[fr, v]], [[to, v]]); if (ex) tx.push({ id: "tron_" + e.transaction_id, ex });
+      if (v >= 2.5e5) bigCheck("USD", "tron_" + id, v, lab("USD", fr), lab("USD", to), e.block_timestamp, false, "Tron"); }
+    if (T.seen.size > 20000) T.seen = new Set([...T.seen].slice(-8000));
+    if (url && t) T.ts = Date.now() - 6e3; else if (t) T.ts = t;
+    T.n += n; T.last = Date.now(); T.err = "";
+    if (n) addBlock("USD", { h, t: t || Date.now(), n, tx, src: "Tron" }); else F.dirty = true;
+    if (Date.now() - T.mintAt > 5 * 60e3) { T.mintAt = Date.now(); trxMint(); }
+  } catch (e) { T.err = String(e.message || e); T.back = Date.now() + (/429/.test(T.err) ? 30e3 : 10e3); F.dirty = true; }
+  T.busy = false;
+}
+async function trxMint() {   // Tron USDT basım/yakım: son 24 sa (önemli transferlere), oturumdakiler toplamlara
+  const S = st("USD");
+  for (const k of ["Issue", "Redeem"]) { try { const d = await tgGet(`/v1/contracts/${TUSDT}/events?event_name=${k}&limit=20&order_by=block_timestamp,desc&min_block_timestamp=${Date.now() - 864e5}`);
+      for (const e of d.data || []) { const id = "tron_" + e.transaction_id; const v = Number(e.result?.amount || e.result?.[0] || 0) / 1e6; if (!(v > 0) || T.seen.has(id + k)) continue; T.seen.add(id + k);
+        if (e.block_timestamp >= S.since) mintEv(S, k === "Issue" ? "mint" : "burn", v, "USDT (Tron)", id, e.block_timestamp);
+        else if (v >= 1e6) pushBig("USD", { id: id + ":" + k, t: e.block_timestamp, v, f: k === "Issue" ? "USDT (Tron) basımı" : "", to: k === "Redeem" ? "USDT (Tron) yakımı" : "", m: k === "Issue" ? "mint" : "burn" }); } } catch { } }
+}
+/* Tron borsa cüzdanlarının USDT bakiyesi: sunucunun seçtiği en büyük cüzdanlar + Tether (Tron), 3 dk'da bir (4 paralel) */
+async function trxBal() {
+  if (T.wbBusy || Date.now() < T.back) return; const lst = [...Object.values(F.wal?.TRX || {}).flat().map(x => x[0]), ...(F.ent.USD || []).flatMap(e => e.a).filter(isTrx)]; if (!lst.length) return; T.wbBusy = true;
+  const out = {}; let ok = 0;
+  for (let i = 0; i < lst.length; i += 4) { if (!on()) break;
+    if (Date.now() < T.back) break;
+    await Promise.all(lst.slice(i, i + 4).map(async a => { try { const d = (await tgGet("/v1/accounts/" + a)).data?.[0] || {};
+      out[a] = (d.trc20 || []).reduce((s, x) => s + Number(x[TUSDT] || 0), 0) / 1e6; ok++; } catch (e) { if (/429/.test(e.message)) T.back = Date.now() + 30e3; } })); }
+  if (ok) { T.wb = { ...T.wb, ...out }; T.wbT = Date.now(); const S = st("USD"); S.wb = { ...(S.wb || {}), ...out }; if (S.wbBase) for (const a in out) if (!(a in S.wbBase)) S.wbBase[a] = out[a]; F.dirty = true; }
+  T.wbBusy = false;
 }
 /* Solana: resmi RPC tek istekte 100 adres; olmazsa publicnode (istek başına en çok 10 adres, 3 paralel) */
 const SOL_RPC = [["https://api.mainnet-beta.solana.com", 100], ["https://solana-rpc.publicnode.com", 10]]; let solRi = 0;
@@ -247,10 +301,10 @@ let timer = 0;
 function start() {
   clearTimeout(F.stopT); if (timer) return;
   const tick = async () => { if (!on()) return; await loadFiles(); loadPx();
-    const c = F.coin; if (c === "BTC") btcStart(); else if (c === "ETH") ethTick(); else if (c === "SOL") solTick(); else if (c === "HYPE") hypeTick(); else if (c === "USD") usdTick(); };
+    const c = F.coin; if (c === "BTC") btcStart(); else if (c === "ETH") ethTick(); else if (c === "SOL") solTick(); else if (c === "HYPE") hypeTick(); else if (c === "USD") { usdTick(); trxTick(); } };
   tick(); let n = 0;
   timer = setInterval(() => { if (!on()) return; n++; const c = F.coin;
-    if (c === "ETH" && n % 4 === 0) ethTick(); if (c === "USD" && n % 6 === 0) usdTick(); if (c === "USD" && (n % 60 === 7 || (!st("USD").wbT && n % 10 === 7))) usdBal(); if (c === "ETH" && (n % 60 === 3 || !st("ETH").wbT) && n % 5 === 3) ethBal(); if (c === "SOL" && n % 15 === 0) solTick(); if (c === "HYPE" && n % 20 === 0) hypeTick(); if (c === "BTC") { btcSock(); if (n % 180 === 5 || (!st("BTC").wbT && n % 20 === 5)) btcBal(); }
+    if (c === "ETH" && n % 4 === 0) ethTick(); if (c === "USD" && n % 6 === 0) usdTick(); if (c === "USD" && n % 6 === 2) trxTick(); if (c === "USD" && (n % 180 === 11 || (!T.wbT && n % 15 === 11))) trxBal(); if (c === "USD" && (n % 60 === 7 || (!st("USD").wbT && n % 10 === 7))) usdBal(); if (c === "ETH" && (n % 60 === 3 || !st("ETH").wbT) && n % 5 === 3) ethBal(); if (c === "SOL" && n % 15 === 0) solTick(); if (c === "HYPE" && n % 20 === 0) hypeTick(); if (c === "BTC") { btcSock(); if (n % 180 === 5 || (!st("BTC").wbT && n % 20 === 5)) btcBal(); }
     if (n % 60 === 0) { loadFiles(); loadPx(); } if (F.dirty) draw(); }, 1000);
 }
 function stop() { clearInterval(timer); timer = 0; if (btcWs) { const w = btcWs; btcWs = null; try { w.close(); } catch { } } }
@@ -305,12 +359,13 @@ function drawLive(c) {
   const el = $("#cfLive"); if (!el) return; const S = st(c);
   if (c === "VAR") { el.innerHTML = '<p class="sub">VAR canlı akışı TGE sonrası açılır: borsaların VAR cüzdanları belli olunca adres defterine eklenir.</p>'; return; }
   const nAddr = Object.values(F.book?.[c] || {}).reduce((s, l) => s + l.length, 0); const exs = Object.keys(F.book?.[c] || {});
-  const how = { BTC: "Her yeni Bitcoin bloğundaki tüm işlemler taranır (~10 dk'da bir blok).", ETH: "Her Ethereum bloğundaki (12 sn) ETH aktarımları taranır.", SOL: "Borsa adreslerinin bakiyesi 15 sn'de bir okunur; değişim = net akış.", HYPE: "Kurum cüzdanlarının HyperCore spot HYPE bakiyesi 20 sn'de bir okunur; değişim = net akış.", USD: "Ethereum'daki her yeni bloğun USDT ve USDC aktarımları ile basım/yakım olayları taranır (Tron ve diğer zincirler dahil değil)." }[c];
+  const how = { BTC: "Her yeni Bitcoin bloğundaki tüm işlemler taranır (~10 dk'da bir blok).", ETH: "Her Ethereum bloğundaki (12 sn) ETH aktarımları taranır.", SOL: "Borsa adreslerinin bakiyesi 15 sn'de bir okunur; değişim = net akış.", HYPE: "Kurum cüzdanlarının HyperCore spot HYPE bakiyesi 20 sn'de bir okunur; değişim = net akış.", USD: "Ethereum'daki her yeni bloğun USDT ve USDC aktarımları ile basım/yakım olayları ve Tron'daki USDT (TRC-20) aktarımları (TronGrid, 6 sn'de bir) taranır. Diğer zincirler dahil değil." }[c];
   const net = S.tin - S.tout; const mins = Math.max(1, Math.round((Date.now() - S.since) / 60e3));
   const blocks = S.blocks.slice(0, 25);
   const exNet = Object.entries(S.ex).map(([k, v]) => [k, v.in - v.out, v]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
   PA.setHTML(el, `<div class="flex"><div class="sub">${how} ${nAddr} adres · ${exs.length} borsa (${esc(exs.join(", "))}).</div><span class="sub">${S.last ? `<span class="livedot"></span> son okuma ${tUTC(S.last)} UTC` : "bağlanıyor…"}</span></div>
     ${S.err ? `<div class="note warn mt">${esc(S.err)}</div>` : ""}
+    ${c === "USD" ? trxNote(S) : ""}
     <div class="note mt">${liveVerdict(c, S)}</div>
     <div class="statgrid mt">
       <div class="stat"><div class="k">Giriş (${mins} dk)</div><div class="v neg">${nfmt(S.tin, c)}</div><div class="sub">${usd(S.tin, c)}</div></div>
@@ -323,9 +378,16 @@ function drawLive(c) {
     <h3 class="mt">${c === "SOL" || c === "HYPE" ? "Okuma okuma" : "Blok blok"} giriş / çıkış</h3>
     ${blocks.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>${c === "SOL" ? "Yuva" : c === "HYPE" ? "Saat" : "Blok"}</th><th>Saat (UTC)</th><th class="r">Giriş</th><th class="r">Çıkış</th><th class="r">Net</th><th>Borsalar</th></tr></thead><tbody>
       ${blocks.map(b => { const top = Object.entries(b.ex).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 4);
-        return `<tr><td class="mono">${c === "HYPE" ? "—" : esc(PA.num(b.h, 0))}</td><td class="mono">${tUTC(b.t)}</td><td class="r ${b.in ? "neg" : "sub"}">${b.in ? nfmt(b.in, c) : "0"}</td><td class="r ${b.out ? "pos" : "sub"}">${b.out ? nfmt(b.out, c) : "0"}</td><td class="r ${PA.cls(-(b.in - b.out))}">${sgn(b.in - b.out, c)}<div class="sub">${usd(Math.abs(b.in - b.out), c)}</div></td>
+        return `<tr><td class="mono">${c === "HYPE" ? "—" : esc(PA.num(b.h, 0))}${c === "USD" ? `<div class="sub">${esc(b.src)}</div>` : ""}</td><td class="mono">${tUTC(b.t)}</td><td class="r ${b.in ? "neg" : "sub"}">${b.in ? nfmt(b.in, c) : "0"}</td><td class="r ${b.out ? "pos" : "sub"}">${b.out ? nfmt(b.out, c) : "0"}</td><td class="r ${PA.cls(-(b.in - b.out))}">${sgn(b.in - b.out, c)}<div class="sub">${usd(Math.abs(b.in - b.out), c)}</div></td>
           <td>${top.length ? top.map(([k, v]) => `<span class="sub" style="white-space:nowrap">${PA.exDot(k)}${esc(k)} <span class="${v > 0 ? "neg" : "pos"}">${sgn(v, c)}</span></span>`).join(" · ") : '<span class="sub">borsa hareketi yok</span>'}${b.tx.length ? `<details class="sub"><summary>${b.tx.length} ${b.bal ? "adres" : "işlem"}</summary>${b.tx.slice().sort((x, y) => Math.max(...Object.values(y.ex).map(Math.abs)) - Math.max(...Object.values(x.ex).map(Math.abs))).slice(0, 15).map(x => `<div style="margin:4px 0"><span class="mono">${Object.entries(x.ex).map(([k, v]) => `${esc(k)} <span class="${v > 0 ? "neg" : "pos"}">${sgn(v, c)}</span>`).join(", ")} · ${link(c, x)}</span><div class="sub">→ ${meaning(x, c, b.bal)}</div></div>`).join("")}</details>` : ""}</td></tr>`; }).join("")}
       </tbody></table></div>` : `<p class="sub">${S.busy || !S.last ? "İlk blok okunuyor…" : c === "BTC" ? "Yeni blok bekleniyor." : "Henüz değişim yok."}</p>`}`);
+}
+function trxNote(S) {   // Ethereum ve Tron ayrı ayrı: giriş/çıkış ve son okuma
+  const by = { Ethereum: { in: 0, out: 0, n: 0 }, Tron: { in: 0, out: 0, n: 0 } };
+  for (const b of S.blocks) { const k = b.src === "Tron" ? "Tron" : "Ethereum"; by[k].in += b.in; by[k].out += b.out; by[k].n++; }
+  const row = k => { const x = by[k], net = x.in - x.out; return `<span class="pill ${net > 0 ? "bad" : net < 0 ? "good" : ""}">${k}: giriş ${PA.bigN(x.in)} · çıkış ${PA.bigN(x.out)} · net ${net >= 0 ? "+" : "−"}${PA.bigN(Math.abs(net))}</span>`; };
+  return `<div class="mt">${row("Ethereum")} ${row("Tron")} <span class="sub">(son ${S.blocks.length} kayıt)</span></div>
+    <div class="sub mt">Tron: ${T.last ? `<span class="livedot"></span> son okuma ${tUTC(T.last)} UTC · ${PA.num(T.n, 0)} USDT aktarımı tarandı` : "bağlanıyor…"}${T.gap ? ` · yoğunlukta ${T.gap} kez olayların bir kısmı atlandı (örneklem)` : ""}${T.err ? ` · <span class="neg">${esc(T.err)}</span>` : ""}</div>`;
 }
 /* bir işlemin anlamı */
 function meaning(x, c, bal) {
@@ -348,10 +410,12 @@ function liveVerdict(c, S) {
   return net > 0 ? `Borsalara <b>net giriş</b> (${big}, ${usd(net, c)}): satılabilir arz artıyor; kısa vadede satış baskısı ihtimali.`
     : `Borsalardan <b>net çıkış</b> (${big}, ${usd(-net, c)}): coin cüzdanlara çekiliyor; arz azalır, genelde birikim işareti.`;
 }
-const link = (c, x) => { const id = String(x.id || "").split(":")[0]; const short = id.slice(0, 8) + "…" + id.slice(-4);
+const link = (c, x) => { let id = String(x.id || "").split(":")[0];
+  if (id.startsWith("tron_")) { id = id.slice(5); return `<a href="${esc("https://tronscan.org/#/transaction/" + id)}" target="_blank" rel="noopener">${esc(id.slice(0, 8) + "…" + id.slice(-4))}</a> <span class="pill">Tron</span>`; }
+  const short = id.slice(0, 8) + "…" + id.slice(-4);
   const u = x.addr ? { SOL: "https://solscan.io/account/", HYPE: "https://app.hyperliquid.xyz/explorer/address/" }[c] : { BTC: "https://mempool.space/tx/", ETH: "https://etherscan.io/tx/", USD: "https://etherscan.io/tx/" }[c];
   return u ? `<a href="${esc(u + id)}" target="_blank" rel="noopener">${esc(short)}</a>` : esc(short); };
-const exLink = (c, a) => ({ BTC: "https://mempool.space/address/", ETH: "https://etherscan.io/address/", USD: "https://etherscan.io/address/", SOL: "https://solscan.io/account/", HYPE: "https://app.hyperliquid.xyz/explorer/address/" }[c] || "") + a;
+const exLink = (c, a) => isTrx(a) ? "https://tronscan.org/#/address/" + a : ({ BTC: "https://mempool.space/address/", ETH: "https://etherscan.io/address/", USD: "https://etherscan.io/address/", SOL: "https://solscan.io/account/", HYPE: "https://app.hyperliquid.xyz/explorer/address/" }[c] || "") + a;
 const balOf = c => { const S = st(c); return c === "BTC" || c === "ETH" || c === "USD" ? [S.wb, S.wbBase, c === "BTC" ? S.wbT : S.wbT] : [S.bal, S.base, S.last]; };
 function drawWal(c) {
   const el = $("#cfWal"); if (!el) return; const S = st(c);
@@ -361,7 +425,7 @@ function drawWal(c) {
   if (!lst.length) { el.innerHTML = `<p class="sub">${c === "HYPE" ? "Tier-1 borsaların HyperCore HYPE cüzdanları herkese açık değil (Bybit ~2,8 Mn HYPE tutuyor ama adresleri yayımlanmıyor). HYPE için kurum cüzdanları aşağıda." : S.wbErr ? esc(S.wbErr) : "Cüzdan bakiyeleri okunuyor…"}</p>`; return; }
   const by = {}; for (const [a, v] of lst) { const ex = ix.get(norm(c, a)); (by[ex] = by[ex] || { s: 0, n: 0, l: [], d: 0 }); by[ex].s += v; by[ex].n++; by[ex].l.push([a, v]); if (base && a in base) by[ex].d += v - base[a]; }
   const rows = Object.entries(by).sort((a, b) => b[1].s - a[1].s); const tot = rows.reduce((s, [, v]) => s + v.s, 0);
-  const every = { BTC: "3 dk", ETH: "60 sn", SOL: "15 sn", HYPE: "20 sn", USD: "60 sn" }[c];
+  const every = { BTC: "3 dk", ETH: "60 sn", SOL: "15 sn", HYPE: "20 sn", USD: "60 sn (Tron 3 dk)" }[c];
   PA.setHTML(el, `<p class="sub">Tier-1 borsaların adresi herkesçe bilinen cüzdanlarının şu anki bakiyesi (zincirden, ${every}'da bir${c === "BTC" ? "; her borsanın en büyük 20 cüzdanı" : ""}). Toplam rezervin bir kısmıdır.${t ? ` Son okuma ${tUTC(t)} UTC.` : ""}</p>
     <div class="statgrid"><div class="stat"><div class="k">İzlenen borsa cüzdanlarında</div><div class="v">${nfmt(tot, c)} ${c}</div><div class="sub">${usd(tot, c)} · ${lst.length} cüzdan</div></div></div>
     <div class="scroll mt"><table class="tbl"><thead><tr><th>Borsa</th><th class="r">Cüzdan</th><th class="r">Bakiye</th><th class="r" title="Sayfayı açtığından beri">Değişim</th><th>En büyük cüzdanlar</th></tr></thead><tbody>
@@ -400,7 +464,7 @@ const kindTxt = (e, c) => {
 function drawBig(c) {
   const el = $("#cfBig"); if (!el) return; const l = big[c] || [];
   if (c === "VAR") { el.innerHTML = '<p class="sub">TGE sonrası.</p>'; return; }
-  const th = { BTC: "≥ 1 Mn $ borsa/kurum işlemleri, ≥ 5 Mn $ diğer", ETH: "≥ 1 Mn $ borsa/kurum, ≥ 5 Mn $ diğer", SOL: "tier-1 borsa ve kurum cüzdanlarında ≥ 1 Mn $ değişim", HYPE: "kurum cüzdanlarında ≥ 250 Bin $ değişim", USD: "≥ 1 Mn $ borsa/ihraççı aktarımları, ≥ 1 Mn $ basım/yakım, ≥ 20 Mn $ diğer (Ethereum)" }[c];
+  const th = { BTC: "≥ 1 Mn $ borsa/kurum işlemleri, ≥ 5 Mn $ diğer", ETH: "≥ 1 Mn $ borsa/kurum, ≥ 5 Mn $ diğer", SOL: "tier-1 borsa ve kurum cüzdanlarında ≥ 1 Mn $ değişim", HYPE: "kurum cüzdanlarında ≥ 250 Bin $ değişim", USD: "≥ 1 Mn $ borsa/ihraççı aktarımları, ≥ 1 Mn $ basım/yakım, ≥ 20 Mn $ diğer (Ethereum + Tron)" }[c];
   const nt = ntfTh(); const ntf = `<div class="flex mt" style="gap:6px;flex-wrap:wrap"><span class="sub">Bildirim:</span>${[[0, "kapalı"], [1e6, "≥ 1 Mn $"], [5e6, "≥ 5 Mn $"], [2e7, "≥ 20 Mn $"], [5e7, "≥ 50 Mn $"]].map(([v, t]) => `<button class="btn sm ${nt === v ? "on" : ""}" data-cfntf="${v}">${t}</button>`).join("")}</div>
     <p class="sub">Bildirim, sekme açıkken (ya da 60 sn içinde) görülen transferler için gelir; tüm coinlerde aynı eşik.</p>`;
   PA.setHTML(el, `<p class="sub">${th}. Bu cihazda, sekme açıkken görülenler (son 40). Aynı borsa/kurum içindeki aktarımlar gösterilmez.</p>${ntf}
@@ -433,7 +497,7 @@ document.addEventListener("click", e => { const nb = e.target.closest("[data-cfn
   if (nb) { const v = +nb.dataset.cfntf; try { localStorage.setItem(NTFKEY, String(v)); } catch { } if (v && "Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => { }); F.dirty = true; draw(); return; } });
 document.addEventListener("click", e => { const b = e.target.closest("[data-cfc]"); if (!b) return;
   F.coin = b.dataset.cfc; try { localStorage.setItem(KEY, F.coin); } catch { } if (btcWs && F.coin !== "BTC") { const w = btcWs; btcWs = null; try { w.close(); } catch { } }
-  ctl(); draw(); const c = F.coin; if (c === "BTC") btcStart(); else if (c === "ETH") ethTick(); else if (c === "SOL") solTick(); else if (c === "HYPE") hypeTick(); else if (c === "USD") usdTick(); });
+  ctl(); draw(); const c = F.coin; if (c === "BTC") btcStart(); else if (c === "ETH") ethTick(); else if (c === "SOL") solTick(); else if (c === "HYPE") hypeTick(); else if (c === "USD") { usdTick(); trxTick(); } });
 /* sekmeden çıkınca 60 sn sonra kapanır */
 setInterval(() => { if (!on() && timer && !F.stopT) F.stopT = setTimeout(() => { F.stopT = 0; if (!on()) stop(); }, 60e3); if (on()) { clearTimeout(F.stopT); F.stopT = 0; if (!timer) start(); } }, 5000);
 })();

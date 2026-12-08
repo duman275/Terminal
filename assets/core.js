@@ -173,7 +173,7 @@ PA.pct = (x, d = 1) => x == null || isNaN(x) ? "—" : (x > 0 ? "+" : "") + PA.n
 /* Borsa renkleri (tüm grafik, emir defteri ve akışlarda ortak; birbirinden bariz ayrı) */
 PA.EXC = { "Hyperliquid": "#14b8a6", "Binance F": "#eab308", "Binance": "#f97316", "Bybit F": "#ec4899", "Bybit": "#a855f7", "OKX F": "#6366f1", "OKX": "#0ea5e9", "Coinbase": "#1e3a8a", "Lighter": "#84cc16", "trade[XYZ]": "#0d9488", "Entropi": "#f43f5e" };
 PA.exColor = src => { const s = String(src || ""); if (/hyperliquid|^hl/i.test(s)) return PA.EXC.Hyperliquid; if (/binance/i.test(s)) return /vadeli| F$|perp|fut/i.test(s) ? PA.EXC["Binance F"] : PA.EXC.Binance;
-  if (/bybit/i.test(s)) return / F$|vadeli|perp/i.test(s) ? PA.EXC["Bybit F"] : PA.EXC.Bybit; if (/okx/i.test(s)) return / F$|vadeli|perp/i.test(s) ? PA.EXC["OKX F"] : PA.EXC.OKX; if (/coinbase/i.test(s)) return PA.EXC.Coinbase; if (/lighter/i.test(s)) return PA.EXC.Lighter; return "#94a3b8"; };
+  if (/bybit/i.test(s)) return / F$|vadeli|perp/i.test(s) ? PA.EXC["Bybit F"] : PA.EXC.Bybit; if (/okx/i.test(s)) return / F$|vadeli|perp/i.test(s) ? PA.EXC["OKX F"] : PA.EXC.OKX; if (/coinbase/i.test(s)) return PA.EXC.Coinbase; if (/lighter/i.test(s)) return PA.EXC.Lighter; if (/kraken/i.test(s)) return "#7c5cff"; if (/robinhood/i.test(s)) return "#ccff00"; if (/upbit/i.test(s)) return "#0a3ea8"; return "#94a3b8"; };
 PA.exDot = src => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${PA.exColor(src)};margin-right:4px;vertical-align:middle"></span>`;
 PA.cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "";
 PA.clamp = (x, a, b) => Math.max(a, Math.min(b, x));

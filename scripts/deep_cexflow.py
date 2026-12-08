@@ -3,10 +3,10 @@
 (derin iş akışı saatte bir; deep_*.py olarak kendiliğinden çalışır).
 
 - Rezervler: DefiLlama'nın herkese açık borsa (CEX) takibi (api.llama.fi/protocol/<borsa>): borsa başına
-  BTC / ETH (sarılı dahil) / SOL / HYPE / VAR miktarı, son 31 günün günlük serisi + en yeni ölçüm.
+  BTC / ETH (sarılı dahil) / SOL / HYPE / VAR / stabil para miktarı, son 31 günün günlük serisi + en yeni ölçüm.
   Büyük dosyalar olduğu için en fazla 2 saatte bir yenilenir.
 - Adres defteri (tarayıcıdaki canlı blok akışı için): DefiLlama-Adapters deposundaki herkese açık borsa
-  adresleri (JS dosyaları METİN olarak okunur, çalıştırılmaz) + Binance PoR + Bybit PoR (ulaşılabilirse)
+  adresleri (JS dosyaları METİN olarak okunur, çalıştırılmaz) + Binance PoR + Bybit PoR (ulaşılabilirse; Tron adresleri dahil)
   + birkaç bilinen büyük borsa cüzdanı. Günde bir yenilenir; hata olursa eski defter korunur.
 Kişisel veri yok: yalnızca borsaların herkese açık cüzdanları. Log'a yalnızca sayı ve hata türü yazılır."""
 import gc, json, os, re, time, urllib.request
@@ -18,8 +18,9 @@ RAW = "https://raw.githubusercontent.com/DefiLlama/DefiLlama-Adapters/main/"
 
 # Yalnızca tier-1 borsalar. DefiLlama kimliği → görünen ad (Coinbase ve Kraken DefiLlama'da veri vermiyor:
 # onların rezervi izlenen cüzdanlardan, tarayıcıda)
-TIER = ["Binance", "Coinbase", "OKX", "Bybit", "Bitfinex", "Kraken", "Robinhood"]
-CEX = [("binance-cex", "Binance"), ("okx", "OKX"), ("bybit", "Bybit"), ("bitfinex", "Bitfinex"), ("robinhood", "Robinhood")]
+TIER = ["Binance", "Coinbase", "Kraken", "Bybit", "Robinhood", "Hyperliquid", "Upbit"]
+# Hyperliquid: borsadaki USDC = Hyperliquid Bridge (Arbitrum köprüsü + HyperCore yerel USDC), DefiLlama "hyperliquid-bridge"
+CEX = [("binance-cex", "Binance"), ("bybit", "Bybit"), ("robinhood", "Robinhood"), ("hyperliquid-bridge", "Hyperliquid")]
 # Etherscan etiketlerinin açık kopyası (github.com/brianleect/etherscan-labels): tier-1 borsaların ETH cüzdanları
 LABELS = "https://raw.githubusercontent.com/brianleect/etherscan-labels/main/data/etherscan/combined/combinedAccountLabels.json"
 # Önemli kurum / kişi cüzdanları (herkese açık, haberlerde ve kurumların kendi açıklamalarında geçen; 2026-12-08'de bakiyeleri kontrol edildi).
@@ -49,6 +50,8 @@ ENT = {
     "USD": [
         {"n": "Tether Hazinesi", "a": ["0x5754284f345afc66a98fbB0a0Afe71e0F007B949"], "d": "Yeni basılan USDT önce buraya gelir, sonra borsalara/kurumlara dağıtılır"},
         {"n": "Circle", "a": ["0x55FE002aefF02F77364de339a1292923A15844B8"], "d": "USDC ihraççısı (Etherscan etiketi)"},
+        # Tron: USDT sözleşmesinin (TR7NH…) owner() adresi; Tron'da yeni USDT (Issue) bu adrese basılır (zincirden doğrulandı)
+        {"n": "Tether Hazinesi (Tron)", "a": ["TBPxhVAsuzoFnKyXtc1o2UySEydPHgATto"], "d": "Tron USDT sözleşmesinin sahibi; Tron'da basılan USDT buraya gelir"},
     ],
 }
 TOK = {"BTC": ["BTC"], "ETH": ["ETH", "WETH"], "SOL": ["SOL"], "HYPE": ["HYPE"], "VAR": ["VAR"], "USD": ["USDT", "USDC", "USDT0", "FDUSD"]}
@@ -115,8 +118,11 @@ def reserves():
 BTC = re.compile(r"^(bc1[a-z0-9]{25,90}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$")
 EVM = re.compile(r"^0x[0-9a-fA-F]{40}$")
 SOL = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
-CH = {"bitcoin": ("BTC", BTC), "ethereum": ("ETH", EVM), "solana": ("SOL", SOL), "hyperliquid": ("HYPE", EVM)}
-SRC = [("OKX", "projects/okex/index.js"), ("Bitfinex", "projects/bitfinex/index.js")]
+TRX = re.compile(r"^T[1-9A-HJ-NP-Za-km-z]{33}$")
+CH = {"bitcoin": ("BTC", BTC), "ethereum": ("ETH", EVM), "solana": ("SOL", SOL), "hyperliquid": ("HYPE", EVM), "tron": ("TRX", TRX)}
+# DefiLlama-Adapters cex/index.js içindeki borsa blokları (anahtar, görünen ad); "bitcoin: 'kraken'" → bitcoin-book listesi
+SRC = [("kraken", "Kraken"), ("robinhood", "Robinhood")]
+BTCBOOK = {"Binance": "binance", "Bybit": "bybit", "Kraken": "kraken", "Robinhood": "robinhood"}
 # bilinen büyük borsa cüzdanları (Etherscan/Solscan etiketleri; bakiyeleri 2026-12-08'de kontrol edildi)
 KNOWN = {
     "Binance": {"ETH": ["0x28C6c06298d514Db089934071355E5743bf21d60", "0x21a31Ee1afC51d94C2eFcCAa2092aD1028285549",
@@ -130,19 +136,18 @@ KNOWN = {
                          "0xA9D1e08C7793af67e9d92fe308d5697FB81d3E43"]},
     "Robinhood": {"ETH": ["0x40B38765696e3d5d8d9d834D8AaD4bB6e418E489"],
                   "BTC": ["bc1ql49ydapnjafl5t2cp9zqpjwe6pdgmxy98859v2"]},   # Robinhood doğruladı (CryptoSlate)
-    "Bitfinex": {"BTC": ["bc1qgdjqv0av3q56jvd82tkdjpy7gdp9ut8tlqmgrpmv24sq90ecnvqqjwvw97"]},
 }
 
 
 def etherscan_labels(book):
     d = get(LABELS, timeout=90)
-    rx = re.compile(r"^(Binance|Coinbase|OKX|OKEx|Bybit|Bitfinex|Kraken|Robinhood)(\s+\d+|:\s*(Hot|Cold) Wallet.*|\s+(Hot|Cold) Wallet.*|\s+Prime.*)?$", re.I)
+    rx = re.compile(r"^(Binance|Coinbase|Bybit|Kraken|Robinhood|Upbit)(\s+\d+|:\s*(Hot|Cold) Wallet.*|\s+(Hot|Cold) Wallet.*|\s+Prime.*)?$", re.I)
     n = 0
     for a, v in d.items():
         m = rx.match((v.get("name") or "").strip())
         if not m or not EVM.match(a):
             continue
-        ex = {"okex": "OKX"}.get(m.group(1).lower(), next(t for t in TIER if t.lower() == m.group(1).lower()))
+        ex = next(t for t in TIER if t.lower() == m.group(1).lower())
         book.setdefault("ETH", {}).setdefault(ex, set()).add(a)
         n += 1
     return n
@@ -167,6 +172,31 @@ def btc_top(book):
         bal.sort(key=lambda x: -x[1])
         if bal:
             out[ex] = bal[:20]
+    return out
+
+
+TRC_USDT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
+
+
+def trx_top(book):
+    """Tier-1 borsaların Tron adreslerinden USDT bakiyesi ≥ 100 Bin $ olanlar (borsa başına en büyük 10; TronGrid, en çok 4 dk)."""
+    out, t0 = {}, time.time()
+    for ex, lst in (book.get("TRX") or {}).items():
+        bal = []
+        for a in lst:
+            if time.time() - t0 > 240:
+                break
+            try:
+                d = (get("https://api.trongrid.io/v1/accounts/" + a, timeout=20).get("data") or [{}])[0]
+                v = sum(int(x.get(TRC_USDT) or 0) for x in d.get("trc20") or []) / 1e6
+                if v >= 1e5:
+                    bal.append([a, round(v)])
+            except Exception:
+                pass
+            time.sleep(0.35)
+        bal.sort(key=lambda x: -x[1])
+        if bal:
+            out[ex] = bal[:10]
     return out
 
 
@@ -213,24 +243,36 @@ def btc_book(name):
     return BOOKS[name]
 
 
+def chains(b, name, book):
+    for ch, (sym, rx) in CH.items():
+        got = set()
+        for m in re.finditer(r"(?m)^\s{1,6}" + ch + r"\s*:", b):
+            ref = re.match(r"\s*['\"](\w+)['\"]", b[m.end():])
+            if ch == "bitcoin" and ref:   # bitcoin: "kraken" → bitcoin-book
+                got |= set(btc_book(ref.group(1)))
+                continue
+            x = block(b, m.end())
+            ow = re.search(r"owners\s*:", x)
+            part = block(x, ow.end()) if ow else (x if x.lstrip().startswith("[") else "")
+            got |= {a for a in re.findall(r"['\"]([^'\"]+)['\"]", part) if rx.match(a)}
+            for r in re.findall(r"bitcoinAddressBook\.(\w+)", x):
+                got |= set(btc_book(r))
+        if got:
+            book.setdefault(sym, {}).setdefault(name, set()).update(got)
+
+
 def adapters(book):
-    for name, path in SRC:
-        try:
-            s = strip(get(RAW + path, raw=True).decode())
-        except Exception as e:
-            print("adres kaynağı hata:", type(e).__name__)
-            continue
-        for ch, (sym, rx) in CH.items():
-            got = set()
-            for m in re.finditer(r"(?m)^\s{1,4}" + ch + r"\s*:", s):
-                b = block(s, m.end())
-                ow = re.search(r"owners\s*:", b)
-                part = block(b, ow.end()) if ow else (b if b.lstrip().startswith("[") else "")
-                got |= {x for x in re.findall(r"['\"]([^'\"]+)['\"]", part) if rx.match(x)}
-                for ref in re.findall(r"bitcoinAddressBook\.(\w+)", b):
-                    got |= set(btc_book(ref))
-            if got:
-                book.setdefault(sym, {}).setdefault(name, set()).update(got)
+    try:
+        s = strip(get(RAW + "cex/index.js", raw=True).decode())
+    except Exception as e:
+        print("adres kaynağı hata:", type(e).__name__)
+        return
+    for key, name in SRC:
+        m = re.search(r"['\"]" + key + r"['\"]\s*:\s*\{", s)
+        if m:
+            chains(block(s, m.end() - 1), name, book)
+    for name, ref in BTCBOOK.items():
+        book.setdefault("BTC", {}).setdefault(name, set()).update(btc_book(ref))
 
 
 def binance_por(book):
@@ -238,8 +280,8 @@ def binance_por(book):
     n = 0
     for x in d.get("data") or []:
         net, a = str(x.get("network") or "").upper(), str(x.get("address") or "")
-        sym = {"BTC": "BTC", "ETH": "ETH", "SOL": "SOL"}.get(net)
-        if sym and CH[{"BTC": "bitcoin", "ETH": "ethereum", "SOL": "solana"}[net]][1].match(a):
+        sym = {"BTC": "BTC", "ETH": "ETH", "SOL": "SOL", "TRX": "TRX", "TRON": "TRX"}.get(net)
+        if sym and {"BTC": BTC, "ETH": EVM, "SOL": SOL, "TRX": TRX}[sym].match(a):
             book.setdefault(sym, {}).setdefault("Binance", set()).add(a)
             n += 1
     return n
@@ -265,14 +307,17 @@ def bybit_por(book):
                 continue
             coin, chain = (p[0].split("-", 1) + [""])[:2]
             sym = {("BTC", "Bitcoin"): "BTC", ("ETH", "Ethereum"): "ETH", ("SOL", "Solana"): "SOL", ("HYPE", "HyperEVM"): "HYPE"}.get((coin, chain))
+            if chain in ("TRX", "Tron"):
+                sym = "TRX"
             if not sym:
                 continue
-            rx = {"BTC": BTC, "ETH": EVM, "SOL": SOL, "HYPE": EVM}[sym]
+            rx = {"BTC": BTC, "ETH": EVM, "SOL": SOL, "HYPE": EVM, "TRX": TRX}[sym]
             for a in p[3].split():
                 if rx.match(a):
                     book.setdefault(sym, {}).setdefault("Bybit", set()).add(a)
                     n += 1
-        return n
+        if n:
+            return n
     raise ValueError("csv yok")
 
 
@@ -293,8 +338,9 @@ def address_book():
         seen = set()
         out[sym] = {}
         for ex in sorted(m, key=lambda k: -len(m[k])):
-            lst = sorted(a for a in m[ex] if (a.lower() if sym != "BTC" and sym != "SOL" else a) not in seen)
-            seen.update(a.lower() if sym not in ("BTC", "SOL") else a for a in lst)
+            src = m[ex] if sym in ("BTC", "SOL", "TRX") else {x.lower() for x in m[ex]}   # EVM: büyük/küçük harf tekrarı olmasın
+            lst = sorted(a for a in src if a not in seen)
+            seen.update(lst)
             if lst and ex in TIER:
                 out[sym][ex] = lst
     return out
@@ -313,7 +359,7 @@ else:
     print("rezerv taze, atlandı")
 
 bk = load(BOOK)
-if now - int(bk.get("t") or 0) >= 24 * 3600 - 600:
+if bk.get("v") != 2 or now - int(bk.get("t") or 0) >= 24 * 3600 - 600:
     b = address_book()
     n = sum(len(v) for m in b.values() for v in m.values())
     if n >= 50:
@@ -322,7 +368,12 @@ if now - int(bk.get("t") or 0) >= 24 * 3600 - 600:
         except Exception as e:
             top = (bk.get("wal") or {}).get("BTC") or {}
             print("btc bakiye hata:", type(e).__name__)
-        save(BOOK, {"t": now, "book": b, "wal": {"BTC": top}, "ent": ENT, "tier": TIER})
+        try:
+            ttop = trx_top(b)
+        except Exception as e:
+            ttop = (bk.get("wal") or {}).get("TRX") or {}
+            print("tron bakiye hata:", type(e).__name__)
+        save(BOOK, {"v": 2, "t": now, "book": b, "wal": {"BTC": top, "TRX": ttop}, "ent": ENT, "tier": TIER})
     print("adres defteri:", n)
 else:
     print("adres defteri taze, atlandı")

@@ -17,14 +17,16 @@ const VC = new Proxy({}, { get: (_, k) => PA.exColor(k) });
 const RES = { "1m": [60e3, "1 dk", 1], "5m": [300e3, "5 dk", 2], "15m": [900e3, "15 dk", 5], "1h": [3600e3, "1 saat", 17], "4h": [14400e3, "4 saat", 67], "1d": [864e5, "1 gün", 400], "1w": [7 * 864e5, "1 hafta", 1100] };
 function sock(store, name, url, onopen, onmsg, ping, alive) {
   if (store[name] && store[name].readyState <= 1) return; if (alive && !alive()) return;   /* sekme kapandıysa açma */
+  const bo = store.__bo || (store.__bo = {}); if (bo[name] && bo[name].at > Date.now()) return;   /* engelli sunucu: bekleme dolmadan deneme */
   try { const ws = store[name] = new WebSocket(url);
     ws.onopen = () => { ws.ok = true; onopen(ws); if (ping) ws._p = setInterval(() => { try { ws.send(ping); } catch { } }, 20000); };
     ws.onmessage = ev => { if (ev.data === "pong") return; let m; try { m = (x => x && x.stream && x.data !== undefined ? x.data : x)(JSON.parse(ev.data)); } catch { return; } onmsg(m); };
-    ws.onclose = () => { clearInterval(ws._p); if (store[name] === ws) { store[name] = null; if (alive()) setTimeout(() => alive() && sock(store, name, url, onopen, onmsg, ping, alive), 5000); } };
+    /* yeniden bağlanma: açılan bağlantı koparsa 5 sn; hiç açılamayan (engelli ağ) sunucuda bekleme artar (5→120 sn), açılınca sıfırlanır */
+    ws.onclose = () => { clearInterval(ws._p); if (store[name] === ws) { store[name] = null; const d = ws.ok ? 5000 : Math.min(120e3, ((bo[name] && bo[name].d) || 2500) * 2); bo[name] = ws.ok ? null : { d, at: Date.now() + d - 50 }; if (alive()) setTimeout(() => alive() && sock(store, name, url, onopen, onmsg, ping, alive), d); } };
     ws.onerror = () => { try { ws.close(); } catch { } };
   } catch { }
 }
-const closeAll = store => { for (const k of Object.keys(store)) { const w = store[k]; store[k] = null; if (w) { w.onclose = null; clearInterval(w._p); try { w.close(); } catch { } } } };
+const closeAll = store => { for (const k of Object.keys(store)) { if (k === "__bo") continue; const w = store[k]; store[k] = null; if (w) { w.onclose = null; clearInterval(w._p); try { w.close(); } catch { } } } };
 
 /* ---------------- ortak mum grafiği + indikatörler ----------------
    PA.drawCandles(canvas, candles[{t,o,h,l,c,v,buy?,sell?}], { digits, res, levels:[{p,c,l}], show? })

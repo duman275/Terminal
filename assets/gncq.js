@@ -16,6 +16,8 @@ const pp = (v, d = 2) => v == null || !isFinite(v) ? "—" : (v > 0 ? "+" : "") 
 const tryOff = async (k, f, min = 600e3) => { if (G.off[k] && Date.now() - G.off[k] < min) return null; try { const r = await f(); delete G.off[k]; return r; } catch { G.off[k] = Date.now(); return null; } };
 
 /* ---- veriler ---- */
+/* aynı istek zinciri bitmeden yenisi başlamaz (yavaş ağda istekler üst üste binmesin) */
+const busy = {}; const solo = async (k, f) => { if (busy[k]) return; busy[k] = 1; try { await f(); } catch { } finally { busy[k] = 0; } };
 async function loadFile() { try { G.file = await PA.getJSON("data/gncq.json?t=" + Math.floor(Date.now() / 6e5)); } catch { }
   if (!M.deepOc) try { M.deepOc = await PA.getJSON("data/deep_onchain.json?t=" + Math.floor(Date.now() / 36e5)); } catch { }
   if (!M.chains) try { M.chains = await PA.getJSON("data/chains.json?t=" + Math.floor(Date.now() / 6e5)); } catch { }
@@ -33,7 +35,8 @@ async function bgFallback() {
 }
 const bgLast = k => G.file?.bg?.last?.[k] || G.bgLocal?.last?.[k] || null;
 
-async function prices() {
+const prices = () => solo("prices", _prices);
+async function _prices() {
   const t = Date.now();
   const cb = tryOff("cb", () => j("https://api.exchange.coinbase.com/products/BTC-USD/ticker"), 60e3);
   const bn = tryOff("bn", () => j("https://api.binance.com/api/v3/ticker/bookTicker?symbol=BTCUSDT"));
@@ -52,7 +55,8 @@ async function prices() {
   G.at.px = t; G.dirty = true;
 }
 
-async function oi() {
+const oi = () => solo("oi", _oi);
+async function _oi() {
   const [h, o1, o2, b, y] = await Promise.all([
     tryOff("hlc", async () => { const [m, c] = await PA.hlCtx("", 15e3); const i = m.universe.findIndex(u => u.name === "BTC"); return { oi: +c[i].openInterest, f: +c[i].funding }; }, 60e3),
     tryOff("ok1", () => j("https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=BTC-USDT-SWAP"), 60e3),
@@ -66,7 +70,8 @@ async function oi() {
   G.at.oi = Date.now(); G.dirty = true;
 }
 
-async function slow() {
+const slow = () => solo("slow", _slow);
+async function _slow() {
   const [c, s, f] = await Promise.all([
     tryOff("vol", () => hl({ type: "candleSnapshot", req: { coin: "BTC", interval: "1h", startTime: Date.now() - 8 * 864e5, endTime: Date.now() } }), 120e3),
     tryOff("stb", () => j("https://stablecoins.llama.fi/stablecoins?includePrices=false"), 120e3),
@@ -248,7 +253,9 @@ function draw() { G.dirty = false; G.last = Date.now(); drawFresh(); drawLive();
 function drawAll() { draw(); drawCost(); drawDeriv(); drawFlow(); drawMiner(); G.costAt = Date.now(); }
 
 PA.views = PA.views || {};
-PA.views.gn = async () => { await loadFile(); drawAll(); prices().then(() => { draw(); drawCost(); }); oi(); slow().then(drawAll); };
+/* yeniden çizim (renderSoon, çeviri, saatlik yükleme) yeni istek başlatmaz; veriler zamanlayıcıda kendi aralığında yenilenir */
+PA.views.gn = async () => { if (G.fileAt && Date.now() - G.fileAt < 600e3) { drawAll(); return; } G.fileAt = Date.now(); await loadFile(); drawAll();
+  if (!G.at.px) prices().then(() => { draw(); drawCost(); }); if (!G.at.oi) oi(); if (!G.at.slow) slow().then(drawAll); };
 
 setInterval(() => {
   if (!on()) { G.away = G.away || Date.now(); return; } G.away = 0; const t = Date.now();

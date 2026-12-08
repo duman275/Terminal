@@ -56,7 +56,7 @@ PA.patchRows = (el, head, rows) => {
   const rc = el._rc || (el._rc = []);
   rows.forEach((r, i) => { if (el._rows[i] === r.html) return; el._rows[i] = r.html; const tr = trs[i + off]; if (!tr) return;
     const t = document.createElement("template"); t.innerHTML = r.html.trim(); const n = t.content.firstElementChild; if (!n) return;
-    const nc = [...n.children].map(c => c.outerHTML), oc = rc[i];
+    const nc = [...n.children].map(c => c.outerHTML), oc = rc[i] || (tr.children.length === nc.length ? [...tr.children].map(c => c.outerHTML) : null);
     if (!oc || oc.length !== nc.length || n.tagName !== tr.tagName || n.getAttribute("data-asset") !== tr.getAttribute("data-asset") || tr.children.length !== nc.length) { tr.replaceWith(n); rc[i] = nc; return; }
     for (let j = 0; j < nc.length; j++) if (nc[j] !== oc[j]) { const a = tr.children[j], b = n.children[j];
       if (a.className !== b.className) a.className = b.className; if (a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML; }

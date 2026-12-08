@@ -48,10 +48,10 @@ function open(name, url, sub, onmsg) {
   const w = A.ws[name]; if (w && w.readyState <= 1) return;
   try {
     const ws = A.ws[name] = new WebSocket(url); A.st[name] = "…";
-    ws.onopen = () => { A.st[name] = "ok"; sub && sub(ws); };
+    ws.onopen = () => { A.st[name] = "ok"; ws.ok = true; sub && sub(ws); };
     ws.onmessage = e => { try { onmsg((x => x && x.stream && x.data !== undefined ? x.data : x)(JSON.parse(e.data))); } catch { } };
     ws.onerror = () => { A.st[name] = "engelli"; };
-    ws.onclose = () => { if (A.ws[name] === ws) { if (A.st[name] === "ok") A.st[name] = "koptu"; setTimeout(() => { if (A.on && A.ws[name] === ws) open(name, url, sub, onmsg); }, 8000); } };
+    ws.onclose = () => { if (A.ws[name] === ws) { if (A.st[name] === "ok") A.st[name] = "koptu"; const bo = A.bo || (A.bo = {}); bo[name] = ws.ok ? 0 : Math.min(120e3, (bo[name] || 4000) * 2); setTimeout(() => { if (A.on && A.ws[name] === ws) open(name, url, sub, onmsg); }, bo[name] || 8000); } };
   } catch { A.st[name] = "engelli"; }
 }
 function stop() { for (const [k, w] of Object.entries(A.ws)) { A.ws[k] = null; try { w && w.close(); } catch { } } clearInterval(A.ping); A.on = false; }

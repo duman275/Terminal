@@ -124,7 +124,7 @@ const tile = (name, val, ch, sp, sub) => `<div class="rtn">${esc(name)}</div><di
   ${sub ? `<div class="rtc">${sub}</div>` : `<div class="rtc ${PA.cls(ch)}">${pct(ch)}<span class="sub"> 24 sa</span></div>`}${sp || ""}`;
 
 function drawPanel() {
-  const el = $("#ratioBar"); if (!el || el.offsetParent === null) return;
+  if (PA.curTab?.() && PA.curTab() !== "panel") return; const el = $("#ratioBar"); if (!el || el.offsetParent === null) return;
   const D = dom(); const live = R.ws?.readyState === 1 && Date.now() - R.wsAt < 15e3;
   const domTile = (k, n) => tile(n, D ? "%" + D[k].toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—", null,
     R.dh.length > 2 ? spark([...R.dh.map(x => [x.t, x[k]]), [Date.now(), D?.[k]]].filter(x => x[1] != null), 90, 26, 96, n, v => "%" + v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : "",
@@ -143,7 +143,7 @@ function drawPanel() {
 }
 
 function drawHype() {
-  const el = $("#hyRatios"); if (!el || el.offsetParent === null) return;
+  if (PA.curTab?.() && PA.curTab() !== "hype") return; const el = $("#hyRatios"); if (!el || el.offsetParent === null) return;
   const hp = R.px.HYPE;
   el.innerHTML = `<div class="flex"><h2 style="margin:0">HYPE oranları <span class="livedot ${R.ws?.readyState === 1 ? "" : "warn"}"></span></h2><span class="sub">HYPE dolar dışında piyasaya göre güçlü mü?</span></div>
     <div class="rtgrid mt">${[["HYPE", "BTC"], ["HYPE", "ETH"], ["HYPE", "SOL"]].map(([a, b]) => { const p = pairData(a, b);

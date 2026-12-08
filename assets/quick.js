@@ -94,7 +94,9 @@ function dynHtml() {
   const acct = eq != null ? `${usd(eq)}` : "";
   const msg = Q.msg && Date.now() - Q.msg.t < 120e3 ? `<div class="qtmsg ${Q.msg.bad ? "bad" : ""}">${esc(Q.msg.m)}</div>` : "";
   const gl = L && c.sl ? `stop ${fp(L.sl)}` : "piyasa", gs = Sh && c.sl ? `stop ${fp(Sh.sl)}` : "piyasa";
-  return { st: status(), price, live, sum, lvl, pos, acct, msg, gl, gs };
+  const tc = X.tpslCfg?.() || { slLim: false, tpLim: true }, nm = l => l ? "limit" : "piyasa";
+  const typ = !c.sl ? `<span class="neg">Stop yok</span> · piyasa emri` : `Giriş: piyasa · Stop: <b>${nm(tc.slLim)}</b>${c.rr ? ` · Hedef: <b>${nm(tc.tpLim)}</b>` : ""}`;
+  return { st: status(), price, live, sum, typ, lvl, pos, acct, msg, gl, gs };
 }
 
 function shell() {
@@ -111,7 +113,7 @@ function shell() {
       <label><span>Stop</span>${sel("sl", SLS, c.sl, v => "%" + v)}</label>
       <label><span>Hedef</span>${sel("rr", c.sl ? RRS : [[0, "Yok"]], c.sl ? c.rr : 0, v => "1:" + v)}</label></div>
     <div data-qd="sum"></div>
-    <div class="qtgos"><button class="qtgo l" type="button" data-qtgo="1"><span>LONG</span><small data-qd="gl"></small></button><button class="qtgo s" type="button" data-qtgo="0"><span>SHORT</span><small data-qd="gs"></small></button></div>
+    <div class="qtgos"><button class="qtgo l" type="button" data-qtgo="1"><span>LONG</span><small data-qd="gl"></small></button><button class="qtgo s" type="button" data-qtgo="0"><span>SHORT</span><small data-qd="gs"></small></button></div><div class="qttyp" data-qd="typ"></div>
     <div data-qd="msg"></div><div data-qd="pos"></div>
     <details class="qtdet"><summary>Stop ve hedef fiyatları</summary><div data-qd="lvl"></div>
       <p class="sub">Stop % fiyatın ne kadar ters gideceğidir (teminat değil). Stop ve hedef emirle birlikte borsaya konur. Yatırım tavsiyesi değildir.</p></details>`;

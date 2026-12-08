@@ -8,7 +8,8 @@ const K = "pa-qt";
 const ld = () => { try { return JSON.parse(localStorage.getItem(K) || "{}"); } catch { return {}; } };
 const Q = { cfg: { coin: "BTC", usd: 25, lev: 5, sl: 3, rr: 3, ...ld() }, px: {}, S: null, sAt: 0, busy: false, msg: null };
 const save = () => { try { localStorage.setItem(K, JSON.stringify(Q.cfg)); } catch { } };
-const ui = () => { try { return JSON.parse(localStorage.getItem("pa-hl-ui") || "{}"); } catch { return {}; } };
+const UI = { v: null, at: 0 };
+const ui = () => { if (UI.v && Date.now() - UI.at < 2e3) return UI.v; try { UI.v = JSON.parse(localStorage.getItem("pa-hl-ui") || "{}"); } catch { UI.v = {}; } UI.at = Date.now(); return UI.v; };
 const COINS = ["BTC", "ETH", "SOL", "HYPE"];
 const SIZES = [12, 25, 50, 100, 250, 500];
 const LEVS = [1, 2, 3, 5, 10, 20];
@@ -16,7 +17,7 @@ const SLS = [[0, "Yok"], [1, "%1"], [2, "%2"], [3, "%3"], [5, "%5"], [8, "%8"]];
 const RRS = [[0, "Yok"], [2, "1:2"], [3, "1:3"], [4, "1:4"]];
 const FEE = 0.00045 * 2;   // giriş + çıkış (alıcı ücreti, yaklaşık)
 const active = () => ["cuzdan", "bot", "panel"].includes(PA.curTab?.());
-const IDS = ["#qtCuz", "#qtBot", "#qtPanel"];
+const TABEL = { cuzdan: "#qtCuz", bot: "#qtBot", panel: "#qtPanel" };
 const fp = v => !(v > 0) ? "—" : v >= 1000 ? PA.num(v, 1) : v >= 1 ? PA.num(v, v >= 100 ? 2 : 3) : PA.num(v, 6);
 const usd = (v, d = 2) => v == null || !isFinite(v) ? "—" : PA.num(v, d) + " $";
 const eqOf = S => S ? Math.max(S.eq || 0, 0) + Math.max(S.usdcSpot || 0, 0) : null;
@@ -72,7 +73,8 @@ function dynHtml() {
   const price = px > 0 ? `<span class="mono">${fp(px)}</span>` : `<span class="sub">…</span>`;
   const cx = W.ctx[c.coin], prev = +cx?.prevDayPx, ch = px > 0 && prev > 0 ? (px / prev - 1) * 100 : null, fr = cx ? +cx.funding : null;
   const age = W.at && W.coin === c.coin ? (Date.now() - W.at) / 1000 : null;
-  const live = `<span class="livedot${age == null || age > 60 ? " off" : age > 15 ? " warn" : ""}"></span>${age != null && age < 60 ? "canlı" : "gecikmeli"}`
+  Q.dot = age == null || age > 60 ? "livedot off" : age > 15 ? "livedot warn" : "livedot";
+  const live = `${age != null && age < 60 ? "canlı" : "gecikmeli"}`
     + (ch != null ? ` · 24 sa <b class="${ch >= 0 ? "pos" : "neg"}">${ch >= 0 ? "+" : ""}${PA.num(ch, 2)}%</b>` : "")
     + (age != null && age < 60 && W.bid ? ` · <span class="mono">${fp(W.bid)} / ${fp(W.ask)}</span>` : "")
     + (fr != null && isFinite(fr) ? ` · fonlama <span class="${fr > 0 ? "neg" : "pos"}">%${PA.num(fr * 100, 4)}/sa</span>` : "");
@@ -82,7 +84,7 @@ function dynHtml() {
       <div><span>Teminat</span><b>${usd(L.margin)}</b><i>${usd(c.usd, 0)} poz.</i></div></div>
     ${L.liqClose ? `<div class="qtwarn">Stop %${c.sl}, ${c.lev}x kaldıraçta likidasyona çok yakın: kaldıracı düşür.</div>` : ""}
     ${!c.sl ? `<div class="qtwarn">Stop yok: zarar likidasyona kadar gidebilir.</div>` : lim && L.loss > lim ? `<div class="qtwarn">Kayıp risk sınırını (%${PA.num(rm * 100, 0)} = ${usd(lim)}) aşıyor; emirde onay istenir.</div>` : ""}`;
-  const lvl = !L ? "" : `<table class="compact qtlv"><tr><th></th><th class="r">Stop</th><th class="r">Hedef</th></tr>
+  const lvl = !L || !Q.lvOpen ? "" : `<table class="compact qtlv"><tr><th></th><th class="r">Stop</th><th class="r">Hedef</th></tr>
       <tr><td class="pos">LONG</td><td class="r mono">${c.sl ? fp(L.sl) : "—"}</td><td class="r mono">${L.tp ? fp(L.tp) : "—"}</td></tr>
       <tr><td class="neg">SHORT</td><td class="r mono">${c.sl ? fp(Sh.sl) : "—"}</td><td class="r mono">${Sh.tp ? fp(Sh.tp) : "—"}</td></tr></table>`;
   const pos = p ? (() => { const up = px ? p.szi * (px - p.entry) : p.upnl;
@@ -98,11 +100,11 @@ function dynHtml() {
 function shell() {
   const c = Q.cfg; const other = !COINS.includes(c.coin);
   const chips = [...COINS, ...(other ? [c.coin] : [])].map(x => `<button type="button" data-qtc="${esc(x)}" class="${x === c.coin ? "on" : ""}">${ico(x)}<span>${esc(x)}</span></button>`).join("");
-  return `<div class="qthd"><div><h2>Tek tuşla işlem</h2><span class="sub">Hyperliquid · piyasa emri</span></div><div class="qtacct"><span class="sub">Hesap</span><b data-qd="acct"></b></div></div>
+  return `<div class="qthd"><h2>Tek tuşla işlem <span class="sub">Hyperliquid</span></h2><div class="qtacct"><span class="sub">Hesap</span> <b data-qd="acct"></b></div></div>
     <div data-qd="st"></div>
     <div class="qtchips">${chips}<button type="button" class="qtmore" data-qtmore>+ Başka</button></div>
     <div class="qtcin" hidden><input class="qtCoinIn" placeholder="Coin (ör. AVAX, xyz:GOLD)" autocapitalize="characters"><button class="btn sm" type="button" data-qtcok>Seç</button></div>
-    <div class="qtpx"><span class="qtcn">${ico(c.coin)}${esc(c.coin)}</span><b data-qd="price"></b></div><div class="qtlive" data-qd="live"></div>
+    <div class="qtpx"><span class="qtcn">${ico(c.coin)}${esc(c.coin)}</span><b data-qd="price"></b></div><div class="qtlive"><span class="livedot off"></span><span data-qd="live"></span></div>
     <div class="qtgrid">
       <label><span>Tutar</span>${sel("usd", SIZES.map(v => [v, v + " $"]), c.usd, v => v + " $")}</label>
       <label><span>Kaldıraç</span>${sel("lev", LEVS.map(v => [v, v + "x"]), c.lev, v => v + "x")}</label>
@@ -117,12 +119,13 @@ function shell() {
 
 function draw() {
   W.last = Date.now();
-  for (const el of IDS.map(i => $(i))) { if (!el || el.offsetParent === null) continue;
+  const el = $(TABEL[PA.curTab?.()] || "#none"); if (el && !el.hidden) {
     const key = JSON.stringify(Q.cfg); if (el._k !== key || !el.firstChild) { const op = el.querySelector(".qtdet")?.open; el._k = key; el.innerHTML = shell(); el._d = {}; if (op) el.querySelector(".qtdet").open = true; }
     const h = dynHtml(); for (const [k, v] of Object.entries(h)) { if (el._d[k] === v) continue; const t = el.querySelector(`[data-qd="${k}"]`);
       if (!t || (k === "st" && document.activeElement?.matches?.(".qtPin") && t.contains(document.activeElement))) continue; t.innerHTML = v; el._d[k] = v;
-      if (k === "price" && el._lp && Q.px[Q.cfg.coin] !== el._lp) t.animate?.([{ color: Q.px[Q.cfg.coin] > el._lp ? "var(--good)" : "var(--bad)" }, { color: "var(--ink)" }], { duration: 700 });
-      if (k === "price") el._lp = Q.px[Q.cfg.coin]; }
+      /* yanıp sönme: her karede renk animasyonu yerine iki sınıf değişimi (boyama yalnızca değişimde) */
+      if (k === "price") { const np = Q.px[Q.cfg.coin]; if (el._lp && np !== el._lp) { t.classList.toggle("up", np > el._lp); t.classList.toggle("dn", np < el._lp); clearTimeout(el._ft); el._ft = setTimeout(() => t.classList.remove("up", "dn"), 900); } el._lp = np; } }
+    const d = el.querySelector(".qtlive>.livedot"); if (d && d.className !== Q.dot) d.className = Q.dot;
     el.querySelectorAll(".qtgo").forEach(b => b.classList.toggle("off", !X.agent?.()?.unlocked || Q.busy)); }
 }
 
@@ -198,6 +201,7 @@ document.addEventListener("change", e => {
 const el0 = t => t.closest("#qtCuz,#qtBot,#qtPanel") || {};
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches?.(".qtCoinIn")) setCoin(e.target.value); });
 document.addEventListener("hl-lock", () => draw());
+document.addEventListener("toggle", e => { if (e.target.matches?.(".qtdet")) { Q.lvOpen = e.target.open; draw(); } }, true);
 
 /* sekme açılınca kartı en üstte tut ve hemen yenile */
 const wrap = (k, id) => { const v = PA.views[k]; PA.views[k] = (...a) => { const r = v?.(...a); const el = $("#" + id), sec = $("#t-" + k);

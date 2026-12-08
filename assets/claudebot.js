@@ -84,7 +84,7 @@ async function decide(mkt, acct, own) {
 /* ---- uygulama ---- */
 async function cancelTrig(coin) { try { const S = await X.state(X.agent().user); for (const o of S.orders.filter(o => o.coin === coin && (o.isTrigger || o.reduceOnly))) await X.cancel(coin, o.oid).catch(() => { }); } catch { } }
 async function closeOwn(c, why) { const o = C.st.owned[c]; await X.close(c, 1, 0.01); await cancelTrig(c); say(`KAPAT ${c} ${o.d > 0 ? "long" : "short"} (${why})`, true); delete C.st.owned[c]; }
-async function account(ag) { const S = await X.state(ag.user); const acct = Math.max(S.eq || 0, 0) + Math.max(S.usdcSpot || 0, 0);
+async function account(ag) { const S = await X.state(ag.user); const acct = S.equity ?? Math.max(S.eq || 0, 0) + Math.max(S.usdcSpot || 0, 0);
   return { S, eq: Math.min(C.cfg.cap, acct), acct, pos: c => S.positions.find(p => p.coin === c && !p.dex) }; }
 /* pozisyon bakımı (dakikada bir, Claude'suz): borsada kapanmış olanlar, vade süresi, günlük zarar sınırı */
 async function upkeep(ag) {

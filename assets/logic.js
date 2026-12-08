@@ -128,9 +128,11 @@ async function scanBtc(addr) {
 }
 async function scanHl(addr) {
   const post = body => getJSON("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const [perp, spot, mids] = await Promise.all([post({ type: "clearinghouseState", user: addr }), post({ type: "spotClearinghouseState", user: addr }), post({ type: "allMids" })]);
+  const [perp, spot, mids, ab] = await Promise.all([post({ type: "clearinghouseState", user: addr }), post({ type: "spotClearinghouseState", user: addr }), post({ type: "allMids" }), post({ type: "userAbstraction", user: addr }).catch(() => null)]);
   const items = [];
-  const acct = +perp.marginSummary?.accountValue || 0;
+  /* tek teminat (unified/portfolio): perp hesap değeri spot USDC'nin içindedir; eklenirse pozisyon teminatı iki kez sayılır */
+  const uni = /unified|portfolio|^[up]$/i.test(typeof ab === "string" ? ab : JSON.stringify(ab || ""));
+  const acct = uni ? 0 : +perp.marginSummary?.accountValue || 0;
   if (acct) items.push({ sym: "USDC", amt: acct, price: 1, cat: "stable", chain: "Hyperliquid perp hesabı" });
   for (const b of spot.balances || []) {
     const amt = +b.total; if (!amt) continue;

@@ -45,12 +45,14 @@ async function loadAcct(u) {
     const st = await X.state(u); a.st = st; a.fullAt = Date.now();
     a.dexs = [...new Set(["", ...st.positions.map(p => p.dex), ...Object.entries(st.perDex).filter(([, v]) => v > 0.01).map(([d]) => d === "hl" ? "" : d)])]; return;
   }
-  const R = await Promise.all(a.dexs.map(d => X.info(d ? { type: "clearinghouseState", user: u, dex: d } : { type: "clearinghouseState", user: u }).then(s => [d, s]).catch(() => [d, null])));
+  const [R, sp] = await Promise.all([Promise.all(a.dexs.map(d => X.info(d ? { type: "clearinghouseState", user: u, dex: d } : { type: "clearinghouseState", user: u }).then(s => [d, s]).catch(() => [d, null]))),
+    a.st.unified ? X.info({ type: "spotClearinghouseState", user: u }).catch(() => null) : null]);   // tek teminatta hesap değeri spot'ta: o da canlı
   if (R.some(([, s]) => !s)) return;   // hata: önceki veriyi koru
+  if (sp) { const sl = await X.spotValue(sp); a.st = { ...a.st, spotList: sl, spotVal: sl.reduce((t, b) => t + b.usd, 0), usdcSpot: +((sp.balances || []).find(b => b.coin === "USDC")?.total || 0) }; }
   const keep = a.st.positions.filter(p => !a.dexs.includes(p.dex));
   a.st = { ...a.st, positions: [...keep, ...R.flatMap(([d, s]) => posMap(d, s))],
     eq: R.reduce((t, [, s]) => t + +(s.marginSummary?.accountValue || 0), 0) + Object.entries(a.st.perDex).filter(([d]) => !a.dexs.includes(d === "hl" ? "" : d)).reduce((t, [, v]) => t + v, 0),
-    avail: +(R.find(([d]) => d === "")?.[1]?.withdrawable || a.st.avail) };
+    avail: +(R.find(([d]) => d === "")?.[1]?.withdrawable || a.st.avail) }; a.st = X.sums(a.st);
 }
 async function load() {
   const u = A.userOf(); if (!u) { A.st = null; return; }
@@ -63,7 +65,8 @@ async function load() {
   A.st = { eq: S.reduce((t, [, st]) => t + st.eq, 0), avail: S.reduce((t, [, st]) => t + st.avail, 0), usdcSpot: S.reduce((t, [, st]) => t + st.usdcSpot, 0),
     spotVal: S.reduce((t, [, st]) => t + (st.spotVal || 0), 0), spotList: S.flatMap(([, st]) => st.spotList || []),
     positions: S.flatMap(([x, st]) => st.positions.map(p => ({ ...p, acct: x }))), orders: S.flatMap(([x, st]) => (st.orders || []).map(o => ({ ...o, acct: x }))),
-    accts: S.map(([x, st]) => ({ user: x, eq: st.eq + (st.spotVal || 0), n: st.positions.length })) };
+    accts: S.map(([x, st]) => ({ user: x, eq: X.sums(st).total, n: st.positions.length })),
+    total: S.reduce((t, [, st]) => t + X.sums(st).total, 0), equity: S.reduce((t, [, st]) => t + X.sums(st).equity, 0), unified: S.some(([, st]) => st.unified) };
   A.at = Date.now(); A.err = realErr;
 }
 async function mids() {
@@ -211,9 +214,9 @@ let renderCard = function () {
   const P = (s?.positions || []).map(live); const tot = P.reduce((a, p) => a + p.upnl, 0); const ro = !X.agent();
   const C = A.candidates(); const wasOpen = !!el.querySelector("#hlAcctBox")?.open;
   PA.setHTML(slot(el), `<div class="flex"><h2 style="margin:0">Pozisyonlarım</h2><span class="sub">${ro ? "salt okunur · " : ""}<a href="https://app.hyperliquid.xyz/portfolio" target="_blank" rel="noopener">Hyperliquid'de aç ↗</a></span></div>
-    ${s ? `<div class="grid g4 mt"><div class="stat"><div class="k">Hesap değeri (perp + spot)</div><div class="v sm">${PA.usd(s.eq + (s.spotVal ?? s.usdcSpot), 2)}</div><div class="d">perp ${PA.usd(s.eq, 2)} · spot ${PA.usd(s.spotVal ?? s.usdcSpot, 2)}${(s.spotList || []).filter(b => b.usd > 0.01).length ? " (" + s.spotList.filter(b => b.usd > 0.01).map(b => `${PA.num(b.total, 4)} ${esc(b.coin)}`).join(", ") + ")" : ""} · kullanılabilir ${PA.usd(s.avail, 2)}</div></div>
+    ${s ? `<div class="grid g4 mt"><div class="stat"><div class="k">Hesap değeri${s.unified ? "" : " (perp + spot)"}</div><div class="v sm">${PA.usd(s.total ?? s.eq + (s.spotVal ?? s.usdcSpot), 2)}</div><div class="d">${s.unified ? `tek teminat: bakiye spot'ta, pozisyon teminatı ${PA.usd(s.eq, 2)} bunun içinde (iki kez sayılmaz) · spot` : `perp ${PA.usd(s.eq, 2)} · spot`} ${PA.usd(s.spotVal ?? s.usdcSpot, 2)}${(s.spotList || []).filter(b => b.usd > 0.01).length ? " (" + s.spotList.filter(b => b.usd > 0.01).map(b => `${PA.num(b.total, 4)} ${esc(b.coin)}`).join(", ") + ")" : ""} · kullanılabilir ${PA.usd(s.avail, 2)}</div></div>
       <div class="stat"><div class="k">Açık K/Z (canlı)</div><div class="v sm ${PA.cls(tot)}">${PA.usd(tot, 2)}</div><div class="d">${P.length} pozisyon${(s.accts || []).length > 1 ? " · " + s.accts.length + " hesap" : ""} · ${PA.big(P.reduce((a, p) => a + Math.abs(p.szi) * p.mark, 0))}</div></div>
-      <div class="stat"><div class="k">Kaldıraç (hesap)</div><div class="v sm">${s.eq > 0 ? PA.num(P.reduce((a, p) => a + Math.abs(p.szi) * p.mark, 0) / s.eq, 2) + "x" : "—"}</div><div class="d">pozisyon ÷ hesap değeri</div></div>
+      <div class="stat"><div class="k">Kaldıraç (hesap)</div><div class="v sm">${(s.total ?? s.eq) > 0 ? PA.num(P.reduce((a, p) => a + Math.abs(p.szi) * p.mark, 0) / (s.total ?? s.eq), 2) + "x" : "—"}</div><div class="d">pozisyon ÷ hesap değeri</div></div>
       <div class="stat"><div class="k">Açık emir</div><div class="v sm">${s.orders.length}</div><div class="d">${A.busy || X.busy() ? "Hyperliquid yoğun, kısa süre bekleniyor · " : ""}güncelleme ${(() => { const s2 = Math.max(0, Math.round((Date.now() - A.at) / 1000)); return s2 < 10 ? "az önce" : Math.round(s2 / 10) * 10 + " sn önce"; })()}</div></div></div>` : `<p class="sub mt">${A.err ? "Okunamadı: " + esc(A.err) : X.busy() ? "Hyperliquid yoğun; birkaç saniye içinde yeniden denenecek…" : "Hesap yükleniyor…"}</p>`}
     ${P.length ? posCards(P, "data-hpclose", p => X.agent()?.user === p.acct) : ""}
     ${P.length ? `<div class="scroll mt"><table class="compact" style="min-width:660px"><tr><th>Varlık</th><th>Yön</th><th class="r">Büyüklük</th><th class="r">Giriş / şimdi</th><th class="r">K/Z</th><th class="r" title="Açılıştan beri alınan (+) / ödenen (−) fonlama; saatlik oran ve bir sonraki saat başı tahmini">Fonlama</th><th class="r">Likidasyon</th><th class="r" title="Tetik fiyatı ve oradan kapanırsa beklenen kâr/zarar (ücret düşülmüş)">TP / SL · beklenen</th><th></th></tr>

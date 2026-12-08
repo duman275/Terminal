@@ -303,6 +303,8 @@ X.unify = async () => {
 };
 
 /* ---- hesap durumu (tüm DEX'ler) ---- */
+X.isUni = ab => /unified|portfolio|^[up]$/i.test(typeof ab === "string" ? ab : JSON.stringify(ab || ""));
+X.sums = st => { const u = !!st.unified; return { ...st, equity: u ? st.usdcSpot : st.eq + st.usdcSpot, total: u ? (st.spotVal || 0) : st.eq + (st.spotVal || 0) }; };
 X.state = async user => {
   if (!user) throw new Error("Hesap yok");
   const dexs = await X.dexList();
@@ -318,7 +320,10 @@ X.state = async user => {
   /* açık emirler (ağırlık 20): yalnızca bakiyesi ya da pozisyonu olan DEX'ler */
   const active = all.filter(([d, s]) => s && (d === "" || +(s.marginSummary?.accountValue || 0) > 0.01 || (s.assetPositions || []).length)).map(([d]) => d);
   const oo = (await Promise.all(active.map(d => X.info(d ? { type: "frontendOpenOrders", user, dex: d } : { type: "frontendOpenOrders", user }).catch(() => [])))).flat();
-  return { eq, avail, ntl, usdcSpot, spotVal, spotList, positions, orders: oo, abstraction: ABS[user]?.v, perDex: Object.fromEntries(all.filter(([, s]) => s).map(([d, s]) => [d || "hl", +(s.marginSummary?.accountValue || 0)])) };
+  /* tek teminat (unified/portfolio): perp hesap değeri spot USDC'nin bir parçasıdır (aynı para; ölçüm 2026-12-08: pozisyon yokken perp 0, varken perp ≈ spot USDC'nin teminat kısmı).
+     Toplam = yalnızca spot; ayrı modda perp + spot. equity = işlem teminatı (USDC), total = hesap değeri (spot tokenlar dahil). */
+  const unified = X.isUni(ABS[user]?.v);
+  return { eq, avail, ntl, usdcSpot, spotVal, spotList, unified, equity: unified ? usdcSpot : eq + usdcSpot, total: unified ? spotVal : eq + spotVal, positions, orders: oo, abstraction: ABS[user]?.v, perDex: Object.fromEntries(all.filter(([, s]) => s).map(([d, s]) => [d || "hl", +(s.marginSummary?.accountValue || 0)])) };
 };
 
 /* spot bakiyeleri dolar değeriyle (USDC/stabil = 1, diğerleri Hyperliquid orta fiyatı ya da maliyet) */
@@ -335,7 +340,8 @@ X.quick = async user => {
   try { const [p, sp, x, io] = await Promise.all([X.info({ type: "clearinghouseState", user }), X.info({ type: "spotClearinghouseState", user }),
       X.info({ type: "clearinghouseState", user, dex: "xyz" }).catch(() => null), X.info({ type: "clearinghouseState", user, dex: "io" }).catch(() => null)]);
     r.perp = +(p?.marginSummary?.accountValue || 0); r.xyz = +(x?.marginSummary?.accountValue || 0); r.io = +(io?.marginSummary?.accountValue || 0);
-    r.spot = await X.spotValue(sp); r.spotVal = r.spot.reduce((a, b) => a + b.usd, 0); r.total = r.perp + r.xyz + r.io + r.spotVal;
+    r.spot = await X.spotValue(sp); r.spotVal = r.spot.reduce((a, b) => a + b.usd, 0);
+    r.unified = X.isUni(await X.info({ type: "userAbstraction", user }).catch(() => null)); r.total = r.unified ? r.spotVal : r.perp + r.xyz + r.io + r.spotVal;
   } catch (e) { r.err = String(e.message || e); }
   return r;
 };

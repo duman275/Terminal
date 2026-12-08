@@ -20,7 +20,7 @@ const active = () => ["cuzdan", "bot", "panel"].includes(PA.curTab?.());
 const TABEL = { cuzdan: "#qtCuz", bot: "#qtBot", panel: "#qtPanel" };
 const fp = v => !(v > 0) ? "—" : v >= 1000 ? PA.num(v, 1) : v >= 1 ? PA.num(v, v >= 100 ? 2 : 3) : PA.num(v, 6);
 const usd = (v, d = 2) => v == null || !isFinite(v) ? "—" : PA.num(v, d) + " $";
-const eqOf = S => S ? Math.max(S.eq || 0, 0) + Math.max(S.usdcSpot || 0, 0) : null;
+const eqOf = S => S ? (S.equity ?? Math.max(S.eq || 0, 0) + Math.max(S.usdcSpot || 0, 0)) : null;   // tek teminatta yalnızca spot USDC (hltrade X.state)
 const posOf = coin => Q.S?.positions?.find(p => p.coin === coin && p.szi) || null;
 /* canlı fiyat: Hyperliquid WebSocket bbo (en iyi alış/satış), yalnızca kartın sekmesi açıkken; çıkınca 60 sn sonra kapanır */
 const W = { ws: null, coin: null, at: 0, bid: 0, ask: 0, retry: 2, next: 0, closeT: null, ping: null, ctx: {}, ctxAt: 0, last: 0, t: null };

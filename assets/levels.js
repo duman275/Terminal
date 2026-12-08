@@ -90,7 +90,7 @@ function plan(A, side, entry, ref, liq, C, tf) {
 }
 /* pozisyon büyüklüğü: hesap × risk% ÷ stop%  */
 const sizeFor = (eq, riskPct, stopPct) => eq > 0 && stopPct > 0 ? eq * riskPct / 100 / (stopPct / 100) : null;
-const eqOf = () => { const A = PA.hlAcct?.st; if (!A) return null; return A.eq > 0.5 ? A.eq : A.usdcSpot > 0.5 ? A.usdcSpot : null; };
+const eqOf = () => { const A = PA.hlAcct?.st; if (!A) return null; if (A.equity > 0.5) return A.equity; return A.eq > 0.5 ? A.eq : A.usdcSpot > 0.5 ? A.usdcSpot : null; };
 PA.riskSize = (stopPct, riskPct) => sizeFor(eqOf(), riskPct ?? cfg().risk, stopPct);
 
 /* ---------- arayüz ---------- */

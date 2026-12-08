@@ -155,7 +155,7 @@ async function enter(s, ctx) {
 /* teminat: perp bakiyesi; "tek teminat" (unified) açıksa spot USDC de sayılır. Para yalnızca spot'taysa uyar. */
 function acctEq(S) {
   /* emir her durumda borsaya gider; borsa reddederse hata metni gösterilir. Bakiye = perp + spot USDC (tek teminatlı hesapta spot da teminattır) */
-  return Math.max(S.eq || 0, 0) + Math.max(S.usdcSpot || 0, 0);
+  return S.equity ?? Math.max(S.eq || 0, 0) + Math.max(S.usdcSpot || 0, 0);   // tek teminatta perp değeri spot USDC'nin içinde (X.state equity)
 }
 /* elle: tek coinde botun önerdiği girişi şimdi aç (bot yönetir) */
 async function openNow(coin, force) {

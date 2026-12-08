@@ -12,8 +12,9 @@ const saveU = () => { try { const old = JSON.parse(localStorage.getItem(UK) || "
 /* Koruma: tek işlemde kayıp sınırı (hesabın %'si) ve stop uzaklaştırma uyarısı. Hesap = perp + spot USDC (tek teminatta spot da teminattır). */
 let eqC = { t: 0, v: 0 };
 async function totalEq() { if (Date.now() - eqC.t < 20e3 && eqC.v > 0) return eqC.v; const ag = X.agent(); if (!ag?.user) return 0;
-  const [p, s] = await Promise.all([X.info({ type: "clearinghouseState", user: ag.user }).catch(() => null), X.info({ type: "spotClearinghouseState", user: ag.user }).catch(() => null)]);
-  const v = +(p?.marginSummary?.accountValue || 0) + +((s?.balances || []).find(b => b.coin === "USDC")?.total || 0); eqC = { t: Date.now(), v }; return v; }
+  const [p, s, ab] = await Promise.all([X.info({ type: "clearinghouseState", user: ag.user }).catch(() => null), X.info({ type: "spotClearinghouseState", user: ag.user }).catch(() => null), X.info({ type: "userAbstraction", user: ag.user }).catch(() => null)]);
+  const usdc = +((s?.balances || []).find(b => b.coin === "USDC")?.total || 0);   // tek teminatta perp değeri spot USDC'nin içinde: iki kez sayılmaz
+  const v = X.isUni(ab) ? usdc : +(p?.marginSummary?.accountValue || 0) + usdc; eqC = { t: Date.now(), v }; return v; }
 const riskMax = () => U.riskMax ?? 0.03;
 /* sınır aşılırsa "onaysız tek tık" açık olsa bile ayrıca sorar; stop yoksa da sorar */
 async function riskOk(loss, what, hint) { const eq = await totalEq().catch(() => 0); if (!(eq > 0)) return true; const lim = eq * riskMax();
@@ -175,7 +176,7 @@ PA.tradePanel = (el, markets) => {
     if (X.busy()) return; S.n = (S.n || 0) + 1;
     try { const dex = X.dexOf(S.coin); const wantO = S.n % 3 === 1; const [st, oo] = await Promise.all([X.info(dex ? { type: "clearinghouseState", user: ag.user, dex } : { type: "clearinghouseState", user: ag.user }),
         wantO ? X.info(dex ? { type: "frontendOpenOrders", user: ag.user, dex } : { type: "frontendOpenOrders", user: ag.user }) : Promise.resolve(null)]);
-      S.eq = +(st.marginSummary?.accountValue || 0); S.avail = +(st.withdrawable || 0);
+      S.eq = eqC.v > 0 ? eqC.v : +(st.marginSummary?.accountValue || 0); if (Date.now() - eqC.t > 20e3) totalEq().catch(() => { }); S.avail = +(st.withdrawable || 0);
       const ap = (st.assetPositions || []).map(x => x.position).find(x => x.coin === S.coin);
       S.pos = ap ? { szi: +ap.szi, entry: +ap.entryPx, upnl: +ap.unrealizedPnl, liq: ap.liquidationPx ? +ap.liquidationPx : null, lev: ap.leverage?.value, ntl: +ap.positionValue, roe: +ap.returnOnEquity, fund: +(ap.cumFunding?.sinceOpen || 0), coin: ap.coin } : null; if (S.pos) { X.loadFund([dex || ""]); X.loadXFund([S.coin]); }
       if (oo) S.orders = oo.filter(o => o.coin === S.coin); if (!PA.editing?.()) render(); } catch { }
@@ -309,7 +310,7 @@ function renderCard() {
     ${T.msg ? `<div class="note mt">${T.msg}</div>` : ""}`; return; }
   const ab = s?.abstraction; const unified = /unified|portfolio|^[up]$/i.test(typeof ab === "string" ? ab : JSON.stringify(ab || ""));
   const top = $("#hlTermTop"); if (top) top.__set = `<div class="flex"><span>Hesap <b class="mono">${short(a.user)}</b> · işlem anahtarı ${short(a.addr)}</span><button class="btn sm" id="hlRefresh">Yenile</button></div>
-    ${s ? `<div class="grid g4 mt"><div class="stat"><div class="k">Toplam hesap değeri</div><div class="v sm">${PA.usd(s.eq, 2)}</div><div class="d">${Object.entries(s.perDex || {}).filter(([, v]) => v > 0.01).map(([d, v]) => `${dexName(d === "hl" ? "" : d)} ${PA.usd(v, 0)}`).join(" · ") || "perp bakiyesi yok"}</div></div>
+    ${s ? `<div class="grid g4 mt"><div class="stat"><div class="k">Toplam hesap değeri</div><div class="v sm">${PA.usd(s.total ?? s.eq, 2)}</div><div class="d">${s.unified ? `tek teminat: spot ${PA.usd(s.spotVal ?? s.usdcSpot, 2)} · pozisyon teminatı ${PA.usd(s.eq, 2)} içinde · ` : ""}${Object.entries(s.perDex || {}).filter(([, v]) => v > 0.01).map(([d, v]) => `${dexName(d === "hl" ? "" : d)} ${PA.usd(v, 0)}`).join(" · ") || "perp bakiyesi yok"}</div></div>
       <div class="stat"><div class="k">Çekilebilir (perp)</div><div class="v sm">${PA.usd(s.avail, 2)}</div><div class="d">spot USDC ${PA.usd(s.usdcSpot, 2)}</div></div>
       <div class="stat"><div class="k">Açık pozisyon</div><div class="v sm">${s.positions.length}</div><div class="d">toplam ${PA.big(s.ntl)}</div></div>
       <div class="stat"><div class="k">Teminat modu</div><div class="v sm">${unified ? "Tek teminat" : "Ayrı"}</div><div class="d">${unified ? "tüm DEX'ler aynı USDC" : "trade[XYZ]/Entropi için USDC aktarmalı"}</div></div></div>` : '<p class="sub mt">Hesap yükleniyor…</p>'}

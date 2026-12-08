@@ -3,7 +3,7 @@
 (() => {
 const { $, $$, S, M } = PA; const V = PA.views;
 const save = PA.save; const today = () => new Date().toLocaleDateString("tr-TR");
-const TABS = ["panel", "canli", "kars", "portfoy", "cuzdan", "bot", "haber", "wc", "hype", "var", "lighter", "metric", "spx", "zincir", "likid", "transfer", "opsiyon", "perp", "airdrop", "hisse", "duygu", "ajan", "oneri", "ayar"];
+const TABS = ["panel", "canli", "kars", "portfoy", "cuzdan", "bot", "haber", "wc", "hype", "var", "lighter", "metric", "spx", "zincir", "borsa", "likid", "transfer", "opsiyon", "perp", "airdrop", "hisse", "duygu", "ajan", "oneri", "ayar"];
 let tab = "panel";
 
 /* Kullanıcı bir kutuya yazarken sayfayı yeniden çizme (yoksa dokunduğu kutu silinir ve klavye boşa yazar);

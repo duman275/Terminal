@@ -180,7 +180,7 @@ async function tick() {
 }
 setInterval(tick, 5000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
-const wrap = k => { const v = PA.views[k]; if (v) PA.views[k] = (...a) => { const r = v(...a); setTimeout(tick, 0); return r; }; };
+const wrap = k => PA.hookView(k, () => { const v = PA.views[k]; if (v) PA.views[k] = (...a) => { const r = v(...a); setTimeout(tick, 0); return r; }; });
 wrap("panel"); wrap("hype");
 setTimeout(tick, 1500);
 })();

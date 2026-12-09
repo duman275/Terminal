@@ -203,6 +203,8 @@ PA.parseNum = v => { let t = String(v ?? "").trim().replace(/\s/g, ""); if (!t) 
 const DV = {};
 /* Hafif açılış: yalnızca sahibin gizli sekmelerinin (spx/hype/var/risex) ve Winning Circle'ın (wc) verisi, sahibin cihazında ya da
    sekme açılınca (PA.needData) indirilir; bir kez yüklenen dosya saatlik yenilemede güncel tutulur. */
+/* Sekme görünümüne sonradan eklenecek parça: görünüm henüz yüklenmediyse (isteğe bağlı sekme) yüklendikten sonra uygulanır (app.js PA.lazyTab) */
+PA.viewHooks = {}; PA.hookView = (t, f) => { if (PA.views?.[t]) f(); else (PA.viewHooks[t] = PA.viewHooks[t] || []).push(f); };
 PA.isOwner = () => { try { return PA.S.settings.owner === true || !!PA.ozelOpen?.() || !!localStorage.getItem("pa-ozel-key"); } catch { return PA.S.settings.owner === true; } };
 const PRIV_D = ["spx", "hype", "var", "risex"], LAZY_D = ["wc", "pro"];
 PA.loadDaily = async only => {

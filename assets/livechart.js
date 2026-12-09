@@ -303,8 +303,8 @@ PA.aggBook = cfg => {
 
 /* Sekmelere bağlama: Hyperliquid (HYPE) ve SPX6900 */
 (() => {
-  const hook = (tab, cfgC, cfgB) => { const base = PA.views[tab]; if (!base) return; let c, b;
-    PA.views[tab] = () => { try { base(); } catch (e) { console.error(e); } c = c || PA.liveChart(cfgC); b = b || PA.aggBook(cfgB); c.start(); b.start(); }; };
+  const hook = (tab, cfgC, cfgB) => PA.hookView(tab, () => { const base = PA.views[tab]; if (!base) return; let c, b;
+    PA.views[tab] = () => { try { base(); } catch (e) { console.error(e); } c = c || PA.liveChart(cfgC); b = b || PA.aggBook(cfgB); c.start(); b.start(); }; });
   hook("hype", { key: "hy", el: "#hyChart", tab: "hype", coin: "HYPE", binance: "HYPEUSDT", bybit: "HYPEUSDT", okx: "HYPE-USDT", digits: 3 },
     { key: "hy", el: "#hyABook", tab: "hype", coin: "HYPE", binance: "HYPEUSDT", bybit: "HYPEUSDT", okx: "HYPE-USDT", digits: 3 });
   hook("spx", { key: "sx", el: "#spxChart", tab: "spx", coin: "SPX", binance: "SPXUSDT", bybit: "SPXUSDT", okx: "SPX-USDT", digits: 5 },

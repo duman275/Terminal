@@ -25,6 +25,7 @@ const lzP = {};
 PA.lazyTab = t => lzP[t] || (lzP[t] = (async () => {
   await Promise.all([(async () => { for (const f of LZ[t] || []) { await loadJs(f); got[f].done = true; } })(),
     PA.needData(LZD[t] || []).then(() => (LZD[t] || []).forEach(n => { M.loaded["_x" + n] = 1; }))]);
+  for (const k of Object.keys(PA.viewHooks)) if (V[k]) PA.viewHooks[k].splice(0).forEach(f => { try { f(); } catch (e) { console.error(e); } });
 })().catch(e => { delete lzP[t]; PA.toast?.("Sekme yüklenemedi: " + e.message); throw e; }));
 const render = () => { if (editing()) { pending = true; return; }
   if (!lzOk(tab)) { const t = tab; PA.lazyTab(t).then(() => { if (tab === t) render(); }, () => { }); if (!V[tab] || LZ[tab]?.length) return; }

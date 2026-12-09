@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796779300.898217,
-    47360.0
+    1796827619.2659817,
+    50125.0
    ]
   ],
   "ETH": [
    [
-    1796779300.898217,
-    1425.4
+    1796827619.2659817,
+    1508.6
    ]
   ],
   "SOL": [
    [
-    1796779300.898217,
-    59.812
+    1796827619.2659817,
+    62.545
    ]
   ],
   "HYPE": [
    [
-    1796779300.898217,
-    59.233
+    1796827619.2659817,
+    63.975
    ]
   ]
  },
@@ -107,7 +107,17 @@
   "news:https://cointelegraph.com/news/crypto-hacks-nearly-triple-ai-hunt-security-flaws-immunefi?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796779300.898217,
   "news:https://www.bloomberght.com/altin-etf-lerinde-para-girisi-serisi-sona-erdi-3797070": 1796779300.898217,
   "news:https://decrypt.co/384815/eth-hype-btc-silver-nvda-most-traded-perps-on-decrypt": 1796779300.898217,
-  "news:https://cryptoslate.com/bitcoin-etf-investors-are-sitting-on-30-billion-in-losses-but-fidelity-just-drew-a-wave-of-fresh-money/": 1796779300.898217
+  "news:https://cryptoslate.com/bitcoin-etf-investors-are-sitting-on-30-billion-in-losses-but-fidelity-just-drew-a-wave-of-fresh-money/": 1796779300.898217,
+  "opt:485661729": 1796827619.2659817,
+  "opt:485661730": 1796827619.2659817,
+  "opt:485661980": 1796827619.2659817,
+  "opt:485661981": 1796827619.2659817,
+  "opt:485662630": 1796827619.2659817,
+  "opt:485662631": 1796827619.2659817,
+  "news:https://beincrypto.com/abu-dhabi-crypto-etf-grayscale-adx/": 1796827619.2659817,
+  "news:https://cryptoslate.com/wall-street-is-buying-bitcoins-historic-crash-but-the-fed-could-ruin-the-rebound/": 1796827619.2659817,
+  "news:https://decrypt.co/384859/binance-hack-pushed-crypto-up-the-agenda-says-global-watchdog-fatf": 1796827619.2659817,
+  "news:https://beincrypto.com/cloudflare-stock-drops-fake-hack-rumors/": 1796827619.2659817
  },
  "x": {
   "intocryptoverse": {
@@ -124,19 +134,19 @@
    "ok": 1796610716.6828785,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1796739575.828333
+   "errAt": 1796827619.2659817
   },
   "efebulduk": {
    "ok": 1796610716.6828785,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1796739575.828333
+   "errAt": 1796827619.2659817
   },
   "Efloud": {
    "ok": 1796610716.6828785,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796779300.898217
+   "errAt": 1796827619.2659817
   },
   "benjamincowen": {
    "ok": 1796045343.0196319,
@@ -148,17 +158,21 @@
    "ok": 1796610716.6828785,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1796779300.898217
+   "errAt": 1796827619.2659817
   }
  },
- "lastRun": "2026-12-09T01:23:08+00:00",
+ "lastRun": "2026-12-09T14:48:12+00:00",
  "lastSent": [
-  "Haber · Hack, Jeopolitik",
+  "Büyük opsiyon: BTC-25DEC26-62000-C",
+  "Büyük opsiyon: BTC-25DEC26-62000-C",
+  "Büyük opsiyon: BTC-25DEC26-70000-C",
+  "Büyük opsiyon: BTC-25DEC26-70000-C",
+  "Büyük opsiyon: BTC-25DEC26-62000-C",
+  "Haber · ETF, Listeleme",
+  "Haber · BTC, Makro, ETF",
+  "Haber · Hack, Siyaset",
   "Haber · Hack",
-  "Haber · Makro, ETF, Emtia",
-  "Haber · BTC, ETH, HYPE",
-  "Haber · BTC, ETF",
-  "2 saatlik haber raporu: 33 haber, ton karışık"
+  "2 saatlik haber raporu: 93 haber, ton karışık"
  ],
- "xrr": 2
+ "xrr": 0
 }

@@ -10,7 +10,7 @@
 Tarayıcı fiyatları canlı (Binance WebSocket / Hyperliquid / OKX) günceller; bu dosya yalnızca listeleri ve gelir verisini hazırlar.
 derin.yml (saatlik) içinden çalışır; dosya 2 saatten yeniyse hiçbir istek atmadan çıkar. Kişisel veri yok.
 """
-import json, os, sys, time, math, urllib.request, urllib.error
+import json, os, re, sys, time, math, urllib.request, urllib.error
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -59,7 +59,8 @@ MECH = {"hyperliquid": "Destek Fonu borsa ücretleriyle HYPE geri alır", "ether
         "tron": "İşlem ücretleri (enerji/bant) yakılır", "binancecoin": "Üç ayda bir otomatik yakım + BSC gaz ücretinin bir kısmı yakılır",
         "pump-fun": "Gelirle PUMP geri alımı", "uniswap": "Ücret anahtarı ile UNI yakımı", "maker": "Sky: fazla gelirle SKY geri alımı",
         "sky": "Fazla gelirle SKY geri alımı", "lighter": "Gelirle LIT geri alımı", "jupiter-exchange-solana": "Ücretlerin %50'si ile JUP geri alımı (Litterbox)",
-        "raydium": "Ücretlerin bir kısmıyla RAY geri alımı", "aave": "Hazine geliriyle AAVE geri alımı", "aerodrome-finance": "Ücretler veAERO kilitleyenlere",
+        "raydium": "Ücretlerin bir kısmıyla RAY geri alımı", "aave": "Hazine geliriyle AAVE geri alımı", "aerodrome-finance": "Ücretler veAERO kilitleyenlere", "aero": "Ücretler veAERO kilitleyenlere (Aero)",
+        "solana": "Taban işlem ücretinin %50'si yakılır", "bonk": "Gelirin bir kısmıyla BONK yakımı",
         "pancakeswap-token": "CAKE yakımı (ücretlerin bir kısmı)", "chainlink": "Stake ödülleri ve LINK rezervi", "okb": "Geri alım + yakım",
         "bitget-token": "Üç ayda bir yakım", "aster-2": "Gelirle ASTER geri alımı", "world-liberty-financial": "Gelirle WLFI geri alım + yakım",
         "gmx": "Ücretlerle GMX geri alımı", "dydx-chain": "Gelirle DYDX geri alımı", "polygon-ecosystem-token": "EIP-1559 taban ücreti yakımı",
@@ -88,9 +89,20 @@ def r2(x, n=2):
     return None if x is None else round(x, n)
 
 
-def ok_coin(c):
+def ok_coin(c, liquid=False):
     s, i, n = (c.get("symbol") or "").lower(), c.get("id") or "", (c.get("name") or "").lower()
-    return s not in STABLE and not any(w in i or w in n for w in WRAP)
+    if s in STABLE or any(w in i or w in n for w in WRAP) or re.match(r"^pc\d{4,}$", s):
+        return False
+    if not liquid:
+        return True
+    # sektör listeleri: işlem görmeyen ve dolara sabit (tokenlaştırılmış fon/tahvil) tokenlar çıkarılır
+    p, v = c.get("current_price") or 0, c.get("total_volume") or 0
+    c7, c30 = abs(c.get("price_change_percentage_7d_in_currency") or 0), abs(c.get("price_change_percentage_30d_in_currency") or 0)
+    if v < 250_000:
+        return False
+    if 0.8 <= p <= 1.3 and c7 < 1.5 and c30 < 3:
+        return False
+    return True
 
 
 def norm(c):
@@ -163,7 +175,7 @@ def main():
     catstats = {c.get("id"): c for c in (get(f"{CG}/coins/categories") or [])}
     time.sleep(6)
     for k, label, cid, desc in CATS:
-        rows = [c for c in markets(f"category={cid}", 60) if ok_coin(c)][:40]
+        rows = [c for c in markets(f"category={cid}", 120) if ok_coin(c, True)][:50]
         if not rows and prev.get("cats", {}).get(k):
             cats[k] = prev["cats"][k]
             for i in prev["cats"][k]["ids"]:
@@ -208,14 +220,17 @@ def main():
 
     stab = get("https://stablecoins.llama.fi/stablecoins?includePrices=false") or {}
     stable = sum((a.get("circulating") or {}).get("peggedUSD") or 0 for a in stab.get("peggedAssets", []))
-    chains = get("https://api.llama.fi/v2/chains") or []
-    tvl = sum(c.get("tvl") or 0 for c in chains)
+    # DeFi TVL: DefiLlama'nın sitede gösterdiği toplam (likit stake / borç / çift sayım hariç varsayılan) + 1/7/30 gün önce
+    hist = get("https://api.llama.fi/v2/historicalChainTvl") or []
+    tvl = hist[-1]["tvl"] if hist else sum(c.get("tvl") or 0 for c in (get("https://api.llama.fi/v2/chains") or []))
+    tvl_ago = {n: (hist[-1 - n]["tvl"] if len(hist) > n else None) for n in (1, 7, 30)}
     dex = get("https://api.llama.fi/overview/dexs?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true") or {}
     der = get("https://api.llama.fi/overview/derivatives?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true") or {}
     stats = {"mcap": (glob.get("total_market_cap") or {}).get("usd"), "vol": (glob.get("total_volume") or {}).get("usd"),
              "mcapC24": r2(glob.get("market_cap_change_percentage_24h_usd")), "btcD": r2((glob.get("market_cap_percentage") or {}).get("btc")),
              "ethD": r2((glob.get("market_cap_percentage") or {}).get("eth")), "coins": glob.get("active_cryptocurrencies"),
-             "markets": glob.get("markets"), "tvl": round(tvl) if tvl else None, "stable": round(stable) if stable else None,
+             "markets": glob.get("markets"), "tvl": round(tvl) if tvl else None, "tvl1": tvl_ago[1], "tvl7": tvl_ago[7], "tvl30": tvl_ago[30],
+             "usdtD": r2((glob.get("market_cap_percentage") or {}).get("usdt")), "usdcD": r2((glob.get("market_cap_percentage") or {}).get("usdc")), "stable": round(stable) if stable else None,
              "dex24": dex.get("total24h"), "dex7": dex.get("total7d"), "dex30": dex.get("total30d"),
              "fees7": (tot.get("f") or {}).get("d7"), "rev7": (tot.get("r") or {}).get("d7"), "hold7": (tot.get("h") or {}).get("d7"), "perp24": der.get("total24h"), "perp30": der.get("total30d"),
              "fees24": (tot.get("f") or {}).get("d1"), "fees30": (tot.get("f") or {}).get("d30"), "rev24": (tot.get("r") or {}).get("d1"),

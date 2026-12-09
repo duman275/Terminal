@@ -79,7 +79,21 @@ async function cycle(first) {
 }
 let started = false;
 function start() { if (started) return; started = true; cycle(true); setInterval(() => cycle(false), 30000); }
-B.refresh = () => cycle(true);   /* izleme listesine BIST hissesi eklenince hemen sorgula */
+B.refresh = () => cycle(true);
+/* İş Yatırım'dan JSON (CORS başlığı yok: doğrudan, olmazsa aracılar; çalışan aracı hatırlanır) */
+B.fetchJSON = async (u, ms = 12000) => { for (let k = 0; k < PROX.length; k++) { const i = (pi + k) % PROX.length;
+  try { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms); const r = await fetch(PROX[i](u), { signal: ctl.signal }); clearTimeout(t); if (!r.ok) throw 0;
+    const d = await r.json(); pi = i; return d; } catch { } } throw new Error("İş Yatırım'a ulaşılamadı"); };
+/* günlük geçmiş: HisseTekil (kapanış, en düşük/yüksek, ağırlıklı ort., hacim; açılış yok → önceki kapanış) */
+B.hist = async (sym, days = 730) => { const f = d => `${String(d.getUTCDate()).padStart(2, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${d.getUTCFullYear()}`;
+  const now = new Date(); const d = await B.fetchJSON(`https://www.isyatirim.com.tr/_layouts/15/Isyatirim.Website/Common/Data.aspx/HisseTekil?hisse=${encodeURIComponent(sym)}&startdate=${f(new Date(now - days * 864e5))}&enddate=${f(now)}`);
+  const v = (d && d.value) || []; let prev = null; const out = [];
+  for (const x of v) { const [dd, mm, yy] = String(x.HGDG_TARIH || "").split("-").map(Number); const c = +x.HGDG_KAPANIS; if (!yy || !c) continue;
+    const h = Math.max(+x.HGDG_MAX || c, c), l = Math.min(+x.HGDG_MIN || c, c); const o = prev == null ? c : Math.min(h, Math.max(l, prev));
+    out.push({ t: Date.UTC(yy, mm - 1, dd), o, h, l, c, v: +x.HGDG_HACIM || 0, usd: +x.DOLAR_BAZLI_FIYAT || null, mcap: +x.PD || null, mcapUsd: +x.PD_USD || null }); prev = c; }
+  return out; };
+B.quote = async sym => { const d = await B.fetchJSON(URL(sym), 9000); const x = d?.[0]; if (!x?.last) return null;
+  return { last: +x.last, prev: +x.dayClose, high: +x.high, low: +x.low, vol: +x.volume, upd: x.updateDate, bid: +x.bid, ask: +x.ask, yh: +x.yearHigh, yl: +x.yearLow }; };   /* izleme listesine BIST hissesi eklenince hemen sorgula */
 const wrap = n => { const b = PA.views[n]; if (b) PA.views[n] = () => { b(); apply(); render(); start(); }; };
 ["canli", "hisse", "portfoy", "panel"].forEach(wrap);
 setTimeout(start, 4000);

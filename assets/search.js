@@ -238,14 +238,53 @@ function showStock(sym, mkt) {
     ${daily || hl ? `<div class="grid g4 mt">${daily ? `<div class="stat"><div class="k">Son kapanış</div><div class="v sm">${bist ? "₺" + PA.num(daily.last, 2) : PA.usd(daily.last)}</div><div class="d">1g ${pct(daily.d1)} · 1a ${pct(daily.m1)} · 1y ${pct(daily.y1)}</div></div>
       <div class="stat"><div class="k">52 hafta</div><div class="v sm">${PA.num(daily.lo52, 2)} – ${PA.num(daily.hi52, 2)}</div><div class="d">Yılbaşından ${pct(daily.ytd)}</div></div>` : ""}
       ${hl ? `<div class="stat"><div class="k">7/24 fiyat (Hyperliquid)</div><div class="v sm">${PA.usd(hl.p)}</div><div class="d">24s <span class="${PA.cls(hl.c24)}">${pct(hl.c24)}</span> · OI ${PA.big(hl.oi)}</div></div>` : ""}</div>` : ""}
-    ${bist ? '<div id="srBist" class="mt"><div class="sub">Finansallar yükleniyor…</div></div>' : ""}
+    ${bist ? `<div class="card mt" id="srBc"><div class="flex"><h3 style="margin:0">${esc(sym)} grafiği <span class="sub" id="srBcSt">yükleniyor…</span></h3>
+        <div class="seg" id="srBcTf"><button data-bctf="90">3 ay</button><button data-bctf="180" class="on">6 ay</button><button data-bctf="365">1 yıl</button><button data-bctf="730">2 yıl</button></div></div>
+        <div id="srBcQ" class="grid g4 mt"></div><canvas id="srBcCv" style="width:100%;display:block" class="mt"></canvas>
+        <p class="sub">Kaynak: İş Yatırım (günlük kapanış, en düşük/yüksek, hacim; ~15 dk gecikmeli, borsa açıkken 30 sn'de bir). Açılış fiyatı verilmediği için mumun gövdesi önceki kapanıştan başlar. TradingView'ın gömülü grafiği BIST hisselerini göstermiyor.</p></div>` : `
     <div id="srTvInfo" class="mt"></div><div id="srTvChart" class="mt" style="height:420px"></div><div id="srTvFin" class="mt"></div>
-    <p class="sub">Fiyat, grafik ve bilanço verisi TradingView'dan gelir (BIST için 15 dk gecikmeli olabilir).</p>`;
-  $("#srTvInfo").appendChild(tv("symbol-info", { symbol: tvSym }));
-  $("#srTvChart").appendChild(tv("advanced-chart", { symbol: tvSym, interval: "D", height: 420, autosize: false, allow_symbol_change: false, hide_side_toolbar: true, timezone: "Europe/Istanbul" }, 420));
-  $("#srTvFin").appendChild(tv("financials", { symbol: tvSym, displayMode: "regular", height: 560 }, 560));
+    <p class="sub">Fiyat, grafik ve bilanço verisi TradingView'dan gelir.</p>`}
+    ${bist ? '<div id="srBist" class="mt"><div class="sub">Finansallar yükleniyor…</div></div>' : ""}`;
+  if (!bist) {
+    $("#srTvInfo").appendChild(tv("symbol-info", { symbol: tvSym }));
+    $("#srTvChart").appendChild(tv("advanced-chart", { symbol: tvSym, interval: "D", height: 420, autosize: false, allow_symbol_change: false, hide_side_toolbar: true, timezone: "Europe/Istanbul" }, 420));
+    $("#srTvFin").appendChild(tv("financials", { symbol: tvSym, displayMode: "regular", height: 560 }, 560));
+  }
   $("#srTrade").onclick = () => tradeFor(bist ? "bist" : "us", sym);
-  if (bist) PA.loadBist().then(() => bistBox(sym));
+  if (bist) { bistChart(sym); PA.loadBist().then(() => bistBox(sym)); }
+}
+/* BIST grafiği: İş Yatırım günlük geçmiş + canlı (gecikmeli) kotasyon; kendi mum grafiğimiz (TradingView gömülü grafiği BIST'i göstermiyor) */
+const BC = { sym: null, all: [], q: null, days: 180, tmr: 0 };
+const tl2 = v => "₺" + PA.num(v, v >= 100 ? 2 : v >= 1 ? 2 : 4);
+function bcDraw() {
+  const cv = $("#srBcCv"); if (!cv || !BC.all.length) return;
+  let bars = BC.all.map(b => ({ ...b })); const q = BC.q;
+  if (q?.last) { const day = Date.parse(String(q.upd || "").slice(0, 10)) || 0; const L = bars[bars.length - 1];
+    if (day && L && day > L.t) bars.push({ t: day, o: L.c, h: Math.max(q.high || q.last, q.last), l: Math.min(q.low || q.last, q.last), c: q.last, v: q.vol || 0 });
+    else if (L && (!day || day === L.t)) { L.c = q.last; L.h = Math.max(L.h, q.last, q.high || 0); L.l = Math.min(L.l, q.last, q.low || q.last); if (q.vol) L.v = q.vol; } }
+  const cut = Date.now() - BC.days * 864e5; let show = bars.filter(b => b.t >= cut);
+  if (BC.days > 400) { const w = []; for (const b of show) { const k = Math.floor((b.t / 864e5 + 3) / 7); const x = w[w.length - 1];   /* 2 yıl: haftalık mum */
+      if (x && x.k === k) { x.h = Math.max(x.h, b.h); x.l = Math.min(x.l, b.l); x.c = b.c; x.v += b.v; } else w.push({ k, t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v }); } show = w; }
+  const last = bars[bars.length - 1]; PA.drawCandles(cv, BC.days > 400 ? show : bars, { digits: last.c < 1 ? 4 : 2, res: BC.days > 400 ? "1w" : "1d", show: show.length, pf: (v, d) => "₺" + PA.num(v, d), h: cv.clientWidth > 540 ? 340 : 260 });
+  const prev = q?.prev || bars[bars.length - 2]?.c; const p = q?.last || last.c; const ch = prev ? (p / prev - 1) * 100 : null;
+  const yr = BC.all.filter(b => b.t >= Date.now() - 365 * 864e5); const hi = Math.max(...yr.map(b => b.h)), lo = Math.min(...yr.map(b => b.l));
+  const first = show[0]?.c; const st = (k, v, d) => `<div class="stat"><div class="k">${k}</div><div class="v sm">${v}</div><div class="d">${d || ""}</div></div>`;
+  const qb = $("#srBcQ"); if (qb) qb.innerHTML = st("Fiyat", tl2(p), `<span class="${PA.cls(ch)}">${PA.pct(ch)}</span> bugün${q?.bid ? ` · alış ${tl2(q.bid)} / satış ${tl2(q.ask)}` : ""}`)
+    + st("Seçili aralık", `<span class="${PA.cls(first ? p / first - 1 : 0)}">${first ? PA.pct((p / first - 1) * 100) : "—"}</span>`, `en düşük ${tl2(Math.min(...show.map(b => b.l)))} · en yüksek ${tl2(Math.max(...show.map(b => b.h)))}`)
+    + st("52 hafta", `${tl2(lo)} – ${tl2(hi)}`, `zirveden ${PA.pct((p / hi - 1) * 100)}`)
+    + st("Piyasa değeri", last.mcap ? "₺" + PA.bigN(last.mcap * (p / last.c)) : "—", `${last.mcapUsd ? PA.big(last.mcapUsd * (p / last.c)) : ""}${q?.vol ? " · hacim ₺" + PA.bigN(q.vol) : ""}`);
+  const s = $("#srBcSt"); if (s) s.textContent = q?.upd ? `son veri ${String(q.upd).slice(11, 16)} (TSİ, ~15 dk gecikmeli)` : `günlük · ${BC.all.length} gün`;
+}
+async function bistChart(sym) {
+  BC.sym = sym; BC.all = []; BC.q = null; clearInterval(BC.tmr);
+  const B = PA.bist; if (!B?.hist) { const s = $("#srBcSt"); if (s) s.textContent = "veri modülü yok"; return; }
+  $("#srBcTf")?.addEventListener("click", e => { const b = e.target.closest("[data-bctf]"); if (!b) return; BC.days = +b.dataset.bctf;
+    for (const x of $("#srBcTf").children) x.classList.toggle("on", x === b); bcDraw(); });
+  try { const h = await B.hist(sym, 760); if (BC.sym !== sym) return; BC.all = h;
+    if (!h.length) { const s = $("#srBcSt"); if (s) s.textContent = "bu kod için fiyat geçmişi bulunamadı"; return; } bcDraw(); }
+  catch (e) { const s = $("#srBcSt"); if (s) s.textContent = "fiyat geçmişi alınamadı (" + (e.message || "ağ") + ")"; return; }
+  const tick = async () => { if (BC.sym !== sym || !$("#srBcCv")) { clearInterval(BC.tmr); return; } try { const q = await B.quote(sym); if (q && BC.sym === sym) { BC.q = q; bcDraw(); } } catch { } };
+  tick(); BC.tmr = setInterval(tick, 30e3);
 }
 /* BIST: İş Yatırım finansalları, sektör karşılaştırması, takas/sahiplik ve Fintables bağlantıları */
 function bistBox(sym) {

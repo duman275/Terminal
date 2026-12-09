@@ -80,10 +80,15 @@ async function cycle(first) {
 let started = false;
 function start() { if (started) return; started = true; cycle(true); setInterval(() => cycle(false), 30000); }
 B.refresh = () => cycle(true);
-/* İş Yatırım'dan JSON (CORS başlığı yok: doğrudan, olmazsa aracılar; çalışan aracı hatırlanır) */
-B.fetchJSON = async (u, ms = 12000) => { for (let k = 0; k < PROX.length; k++) { const i = (pi + k) % PROX.length;
-  try { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms); const r = await fetch(PROX[i](u), { signal: ctl.signal }); clearTimeout(t); if (!r.ok) throw 0;
-    const d = await r.json(); pi = i; return d; } catch { } } throw new Error("İş Yatırım'a ulaşılamadı"); };
+/* Tarayıcının doğrudan okuyamadığı (CORS) İş Yatırım / Yahoo JSON'u: varsa kendi aracımız (PA.BIST_PX ya da localStorage "pa-bist-px"),
+   doğrudan ve herkese açık aracılar AYNI ANDA denenir, ilk geçerli yanıt kullanılır (sırayla beklemek telefonda dakikalar sürüyordu). */
+B.own = () => { let u = PA.BIST_PX || ""; try { u = localStorage.getItem("pa-bist-px") || u; } catch { } return /^https:\/\//.test(u) ? u : ""; };
+B.fetchJSON = (u, ms = 15000) => {
+  const own = B.own(); const C = [...(own ? [own + (own.includes("?") ? "&" : "?") + "u=" + encodeURIComponent(u)] : []), ...PROX.map(f => f(u))];
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  return Promise.any(C.map(async x => { const r = await fetch(x, { signal: ctl.signal }); if (!r.ok) throw 0; const d = await r.json(); if (d == null || typeof d !== "object") throw 0; return d; }))
+    .then(d => { clearTimeout(t); ctl.abort(); return d; }, () => { clearTimeout(t); throw new Error("veri sunucusuna ulaşılamadı"); });
+};
 /* günlük geçmiş: HisseTekil (kapanış, en düşük/yüksek, ağırlıklı ort., hacim; açılış yok → önceki kapanış) */
 B.hist = async (sym, days = 730) => { const f = d => `${String(d.getUTCDate()).padStart(2, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${d.getUTCFullYear()}`;
   const now = new Date(); const d = await B.fetchJSON(`https://www.isyatirim.com.tr/_layouts/15/Isyatirim.Website/Common/Data.aspx/HisseTekil?hisse=${encodeURIComponent(sym)}&startdate=${f(new Date(now - days * 864e5))}&enddate=${f(now)}`);

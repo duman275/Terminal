@@ -104,8 +104,8 @@ PA.drawCandles = (cv, all, o = {}) => {
     [[0, "#2563eb"], [1, "#f59e0b"]].forEach(([j, c]) => { g.strokeStyle = c; g.lineWidth = 1.3; g.beginPath(); let st = false; C.forEach((_, i) => { const m = MC[i + off]; if (!m || m[j] == null) return; st ? g.lineTo(X(i), ym(m[j])) : (g.moveTo(X(i), ym(m[j])), st = true); }); g.stroke(); });
     g.lineWidth = 1; const lm = MC[MC.length - 1]; g.fillStyle = tx; g.fillText(`MACD 12/26/9 ${lm ? (lm[2] >= 0 ? "pozitif" : "negatif") + (lm[0] > lm[1] ? " · sinyal üstünde" : " · sinyal altında") : ""}`, P.l + 2, yy + 12); yy += subH; }
   /* zaman ekseni UTC (Hyperliquid mumları UTC'de başlar: gün 00:00, hafta pazartesi 00:00) */
-  g.fillStyle = tx; const day = o.res === "1d" || o.res === "4h" || o.res === "1w";
-  const f = t => (o.res === "1w" ? DFW : day ? DFU : TFU).format(new Date(t));
+  g.fillStyle = tx; const day = ["1d", "4h", "1w", "1M", "1y"].includes(o.res);
+  const f = t => o.res === "1y" ? String(new Date(t).getUTCFullYear()) : (o.res === "1w" || o.res === "1M" ? DFW : day ? DFU : TFU).format(new Date(t));
   [0, Math.floor(n / 2), n - 1].forEach(i => { const t = f(C[i].t); g.fillText(t, Math.min(W - P.r - g.measureText(t).width - 4, x0 + i * cw), H - 4); });
   g.fillText("UTC", W - P.r + 4, H - 4);
   /* artı imleç için ölçek bilgisi; imleç ayrı katmanda çizilir (canlı güncellemede kaybolmaz) */
@@ -194,7 +194,7 @@ PA._cross = cv => {
   g.setLineDash([]); g.font = "bold 10.5px system-ui";
   const tag = (txt, x, y, al) => { const w = g.measureText(txt).width + 10, hh = 16; const bx = al === "r" ? x : Math.max(2, Math.min(W - w - 2, x - w / 2)); g.fillStyle = ink; g.fillRect(bx, y - hh / 2, w, hh); g.fillStyle = bg; g.fillText(txt, bx + 5, y + 4); };
   if (inMain) tag((S.U || PA.usd)(price, dg), W - P.r + 1, cy, "r");
-  const day = S.res === "1d" || S.res === "1w"; tag((day ? DFX : TFX).format(new Date(k.t)) + " UTC", cx, H - 8, "c");
+  const day = ["1d", "1w", "1M", "1y"].includes(S.res); tag((day ? DFX : TFX).format(new Date(k.t)) + " UTC", cx, H - 8, "c");
   /* mum bilgisi: açılış / yüksek / düşük / kapanış ve değişim */
   const ch = k.o ? (k.c / k.o - 1) * 100 : 0, up = k.c >= k.o;
   const txt = `A ${(S.U || PA.usd)(k.o, dg)}  Y ${(S.U || PA.usd)(k.h, dg)}  D ${(S.U || PA.usd)(k.l, dg)}  K ${(S.U || PA.usd)(k.c, dg)}  ${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%`;

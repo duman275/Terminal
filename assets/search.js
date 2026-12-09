@@ -239,9 +239,9 @@ function showStock(sym, mkt) {
       <div class="stat"><div class="k">52 hafta</div><div class="v sm">${PA.num(daily.lo52, 2)} – ${PA.num(daily.hi52, 2)}</div><div class="d">Yılbaşından ${pct(daily.ytd)}</div></div>` : ""}
       ${hl ? `<div class="stat"><div class="k">7/24 fiyat (Hyperliquid)</div><div class="v sm">${PA.usd(hl.p)}</div><div class="d">24s <span class="${PA.cls(hl.c24)}">${pct(hl.c24)}</span> · OI ${PA.big(hl.oi)}</div></div>` : ""}</div>` : ""}
     ${bist ? `<div class="card mt" id="srBc"><div class="flex"><h3 style="margin:0">${esc(sym)} grafiği <span class="sub" id="srBcSt">yükleniyor…</span></h3>
-        <div class="seg" id="srBcTf"><button data-bctf="90">3 ay</button><button data-bctf="180" class="on">6 ay</button><button data-bctf="365">1 yıl</button><button data-bctf="730">2 yıl</button></div></div>
+        </div><div class="seg mt" id="srBcTf">${TFS.map(([k, l]) => `<button data-bctf="${k}">${l}</button>`).join("")}</div>
         <div id="srBcQ" class="grid g4 mt"></div><canvas id="srBcCv" style="width:100%;display:block" class="mt"></canvas>
-        <p class="sub">Kaynak: İş Yatırım (günlük kapanış, en düşük/yüksek, hacim; ~15 dk gecikmeli, borsa açıkken 30 sn'de bir). Açılış fiyatı verilmediği için mumun gövdesi önceki kapanıştan başlar. TradingView'ın gömülü grafiği BIST hisselerini göstermiyor.</p></div>` : `
+        <p class="sub">Mumlar Yahoo Finance'ten (15 dk: son 60 gün, 1 sa ve 4 sa: son 2 yıl); Yahoo açılmazsa gün/hafta/ay/yıl İş Yatırım'dan (açılış verilmez, gövde önceki kapanıştan başlar). Son fiyat İş Yatırım, borsa açıkken 30 sn'de bir. Ücretsiz BIST verisi ~15 dk gecikmelidir. Saatler UTC.</p></div>` : `
     <div id="srTvInfo" class="mt"></div><div id="srTvChart" class="mt" style="height:420px"></div><div id="srTvFin" class="mt"></div>
     <p class="sub">Fiyat, grafik ve bilanço verisi TradingView'dan gelir.</p>`}
     ${bist ? '<div id="srBist" class="mt"><div class="sub">Finansallar yükleniyor…</div></div>' : ""}`;
@@ -253,37 +253,59 @@ function showStock(sym, mkt) {
   $("#srTrade").onclick = () => tradeFor(bist ? "bist" : "us", sym);
   if (bist) { bistChart(sym); PA.loadBist().then(() => bistBox(sym)); }
 }
-/* BIST grafiği: İş Yatırım günlük geçmiş + canlı (gecikmeli) kotasyon; kendi mum grafiğimiz (TradingView gömülü grafiği BIST'i göstermiyor) */
-const BC = { sym: null, all: [], q: null, days: 180, tmr: 0 };
-const tl2 = v => "₺" + PA.num(v, v >= 100 ? 2 : v >= 1 ? 2 : 4);
+/* BIST grafiği: Yahoo (15 dk / 1 sa / 4 sa / gün / hafta / ay / yıl) + İş Yatırım (günlük yedek, canlı kotasyon); kendi mum grafiğimiz
+   (TradingView gömülü grafiği BIST'i göstermiyor). Kaynaklar tarayıcıya CORS izni vermediği için PA.bist.fetchJSON (kendi aracımız → doğrudan → aracılar). */
+const TFS = [["15m", "15 dk", "15m", "60d"], ["1h", "1 sa", "60m", "730d"], ["4h", "4 sa", "60m", "730d"], ["1d", "Gün", "1d", "5y"], ["1w", "Hafta", "1wk", "10y"], ["1M", "Ay", "1mo", "max"], ["1y", "Yıl", "1mo", "max"]];
+const BC = { sym: null, tf: "4h", cache: {}, q: null, tmr: 0, src: "" };
+try { const t = localStorage.getItem("pa-bist-tf"); if (TFS.some(x => x[0] === t)) BC.tf = t; } catch { }
+const tl2 = v => "₺" + PA.num(v, v >= 1 ? 2 : 4);
+/* mumları büyük aralığa topla (4 sa: UTC 4 saatlik pencere; yıl: takvim yılı) */
+function agg(bars, keyOf) { const out = []; for (const b of bars) { const k = keyOf(b.t); const x = out[out.length - 1];
+  if (x && x.k === k) { x.h = Math.max(x.h, b.h); x.l = Math.min(x.l, b.l); x.c = b.c; x.v += b.v || 0; } else out.push({ k, t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v || 0 }); } return out; }
+const keyOf = tf => tf === "4h" ? t => Math.floor(t / 144e5) : tf === "1y" ? t => new Date(t).getUTCFullYear() : tf === "1w" ? t => Math.floor((t / 864e5 + 3) / 7) : tf === "1M" ? t => { const d = new Date(t); return d.getUTCFullYear() * 12 + d.getUTCMonth(); } : null;
+async function yahoo(sym, tf) {
+  const T = TFS.find(x => x[0] === tf); const host = ["query1", "query2"];
+  for (const h of host) { try { const d = await PA.bist.fetchJSON(`https://${h}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}.IS?range=${T[3]}&interval=${T[2]}&includePrePost=false`, 15000);
+      const r = d?.chart?.result?.[0]; const ts = r?.timestamp || [], q = r?.indicators?.quote?.[0] || {}; const out = [];
+      ts.forEach((t, i) => { const c = q.close?.[i]; if (c == null) return; const o = q.open?.[i] ?? c; out.push({ t: t * 1000, o, h: Math.max(q.high?.[i] ?? c, o, c), l: Math.min(q.low?.[i] ?? c, o, c), c, v: q.volume?.[i] || 0 }); });
+      if (out.length > 1) return out; } catch { } }
+  return null;
+}
+async function loadTf(sym, tf) {
+  const k = sym + "|" + tf; if (BC.cache[k]) return BC.cache[k];
+  let bars = await yahoo(sym, tf), src = "Yahoo";
+  if (!bars && !["15m", "1h", "4h"].includes(tf)) { const h = await PA.bist.hist(sym, 3650).catch(() => null); if (h?.length) { bars = h; src = "İş Yatırım"; } }
+  if (!bars) return null;
+  const kf = keyOf(tf); if (kf && (tf === "4h" || tf === "1y" || src === "İş Yatırım")) bars = agg(bars, kf);
+  return (BC.cache[k] = { bars, src, at: Date.now() });
+}
 function bcDraw() {
-  const cv = $("#srBcCv"); if (!cv || !BC.all.length) return;
-  let bars = BC.all.map(b => ({ ...b })); const q = BC.q;
-  if (q?.last) { const day = Date.parse(String(q.upd || "").slice(0, 10)) || 0; const L = bars[bars.length - 1];
-    if (day && L && day > L.t) bars.push({ t: day, o: L.c, h: Math.max(q.high || q.last, q.last), l: Math.min(q.low || q.last, q.last), c: q.last, v: q.vol || 0 });
-    else if (L && (!day || day === L.t)) { L.c = q.last; L.h = Math.max(L.h, q.last, q.high || 0); L.l = Math.min(L.l, q.last, q.low || q.last); if (q.vol) L.v = q.vol; } }
-  const cut = Date.now() - BC.days * 864e5; let show = bars.filter(b => b.t >= cut);
-  if (BC.days > 400) { const w = []; for (const b of show) { const k = Math.floor((b.t / 864e5 + 3) / 7); const x = w[w.length - 1];   /* 2 yıl: haftalık mum */
-      if (x && x.k === k) { x.h = Math.max(x.h, b.h); x.l = Math.min(x.l, b.l); x.c = b.c; x.v += b.v; } else w.push({ k, t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v }); } show = w; }
-  const last = bars[bars.length - 1]; PA.drawCandles(cv, BC.days > 400 ? show : bars, { digits: last.c < 1 ? 4 : 2, res: BC.days > 400 ? "1w" : "1d", show: show.length, pf: (v, d) => "₺" + PA.num(v, d), h: cv.clientWidth > 540 ? 340 : 260 });
-  const prev = q?.prev || bars[bars.length - 2]?.c; const p = q?.last || last.c; const ch = prev ? (p / prev - 1) * 100 : null;
-  const yr = BC.all.filter(b => b.t >= Date.now() - 365 * 864e5); const hi = Math.max(...yr.map(b => b.h)), lo = Math.min(...yr.map(b => b.l));
-  const first = show[0]?.c; const st = (k, v, d) => `<div class="stat"><div class="k">${k}</div><div class="v sm">${v}</div><div class="d">${d || ""}</div></div>`;
-  const qb = $("#srBcQ"); if (qb) qb.innerHTML = st("Fiyat", tl2(p), `<span class="${PA.cls(ch)}">${PA.pct(ch)}</span> bugün${q?.bid ? ` · alış ${tl2(q.bid)} / satış ${tl2(q.ask)}` : ""}`)
-    + st("Seçili aralık", `<span class="${PA.cls(first ? p / first - 1 : 0)}">${first ? PA.pct((p / first - 1) * 100) : "—"}</span>`, `en düşük ${tl2(Math.min(...show.map(b => b.l)))} · en yüksek ${tl2(Math.max(...show.map(b => b.h)))}`)
-    + st("52 hafta", `${tl2(lo)} – ${tl2(hi)}`, `zirveden ${PA.pct((p / hi - 1) * 100)}`)
-    + st("Piyasa değeri", last.mcap ? "₺" + PA.bigN(last.mcap * (p / last.c)) : "—", `${last.mcapUsd ? PA.big(last.mcapUsd * (p / last.c)) : ""}${q?.vol ? " · hacim ₺" + PA.bigN(q.vol) : ""}`);
-  const s = $("#srBcSt"); if (s) s.textContent = q?.upd ? `son veri ${String(q.upd).slice(11, 16)} (TSİ, ~15 dk gecikmeli)` : `günlük · ${BC.all.length} gün`;
+  const cv = $("#srBcCv"); const D = BC.cache[BC.sym + "|" + BC.tf]; if (!cv || !D) return;
+  const bars = D.bars.map(b => ({ ...b })); const q = BC.q; const L = bars[bars.length - 1];
+  if (q?.last && L && Math.abs(q.last / L.c - 1) < 0.12) { L.c = q.last; L.h = Math.max(L.h, q.last); L.l = Math.min(L.l, q.last); }   /* son mum İş Yatırım kotasyonuyla (gecikmeli) */
+  PA.drawCandles(cv, bars, { digits: L.c < 1 ? 4 : 2, res: BC.tf === "15m" ? "15m" : BC.tf, show: BC.tf === "1y" ? 30 : 120, h: cv.clientWidth > 540 ? 340 : 270, pf: (v, d) => "₺" + PA.num(v, d) });
+  const p = q?.last || L.c; const prev = q?.prev; const ch = prev ? (p / prev - 1) * 100 : null;
+  const vis = bars.slice(-120); const first = vis[0]?.c; const st = (k, v, d) => `<div class="stat"><div class="k">${k}</div><div class="v sm">${v}</div><div class="d">${d || ""}</div></div>`;
+  const qb = $("#srBcQ"); if (qb) qb.innerHTML = st("Fiyat", tl2(p), `${ch != null ? `<span class="${PA.cls(ch)}">${PA.pct(ch)}</span> bugün` : ""}${q?.bid ? ` · alış ${tl2(q.bid)} / satış ${tl2(q.ask)}` : ""}`)
+    + st("Bugün", q?.low ? `${tl2(q.low)} – ${tl2(q.high)}` : "—", q?.vol ? "hacim ₺" + PA.bigN(q.vol) : "")
+    + st("52 hafta", q?.yl ? `${tl2(q.yl)} – ${tl2(q.yh)}` : "—", q?.yh ? `zirveden ${PA.pct((p / q.yh - 1) * 100)}` : "")
+    + st("Görünen aralık", first ? `<span class="${PA.cls(p / first - 1)}">${PA.pct((p / first - 1) * 100)}</span>` : "—", `${vis.length} mum · ${esc(TFS.find(x => x[0] === BC.tf)[1])}`);
+  const s = $("#srBcSt"); if (s) s.textContent = `${D.src}${q?.upd ? ` · son fiyat ${String(q.upd).slice(11, 16)} TSİ (~15 dk gecikmeli)` : ""}`;
+}
+async function showTf(sym, tf) {
+  BC.tf = tf; try { localStorage.setItem("pa-bist-tf", tf); } catch { }
+  for (const x of $("#srBcTf")?.children || []) x.classList.toggle("on", x.dataset.bctf === tf);
+  const s = $("#srBcSt"); if (!BC.cache[sym + "|" + tf] && s) s.textContent = "yükleniyor…";
+  const D = await loadTf(sym, tf); if (BC.sym !== sym || BC.tf !== tf) return;
+  if (!D) { if (s) s.innerHTML = `veri alınamadı (${["15m", "1h", "4h"].includes(tf) ? "gün içi veri yalnızca Yahoo'da" : "Yahoo ve İş Yatırım"}; tarayıcı bu sitelere doğrudan bağlanamıyor, aracı sunucular cevap vermedi)`; return; }
+  bcDraw();
 }
 async function bistChart(sym) {
-  BC.sym = sym; BC.all = []; BC.q = null; clearInterval(BC.tmr);
-  const B = PA.bist; if (!B?.hist) { const s = $("#srBcSt"); if (s) s.textContent = "veri modülü yok"; return; }
-  $("#srBcTf")?.addEventListener("click", e => { const b = e.target.closest("[data-bctf]"); if (!b) return; BC.days = +b.dataset.bctf;
-    for (const x of $("#srBcTf").children) x.classList.toggle("on", x === b); bcDraw(); });
-  try { const h = await B.hist(sym, 760); if (BC.sym !== sym) return; BC.all = h;
-    if (!h.length) { const s = $("#srBcSt"); if (s) s.textContent = "bu kod için fiyat geçmişi bulunamadı"; return; } bcDraw(); }
-  catch (e) { const s = $("#srBcSt"); if (s) s.textContent = "fiyat geçmişi alınamadı (" + (e.message || "ağ") + ")"; return; }
-  const tick = async () => { if (BC.sym !== sym || !$("#srBcCv")) { clearInterval(BC.tmr); return; } try { const q = await B.quote(sym); if (q && BC.sym === sym) { BC.q = q; bcDraw(); } } catch { } };
+  BC.sym = sym; BC.q = null; clearInterval(BC.tmr);
+  if (!PA.bist?.fetchJSON) { const s = $("#srBcSt"); if (s) s.textContent = "veri modülü yok"; return; }
+  $("#srBcTf")?.addEventListener("click", e => { const b = e.target.closest("[data-bctf]"); if (b) showTf(sym, b.dataset.bctf); });
+  showTf(sym, BC.tf);
+  const tick = async () => { if (BC.sym !== sym || !$("#srBcCv")) { clearInterval(BC.tmr); return; } try { const q = await PA.bist.quote(sym); if (q && BC.sym === sym) { BC.q = q; bcDraw(); } } catch { } };
   tick(); BC.tmr = setInterval(tick, 30e3);
 }
 /* BIST: İş Yatırım finansalları, sektör karşılaştırması, takas/sahiplik ve Fintables bağlantıları */

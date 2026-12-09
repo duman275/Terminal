@@ -15,6 +15,9 @@ const big = v => v == null || !isFinite(v) ? "—" : PA.big(v);
 const pct = (v, d = 1) => v == null || !isFinite(v) ? "—" : PA.pct(v, d);
 const cl = v => v == null ? "" : v > 0 ? "pos" : v < 0 ? "neg" : "";
 const sig = v => { if (v == null || !isFinite(v) || v <= 0) return "—"; const d = Math.max(0, Math.min(10, 4 - Math.floor(Math.log10(v)))); return "$" + v.toLocaleString("tr-TR", { minimumFractionDigits: Math.min(d, 2), maximumFractionDigits: d }); };
+/* logo: dosyadaki CoinGecko resmi (küçük boy); yüklenemezse coinicon.js baş harf rozeti koyar */
+const logo = c => { const u = c.img && /^https:\/\//.test(c.img) ? c.img.replace("/large/", "/small/") : null;
+  return u ? `<img class="cimg" src="${esc(u)}" data-alt="${esc(c.img)}" alt="" width="18" height="18" loading="lazy" decoding="async" data-sym="${esc(c.sym)}">` : PA.coinIcon({ sym: c.sym, cgId: c.id }, 18); };
 const num = (v, d = 1) => v == null || !isFinite(v) ? "—" : v.toLocaleString("tr-TR", { maximumFractionDigits: d });
 
 /* ---------- veri dosyası ---------- */
@@ -60,6 +63,9 @@ const live = c => { const x = Z.px[c.sym]; const ok = x && accept(c, x.p); const
 /* ---------- türetilmiş kategoriler ---------- */
 const AN = 365 / 30;
 const R = id => Z.d?.rev?.[id] || {};
+/* DefiLlama'nın son gün verisi çoğu protokolde eksik (adaptör gecikmesi) → günlük = son 7 günün ortalaması */
+const day = (c, k) => { const e = R(c.id); return e[k + "d7"] ? e[k + "d7"] / 7 : null; };
+const avg7 = (s, k, k1) => s[k] ? s[k] / 7 : s[k1];
 const supChg = id => { const h = Z.d?.sup?.[id]; if (!h || h.length < 2) return null; const a = h[0], b = h[h.length - 1];
   const days = (Date.parse(b[0]) - Date.parse(a[0])) / 864e5; if (days < 3) return null; const t0 = a[2] || a[1], t1 = b[2] || b[1]; if (!t0 || !t1) return null; return { pct: (t1 / t0 - 1) * 100, days: Math.round(days) }; };
 const yieldOf = (c, L) => { const h = R(c.id).hd30; return h && L.mcap ? h * AN / L.mcap * 100 : null; };
@@ -88,10 +94,10 @@ const SMART = [
     pick: (c, L) => R(c.id).rd30 >= 3e5 && R(c.id).rp30 > 0 && L.mcap >= 1e7, key: c => growth(c), cols: ["grow", "rev30", "revp", "ps"] },
 ];
 const COLS = {
-  rev30: ["Gelir 30 g", c => big(R(c.id).rd30), c => R(c.id).rd30], rev24: ["Gelir 24 sa", c => big(R(c.id).rd1), c => R(c.id).rd1],
+  rev30: ["Gelir 30 g", c => big(R(c.id).rd30), c => R(c.id).rd30], rev24: ["Gelir/gün (7 g ort.)", c => big(day(c, "r")), c => day(c, "r")],
   revAn: ["Yıllık gelir", c => big((R(c.id).rd30 || 0) * AN), c => R(c.id).rd30], revp: ["Önceki 30 g", c => big(R(c.id).rp30), c => R(c.id).rp30],
-  hold30: ["Geri alım/yakım 30 g", c => big(R(c.id).hd30), c => R(c.id).hd30], hold24: ["24 sa", c => big(R(c.id).hd1), c => R(c.id).hd1],
-  fee30: ["Ücret 30 g", c => big(R(c.id).fd30), c => R(c.id).fd30], fee24: ["Ücret 24 sa", c => big(R(c.id).fd1), c => R(c.id).fd1],
+  hold30: ["Geri alım/yakım 30 g", c => big(R(c.id).hd30), c => R(c.id).hd30], hold24: ["Günlük (7 g ort.)", c => big(day(c, "h")), c => day(c, "h")],
+  fee30: ["Ücret 30 g", c => big(R(c.id).fd30), c => R(c.id).fd30], fee24: ["Ücret/gün (7 g ort.)", c => big(day(c, "f")), c => day(c, "f")],
   yield: ["Verim/yıl", (c, L) => { const y = yieldOf(c, L); return y == null ? "—" : `<b class="${y >= 3 ? "pos" : ""}">%${num(y, 2)}</b>`; }, (c, L) => yieldOf(c, L), 1],
   pf: ["F/K", (c, L) => { const v = pfOf(c, L); return v == null ? "—" : num(v, 1) + "x"; }, (c, L) => pfOf(c, L), 1],
   ps: ["PD/Gelir", (c, L) => { const v = psOf(c, L); return v == null ? "—" : num(v, 1) + "x"; }, (c, L) => psOf(c, L), 1],
@@ -119,30 +125,37 @@ function rowsOf(cat) {
   return list;
 }
 /* kategori özeti (canlı): toplam piyasa değeri, ağırlıklı 24 sa, en iyi/kötü */
-function summ(list) {
+/* en çok yükselen/düşen: yalnızca ekranda görünen satırlar (top) ve piyasa değeri ≥ 5 Mn $ (küçük coinler her listede başa çıkmasın) */
+function summ(list, top = list.length) {
   let m = 0, w = 0, best = null, worst = null;
-  for (const { c, L } of list) { if (!L.mcap) continue; m += L.mcap; if (L.c24 != null) { w += L.mcap * L.c24; if (!best || L.c24 > best.L.c24) best = { c, L }; if (!worst || L.c24 < worst.L.c24) worst = { c, L }; } }
+  list.forEach(({ c, L }, i) => { if (!L.mcap) return; m += L.mcap; if (L.c24 == null) return; w += L.mcap * L.c24;
+    if (i >= top || L.mcap < 5e6) return; if (!best || L.c24 > best.L.c24) best = { c, L }; if (!worst || L.c24 < worst.L.c24) worst = { c, L }; });
   return { m, c24: m ? w / m : null, best, worst, n: list.length };
 }
 
 /* ---------- çizim ---------- */
 function statsHtml() {
-  const s = Z.d.stats || {}; let dm = 0; for (const c of Object.values(Z.d.coins)) { const L = live(c); if (c.mcap && L.mcap) dm += L.mcap - c.mcap; }
-  const tot = s.mcap ? s.mcap + dm : null; const bc = Z.d.coins.bitcoin, btc = bc ? live(bc) : null; const c24 = s.mcap && s.mcapC24 != null ? ((tot / (s.mcap / (1 + s.mcapC24 / 100))) - 1) * 100 : null;
+  const s = Z.d.stats || {}; let dm = 0, now = 0, ago = 0;
+  for (const c of Object.values(Z.d.coins)) { const L = live(c); if (!c.mcap || !L.mcap) continue; dm += L.mcap - c.mcap; if (L.c24 != null && L.c24 > -99) { now += L.mcap; ago += L.mcap / (1 + L.c24 / 100); } }
+  /* toplam: dosyadaki toplam + listedeki coinlerin canlı farkı; 24 sa değişim listedeki coinlerin canlı 24 sa'sinden (piyasa değerinin çoğunu kapsar) */
+  const tot = s.mcap ? s.mcap + dm : null; const c24 = ago ? (now / ago - 1) * 100 : null; const cov = tot ? now / tot * 100 : null;
+  const bc = Z.d.coins.bitcoin, btc = bc ? live(bc) : null, ec = Z.d.coins.ethereum, eth = ec ? live(ec) : null;
+  const btcD = tot && btc?.mcap ? btc.mcap / tot * 100 : s.btcD, ethD = tot && eth?.mcap ? eth.mcap / tot * 100 : s.ethD;
   const T = (l, v, sub, id) => `<div class="secst"><span class="sub">${l}</span><b${id ? ` data-ss="${id}"` : ""}>${v}</b>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
+  const D = (l, k7, k1, k30) => T(l + " · günlük", big(avg7(s, k7, k1)), (s[k7] ? "7 g ort." : "24 sa") + " · 30 g " + big(s[k30]));
   return `<div class="secstats">${[
-    T("Toplam piyasa değeri", big(tot), `<span data-ss="tc" class="${cl(c24)}">${pct(c24, 2)}</span> 24 sa · canlı`, "tot"),
-    T("Altcoinler (BTC hariç)", big(tot && btc ? tot - btc.mcap : null), "canlı"),
-    T("24 sa işlem hacmi", big(s.vol), "tüm borsalar"),
-    T("BTC hakimiyeti", s.btcD != null ? "%" + num(s.btcD, 1) : "—", "ETH %" + num(s.ethD, 1)),
+    T("Toplam piyasa değeri", big(tot), `<span class="${cl(c24)}">${pct(c24, 2)}</span> 24 sa · canlı`),
+    T("BTC hariç (altcoinler)", big(tot && btc?.mcap ? tot - btc.mcap : null), "canlı"),
+    T("BTC hakimiyeti", btcD != null ? "%" + num(btcD, 2) : "—", "ETH %" + num(ethD, 2) + " · canlı"),
+    T("24 sa işlem hacmi", big(s.vol), "tüm borsalar (CoinGecko)"),
     T("DeFi TVL", big(s.tvl), "tüm zincirler"),
     T("Stabil para arzı", big(s.stable), "dolar sabitli"),
-    T("DEX hacmi 24 sa", big(s.dex24), "30 g " + big(s.dex30)),
-    ...(s.perp24 ? [T("Perp DEX hacmi 24 sa", big(s.perp24), "30 g " + big(s.perp30))] : []),
-    T("Ödenen ücret 24 sa", big(s.fees24), "30 g " + big(s.fees30)),
-    T("Protokol geliri 24 sa", big(s.rev24), "30 g " + big(s.rev30)),
-    T("Geri alım + yakım 24 sa", big(s.hold24), "30 g " + big(s.hold30)),
+    D("DEX hacmi", "dex7", "dex24", "dex30"),
+    D("Ödenen ücret", "fees7", "fees24", "fees30"),
+    D("Protokol geliri", "rev7", "rev24", "rev30"),
+    D("Geri alım + yakım", "hold7", "hold24", "hold30"),
     T("Coin sayısı", num(s.coins, 0), num(s.markets, 0) + " piyasa"),
+    T("Canlı kapsam", cov ? "%" + num(cov, 1) : "—", "toplam değerin canlı ölçülen kısmı"),
   ].join("")}</div>`;
 }
 function sectorTable() {
@@ -159,10 +172,10 @@ function chips() {
 }
 function th(k, label, r = true) { const on = Z.sort === k; return `<th class="${r ? "r " : ""}secth${on ? " on" : ""}" data-secsort="${k}">${label}${on ? (Z.dir < 0 ? " ▾" : " ▴") : ""}</th>`; }
 function tableHtml(cat, list) {
-  const n = Z.more ? 100 : 40; const sh = list.slice(0, n);
+  const n = Z.more ? 100 : 25; const sh = list.slice(0, n);
   const head = `<tr><th>#</th><th>Coin</th>${th("p", "Fiyat")}${th("c24", "24 sa")}${th("mcap", "Piyasa değeri")}${cat.cols.map(k => th(k, COLS[k][0], !!COLS[k][2])).join("")}</tr>`;
   const body = sh.map(({ c, L }, i) => `<tr data-asset="crypto|${esc(c.sym)}" style="cursor:pointer"><td class="sub">${i + 1}</td>
-    <td><span class="coin">${PA.coinIcon({ sym: c.sym, cgId: c.id }, 18)}<b>${esc(c.sym)}</b></span> <span class="sub secnm">${esc(c.name || "")}</span></td>
+    <td><span class="coin">${logo(c)}<b>${esc(c.sym)}</b></span> <span class="sub secnm">${esc(c.name || "")}</span></td>
     <td class="r" data-sp="${esc(c.id)}">${sig(L.p)}</td><td class="r ${cl(L.c24)}" data-s24="${esc(c.id)}"><b>${pct(L.c24, 2)}</b></td><td class="r" data-smc="${esc(c.id)}">${big(L.mcap)}</td>
     ${cat.cols.map(k => `<td class="${COLS[k][2] ? "r" : ""}"${COLS[k][3] ? ` data-sx="${k}|${esc(c.id)}"` : ""}>${COLS[k][1](c, L)}</td>`).join("")}</tr>`).join("");
   return { head, body, rest: list.length - sh.length };
@@ -171,14 +184,14 @@ function draw() {
   const box = $("#secBody"); if (!box) return;
   if (!Z.d) { box.innerHTML = `<p class="sub">${Z.loading ? "Veriler yükleniyor…" : "Sektör verisi henüz yok (sunucu ~2 saatte bir hazırlar)."}</p>`; return; }
   const cat = curCat(); if (!cat) return; Z.cat = cat.k;
-  const list = rowsOf(cat); const su = summ(list); const t = tableHtml(cat, list);
+  const list = rowsOf(cat); const su = summ(list, Z.more ? 100 : 25); const t = tableHtml(cat, list);
   const sig2 = Z.cat + "|" + Z.sort + "|" + Z.dir + "|" + Z.more + "|" + Z.at;
   $("#secStats").innerHTML = statsHtml();
   if (Z.built !== sig2) {
     box.innerHTML = `${chips()}<div class="card mt secsel"><div class="flex"><h2 style="margin:0">${esc(cat.name)}</h2><span class="sub">${su.n} coin</span></div>
       <p class="sub">${esc(cat.desc || "")}</p>
       <div class="secsum"><div><span class="sub">Toplam piyasa değeri</span><b data-secm>${big(su.m)}</b></div><div><span class="sub">24 sa (ağırlıklı, canlı)</span><b data-secc class="${cl(su.c24)}">${pct(su.c24, 2)}</b></div>
-        <div><span class="sub">En çok yükselen</span><b data-secb>${su.best ? esc(su.best.c.sym) + " " + pct(su.best.L.c24) : "—"}</b></div><div><span class="sub">En çok düşen</span><b data-secw>${su.worst ? esc(su.worst.c.sym) + " " + pct(su.worst.L.c24) : "—"}</b></div></div>
+        <div><span class="sub">En çok yükselen (listede)</span><b data-secb>${su.best ? esc(su.best.c.sym) + " " + pct(su.best.L.c24) : "—"}</b></div><div><span class="sub">En çok düşen (listede)</span><b data-secw>${su.worst ? esc(su.worst.c.sym) + " " + pct(su.worst.L.c24) : "—"}</b></div></div>
       <div class="scroll mt"><table class="sectbl" id="secTbl">${t.head}${t.body}</table></div>
       ${t.rest > 0 ? `<button class="mt" data-secmore>${t.rest} coin daha göster</button>` : Z.more ? `<button class="mt" data-secmore>Daha az göster</button>` : ""}</div>
       <div class="card mt"><h2>Sektörler · bugün</h2><p class="sub">Her sektörün listedeki coinleriyle canlı hesaplanır (piyasa değeri ağırlıklı). Dokun → o sektör.</p>${sectorTable()}</div>`;
@@ -196,7 +209,7 @@ function quick() {
   for (const el of Z.cells.c) { const c = co[el.dataset.s24]; if (!c) continue; const L = live(c); const t = pct(L.c24, 2); if (el.textContent !== t) { el.innerHTML = `<b>${t}</b>`; el.className = "r " + cl(L.c24); } }
   for (const el of Z.cells.m) { const c = co[el.dataset.smc]; if (!c) continue; const t = big(live(c).mcap); if (el.textContent !== t) el.textContent = t; }
   for (const el of Z.cells.x) { const [k, id] = el.dataset.sx.split("|"); const c = co[id]; if (!c) continue; const h = COLS[k][1](c, live(c)); if (el._h !== h) { el.innerHTML = h; el._h = h; } }
-  const cat = curCat(); const su = summ(rowsOf(cat)); const set = (s, v, k) => { const e = document.querySelector(s); if (e && e.innerHTML !== v) e.innerHTML = v; if (e && k != null) e.className = k; };
+  const cat = curCat(); const su = summ(rowsOf(cat), Z.more ? 100 : 25); const set = (s, v, k) => { const e = document.querySelector(s); if (e && e.innerHTML !== v) e.innerHTML = v; if (e && k != null) e.className = k; };
   set("[data-secm]", big(su.m)); set("[data-secc]", pct(su.c24, 2), cl(su.c24));
   set("[data-secb]", su.best ? esc(su.best.c.sym) + " " + pct(su.best.L.c24) : "—"); set("[data-secw]", su.worst ? esc(su.worst.c.sym) + " " + pct(su.worst.L.c24) : "—");
   $("#secStats").innerHTML = statsHtml();

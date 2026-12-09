@@ -2,6 +2,8 @@
 """Sektörler sekmesi verisi → data/sectors.json
 
 - CoinGecko: kategori listeleri (RWA, yapay zekâ, altyapı, L1, L2, DePIN, DeFi …), kategori toplamları, genel piyasa.
+- DefiLlama: son günün verisi çoğu protokol/zincirde eksik gelir (adaptörler geç işler; ör. Ethereum 24 sa 0,2 Mn $ iken 7 g 10 Mn $),
+  bu yüzden uygulama günlük değeri 7 günlük ortalamadan gösterir.
 - DefiLlama: protokol ve zincir ücret / gelir / token sahibi geliri (geri alım + yakım) → gelir liderleri, geri alım-yakım,
   deflasyonist, ürün-token uyumu, en faydalılar, ucuz (F/K), büyüyen gelir listeleri.
 - Arz geçmişi: her gün coin başına dolaşım/toplam arz kaydedilir (40 gün) → arz değişimi (deflasyon kanıtı).
@@ -133,7 +135,7 @@ def main():
         d = llama(dt)
         if not d:
             continue
-        tot[key] = {"d1": d.get("total24h"), "d30": d.get("total30d")}
+        tot[key] = {"d1": d.get("total24h"), "d7": d.get("total7d"), "d30": d.get("total30d")}
         for p in d.get("protocols", []):
             if p.get("protocolType") == "chain":
                 g = CHAIN.get(p.get("name"))
@@ -214,7 +216,8 @@ def main():
              "mcapC24": r2(glob.get("market_cap_change_percentage_24h_usd")), "btcD": r2((glob.get("market_cap_percentage") or {}).get("btc")),
              "ethD": r2((glob.get("market_cap_percentage") or {}).get("eth")), "coins": glob.get("active_cryptocurrencies"),
              "markets": glob.get("markets"), "tvl": round(tvl) if tvl else None, "stable": round(stable) if stable else None,
-             "dex24": dex.get("total24h"), "dex30": dex.get("total30d"), "perp24": der.get("total24h"), "perp30": der.get("total30d"),
+             "dex24": dex.get("total24h"), "dex7": dex.get("total7d"), "dex30": dex.get("total30d"),
+             "fees7": (tot.get("f") or {}).get("d7"), "rev7": (tot.get("r") or {}).get("d7"), "hold7": (tot.get("h") or {}).get("d7"), "perp24": der.get("total24h"), "perp30": der.get("total30d"),
              "fees24": (tot.get("f") or {}).get("d1"), "fees30": (tot.get("f") or {}).get("d30"), "rev24": (tot.get("r") or {}).get("d1"),
              "rev30": (tot.get("r") or {}).get("d30"), "hold24": (tot.get("h") or {}).get("d1"), "hold30": (tot.get("h") or {}).get("d30")}
     out = {"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "stats": stats, "cats": cats, "coins": coins, "rev": out_rev, "sup": sup}

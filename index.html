@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="287">
+<meta name="app-version" content="288">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -594,8 +594,21 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 @keyframes tsup{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes tsfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.tsbox,#tabSheet{animation:none!important}}
+
+.secstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.secst{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.secst b{font-size:16px;font-variant-numeric:tabular-nums}.secst .sub{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.secchips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.secchips button{flex:0 0 auto;border-radius:999px;padding:5px 11px;font-size:12.5px;white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:500;box-shadow:none;min-height:0}
+.secchips button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.secsum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.secsum>div{display:flex;flex-direction:column;min-width:0}.secsum b{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.secsum{grid-template-columns:repeat(2,1fr)}.secnm{display:none}.secstats{grid-template-columns:repeat(3,1fr);gap:6px}.secst{padding:6px 7px;border-radius:8px}.secst b{font-size:13.5px}.secst .sub{font-size:10px}}
+.sectbl td,.sectbl th{white-space:nowrap}.sectbl td[data-sp],.sectbl td[data-smc]{font-variant-numeric:tabular-nums}
+.sectbl td.up{color:var(--good,#16a34a)}.sectbl td.dn{color:var(--bad,#dc2626)}
+.secth{cursor:pointer;user-select:none}.secth.on{color:var(--accent)}
+#t-sektor .scroll{contain:paint}
 </style>
-<script src="assets/boot.js?v=287"></script>
+<script src="assets/boot.js?v=288"></script>
 </head>
 <body>
 <div class="wrap">
@@ -618,6 +631,7 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
     <button data-t="panel">Panel</button>
     <button data-t="canli">Canlı Akış</button>
     <button data-t="kars">Karşılaştır</button>
+    <button data-t="sektor">Sektörler</button>
     <button data-t="portfoy">Portföy</button>
     <button data-t="cuzdan">Cüzdanlar</button>
     <button data-t="bot">Otomatik Bot</button>
@@ -712,6 +726,13 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
     <div class="card mt"><h2>Birlikte · yüzde değişim</h2><p class="sub">Hepsi seçilen aralığın başında 0'dan başlar; üzerinde gezin (telefonda dokun) o andaki değerleri gör.</p><div id="cmpAll" class="mt"></div><div id="cmpTbl" class="mt"></div></div>
     <div class="cmpgrid mt" id="cmpGrid"></div>
     <p class="sub mt">Fiyatlar Hyperliquid'den saniyelik (WebSocket); Hyperliquid'de olmayan coin OKX spot'tan 3 sn'de bir. Mumlar dakikada bir yenilenir. Saatler UTC.</p>
+  </section>
+
+  <!-- SEKTÖRLER -->
+  <section id="t-sektor" hidden>
+    <div class="card"><div class="flex"><h2 style="margin:0"><span class="livedot"></span> Piyasa istatistikleri</h2><span class="sub" id="secSt"></span></div><div id="secStats" class="mt"></div></div>
+    <div id="secBody" class="mt"></div>
+    <p class="sub mt">Listeler ve gelir verisi CoinGecko + DefiLlama'dan (sunucu ~2 saatte bir); fiyat, 24 sa, piyasa değeri, F/K ve verim canlı fiyatla (Binance WebSocket, yoksa Hyperliquid / OKX). Gelir = protokolün kendine kalan ücret; geri alım/yakım = DefiLlama "token sahibi geliri". Yatırım tavsiyesi değildir.</p>
   </section>
 
   <!-- GLASSNODE & CRYPTOQUANT -->
@@ -1256,70 +1277,71 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 </div>
 <div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
 <div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
-<script src="assets/core.js?v=287"></script>
-<script src="assets/translate.js?v=287"></script>
-<script src="assets/i18n.js?v=287"></script>
-<script src="assets/mode.js?v=287"></script>
-<script src="assets/ui.js?v=287"></script>
-<script src="assets/coinicon.js?v=287"></script>
-<script src="assets/pfcharts.js?v=287"></script>
-<script src="assets/logic.js?v=287"></script>
-<script src="assets/views1.js?v=287"></script>
-<script src="assets/views2.js?v=287"></script>
-<script src="assets/live.js?v=287"></script>
-<script src="assets/flows.js?v=287"></script>
-<script src="assets/strategy.js?v=287"></script>
-<script src="assets/optlive.js?v=287"></script>
-<script src="assets/search.js?v=287"></script>
-<script src="assets/efe.js?v=287"></script>
-<script src="assets/wc.js?v=287"></script>
-<script src="assets/risex.js?v=287"></script>
-<script src="assets/chains.js?v=287"></script>
-<script src="assets/pro.js?v=287"></script>
-<script src="assets/realized.js?v=287"></script>
-<script src="assets/liqmap.js?v=287"></script>
-<script src="assets/aggtape.js?v=287"></script>
-<script src="assets/transfers.js?v=287"></script>
-<script src="assets/metric.js?v=287"></script>
-<script src="assets/livemkt.js?v=287"></script>
-<script src="assets/hype.js?v=287"></script>
-<script src="assets/var.js?v=287"></script>
-<script src="assets/rialto.js?v=287"></script>
-<script src="assets/perpecon.js?v=287"></script>
-<script src="assets/lighter.js?v=287"></script>
-<script src="assets/spx.js?v=287"></script>
-<script src="assets/spx2.js?v=287"></script>
-<script src="assets/spx3.js?v=287"></script>
-<script src="assets/spx4.js?v=287"></script>
-<script src="assets/livechart.js?v=287"></script>
-<script src="assets/optdeep.js?v=287"></script>
-<script src="assets/deeponchain.js?v=287"></script>
-<script src="assets/deepwhales.js?v=287"></script>
-<script src="assets/deepderivs.js?v=287"></script>
-<script src="assets/livederivs.js?v=287"></script>
-<script src="assets/social.js?v=287"></script>
-<script src="assets/agents.js?v=287"></script>
-<script src="assets/newsfeed.js?v=287"></script>
-<script src="assets/localagent.js?v=287"></script>
-<script src="assets/hltrade.js?v=287"></script>
-<script src="assets/hlaccount.js?v=287"></script>
-<script src="assets/hlhist.js?v=287"></script>
-<script src="assets/terminal.js?v=287"></script>
-<script src="assets/autobot.js?v=287"></script>
-<script src="assets/claudebot.js?v=287"></script>
-<script src="assets/quick.js?v=287"></script>
-<script src="assets/levels.js?v=287"></script>
-<script src="assets/asset.js?v=287"></script>
-<script src="assets/sondakika.js?v=287"></script>
-<script src="assets/bistlive.js?v=287"></script>
-<script src="assets/watch.js?v=287"></script>
-<script src="assets/ozel.js?v=287"></script>
-<script src="assets/livedata.js?v=287"></script>
-<script src="assets/ratios.js?v=287"></script>
-<script src="assets/compare.js?v=287"></script>
-<script src="assets/cexflow.js?v=287"></script>
-<script src="assets/gncq.js?v=287"></script>
-<script src="assets/app.js?v=287"></script>
-<script src="assets/backup.js?v=287"></script>
+<script src="assets/core.js?v=288"></script>
+<script src="assets/translate.js?v=288"></script>
+<script src="assets/i18n.js?v=288"></script>
+<script src="assets/mode.js?v=288"></script>
+<script src="assets/ui.js?v=288"></script>
+<script src="assets/coinicon.js?v=288"></script>
+<script src="assets/pfcharts.js?v=288"></script>
+<script src="assets/logic.js?v=288"></script>
+<script src="assets/views1.js?v=288"></script>
+<script src="assets/views2.js?v=288"></script>
+<script src="assets/live.js?v=288"></script>
+<script src="assets/flows.js?v=288"></script>
+<script src="assets/strategy.js?v=288"></script>
+<script src="assets/optlive.js?v=288"></script>
+<script src="assets/search.js?v=288"></script>
+<script src="assets/efe.js?v=288"></script>
+<script src="assets/wc.js?v=288"></script>
+<script src="assets/risex.js?v=288"></script>
+<script src="assets/chains.js?v=288"></script>
+<script src="assets/pro.js?v=288"></script>
+<script src="assets/realized.js?v=288"></script>
+<script src="assets/liqmap.js?v=288"></script>
+<script src="assets/aggtape.js?v=288"></script>
+<script src="assets/transfers.js?v=288"></script>
+<script src="assets/metric.js?v=288"></script>
+<script src="assets/livemkt.js?v=288"></script>
+<script src="assets/hype.js?v=288"></script>
+<script src="assets/var.js?v=288"></script>
+<script src="assets/rialto.js?v=288"></script>
+<script src="assets/perpecon.js?v=288"></script>
+<script src="assets/lighter.js?v=288"></script>
+<script src="assets/spx.js?v=288"></script>
+<script src="assets/spx2.js?v=288"></script>
+<script src="assets/spx3.js?v=288"></script>
+<script src="assets/spx4.js?v=288"></script>
+<script src="assets/livechart.js?v=288"></script>
+<script src="assets/optdeep.js?v=288"></script>
+<script src="assets/deeponchain.js?v=288"></script>
+<script src="assets/deepwhales.js?v=288"></script>
+<script src="assets/deepderivs.js?v=288"></script>
+<script src="assets/livederivs.js?v=288"></script>
+<script src="assets/social.js?v=288"></script>
+<script src="assets/agents.js?v=288"></script>
+<script src="assets/newsfeed.js?v=288"></script>
+<script src="assets/localagent.js?v=288"></script>
+<script src="assets/hltrade.js?v=288"></script>
+<script src="assets/hlaccount.js?v=288"></script>
+<script src="assets/hlhist.js?v=288"></script>
+<script src="assets/terminal.js?v=288"></script>
+<script src="assets/autobot.js?v=288"></script>
+<script src="assets/claudebot.js?v=288"></script>
+<script src="assets/quick.js?v=288"></script>
+<script src="assets/levels.js?v=288"></script>
+<script src="assets/asset.js?v=288"></script>
+<script src="assets/sondakika.js?v=288"></script>
+<script src="assets/bistlive.js?v=288"></script>
+<script src="assets/watch.js?v=288"></script>
+<script src="assets/ozel.js?v=288"></script>
+<script src="assets/livedata.js?v=288"></script>
+<script src="assets/ratios.js?v=288"></script>
+<script src="assets/compare.js?v=288"></script>
+<script src="assets/sectors.js?v=288"></script>
+<script src="assets/cexflow.js?v=288"></script>
+<script src="assets/gncq.js?v=288"></script>
+<script src="assets/app.js?v=288"></script>
+<script src="assets/backup.js?v=288"></script>
 </body>
 </html>

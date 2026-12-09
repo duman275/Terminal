@@ -1,4 +1,4 @@
-/* Tek tuşla işlem: Cüzdanlar ve Otomatik Bot sekmelerinin en üstünde (#qtCuz, #qtBot).
+/* Tek tuşla işlem: Panel ve Cüzdanlar sekmelerinde (#qtPanel, #qtCuz).
    Coin, tutar, kaldıraç, stop % (fiyat mesafesi) ve hedef R:R seçilir; LONG / SHORT tek dokunuşla piyasa emri + borsada stop/hedef.
    Ayarlar yalnızca bu cihazda (localStorage "pa-qt"). İşlem anahtarı PA.hlx'te kalır (PIN'li); bu dosya anahtarı görmez.
    Güvenlik: terminalin "onaysız tek tık" ayarına uyar; stop yoksa ya da kayıp hesabın risk sınırını aşarsa her durumda onay ister; emir üst sınırı (maxUsd) X.order'da. */
@@ -16,8 +16,8 @@ const LEVS = [1, 2, 3, 5, 10, 20];
 const SLS = [[0, "Yok"], [1, "%1"], [2, "%2"], [3, "%3"], [5, "%5"], [8, "%8"]];
 const RRS = [[0, "Yok"], [2, "1:2"], [3, "1:3"], [4, "1:4"]];
 const FEE = 0.00045 * 2;   // giriş + çıkış (alıcı ücreti, yaklaşık)
-const active = () => ["cuzdan", "bot", "panel"].includes(PA.curTab?.());
-const TABEL = { cuzdan: "#qtCuz", bot: "#qtBot", panel: "#qtPanel" };
+const active = () => ["cuzdan", "panel"].includes(PA.curTab?.());
+const TABEL = { cuzdan: "#qtCuz", panel: "#qtPanel" };
 const fp = v => !(v > 0) ? "—" : v >= 1000 ? PA.num(v, 1) : v >= 1 ? PA.num(v, v >= 100 ? 2 : 3) : PA.num(v, 6);
 const usd = (v, d = 2) => v == null || !isFinite(v) ? "—" : PA.num(v, d) + " $";
 const eqOf = S => S ? (S.equity ?? Math.max(S.eq || 0, 0) + Math.max(S.usdcSpot || 0, 0)) : null;   // tek teminatta yalnızca spot USDC (hltrade X.state)
@@ -179,7 +179,7 @@ async function closePos(frac) {
 const setCoin = v => { v = String(v || "").trim(); if (!v) return; const up = v.includes(":") ? v.split(":")[0].toLowerCase() + ":" + v.split(":")[1].toUpperCase() : v.toUpperCase();
   if (up === Q.cfg.coin) return; Q.cfg.coin = up; W.at = 0; W.bid = W.ask = 0; save(); draw(); tick(true); };
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-qtc],[data-qtgo],[data-qtclose],[data-qtunlock],[data-qtsetup],[data-qttpsl],[data-qtmore],[data-qtcok]"); if (!t || !t.closest("#qtCuz,#qtBot,#qtPanel")) return;
+  const t = e.target.closest("[data-qtc],[data-qtgo],[data-qtclose],[data-qtunlock],[data-qtsetup],[data-qttpsl],[data-qtmore],[data-qtcok]"); if (!t || !t.closest("#qtCuz,#qtPanel")) return;
   const d = t.dataset;
   if (d.qtc) return setCoin(d.qtc);
   if (d.qtmore != null) { const b = t.closest(".card").querySelector(".qtcin"); b.hidden = !b.hidden; if (!b.hidden) b.querySelector("input").focus(); return; }
@@ -200,7 +200,7 @@ document.addEventListener("change", e => {
     else Q.cfg[k] = +v;
     save(); el0(e.target)._k = null; draw(); }
 });
-const el0 = t => t.closest("#qtCuz,#qtBot,#qtPanel") || {};
+const el0 = t => t.closest("#qtCuz,#qtPanel") || {};
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches?.(".qtCoinIn")) setCoin(e.target.value); });
 document.addEventListener("hl-lock", () => draw());
 document.addEventListener("toggle", e => { if (e.target.matches?.(".qtdet")) { Q.lvOpen = e.target.open; draw(); } }, true);
@@ -209,7 +209,7 @@ document.addEventListener("toggle", e => { if (e.target.matches?.(".qtdet")) { Q
 const wrap = (k, id) => { const v = PA.views[k]; PA.views[k] = (...a) => { const r = v?.(...a); const el = $("#" + id), sec = $("#t-" + k);
   if (el && sec) { const first = k === "cuzdan" ? $("#st-cuzdan") : null; if (first ? first.nextElementSibling !== el : sec.firstElementChild !== el) first ? first.after(el) : sec.prepend(el); }
   draw(); tick(true); return r; }; };
-wrap("cuzdan", "qtCuz"); wrap("bot", "qtBot");
+wrap("cuzdan", "qtCuz");
 /* Panel: oranlar satırının (ve pozisyonların) hemen altında */
 const pv = PA.views.panel; PA.views.panel = (...a) => { const r = pv?.(...a); const el = $("#qtPanel"), sd = $("#sdBox");
   if (el && sd && el.nextElementSibling !== sd) sd.before(el); draw(); tick(true); return r; };

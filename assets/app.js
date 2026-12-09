@@ -12,7 +12,23 @@ const editing = PA.editing = () => { const a = document.activeElement; return !!
 let pending = false;
 document.addEventListener("focusout", () => setTimeout(() => { if (pending && !editing()) { pending = false; render(); } }, 350));
 PA.renderSoon = () => setTimeout(() => { if (editing()) pending = true; else render(); }, 300);
-const render = () => { if (editing()) { pending = true; return; } try { V[tab](); if (tab === "haber") { PA.renderAnalystSummary?.(); PA.renderX?.(); } if (tab === "wc") { PA.renderEfe?.(); PA.renderWc?.(); } if (tab === "opsiyon") PA.renderOptLive?.(); if (tab === "ayar") PA.renderAlerts?.(); } catch (e) { console.error(e); } if (tab !== "duygu") PA.renderStrategy?.(tab); };
+/* Sekmeye özel kod ve veri yalnızca sekme açılınca yüklenir (açılış hafifler). Sıra index.html'deki eski sırayla aynı. */
+const LZ = { zincir: ["chains", "pro", "realized", "deeponchain"], gn: ["gncq"], borsa: ["cexflow"], likid: ["liqmap", "deepderivs", "livederivs"],
+  transfer: ["transfers"], opsiyon: ["optdeep"], duygu: ["deepwhales"], sektor: ["sectors"], kars: ["compare"], wc: ["efe", "wc"], haber: ["efe"],
+  lighter: ["perpecon", "lighter"], hype: ["perpecon", "hype"], var: ["perpecon", "var"], spx: ["spx", "spx2", "spx3", "spx4"], metric: ["metric"], airdrop: ["rialto"] };
+const LZD = { wc: ["wc", "efe_wallet"], zincir: ["pro"], transfer: ["pro"], spx: ["spx"], hype: ["hype"], var: ["var"], airdrop: ["risex"], ajan: ["spx", "hype", "var", "pro"] };
+const VER = document.querySelector('meta[name="app-version"]')?.content || "0";
+const got = {}; const loadJs = f => got[f] || (got[f] = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = `assets/${f}.js?v=${VER}`;
+  sc.onload = ok; sc.onerror = () => { delete got[f]; no(new Error(f + ".js yüklenemedi")); }; document.head.appendChild(sc); }));
+const lzOk = t => (LZ[t] || []).every(f => got[f]?.done) && (LZD[t] || []).every(n => M[n] || M.loaded?.["_x" + n]);
+const lzP = {};
+PA.lazyTab = t => lzP[t] || (lzP[t] = (async () => {
+  await Promise.all([(async () => { for (const f of LZ[t] || []) { await loadJs(f); got[f].done = true; } })(),
+    PA.needData(LZD[t] || []).then(() => (LZD[t] || []).forEach(n => { M.loaded["_x" + n] = 1; }))]);
+})().catch(e => { delete lzP[t]; PA.toast?.("Sekme yüklenemedi: " + e.message); throw e; }));
+const render = () => { if (editing()) { pending = true; return; }
+  if (!lzOk(tab)) { const t = tab; PA.lazyTab(t).then(() => { if (tab === t) render(); }, () => { }); if (!V[tab] || LZ[tab]?.length) return; }
+  try { V[tab](); if (tab === "haber") { PA.renderAnalystSummary?.(); PA.renderX?.(); } if (tab === "wc") { PA.renderEfe?.(); PA.renderWc?.(); } if (tab === "opsiyon") PA.renderOptLive?.(); if (tab === "ayar") PA.renderAlerts?.(); } catch (e) { console.error(e); } if (tab !== "duygu") PA.renderStrategy?.(tab); };
 PA.curTab = () => tab;
 PA.render = render;
 PA.go = t => go(t);
@@ -273,6 +289,7 @@ applyTheme(); $("#ccy").value = S.settings.ccy; tKindUpd(); PA.liveStart(); PA.f
   await Promise.all([PA.loadMarket(), PA.scanAllWallets()]);
   if (S.wallets.length) await PA.loadMarket();
   stamp(); render();
+  if (PA.isOwner()) setTimeout(() => ["metric", "airdrop", "hype", "var", "spx"].reduce((p, t) => p.then(() => PA.lazyTab(t)).catch(() => { }), Promise.resolve()), 4000);
   if (!$("#pTarget").value) { const p = M.prices.bitcoin?.usd; if (p) { $("#pTarget").value = Math.round(p * 1.25 / 1000) * 1000; if (tab === "opsiyon") PA.calcProb(); } }
 })();
 setInterval(async () => { await PA.loadMarket(); stamp(); render(); }, 5 * 60 * 1000);

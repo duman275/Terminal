@@ -201,9 +201,16 @@ PA.parseNum = v => { let t = String(v ?? "").trim().replace(/\s/g, ""); if (!t) 
 /* Paralel indirilir (eskiden 15 dosya sırayla bekleniyordu). Tarayıcı önbelleği doğrulanır (cache: no-cache → ETag / Last-Modified):
    dosya değişmediyse sunucu 304 döner, veri yeniden inmez; içerik aynıysa (aynı ETag) yeniden ayrıştırılmaz, eski nesne kalır. */
 const DV = {};
-PA.loadDaily = async () => {
+/* Hafif açılış: yalnızca sahibin gizli sekmelerinin (spx/hype/var/risex) ve Winning Circle'ın (wc) verisi, sahibin cihazında ya da
+   sekme açılınca (PA.needData) indirilir; bir kez yüklenen dosya saatlik yenilemede güncel tutulur. */
+PA.isOwner = () => { try { return PA.S.settings.owner === true || !!PA.ozelOpen?.() || !!localStorage.getItem("pa-ozel-key"); } catch { return PA.S.settings.owner === true; } };
+const PRIV_D = ["spx", "hype", "var", "risex"], LAZY_D = ["wc", "pro"];
+PA.loadDaily = async only => {
   const bases = [PA.S.settings.dataUrl, "data/", ...REPO_RAW].filter(Boolean);
-  await Promise.all(["markets", "intel", "xfeed", "notify", "alerts_state", "derive", "efe_wallet", "risex", "spx", "pfcf", "chains", "pro", "hype", "var", "wc"].map(async name => {
+  const own = PA.isOwner();
+  const list = only || ["markets", "intel", "xfeed", "notify", "alerts_state", "derive", "efe_wallet", "risex", "spx", "pfcf", "chains", "pro", "hype", "var", "wc"]
+    .filter(n => PA.M[n] || !(LAZY_D.includes(n) || (!own && PRIV_D.includes(n))));
+  await Promise.all(list.map(async name => {
     for (const b of bases) {
       try { const u = b.replace(/\/?$/, "/") + name + ".json"; const raw = !/^(data\/|\.\/data\/)$/.test(b);
         const r = await fetch(raw ? u + "?t=" + Math.floor(Date.now() / 6e5) : u, { cache: "no-cache" }); if (!r.ok) throw 0;
@@ -213,6 +220,7 @@ PA.loadDaily = async () => {
     }
   }));
 };
+PA.needData = names => { const miss = names.filter(n => !PA.M[n]); return miss.length ? PA.loadDaily(miss) : Promise.resolve(); };
 
 PA.loadMarket = async () => {
   const M = PA.M, S = PA.S; M.errors = [];

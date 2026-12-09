@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796739575.828333,
-    47557.0
+    1796779300.898217,
+    47360.0
    ]
   ],
   "ETH": [
    [
-    1796739575.828333,
-    1447.0
+    1796779300.898217,
+    1425.4
    ]
   ],
   "SOL": [
    [
-    1796739575.828333,
-    59.75
+    1796779300.898217,
+    59.812
    ]
   ],
   "HYPE": [
    [
-    1796739575.828333,
-    59.2522
+    1796779300.898217,
+    59.233
    ]
   ]
  },
@@ -32,11 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://bitcoinmagazine.com/news/abu-dhabi-exchange-bitcoin-etf-gbtc": 1796168897.6326752,
-  "news:https://www.aa.com.tr/tr/dunya/kanada-basbakani-carney-hukumet-aglarina-siber-saldirilarda-bazi-verilerin-ele-gecirildigini-acikladi/4144337": 1796168897.6326752,
-  "news:https://www.theblock.co/news/regulation/2026-12-01-binance-dusts-thousands-bitcoin-addresses-court-orders-tied-6-4-billion-hack-448314": 1796168897.6326752,
-  "news:https://tr.beincrypto.com/binance-cekme-islemleri-yine-durdu-teknik-hata/": 1796168897.6326752,
-  "news:https://cryptoslate.com/binance-uses-bitcoin-itself-to-serve-north-korean-hackers-with-a-6-5-billion-court-order/": 1796168897.6326752,
   "opt:480659013": 1796247051.1551237,
   "news:https://www.aa.com.tr/tr/ekonomi/ingilterede-siber-saldiri-riskine-karsi-vatandaslara-ikinci-banka-hesabi-acmalari-tavsiye-edildi/4145722": 1796247051.1551237,
   "news:https://www.aa.com.tr/tr/dunya/fransiz-bankasi-siber-saldiriya-ugradi/4145889": 1796247051.1551237,
@@ -107,7 +102,12 @@
   "news:https://www.aa.com.tr/tr/dunya/avustralyada-buyuk-perakende-sirketi-siber-saldirinin-ardindan-cevrim-ici-alisverisi-askiya-aldi/4151543": 1796739575.828333,
   "news:https://www.bloomberght.com/siber-saldirilar-gundemden-dusmuyor-iste-son-donemin-one-cikan-ornekleri-3797055": 1796739575.828333,
   "news:https://www.bloomberght.com/abd-disisleri-bakanligi-nin-kuresel-odeme-sistemine-siber-saldiri-3797019": 1796739575.828333,
-  "news:https://cointelegraph.com/news/qivalis-euro-stablecoin-rollout-ethereum-partners?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796739575.828333
+  "news:https://cointelegraph.com/news/qivalis-euro-stablecoin-rollout-ethereum-partners?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796739575.828333,
+  "news:https://news.google.com/rss/articles/CBMilgFBVV95cUxQeUNGcU1QS1oycUZlUC1vSHV5WFZ5d0dKaG9SZDlOdjloMEhPVkdia1BMSl9PdW9UTVZnc1QxLUlBT1dYWVlGRm5TR2ljRHdOTE1UTGp4ME5pNHV5WXFTNVhuYzQ0RVJldFVjQUhPUU1BNjFwTTB": 1796779300.898217,
+  "news:https://cointelegraph.com/news/crypto-hacks-nearly-triple-ai-hunt-security-flaws-immunefi?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796779300.898217,
+  "news:https://www.bloomberght.com/altin-etf-lerinde-para-girisi-serisi-sona-erdi-3797070": 1796779300.898217,
+  "news:https://decrypt.co/384815/eth-hype-btc-silver-nvda-most-traded-perps-on-decrypt": 1796779300.898217,
+  "news:https://cryptoslate.com/bitcoin-etf-investors-are-sitting-on-30-billion-in-losses-but-fidelity-just-drew-a-wave-of-fresh-money/": 1796779300.898217
  },
  "x": {
   "intocryptoverse": {
@@ -118,7 +118,7 @@
    "ok": 1796168897.6326752,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1796739575.828333
+   "errAt": 1796779300.898217
   },
   "BobLoukas": {
    "ok": 1796610716.6828785,
@@ -136,29 +136,29 @@
    "ok": 1796610716.6828785,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796698858.3864458
+   "errAt": 1796779300.898217
   },
   "benjamincowen": {
    "ok": 1796045343.0196319,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796698858.3864458
+   "errAt": 1796779300.898217
   },
   "metricxyz": {
    "ok": 1796610716.6828785,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1796739575.828333
+   "errAt": 1796779300.898217
   }
  },
- "lastRun": "2026-12-08T14:21:02+00:00",
+ "lastRun": "2026-12-09T01:23:08+00:00",
  "lastSent": [
   "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "Haber · ETH, Listeleme, Döviz",
-  "2 saatlik haber raporu: 79 haber, ton karışık"
+  "Haber · Hack",
+  "Haber · Makro, ETF, Emtia",
+  "Haber · BTC, ETH, HYPE",
+  "Haber · BTC, ETF",
+  "2 saatlik haber raporu: 33 haber, ton karışık"
  ],
- "xrr": 4
+ "xrr": 2
 }

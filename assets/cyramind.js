@@ -341,5 +341,5 @@ document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBo
 document.addEventListener("click", e => { const b = e.target.closest?.('#cyraBox button[data-cymd="reset"]'); if (!b) return; if (!confirm("Cyra'nın senin hakkında tuttuğu profil (sık sorduklar, ruh hali, gün kayıtları) silinsin mi? Hafıza notları ve planlar kalır.")) return;
   st.prof = { first: Date.now(), c: {}, coins: {}, mood: [], nDays: 0, lastAt: 0 }; st.days = {}; K.save(); K.drawSet?.(); PA.toast?.("Profil silindi"); });
 
-PA.cyraMind = { pre, habits: () => M.hab, weekly, addPlan, recap, knowMe, evCheck, newsCheck, record };
+PA.cyraMind = { getTr, pre, habits: () => M.hab, weekly, addPlan, recap, knowMe, evCheck, newsCheck, record };
 })();

@@ -147,6 +147,7 @@ if (st.budget == null) st.budget = 40;
 const usd2 = v => "≈" + (v < 0.01 ? "<0,01" : v.toFixed(v < 1 ? 3 : 2).replace(".", ",")) + " $";
 K.overB = () => st.budget > 0 && spend().usd >= st.budget;
 const addSpend = c => { const S = spend(); S.usd += c; S.n++; S.last = c; K.save(); };
+K.addSpend = addSpend; K.usd2 = usd2;
 async function ask(q) {
   if (K.overB()) { K.add("a", `<span class="sub">Bu ay Cyra için koyduğun Claude sınırına (${st.budget} $) ulaştım${nm()}; ay sonuna kadar kendi bildiklerimle yanıtlıyorum. Sınırı Ayarlar → Cyra → "Harcama"dan değiştirebilirsin.</span>`); try { await K.answer(q, true); } catch { } return; }
   if (busy) { K.add("a", `<span class="sub">Bir önceki soruyu yanıtlıyorum, hemen geliyorum…</span>`); return; }
@@ -195,6 +196,7 @@ if (form && SR) {
   K.HF = { on: () => HF, set: hfSet };
   const listen = () => {
     if (listening) { try { rec?.stop(); } catch { } return; }
+    try { K.wakeStop?.(); } catch { }
     try { if (!HF) PA.cyraStop?.(); K.prime?.(""); } catch { }
     try { rec = new SR(); rec.lang = "tr-TR"; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false; let fin = "";
       rec.onresult = e => { let t = ""; for (const r of e.results) t += r[0].transcript; if (K.inp) K.inp.value = t; if (e.results[e.results.length - 1].isFinal) fin = t; };
@@ -208,6 +210,7 @@ if (form && SR) {
     } catch (e) { setOn(false); if (HF) hfSet(false); K.add("a", `<span class="sub">Bu tarayıcıda sesli komut başlatılamadı.</span>`); }
   };
   b.addEventListener("click", listen);
+  K.listen = listen; K.listening = () => listening || HF;
 }
 
 /* ---------- Ayarlar → Cyra: ajan + hafıza ---------- */

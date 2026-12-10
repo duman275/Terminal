@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796827619.2659817,
-    50125.0
+    1796881430.299811,
+    48573.0
    ]
   ],
   "ETH": [
    [
-    1796827619.2659817,
-    1508.6
+    1796881430.299811,
+    1474.6
    ]
   ],
   "SOL": [
    [
-    1796827619.2659817,
-    62.545
+    1796881430.299811,
+    60.689
    ]
   ],
   "HYPE": [
    [
-    1796827619.2659817,
-    63.975
+    1796881430.299811,
+    62.7
    ]
   ]
  },
@@ -32,12 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "opt:480659013": 1796247051.1551237,
-  "news:https://www.aa.com.tr/tr/ekonomi/ingilterede-siber-saldiri-riskine-karsi-vatandaslara-ikinci-banka-hesabi-acmalari-tavsiye-edildi/4145722": 1796247051.1551237,
-  "news:https://www.aa.com.tr/tr/dunya/fransiz-bankasi-siber-saldiriya-ugradi/4145889": 1796247051.1551237,
-  "news:https://www.bloomberght.com/fransiz-bankasi-bred-e-siber-saldiri-3796352": 1796247051.1551237,
-  "news:https://www.bloomberght.com/ingiltere-de-siber-saldirilara-karsi-ikinci-banka-hesabi-onerisi-3796345": 1796247051.1551237,
-  "news:https://www.bloomberght.com/rubio-yapay-zeka-destekli-siber-saldirilar-21-yuzyilin-gercegi-3796342": 1796247051.1551237,
   "24h:BTC:2026-12-03:d": 1796333584.3293884,
   "news:https://www.aa.com.tr/tr/dunya/tayland-basbakanlik-ofisinin-bilgi-sistemlerine-siber-saldiri-duzenlendi/4147224": 1796333584.3293884,
   "news:https://cointelegraph.com/magazine/exclusive-how-thorchain-reopened-ether-trading-after-bybit-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796333584.3293884,
@@ -117,7 +111,11 @@
   "news:https://beincrypto.com/abu-dhabi-crypto-etf-grayscale-adx/": 1796827619.2659817,
   "news:https://cryptoslate.com/wall-street-is-buying-bitcoins-historic-crash-but-the-fed-could-ruin-the-rebound/": 1796827619.2659817,
   "news:https://decrypt.co/384859/binance-hack-pushed-crypto-up-the-agenda-says-global-watchdog-fatf": 1796827619.2659817,
-  "news:https://beincrypto.com/cloudflare-stock-drops-fake-hack-rumors/": 1796827619.2659817
+  "news:https://beincrypto.com/cloudflare-stock-drops-fake-hack-rumors/": 1796827619.2659817,
+  "news:https://www.aa.com.tr/tr/dunya/avustralyanin-en-buyuk-bankalarindan-birinin-cevrim-ici-hizmetleri-siber-saldiri-nedeniyle-kesintiye-ugradi/4153552": 1796881430.299811,
+  "news:https://decrypt.co/384900/cloudflare-stock-slides-bitcoin-quantum-fud": 1796881430.299811,
+  "news:https://decrypt.co/384794/anthropic-openai-found-flaw-in-weaker-version-of-elliptic-curve-cryptography-report": 1796881430.299811,
+  "news:https://tr.beincrypto.com/zcash-etf-girisleri-piyasa-degeri-payi/": 1796881430.299811
  },
  "x": {
   "intocryptoverse": {
@@ -125,16 +123,12 @@
    "n": 0
   },
   "LynAldenContact": {
-   "ok": 1796168897.6326752,
-   "n": 101,
-   "err": "HTTPError",
-   "errAt": 1796779300.898217
+   "ok": 1796881430.299811,
+   "n": 101
   },
   "BobLoukas": {
-   "ok": 1796610716.6828785,
-   "n": 101,
-   "err": "HTTPError",
-   "errAt": 1796827619.2659817
+   "ok": 1796881430.299811,
+   "n": 101
   },
   "efebulduk": {
    "ok": 1796610716.6828785,
@@ -149,30 +143,26 @@
    "errAt": 1796827619.2659817
   },
   "benjamincowen": {
-   "ok": 1796045343.0196319,
-   "n": 100,
-   "err": "HTTPError",
-   "errAt": 1796779300.898217
+   "ok": 1796881430.299811,
+   "n": 100
   },
   "metricxyz": {
-   "ok": 1796610716.6828785,
-   "n": 20,
-   "err": "HTTPError",
-   "errAt": 1796827619.2659817
+   "ok": 1796881430.299811,
+   "n": 20
   }
  },
- "lastRun": "2026-12-09T14:48:12+00:00",
+ "lastRun": "2026-12-10T05:45:12+00:00",
  "lastSent": [
-  "Büyük opsiyon: BTC-25DEC26-62000-C",
-  "Büyük opsiyon: BTC-25DEC26-62000-C",
-  "Büyük opsiyon: BTC-25DEC26-70000-C",
-  "Büyük opsiyon: BTC-25DEC26-70000-C",
-  "Büyük opsiyon: BTC-25DEC26-62000-C",
-  "Haber · ETF, Listeleme",
-  "Haber · BTC, Makro, ETF",
-  "Haber · Hack, Siyaset",
+  "Haber · BTC, Hack",
   "Haber · Hack",
-  "2 saatlik haber raporu: 93 haber, ton karışık"
+  "Haber · BTC, ETH, ETF",
+  "2 saatlik haber raporu: 41 haber, ton karışık",
+  "@benjamincowen yeni paylaşım",
+  "@BobLoukas yeni paylaşım",
+  "@BobLoukas yeni paylaşım",
+  "@BobLoukas yeni paylaşım",
+  "@benjamincowen yeni paylaşım",
+  "@metricxyz yeni paylaşım"
  ],
- "xrr": 0
+ "xrr": 3
 }

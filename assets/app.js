@@ -54,6 +54,7 @@ const applyTheme = () => { const r = document.documentElement; if (S.settings.th
   if (S.settings.accent) r.dataset.accent = S.settings.accent; else delete r.dataset.accent;
   const tc = { mavi: "#070b16", gece: "#081214", kagit: "#f3ecdc", adacayi: "#e6ece4", los: "#1d2126", gecemavi: "#18202e", siyah: "#000000", beyaz: "#ffffff", fume: "#24272c", mor: "#6d28d9", civit: "#3730a3", turuncu: "#c2410c", yesil: "#15803d" }[S.settings.accent] || "#0f766e";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tc);
+  const tn = $("#thNow"); if (tn) { const a = ACCENTS.find(x => x[0] === (S.settings.accent || "")); tn.innerHTML = `<i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;border:1px solid var(--line);background:${a ? a[2] : "#14b8a6"}"></i> ${PA.esc(a ? a[1] : "Turkuaz")} · ${({ light: "Açık", dark: "Koyu" })[S.settings.theme] || "Sistem"}`; }
   const box = $("#accents"); if (box) box.innerHTML = ACCENTS.map(([k, n, c]) => `<button data-acc="${k}" class="${(S.settings.accent || "") === k ? "on" : ""}"><i style="background:${c}"></i>${n}</button>`).join("");
   const sel = $("#theme"); if (sel) sel.disabled = ["siyah", "beyaz", "fume", "mavi", "gece", "kagit", "adacayi", "los", "gecemavi"].includes(S.settings.accent); };
 document.addEventListener("click", e => { const b = e.target.closest("[data-acc]"); if (!b) return; S.settings.accent = b.dataset.acc; save(); applyTheme(); render(); });

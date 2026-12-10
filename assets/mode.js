@@ -82,6 +82,7 @@ const tabList = () => $$("#tabs button[data-t]").map(b => [b.dataset.t, b.textCo
 function renderBox() {
   const el = $("#modeBox"); if (!el) return; const m = mode();
   el.innerHTML = `<h2>Görünüm</h2>
+    <details class="lgbox mdbox"${mdOpen ? " open" : ""}><summary><b>Sade / Pro, panel kartları ve sekmeler</b> <span class="sub">· şu an ${m === "sade" ? "Sade" : "Pro"}</span></summary>
     <div class="seg"><button data-setmode="sade" class="${m === "sade" ? "on" : ""}">Sade</button><button data-setmode="pro" class="${m === "pro" ? "on" : ""}">Pro</button></div>
     <p class="sub">${m === "sade" ? "Sade: 6 ana sekme (diğerleri \"Daha fazla\"da), Panel'de az kart. İlk kez kullananlar için." : "Pro: tüm sekmeler ve tüm Panel kartları."}</p>
     <h3 class="mt">Panelde gösterilecek kartlar <span class="sub">(${m === "sade" ? "Sade" : "Pro"} mod için)</span></h3>
@@ -90,11 +91,12 @@ function renderBox() {
     <h3 class="mt">Sekmeler</h3>
     <div class="pcl">${tabList().map(([k, t]) => `<label class="pci"><input type="checkbox" data-tabshow="${esc(k)}" ${hidden().includes(k) ? "" : "checked"}> ${esc(t)}</label>`).join("")}</div>
     <p class="sub">İşareti kaldırılan sekme bu cihazda gizlenir.</p>
+    </details>
     <details class="mt lgbox"${lgOpen ? " open" : ""}><summary><b>Uygulama simgesi</b> <img src="${logoSrc(logo())}" alt="" width="22" height="22" style="vertical-align:middle;border-radius:6px"> <img src="icons/${home()}-192.png" alt="" width="22" height="22" style="vertical-align:middle;border-radius:6px"> <span class="sub">logo · ana ekran</span></summary>
     ${logoUi()}</details>`;
 }
-let lgOpen = false;
-document.addEventListener("toggle", e => { if (e.target.classList?.contains("lgbox")) lgOpen = e.target.open; }, true);
+let lgOpen = false, mdOpen = false;
+document.addEventListener("toggle", e => { const c = e.target.classList; if (!c?.contains("lgbox") || !e.target.closest("#modeBox")) return; if (c.contains("mdbox")) mdOpen = e.target.open; else lgOpen = e.target.open; }, true);
 function logoUi() {
   const k = logo(), sh = shapeOf(k), co = colorOf(k), f = fx(), css = fxCss(f).trim();
   const btn = (key, t, on, img, fxOn) => `<button data-logo="${key}" class="${on ? "on" : ""}" aria-label="${esc(t)}"><img src="${img}" alt="" width="44" height="44"${css && fxOn ? ` style="filter:${css}"` : ""}><span>${esc(t)}</span></button>`;

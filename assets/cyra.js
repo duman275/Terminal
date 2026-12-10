@@ -95,6 +95,7 @@ const SC = `<b>Kısayollar</b><br>• <kbd>/</kbd> ara (coin, hisse, token adres
 
 /* ---------- günlük sohbet (anahtar gerekmez) ---------- */
 const pick = a => a[Math.floor(Math.random() * a.length)];
+const okGo = () => pick([`Tabii${nmc()}, hemen açıyorum:`, `Hemen açıyorum${nmc()}:`, `Elbette${nmc()}, açıyorum:`, `Tamamdır${nmc()}, açtım:`, `Anında${nmc()}:`]);
 const nmc = () => st.name ? ", " + esc(st.name) : "";
 const mood = () => { try { const sc = +PA.M?.intel?.stance?.score; const fg = +PA.M?.fng?.[0]?.value;
   if (fg && fg < 25) return " Piyasada hava biraz gergin; korku endeksi aşırı korkuda.";
@@ -163,9 +164,9 @@ async function answer(q, local) {
     add("a", `${esc(coin)} fiyatına bakıyorum…`); const p = await price(coin); st.msgs.pop();
     if (p) return add("a", `<b>${esc(coin)}</b> şu an <b>$${fmtP(p.px)}</b>${p.ch == null ? "" : ` · 24 sa <span class="${p.ch >= 0 ? "up" : "dn"}">${PA.pct(p.ch, 2)}</span>`} <span class="sub">(Hyperliquid)</span><br>${act("Grafiği aç", "asset:" + coin)} ${act("Karşılaştır'a ekle", "go:kars")}`);
     return add("a", `${esc(coin)} için Hyperliquid'de fiyat bulamadım. ${act("Aramada bak", "search:" + coin)}`); }
-  if (/(altin|gram|ceyrek)/.test(n) && tabOk("altin")) { goTab("altin"); return add("a", `<b>Altın & Emtia</b> sekmesini açtım: Kapalıçarşı fiyatları anlık güncellenir, en altta hesaplayıcı var.`); }
+  if (/(altin|gram|ceyrek)/.test(n) && tabOk("altin")) { goTab("altin"); return add("a", `${okGo()} <b>Altın & Emtia</b>: Kapalıçarşı fiyatları anlık güncellenir, en altta hesaplayıcı var.`); }
   const t = findTab(n);
-  if (t) { goTab(t); return add("a", `<b>${esc(tabName(t))}</b> sekmesine geçtim. ${esc(TABS[t][0])}`); }
+  if (t) { goTab(t); return add("a", `${okGo()} <b>${esc(tabName(t))}</b>. <span class="sub">${esc(TABS[t][0])}</span>`); }
   if (coin) { PA.openAsset?.({ k: "crypto", s: coin, hl: coin }); return add("a", `${esc(coin)} penceresini açtım.`); }
   if (PA.claudeReady?.()) return askClaude(q);
   add("a", `Bunu tam anlayamadım${nmc()}. Sohbet edebiliriz ya da şunları deneyebilirsin: <i>rehber</i>, <i>sol fiyatı</i>, <i>eth grafiği</i>, <i>borsa akışları</i>, <i>yedek</i>.<br>Ajanlar sekmesinde Claude anahtarı girersen serbest soruları da yanıtlarım. ${act("Aramada bak", "search:" + q)}`);
@@ -242,7 +243,7 @@ fab.addEventListener("pointerup", dEnd); fab.addEventListener("pointercancel", d
 addEventListener("resize", () => { if (st.pos) place(); }); place();
 PA.cyraPlace = place;
 fab.addEventListener("click", e => { if (Date.now() - dragged < 600) { e.preventDefault(); return; } open(pan.hidden); }); /* klavye (Enter/Boşluk) */
-root.querySelector(".cyin").addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (!q) return; inp.value = ""; add("u", q); answer(q); });
+root.querySelector(".cyin").addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (!q) return; PA.cyra?.k?.prime?.(q); inp.value = ""; add("u", q); answer(q); });
 root.addEventListener("click", e => {
   const c = e.target.closest("[data-cy]"); if (c) { if (c.dataset.cy === "close") open(false); else if (c.dataset.cy === "cl") setCl(!st.cl); else { st.msgs = []; save(); draw(); drawSet(); } return; }
   const q = e.target.closest("[data-cyq]"); if (q) { const t = q.textContent; add("u", t); answer(q.dataset.cyq, true); return; }

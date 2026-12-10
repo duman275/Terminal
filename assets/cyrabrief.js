@@ -62,9 +62,14 @@ const media = on => { try { if (!("mediaSession" in navigator)) return; if (!on)
   navigator.mediaSession.setActionHandler("stop", stop); } catch { } };
 function stop() { V.q = []; V.sq = []; V.gen = (V.gen || 0) + 1; V.on = false; V.paused = false; V.cur = ""; try { V.ss?.cancel(); } catch { } if (V.au) { V.au.pause(); V.au.removeAttribute("src"); } media(false); ui(); }
 const ttsUrl = t => "https://translate.google.com/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&ttsspeed=" + (st.rate > 1.05 ? "1" : "1") + "&q=" + encodeURIComponent(t);
+function mkAudio() { V.au = new Audio(); V.au.preload = "auto"; V.au.addEventListener("ended", () => V.on && st.voice === "arka" && nextArka()); V.au.addEventListener("error", () => { if (!V.on || st.voice !== "arka") return; /* Google sesi alınamazsa kalan kısmı cihaz sesiyle oku */ const rest = [V.cur, ...V.q]; V.q = []; sayCihaz(rest.join(" ")); }); return V.au; }
+/* 0,1 sn sessiz WAV (blob:): ses öğesini dokunuş anında "açmak" için */
+const silentUrl = () => { if (V.sil) return V.sil; const n = 800, b = new ArrayBuffer(44 + n * 2), d = new DataView(b), w = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); d.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 16000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, "data"); d.setUint32(40, n * 2, true);
+  return V.sil = URL.createObjectURL(new Blob([b], { type: "audio/wav" })); };
 function nextArka() {
   const t = V.q.shift(); if (!t) { stop(); return; }
-  if (!V.au) { V.au = new Audio(); V.au.preload = "auto"; V.au.addEventListener("ended", () => V.on && nextArka()); V.au.addEventListener("error", () => { if (!V.on) return; /* Google sesi alınamazsa kalan kısmı cihaz sesiyle oku */ const rest = [V.cur, ...V.q]; V.q = []; sayCihaz(rest.join(" ")); }); }
+  if (!V.au) mkAudio();
   V.cur = t; ui(); clearTimeout(V.aw); const sg = V.gen; V.aw = setTimeout(() => { if (V.on && sg === V.gen && !V.paused && V.cur === t && (V.au.paused || V.au.currentTime === 0)) { const rest = [t, ...V.q]; V.q = []; V.au.pause(); sayCihaz(rest.join(" ")); } }, 6000); V.au.src = ttsUrl(t); V.au.playbackRate = st.rate || 1; V.au.play().catch(() => { const rest = [t, ...V.q]; V.q = []; sayCihaz(rest.join(" ")); });
 }
 function sayCihaz(text) {
@@ -88,7 +93,7 @@ function nextCihaz(g) {
     else end(true); }, started ? p.length * 95 / (st.rate || 1) + 5000 : 3500); };
   u.onstart = () => { started = true; V.retry = 0; V.cur = p; ui(); clearTimeout(wd); guard(); };
   u.onend = () => end(true);
-  u.onerror = e => { const er = e?.error; if (er === "interrupted" || er === "canceled") return end(false);
+  u.onerror = e => { const er = e?.error; if (er && er !== "interrupted" && er !== "canceled") V.err = er; if (er === "interrupted" || er === "canceled") return end(false);
     if (er === "not-allowed") { end(false); stop(); K.add("a", `<span class="sub">Tarayıcı sesi başlatmama izin vermedi. Bir mesajdaki 🔊 düğmesine dokun; ondan sonra kendiliğinden okuyabilirim.</span>`); return; }
     end(true); };
   V.cur = p; ui(); guard();
@@ -106,6 +111,12 @@ function speak(parts) {
 const unlock = () => { document.removeEventListener("pointerdown", unlock, true);
   try { if (V.ss && !V.on) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "tr-TR"; V.ss.speak(u); } } catch { } };
 document.addEventListener("pointerdown", unlock, true);
+/* kullanıcı mesaj gönderirken (dokunuş anında) ses motorlarını aç: telefonlar dokunuştan saniyeler sonra başlayan sesi engelleyebiliyor */
+K.prime = q => { try { const n = K.norm(q).replace(/^(?:hey |selam )?cyra[\s,:]*/, "");
+    const want = READ.test(n) || /^(dinle|sesli oku|ses testi|sesi dene)/.test(n);
+    if (V.ss && (want || !V.primed)) { if (!V.on) try { V.ss.cancel(); } catch { } const u = new SpeechSynthesisUtterance(want ? "Tamam." : " "); u.lang = "tr-TR"; if (!want) u.volume = 0; const vo = V.voice || pickVoice(); if (vo) u.voice = vo; u.rate = st.rate || 1; V.ss.speak(u); V.primed = 1; }
+    if (st.voice === "arka" && !V.auPrimed && !V.on) { const a = V.au || mkAudio(); a.src = silentUrl(); a.play().catch(() => { }); V.auPrimed = 1; }
+  } catch { } };
 PA.cyraSay = speak; PA.cyraStop = stop;
 K.ACTS.say = v => { const m = st.msgs[+v]; if (!m) return; const priv = /pozisyon|likidasyon|kâr|zarar/i.test(stripH(m.h)) || (st.name && stripH(m.h).includes(st.name));
   speak([{ t: stripH(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, ""), p: priv }]); };
@@ -198,7 +209,7 @@ async function compose() {
   return P;
 }
 let briefBusy = false;
-async function brief() {
+async function brief(force) {
   if (briefBusy) return; briefBusy = true; K.add("a", `<span class="sub">brifingi hazırlıyorum…</span>`);
   let P; try { P = await compose(); } catch (e) { P = [{ t: "Brifingi hazırlarken sorun çıktı.", p: false, h: "Brifingi hazırlarken sorun çıktı." }]; }
   let html = P.map(x => x.h).join("<br>"), parts = P;
@@ -211,9 +222,9 @@ async function brief() {
   }
   st.msgs.pop(); st.feed.forEach(f => { f.nu = 0; }); badge();
   K.add("a", html + `<div class="cyrow">${K.act("Haberler", "go:haber")} ${K.act("Panel", "go:panel")}</div>`);
-  briefBusy = false; if (st.autoSay || V.force) { V.force = true; speak(parts); V.force = false; }
+  briefBusy = false; if (st.autoSay || force) { const f = V.force; V.force = !!force || f; speak(parts); V.force = f; }
 }
-K.ACTS.brief = () => brief();
+K.ACTS.brief = () => brief(); K.brief = brief;
 /* panel açılınca yeni gelişmeleri söyle */
 function showNew() { const U = unseen(); if (!U.length) return;
   if (U.some(f => f.k === "bulten")) return brief();
@@ -234,6 +245,9 @@ const sayMsg = i => { const m = st.msgs[i]; if (m) K.ACTS.say(i); };
 /* "oku" komutu: önce yazılı yanıt, aynı anda sesli okuma (otomatik ses kapalı olsa da) */
 const READ = /^(?:(?:su|bu|sunu|bunu|bunlari|sunlari|sunu bana|bunu bana)\s+)?(?:(.*?)\s+)?(?:sesli |yuksek sesle )?(?:oku|okur musun|okusana|okuyabilir misin|seslendir|dinlet|sesli anlat)$|^(?:sesli |yuksek sesle )?oku(?:r musun)?\s+(.+)$/;
 K.HOOKS.unshift(async (q, n) => {
+  if (/^(ses testi|sesi dene|ses kontrol|sesin geliyor mu|beni duyuyor musun|ses calismiyor|ses yok)/.test(n)) { const vs = V.ss?.getVoices?.() || [], tr = vs.filter(v => /^tr/i.test(v.lang));
+    K.add("a", `Ses testi: şimdi konuşuyorum.<br><span class="sub">Motor: ${V.ss ? "var" : "yok"} · ses ayarı: ${esc(st.voice)} · hız ${String(st.rate || 1).replace(".", ",")}x · cihazdaki ses sayısı ${vs.length}, Türkçe ${tr.length}${tr[0] ? " (" + esc(tr[0].name) + ")" : ""}${V.err ? " · son hata: " + esc(V.err) : ""}.${tr.length ? "" : " Türkçe ses yoksa telefonun Ayarlar → Metin okuma (TTS) bölümünden Türkçe sesi indir."}</span>`);
+    V.force = true; speak([{ t: `Merhaba${st.name ? " " + st.name : ""}, sesim geliyor mu?`, p: !!st.name }]); V.force = false; return true; }
   const m = n.match(READ); if (!m) return false; V.force = true;
   let topic = (m[1] || m[2] || "").replace(/^(bana|benim icin|lutfen)\s+/, "").replace(/\s+(bana|lutfen)$/, "").trim();
   if (/^(su|bu|sunu|bunu|bunlari|sunlari|tekrar|son|son mesaji|sonuncuyu|yaziyi|metni|secili|secileni)?$/.test(topic)) {
@@ -241,6 +255,7 @@ K.HOOKS.unshift(async (q, n) => {
     const i = [...st.msgs].map((x, j) => [x, j]).reverse().find(([x]) => x.r === "a" && !/okuyorum|hazırlıyorum/i.test(x.h || ""))?.[1];
     if (i != null && i > 0) { sayMsg(i); V.force = false; K.add("a", `<span class="sub">Son yanıtımı sesli okuyorum. Sayfada bir yazıyı seçip “şunu oku” dersen onu okurum.</span>`); return true; }
     topic = "brifing"; }
+  if (/(brifing|bulten|durum raporu|neler oldu|ne oldu|olan biten|gelismeler|ozet|rapor)/.test(topic)) { V.force = false; await brief(true); return true; }
   const from = st.msgs.length;
   await K.answer(topic, false); V.force = true;
   for (let k = 0; k < 60 && briefBusy; k++) await new Promise(r => setTimeout(r, 250));

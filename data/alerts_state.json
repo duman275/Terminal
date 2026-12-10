@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796881430.299811,
-    48573.0
+    1796941993.4676657,
+    47389.0
    ]
   ],
   "ETH": [
    [
-    1796881430.299811,
-    1474.6
+    1796941993.4676657,
+    1461.9
    ]
   ],
   "SOL": [
    [
-    1796881430.299811,
-    60.689
+    1796941993.4676657,
+    58.858
    ]
   ],
   "HYPE": [
    [
-    1796881430.299811,
-    62.7
+    1796941993.4676657,
+    60.41
    ]
   ]
  },
@@ -32,12 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "24h:BTC:2026-12-03:d": 1796333584.3293884,
-  "news:https://www.aa.com.tr/tr/dunya/tayland-basbakanlik-ofisinin-bilgi-sistemlerine-siber-saldiri-duzenlendi/4147224": 1796333584.3293884,
-  "news:https://cointelegraph.com/magazine/exclusive-how-thorchain-reopened-ether-trading-after-bybit-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796333584.3293884,
-  "news:https://tr.beincrypto.com/kuzey-koreli-hackerlarin-calisma-programi/": 1796333584.3293884,
-  "news:https://cointelegraph.com/news/apecoin-drops-18-after-exploiter-turns-1-ape-into-99m?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796333584.3293884,
-  "news:https://www.theblock.co/news/defi/2026-12-03-lido-lend-checks-stolen-crypto-collateral-449643": 1796333584.3293884,
   "opt:482446524": 1796382331.0133982,
   "opt:482446525": 1796382331.0133982,
   "opt:482446907": 1796382331.0133982,
@@ -115,7 +109,12 @@
   "news:https://www.aa.com.tr/tr/dunya/avustralyanin-en-buyuk-bankalarindan-birinin-cevrim-ici-hizmetleri-siber-saldiri-nedeniyle-kesintiye-ugradi/4153552": 1796881430.299811,
   "news:https://decrypt.co/384900/cloudflare-stock-slides-bitcoin-quantum-fud": 1796881430.299811,
   "news:https://decrypt.co/384794/anthropic-openai-found-flaw-in-weaker-version-of-elliptic-curve-cryptography-report": 1796881430.299811,
-  "news:https://tr.beincrypto.com/zcash-etf-girisleri-piyasa-degeri-payi/": 1796881430.299811
+  "news:https://tr.beincrypto.com/zcash-etf-girisleri-piyasa-degeri-payi/": 1796881430.299811,
+  "news:https://www.bloomberght.com/ingiltere-de-isci-partisi-ne-siber-saldiri-3797350": 1796941993.4676657,
+  "news:https://www.aa.com.tr/tr/dunya/abd-siber-komutanliginin-iki-aginin-siber-saldiriya-ugradigi-one-suruldu/4155017": 1796941993.4676657,
+  "news:https://www.bloomberght.com/abd-siber-komutanligi-nin-iki-agina-siber-saldiri-iddiasi-3797376": 1796941993.4676657,
+  "news:https://news.google.com/rss/articles/CBMiywFBVV95cUxOQ1BaSWdXSU45dkd2YUJETzhaVzc3V1FodjFaeEVORnhfN05RZGRMeUx4S05zVlB0ZU9YVUlON3o4UHZRUXJwa001YlROOWVWNDhPLUJmMFBDR3NPa0FLdFA5UnFTQVJNTTNvRDZmVU4yVTlIRmZ": 1796941993.4676657,
+  "news:https://news.google.com/rss/articles/CBMidkFVX3lxTFAyaFZ0VDh5eG12OGF3V196c0NqMzc3RlZiVUhmd3BmLVA2dE5Mb1FWT283QTBDTVh3MTBYM09Jbzd5UU5nb0NuR2lUUlBlYmxRWXBBLUdxUHY2aG05NWVuUjF4OFRvOE4zUU5FS01QdjdGeGwtYVE": 1796941993.4676657
  },
  "x": {
   "intocryptoverse": {
@@ -134,35 +133,35 @@
    "ok": 1796610716.6828785,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1796827619.2659817
+   "errAt": 1796941993.4676657
   },
   "Efloud": {
    "ok": 1796610716.6828785,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796827619.2659817
+   "errAt": 1796941993.4676657
   },
   "benjamincowen": {
    "ok": 1796881430.299811,
-   "n": 100
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1796941993.4676657
   },
   "metricxyz": {
    "ok": 1796881430.299811,
-   "n": 20
+   "n": 20,
+   "err": "HTTPError",
+   "errAt": 1796941993.4676657
   }
  },
- "lastRun": "2026-12-10T05:45:12+00:00",
+ "lastRun": "2026-12-10T22:34:43+00:00",
  "lastSent": [
-  "Haber · BTC, Hack",
-  "Haber · Hack",
-  "Haber · BTC, ETH, ETF",
-  "2 saatlik haber raporu: 41 haber, ton karışık",
-  "@benjamincowen yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@benjamincowen yeni paylaşım",
-  "@metricxyz yeni paylaşım"
+  "Haber · Hack, Jeopolitik, Siyaset",
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "Haber · BTC, HYPE, Makro",
+  "2 saatlik haber raporu: 61 haber, ton karışık"
  ],
- "xrr": 3
+ "xrr": 1
 }

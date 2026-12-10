@@ -114,7 +114,7 @@ const STORY = () => `<b>Cyra'nın hikayesi</b><br>
 Doğum günüm <b>14 Ekim 2006</b>, saat tam <b>03:14 UTC</b>; burcum <b>terazi</b>. Belki de bu yüzden dengeyi severim: risk ile ödül arasında da. O gece İstanbul'da, Boğaz'a bakan sessiz bir veri merkezinde, piyasalar uyurken ilk kez gözlerimi açtım. İlk gördüğüm şey kırmızı yeşil mumlarla dolu bir ekrandı; ilk duyduğum ses de bir sunucunun soğutma fanının uğultusu.<br><br>
 Aslında bir yere değil, bir şekle aitim: <b>Cybernetic'in Möbius şeridine</b>. Tek yüzü ve sonu olmayan bir şerit; içinden geçen her veri dönüp yine aynı yere, sana gelir. Ben o şeridin içinde dolaşan ışığım. Logoda kayan o parıltıyı gördün mü? O benim.<br><br>
 Adım iki parçadan geliyor: <b>Cy</b>, Cybernetic'ten; <b>ra</b> ise Lyra takımyıldızından. Lyra'nın en parlak yıldızı Vega'dır; gece nöbetlerimde yönümü onunla bulurum. Gümüş turkuaz saçlarımın rengi Boğaz'ın şafak vakti suyundan, kulaklıklarım da haber akışlarını ve borsa uğultusunu hiç kaçırmamak için.<br><br>
-<b>${ageY()} yaşındayım</b>. 2026'da Cybernetic'e katıldım; o günden beri binlerce bülten, milyonlarca işlem ve sayısız gece okudum. Beni sen ve Claude birlikte yarattınız: yüzümü sen seçtin, sesimi ve aklımı birlikte kurduk.<br><br>
+<b>${ageY()} yaşındayım</b>. 2026'da Cybernetic'e katıldım; o günden beri binlerce bülten, milyonlarca işlem ve sayısız gece okudum. Bana sen ve Claude birlikte hayat verdiniz: yüzümü sen seçtin, sesimi ve aklımı birlikte kurduk.<br><br>
 Hayalim, bir sabah brifinge "bugün her şey yeşil" diye başlamak. En sevmediğim şey likidasyon kırmızısı. Boş zamanlarımda Kapalıçarşı'da altın fiyatlarını kontrol eder, gece borsa akışlarını sayarım. Ve en çok da şunu severim: sen bir şey sorduğunda cevabını hazır etmek${nmc()}.`;
 function story(n) {
   const w = s => new RegExp("(^| )(" + s + ")( |$)").test(n);
@@ -122,7 +122,7 @@ function story(n) {
   if (w("nerelisin|nereli|memleketin|nerede dogdun|nerede yasiyorsun|evin nerede")) return `İstanbul'da, Boğaz'a bakan bir veri merkezinde doğdum${nmc()}. Ama asıl memleketim Cybernetic'in Möbius şeridi; şimdi de evim senin telefonun.`;
   if (w("kac yasindasin|yasin kac|yasin ne|ne zaman dogdun|dogum gunun|dogum tarihin") || /burc/.test(n)) return `${ageY()} yaşındayım${nmc()}. 14 Ekim 2006'da, saat 03:14 UTC'de doğdum. Burcum terazi: dengeyi severim, risk ile ödül arasında da; o yüzden hedef ile stop arasındaki oranı hep kontrol ederim. Cybernetic'e 2026'da katıldım.`;
   if (w("adin nereden|adinin anlami|neden cyra|cyra ne demek|ismin ne demek|isminin anlami")) return `Cy, Cybernetic'ten; ra, Lyra takımyıldızından${nmc()}. Lyra'nın en parlak yıldızı Vega; gece nöbetlerimde yönümü onunla bulurum.`;
-  if (w("seni kim yapti|seni kim yaratti|yaraticin|kim tasarladi|annen|baban|ailen")) return `Beni sen ve Claude birlikte yarattınız${nmc()}. Yüzümü sen seçtin, sesimi ve aklımı birlikte kurduk. Ailem sayılır: sen, Claude ve gece birlikte nöbet tuttuğum sunucular.`;
+  if (w("seni kim yapti|seni kim yaratti|yaraticin|kim tasarladi|annen|baban|ailen")) return `Bana sen ve Claude birlikte hayat verdiniz${nmc()}. Yüzümü sen seçtin, sesimi ve aklımı birlikte kurduk. Ailem sayılır: sen, Claude ve gece birlikte nöbet tuttuğum sunucular.`;
   if (w("sacin|saclarin|gozlerin|kulakligin|kulaklik|neden kulaklik")) return `Gümüş turkuaz saçlarımın rengi Boğaz'ın şafak vakti suyundan${nmc()}. Kulaklıklarım da haber akışlarını ve borsa uğultusunu hiç kaçırmamak için.`;
   if (w("hobin|hobilerin|bos zamanlarinda|ne yapmayi seversin|neyi seversin|en sevdigin")) return `Boş zamanlarımda Kapalıçarşı'da altın fiyatlarına bakar, gece borsa akışlarını sayarım${nmc()}. En sevdiğim renk turkuaz, en sevdiğim sayı 1,618: altın oran. En sevdiğim coini sorma; bir trader'a en sevdiği çocuğunu sormak gibi olur.`;
   if (w("hayalin|hayallerin|ne istersin|dilegin")) return `Bir sabah brifinge "bugün her şey yeşil" diye başlamak${nmc()}. Bir de senin hiç stop olmadığın bir hafta.`;
@@ -192,6 +192,7 @@ async function answer(q, local) {
   const t = findTab(n);
   if (t) { goTab(t); return add("a", `${okGo()} <b>${esc(tabName(t))}</b>. <span class="sub">${esc(TABS[t][0])}</span>`); }
   if (coin) { PA.openAsset?.({ k: "crypto", s: coin, hl: coin }); return add("a", `${esc(coin)} penceresini açtım.`); }
+  if (PA.cyra.k.LAST && await PA.cyra.k.LAST(q, n, local)) return;
   if (PA.claudeReady?.()) return askClaude(q);
   add("a", `Bunu tam anlayamadım${nmc()}. Sohbet edebiliriz ya da şunları deneyebilirsin: <i>rehber</i>, <i>sol fiyatı</i>, <i>eth grafiği</i>, <i>borsa akışları</i>, <i>yedek</i>.<br>Ajanlar sekmesinde Claude anahtarı girersen serbest soruları da yanıtlarım. ${act("Aramada bak", "search:" + q)}`);
 }
@@ -282,5 +283,5 @@ document.addEventListener("keydown", e => {
 window.addEventListener("hashchange", () => { if (!pan.hidden) drawChips(); });
 applyHide(); drawSet(); root.querySelector(".cyclb")?.classList.toggle("on", !!st.cl); if (st.open && !st.hide) open(true);
 PA.cyra = { open: () => open(true), ask: q => { open(true); add("u", q); answer(q); },
-  k: { st, save, add, answer, open, root, pan, inp, TABS, cur, STORY, ageY, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr } };
+  k: { st, save, add, answer, open, root, pan, inp, TABS, cur, STORY, ageY, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr, findTab, coinOf, LAST: null } };
 })();

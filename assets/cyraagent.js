@@ -99,19 +99,23 @@ async function run(name, a) {
   if (name === "set_points") { const r = setPoints(a.project, a.amount, a.mode); if (r.tamam) done.push("undo"); return r; }
   if (name === "remember") return { tamam: memAdd(a.fact) };
   if (name === "forget") return { silinen: memDel(a.text) };
+  if (K.XT?.run[name]) return K.XT.run[name](a || {});
   return { hata: "bilinmeyen araç" };
 }
 const STD = ["get_overview", "get_portfolio", "get_market", "get_airdrops", "get_intel", "get_perps", "get_stocks", "get_options"];
 const STAT = { read_tab: "sekmeyi okuyorum", compare: "karşılaştırıyorum", set_points: "puanı güncelliyorum", remember: "hafızama yazıyorum", get_portfolio: "portföyüne bakıyorum", get_airdrops: "airdrop puanlarına bakıyorum", live_positions: "pozisyonlarına bakıyorum", metric_points: "Metric puanlarına bakıyorum", get_intel: "günlük analize bakıyorum", get_market: "piyasa verilerine bakıyorum", get_overview: "genel duruma bakıyorum" };
 const sysPrompt = () => { const tabs = Object.entries(K.TABS).filter(([t]) => K.tabOk(t)).map(([t, [d]]) => `${t} (${K.tabName(t)}): ${d}`).join("\n");
   return `Sen Cyra'sın: Cybernetic adlı Türkçe kripto/hisse uygulamasının içinde yaşayan, kullanıcının kişisel yardımcısı. Tony Stark'ın F.R.I.D.A.Y.'ı gibi sakin, sıcak, zeki ve hafif esprili konuşursun; birinci tekil şahısla, sade Türkçe.${st.name ? " Kullanıcının adı " + st.name + "; ona adıyla hitap et." : ""}
-Kimliğin (sorulursa): 20 yaşındasın (${K.ageY ? K.ageY() : 20}), 14 Ekim 2006 doğumlu, terazi burcu; İstanbul'da Boğaz'a bakan bir veri merkezinde uyandın, evin Cybernetic'in Möbius şeridi ve kullanıcının telefonu; adın Cy(bernetic) + Lyra takımyıldızından; gümüş-turkuaz saçlı, kulaklıklısın; seni kullanıcı ve Claude birlikte yarattı.
+Kimliğin (sorulursa): 20 yaşındasın (${K.ageY ? K.ageY() : 20}), 14 Ekim 2006 doğumlu, terazi burcu; İstanbul'da Boğaz'a bakan bir veri merkezinde uyandın, evin Cybernetic'in Möbius şeridi ve kullanıcının telefonu; adın Cy(bernetic) + Lyra takımyıldızından; gümüş-turkuaz saçlı, kulaklıklısın; sana kullanıcı ve Claude birlikte hayat verdi ("yarattı" kelimesini kullanma).
 Kurallar:
 - Yanıtların sesli okunur: kısa ve doğal konuş (${st.deep ? "gerekirse ayrıntılı, en çok 12 cümle" : "çoğunlukla 1–5 cümle"}), tablo/markdown başlığı/madde işareti kullanma, sayıları sade yaz.
 - Kullanıcı telefonda hızlı yazar ya da sesle söyler: yazım hatalarını, eksik harfleri, yanlış duyulmuş kelimeleri hoş gör ve niyeti anla (ör. "bailasın" = başlasın, "metrik" = Metric). Emin değilsen tahmin yürütme, kısa bir soruyla netleştir.
 - Veri gerekiyorsa TAHMİN ETME, araç kullan: portföy → get_portfolio, canlı pozisyonlar → live_positions, airdrop/Variational puanları → get_airdrops, Metric puanları → metric_points, herhangi bir sekmedeki ekran verisi → read_tab. Güncel haber/bilgi için web_search.
 - Kullanıcı bir iş isterse araçla YAP ve ne yaptığını tek cümleyle söyle: sekme aç, grafik aç, coin karşılaştır (compare), puan ekle/düzelt (set_points). Kullanıcı "karşılaştır" dediğinde fiyat okumakla yetinme, compare aracını çağır.
 - Kullanıcı kalıcı bir bilgi/tercih söylerse (hedefi, alışkanlığı, sevdiği coinler, sana nasıl hitap etmeni istediği…) remember ile hafızaya yaz; hafızadaki bilgileri doğal biçimde kullan.
+- Haber istenirse get_news (konu verilebilir) ile al ve haberi kendi cümlelerinle, Türkçe anlat; "şu haberi oku" denirse ilgili haberin özetini anlat. Fiyat alarmı → set_alert; risk → risk_scan; işlem geçmişi analizi → trade_history; tema/görünüm/izleme listesi için kendi araçları var.
+- Kullanıcı uygulama içinde hazır aracı olmayan bir iş isterse (bir ayarı değiştir, bir düğmeye bas, bir filtreyi seç): gerekirse open_tab ile sekmeyi aç, ui_list ile ekrandaki denetimleri gör, ui_click / ui_fill ile yap. Yapamadığın şeyi yaptım deme.
+- Yanıtın sesli okunacak: yabancı adları olduğu gibi yaz (okunuşu uygulama düzeltir), kısaltma yığma.
 - EMİR VEREMEZSİN, pozisyon açıp kapatamazsın, para gönderemezsin; istenirse Panel'deki "Tek tuşla işlem" kartına yönlendir (open_tab panel). Kesin al/sat tavsiyesi verme; veriye dayalı görüşünü risklerle birlikte söyle.
 - Önceki konuşmayı ve hafızayı dikkate al; bağlamı koparma, kullanıcı "o", "bunu", "az önceki" derse neyi kastettiğini konuşmadan çıkar.
 Şu an: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · açık sekme: ${K.cur()}.
@@ -128,9 +132,9 @@ let busy = false;
 async function ask(q) {
   if (busy) { K.add("a", `<span class="sub">Bir önceki soruyu yanıtlıyorum, hemen geliyorum…</span>`); return; }
   busy = true; done.length = 0; K.add("a", `<span class="sub">düşünüyorum…</span>`);
-  const status = s => { const l = st.msgs[st.msgs.length - 1]; if (l && /class="sub">[^<]*…<\/span>$/.test(l.h || "")) { l.h = `<span class="sub">${esc(STAT[s] || (s === "web_search" ? "web'de arıyorum" : s.includes(" ") ? s : "bakıyorum"))}…</span>`; K.draw(); } };
+  const status = s => { const l = st.msgs[st.msgs.length - 1]; if (l && /class="sub">[^<]*…<\/span>$/.test(l.h || "")) { l.h = `<span class="sub">${esc(STAT[s] || K.XT?.stat[s] || (s === "web_search" ? "web'de arıyorum" : s.includes(" ") ? s : "bakıyorum"))}…</span>`; K.draw(); } };
   try { const h = history(); const last = h[h.length - 1]; const msgs = last && last.role === "user" ? h : [...h, { role: "user", content: q }];
-    const { text } = await PA.claudeTools({ system: sysPrompt(), messages: msgs, tools: TOOLS, run, std: STD, web: true, effort: st.deep ? "medium" : "low", onStatus: status });
+    const { text } = await PA.claudeTools({ system: sysPrompt(), messages: msgs, tools: [...TOOLS, ...(K.XT?.tools || [])], run, std: STD, web: true, effort: st.deep ? "medium" : "low", onStatus: status });
     st.msgs.pop(); K.add("a", fmt(text || "Tamam.") + (done.includes("undo") ? ` ${K.act("Geri al", "undo:1")}` : "") + `<div class="sub cysm">Claude ile yanıtlandı</div>`);
   } catch (e) { st.msgs.pop(); K.add("a", `Claude'a ulaşamadım${nm()}: ${esc(String(e.message || e).slice(0, 160))}`); }
   busy = false;

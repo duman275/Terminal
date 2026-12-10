@@ -119,5 +119,5 @@ document.addEventListener("click", e => {
 try { H.secOpen = localStorage.getItem("pa-hh-open") === "1"; } catch { }
 H.tick = () => { if (document.getElementById("hlHist")?.innerHTML === "" || H.user !== PA.hlAcct?.userOf?.()) render(); if (H.secOpen) load(false); };
 H.refresh = () => { H.at = 0; if (H.secOpen) setTimeout(() => load(true), 1500); };
-H.render = render;
+H.render = render; H.load = load;
 })();

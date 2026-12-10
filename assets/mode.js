@@ -101,7 +101,7 @@ function logoUi() {
   const k = logo(), sh = shapeOf(k), co = colorOf(k), f = fx(), css = fxCss(f).trim();
   const btn = (key, t, on, img, fxOn) => `<button data-logo="${key}" class="${on ? "on" : ""}" aria-label="${esc(t)}"><img src="${img}" alt="" width="44" height="44"${css && fxOn ? ` style="filter:${css}"` : ""}><span>${esc(t)}</span></button>`;
   const sl = (id, t, min, max, unit) => `<label class="lgfx"><span>${t}</span><input type="range" data-lgfx="${id}" min="${min}" max="${max}" value="${f[id]}"><b data-lgv="${id}">${f[id]}${unit}</b></label>`;
-  return `<p class="sub">Şekil</p><div class="logos lgsh">${SHAPES.map(([s1, t]) => btn(s1 + (sh ? co : ""), t, sh === s1, logoSrc(s1 + (sh ? co : "")), !!sh)).join("")}</div>
+  return `<p class="sub">Şekil</p><div class="logos lgshp">${SHAPES.map(([s1, t]) => btn(s1 + (sh ? co : ""), t, sh === s1, logoSrc(s1 + (sh ? co : "")), !!sh)).join("")}</div>
     <p class="sub mt">Renk</p><div class="logos">${COLORS.map(([c, t]) => btn((sh || "cyb") + c, t, !!sh && co === c, logoSrc((sh || "cyb") + c))).join("")}</div>
     <p class="sub mt">Renk ve şeffaflık ince ayarı <span class="sub">(uygulama içindeki logo ve tarayıcı sekmesi)</span></p>
     <div class="lgfxw">${sl("h", "Renk tonu", -180, 180, "°")}${sl("s", "Doygunluk", 0, 200, "%")}${sl("b", "Parlaklık", 50, 150, "%")}${sl("o", "Opaklık", 20, 100, "%")}</div>
@@ -128,7 +128,7 @@ document.addEventListener("input", e => {
   const r = e.target.closest?.("[data-lgfx]"); if (!r) return;
   const f = fx(); f[r.dataset.lgfx] = +r.value; S.settings.logoFx = f;
   const u = { h: "°", s: "%", b: "%", o: "%" }[r.dataset.lgfx], v = document.querySelector(`[data-lgv="${r.dataset.lgfx}"]`); if (v) v.textContent = r.value + u;
-  const css = fxCss(f).trim(); document.querySelectorAll("#modeBox .lgsh img").forEach(im => { im.style.filter = css; });
+  const css = fxCss(f).trim(); document.querySelectorAll("#modeBox .lgshp img").forEach(im => { im.style.filter = css; });
   const im = $("#appLogo"); if (im) im.style.filter = css;
   clearTimeout(fxT); fxT = setTimeout(() => { PA.save(); applyLogo(); }, 250);
 });

@@ -8,7 +8,8 @@ const SDK_URL = new URL("assets/vendor/anthropic-sdk-1.6.0.mjs", document.baseUR
 const KEY_STORE = "portfoy-asistani-apikey";
 const CHAT_STORE = "portfoy-asistani-chats";
 const MODELS = {
-  "claude-opus-5-5": { label: "Claude Opus 5.5 (en iyi)", inp: 4, out: 20, cw: 5, cr: 0.2, fallback: true },
+  "claude-fable-5-2": { label: "Claude Fable 5.2 (en yetenekli, 2 kat pahalı)", inp: 8, out: 40, cw: 10, cr: 0.2, fallback: true },
+  "claude-opus-5-5": { label: "Claude Opus 5.5 (önerilen)", inp: 4, out: 20, cw: 5, cr: 0.2, fallback: true },
   "claude-sonnet-5-5": { label: "Claude Sonnet 5.5 (daha ucuz)", inp: 2, out: 10, cw: 2.5, cr: 0.1, fallback: true },
   "claude-haiku-5-5": { label: "Claude Haiku 5.5 (en ucuz)", inp: 0.1, out: 0.5, cw: 0.125, cr: 0.01, fallback: false },
 };

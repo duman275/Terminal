@@ -23,8 +23,27 @@ const pxs = x => (x >= 1000 ? f2(x, 0) : x >= 1 ? f2(x, 2) : f2(x, 5)) + " $";
 const V = { q: [], on: false, au: null, ss: window.speechSynthesis || null, voice: null };
 const pickVoice = () => { if (!V.ss) return null; const vs = V.ss.getVoices() || []; return V.voice = vs.find(v => /^tr(-|_|$)/i.test(v.lang) && /female|kadın|yelda|filiz|seda/i.test(v.name)) || vs.find(v => /^tr(-|_|$)/i.test(v.lang)) || null; };
 if (V.ss) { pickVoice(); V.ss.onvoiceschanged = pickVoice; }
+/* telaffuz: Türkçe ses motoru yabancı adları harf harf ya da yanlış okuyor; okunuşa göre yazılır. Kullanıcı "X'i Y diye oku" ile ekler (st.pron) */
+const PRON = { cyra: "Sayra", cybernetic: "Sayber netik", claude: "Klod", anthropic: "Antropik", bitcoin: "Bitkoin", btc: "Bitkoin", ethereum: "İteryum", eth: "İteryum", solana: "Solana", hyperliquid: "Haypır likuid", hype: "Hayp",
+  variational: "Varyeyşınıl", lighter: "Laytır", metric: "Metrik", rialto: "Riyalto", binance: "Baynens", coinbase: "Koyin beys", bybit: "Baybit", okx: "O Ke Eks", kraken: "Krakın", upbit: "Apbit", robinhood: "Robin hud",
+  usdt: "Tedır", tether: "Tedır", usdc: "U Se De Ce", xrp: "Eks Ar Pi", doge: "Doç", dogecoin: "Doç koyin", bnb: "Bi En Bi", avax: "Avaks", chainlink: "Çeyn link", airdrop: "eyır drop", airdroplar: "eyır droplar", funding: "fanding", short: "şort",
+  leverage: "kaldıraç", etf: "E Te Fe", defi: "Difay", nasdaq: "Nesdek", nvidia: "Envidya", nvda: "Envidya", apple: "Epıl", google: "Gugıl", microsoft: "Maykrosoft", trump: "Tramp", powell: "Pavıl",
+  bloomberg: "Blumberg", reuters: "Roytırs", cointelegraph: "Koyin telegraf", coindesk: "Koyin desk", stablecoin: "stabil koyin", altcoin: "alt koyin", memecoin: "mim koyin", coin: "koyin", coinler: "koyinler", blockchain: "blok zincir", whale: "balina",
+  bullish: "yükseliş yönlü", bearish: "düşüş yönlü", spx6900: "Es Pi Eks altmış dokuz yüz", tradingview: "Treyding vyu", youtube: "Yutub", "winning circle": "Vining Sörkıl", blackrock: "Blek rok", microstrategy: "Maykro strateci",
+  "wall street": "Vol Strit", "open interest": "açık pozisyon", mvrv: "Em Vi Ar Vi", macd: "Mak Di", fomc: "Fed toplantısı", cpi: "enflasyon verisi" };
+const PRONCS = { SOL: "Solana", SL: "zarar durdur", TP: "kâr al", OI: "açık pozisyon", ATH: "tarihi zirve", LP: "El Pi", DEX: "deks", CEX: "merkezi borsa", TGE: "Te Ge E", AI: "yapay zekâ", SEC: "Es İ Si", RSI: "Re Se İ", EMA: "E Me A", ADX: "A De İks", ATR: "A Te Re",
+  FDV: "Fe De Ve", TVL: "Te Ve Le", GEX: "geks", SPX: "Es Pi Eks", PD: "piyasa değeri", HL: "Haypır likuid", ABD: "A Be De" };
+const reEsc = x => x.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&");
+let PRX = null, PRXK = "";
+const pronFix = t => { const up = st.pron && typeof st.pron === "object" ? st.pron : {}; const key = Object.keys(up).join("|");
+  if (!PRX || PRXK !== key) { PRXK = key; const ks = [...new Set([...Object.keys(up), ...Object.keys(PRON)])].filter(Boolean).sort((a, b) => b.length - a.length);
+    PRX = [new RegExp("(?<![\\p{L}\\p{N}])(" + ks.map(reEsc).join("|") + ")(?![\\p{L}\\p{N}])", "giu"), new RegExp("(?<![\\p{L}\\p{N}])(" + Object.keys(PRONCS).join("|") + ")(?![\\p{L}\\p{N}])", "gu")]; }
+  return t.replace(/\bTP\s*\/\s*SL\b/g, "kâr al ve zarar durdur").replace(/\bR\s*:\s*R\b/g, "risk ödül oranı").replace(/\bK\s*\/\s*Z\b/g, "kâr zarar").replace(/\bS&P\b/g, "Es end Pi").replace(/\bF\/K\b/g, "fiyat kazanç").replace(/(\d)\s*x\b/g, "$1 kat")
+    .replace(PRX[1], (m, k) => up[k.toLocaleLowerCase("tr")] || up[k.toLowerCase()] || PRONCS[k])
+    .replace(PRX[0], (m, k) => { const l = k.toLowerCase(), l2 = k.toLocaleLowerCase("tr"); return up[l2] || up[l] || PRON[l] || PRON[l2] || m; }); };
 /* sesli okuma için sembolleri Türkçe söyleyişe çevir */
-const sayNorm = t => String(t)
+const sayNorm = t => pronFix(String(t))
+  .replace(/\s*Kaynağı aç\s*/g, " ").replace(/\s+—\s+/g, ", ").replace(/(^|\s)(\d{1,2})\.\s+(?=\p{L})/gu, "$1$2, ")
   .replace(/([+−-]?)(\d[\d.,]*)\s*%/g, (m, sg, n) => (sg === "+" ? "artı " : sg ? "eksi " : "") + "yüzde " + n)
   .replace(/(\d)\s*sa\b/g, "$1 saat").replace(/(\d)\s*dk\b/g, "$1 dakika").replace(/(\d)\s*sn\b/g, "$1 saniye").replace(/\b24 sa\b/g, "24 saat")
   .replace(/~\s*/g, "yaklaşık ").replace(/≈\s*/g, "yaklaşık ")
@@ -32,7 +51,7 @@ const sayNorm = t => String(t)
   .replace(/%\s*(\d[\d.,]*)\s*[-–]\s*(\d[\d.,]*)/g, "yüzde $1 ile $2").replace(/%\s*(\d[\d.,]*)/g, "yüzde $1")
   .replace(/(\d[\d.,]*)\s*[-–]\s*(\d[\d.,]*)/g, "$1 ile $2")
   .replace(/(\d[\d.,]*)\s*Mr\b\.?/g, "$1 milyar").replace(/(\d[\d.,]*)\s*Mn\b\.?/g, "$1 milyon").replace(/(\d[\d.,]*)\s*Bin\b/g, "$1 bin")
-  .replace(/\$\s*(\d[\d.,]*)/g, "$1 dolar").replace(/(\d[\d.,]*\s*(?:bin|milyon|milyar)?)\s*\$/g, "$1 dolar").replace(/\$/g, " dolar")
+  .replace(/\$\s*(\d[\d.,]*\d|\d)/g, "$1 dolar").replace(/(\d[\d.,]*\s*(?:bin|milyon|milyar)?)\s*\$/g, "$1 dolar").replace(/\$/g, " dolar")
   .replace(/(^|[\s(])-(\d)/g, "$1eksi $2").replace(/\bbp\b/g, "baz puan").replace(/−/g, "eksi ").replace(/\bUTC\b/g, "UTC saatiyle").replace(/\bvs\.?\b/g, "ve benzeri")
   .replace(/\s*[·•|]\s*/g, ", ").replace(/\bF&G\b/g, "korku endeksi").replace(/&/g, " ve ").replace(/[()"]/g, ", ").replace(/\s+/g, " ").replace(/\s+([,.;])/g, "$1").replace(/,+/g, ",").replace(/,\s*([.;!?])/g, "$1").replace(/,\s*$/, "").trim();
 const chunks = (t, max) => { const out = []; for (const sen of sayNorm(t).split(/(?<=[.!?…])\s+/)) { let s = sen.trim(); if (!s) continue;
@@ -60,18 +79,28 @@ const media = on => { try { if (!("mediaSession" in navigator)) return; if (!on)
   navigator.mediaSession.setActionHandler("pause", () => pause(true));
   navigator.mediaSession.setActionHandler("play", () => pause(false));
   navigator.mediaSession.setActionHandler("stop", stop); } catch { } };
-function stop() { V.q = []; V.sq = []; V.gen = (V.gen || 0) + 1; V.on = false; V.paused = false; V.cur = ""; try { V.ss?.cancel(); } catch { } if (V.au) { V.au.pause(); V.au.removeAttribute("src"); } media(false); ui(); }
-const ttsUrl = t => "https://translate.google.com/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&ttsspeed=" + (st.rate > 1.05 ? "1" : "1") + "&q=" + encodeURIComponent(t);
-function mkAudio() { V.au = new Audio(); V.au.preload = "auto"; V.au.addEventListener("ended", () => V.on && (st.voice === "arka" || V.viaG) && nextArka()); V.au.addEventListener("error", () => { if (V.on && V.viaG) { stop(); K.add("a", `<span class="sub">Ne cihaz sesi ne Google sesi çalıştı (${diag()}). Telefonun sesi açık mı? Telefon Ayarları → Metin okuma (TTS) bölümünde Türkçe ses yüklü olmalı.</span>`); return; } if (!V.on || st.voice !== "arka") return; /* Google sesi alınamazsa kalan kısmı cihaz sesiyle oku */ const rest = [V.cur, ...V.q]; V.q = []; sayCihaz(rest.join(" ")); }); return V.au; }
+function stop() { refPol(false); V.q = []; V.sq = []; V.gen = (V.gen || 0) + 1; V.on = false; V.paused = false; V.cur = ""; try { V.ss?.cancel(); } catch { } if (V.au) { V.au.pause(); V.au.removeAttribute("src"); } media(false); ui(); }
+/* Google sesi: iki sunucu sırayla denenir; istek "yönlendiren" (Referer) başlığı olmadan gider (Google, başka siteden gelen isteği geri çevirebiliyor) */
+const GH = ["https://translate.google.com/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&q=", "https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=tr&client=gtx&q="];
+const ttsUrl = t => GH[V.gh || 0] + encodeURIComponent(t);
+const refPol = on => { try { let m = document.querySelector('meta[name="referrer"]'); if (!m) { if (!on) return; m = document.createElement("meta"); m.name = "referrer"; document.head.appendChild(m); } m.content = on ? "no-referrer" : "strict-origin-when-cross-origin"; } catch { } };
+const gTry = id => { if (id !== V.tid || V.fdone === id || !V.on) return; V.fdone = id; const rest = [V.cur, ...V.q].filter(Boolean); V.q = []; try { V.au.pause(); } catch { } gFail(rest); };
+function mkAudio() { V.au = new Audio(); V.au.preload = "auto"; V.au.addEventListener("ended", () => V.on && (st.voice === "arka" || V.viaG) && !/^blob:/.test(V.au.src) && nextArka());
+  V.au.addEventListener("playing", () => { if (!/^blob:/.test(V.au.src)) { V.gOk = 1; V.gErr = ""; } });
+  V.au.addEventListener("error", () => { if (/^blob:/.test(V.au.src || "") || !V.au.getAttribute("src")) return; V.gErr = "ses dosyası alınamadı" + (V.au.error?.code ? ", kod " + V.au.error.code : ""); gTry(V.tid); }); return V.au; }
 /* 0,1 sn sessiz WAV (blob:): ses öğesini dokunuş anında "açmak" için */
 const silentUrl = () => { if (V.sil) return V.sil; const n = 800, b = new ArrayBuffer(44 + n * 2), d = new DataView(b), w = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
   w(0, "RIFF"); d.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 16000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, "data"); d.setUint32(40, n * 2, true);
   return V.sil = URL.createObjectURL(new Blob([b], { type: "audio/wav" })); };
-const gFail = rest => { if (V.viaG) { stop(); K.add("a", `<span class="sub">Ne cihaz sesi ne Google sesi çalıştı (${diag()}). Telefonun medya sesi açık mı? Telefon Ayarları → Metin okuma (TTS) bölümünde Türkçe ses yüklü olmalı. Sonra <i>ses testi</i> yaz.</span>`); } else sayCihaz(rest.join(" ")); };
+const gFail = rest => { if (!V.gOk && (V.gh || 0) < GH.length - 1) { V.gh = (V.gh || 0) + 1; V.q = rest; return nextArka(); }   /* ilk sunucu hiç çalmadıysa ikincisini dene */
+  if (!V.gOk) V.gh = 0; refPol(false);
+  if (V.viaG) { stop(); K.add("a", `<span class="sub">Ne cihaz sesi ne Google sesi çalıştı (${diag()}). Telefonun medya sesi açık mı? Telefon Ayarları → Metin okuma (TTS) bölümünde Türkçe ses yüklü olmalı. Sonra <i>ses testi</i> yaz.</span>`); } else { V.noG = 1; if (!V.gNote) { V.gNote = 1; K.add("a", `<span class="sub">Google sesine ulaşamadım${V.gErr ? " (" + esc(V.gErr) + ")" : ""}; cihazın kendi sesiyle okuyorum.</span>`); } sayCihaz(rest.join(" ")); } };
 function nextArka() {
   const t = V.q.shift(); if (!t) { stop(); return; }
   if (!V.au) mkAudio();
-  V.cur = t; ui(); clearTimeout(V.aw); const sg = V.gen; V.aw = setTimeout(() => { if (V.on && sg === V.gen && !V.paused && V.cur === t && (V.au.paused || V.au.currentTime === 0)) { const rest = [t, ...V.q]; V.q = []; V.au.pause(); gFail(rest); } }, 6000); V.au.src = ttsUrl(t); V.au.playbackRate = st.rate || 1; V.au.play().catch(() => { const rest = [t, ...V.q]; V.q = []; gFail(rest); });
+  V.cur = t; ui(); clearTimeout(V.aw); const sg = V.gen, id = V.tid = (V.tid || 0) + 1;
+  V.aw = setTimeout(() => { if (V.on && sg === V.gen && !V.paused && V.cur === t && (V.au.paused || V.au.currentTime === 0)) { V.gErr = V.gErr || "5 saniyede başlamadı"; gTry(id); } }, 5000);
+  refPol(true); V.au.src = ttsUrl(t); V.au.playbackRate = st.rate || 1; V.au.play().catch(e => { if (e?.name === "AbortError") return; V.gErr = e?.name === "NotAllowedError" ? "tarayıcı izin vermedi; bir kez 🔊 düğmesine dokun" : V.gErr || String(e?.name || "hata"); gTry(id); });
 }
 function sayCihaz(text) {
   if (!V.ss) { stop(); PA.toast?.("Bu tarayıcıda sesli okuma yok"); return; }
@@ -125,7 +154,7 @@ document.addEventListener("pointerdown", unlock, true);
 K.prime = q => { try { const n = K.norm(q).replace(/^(?:hey |selam )?cyra[\s,:]*/, "");
     const want = READ.test(n) || /^(dinle|sesli oku|ses testi|sesi dene)/.test(n);
     if (V.ss && (want || !V.primed || (st.sayAll && !V.on))) { if (!V.on) try { V.ss.cancel(); } catch { } const u = new SpeechSynthesisUtterance(want ? "Tamam." : " "); u.lang = "tr-TR"; if (!want) u.volume = 0; const vo = V.voice || pickVoice(); if (vo) u.voice = vo; u.rate = st.rate || 1; V.ss.speak(u); V.primed = 1; }
-    if (st.voice === "arka" && !V.auPrimed && !V.on) { const a = V.au || mkAudio(); a.src = silentUrl(); a.play().catch(() => { }); V.auPrimed = 1; }
+    if (!V.auPrimed && !V.on) { const a = V.au || mkAudio(); a.src = silentUrl(); a.play().catch(() => { }); V.auPrimed = 1; }
   } catch { } };
 /* her yanıtı sesli oku (st.sayAll): yanıt yazılınca hemen okunur; kendi okuyan yanıtlar (brifing, oku) tekrar okunmaz */
 K.after = async (from, t0) => { try { if (!st.sayAll || st.voice === "kapali") return;
@@ -261,6 +290,12 @@ const sayMsg = i => { const m = st.msgs[i]; if (m) K.ACTS.say(i); };
 /* "oku" komutu: önce yazılı yanıt, aynı anda sesli okuma (otomatik ses kapalı olsa da) */
 const READ = /^(?:(?:su|bu|sunu|bunu|bunlari|sunlari|sunu bana|bunu bana)\s+)?(?:(.*?)\s+)?(?:sesli |yuksek sesle )?(?:oku|okur musun|okusana|okuyabilir misin|seslendir|dinlet|sesli anlat)$|^(?:sesli |yuksek sesle )?oku(?:r musun)?\s+(.+)$/;
 K.HOOKS.unshift(async (q, n) => {
+  { const m = q.replace(/^\s*(?:hey\s+|selam\s+)?cyra\s*[:,]?\s+(?=\S+\s+\S+\s+\S)/i, "").match(/^\s*["“”']?(.{2,40}?)["“”']?(?:['’][a-zçğıöşü]{1,4})?\s+(?:kelimesini\s+|sözcüğünü\s+|adını\s+|ismini\s+)?["“”']?(.{1,40}?)["“”']?\s+diye\s+(?:oku|söyle|telaffuz et|seslendir)\.?\s*$/i);
+    if (m) { const k = m[1].trim().toLocaleLowerCase("tr"), v = m[2].trim(); st.pron = st.pron && typeof st.pron === "object" ? st.pron : {}; st.pron[k] = v; K.save(); PRX = null;
+      K.add("a", `Tamam${st.name ? ", " + esc(st.name) : ""}: “${esc(m[1].trim())}” kelimesini bundan sonra “${esc(v)}” diye okuyacağım. <span class="sub">Geri almak için: <i>${esc(m[1].trim())} telaffuzunu sil</i>.</span>`);
+      V.force = true; speak([{ t: `${m[1].trim()}.`, p: false }]); V.force = false; return true; } }
+  { const m = n.match(/^(.{2,40}?) telaffuzunu (?:sil|unut|kaldir|sifirla)$/); if (m && st.pron) { const k = Object.keys(st.pron).find(x => K.norm(x) === m[1]); if (k) { delete st.pron[k]; K.save(); PRX = null; K.add("a", `“${esc(k)}” için özel telaffuzu sildim.`); return true; } } }
+  if (/^(telaffuzlar|telaffuz listesi|ozel telaffuzlar)/.test(n)) { const e = Object.entries(st.pron || {}); K.add("a", e.length ? `Senin öğrettiğin telaffuzlar:<br>${e.map(([k, v]) => `• ${esc(k)} → ${esc(v)}`).join("<br>")}` : `Henüz özel telaffuz yok. Örnek: <i>HYPE'ı hayp diye oku</i>. Sık geçen yabancı adları zaten okunuşuna göre söylüyorum.`); return true; }
   if (/^(ses testi|sesi dene|ses kontrol|sesin geliyor mu|beni duyuyor musun|ses calismiyor|ses yok)/.test(n)) { const vs = V.ss?.getVoices?.() || [], tr = vs.filter(v => /^tr/i.test(v.lang));
     K.add("a", `Ses testi: şimdi konuşuyorum.<br><span class="sub">Motor: ${V.ss ? "var" : "yok"} · ses ayarı: ${esc(st.voice)} · hız ${String(st.rate || 1).replace(".", ",")}x · cihazdaki ses sayısı ${vs.length}, Türkçe ${tr.length}${tr[0] ? " (" + esc(tr[0].name) + ")" : ""}${V.err ? " · son hata: " + esc(V.err) : ""}.${tr.length ? "" : " Türkçe ses yoksa telefonun Ayarlar → Metin okuma (TTS) bölümünden Türkçe sesi indir."}</span>`);
     V.force = true; speak([{ t: `Merhaba${st.name ? " " + st.name : ""}, sesim geliyor mu?`, p: !!st.name }]); V.force = false; return true; }

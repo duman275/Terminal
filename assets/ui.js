@@ -31,10 +31,11 @@ const P = {
   wc: '<circle cx="12" cy="12" r="8"/><path d="m8 9 2.5 7L12 11l1.5 5L16 9"/>',
   gn: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M3 12h3M18 12h3"/>',
   borsa: '<path d="M4 10 12 5l8 5z"/><path d="M5 20h14M7 12v6M12 12v6M17 12v6"/><path d="M1 15h3M23 15h-3"/>',
+  altin: '<path d="M3 18h8l-1.5-5h-5z"/><path d="M13 18h8l-1.5-5h-5z"/><path d="M8 11h8l-1.5-5h-5z"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
 };
 /* her sekmenin kendi rengi (simgeler renkli) */
-const COL = { panel: "#6366f1", canli: "#ef4444", kars: "#f43f5e", sektor: "#0ea5e9", portfoy: "#8b5cf6", cuzdan: "#f59e0b", bot: "#14b8a6", haber: "#3b82f6", zincir: "#06b6d4",
+const COL = { panel: "#6366f1", canli: "#ef4444", kars: "#f43f5e", sektor: "#0ea5e9", altin: "#eab308", portfoy: "#8b5cf6", cuzdan: "#f59e0b", bot: "#14b8a6", haber: "#3b82f6", zincir: "#06b6d4",
   likid: "#f97316", transfer: "#10b981", opsiyon: "#a855f7", perp: "#0ea5e9", airdrop: "#ec4899", hisse: "#22c55e", duygu: "#eab308",
   ajan: "#d946ef", oneri: "#f59e0b", ayar: "#64748b", hype: "#2dd4bf", var: "#3b82f6", lighter: "#a3a3a3", metric: "#38bdf8", spx: "#eab308", wc: "#22c55e", borsa: "#f97316", gn: "#10b981", menu: "currentColor" };
 PA.tabColor = k => COL[k] || "#6366f1";

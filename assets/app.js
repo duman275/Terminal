@@ -3,7 +3,7 @@
 (() => {
 const { $, $$, S, M } = PA; const V = PA.views;
 const save = PA.save; const today = () => new Date().toLocaleDateString("tr-TR");
-const TABS = ["panel", "canli", "kars", "sektor", "portfoy", "cuzdan", "bot", "haber", "wc", "hype", "var", "lighter", "metric", "spx", "zincir", "gn", "borsa", "likid", "transfer", "opsiyon", "perp", "airdrop", "hisse", "duygu", "ajan", "oneri", "ayar"];
+const TABS = ["panel", "canli", "kars", "sektor", "altin", "portfoy", "cuzdan", "bot", "haber", "wc", "hype", "var", "lighter", "metric", "spx", "zincir", "gn", "borsa", "likid", "transfer", "opsiyon", "perp", "airdrop", "hisse", "duygu", "ajan", "oneri", "ayar"];
 let tab = "panel";
 
 /* Kullanıcı bir kutuya yazarken sayfayı yeniden çizme (yoksa dokunduğu kutu silinir ve klavye boşa yazar);
@@ -14,7 +14,7 @@ document.addEventListener("focusout", () => setTimeout(() => { if (pending && !e
 PA.renderSoon = () => setTimeout(() => { if (editing()) pending = true; else render(); }, 300);
 /* Sekmeye özel kod ve veri yalnızca sekme açılınca yüklenir (açılış hafifler). Sıra index.html'deki eski sırayla aynı. */
 const LZ = { zincir: ["chains", "pro", "realized", "deeponchain"], gn: ["gncq"], borsa: ["cexflow"], likid: ["liqmap", "deepderivs", "livederivs"],
-  transfer: ["transfers"], opsiyon: ["optdeep"], duygu: ["deepwhales"], sektor: ["sectors"], kars: ["compare"], wc: ["efe", "wc"], haber: ["efe"],
+  transfer: ["transfers"], opsiyon: ["optdeep"], duygu: ["deepwhales"], sektor: ["sectors"], altin: ["altin"], kars: ["compare"], wc: ["efe", "wc"], haber: ["efe"],
   lighter: ["perpecon", "lighter"], hype: ["perpecon", "hype"], var: ["perpecon", "var"], spx: ["spx", "spx2", "spx3", "spx4"], metric: ["metric"], airdrop: ["rialto"] };
 const LZD = { wc: ["wc", "efe_wallet"], zincir: ["pro"], transfer: ["pro"], spx: ["spx"], hype: ["hype"], var: ["var"], airdrop: ["risex"], ajan: ["spx", "hype", "var", "pro"] };
 const VER = document.querySelector('meta[name="app-version"]')?.content || "0";

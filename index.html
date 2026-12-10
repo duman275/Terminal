@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="305">
+<meta name="app-version" content="306">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -373,6 +373,14 @@ tr.dustsum td{white-space:normal}
 .obt tr.obmid td{text-align:center;color:var(--muted);font-size:12px;padding:4px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
 
 /* ---- grafik yakınlaştırma düğmeleri ---- */
+/* logo üzerinde kayan ışık: yalnızca logonun şekli içinde (mask), transform animasyonu (bileşik katman, boyama yok) */
+.lgw{position:relative;display:inline-flex;flex:none;line-height:0}
+.lgw img{display:block}
+.lgsh{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;visibility:hidden}
+.lgsh.on{visibility:visible}
+.lgsh{background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.12) 45%,rgba(255,255,255,.9) 50%,rgba(255,255,255,.12) 55%,transparent 60%) no-repeat;background-size:300% 100%;background-position:120% 0;animation:lgsh 5s ease-in-out infinite}
+@keyframes lgsh{0%{background-position:120% 0}40%,100%{background-position:-20% 0}}
+@media (prefers-reduced-motion:reduce){.lgsh{animation:none;background:none}}
 .zctl{position:absolute;top:6px;right:70px;display:flex;gap:4px;z-index:2;opacity:.85}
 .zctl button{width:26px;height:24px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font:600 14px/1 system-ui;cursor:pointer;padding:0}
 .zctl button:hover{border-color:var(--accent)}
@@ -631,13 +639,13 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 .livedot.off,.livedot.off::after{background:#94a3b8;animation:none}
 @media (max-width:600px){.altHero{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.altBig{font-size:21px}#t-altin .xm{display:none}}
 </style>
-<script src="assets/boot.js?v=305"></script>
+<script src="assets/boot.js?v=306"></script>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div>
-      <h1 style="display:flex;align-items:center;gap:8px"><a href="#panel" id="homeLink" aria-label="Ana sayfa (Panel)" style="display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none"><img id="appLogo" src="icons/cyb.png" alt="" width="32" height="32">Cybernetic</a></h1>
+      <h1 style="display:flex;align-items:center;gap:8px"><a href="#panel" id="homeLink" aria-label="Ana sayfa (Panel)" style="display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none"><span class="lgw"><img id="appLogo" src="icons/cyb.png" alt="" width="32" height="32"><span class="lgsh" aria-hidden="true"></span></span>Cybernetic</a></h1>
       <div class="sub">Makro ve mikro analistler, zincir üstü veriler, opsiyon piyasası ve airdrop değerlemesi · <span id="stamp">yükleniyor…</span> · <span id="appVer2"></span></div>
     </div>
     <div class="row" style="align-items:center">
@@ -1310,45 +1318,45 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 </div>
 <div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
 <div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
-<script src="assets/core.js?v=305"></script>
-<script src="assets/translate.js?v=305"></script>
-<script src="assets/i18n.js?v=305"></script>
-<script src="assets/mode.js?v=305"></script>
-<script src="assets/ui.js?v=305"></script>
-<script src="assets/coinicon.js?v=305"></script>
-<script src="assets/pfcharts.js?v=305"></script>
-<script src="assets/logic.js?v=305"></script>
-<script src="assets/views1.js?v=305"></script>
-<script src="assets/views2.js?v=305"></script>
-<script src="assets/live.js?v=305"></script>
-<script src="assets/flows.js?v=305"></script>
-<script src="assets/strategy.js?v=305"></script>
-<script src="assets/optlive.js?v=305"></script>
-<script src="assets/search.js?v=305"></script>
-<script src="assets/risex.js?v=305"></script>
-<script src="assets/aggtape.js?v=305"></script>
-<script src="assets/livemkt.js?v=305"></script>
-<script src="assets/livechart.js?v=305"></script>
-<script src="assets/social.js?v=305"></script>
-<script src="assets/agents.js?v=305"></script>
-<script src="assets/newsfeed.js?v=305"></script>
-<script src="assets/localagent.js?v=305"></script>
-<script src="assets/hltrade.js?v=305"></script>
-<script src="assets/hlaccount.js?v=305"></script>
-<script src="assets/hlhist.js?v=305"></script>
-<script src="assets/terminal.js?v=305"></script>
-<script src="assets/autobot.js?v=305"></script>
-<script src="assets/claudebot.js?v=305"></script>
-<script src="assets/quick.js?v=305"></script>
-<script src="assets/levels.js?v=305"></script>
-<script src="assets/asset.js?v=305"></script>
-<script src="assets/sondakika.js?v=305"></script>
-<script src="assets/bistlive.js?v=305"></script>
-<script src="assets/watch.js?v=305"></script>
-<script src="assets/ozel.js?v=305"></script>
-<script src="assets/livedata.js?v=305"></script>
-<script src="assets/ratios.js?v=305"></script>
-<script src="assets/app.js?v=305"></script>
-<script src="assets/backup.js?v=305"></script>
+<script src="assets/core.js?v=306"></script>
+<script src="assets/translate.js?v=306"></script>
+<script src="assets/i18n.js?v=306"></script>
+<script src="assets/mode.js?v=306"></script>
+<script src="assets/ui.js?v=306"></script>
+<script src="assets/coinicon.js?v=306"></script>
+<script src="assets/pfcharts.js?v=306"></script>
+<script src="assets/logic.js?v=306"></script>
+<script src="assets/views1.js?v=306"></script>
+<script src="assets/views2.js?v=306"></script>
+<script src="assets/live.js?v=306"></script>
+<script src="assets/flows.js?v=306"></script>
+<script src="assets/strategy.js?v=306"></script>
+<script src="assets/optlive.js?v=306"></script>
+<script src="assets/search.js?v=306"></script>
+<script src="assets/risex.js?v=306"></script>
+<script src="assets/aggtape.js?v=306"></script>
+<script src="assets/livemkt.js?v=306"></script>
+<script src="assets/livechart.js?v=306"></script>
+<script src="assets/social.js?v=306"></script>
+<script src="assets/agents.js?v=306"></script>
+<script src="assets/newsfeed.js?v=306"></script>
+<script src="assets/localagent.js?v=306"></script>
+<script src="assets/hltrade.js?v=306"></script>
+<script src="assets/hlaccount.js?v=306"></script>
+<script src="assets/hlhist.js?v=306"></script>
+<script src="assets/terminal.js?v=306"></script>
+<script src="assets/autobot.js?v=306"></script>
+<script src="assets/claudebot.js?v=306"></script>
+<script src="assets/quick.js?v=306"></script>
+<script src="assets/levels.js?v=306"></script>
+<script src="assets/asset.js?v=306"></script>
+<script src="assets/sondakika.js?v=306"></script>
+<script src="assets/bistlive.js?v=306"></script>
+<script src="assets/watch.js?v=306"></script>
+<script src="assets/ozel.js?v=306"></script>
+<script src="assets/livedata.js?v=306"></script>
+<script src="assets/ratios.js?v=306"></script>
+<script src="assets/app.js?v=306"></script>
+<script src="assets/backup.js?v=306"></script>
 </body>
 </html>

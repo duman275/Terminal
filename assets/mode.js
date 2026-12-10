@@ -62,7 +62,7 @@ function fxFav(src, fav) {
 const logoSrc = k => "icons/" + k + "." + ((LOGOS.find(l => l[0] === k) || [])[2] || "svg");
 const logo = () => LOGOS.some(l => l[0] === S.settings.logo) ? S.settings.logo : "cyb";
 function applyLogo() {
-  const src = logoSrc(logo()); const im = $("#appLogo"); if (im) { im.src = src; im.style.filter = fxCss(fx()).trim(); }
+  const src = logoSrc(logo()); const im = $("#appLogo"); if (im) { im.src = src; im.style.filter = fxCss(fx()).trim(); const sh = im.parentNode?.querySelector(".lgsh"); if (sh) { const u = `url("${src}")`; sh.style.webkitMaskImage = u; sh.style.maskImage = u; sh.classList.toggle("on", !!(sh.style.maskImage || sh.style.webkitMaskImage)); }   /* maske yoksa ışık hiç görünmez (logo dışına taşmasın) */ }
   let fav = document.querySelector('link[rel="icon"][data-secim]');
   if (!fav) { fav = document.createElement("link"); fav.rel = "icon"; fav.dataset.secim = "1"; document.head.prepend(fav); }
   fav.type = src.endsWith(".png") ? "image/png" : "image/svg+xml"; fxFav(src, fav);

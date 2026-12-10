@@ -154,9 +154,10 @@ async function go(buy) {
   const eq = eqOf(Q.S), lim = eq > 0 ? eq * (u.riskMax ?? 0.03) : null, risky = !c.sl || (lim != null && v.loss > lim);
   const txt = [`${c.coin} ${buy ? "LONG" : "SHORT"} · piyasa emri`, `Büyüklük ${usd(c.usd, 0)} · ${lev}x · teminat ~${usd(c.usd / lev)}`,
     c.sl ? `Stop ${fp(v.sl)} (%${c.sl}) → kayıp ~${usd(v.loss)}` : "STOP YOK: zarar sınırsız (likidasyona kadar)", v.tp ? `Hedef ${fp(v.tp)} → kâr ~${usd(v.gain)}` : "Hedef yok"].join("\n");
-  if (u.confirm !== false || risky) {
+  let cy = ""; try { const W = await PA.cyraPre?.({ coin: c.coin, buy, usd: c.usd, lev, slPct: c.sl }); if (W?.length) cy = "\n\nCyra'nın notu:\n• " + W.join("\n• "); } catch { }
+  if (u.confirm !== false || risky || cy) {
     const warn = !c.sl ? "\n\n⚠ Stop seçilmedi." : risky ? `\n\n⚠ Kayıp hesabın %${PA.num(v.loss / eq * 100, 1)}'i (sınır %${PA.num((u.riskMax ?? 0.03) * 100, 0)}).` : "";
-    if (!confirm(txt + warn + "\n\nGönderilsin mi?")) return; }
+    if (!confirm(txt + warn + cy + "\n\nGönderilsin mi?")) return; }
   Q.busy = true; say("Gönderiliyor…");
   try {
     await X.leverage(c.coin, lev, (u.cross ?? true) && !M.onlyIso).catch(() => { });

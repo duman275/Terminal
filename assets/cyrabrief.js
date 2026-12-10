@@ -223,7 +223,7 @@ K.after = async (from, t0) => { try { if (!st.sayAll || st.voice === "kapali") r
     if ((V.spokeAt || 0) >= t0) return;
     const T = st.msgs.slice(from).filter(x => x.r === "a" && !/(düşünüyorum|hazırlıyorum|bakıyorum)…/.test(x.h || "")).map(x => stripH(x.h).replace(/\s*Claude ile yanıtlandı\s*$/, "")).join(" ").trim();
     if (!T) return; const priv = /pozisyon|likidasyon|kâr|zarar/i.test(T) || (st.name && T.includes(st.name)); speak([{ t: T, p: priv }]); } catch { } };
-PA.cyraSay = speak; PA.cyraStop = stop;
+PA.cyraSay = speak; PA.cyraStop = stop; PA.cyraSpeaking = () => !!V.on;
 K.ACTS.say = v => { const m = st.msgs[+v]; if (!m) return; const priv = /pozisyon|likidasyon|kâr|zarar/i.test(stripH(m.h)) || (st.name && stripH(m.h).includes(st.name));
   const f = V.force; V.force = true; speak([{ t: stripH(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, ""), p: priv }]); V.force = f; };
 K.ACTS.stop = stop;

@@ -138,6 +138,7 @@ const posMsg = () => { const P = posRows(); if (!P || !P.rows.length) return nul
 const mTot = () => { const m = PA.S.metric || {}; return (+m.baseTotal || 0) + (m.weeks || []).reduce((s, w) => s + (+w.pts || 0), 0); };
 const ptsMsgAll = which => { const L = (PA.S.airdrops || []).filter(a => a.points != null && a.points !== "").map(a => ({ n: a.name || a.id, p: a.id === "metric" ? mTot() || +a.points || 0 : +a.points || 0 }));
   if (!L.some(x => /metric/i.test(x.n)) && mTot() > 0) L.unshift({ n: "Metric", p: mTot() });
+  which = String(which || "").replace(/['’]?(teki|taki|deki|daki|ten|tan|den|dan|te|ta|de|da)$/i, ""); if (/^metri[ck]$/i.test(norm(which))) which = "Metric";
   const w = norm(which || ""); const F = w ? L.filter(x => norm(x.n).includes(w) || w.includes(norm(x.n))) : L;
   if (!F.length) return w ? `${esc(which)} için kayıtlı puan görmüyorum${nm()}. “${esc(which)}'tan 10 puan kazandım” dersen eklerim.` : `Kayıtlı airdrop puanın yok${nm()}. “Metric'ten 10 puan kazandım” dersen eklerim.`;
   return F.length === 1 ? `${esc(F[0].n)} puanın <b>${PA.num(F[0].p, 2)}</b>${nm()}.` : `Puanların${nm()}:<br>` + F.map(x => `• ${esc(x.n)}: <b>${PA.num(x.p, 2)}</b>`).join("<br>"); };

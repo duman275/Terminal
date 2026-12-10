@@ -164,7 +164,7 @@ async function answer(q, local) {
   for (const f of HOOKS) if (await f(q, n, local)) return;
   if (n === "cyipucu") return PA.claudeReady?.() ? add("a", `Sorunu <b>claude</b> ile başlatarak yaz (ör. <i>claude likidasyon nedir</i>) ya da üstteki <b>✦ Claude</b> düğmesini aç: o zaman her sorun doğrudan Claude'a gider.`) : noKey();
   const cm = n.match(/^(claude(?: ?a)?(?: sor)?)[\s:,]+(.+)$/);
-  if (cm || (st.cl && !local)) return claudeOr(cm ? q.replace(/^\s*\S+(\s+sor)?[\s:,]+/i, "") : q);
+  if (cm || (st.cl && !local && !clOff())) return claudeOr(cm ? q.replace(/^\s*\S+(\s+sor)?[\s:,]+/i, "") : q);
   if (/^(merhaba|selam|sa|hey|slm|mrb|selamlar|merhabalar)\b/.test(n) && n.split(" ").length <= 3) return add("a", st.msgs.filter(m => m.r === "a").length > 1 ? pick([`Merhaba${nmc()}! Nasıl yardımcı olabilirim?`, `Selam${nmc()}. Buradayım; ne bakalım?`, `Merhaba${nmc()}, seni görmek güzel. Bir fiyat, sekme ya da brifing ister misin?`]) : hello());
   { const r = chat(n); if (r) return add("a", r); }
   if (/(kimsin|cyra kim|sen kim|kendini tanit|adin ne)/.test(n)) return add("a", hello());
@@ -193,7 +193,7 @@ async function answer(q, local) {
   if (t) { goTab(t); return add("a", `${okGo()} <b>${esc(tabName(t))}</b>. <span class="sub">${esc(TABS[t][0])}</span>`); }
   if (coin) { PA.openAsset?.({ k: "crypto", s: coin, hl: coin }); return add("a", `${esc(coin)} penceresini açtım.`); }
   if (PA.cyra.k.LAST && await PA.cyra.k.LAST(q, n, local)) return;
-  if (PA.claudeReady?.()) return askClaude(q);
+  if (PA.claudeReady?.() && !clOff()) return askClaude(q);
   add("a", `Bunu tam anlayamadım${nmc()}. Sohbet edebiliriz ya da şunları deneyebilirsin: <i>rehber</i>, <i>sol fiyatı</i>, <i>eth grafiği</i>, <i>borsa akışları</i>, <i>yedek</i>.<br>Ajanlar sekmesinde Claude anahtarı girersen serbest soruları da yanıtlarım. ${act("Aramada bak", "search:" + q)}`);
 }
 
@@ -202,6 +202,17 @@ const noKey = () => add("a", `Claude'u çağırmam için Claude API anahtarı ge
 const claudeOr = q => PA.claudeReady?.() ? askClaude(q) : noKey();
 
 /* Claude (anahtar varsa): kısa yanıt + isteğe bağlı sekme / coin */
+/* Claude'a ulaşılamazsa (kredi bitti, anahtar geçersiz, yoğunluk, ağ): ham hata yerine sade açıklama + soruyu kendi bildikleriyle yanıtla; bir süre Claude'u deneme */
+const CLD = { until: 0, told: 0 };
+const clOff = () => Date.now() < CLD.until;
+async function clFail(e, q) { const m = String(e?.message || e || ""); let why, min = 1;
+  if (/credit balance|billing/i.test(m)) { min = 30; why = `Claude hesabındaki kredi bitmiş${nmc()}. Anthropic Console → Plans & Billing bölümünden kredi yükleyince kendiliğinden Claude'a dönerim; o zamana kadar kendi bildiklerimle yanıtlıyorum.`; }
+  else if (/\b401\b|authentication|invalid x-api-key|api key/i.test(m)) { min = 30; why = `Claude anahtarı kabul edilmedi${nmc()} (geçersiz ya da silinmiş). Ajanlar sekmesinden yeni anahtar girebilirsin; o zamana kadar kendi bildiklerimle yanıtlıyorum.`; }
+  else if (/\b(429|529|503)\b|overloaded|rate.?limit/i.test(m)) { min = 2; why = `Claude şu an yoğun${nmc()}; birkaç dakika kendi bildiklerimle yanıtlıyorum.`; }
+  else why = `Claude'a şu an ulaşamadım${nmc()} (bağlantı); bu soruyu kendi bildiklerimle yanıtlıyorum.`;
+  CLD.until = Date.now() + min * 60e3;
+  if (Date.now() - CLD.told > 10 * 60e3) { CLD.told = Date.now(); add("a", `<span class="sub">${why}</span> ${act("Claude'u yeniden dene", "clre:1")}`); }
+  if (q) try { await answer(q, true); } catch { } }
 let busy = false;
 async function askClaude(q) {
   if (busy) return; busy = true; add("a", `<span class="sub">düşünüyorum…</span>`);
@@ -216,11 +227,12 @@ async function askClaude(q) {
     if (data.tab && TABS[data.tab] && tabOk(data.tab)) h += `<br>${act(tabName(data.tab) + " sekmesine git", "go:" + data.tab)}`;
     if (data.coin && /^[A-Za-z0-9]{2,10}$/.test(data.coin)) h += ` ${act(data.coin.toUpperCase() + " grafiği", "asset:" + data.coin.toUpperCase())}`;
     add("a", h + `<div class="sub cysm">Claude ile yanıtlandı</div>`);
-  } catch (e) { st.msgs.pop(); add("a", `Claude'a ulaşamadım: ${esc(String(e.message || e).slice(0, 160))}`); }
+  } catch (e) { st.msgs.pop(); busy = false; await clFail(e, q); }
   busy = false;
 }
 
 const HOOKS = [], ACTS = {}, EXTRA = [], OPENF = [];
+ACTS.clre = () => { CLD.until = 0; CLD.told = 0; add("a", "Tamam, bir sonraki soruda Claude'u yeniden deneyeceğim."); };
 /* ---------- Ayarlar → Cyra (açılır bölüm) ---------- */
 const setAv = k => { st.av = +k; AV = avUrl(st.av); save(); document.querySelectorAll("#cyra .cyavi, #cyNow img").forEach(i => { i.src = AV; }); drawSet(); };
 const applyHide = () => { root.classList.toggle("cyoff", !!st.hide); if (st.hide && !pan.hidden) open(false); };
@@ -283,5 +295,5 @@ document.addEventListener("keydown", e => {
 window.addEventListener("hashchange", () => { if (!pan.hidden) drawChips(); });
 applyHide(); drawSet(); root.querySelector(".cyclb")?.classList.toggle("on", !!st.cl); if (st.open && !st.hide) open(true);
 PA.cyra = { open: () => open(true), ask: q => { open(true); add("u", q); answer(q); },
-  k: { st, save, add, answer, open, root, pan, inp, TABS, cur, STORY, ageY, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr, findTab, coinOf, LAST: null } };
+  k: { clOff, clFail, st, save, add, answer, open, root, pan, inp, TABS, cur, STORY, ageY, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr, findTab, coinOf, LAST: null } };
 })();

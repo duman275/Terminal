@@ -7,14 +7,14 @@
 const K = PA.cyra?.k; if (!K) return;
 const { $, esc } = PA; const st = K.st, norm = K.norm;
 if (st.agent == null) st.agent = true;
-st.mem = Array.isArray(st.mem) ? st.mem.slice(-80) : [];
+st.mem = Array.isArray(st.mem) ? st.mem.slice(-300) : [];
 const nm = () => st.name ? ", " + esc(st.name) : "";
 const strip = h => String(h || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/[ \t]+/g, " ").trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- kalıcı hafıza ---------- */
 const memAdd = t => { t = String(t || "").replace(/\s+/g, " ").trim().slice(0, 300); if (!t) return false; const n = norm(t);
-  if (st.mem.some(m => norm(m.t) === n)) return true; st.mem.push({ t, at: Date.now() }); st.mem = st.mem.slice(-80); K.save(); K.drawSet(); return true; };
+  if (st.mem.some(m => norm(m.t) === n)) return true; st.mem.push({ t, at: Date.now() }); st.mem = st.mem.slice(-300); K.save(); K.drawSet(); return true; };
 const memDel = t => { const n = norm(String(t || "")); const b = st.mem.length; st.mem = st.mem.filter((m, i) => !(String(i) === String(t) || (n.length > 2 && norm(m.t).includes(n)))); K.save(); K.drawSet(); return b - st.mem.length; };
 
 /* ---------- puan ekle / düzelt (Metric: toplam = başlangıç + haftalar; diğer airdroplar: points) ---------- */
@@ -23,7 +23,7 @@ const mTot = () => { const m = mST(); return (+m.baseTotal || 0) + (m.weeks || [
 const findAir = p => { const n = norm(p); return (PA.S.airdrops || []).find(a => norm(a.id || "") === n) || (PA.S.airdrops || []).find(a => n.length > 1 && (norm(a.name || "").includes(n) || n.includes(norm(a.name || "~")) || n.includes(norm(a.id || "~")))); };
 function setPoints(project, amount, mode) {
   amount = +amount; if (!isFinite(amount)) return { hata: "geçersiz miktar" };
-  const isM = /metric/.test(norm(project)); const a = findAir(project);
+  const isM = /metri[ck]/.test(norm(project)); const a = findAir(project);
   if (!isM && !a) return { hata: "bu adda bir airdrop yok", mevcut: (PA.S.airdrops || []).map(x => x.name) };
   let before, after, name;
   if (isM) { const m = mST(); before = mTot(); st.undo = { k: "metric", base: +m.baseTotal || 0 };
@@ -122,10 +122,13 @@ Kurallar:
 - Kullanıcı uygulama içinde hazır aracı olmayan bir iş isterse (bir ayarı değiştir, bir düğmeye bas, bir filtreyi seç): gerekirse open_tab ile sekmeyi aç, ui_list ile ekrandaki denetimleri gör, ui_click / ui_fill ile yap. Yapamadığın şeyi yaptım deme.
 - Yanıtın sesli okunacak: yabancı adları olduğu gibi yaz (okunuşu uygulama düzeltir), kısaltma yığma.
 - EMİR VEREMEZSİN, pozisyon açıp kapatamazsın, para gönderemezsin; istenirse Panel'deki "Tek tuşla işlem" kartına yönlendir (open_tab panel). Kesin al/sat tavsiyesi verme; veriye dayalı görüşünü risklerle birlikte söyle.
+- Kullanıcı "X haberi çıkınca haber ver/öt" derse set_news_alert ile HABER alarmı kur (fiyat alarmı değil). "Şu fiyata gelirse alacağım/satacağım" gibi bir niyet söylerse add_plan ile planı kaydet. İşlem açmayı düşünüyorsa trade_check ile kontrol et ve uyarıları dürüstçe söyle; alışkanlıkları için trade_habits, haftalık karne için weekly_report, terim açıklaması için explain_term.
+- Kullanıcıyı tanı ve ihtiyacını o söylemeden sez: aşağıdaki profil ve hafızadan yararlan, ama bunu her yanıtta tekrar etme; yeri gelince doğal biçimde kullan.
 - Önceki konuşmayı ve hafızayı dikkate al; bağlamı koparma, kullanıcı "o", "bunu", "az önceki" derse neyi kastettiğini konuşmadan çıkar.
 Şu an: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · açık sekme: ${K.cur()}.
 Kalıcı hafızan (kullanıcı hakkında bildiklerin):
-${st.mem.length ? st.mem.map(m => "- " + m.t).join("\n") : "(henüz boş)"}
+${st.mem.length ? st.mem.slice(-120).map(m => "- " + m.t).join("\n") : "(henüz boş)"}
+${(K.SYS || []).map(f => { try { return f() || ""; } catch { return ""; } }).filter(Boolean).join("\n")}
 Sekmeler:
 ${tabs}`; };
 /* konuşma bağlamı: ekrandaki son mesajlar (yerel yanıtlar dahil), sırayla kullanıcı/yardımcı */
@@ -141,7 +144,7 @@ async function ask(q) {
   try { const h = history(); const last = h[h.length - 1]; const msgs = last && last.role === "user" ? h : [...h, { role: "user", content: q }];
     const { text } = await PA.claudeTools({ system: sysPrompt(), messages: msgs, tools: [...TOOLS, ...(K.XT?.tools || [])], run, std: STD, web: true, effort: st.deep ? "medium" : "low", onStatus: status });
     st.msgs.pop(); K.add("a", fmt(text || "Tamam.") + (done.includes("undo") ? ` ${K.act("Geri al", "undo:1")}` : "") + `<div class="sub cysm">Claude ile yanıtlandı</div>`);
-  } catch (e) { st.msgs.pop(); K.add("a", `Claude'a ulaşamadım${nm()}: ${esc(String(e.message || e).slice(0, 160))}`); }
+  } catch (e) { st.msgs.pop(); busy = false; if (K.clFail) await K.clFail(e, q); else K.add("a", `Claude'a şu an ulaşamadım${nm()}.`); }
   busy = false;
 }
 
@@ -153,7 +156,7 @@ K.HOOKS.push(async (q, n, local) => {
   const c = parseCmp(q, n); if (c) { K.add("a", `<span class="sub">karşılaştırıyorum…</span>`); const r = await doCompare(c.coins, c.tf); st.msgs.pop(); K.add("a", r.tamam ? cmpMsg(r) : "Karşılaştırmak için en az iki coin söyle (ör. <i>btc ile eth karşılaştır</i>)."); return true; }
   { const m = n.match(/^(.{2,30}?)(?:'?(?:ten|tan|den|dan|te|ta|de|da))?\s+(?:bugun |bu hafta |az once |simdi )?([\d.,]+)\s*puan(?:\s+daha)?\s+(kazandim|aldim|geldi|topladim|ekle|ekler misin|yazildi|verdiler)$/);
     if (m) { const amt = PA.parseNum ? PA.parseNum(m[2]) : +m[2].replace(",", "."); const r = setPoints(m[1], amt, "add"); if (r.tamam) { K.add("a", `Tebrikler! ` + ptsMsg(r)); return true; } } }
-  if (local || !st.agent || !PA.claudeReady?.()) return false;
+  if (local || !st.agent || !PA.claudeReady?.() || K.clOff?.()) return false;
   await ask(q); return true;
 });
 
@@ -163,17 +166,33 @@ if (form && SR) {
   const b = document.createElement("button"); b.type = "button"; b.className = "btn cymic"; b.title = "Sesli komut: dokun ve konuş"; b.setAttribute("aria-label", "Sesli komut"); b.textContent = "🎤";
   form.insertBefore(b, form.querySelector("button[type=submit]"));
   const setOn = v => { listening = v; b.classList.toggle("on", v); b.textContent = v ? "■" : "🎤"; if (K.inp) K.inp.placeholder = v ? "Dinliyorum… konuş" : "Sor ya da söyle: btc ile eth karşılaştır…"; };
-  b.addEventListener("click", () => {
+  /* eller serbest sohbet: Cyra yanıtını bitirince mikrofon kendiliğinden yeniden açılır */
+  let HF = false, ansAt = 0, empty = 0, hfTok = 0;
+  const h = document.createElement("button"); h.type = "button"; h.className = "btn cymic cyhf"; h.title = "Eller serbest sohbet: Cyra yanıtlayınca yeniden dinler. Bitirmek için \"tamam Cyra\" de ya da düğmeye dokun."; h.setAttribute("aria-label", "Eller serbest sohbet"); h.textContent = "🎧";
+  form.insertBefore(h, b);
+  const A0 = K.after; K.after = async (f, t) => { try { await A0?.(f, t); } finally { ansAt = Date.now(); } };
+  const STOPW = /^(tamam|tamam cyra|tamamdir|yeter|yeterli|kapat|dur|sus|bu kadar|sohbeti bitir|gorusuruz|tesekkurler bu kadar|hosca kal)$/;
+  const hfSet = (v, why) => { HF = v; hfTok++; h.classList.toggle("on", v); h.textContent = v ? "■" : "🎧"; if (!v) { try { rec?.abort(); } catch { } if (why) K.add("a", `<span class="sub">${why}</span>`); } };
+  const hfNext = async t0 => { const tok = hfTok; for (let k = 0; k < 480 && HF && tok === hfTok && ansAt < t0; k++) await new Promise(r => setTimeout(r, 250));
+    await new Promise(r => setTimeout(r, 700)); for (let k = 0; k < 1200 && HF && tok === hfTok && PA.cyraSpeaking?.(); k++) await new Promise(r => setTimeout(r, 250));
+    if (HF && tok === hfTok && !listening) { await new Promise(r => setTimeout(r, 350)); if (HF && tok === hfTok) listen(); } };
+  h.addEventListener("click", () => { if (HF) { hfSet(false, "Eller serbest sohbeti kapattım."); return; } try { PA.cyraStop?.(); } catch { } empty = 0; hfSet(true); K.add("a", `Dinliyorum${st.name ? " " + esc(st.name) : ""}; konuş, ben yanıtlayınca yeniden dinlerim. <span class="sub">Bitirmek için "tamam Cyra" de ya da 🎧 düğmesine dokun.</span>`); listen(); });
+  K.HF = { on: () => HF, set: hfSet };
+  const listen = () => {
     if (listening) { try { rec?.stop(); } catch { } return; }
-    try { PA.cyraStop?.(); K.prime?.(""); } catch { }
+    try { if (!HF) PA.cyraStop?.(); K.prime?.(""); } catch { }
     try { rec = new SR(); rec.lang = "tr-TR"; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false; let fin = "";
       rec.onresult = e => { let t = ""; for (const r of e.results) t += r[0].transcript; if (K.inp) K.inp.value = t; if (e.results[e.results.length - 1].isFinal) fin = t; };
-      rec.onerror = e => { setOn(false); const er = e.error; if (er === "no-speech" || er === "aborted") return;
+      rec.onerror = e => { setOn(false); const er = e.error; if (HF && (er === "not-allowed" || er === "service-not-allowed" || er === "network")) hfSet(false); if (er === "no-speech" || er === "aborted") return;
         K.add("a", `<span class="sub">${er === "not-allowed" || er === "service-not-allowed" ? "Mikrofon izni verilmedi: tarayıcının adres çubuğundaki kilit simgesinden bu site için mikrofona izin ver." : er === "network" ? "Konuşma tanıma için internet gerekiyor; bağlantıyı kontrol et." : "Sesi anlayamadım (" + esc(er) + "); tekrar dener misin?"}</span>`); };
-      rec.onend = () => { setOn(false); const t = (fin || K.inp?.value || "").trim(); if (t && K.inp) { K.inp.value = t; form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); } };
+      rec.onend = () => { setOn(false); const t = (fin || K.inp?.value || "").trim();
+        if (HF) { if (!t) { if (++empty >= 2) hfSet(false, "Bir süredir ses duymadım; eller serbest sohbeti kapattım. Yeniden başlatmak için 🎧 düğmesine dokun."); else hfNext(0); return; }
+          empty = 0; if (STOPW.test(K.norm(t).replace(/[.,!?]/g, "").trim())) { if (K.inp) K.inp.value = ""; hfSet(false, "Tamam, sohbeti kapattım. Ne zaman istersen buradayım."); return; } }
+        if (t && K.inp) { const t0 = Date.now(); K.inp.value = t; form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); if (HF) hfNext(t0); } };
       rec.start(); setOn(true); try { navigator.vibrate?.(10); } catch { }
-    } catch (e) { setOn(false); K.add("a", `<span class="sub">Bu tarayıcıda sesli komut başlatılamadı.</span>`); }
-  });
+    } catch (e) { setOn(false); if (HF) hfSet(false); K.add("a", `<span class="sub">Bu tarayıcıda sesli komut başlatılamadı.</span>`); }
+  };
+  b.addEventListener("click", listen);
 }
 
 /* ---------- Ayarlar → Cyra: ajan + hafıza ---------- */

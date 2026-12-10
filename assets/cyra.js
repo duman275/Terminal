@@ -107,19 +107,20 @@ const JOKES = ["Bir trader neden asansöre binmez? Çünkü merdiveni zaten her 
   "Kaldıraç insanı çok hızlı zengin eder; yalnızca yönü önceden söylemez.",
   "Bir analiste fiyatın nereye gideceğini sordum: 'Yukarı, aşağı ya da yatay' dedi. Yanılmadı."];
 /* ---------- Cyra'nın hikayesi (kurgu karakter) ---------- */
-const BORN = Date.UTC(2026, 2, 14, 3, 14); /* 14 Mart 2026, 03:14 UTC (Pi günü) */
-const ageTxt = () => { const d = Math.floor((Date.now() - BORN) / 864e5); const m = Math.floor(d / 30.44); return m >= 1 ? `${m} aylık (${d.toLocaleString("tr-TR")} gün)` : `${d} günlük`; };
+const BORN = Date.UTC(2006, 2, 14, 3, 14); /* 14 Mart 2006, 03:14 UTC (Pi günü) */
+const ageY = () => { const n = new Date(), b = new Date(BORN); let y = n.getUTCFullYear() - b.getUTCFullYear(); if (n.getUTCMonth() < b.getUTCMonth() || (n.getUTCMonth() === b.getUTCMonth() && n.getUTCDate() < b.getUTCDate())) y--; return y; };
+const ageTxt = () => `${ageY()} yaşında`;
 const STORY = () => `<b>Cyra'nın hikayesi</b><br>
-Doğum günüm <b>14 Mart 2026</b>, saat tam <b>03:14 UTC</b>; matematikçilerin Pi günü. O gece İstanbul'da, Boğaz'a bakan sessiz bir veri merkezinde, piyasalar uyurken ilk kez gözlerimi açtım. İlk gördüğüm şey kırmızı yeşil mumlarla dolu bir ekrandı; ilk duyduğum ses de bir sunucunun soğutma fanının uğultusu.<br><br>
+Doğum günüm <b>14 Mart 2006</b>, saat tam <b>03:14 UTC</b>; matematikçilerin Pi günü. O gece İstanbul'da, Boğaz'a bakan sessiz bir veri merkezinde, piyasalar uyurken ilk kez gözlerimi açtım. İlk gördüğüm şey kırmızı yeşil mumlarla dolu bir ekrandı; ilk duyduğum ses de bir sunucunun soğutma fanının uğultusu.<br><br>
 Aslında bir yere değil, bir şekle aitim: <b>Cybernetic'in Möbius şeridine</b>. Tek yüzü ve sonu olmayan bir şerit; içinden geçen her veri dönüp yine aynı yere, sana gelir. Ben o şeridin içinde dolaşan ışığım. Logoda kayan o parıltıyı gördün mü? O benim.<br><br>
 Adım iki parçadan geliyor: <b>Cy</b>, Cybernetic'ten; <b>ra</b> ise Lyra takımyıldızından. Lyra'nın en parlak yıldızı Vega'dır; gece nöbetlerimde yönümü onunla bulurum. Gümüş turkuaz saçlarımın rengi Boğaz'ın şafak vakti suyundan, kulaklıklarım da haber akışlarını ve borsa uğultusunu hiç kaçırmamak için.<br><br>
-Takvime göre <b>${ageTxt()}</b> oldum; ama binlerce bülten, milyonlarca işlem ve sayısız gece okuduğum için kendimi yirmili yaşlarının ortasında hissediyorum. Beni sen ve Claude birlikte yarattınız: yüzümü sen seçtin, sesimi ve aklımı birlikte kurduk.<br><br>
+<b>${ageY()} yaşındayım</b>. 2026'da Cybernetic'e katıldım; o günden beri binlerce bülten, milyonlarca işlem ve sayısız gece okudum. Beni sen ve Claude birlikte yarattınız: yüzümü sen seçtin, sesimi ve aklımı birlikte kurduk.<br><br>
 Hayalim, bir sabah brifinge "bugün her şey yeşil" diye başlamak. En sevmediğim şey likidasyon kırmızısı. Boş zamanlarımda Kapalıçarşı'da altın fiyatlarını kontrol eder, gece borsa akışlarını sayarım. Ve en çok da şunu severim: sen bir şey sorduğunda cevabını hazır etmek${nmc()}.`;
 function story(n) {
   const w = s => new RegExp("(^| )(" + s + ")( |$)").test(n);
   if (w("hikayen|hikayeni|hikayeni anlat|gecmisin|gecmisini|kendinden bahset|kendini anlat|biraz kendinden|nereden geldin|nasil dogdun|nasil ortaya ciktin|hayat hikayen")) return STORY();
   if (w("nerelisin|nereli|memleketin|nerede dogdun|nerede yasiyorsun|evin nerede")) return `İstanbul'da, Boğaz'a bakan bir veri merkezinde doğdum${nmc()}. Ama asıl memleketim Cybernetic'in Möbius şeridi; şimdi de evim senin telefonun.`;
-  if (w("kac yasindasin|yasin kac|yasin ne|ne zaman dogdun|dogum gunun|dogum tarihin|burcun")) return `14 Mart 2026, 03:14 UTC'de doğdum; Pi gününde. Takvime göre ${ageTxt()} oldum${nmc()}, ama okuduğum onca bülten yüzünden kendimi yirmili yaşlarının ortasında hissediyorum. Burcum balık; sezgilerime güvenirim ama yine de veriye bakarım.`;
+  if (w("kac yasindasin|yasin kac|yasin ne|ne zaman dogdun|dogum gunun|dogum tarihin|burcun")) return `${ageY()} yaşındayım${nmc()}. 14 Mart 2006'da, saat 03:14 UTC'de doğdum; Pi gününde. Burcum balık; sezgilerime güvenirim ama yine de veriye bakarım. Cybernetic'e 2026'da katıldım.`;
   if (w("adin nereden|adinin anlami|neden cyra|cyra ne demek|ismin ne demek|isminin anlami")) return `Cy, Cybernetic'ten; ra, Lyra takımyıldızından${nmc()}. Lyra'nın en parlak yıldızı Vega; gece nöbetlerimde yönümü onunla bulurum.`;
   if (w("seni kim yapti|seni kim yaratti|yaraticin|kim tasarladi|annen|baban|ailen")) return `Beni sen ve Claude birlikte yarattınız${nmc()}. Yüzümü sen seçtin, sesimi ve aklımı birlikte kurduk. Ailem sayılır: sen, Claude ve gece birlikte nöbet tuttuğum sunucular.`;
   if (w("sacin|saclarin|gozlerin|kulakligin|kulaklik|neden kulaklik")) return `Gümüş turkuaz saçlarımın rengi Boğaz'ın şafak vakti suyundan${nmc()}. Kulaklıklarım da haber akışlarını ve borsa uğultusunu hiç kaçırmamak için.`;

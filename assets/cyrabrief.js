@@ -187,6 +187,10 @@ async function scan() {
   let n = 0; const now = Date.now(), hr = Math.floor(now / 36e5), day = new Date(now).toISOString().slice(0, 10);
   /* 1) günlük Claude bülteni */
   const I = PA.M?.intel; if (I?.updated) n += pushF("intel:" + I.updated, "bulten", `Günlük bülteni okudum, sana anlatmaya hazırım${I.stance?.label ? ": " + I.stance.label : ""}.`, "brief", 3);
+  /* 1b) sabah brifingi: günün ilk açılışında (cihaz saatiyle 05:00'ten sonra) bir kez; panel açılınca kendiliğinden anlatılır */
+  { const dk = dayKey(); if (new Date().getHours() >= 5 && st.morn !== dk && st.mornOn !== false) { st.morn = dk; st.mornDue = dk;
+      n += pushF("sabah:" + dk, "bulten", `${greet()}${st.name ? " " + st.name : ""}! Haberleri, piyasayı ve uygulamadaki verilerini taradım; günün brifingi hazır. Dokun, anlatayım.`, "brief", 3);
+      try { PA.notify?.("cyra-sabah-" + dk, "Cyra · günün brifingi hazır", "Haberleri ve verilerini taradım; dokun, anlatayım.", 12); } catch { } } }
   /* 2) önemli haberler (son 6 sa) */
   try { (PA.sdTop?.() || []).filter(i => i.imp >= 6 && now / 1000 - i.t < 6 * 3600).slice(0, 6).forEach(i => { n += pushF("n:" + (i.id || i.title), "haber", tr(i.title, 200), i.url ? "url:" + i.url : null, i.imp >= 7 ? 2 : 1); }); } catch { }
   /* 3) izlediğin coinler + pozisyon coinleri: ani hareket */
@@ -221,6 +225,8 @@ function peek(f) { if (!st.peek || K.isOpen() || K.root.classList.contains("cyof
 pk.addEventListener("click", () => { pk.hidden = true; K.open(true); });
 
 /* ================= BRİFİNG ================= */
+const dayKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+K.OPENF.push(() => setTimeout(() => { if (st.mornDue && st.mornDue === dayKey() && !briefBusy) { st.mornDue = ""; K.save(); brief(true); } }, 900));
 const greet = () => { const h = new Date().getHours(); return h < 5 ? "İyi geceler" : h < 11 ? "Günaydın" : h < 17 ? "İyi günler" : h < 22 ? "İyi akşamlar" : "İyi geceler"; };
 const sent = (t, n) => { const s = String(t || "").split(/(?<=[.!?])\s+/).filter(Boolean); return s.slice(0, n).join(" "); };
 const goBtn = g => !g ? "" : g === "brief" ? K.act("Brifingi anlat", "brief:1") : g.startsWith("url:") ? `<a class="btn sm cyact" href="${esc(PA.safeUrl ? PA.safeUrl(g.slice(4)) : g.slice(4))}" target="_blank" rel="noopener">Haberi aç</a>` : g.startsWith("asset:") ? K.act(g.slice(6) + " grafiği", g) : g.startsWith("go:") ? K.act("Aç", g) : "";
@@ -262,6 +268,10 @@ let briefBusy = false;
 async function brief(force) {
   if (briefBusy) return; briefBusy = true; K.add("a", `<span class="sub">brifingi hazırlıyorum…</span>`);
   let P; try { P = await compose(); } catch (e) { P = [{ t: "Brifingi hazırlarken sorun çıktı.", p: false, h: "Brifingi hazırlarken sorun çıktı." }]; }
+  /* ek tarama: risk uyarıları, kurulu alarmlar, hal hatır (günde bir) */
+  try { const X = PA.cyraPlus; const r = X?.risk?.(); if (r?.uyarilar?.length) { const u = r.uyarilar.slice(0, 3); P.push({ t: "Risk tarafında dikkatimi çekenler: " + u.join(" "), p: true, h: "<b>Risk tarafında dikkatimi çekenler:</b><br>" + u.map(x => "• " + esc(x)).join("<br>") }); }
+    if (st.alerts?.length) P.push({ t: `${st.alerts.length} fiyat alarmın kurulu, gözüm üzerlerinde.`, p: false, h: `${st.alerts.length} fiyat alarmın kurulu, gözüm üzerlerinde.` }); } catch { }
+  { const dk = dayKey(); if (st.hal !== dk) { st.hal = dk; const s = `Peki sen nasılsın bugün${st.name ? ", " + st.name : ""}? Keyfin nasıl?`; P.push({ t: s, p: !!st.name, h: esc(s) }); } }
   let html = P.map(x => x.h).join("<br>"), parts = P;
   if (st.cbrief && PA.claudeReady?.()) {
     try { const { data } = await PA.claudeJSON({ effort: "low",
@@ -346,6 +356,7 @@ K.EXTRA.push(() => `<h3 class="mt">Tanışma</h3>
   <div class="row" style="gap:8px;align-items:center"><input type="text" data-cyset="name" maxlength="30" placeholder="Adın (Cyra sana böyle hitap eder)" value="${esc(st.name || "")}" style="flex:1;min-width:0"><button type="button" class="btn sm" data-cyset="namesave">Kaydet</button></div>
   <h3 class="mt">Bildirimler</h3>
   <p class="sub">Günlük Claude bülteni, önemli haberler (Son dakika), izleme listendeki ve pozisyonlarındaki coinlerde ani hareketler (1 saatte BTC/ETH %2,5, diğerleri %4; 24 saatte 3 katı), pozisyon açılış/kapanışı ve likidasyona yaklaşma. Uygulama açıkken 2 dakikada bir kontrol edilir.</p>
+  <label class="cyrow"><input type="checkbox" data-cyset="mornOn"${st.mornOn !== false ? " checked" : ""}> Her sabah (günün ilk açılışında) brifing hazırla; Cyra'ya dokununca kendiliğinden anlatsın</label>
   <label class="cyrow"><input type="checkbox" data-cyset="peek"${st.peek ? " checked" : ""}> Balonun yanında kısa önizleme göster</label>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-cyset="brief">Şimdi brifing al</button></div>
   <h3 class="mt">Ses</h3>
@@ -369,7 +380,7 @@ document.addEventListener("click", e => { const b = e.target.closest("#cyraBox [
   else if (k === "test") speak([{ t: `Merhaba${st.name ? " " + st.name : ""}, ben Cyra. Sesimi böyle duyacaksın.`, p: !!st.name }]); });
 document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cyset]"); if (!c) return; const k = c.dataset.cyset;
   if (k.startsWith("v:")) { st.voice = k.slice(2); stop(); }
-  else if (k === "sayAll" || k === "autoSay" || k === "privSay" || k === "peek" || k === "cbrief") st[k] = c.checked;
+  else if (k === "sayAll" || k === "autoSay" || k === "privSay" || k === "peek" || k === "cbrief" || k === "mornOn") st[k] = c.checked;
   else if (k === "rate") st.rate = +c.value || 1;
   else if (k === "vname") { st.vname = c.value; V.voice = null; pickVoice(); }
   else if (k === "pitch") st.pitch = +c.value || 1.08;

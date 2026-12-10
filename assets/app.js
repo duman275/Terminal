@@ -261,6 +261,18 @@ $("#imp").onchange = async e => { const f = e.target.files[0]; if (!f) return;
 $("#reset").onclick = e => { const b = e.target; if (!b.dataset.confirm) { b.dataset.confirm = 1; b.textContent = "Tüm veriler silinsin mi? Tekrar tıkla"; return; }
   const fresh = PA.defaultState(); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, fresh); save(); applyTheme(); b.textContent = "Sıfırla"; delete b.dataset.confirm; render(); };
 
+/* ---- Önbelleği temizle: yalnızca yeniden indirilebilen veriler (kişisel veri, ayar, bot, işlem anahtarı kalır) ---- */
+const JUNK = /^(pa-coinimg|pa-tr$|pa-logo-miss|pa-i18n|pa-mt-hist|pa-rialto-lb|pa-gn-bg|portfoy-asistani-live$)/;
+const junkKeys = () => { try { return Object.keys(localStorage).filter(k => JUNK.test(k) || (k === "portfoy-asistani-v1" && localStorage.getItem("portfoy-asistani-v2"))); } catch { return []; } };
+async function cacheInfo() { const el = $("#clrInfo"); if (!el) return; let b = 0; for (const k of junkKeys()) b += (k.length + (localStorage.getItem(k) || "").length) * 2;
+  let sw = 0; try { const e = await navigator.storage?.estimate?.(); sw = e?.usageDetails?.caches || 0; } catch { }
+  el.textContent = `önbellek ~${PA.num((b + sw) / 1048576, 1)} MB`; }
+if ($("#clrCache")) { $("#clrCache").onclick = async () => { const ks = junkKeys(); ks.forEach(k => { try { localStorage.removeItem(k); } catch { } });
+    try { document.cookie.split(";").forEach(c => { const n = c.split("=")[0].trim(); if (n) document.cookie = n + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"; }); } catch { }
+    try { for (const k of await caches.keys()) await caches.delete(k); } catch { }
+    PA.toast(`Önbellek temizlendi (${ks.length} kayıt)`); setTimeout(() => location.reload(), 900); };
+  document.addEventListener("click", e => { if (e.target.closest('[data-tab="ayar"]')) setTimeout(cacheInfo, 300); }); setTimeout(cacheInfo, 3000); }
+
 /* ---- Sürüm kontrolü: yeni sürüm yayınlanınca uyar, bir kez kendiliğinden yenile ---- */
 const MY_V = +document.querySelector('meta[name="app-version"]')?.content || 0;
 async function hardReload() {

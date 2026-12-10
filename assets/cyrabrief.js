@@ -36,24 +36,37 @@ const sayNorm = t => String(t)
 const chunks = (t, max) => { const out = []; for (const sen of sayNorm(t).split(/(?<=[.!?…])\s+/)) { let s = sen.trim(); if (!s) continue;
   while (s.length > max) { let i = s.lastIndexOf(", ", max); if (i < 40) i = s.lastIndexOf(" ", max); if (i < 20) i = max; out.push(s.slice(0, i + 1).trim()); s = s.slice(i + 1).trim(); }
   if (s) out.push(s); } return out; };
-const ui = () => { K.root.classList.toggle("cyspeak", V.on); const b = K.root.querySelector("[data-cy=\"stop\"]"); if (b) b.hidden = !V.on; };
+/* alttaki mini oynatıcı: panel küçültülünce Cyra konuşmaya devam eder, sekmeler gezilebilir */
+const mini = document.createElement("div"); mini.className = "cymini"; mini.hidden = true;
+mini.innerHTML = `<button type="button" class="cymx" data-cym="up" aria-label="Cyra'yı büyüt"><img class="cyavi" src="${esc(K.root.querySelector(".cyavi")?.src || "icons/brand/cyra-3.jpg")}" alt="" width="30" height="30"><span class="cymt"><b>Cyra anlatıyor</b><span class="cymc"></span></span></button><button type="button" class="btn sm" data-cym="pp" aria-label="Duraklat">⏸</button><button type="button" class="btn sm" data-cym="st" aria-label="Sesi durdur">⏹</button>`;
+K.root.insertBefore(mini, K.root.querySelector(".cyfab"));
+const ui = () => { K.root.classList.toggle("cyspeak", V.on); const b = K.root.querySelector("[data-cy=\"stop\"]"); if (b) b.hidden = !V.on;
+  mini.hidden = !V.on || K.isOpen(); if (!V.on) V.paused = false;
+  const im = mini.querySelector(".cyavi"), fa = K.root.querySelector(".cyfab .cyavi"); if (im && fa && im.src !== fa.src) im.src = fa.src;
+  mini.querySelector(".cymc").textContent = V.cur || ""; const pp = mini.querySelector('[data-cym="pp"]'); pp.textContent = V.paused ? "▶" : "⏸"; pp.setAttribute("aria-label", V.paused ? "Devam et" : "Duraklat"); };
+const pause = v => { V.paused = v; try { if (v) { V.au?.pause(); V.ss?.pause(); } else { if (V.au?.src && st.voice === "arka") V.au.play().catch(() => { }); V.ss?.resume(); } } catch { }
+  try { navigator.mediaSession.playbackState = v ? "paused" : "playing"; } catch { } ui(); };
+mini.addEventListener("click", e => { const k = e.target.closest("[data-cym]")?.dataset.cym; if (k === "up") K.open(true); else if (k === "pp") pause(!V.paused); else if (k === "st") stop(); });
+K.root.addEventListener("cytoggle", ui); setInterval(() => { if (V.on) ui(); }, 1500);
+/* panel açıkken sekme gezinmesine dokunulursa Cyra alta iner (konuşma sürer) */
+document.addEventListener("click", e => { if (!K.isOpen() || K.root.contains(e.target)) return; if (e.target.closest("#botNav, #tabs, #tabSheet, nav, .side")) { K.open(false); ui(); } }, true);
 const media = on => { try { if (!("mediaSession" in navigator)) return; if (!on) { navigator.mediaSession.playbackState = "none"; return; }
   navigator.mediaSession.metadata = new MediaMetadata({ title: "Cyra · brifing", artist: "Cybernetic", artwork: [{ src: K.root.querySelector(".cyavi")?.src || "icons/brand/cyra-3.jpg", sizes: "192x192", type: "image/jpeg" }] });
   navigator.mediaSession.playbackState = "playing";
-  navigator.mediaSession.setActionHandler("pause", () => { V.au?.pause(); V.ss?.pause(); navigator.mediaSession.playbackState = "paused"; });
-  navigator.mediaSession.setActionHandler("play", () => { V.au?.play().catch(() => { }); V.ss?.resume(); navigator.mediaSession.playbackState = "playing"; });
+  navigator.mediaSession.setActionHandler("pause", () => pause(true));
+  navigator.mediaSession.setActionHandler("play", () => pause(false));
   navigator.mediaSession.setActionHandler("stop", stop); } catch { } };
-function stop() { V.q = []; V.on = false; try { V.ss?.cancel(); } catch { } if (V.au) { V.au.pause(); V.au.removeAttribute("src"); } media(false); ui(); }
+function stop() { V.q = []; V.on = false; V.cur = ""; try { V.ss?.cancel(); } catch { } if (V.au) { V.au.pause(); V.au.removeAttribute("src"); } media(false); ui(); }
 const ttsUrl = t => "https://translate.google.com/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&ttsspeed=" + (st.rate > 1.05 ? "1" : "1") + "&q=" + encodeURIComponent(t);
 function nextArka() {
   const t = V.q.shift(); if (!t) { stop(); return; }
   if (!V.au) { V.au = new Audio(); V.au.preload = "auto"; V.au.addEventListener("ended", () => V.on && nextArka()); V.au.addEventListener("error", () => { if (!V.on) return; /* Google sesi alınamazsa kalan kısmı cihaz sesiyle oku */ const rest = [V.cur, ...V.q]; V.q = []; sayCihaz(rest.join(" ")); }); }
-  V.cur = t; V.au.src = ttsUrl(t); V.au.playbackRate = st.rate || 1; V.au.play().catch(() => { const rest = [t, ...V.q]; V.q = []; sayCihaz(rest.join(" ")); });
+  V.cur = t; ui(); V.au.src = ttsUrl(t); V.au.playbackRate = st.rate || 1; V.au.play().catch(() => { const rest = [t, ...V.q]; V.q = []; sayCihaz(rest.join(" ")); });
 }
 function sayCihaz(text) {
   if (!V.ss) { stop(); PA.toast?.("Bu tarayıcıda sesli okuma yok"); return; }
   V.ss.cancel(); const parts = chunks(text, 180); if (!parts.length) { stop(); return; } V.on = true; ui(); media(true);
-  parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = "tr-TR"; if (V.voice || pickVoice()) u.voice = V.voice; u.rate = st.rate || 1; u.pitch = 1.05;
+  parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = "tr-TR"; if (V.voice || pickVoice()) u.voice = V.voice; u.rate = st.rate || 1; u.pitch = 1.05; u.onstart = () => { V.cur = p; ui(); };
     if (i === parts.length - 1) u.onend = () => { V.on = false; media(false); ui(); }; u.onerror = () => { if (i === parts.length - 1) { V.on = false; ui(); } }; V.ss.speak(u); });
 }
 /* parts: [{t, p}] (p = kişisel); ya da düz metin */

@@ -57,7 +57,7 @@ const goTab = (t, sel) => { PA.go(t); if (sel) setTimeout(() => { const el = $(s
 const root = document.createElement("div"); root.id = "cyra";
 root.innerHTML = `<button type="button" class="cyfab" aria-label="Cyra yardımcıyı aç" title="Cyra · yardımcı (kısayol: ?)"><img class="cyavi" src="${AV}" alt="" width="32" height="32"><span class="cyfn">Cyra</span></button>
 <div class="cypan" role="dialog" aria-label="Cyra yardımcı" hidden>
-  <div class="cyhd"><img class="cyavi" src="${AV}" alt="" width="28" height="28"><b>Cyra</b><span class="sub">yardımcın</span><span style="flex:1"></span><button type="button" class="btn sm cyclb" data-cy="cl" title="Açıkken her soru doğrudan Claude'a gider">✦ Claude</button><button type="button" class="btn sm" data-cy="clear" title="Konuşmayı temizle">Temizle</button><button type="button" class="btn sm" data-cy="close" aria-label="Küçült">✕</button></div>
+  <div class="cyhd"><img class="cyavi" src="${AV}" alt="" width="28" height="28"><b>Cyra</b><span class="sub">yardımcın</span><span style="flex:1"></span><button type="button" class="btn sm cyclb" data-cy="cl" title="Açıkken her soru doğrudan Claude'a gider">✦ Claude</button><button type="button" class="btn sm" data-cy="clear" title="Konuşmayı temizle">Temizle</button><button type="button" class="btn sm" data-cy="close" aria-label="Alta al" title="Alta al: konuşma sürer, sekmeleri gezebilirsin">▾</button></div>
   <div class="cymsg" aria-live="polite"></div>
   <div class="cychips"></div>
   <form class="cyin"><input type="text" autocomplete="off" placeholder="Sor ya da yaz: btc fiyatı, altın, pozisyonlarım…" aria-label="Cyra'ya yaz"><button class="btn" type="submit">Gönder</button></form>
@@ -73,7 +73,7 @@ const act = (lbl, a) => `<button type="button" class="btn sm cyact" data-cya="${
 const drawChips = () => { const t = cur();
   const c = [["Bu sekme ne?", "bu sekme"], ["Rehber", "rehber"], ["Kısayollar", "kısayollar"], ["BTC fiyatı", "btc fiyatı"], ["Pozisyonlarım", "pozisyonlarım"], ["Tek tuşla işlem", "işlem aç"], ["Altın", "altın"], ["Ara", "ara"], ["Claude'a sor", "cyipucu"], ["Önbelleği temizle", "önbelleği temizle"], ["Yedek al", "yedek"]];
   chips.innerHTML = c.map(([l, q]) => `<button type="button" class="cychip" data-cyq="${esc(q)}">${esc(l)}</button>`).join("") + `<span class="sub cycur">şu an: ${esc(tabName(t))}</span>`; };
-const open = v => { st.open = v; pan.hidden = !v; root.classList.toggle("on", v); save(); if (v) { draw(); drawChips(); OPENF.forEach(f => f()); if (!matchMedia("(pointer:coarse)").matches) setTimeout(() => inp.focus({ preventScroll: true }), 50); } };
+const open = v => { st.open = v; pan.hidden = !v; root.classList.toggle("on", v); save(); root.dispatchEvent(new Event("cytoggle")); if (v) { draw(); drawChips(); OPENF.forEach(f => f()); if (!matchMedia("(pointer:coarse)").matches) setTimeout(() => inp.focus({ preventScroll: true }), 50); } };
 
 /* ---------- yerel komutlar ---------- */
 const findTab = n => { let best = null, sc = 0;

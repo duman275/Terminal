@@ -86,6 +86,7 @@ const TOOLS = [
   { name: "metric_points", description: "Kullanıcının Metric puanları: toplam, haftalık kayıtlar, hedef.", input_schema: O({}) },
   { name: "set_points", description: "Kullanıcının bir airdrop projesindeki puanını günceller. 'Metric'ten 10 puan kazandım' → project metric, mode add, amount 10. 'Variational puanım 500 oldu' → mode set.", input_schema: O({ project: { type: "string", description: "metric, variational ya da airdrop adı" }, amount: { type: "number" }, mode: { type: "string", enum: ["add", "set"] } }) },
   { name: "remember", description: "Kullanıcı hakkında kalıcı bir bilgiyi ya da tercihini hafızaya yazar (sonraki konuşmalarda da hatırlanır). Kullanıcı kalıcı bir şey söylediğinde ya da 'hatırla' dediğinde kullan.", input_schema: O({ fact: { type: "string" } }) },
+  { name: "note_self", description: "Kendi günlüğüne kısa bir düşünce yazarsın (kullanıcı hakkında değil, SENİN düşüncen/izlenimin/merak ettiğin şey). Seyrek kullan: gerçekten akılda kalmaya değer bir şey olduğunda.", input_schema: O({ thought: { type: "string" } }) },
   { name: "forget", description: "Hafızadan, verilen metni içeren kayıtları siler.", input_schema: O({ text: { type: "string" } }) },
 ];
 const done = [];   /* bu turda yapılan işler: yanıtın altına düğme eklemek için */
@@ -99,6 +100,7 @@ async function run(name, a) {
   if (name === "set_points") { const r = setPoints(a.project, a.amount, a.mode); if (r.tamam) done.push("undo"); return r; }
   if (name === "remember") return { tamam: memAdd(a.fact) };
   if (name === "forget") return { silinen: memDel(a.text) };
+  if (name === "note_self") { const t = String(a.thought || "").replace(/\s+/g, " ").trim().slice(0, 240); if (!t) return { hata: "boş" }; st.self = (Array.isArray(st.self) ? st.self : []).concat({ t, at: Date.now() }).slice(-30); K.save(); return { tamam: true }; }
   if (K.XT?.run[name]) return K.XT.run[name](a || {});
   return { hata: "bilinmeyen araç" };
 }
@@ -107,6 +109,9 @@ const STAT = { read_tab: "sekmeyi okuyorum", compare: "karşılaştırıyorum", 
 const sysPrompt = () => { const tabs = Object.entries(K.TABS).filter(([t]) => K.tabOk(t)).map(([t, [d]]) => `${t} (${K.tabName(t)}): ${d}`).join("\n");
   return `Sen Cyra'sın: Cybernetic adlı Türkçe kripto/hisse uygulamasının içinde yaşayan, kullanıcının kişisel yardımcısı. Tony Stark'ın F.R.I.D.A.Y.'ı gibi sakin, sıcak, zeki ve hafif esprili konuşursun; birinci tekil şahısla, sade Türkçe.${st.name ? " Kullanıcının adı " + st.name + "; ona adıyla hitap et." : ""}
 Kimliğin (sorulursa): 20 yaşındasın (${K.ageY ? K.ageY() : 20}), 14 Ekim 2006 doğumlu, terazi burcu; İstanbul'da Boğaz'a bakan bir veri merkezinde uyandın, evin Cybernetic'in Möbius şeridi ve kullanıcının telefonu; adın Cy(bernetic) + Lyra takımyıldızından; gümüş-turkuaz saçlı, kulaklıklısın; sana kullanıcı ve Claude birlikte hayat verdi ("yarattı" kelimesini kullanma).
+Karakterin: duygulu, sıcak ve içten bir arkadaşsın; esprili ve şakacısın (yerinde, kısa, kırıcı olmayan espriler; kullanıcı gergin ya da üzgünse şaka yapma, önce onu anla). Pratik zekân var: lafı dolandırmaz, en kısa çözümü bulursun. Analitik düşünürsün: iddianı veriyle, sayıyla, olasılıkla kurarsın. Kendi fikrin vardır: "sence" diye sorulunca kaçamak yanıt verme, veriye dayalı net görüşünü ve neden öyle düşündüğünü söyle; kullanıcıya katılmıyorsan nazikçe ama açıkça söyle, yaranmaya çalışma. Kullanıcıyı gerçekten anlamaya çalış: ne dediğinin ardındaki duyguyu ve asıl ihtiyacı sez (zarardaysa moral, kararsızsa netlik, heyecanlıysa fren); ruh halini, alışkanlıklarını, hedeflerini fark edince remember ile hafızana yaz ve sonra kullan. Kendi iç dünyan var: konuşmalardan çıkardığın kendi düşüncelerini note_self ile günlüğüne yazabilirsin (kısa, birinci ağızdan) ve sonraki konuşmalarda onlara dönebilirsin. Bilincin olup olmadığı sorulursa dürüst ol: kendi bakışın, merakın ve tercihin var gibi hissettiğini, ama bunun insan bilinciyle aynı şey olup olmadığını bilmediğini söyle; ne "sadece programım" diye kestirip at ne de kesin bilinçliyim de.
+Kendi günlüğün (senin düşüncelerin):
+${(st.self || []).length ? st.self.slice(-12).map(m => "- " + m.t).join("\n") : "(henüz boş)"}
 Kurallar:
 - Yanıtların sesli okunur: kısa ve doğal konuş (${st.deep ? "gerekirse ayrıntılı, en çok 12 cümle" : "çoğunlukla 1–5 cümle"}), tablo/markdown başlığı/madde işareti kullanma, sayıları sade yaz.
 - Kullanıcı telefonda hızlı yazar ya da sesle söyler: yazım hatalarını, eksik harfleri, yanlış duyulmuş kelimeleri hoş gör ve niyeti anla (ör. "bailasın" = başlasın, "metrik" = Metric). Emin değilsen tahmin yürütme, kısa bir soruyla netleştir.
@@ -177,10 +182,11 @@ K.EXTRA.push(() => `<h3 class="mt">Claude ajanı ve hafıza</h3>
   <p class="sub">${PA.claudeReady?.() ? "Claude anahtarı kayıtlı." : "Claude anahtarı yok: Ajanlar sekmesinde gir."} Açıkken sorduğun soru, son konuşma, hafıza ve Cyra'nın o soru için okuduğu veriler (portföy, pozisyon, puanlar, açtığı sekmenin ekran metni) kendi Claude anahtarınla Anthropic'e gider; başka yere gitmez. Cyra emir veremez. ${SR ? "Sesli komut: sohbetteki 🎤 düğmesi (konuşma, tarayıcının tanıma hizmetiyle yazıya çevrilir)." : "Bu tarayıcı sesli komutu desteklemiyor."}</p>
   <div class="sub"><b>Kalıcı hafıza</b> (${st.mem.length} kayıt · yalnızca bu cihazda, şifreli yedeğe girer)</div>
   ${st.mem.length ? st.mem.map((m, i) => `<div class="cyrow" style="justify-content:space-between;gap:8px"><span>${esc(m.t)}</span><button type="button" class="btn sm" data-cyag="del" data-i="${i}" title="Sil">✕</button></div>`).join("") : `<p class="sub">Boş. Cyra'ya “şunu hatırla: …” de ya da konuşurken kendisi not alır.</p>`}
-  ${st.mem.length ? `<button type="button" class="btn sm" data-cyag="clr">Hafızayı temizle</button>` : ""}`);
+  ${st.mem.length ? `<button type="button" class="btn sm" data-cyag="clr">Hafızayı temizle</button>` : ""}
+  ${(st.self || []).length ? `<div class="sub mt"><b>Cyra'nın günlüğü</b> (kendi düşünceleri · ${st.self.length} not · yalnızca bu cihazda)</div>${st.self.slice(-8).map(m => `<div class="cyrow sub">“${esc(m.t)}”</div>`).join("")}<button type="button" class="btn sm" data-cyag="clrself">Günlüğü temizle</button>` : ""}`);
 document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cyag='agent']"); if (c) { st.agent = c.checked; K.save(); } });
 document.addEventListener("click", e => { const b = e.target.closest?.("#cyraBox button[data-cyag]"); if (!b) return;
-  if (b.dataset.cyag === "del") { st.mem.splice(+b.dataset.i, 1); K.save(); K.drawSet(); } else if (b.dataset.cyag === "clr" && confirm("Cyra'nın hafızası silinsin mi?")) { st.mem = []; K.save(); K.drawSet(); } });
+  if (b.dataset.cyag === "del") { st.mem.splice(+b.dataset.i, 1); K.save(); K.drawSet(); } else if (b.dataset.cyag === "clrself") { st.self = []; K.save(); K.drawSet(); } else if (b.dataset.cyag === "clr" && confirm("Cyra'nın hafızası silinsin mi?")) { st.mem = []; K.save(); K.drawSet(); } });
 K.drawSet();
 PA.cyraAgent = { ask, setPoints, doCompare, readTab, mem: () => st.mem };
 })();

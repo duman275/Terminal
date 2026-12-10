@@ -21,7 +21,10 @@ const pxs = x => (x >= 1000 ? f2(x, 0) : x >= 1 ? f2(x, 2) : f2(x, 5)) + " $";
 
 /* ================= SES ================= */
 const V = { q: [], on: false, au: null, ss: window.speechSynthesis || null, voice: null };
-const pickVoice = () => { if (!V.ss) return null; const vs = V.ss.getVoices() || []; return V.voice = vs.find(v => /^tr(-|_|$)/i.test(v.lang) && /female|kadın|yelda|filiz|seda/i.test(v.name)) || vs.find(v => /^tr(-|_|$)/i.test(v.lang)) || null; };
+/* Cyra'nın sesi: kullanıcının seçtiği (st.vname) ya da cihazdaki en doğal Türkçe kadın sesi (doğal/çevrimiçi sesler önce) */
+const trVoices = () => { try { return (V.ss?.getVoices() || []).filter(v => /^tr(-|_|$)/i.test(v.lang)); } catch { return []; } };
+const vScore = v => (/natural|neural|online|enhanced|premium|geliştirilmiş|gelistirilmis/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 3 : 0) + (/female|kadın|yelda|filiz|seda|emel|aylin|zeynep/i.test(v.name) ? 2 : 0) + (/male|erkek|ahmet|cem|tolga/i.test(v.name) && !/female/i.test(v.name) ? -3 : 0) + (v.localService === false ? 1 : 0);
+const pickVoice = () => { if (!V.ss) return null; const vs = trVoices(); return V.voice = vs.find(v => v.name === st.vname) || [...vs].sort((a, b) => vScore(b) - vScore(a))[0] || null; };
 if (V.ss) { pickVoice(); V.ss.onvoiceschanged = pickVoice; }
 /* telaffuz: Türkçe ses motoru yabancı adları harf harf ya da yanlış okuyor; okunuşa göre yazılır. Kullanıcı "X'i Y diye oku" ile ekler (st.pron) */
 const PRON = { cyra: "Sayra", cybernetic: "Sayber netik", claude: "Klod", anthropic: "Antropik", bitcoin: "Bitkoin", btc: "Bitkoin", ethereum: "İteryum", eth: "İteryum", solana: "Solana", hyperliquid: "Haypır likuid", hype: "Hayp",
@@ -115,7 +118,9 @@ function sayCihaz(text) {
 function nextCihaz(g) {
   if (g !== V.gen || !V.on || V.paused) return;
   const p = V.sq.shift(); if (p == null) { V.on = false; V.cur = ""; media(false); ui(); return; }
-  const u = new SpeechSynthesisUtterance(p); u.lang = "tr-TR"; const vo = V.voice || pickVoice(); if (vo) try { u.voice = vo; } catch { } u.rate = st.rate || 1; u.pitch = 1.05;
+  const u = new SpeechSynthesisUtterance(p); u.lang = "tr-TR"; const vo = V.voice || pickVoice(); if (vo) try { u.voice = vo; } catch { } u.rate = st.rate || 1; u.pitch = st.pitch || 1.08;
+  /* duygulu okuma: soruda ton yükselir, ünlemde canlanır, parantez/ara cümlede hafif alçalır */
+  if (st.expr !== false) { const q = /\?\s*$/.test(p), ex = /!\s*$/.test(p); u.pitch = Math.min(2, Math.max(0.5, u.pitch + (q ? 0.1 : ex ? 0.06 : p.length > 120 ? -0.03 : 0))); u.rate = Math.min(2, u.rate * (ex ? 1.04 : p.length > 140 ? 0.97 : 1)); }
   let started = false, done = false, wd = 0;
   const end = next => { if (done) return; done = true; clearTimeout(wd); if (next && g === V.gen && V.on && !V.paused) setTimeout(() => nextCihaz(g), 60); };
   const guard = () => { wd = setTimeout(() => { if (done || g !== V.gen) return; if (V.paused) return guard();
@@ -351,6 +356,10 @@ K.EXTRA.push(() => `<h3 class="mt">Tanışma</h3>
   <label class="cyrow"><input type="checkbox" data-cyset="autoSay"${st.autoSay ? " checked" : ""}> Brifing ve yeni gelişmeleri otomatik sesli oku</label>
   <label class="cyrow"><input type="checkbox" data-cyset="privSay"${st.privSay ? " checked" : ""}> Arka plan sesinde adımı ve pozisyonlarımı Google'a gönderme (o cümleler yalnızca ekranda)</label>
   <label class="cyrow">Konuşma hızı <select data-cyset="rate" style="width:auto">${[0.9, 1, 1.1, 1.25, 1.5].map(r => `<option value="${r}"${(st.rate || 1) === r ? " selected" : ""}>${String(r).replace(".", ",")}x</option>`).join("")}</select> <button type="button" class="btn sm" data-cyset="test">Sesi dene</button></label>
+  ${(() => { const vs = trVoices(), cur = (V.voice || pickVoice())?.name; return `<label class="cyrow">Cyra'nın sesi <select data-cyset="vname" style="width:auto;max-width:60%"><option value="">Otomatik (en doğal)</option>${vs.map(v => `<option value="${esc(v.name)}"${st.vname === v.name ? " selected" : ""}>${esc(v.name.replace(/Microsoft |Google /, "").slice(0, 34))}${v.localService === false ? " · çevrimiçi" : ""}</option>`).join("")}</select></label>
+  <label class="cyrow">Ses tonu <select data-cyset="pitch" style="width:auto">${[[0.9, "Kalın"], [1, "Doğal"], [1.08, "Canlı"], [1.2, "İnce"]].map(([v, l]) => `<option value="${v}"${(st.pitch || 1.08) === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+  <label class="cyrow"><input type="checkbox" data-cyset="expr"${st.expr !== false ? " checked" : ""}> Duygulu okuma (soruda ve ünlemde ton değişir)</label>
+  <p class="sub">Cihazda ${vs.length} Türkçe ses var${cur ? " · şu an: " + esc(cur) : ""}. Daha doğal ses için: <b>Android</b> Ayarlar → Erişilebilirlik → Metin okuma → Google Konuşma Hizmetleri → Ses verisi yükle → Türkçe (kadın seslerinden birini seç). <b>iPhone</b> Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Türkçe → “Yelda (Geliştirilmiş)” indir. Sonra burada seç.</p>`; })()}
   <p class="sub">Arka plan sesi: okunan metin Google'ın ses servisine gider ve uygulama arka plana alınsa ya da ekran kilitlense de çalmaya devam eder (kilit ekranında durdur/devam). Cihaz sesi telefonun kendi Türkçe sesini kullanır.</p>
   <label class="cyrow"><input type="checkbox" data-cyset="cbrief"${st.cbrief ? " checked" : ""}> Brifingi Claude kendi üslubuyla anlatsın (anahtar gerekir; özet bilgiler, pozisyon özeti dahil, Claude'a gider)</label>`);
 const setName = v => { st.name = String(v || "").replace(/[^\p{L}' -]/gu, "").trim().slice(0, 30); st.askName = st.name ? 0 : st.askName; K.save(); PA.toast?.(st.name ? `Cyra sana "${st.name}" diye hitap edecek` : "Ad silindi"); };
@@ -362,6 +371,9 @@ document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBo
   if (k.startsWith("v:")) { st.voice = k.slice(2); stop(); }
   else if (k === "sayAll" || k === "autoSay" || k === "privSay" || k === "peek" || k === "cbrief") st[k] = c.checked;
   else if (k === "rate") st.rate = +c.value || 1;
+  else if (k === "vname") { st.vname = c.value; V.voice = null; pickVoice(); }
+  else if (k === "pitch") st.pitch = +c.value || 1.08;
+  else if (k === "expr") st.expr = c.checked;
   else if (k === "name") { setName(c.value); }
   else return; K.save(); });
 

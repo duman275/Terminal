@@ -235,6 +235,13 @@ async function cmdHook(q, n) {
 /* ================= KANCA (Claude'dan önce, anında) ================= */
 K.HOOKS.push(async (q, n) => {
   if (/^(neler yapabilirsin|ne yapabilirsin|yeteneklerin|ozelliklerin|neler yaparsin|ne ise yararsin|komutlar|komut listesi)/.test(n)) { K.add("a", `Şunları yapabilirim${nm()}:<br>• <b>Haber</b>: “son dakika haberlerini oku”, “variational haberlerini oku”, “2. haberi oku”, “btc neden düştü”<br>• <b>Alarm</b>: “btc 100 bin üstüne çıkınca haber ver”, “eth %5 düşerse uyar”, “alarmlarım”<br>• <b>Portföy ve risk</b>: “portföyüm”, “pozisyonlarım nasıl”, “risk taraması”, “işlem günlüğümü analiz et”<br>• <b>Puan</b>: “metric'ten 10 puan kazandım”, “puanlarım”<br>• <b>Uygulama</b>: “hype grafiğini aç”, “btc ile eth karşılaştır”, “sol'u izleme listesine ekle”, “koyu tema yap”, “pro mod”, “yenile”, sekme adları<br>• <b>Ses</b>: “brifingi oku”, “şunu oku”, “HYPE'ı hayp diye oku”, 🎤 ile sesli komut<br>• <b>Hafıza</b>: “şunu hatırla: …”, “ne hatırlıyorsun”<br><span class="sub">Emir vermem, pozisyon açıp kapatmam. Sekmeler için “rehber” yaz.</span>`); return true; }
+  /* kendi görüşü (Claude yokken ya da hızlı yanıt): günlük analiz + korku endeksi + BTC hareketi */
+  if (/^(sence|bence|senin fikrin|fikrin ne|ne dusunuyorsun|gorusun ne|sen ne dersin|piyasa hakkinda ne dusunuyorsun)/.test(n) && !(st.agent && PA.claudeReady?.())) {
+    const sc = +PA.M?.intel?.stance?.score, fg = +PA.M?.fng?.[0]?.value, p = await K.price("BTC").catch(() => null); const parts = [];
+    if (isFinite(sc)) parts.push(sc <= -0.3 ? "günlük analiz temkinli; ben de aceleci olmazdım" : sc >= 0.3 ? "günlük analiz olumlu; ama coşkuya kapılmadan" : "günlük analiz kararsız; bu da bir bilgi");
+    if (isFinite(fg)) parts.push(fg < 25 ? `korku endeksi ${fg}: herkes korkarken panik satışı genelde kötü fikir` : fg > 75 ? `korku endeksi ${fg}: herkes coşkuluyken ben biraz frene basarım` : `korku endeksi ${fg}: ortalarda`);
+    if (p?.ch != null) parts.push(`Bitcoin son 24 saatte ${pc(p.ch, 1)}`);
+    K.add("a", parts.length ? `Benim görüşüm${nm()}: ${esc(parts.join("; "))}. Kısacası ${isFinite(sc) && sc <= -0.3 ? "savunmada kalır, stopsuz iş yapmam" : isFinite(sc) && sc >= 0.3 ? "trendle giderim ama büyüklüğü abartmam" : "beklemek de bir pozisyondur derim"}. <span class="sub">Bu benim okumam, yatırım tavsiyesi değil. Claude anahtarı bağlıysa çok daha derin düşünebilirim.</span>` : `Şu an elimde yeterli veri yok${nm()}; birazdan tekrar sor, verileri toplayayım.`); return true; }
   if (await newsHook(q, n)) return true;
   if (await whyHook(q, n)) return true;
   if (await alertHook(q, n)) return true;

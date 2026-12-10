@@ -6,6 +6,7 @@
 (() => {
 const { $, esc } = PA;
 const KEY = "pa-cyra";
+const AV = "icons/brand/cyra-a.svg";   /* Cyra görseli: a küre (varsayılan), b android, c baykuş */
 const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
 st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-40) : [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ msgs: st.msgs.slice(-40), open: !!st.open })); } catch { } };
@@ -50,9 +51,9 @@ const goTab = (t, sel) => { PA.go(t); if (sel) setTimeout(() => { const el = $(s
 
 /* ---------- arayüz ---------- */
 const root = document.createElement("div"); root.id = "cyra";
-root.innerHTML = `<button type="button" class="cyfab" aria-label="Cyra yardımcıyı aç" title="Cyra · yardımcı (kısayol: ?)"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.5 3.4 6l-.9 3.6c-.1.4.3.7.7.5L9.4 19c.8.2 1.7.3 2.6.3 5.5 0 10-3.6 10-8.1S17.5 3 12 3z"/><circle cx="8" cy="11" r="1.3" fill="var(--panel)"/><circle cx="12" cy="11" r="1.3" fill="var(--panel)"/><circle cx="16" cy="11" r="1.3" fill="var(--panel)"/></svg><span class="cyfn">Cyra</span></button>
+root.innerHTML = `<button type="button" class="cyfab" aria-label="Cyra yardımcıyı aç" title="Cyra · yardımcı (kısayol: ?)"><img src="${AV}" alt="" width="32" height="32"><span class="cyfn">Cyra</span></button>
 <div class="cypan" role="dialog" aria-label="Cyra yardımcı" hidden>
-  <div class="cyhd"><b>Cyra</b><span class="sub">yardımcın</span><span style="flex:1"></span><button type="button" class="btn sm" data-cy="clear" title="Konuşmayı temizle">Temizle</button><button type="button" class="btn sm" data-cy="close" aria-label="Küçült">✕</button></div>
+  <div class="cyhd"><img src="${AV}" alt="" width="28" height="28"><b>Cyra</b><span class="sub">yardımcın</span><span style="flex:1"></span><button type="button" class="btn sm" data-cy="clear" title="Konuşmayı temizle">Temizle</button><button type="button" class="btn sm" data-cy="close" aria-label="Küçült">✕</button></div>
   <div class="cymsg" aria-live="polite"></div>
   <div class="cychips"></div>
   <form class="cyin"><input type="text" autocomplete="off" placeholder="Sor ya da yaz: btc fiyatı, altın, pozisyonlarım…" aria-label="Cyra'ya yaz"><button class="btn" type="submit">Gönder</button></form>
@@ -63,7 +64,7 @@ const pan = root.querySelector(".cypan"), list = root.querySelector(".cymsg"), i
 const bubble = m => `<div class="cyb ${m.r === "u" ? "me" : ""}">${m.r === "u" ? esc(m.t) : m.h}</div>`;
 const draw = () => { list.innerHTML = st.msgs.length ? st.msgs.map(bubble).join("") : bubble({ r: "a", h: hello() }); list.scrollTop = list.scrollHeight; };
 const add = (r, x) => { st.msgs.push(r === "u" ? { r, t: x } : { r, h: x }); save(); draw(); };
-const hello = () => `Merhaba, ben <b>Cyra</b>. Uygulamada yolunu bulmana yardım ederim: bir sekmeye götürürüm, coin fiyatı söylerim, grafik açarım, ayarları bulurum.<br>Aşağıdaki kısayollara dokun ya da yaz (ör. <i>eth fiyatı</i>, <i>altın</i>, <i>önbelleği temizle</i>, <i>rehber</i>).`;
+const hello = () => `<img class="cyav" src="${AV}" alt="" width="64" height="64">Merhaba, ben <b>Cyra</b>: Cybernetic'in içinde yaşayan küçük ışık rehberiyim. Etrafımdaki halka uygulamanın Möbius logosundan geliyor; sekmeler arasında dolaşıp sana yol gösteririm.<br> Bir sekmeye götürürüm, coin fiyatı söylerim, grafik açarım, ayarları bulurum.<br>Aşağıdaki kısayollara dokun ya da yaz (ör. <i>eth fiyatı</i>, <i>altın</i>, <i>önbelleği temizle</i>, <i>rehber</i>).`;
 const act = (lbl, a) => `<button type="button" class="btn sm cyact" data-cya="${esc(a)}">${esc(lbl)}</button>`;
 const drawChips = () => { const t = cur();
   const c = [["Bu sekme ne?", "bu sekme"], ["Rehber", "rehber"], ["Kısayollar", "kısayollar"], ["BTC fiyatı", "btc fiyatı"], ["Pozisyonlarım", "pozisyonlarım"], ["Tek tuşla işlem", "işlem aç"], ["Altın", "altın"], ["Ara", "ara"], ["Önbelleği temizle", "önbelleği temizle"], ["Yedek al", "yedek"]];
@@ -92,6 +93,7 @@ async function answer(q) {
   const n = norm(q);
   if (!n) return;
   if (/^(merhaba|selam|sa|hey|naber)\b/.test(n)) return add("a", hello());
+  if (/(kimsin|cyra kim|sen kim|kendini tanit|adin ne)/.test(n)) return add("a", hello());
   if (/(rehber|yardim|neler yapabilir|ne yapabilir|nasil kullan|sekmeler)/.test(n)) {
     const rows = Object.entries(TABS).filter(([t]) => tabOk(t)).map(([t, [d]]) => `<div class="cyrow"><button type="button" class="cylink" data-cygo="${t}">${esc(tabName(t))}</button> ${esc(d)}</div>`).join("");
     return add("a", `<b>Rehber</b> · sekmeye dokun, götüreyim:${rows}`); }

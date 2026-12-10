@@ -90,6 +90,7 @@ async function load() {
 const top = () => { const all = [...D.items]; for (const x of LV.items) { const w = new Set(nt(x.title));
     if (all.some(y => y.url === x.url || nt(y.title).filter(z => w.has(z)).length >= Math.max(3, Math.floor(0.5 * Math.min(w.size, nt(y.title).length))))) continue; all.push(x); }
   return all.filter(i => Date.now() / 1000 - i.t < 12 * 3600).sort((a, b) => b.imp - a.imp || b.t - a.t); };
+PA.sdTop = () => { try { return top(); } catch { return []; } };
 const feed = () => top().slice().sort((a, b) => b.t - a.t);
 /* varlıkların 24 saatlik değişimi: Hyperliquid ana perp + trade[XYZ] + Entropi (dakikada bir), BIST için anlık BIST verisi */
 const CHG = {}; let chgAt = 0;

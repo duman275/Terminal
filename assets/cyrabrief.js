@@ -1,0 +1,234 @@
+/* Cyra brifing: günlük Claude bülteni, önemli haberler, izlediğin coinlerde ve pozisyonlarında ani değişimler.
+   - Balonda bildirim rozeti + kısa önizleme; açınca Cyra kendi ağzından anlatır, sesli okur.
+   - Ses: "cihaz" (tarayıcının kendi sesi, metin cihazdan çıkmaz) ya da "arka" (Google ses servisi, <audio> ile;
+     uygulama arka plana alınsa da çalmaya devam eder, kilit ekranında denetim). "arka" modunda adın ve pozisyon
+     cümlelerin varsayılan olarak Google'a gönderilmez (o kısımlar sesli okunmaz, yalnızca ekranda yazar).
+   - Her şey yalnızca bu cihazda (localStorage "pa-cyra"); Cyra yalnızca sahibin cihazında açılır (cyra.js). */
+"use strict";
+(() => {
+const C = PA.cyra; if (!C?.k) return;
+const K = C.k, st = K.st, { esc } = PA;
+st.feed = Array.isArray(st.feed) ? st.feed.slice(-60) : []; st.seen = st.seen && typeof st.seen === "object" ? st.seen : {};
+if (!st.voice) st.voice = "cihaz"; if (st.autoSay == null) st.autoSay = true; if (st.privSay == null) st.privSay = true; if (st.peek == null) st.peek = true;
+const nm = () => st.name ? ", " + st.name : "";
+const stripH = h => String(h || "").replace(/<button[\s\S]*?<\/button>/g, " ").replace(/<br\s*\/?>/g, ". ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+const tr = (t, n) => (PA.trT ? PA.trT(t, n || 220) : t);
+const f2 = (x, d = 2) => (x == null || !isFinite(x) ? "—" : x.toLocaleString("tr-TR", { maximumFractionDigits: d, minimumFractionDigits: 0 }));
+const pc = x => (x >= 0 ? "artıda yüzde " : "ekside yüzde ") + f2(Math.abs(x), 1);
+const pcs = x => (x >= 0 ? "+" : "−") + "%" + f2(Math.abs(x), 1);
+const usd = x => (Math.abs(x) >= 1e6 ? f2(x / 1e6, 2) + " milyon dolar" : Math.abs(x) >= 1e3 ? f2(x, 0) + " dolar" : f2(x, 2) + " dolar");
+const pxs = x => (x >= 1000 ? f2(x, 0) : x >= 1 ? f2(x, 2) : f2(x, 5)) + " $";
+
+/* ================= SES ================= */
+const V = { q: [], on: false, au: null, ss: window.speechSynthesis || null, voice: null };
+const pickVoice = () => { if (!V.ss) return null; const vs = V.ss.getVoices() || []; return V.voice = vs.find(v => /^tr(-|_|$)/i.test(v.lang) && /female|kadın|yelda|filiz|seda/i.test(v.name)) || vs.find(v => /^tr(-|_|$)/i.test(v.lang)) || null; };
+if (V.ss) { pickVoice(); V.ss.onvoiceschanged = pickVoice; }
+/* sesli okuma için sembolleri Türkçe söyleyişe çevir */
+const sayNorm = t => String(t)
+  .replace(/~\s*/g, "yaklaşık ").replace(/≈\s*/g, "yaklaşık ")
+  .replace(/([+−-])\s*%\s*(\d[\d.,]*)/g, (m, s, n) => (s === "+" ? "artı " : "eksi ") + "yüzde " + n)
+  .replace(/%\s*(\d[\d.,]*)\s*[-–]\s*(\d[\d.,]*)/g, "yüzde $1 ile $2").replace(/%\s*(\d[\d.,]*)/g, "yüzde $1")
+  .replace(/(\d[\d.,]*)\s*[-–]\s*(\d[\d.,]*)/g, "$1 ile $2")
+  .replace(/(\d[\d.,]*)\s*Mr\b\.?/g, "$1 milyar").replace(/(\d[\d.,]*)\s*Mn\b\.?/g, "$1 milyon").replace(/(\d[\d.,]*)\s*Bin\b/g, "$1 bin")
+  .replace(/\$\s*(\d[\d.,]*)/g, "$1 dolar").replace(/(\d[\d.,]*\s*(?:bin|milyon|milyar)?)\s*\$/g, "$1 dolar").replace(/\$/g, " dolar")
+  .replace(/(^|[\s(])-(\d)/g, "$1eksi $2").replace(/\bbp\b/g, "baz puan").replace(/−/g, "eksi ").replace(/\bUTC\b/g, "UTC saatiyle").replace(/\bvs\.?\b/g, "ve benzeri")
+  .replace(/\bF&G\b/g, "korku endeksi").replace(/&/g, " ve ").replace(/[()"]/g, ", ").replace(/\s+/g, " ").replace(/\s+([,.;])/g, "$1").replace(/,+/g, ",").replace(/,\s*([.;!?])/g, "$1").replace(/,\s*$/, "").trim();
+const chunks = (t, max) => { const out = []; for (const sen of sayNorm(t).split(/(?<=[.!?…])\s+/)) { let s = sen.trim(); if (!s) continue;
+  while (s.length > max) { let i = s.lastIndexOf(", ", max); if (i < 40) i = s.lastIndexOf(" ", max); if (i < 20) i = max; out.push(s.slice(0, i + 1).trim()); s = s.slice(i + 1).trim(); }
+  if (s) out.push(s); } return out; };
+const ui = () => { K.root.classList.toggle("cyspeak", V.on); const b = K.root.querySelector("[data-cy=\"stop\"]"); if (b) b.hidden = !V.on; };
+const media = on => { try { if (!("mediaSession" in navigator)) return; if (!on) { navigator.mediaSession.playbackState = "none"; return; }
+  navigator.mediaSession.metadata = new MediaMetadata({ title: "Cyra · brifing", artist: "Cybernetic", artwork: [{ src: K.root.querySelector(".cyavi")?.src || "icons/brand/cyra-3.jpg", sizes: "192x192", type: "image/jpeg" }] });
+  navigator.mediaSession.playbackState = "playing";
+  navigator.mediaSession.setActionHandler("pause", () => { V.au?.pause(); V.ss?.pause(); navigator.mediaSession.playbackState = "paused"; });
+  navigator.mediaSession.setActionHandler("play", () => { V.au?.play().catch(() => { }); V.ss?.resume(); navigator.mediaSession.playbackState = "playing"; });
+  navigator.mediaSession.setActionHandler("stop", stop); } catch { } };
+function stop() { V.q = []; V.on = false; try { V.ss?.cancel(); } catch { } if (V.au) { V.au.pause(); V.au.removeAttribute("src"); } media(false); ui(); }
+const ttsUrl = t => "https://translate.google.com/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&ttsspeed=" + (st.rate > 1.05 ? "1" : "1") + "&q=" + encodeURIComponent(t);
+function nextArka() {
+  const t = V.q.shift(); if (!t) { stop(); return; }
+  if (!V.au) { V.au = new Audio(); V.au.preload = "auto"; V.au.addEventListener("ended", () => V.on && nextArka()); V.au.addEventListener("error", () => { if (!V.on) return; /* Google sesi alınamazsa kalan kısmı cihaz sesiyle oku */ const rest = [V.cur, ...V.q]; V.q = []; sayCihaz(rest.join(" ")); }); }
+  V.cur = t; V.au.src = ttsUrl(t); V.au.playbackRate = st.rate || 1; V.au.play().catch(() => { const rest = [t, ...V.q]; V.q = []; sayCihaz(rest.join(" ")); });
+}
+function sayCihaz(text) {
+  if (!V.ss) { stop(); PA.toast?.("Bu tarayıcıda sesli okuma yok"); return; }
+  V.ss.cancel(); const parts = chunks(text, 180); if (!parts.length) { stop(); return; } V.on = true; ui(); media(true);
+  parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = "tr-TR"; if (V.voice || pickVoice()) u.voice = V.voice; u.rate = st.rate || 1; u.pitch = 1.05;
+    if (i === parts.length - 1) u.onend = () => { V.on = false; media(false); ui(); }; u.onerror = () => { if (i === parts.length - 1) { V.on = false; ui(); } }; V.ss.speak(u); });
+}
+/* parts: [{t, p}] (p = kişisel); ya da düz metin */
+function speak(parts) {
+  if (st.voice === "kapali") return;
+  if (typeof parts === "string") parts = [{ t: parts, p: false }];
+  stop(); const arka = st.voice === "arka";
+  const text = parts.filter(x => !(arka && st.privSay && x.p)).map(x => x.t).join(" ").replace(/\s+/g, " ").trim(); if (!text) return;
+  if (!arka) return sayCihaz(text);
+  V.q = chunks(text, 190); V.on = true; ui(); media(true); nextArka();
+}
+PA.cyraSay = speak; PA.cyraStop = stop;
+K.ACTS.say = v => { const m = st.msgs[+v]; if (!m) return; const priv = /pozisyon|likidasyon|kâr|zarar/i.test(stripH(m.h)) || (st.name && stripH(m.h).includes(st.name));
+  speak([{ t: stripH(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, ""), p: priv }]); };
+K.ACTS.stop = stop;
+/* başlığa durdur düğmesi */
+const hd = K.root.querySelector(".cyhd"); if (hd && !hd.querySelector('[data-cy="stop"]')) { const b = document.createElement("button"); b.type = "button"; b.className = "btn sm"; b.dataset.cy = "stop"; b.hidden = true; b.title = "Sesi durdur"; b.textContent = "⏹"; b.setAttribute("aria-label", "Sesi durdur"); hd.insertBefore(b, hd.querySelector('[data-cy="cl"]')); }
+K.root.addEventListener("click", e => { if (e.target.closest('[data-cy="stop"]')) { e.stopPropagation(); stop(); } }, true);
+
+/* ================= GELİŞME TOPLAMA ================= */
+const PX = {};   /* coin → [[t, fiyat]] son ~80 dk (yalnızca bellekte) */
+const watchCoins = () => { const s = new Set(["BTC", "ETH"]); try { (PA.watch?.list("crypto") || []).forEach(c => s.add(String(c).toUpperCase())); } catch { }
+  try { (PA.hlAcct?.livePositions?.() || []).forEach(p => s.add(String(p.coin).replace(/^k/, "").toUpperCase())); } catch { } return [...s].slice(0, 30); };
+let first = !st.init;
+const pushF = (id, k, txt, go, prio) => { if (st.seen[id]) return 0; st.seen[id] = Date.now(); if (first && k !== "bulten") return 0; st.feed.push({ id, t: Date.now(), k, txt, go, prio: prio || 1, nu: 1 }); return 1; };
+async function ctxMap() { const out = {}; try { const [meta, ctxs] = await PA.hlCtx("", 30e3) || []; (meta?.universe || []).forEach((u, i) => { const c = ctxs[i] || {}; const px = +(c.midPx || c.markPx), pv = +c.prevDayPx; const nm0 = u.name.startsWith("k") && /^k[A-Z]/.test(u.name) ? u.name.slice(1) : u.name;
+  out[nm0] = { px: u.name !== nm0 ? px / 1000 : px, ch: pv ? (px / pv - 1) * 100 : null, vol: +c.dayNtlVlm || 0 }; }); } catch { } return out; }
+async function scan() {
+  let n = 0; const now = Date.now(), hr = Math.floor(now / 36e5), day = new Date(now).toISOString().slice(0, 10);
+  /* 1) günlük Claude bülteni */
+  const I = PA.M?.intel; if (I?.updated) n += pushF("intel:" + I.updated, "bulten", `Claude'un günlük bülteni hazır${I.stance?.label ? ": " + I.stance.label : ""}.`, "brief", 3);
+  /* 2) önemli haberler (son 6 sa) */
+  try { (PA.sdTop?.() || []).filter(i => i.imp >= 6 && now / 1000 - i.t < 6 * 3600).slice(0, 6).forEach(i => { n += pushF("n:" + (i.id || i.title), "haber", tr(i.title, 200), i.url ? "url:" + i.url : null, i.imp >= 7 ? 2 : 1); }); } catch { }
+  /* 3) izlediğin coinler + pozisyon coinleri: ani hareket */
+  const M = await ctxMap(); const coins = watchCoins();
+  for (const c of coins) { const m = M[c]; if (!m?.px) continue; const a = PX[c] = PX[c] || []; a.push([now, m.px]); while (a.length && now - a[0][0] > 80 * 6e4) a.shift();
+    const big = c === "BTC" || c === "ETH" ? 2.5 : 4; const old = a.find(x => now - x[0] >= 50 * 6e4);
+    if (old) { const d = (m.px / old[1] - 1) * 100; if (Math.abs(d) >= big) n += pushF(`ani:${c}:${d > 0 ? "u" : "d"}:${Math.floor(hr / 2)}`, "ani", `${c} son 1 saatte ${pcs(d)} (${pxs(m.px)}).`, "asset:" + c, 2); }
+    if (m.ch != null && Math.abs(m.ch) >= (big * 3)) n += pushF(`d24:${c}:${m.ch > 0 ? "u" : "d"}:${day}`, "ani", `${c} 24 saatte ${pcs(m.ch)} (${pxs(m.px)}).`, "asset:" + c, 1); }
+  /* 4) pozisyonlar */
+  const A = PA.hlAcct; if (A?.st) { const P = A.livePositions?.() || []; const set = P.map(p => p.coin).sort().join(",");
+    if (st.posSet != null && st.posSet !== set) { const was = new Set(st.posSet ? st.posSet.split(",") : []), is = new Set(P.map(p => p.coin));
+      is.forEach(c => { if (!was.has(c)) { const p = P.find(x => x.coin === c); n += pushF(`po:${c}:${now}`, "poz", `${c} ${p.szi > 0 ? "long" : "short"} pozisyonu açıldı (${usd(Math.abs(p.szi * p.mark))}).`, "go:panel", 2); } });
+      was.forEach(c => { if (c && !is.has(c)) n += pushF(`pc:${c}:${now}`, "poz", `${c} pozisyonu kapandı.`, "go:panel", 2); }); }
+    st.posSet = set;
+    P.forEach(p => { if (p.toLiq != null && p.toLiq < 8) n += pushF(`liq:${p.coin}:${hr}`, "poz", `Dikkat: ${p.coin} pozisyonun likidasyona %${f2(p.toLiq, 1)} uzakta.`, "go:panel", 3); }); }
+  if (first) { st.init = 1; first = false; }
+  /* eski kayıtları buda */
+  for (const k in st.seen) if (now - st.seen[k] > 4 * 864e5) delete st.seen[k];
+  st.feed = st.feed.slice(-60); K.save(); badge();
+  if (n) { const fresh = st.feed.filter(f => f.nu).slice(-1)[0]; if (K.isOpen()) showNew(); else if (fresh) peek(fresh); }
+}
+const unseen = () => st.feed.filter(f => f.nu);
+
+/* ================= ROZET + ÖNİZLEME ================= */
+const fab = K.root.querySelector(".cyfab");
+const bdg = document.createElement("span"); bdg.className = "cybdg"; bdg.hidden = true; fab.appendChild(bdg);
+const pk = document.createElement("button"); pk.type = "button"; pk.className = "cypeek"; pk.hidden = true; K.root.insertBefore(pk, fab);
+function badge() { const u = unseen().length; bdg.hidden = !u; bdg.textContent = u > 9 ? "9+" : String(u); fab.classList.toggle("cyring", !!u); }
+let pkT = 0;
+function peek(f) { if (!st.peek || K.isOpen() || K.root.classList.contains("cyoff")) return; const u = unseen().length;
+  pk.innerHTML = `<b>Cyra</b> · ${u > 1 ? u + " yeni gelişme" : "yeni gelişme"}<br><span>${esc(f.txt)}</span>`; pk.hidden = false; clearTimeout(pkT); pkT = setTimeout(() => { pk.hidden = true; }, 9000); }
+pk.addEventListener("click", () => { pk.hidden = true; K.open(true); });
+
+/* ================= BRİFİNG ================= */
+const greet = () => { const h = new Date().getHours(); return h < 5 ? "İyi geceler" : h < 11 ? "Günaydın" : h < 17 ? "İyi günler" : h < 22 ? "İyi akşamlar" : "İyi geceler"; };
+const sent = (t, n) => { const s = String(t || "").split(/(?<=[.!?])\s+/).filter(Boolean); return s.slice(0, n).join(" "); };
+const goBtn = g => !g ? "" : g === "brief" ? K.act("Brifingi anlat", "brief:1") : g.startsWith("url:") ? `<a class="btn sm cyact" href="${esc(PA.safeUrl ? PA.safeUrl(g.slice(4)) : g.slice(4))}" target="_blank" rel="noopener">Haberi aç</a>` : g.startsWith("asset:") ? K.act(g.slice(6) + " grafiği", g) : g.startsWith("go:") ? K.act("Aç", g) : "";
+async function compose() {
+  const P = []; const add = (t, p, h) => P.push({ t, p: !!p, h: h || esc(t) });
+  add(`${greet()}${nm()}. Durum raporun hazır.`, !!st.name);
+  const I = PA.M?.intel;
+  if (I) { const upd = I.updated ? new Date(I.updated) : null; const age = upd ? (Date.now() - upd) / 36e5 : 99;
+    if (I.stance?.label) add(`Claude'un ${age < 30 ? "bugünkü" : "son"} görüşü: ${I.stance.label}. Skor ${f2(I.stance.score, 2)}.`);
+    if (I.summary) add(sent(I.summary, 2));
+    const today = new Date().toISOString().slice(0, 10); const ev = (I.events || []).filter(e => e.date === today).slice(0, 2);
+    if (ev.length) add("Bugünün takvimi: " + ev.map(e => String(e.title).split(/;\s*/).filter(x => !/doğrula/i.test(x)).slice(0, 3).join("; ").replace(/[.\s]+$/, "")).join(". Ayrıca: ") + ".");
+    const sk = I.sentiment?.kripto; if (sk?.label) add(`Kripto duygu durumu: ${sk.label}.`); }
+  const M = await ctxMap();
+  const b = M.BTC, e = M.ETH; if (b?.px) add(`Bitcoin ${pxs(b.px)}, 24 saatte ${pc(b.ch || 0)}.${e?.px ? ` Ethereum ${pxs(e.px)}, ${pc(e.ch || 0)}.` : ""}`);
+  const fg = PA.M?.fng?.[0]; if (fg?.value) add(`Korku ve açgözlülük endeksi ${fg.value}.`);
+  try { const N = (PA.sdTop?.() || []).filter(i => i.imp >= 5 && Date.now() / 1000 - i.t < 12 * 3600).slice(0, 3);
+    if (N.length) add("Öne çıkan haberler: " + N.map(i => tr(i.title, 200).replace(/\s+[-–|]\s+[^-–|]{2,40}$/, "").replace(/[.\s]+$/, "")).join(". ") + "."); } catch { }
+  const wc = watchCoins().filter(c => c !== "BTC" && c !== "ETH" && M[c]?.ch != null).sort((x, y) => Math.abs(M[y].ch) - Math.abs(M[x].ch)).slice(0, 4);
+  if (wc.length) add("Takip ettiklerinde: " + wc.map(c => `${c} ${pcs(M[c].ch)}`).join(", ") + ".");
+  const A = PA.hlAcct; const PP = A?.st ? (A.livePositions?.() || []) : [];
+  if (PP.length) { const tot = PP.reduce((t, p) => t + (p.upnl || 0), 0); const near = PP.filter(p => p.toLiq != null).sort((x, y) => x.toLiq - y.toLiq)[0];
+    add(`${PP.length} açık pozisyonun var, toplam ${tot >= 0 ? "kârda" : "zararda"} ${usd(Math.abs(tot))}. ` + PP.slice(0, 4).map(p => `${p.coin} ${p.szi > 0 ? "long" : "short"} ${p.upnl >= 0 ? "+" : "−"}${usd(Math.abs(p.upnl))}`).join(", ") + "." + (near && near.toLiq < 15 ? ` En yakın likidasyon ${near.coin}, yüzde ${f2(near.toLiq, 1)} uzakta.` : ""), true); }
+  const U = unseen().filter(f => f.k !== "bulten").slice(-5);
+  if (U.length) add("Son gelişmeler: " + U.map(f => f.txt.replace(/[.\s]+$/, "")).join(". ") + ".", U.some(f => f.k === "poz"));
+  add(`Hepsi bu kadar${nm()}. Başka bir şey ister misin?`, !!st.name);
+  return P;
+}
+let briefBusy = false;
+async function brief() {
+  if (briefBusy) return; briefBusy = true; K.add("a", `<span class="sub">brifingi hazırlıyorum…</span>`);
+  let P; try { P = await compose(); } catch (e) { P = [{ t: "Brifingi hazırlarken sorun çıktı.", p: false, h: "Brifingi hazırlarken sorun çıktı." }]; }
+  let html = P.map(x => x.h).join("<br>"), parts = P;
+  if (st.cbrief && PA.claudeReady?.()) {
+    try { const { data } = await PA.claudeJSON({ effort: "low",
+        system: `Sen Cyra'sın: Cybernetic uygulamasının içindeki kişisel asistan, Tony Stark'ın F.R.I.D.A.Y.'ı gibi. Sakin, kendinden emin, kısa ve net Türkçe cümleler; kullanıcıya ${st.name ? "adıyla (" + st.name + ")" : "samimi"} hitap et. Yalnızca verilen bilgileri kullan, rakam uydurma, yatırım tavsiyesi verme. Sesli okunacak; madde işareti, emoji ve kısaltma kullanma. En çok 12 cümle.`,
+        user: "Bu bilgilerden bir sesli durum raporu yaz:\n" + P.map(x => "- " + x.t).join("\n"),
+        schema: { type: "object", additionalProperties: false, required: ["speech"], properties: { speech: { type: "string" } } } });
+      if (data?.speech) { html = esc(data.speech).replace(/\n+/g, "<br>") + `<div class="sub cysm">Claude ile anlatıldı</div>`; parts = [{ t: data.speech, p: P.some(x => x.p) }]; } } catch { }
+  }
+  st.msgs.pop(); st.feed.forEach(f => { f.nu = 0; }); badge();
+  K.add("a", html + `<div class="cyrow">${K.act("Haberler", "go:haber")} ${K.act("Panel", "go:panel")}</div>`);
+  briefBusy = false; if (st.autoSay) speak(parts);
+}
+K.ACTS.brief = () => brief();
+/* panel açılınca yeni gelişmeleri söyle */
+function showNew() { const U = unseen(); if (!U.length) return;
+  if (U.some(f => f.k === "bulten")) return brief();
+  const list = U.slice(-6).map(f => `<div class="cynew cy-${f.k}">${esc(f.txt)} ${goBtn(f.go)}</div>`).join("");
+  st.feed.forEach(f => { f.nu = 0; }); badge();
+  K.add("a", `${st.name ? esc(st.name) + ", " : ""}${U.length} yeni gelişme var:${list}<div class="cyrow">${K.act("Tam brifing", "brief:1")}</div>`);
+  if (st.autoSay) speak([{ t: `${st.name ? st.name + ", " : ""}${U.length} yeni gelişme var. ` + U.slice(-6).map(f => f.txt).join(" "), p: !!st.name || U.some(f => f.k === "poz") }]);
+}
+
+K.ACTS.url = v => { const u = PA.safeUrl ? PA.safeUrl(v) : v; if (u && /^https?:\/\//.test(u)) window.open(u, "_blank", "noopener"); };
+
+/* ================= KOMUTLAR + TANIŞMA ================= */
+const NAMEBAD = /^(evet|hayir|tamam|ok|yok|bilmem|rehber|kisayollar|bulten|brifing|merhaba|selam)$/;
+K.HOOKS.push(async (q, n) => {
+  let m = n.match(/^(?:benim )?adim (.+)$/) || n.match(/^bana (.+?) (?:de|diye hitap et|diye seslen)$/);
+  const lastA = [...st.msgs].reverse().find(x => x.r === "a"), asked = st.askName && /nasıl hitap/.test(lastA?.h || "");
+  if (!m && asked && /^[\p{L}' -]{2,30}$/u.test(q.trim()) && q.trim().split(/\s+/).length <= 3 && !NAMEBAD.test(n) && !/(fiyat|grafik|sekme|nedir|nasil|goster|ac$|brifing|bulten)/.test(n) && !K.tabOk(n)) m = [0, n];
+  if (m) { const raw = q.trim().split(/\s+/).slice(-m[1].split(" ").length).join(" ").replace(/[^\p{L}' -]/gu, "").trim();
+    const name = raw.split(" ").map(w => w.charAt(0).toLocaleUpperCase("tr") + w.slice(1)).join(" ").slice(0, 30);
+    if (!name) return false; st.name = name; st.askName = 0; K.save(); K.drawSet();
+    K.add("a", `Memnun oldum, <b>${esc(name)}</b>. Bundan sonra sana adınla hitap edeceğim. Günlük bülten, önemli haberler ve takip ettiklerindeki ani değişimler olunca balonda haber veririm; açınca anlatırım. İstersen şimdi <i>brifing</i> de.`);
+    if (st.autoSay) speak([{ t: `Memnun oldum ${name}. Bundan sonra sana adınla hitap edeceğim.`, p: true }]);
+    if (unseen().length) setTimeout(showNew, 2500); return true; }
+  if (/^(adimi unut|adimi sil)$/.test(n)) { st.name = ""; K.save(); K.drawSet(); K.add("a", "Tamam, adını unuttum."); return true; }
+  if (/(brifing|bulten|durum raporu|neler oldu|ne oldu|olan biten|gelismeler|ozetle|gunun ozeti|rapor ver)/.test(n)) { brief(); return true; }
+  if (/^(sus|dur|sessiz|sesi kapat|durdur)$/.test(n)) { stop(); K.add("a", "Sustum."); return true; }
+  if (/^(dinle|sesli oku|oku|tekrar oku|yuksek sesle oku)$/.test(n)) { const i = [...st.msgs].map((m, j) => [m, j]).reverse().find(([m]) => m.r === "a" && !/sesli oku/i.test(m.h || ""))?.[1]; if (i != null) K.ACTS.say(i); else K.add("a", "Okuyacak bir şey yok."); return true; }
+  return false;
+});
+/* ilk açılışta tanışma */
+K.OPENF.push(() => { if (st.name || st.askName) return; st.askName = 1; K.save();
+  setTimeout(() => K.add("a", `Tanışalım: sana nasıl hitap etmemi istersin? Adını yazman yeterli (ör. <i>Ahmet</i>). Sonra <b>Ayarlar → Cyra</b>'dan değiştirebilirsin.`), 200); });
+
+K.OPENF.push(() => setTimeout(() => { if (st.askName && !st.name && [...st.msgs].reverse().find(x => x.r === "a" && /nasıl hitap/.test(x.h || ""))) return; showNew(); }, 600));
+/* ================= AYARLAR ================= */
+K.EXTRA.push(() => `<h3 class="mt">Tanışma</h3>
+  <div class="row" style="gap:8px;align-items:center"><input type="text" data-cyset="name" maxlength="30" placeholder="Adın (Cyra sana böyle hitap eder)" value="${esc(st.name || "")}" style="flex:1;min-width:0"><button type="button" class="btn sm" data-cyset="namesave">Kaydet</button></div>
+  <h3 class="mt">Bildirimler</h3>
+  <p class="sub">Günlük Claude bülteni, önemli haberler (Son dakika), izleme listendeki ve pozisyonlarındaki coinlerde ani hareketler (1 saatte BTC/ETH %2,5, diğerleri %4; 24 saatte 3 katı), pozisyon açılış/kapanışı ve likidasyona yaklaşma. Uygulama açıkken 2 dakikada bir kontrol edilir.</p>
+  <label class="cyrow"><input type="checkbox" data-cyset="peek"${st.peek ? " checked" : ""}> Balonun yanında kısa önizleme göster</label>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-cyset="brief">Şimdi brifing al</button></div>
+  <h3 class="mt">Ses</h3>
+  <label class="cyrow"><input type="radio" name="cyv" data-cyset="v:cihaz"${st.voice === "cihaz" ? " checked" : ""}> Cihazın sesi (metin cihazdan çıkmaz; arka plana alınca durabilir)</label>
+  <label class="cyrow"><input type="radio" name="cyv" data-cyset="v:arka"${st.voice === "arka" ? " checked" : ""}> Arka planda da devam eden ses (Google ses servisi)</label>
+  <label class="cyrow"><input type="radio" name="cyv" data-cyset="v:kapali"${st.voice === "kapali" ? " checked" : ""}> Ses kapalı</label>
+  <label class="cyrow"><input type="checkbox" data-cyset="autoSay"${st.autoSay ? " checked" : ""}> Brifing ve yeni gelişmeleri otomatik sesli oku</label>
+  <label class="cyrow"><input type="checkbox" data-cyset="privSay"${st.privSay ? " checked" : ""}> Arka plan sesinde adımı ve pozisyonlarımı Google'a gönderme (o cümleler yalnızca ekranda)</label>
+  <label class="cyrow">Konuşma hızı <select data-cyset="rate" style="width:auto">${[0.9, 1, 1.1, 1.25].map(r => `<option value="${r}"${(st.rate || 1) === r ? " selected" : ""}>${String(r).replace(".", ",")}x</option>`).join("")}</select> <button type="button" class="btn sm" data-cyset="test">Sesi dene</button></label>
+  <p class="sub">Arka plan sesi: okunan metin Google'ın ses servisine gider ve uygulama arka plana alınsa ya da ekran kilitlense de çalmaya devam eder (kilit ekranında durdur/devam). Cihaz sesi telefonun kendi Türkçe sesini kullanır.</p>
+  <label class="cyrow"><input type="checkbox" data-cyset="cbrief"${st.cbrief ? " checked" : ""}> Brifingi Claude kendi üslubuyla anlatsın (anahtar gerekir; özet bilgiler, pozisyon özeti dahil, Claude'a gider)</label>`);
+const setName = v => { st.name = String(v || "").replace(/[^\p{L}' -]/gu, "").trim().slice(0, 30); st.askName = st.name ? 0 : st.askName; K.save(); PA.toast?.(st.name ? `Cyra sana "${st.name}" diye hitap edecek` : "Ad silindi"); };
+document.addEventListener("click", e => { const b = e.target.closest("#cyraBox [data-cyset]"); if (!b) return; const k = b.dataset.cyset;
+  if (k === "namesave") { setName(document.querySelector('#cyraBox [data-cyset="name"]')?.value); K.drawSet(); }
+  else if (k === "brief") { K.open(true); brief(); }
+  else if (k === "test") speak([{ t: `Merhaba${st.name ? " " + st.name : ""}, ben Cyra. Sesimi böyle duyacaksın.`, p: !!st.name }]); });
+document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cyset]"); if (!c) return; const k = c.dataset.cyset;
+  if (k.startsWith("v:")) { st.voice = k.slice(2); stop(); }
+  else if (k === "autoSay" || k === "privSay" || k === "peek" || k === "cbrief") st[k] = c.checked;
+  else if (k === "rate") st.rate = +c.value || 1;
+  else if (k === "name") { setName(c.value); }
+  else return; K.save(); });
+
+/* ================= ZAMANLAMA ================= */
+PA.cyraScan = scan;
+setTimeout(scan, 6000); setInterval(() => { if (!document.hidden) scan(); }, 120e3);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(scan, 1500); });
+badge(); K.drawSet();
+})();

@@ -5,12 +5,14 @@
 "use strict";
 (() => {
 const { $, esc } = PA;
+/* Cyra yalnızca sahibin cihazında (yeni kurulumda yok) */
+if (!PA.isOwner?.()) { const cs = document.getElementById("cyraSet"); if (cs) cs.remove(); return; }
 const KEY = "pa-cyra";
 const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı", 2: "Gerçekçi", 1: "Anime" };   /* Cyra görselleri, 3 varsayılan */
 const avUrl = k => `icons/brand/cyra-${AVS[k] ? k : 3}.jpg`;
 const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
 st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-40).filter(m => !/cyra-[abc]\.svg/.test(m.h || "")) : [];
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ msgs: st.msgs.slice(-40), open: !!st.open, av: st.av, hide: !!st.hide, cl: !!st.cl, deep: !!st.deep })); } catch { } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.slice(-40) })); } catch { } };
 let AV = avUrl(st.av);
 
 /* sekme rehberi: ne işe yarar + arama kelimeleri */
@@ -63,15 +65,15 @@ root.innerHTML = `<button type="button" class="cyfab" aria-label="Cyra yardımc�
 document.body.appendChild(root);
 const pan = root.querySelector(".cypan"), list = root.querySelector(".cymsg"), inp = root.querySelector(".cyin input"), chips = root.querySelector(".cychips");
 
-const bubble = m => `<div class="cyb ${m.r === "u" ? "me" : ""}">${m.r === "u" ? esc(m.t) : m.h}</div>`;
-const draw = () => { list.innerHTML = st.msgs.length ? st.msgs.map(bubble).join("") : bubble({ r: "a", h: hello() }); list.querySelectorAll(".cyavi").forEach(i => { i.src = AV; }); list.scrollTop = list.scrollHeight; };
+const bubble = (m, i) => `<div class="cyb ${m.r === "u" ? "me" : ""}">${m.r === "u" ? esc(m.t) : m.h + (i >= 0 ? `<button type="button" class="cysay" data-cya="say:${i}" title="Sesli dinle" aria-label="Sesli dinle">🔊</button>` : "")}</div>`;
+const draw = () => { list.innerHTML = st.msgs.length ? st.msgs.map(bubble).join("") : bubble({ r: "a", h: hello() }, -1); list.querySelectorAll(".cyavi").forEach(i => { i.src = AV; }); list.scrollTop = list.scrollHeight; };
 const add = (r, x) => { st.msgs.push(r === "u" ? { r, t: x } : { r, h: x }); save(); draw(); drawSet(); };
-const hello = () => `<img class="cyav cyavi" src="${AV}" alt="" width="64" height="64">Merhaba, ben <b>Cyra</b>: Cybernetic'in yardımcısıyım. Sekmeler arasında dolaşırken hep buradayım; sana yol gösteririm.<br> Bir sekmeye götürürüm, coin fiyatı söylerim, grafik açarım, ayarları bulurum.<br>Aşağıdaki kısayollara dokun ya da yaz (ör. <i>eth fiyatı</i>, <i>altın</i>, <i>önbelleği temizle</i>, <i>rehber</i>).<div class="sub cysm">Görünümümü ve ayarlarımı <b>Ayarlar → Cyra</b> bölümünden değiştirebilirsin.</div>`;
+const hello = () => `<img class="cyav cyavi" src="${AV}" alt="" width="64" height="64">Merhaba${st.name ? " " + esc(st.name) : ""}, ben <b>Cyra</b>: Cybernetic'in yardımcısıyım. Sekmeler arasında dolaşırken hep buradayım; sana yol gösteririm.<br> Bir sekmeye götürürüm, coin fiyatı söylerim, grafik açarım, ayarları bulurum.<br>Aşağıdaki kısayollara dokun ya da yaz (ör. <i>eth fiyatı</i>, <i>altın</i>, <i>önbelleği temizle</i>, <i>rehber</i>).<div class="sub cysm">Görünümümü ve ayarlarımı <b>Ayarlar → Cyra</b> bölümünden değiştirebilirsin.</div>`;
 const act = (lbl, a) => `<button type="button" class="btn sm cyact" data-cya="${esc(a)}">${esc(lbl)}</button>`;
 const drawChips = () => { const t = cur();
   const c = [["Bu sekme ne?", "bu sekme"], ["Rehber", "rehber"], ["Kısayollar", "kısayollar"], ["BTC fiyatı", "btc fiyatı"], ["Pozisyonlarım", "pozisyonlarım"], ["Tek tuşla işlem", "işlem aç"], ["Altın", "altın"], ["Ara", "ara"], ["Claude'a sor", "cyipucu"], ["Önbelleği temizle", "önbelleği temizle"], ["Yedek al", "yedek"]];
   chips.innerHTML = c.map(([l, q]) => `<button type="button" class="cychip" data-cyq="${esc(q)}">${esc(l)}</button>`).join("") + `<span class="sub cycur">şu an: ${esc(tabName(t))}</span>`; };
-const open = v => { st.open = v; pan.hidden = !v; root.classList.toggle("on", v); save(); if (v) { draw(); drawChips(); setTimeout(() => inp.focus({ preventScroll: true }), 50); } };
+const open = v => { st.open = v; pan.hidden = !v; root.classList.toggle("on", v); save(); if (v) { draw(); drawChips(); OPENF.forEach(f => f()); if (!matchMedia("(pointer:coarse)").matches) setTimeout(() => inp.focus({ preventScroll: true }), 50); } };
 
 /* ---------- yerel komutlar ---------- */
 const findTab = n => { let best = null, sc = 0;
@@ -94,6 +96,7 @@ const SC = `<b>Kısayollar</b><br>• <kbd>/</kbd> ara (coin, hisse, token adres
 async function answer(q, local) {
   const n = norm(q);
   if (!n) return;
+  for (const f of HOOKS) if (await f(q, n, local)) return;
   if (n === "cyipucu") return PA.claudeReady?.() ? add("a", `Sorunu <b>claude</b> ile başlatarak yaz (ör. <i>claude likidasyon nedir</i>) ya da üstteki <b>✦ Claude</b> düğmesini aç: o zaman her sorun doğrudan Claude'a gider.`) : noKey();
   const cm = n.match(/^(claude(?: ?a)?(?: sor)?)[\s:,]+(.+)$/);
   if (cm || (st.cl && !local)) return claudeOr(cm ? q.replace(/^\s*\S+(\s+sor)?[\s:,]+/i, "") : q);
@@ -150,12 +153,14 @@ async function askClaude(q) {
   busy = false;
 }
 
+const HOOKS = [], ACTS = {}, EXTRA = [], OPENF = [];
 /* ---------- Ayarlar → Cyra (açılır bölüm) ---------- */
 const setAv = k => { st.av = +k; AV = avUrl(st.av); save(); document.querySelectorAll("#cyra .cyavi, #cyNow img").forEach(i => { i.src = AV; }); drawSet(); };
 const applyHide = () => { root.classList.toggle("cyoff", !!st.hide); if (st.hide && !pan.hidden) open(false); };
 const drawSet = () => { const box = $("#cyraBox"), now = $("#cyNow"); if (now) now.innerHTML = `<img class="cyavi" src="${AV}" alt="" width="22" height="22" style="vertical-align:middle"> <span class="sub">${esc(AVS[st.av] || AVS[3])}${st.hide ? " · balon gizli" : ""}</span>`;
   if (!box) return;
   box.innerHTML = `<h3 class="mt">Görünüm</h3><div class="cyavs">${Object.keys(AVS).map(k => `<button type="button" data-cyav="${k}" class="${avUrl(k) === AV ? "on" : ""}" title="${AVS[k]}"><img src="${avUrl(k)}" alt="" width="56" height="56"><span>${AVS[k]}</span></button>`).join("")}</div>
+  ${EXTRA.map(f => f()).join("")}
   <h3 class="mt">Claude</h3>
   <p class="sub">${PA.claudeReady?.() ? "Claude anahtarı bu cihazda kayıtlı." : `Claude anahtarı yok: <b>Ajanlar</b> sekmesinde gir, yoksa yalnızca yerel komutlarla yanıt veririm.`}</p>
   <label class="cyrow"><input type="radio" name="cycl" data-cyset="cl0"${st.cl ? "" : " checked"}> Önce kendim yanıtlarım, anlamazsam Claude'a sorarım</label>
@@ -184,7 +189,7 @@ root.addEventListener("click", e => {
   const q = e.target.closest("[data-cyq]"); if (q) { const t = q.textContent; add("u", t); answer(q.dataset.cyq, true); return; }
   const g = e.target.closest("[data-cygo]"); if (g) { goTab(g.dataset.cygo); return; }
   const a = e.target.closest("[data-cya]"); if (a) { const [k, v] = a.dataset.cya.split(/:(.*)/s);
-    if (k === "go") goTab(v); else if (k === "asset") PA.openAsset?.({ k: "crypto", s: v, hl: v }); else if (k === "search") PA.openSearch?.(v); }
+    if (k === "go") goTab(v); else if (k === "asset") PA.openAsset?.({ k: "crypto", s: v, hl: v }); else if (k === "search") PA.openSearch?.(v); else ACTS[k]?.(v, a); }
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !pan.hidden && root.contains(document.activeElement)) { open(false); return; }
@@ -192,5 +197,6 @@ document.addEventListener("keydown", e => {
 });
 window.addEventListener("hashchange", () => { if (!pan.hidden) drawChips(); });
 applyHide(); drawSet(); root.querySelector(".cyclb")?.classList.toggle("on", !!st.cl); if (st.open && !st.hide) open(true);
-PA.cyra = { open: () => open(true), ask: q => { open(true); add("u", q); answer(q); } };
+PA.cyra = { open: () => open(true), ask: q => { open(true); add("u", q); answer(q); },
+  k: { st, save, add, open, root, pan, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr } };
 })();

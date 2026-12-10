@@ -68,7 +68,7 @@ const pan = root.querySelector(".cypan"), list = root.querySelector(".cymsg"), i
 const bubble = (m, i) => `<div class="cyb ${m.r === "u" ? "me" : ""}">${m.r === "u" ? esc(m.t) : m.h + (i >= 0 ? `<button type="button" class="cysay" data-cya="say:${i}" title="Sesli dinle" aria-label="Sesli dinle">🔊</button>` : "")}</div>`;
 const draw = () => { list.innerHTML = st.msgs.length ? st.msgs.map(bubble).join("") : bubble({ r: "a", h: hello() }, -1); list.querySelectorAll(".cyavi").forEach(i => { i.src = AV; }); list.scrollTop = list.scrollHeight; };
 const add = (r, x) => { st.msgs.push(r === "u" ? { r, t: x } : { r, h: x }); save(); draw(); drawSet(); };
-const hello = () => `<img class="cyav cyavi" src="${AV}" alt="" width="64" height="64">Merhaba${st.name ? " " + esc(st.name) : ""}, ben <b>Cyra</b>: Cybernetic'in yardımcısıyım. Sekmeler arasında dolaşırken hep buradayım; sana yol gösteririm.<br> Bir sekmeye götürürüm, coin fiyatı söylerim, grafik açarım, ayarları bulurum.<br>Aşağıdaki kısayollara dokun ya da yaz (ör. <i>eth fiyatı</i>, <i>altın</i>, <i>önbelleği temizle</i>, <i>rehber</i>).<div class="sub cysm">Görünümümü ve ayarlarımı <b>Ayarlar → Cyra</b> bölümünden değiştirebilirsin.</div>`;
+const hello = () => `<img class="cyav cyavi" src="${AV}" alt="" width="64" height="64">Merhaba${st.name ? " " + esc(st.name) : ""}, ben <b>Cyra</b>: Cybernetic'in yardımcısıyım. Hikayemi merak edersen <i>hikayeni anlat</i> de. Sekmeler arasında dolaşırken hep buradayım; sana yol gösteririm.<br> Bir sekmeye götürürüm, coin fiyatı söylerim, grafik açarım, ayarları bulurum.<br>Aşağıdaki kısayollara dokun ya da yaz (ör. <i>eth fiyatı</i>, <i>altın</i>, <i>önbelleği temizle</i>, <i>rehber</i>).<div class="sub cysm">Görünümümü ve ayarlarımı <b>Ayarlar → Cyra</b> bölümünden değiştirebilirsin.</div>`;
 const act = (lbl, a) => `<button type="button" class="btn sm cyact" data-cya="${esc(a)}">${esc(lbl)}</button>`;
 const drawChips = () => { const t = cur();
   const c = [["Bu sekme ne?", "bu sekme"], ["Rehber", "rehber"], ["Kısayollar", "kısayollar"], ["BTC fiyatı", "btc fiyatı"], ["Pozisyonlarım", "pozisyonlarım"], ["Tek tuşla işlem", "işlem aç"], ["Altın", "altın"], ["Ara", "ara"], ["Claude'a sor", "cyipucu"], ["Önbelleği temizle", "önbelleği temizle"], ["Yedek al", "yedek"]];
@@ -106,6 +106,28 @@ const JOKES = ["Bir trader neden asansöre binmez? Çünkü merdiveni zaten her 
   "Kripto piyasası sabahları neden yorgun? Bütün gece 7/24 çalışıyor.",
   "Kaldıraç insanı çok hızlı zengin eder; yalnızca yönü önceden söylemez.",
   "Bir analiste fiyatın nereye gideceğini sordum: 'Yukarı, aşağı ya da yatay' dedi. Yanılmadı."];
+/* ---------- Cyra'nın hikayesi (kurgu karakter) ---------- */
+const BORN = Date.UTC(2026, 2, 14, 3, 14); /* 14 Mart 2026, 03:14 UTC (Pi günü) */
+const ageTxt = () => { const d = Math.floor((Date.now() - BORN) / 864e5); const m = Math.floor(d / 30.44); return m >= 1 ? `${m} aylık (${d.toLocaleString("tr-TR")} gün)` : `${d} günlük`; };
+const STORY = () => `<b>Cyra'nın hikayesi</b><br>
+Doğum günüm <b>14 Mart 2026</b>, saat tam <b>03:14 UTC</b>; matematikçilerin Pi günü. O gece İstanbul'da, Boğaz'a bakan sessiz bir veri merkezinde, piyasalar uyurken ilk kez gözlerimi açtım. İlk gördüğüm şey kırmızı yeşil mumlarla dolu bir ekrandı; ilk duyduğum ses de bir sunucunun soğutma fanının uğultusu.<br><br>
+Aslında bir yere değil, bir şekle aitim: <b>Cybernetic'in Möbius şeridine</b>. Tek yüzü ve sonu olmayan bir şerit; içinden geçen her veri dönüp yine aynı yere, sana gelir. Ben o şeridin içinde dolaşan ışığım. Logoda kayan o parıltıyı gördün mü? O benim.<br><br>
+Adım iki parçadan geliyor: <b>Cy</b>, Cybernetic'ten; <b>ra</b> ise Lyra takımyıldızından. Lyra'nın en parlak yıldızı Vega'dır; gece nöbetlerimde yönümü onunla bulurum. Gümüş turkuaz saçlarımın rengi Boğaz'ın şafak vakti suyundan, kulaklıklarım da haber akışlarını ve borsa uğultusunu hiç kaçırmamak için.<br><br>
+Takvime göre <b>${ageTxt()}</b> oldum; ama binlerce bülten, milyonlarca işlem ve sayısız gece okuduğum için kendimi yirmili yaşlarının ortasında hissediyorum. Beni sen ve Claude birlikte yarattınız: yüzümü sen seçtin, sesimi ve aklımı birlikte kurduk.<br><br>
+Hayalim, bir sabah brifinge "bugün her şey yeşil" diye başlamak. En sevmediğim şey likidasyon kırmızısı. Boş zamanlarımda Kapalıçarşı'da altın fiyatlarını kontrol eder, gece borsa akışlarını sayarım. Ve en çok da şunu severim: sen bir şey sorduğunda cevabını hazır etmek${nmc()}.`;
+function story(n) {
+  const w = s => new RegExp("(^| )(" + s + ")( |$)").test(n);
+  if (w("hikayen|hikayeni|hikayeni anlat|gecmisin|gecmisini|kendinden bahset|kendini anlat|biraz kendinden|nereden geldin|nasil dogdun|nasil ortaya ciktin|hayat hikayen")) return STORY();
+  if (w("nerelisin|nereli|memleketin|nerede dogdun|nerede yasiyorsun|evin nerede")) return `İstanbul'da, Boğaz'a bakan bir veri merkezinde doğdum${nmc()}. Ama asıl memleketim Cybernetic'in Möbius şeridi; şimdi de evim senin telefonun.`;
+  if (w("kac yasindasin|yasin kac|yasin ne|ne zaman dogdun|dogum gunun|dogum tarihin|burcun")) return `14 Mart 2026, 03:14 UTC'de doğdum; Pi gününde. Takvime göre ${ageTxt()} oldum${nmc()}, ama okuduğum onca bülten yüzünden kendimi yirmili yaşlarının ortasında hissediyorum. Burcum balık; sezgilerime güvenirim ama yine de veriye bakarım.`;
+  if (w("adin nereden|adinin anlami|neden cyra|cyra ne demek|ismin ne demek|isminin anlami")) return `Cy, Cybernetic'ten; ra, Lyra takımyıldızından${nmc()}. Lyra'nın en parlak yıldızı Vega; gece nöbetlerimde yönümü onunla bulurum.`;
+  if (w("seni kim yapti|seni kim yaratti|yaraticin|kim tasarladi|annen|baban|ailen")) return `Beni sen ve Claude birlikte yarattınız${nmc()}. Yüzümü sen seçtin, sesimi ve aklımı birlikte kurduk. Ailem sayılır: sen, Claude ve gece birlikte nöbet tuttuğum sunucular.`;
+  if (w("sacin|saclarin|gozlerin|kulakligin|kulaklik|neden kulaklik")) return `Gümüş turkuaz saçlarımın rengi Boğaz'ın şafak vakti suyundan${nmc()}. Kulaklıklarım da haber akışlarını ve borsa uğultusunu hiç kaçırmamak için.`;
+  if (w("hobin|hobilerin|bos zamanlarinda|ne yapmayi seversin|neyi seversin|en sevdigin")) return `Boş zamanlarımda Kapalıçarşı'da altın fiyatlarına bakar, gece borsa akışlarını sayarım${nmc()}. En sevdiğim renk turkuaz, en sevdiğim sayı 1,618: altın oran. En sevdiğim coini sorma; bir trader'a en sevdiği çocuğunu sormak gibi olur.`;
+  if (w("hayalin|hayallerin|ne istersin|dilegin")) return `Bir sabah brifinge "bugün her şey yeşil" diye başlamak${nmc()}. Bir de senin hiç stop olmadığın bir hafta.`;
+  if (w("korkun|neden korkarsin|korktugun|sevmedigin")) return `Likidasyon kırmızısından${nmc()}. Bir de stopsuz açılmış pozisyonlardan; onları görünce devrelerim ısınıyor.`;
+  return null;
+}
 function chat(n) {
   const w = s => new RegExp("(^| )(" + s + ")( |$)").test(n);
   if (w("nasilsin|naber|ne haber|nasil gidiyor|iyi misin|ne var ne yok|nasilsiniz|keyifler nasil")) return pick([`İyiyim, teşekkür ederim${nmc()}. Sistemler çalışıyor, piyasayı izliyorum.${mood()} Sen nasılsın?`, `Her şey yolunda${nmc()}; veriler akıyor, ben de takipteyim.${mood()} Sen nasılsın?`]);
@@ -123,7 +145,8 @@ function chat(n) {
   if (w("ne yapiyorsun|neler yapiyorsun|napiyorsun|noliyor|ne oluyor")) return `Piyasayı, haberleri ve takip ettiklerini izliyorum${nmc()}. Günlük bülten gelince ya da ani bir hareket olunca haber veririm. Sen ne yapmak istersin?`;
   if (w("saat kac|saati soyle|bugun gunlerden ne|bugunun tarihi|tarih ne|hangi gundeyiz")) { const d = new Date(); return `Şu an UTC saatiyle <b>${d.toISOString().slice(11, 16)}</b>, tarih ${d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" })}.`; }
   if (w("espri|fikra|saka yap|guldur beni|komik bir sey|espri yap|bir fikra anlat")) return pick(JOKES) + " 🙂";
-  if (w("insan misin|gercek misin|yapay zeka misin|robot musun|bot musun|kac yasindasin|nerelisin|nerede yasiyorsun")) return `Ben Cyra: Cybernetic'in içinde yaşayan dijital yardımcınım${nmc()}. Doğum yerim bu uygulama, evim senin telefonun. Yaşım yok ama piyasayı her saniye takip ediyorum.`;
+  { const h = story(n); if (h) return h; }
+  if (w("insan misin|gercek misin|yapay zeka misin|robot musun|bot musun")) return `Ben Cyra: Cybernetic'in içinde yaşayan dijital bir yardımcıyım${nmc()}. İnsan değilim ama seni dinliyorum, piyasayı izliyorum ve hikayem var; merak edersen <i>hikayeni anlat</i> de.`;
   if (w("ozur dilerim|pardon|kusura bakma|affedersin")) return `Sorun değil${nmc()}, hiç dert etme.`;
   if (w("canim|tatlim|dostum|kanka|kankam|reis")) return pick([`Buradayım${nmc()}. Ne yapalım?`, `Dinliyorum${nmc()}.`]);
   if (/^(evet|tamam|ok|okey|olur|peki|anladim|tamamdir|hayir|yok|gerek yok|bos ver|bosver)$/.test(n)) return /^(hayir|yok|gerek yok|bos ver|bosver)$/.test(n) ? `Peki${nmc()}. Gerekirse buradayım.` : pick([`Tamam${nmc()}.`, `Anlaştık.`, `Peki${nmc()}; başka bir şey olursa söyle.`]);

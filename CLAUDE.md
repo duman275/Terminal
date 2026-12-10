@@ -409,3 +409,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v320:** Cyra 20 yaşında (kullanıcı isteği): doğum 14 Mart 2006 03:14 UTC, yaş yıl olarak canlı (`ageY`; 14 Mart 2027'de 21), Cybernetic'e 2026'da katıldı.
 
 **v321:** Cyra'nın burcu terazi (kullanıcı isteği): doğum 14 Ekim 2006 03:14 UTC (yine 20 yaşında; 14 Ekim 2027'de 21), Pi günü göndermesi kaldırıldı; terazi = denge, "risk ile ödül arasında da".
+
+**v322:** "hangi burçsun" anlaşılmıyordu: burç sorusu artık içinde "burc" geçen her mesajı yakalar. Test (Pixel 7): kaç yaşındasın / burcun ne / hangi burçsun / doğum günün / hikayeni anlat → 20 yaş, 14 Ekim 2006, terazi.

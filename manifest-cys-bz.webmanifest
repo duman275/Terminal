@@ -1,0 +1,45 @@
+{
+  "name": "Cybernetic",
+  "short_name": "Cybernetic",
+  "description": "Cybernetic: kripto, ABD ve BIST için kurumsal düzey piyasa, türev, zincir üstü, opsiyon ve airdrop analiz paneli",
+  "lang": "tr",
+  "start_url": "./#panel",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e1626",
+  "theme_color": "#0e1626",
+  "icons": [
+    {
+      "src": "icons/cys-bz-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/cys-bz-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/cys-bz-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "İşlem ekle",
+      "url": "./#portfoy"
+    },
+    {
+      "name": "Airdroplar",
+      "url": "./#airdrop"
+    },
+    {
+      "name": "Döngü & Opsiyon",
+      "url": "./#opsiyon"
+    }
+  ],
+  "id": "./"
+}

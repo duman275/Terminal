@@ -39,14 +39,30 @@ function apply() {
 PA.applyMode = apply;
 
 /* uygulama simgesi (logo + sekme simgesi); yalnızca bu cihazda saklanır */
-const LOGOS = [["cyb", "Camgöbeği-navi", "png"], ["cyb-tq", "Turkuaz", "png"], ["cyb-bz", "Buz mavisi", "png"], ["cyb-mor", "Mor", "png"], ["cyb-md", "Mürdüm", "png"], ["cyb-zm", "Zümrüt", "png"], ["q-turkuaz", "Turkuaz"], ["q-turkuaz-sade", "Turkuaz, sade"], ["q-indigo", "İndigo"], ["q-indigo-sade", "İndigo, sade"], ["q-eski", "Eski Quantico", "png"]];
+const SHAPES = [["cyb", "Möbius (orijinal)"], ["cyk", "Üçlü düğüm"], ["cyh", "Altıgen"], ["cyt", "Möbius üçgen"], ["cys", "Sonsuzluk"]];
+const COLORS = [["", "Camgöbeği-navi"], ["-tq", "Turkuaz"], ["-bz", "Buz mavisi"], ["-mor", "Mor"], ["-md", "Mürdüm"], ["-zm", "Zümrüt"]];
+const OLD = [["q-turkuaz", "Turkuaz"], ["q-turkuaz-sade", "Turkuaz, sade"], ["q-indigo", "İndigo"], ["q-indigo-sade", "İndigo, sade"], ["q-eski", "Eski Quantico", "png"]];
+const LOGOS = [...SHAPES.flatMap(([sh, st]) => COLORS.map(([c, ct]) => [sh + c, st + " · " + ct, "png"])), ...OLD];
+const shapeOf = k => (SHAPES.find(([sh]) => k === sh || k.startsWith(sh + "-")) || [null])[0];
+const colorOf = k => { const sh = shapeOf(k); return sh ? k.slice(sh.length) : ""; };
+/* renk/şeffaflık ince ayarı: uygulama içindeki logo ve sekme simgesi (ana ekran simgesi seçilen hazır renkte kalır) */
+const FX0 = { h: 0, s: 100, b: 100, o: 100 };
+const fx = () => ({ ...FX0, ...(S.settings.logoFx || {}) });
+const fxCss = f => (f.h ? `hue-rotate(${f.h}deg) ` : "") + (f.s !== 100 ? `saturate(${f.s}%) ` : "") + (f.b !== 100 ? `brightness(${f.b}%) ` : "") + (f.o !== 100 ? `opacity(${f.o}%)` : "");
+let favTok = 0;
+function fxFav(src, fav) {
+  const f = fx(), css = fxCss(f).trim(); if (!css) { fav.href = src; return; }
+  const tok = ++favTok, im = new Image();
+  im.onload = () => { if (tok !== favTok) return; try { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); if (!("filter" in x)) { fav.href = src; return; } x.filter = css; x.drawImage(im, 0, 0, 64, 64); fav.type = "image/png"; fav.href = c.toDataURL("image/png"); } catch { fav.href = src; } };
+  im.onerror = () => { fav.href = src; }; im.src = src;
+}
 const logoSrc = k => "icons/" + k + "." + ((LOGOS.find(l => l[0] === k) || [])[2] || "svg");
 const logo = () => LOGOS.some(l => l[0] === S.settings.logo) ? S.settings.logo : "cyb";
 function applyLogo() {
-  const src = logoSrc(logo()); const im = $("#appLogo"); if (im) im.src = src;
+  const src = logoSrc(logo()); const im = $("#appLogo"); if (im) { im.src = src; im.style.filter = fxCss(fx()).trim(); }
   let fav = document.querySelector('link[rel="icon"][data-secim]');
   if (!fav) { fav = document.createElement("link"); fav.rel = "icon"; fav.dataset.secim = "1"; document.head.prepend(fav); }
-  fav.type = src.endsWith(".png") ? "image/png" : "image/svg+xml"; fav.href = src;
+  fav.type = src.endsWith(".png") ? "image/png" : "image/svg+xml"; fxFav(src, fav);
   /* ana ekran simgesi: seçilen simgenin uygulama tanımı (manifest) ve iPhone simgesi; telefon bunları uygulama eklenirken/güncellenirken okur */
   const mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.href = "manifest-" + logo() + ".webmanifest";
   const ap = document.querySelector('link[rel="apple-touch-icon"]'); if (ap) ap.href = "icons/" + logo() + "-apple.png";
@@ -71,8 +87,19 @@ function renderBox() {
     <div class="pcl">${tabList().map(([k, t]) => `<label class="pci"><input type="checkbox" data-tabshow="${esc(k)}" ${hidden().includes(k) ? "" : "checked"}> ${esc(t)}</label>`).join("")}</div>
     <p class="sub">İşareti kaldırılan sekme bu cihazda gizlenir.</p>
     <h3 class="mt">Uygulama simgesi</h3>
-    <div class="logos">${LOGOS.map(([k, t]) => `<button data-logo="${k}" class="${logo() === k ? "on" : ""}" aria-label="${esc(t)}"><img src="${logoSrc(k)}" alt="" width="44" height="44"><span>${esc(t)}</span></button>`).join("")}</div>
-    <p class="sub">Logo, sekme simgesi ve ana ekran simgesi seçtiğine göre ayarlanır. Ana ekrandaki simgeyi telefon kendisi günceller: Android'de genellikle uygulamayı birkaç kez açtıktan sonra (bir iki gün sürebilir), iPhone'da ise yalnızca uygulamayı ana ekrandan kaldırıp yeniden ekleyince. Verilerin silinmez.</p>`;
+    ${logoUi()}`;
+}
+function logoUi() {
+  const k = logo(), sh = shapeOf(k), co = colorOf(k), f = fx(), css = fxCss(f).trim();
+  const btn = (key, t, on, img, fxOn) => `<button data-logo="${key}" class="${on ? "on" : ""}" aria-label="${esc(t)}"><img src="${img}" alt="" width="44" height="44"${css && fxOn ? ` style="filter:${css}"` : ""}><span>${esc(t)}</span></button>`;
+  const sl = (id, t, min, max, unit) => `<label class="lgfx"><span>${t}</span><input type="range" data-lgfx="${id}" min="${min}" max="${max}" value="${f[id]}"><b data-lgv="${id}">${f[id]}${unit}</b></label>`;
+  return `<p class="sub">Şekil</p><div class="logos lgsh">${SHAPES.map(([s1, t]) => btn(s1 + (sh ? co : ""), t, sh === s1, logoSrc(s1 + (sh ? co : "")), !!sh)).join("")}</div>
+    <p class="sub mt">Renk</p><div class="logos">${COLORS.map(([c, t]) => btn((sh || "cyb") + c, t, !!sh && co === c, logoSrc((sh || "cyb") + c))).join("")}</div>
+    <p class="sub mt">Renk ve şeffaflık ince ayarı <span class="sub">(uygulama içindeki logo ve tarayıcı sekmesi)</span></p>
+    <div class="lgfxw">${sl("h", "Renk tonu", -180, 180, "°")}${sl("s", "Doygunluk", 0, 200, "%")}${sl("b", "Parlaklık", 50, 150, "%")}${sl("o", "Opaklık", 20, 100, "%")}</div>
+    <button class="btn sm mt" data-lgfx0>İnce ayarı sıfırla</button>
+    <details class="mt"><summary class="sub">Eski simgeler</summary><div class="logos">${OLD.map(([k1, t]) => btn(k1, t, k === k1, logoSrc(k1))).join("")}</div></details>
+    <p class="sub">Logo, sekme simgesi ve ana ekran simgesi seçtiğin şekil ve renge göre ayarlanır. İnce ayar (ton, doygunluk, parlaklık, opaklık) yalnızca uygulama içindeki logoya ve tarayıcı sekmesine uygulanır; ana ekran simgesi hazır renkte kalır. Ana ekrandaki simgeyi telefon kendisi günceller: Android'de genellikle uygulamayı birkaç kez açtıktan sonra (bir iki gün sürebilir), iPhone'da ise yalnızca uygulamayı ana ekrandan kaldırıp yeniden ekleyince. Verilerin silinmez.</p>`;
 }
 PA.renderModeBox = renderBox;
 
@@ -81,8 +108,18 @@ document.addEventListener("click", e => {
   const tb = e.target.closest("#tabs button[data-t]"); if (tb && mode() === "sade" && !CORE.includes(tb.dataset.t)) { /* seçilen ek sekme görünür kalır, liste kapanır */ setTimeout(() => { $("#tabs").classList.remove("more"); apply(); }, 0); }
   const md = e.target.closest("[data-setmode]"); if (md) { S.settings.mode = md.dataset.setmode; PA.save(); $("#tabs")?.classList.remove("more"); apply(); renderBox(); if (mode() === "sade" && !CORE.includes(PA.curTab?.())) PA.go?.("ayar"); return; }
   const lg = e.target.closest("[data-logo]"); if (lg) { S.settings.logo = lg.dataset.logo; PA.save(); applyLogo(); renderBox(); return; }
+  if (e.target.closest("[data-lgfx0]")) { delete S.settings.logoFx; PA.save(); applyLogo(); renderBox(); return; }
   if (e.target.closest("[data-pcreset]")) { if (S.settings.pcShow) delete S.settings.pcShow[mode()]; PA.save(); apply(); renderBox(); }
 });
+document.addEventListener("input", e => {
+  const r = e.target.closest?.("[data-lgfx]"); if (!r) return;
+  const f = fx(); f[r.dataset.lgfx] = +r.value; S.settings.logoFx = f;
+  const u = { h: "°", s: "%", b: "%", o: "%" }[r.dataset.lgfx], v = document.querySelector(`[data-lgv="${r.dataset.lgfx}"]`); if (v) v.textContent = r.value + u;
+  const css = fxCss(f).trim(); document.querySelectorAll("#modeBox .lgsh img").forEach(im => { im.style.filter = css; });
+  const im = $("#appLogo"); if (im) im.style.filter = css;
+  clearTimeout(fxT); fxT = setTimeout(() => { PA.save(); applyLogo(); }, 250);
+});
+let fxT = 0;
 document.addEventListener("change", e => {
   const tb = e.target.closest?.("[data-tabshow]"); if (tb) { const k = tb.dataset.tabshow; const h = new Set(hidden()); tb.checked ? h.delete(k) : h.add(k); S.settings.hideTabs = [...h]; PA.save(); apply(); return; }
   const c = e.target.closest?.("[data-pc]"); if (!c) return;

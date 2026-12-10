@@ -68,8 +68,8 @@ function applyLogo() {
   fav.type = src.endsWith(".png") ? "image/png" : "image/svg+xml"; fxFav(src, fav);
   /* ana ekran simgesi: seçilen simgenin uygulama tanımı (manifest) ve iPhone simgesi; telefon bunları uygulama eklenirken/güncellenirken okur */
   const hk = home();
-  const mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.href = "manifest-" + hk + ".webmanifest";
-  const ap = document.querySelector('link[rel="apple-touch-icon"]'); if (ap) ap.href = "icons/" + hk + "-apple.png";
+  const mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.href = hk === HOME0 ? "manifest.webmanifest" : "manifest-" + hk + ".webmanifest";   /* varsayılanda adres sabit: Android ana ekran simgesini aynı adresten günceller */
+  const ap = document.querySelector('link[rel="apple-touch-icon"]'); if (ap) ap.href = hk === HOME0 ? "icons/apple-touch-icon.png" : "icons/" + hk + "-apple.png";
 }
 /* gizlenebilir sekmeler (Panel ve Ayarlar hep görünür); seçim yalnızca bu cihazda */
 /* kişisel sekmeler: sahip olmayan cihazda hiçbir yoldan görünmez (Ayarlar listesinde de yok) */

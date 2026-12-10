@@ -204,6 +204,32 @@ PA.claudeJSON = async ({ system, user, schema, effort: ef, signal }) => {
   return { data: JSON.parse(txt), usage: msg.usage, model: msg.model };
 };
 
+/* Genel araç döngüsü (Cyra kullanır): tools = [{name, description, input_schema}], run(name, input) → sonuç; std = hazır veri araçları (get_portfolio…) */
+PA.claudeTools = async ({ system, messages, tools = [], run, std = [], web, effort: ef, signal, onStatus, maxTurns = 8 }) => {
+  const cl = await getClient(); const md = MODELS[model()] || MODELS["claude-opus-5-5"];
+  const all = [...tools, ...toolList(std.filter(n => TOOL_DEFS[n] && n !== "ask_agent")), ...(web ? [{ type: "web_search_20260209", name: "web_search", max_uses: 3, user_location: { type: "approximate", country: "TR", timezone: "Europe/Istanbul" } }] : [])];
+  const sys = [{ type: "text", text: system, cache_control: { type: "ephemeral" } }]; const msgs = messages.slice(); let retries = 0;
+  for (let turn = 0; turn < maxTurns; turn++) {
+    const params = { model: model(), max_tokens: 16000, system: sys, tools: all, messages: msgs, output_config: { effort: ef || "low" } };
+    if (md.fallback) Object.assign(params, { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
+    let msg; try { msg = await cl.beta.messages.stream(params, { signal }).finalMessage(); retries = 0; }
+    catch (err) { if (err instanceof sdk.APIError || err?.name === "AbortError" || retries++ >= 2) throw err; onStatus?.("bağlantı koptu, yeniden deniyorum…"); continue; }
+    PA.addUsage(msg.usage, md); msgs.push({ role: "assistant", content: msg.content });
+    const text = () => msgs.filter(m => m.role === "assistant").flatMap(m => m.content).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+    if (msg.stop_reason === "refusal") return { text: text() || "Bu isteği yanıtlayamıyorum." };
+    if (msg.stop_reason === "pause_turn") continue;
+    const uses = msg.content.filter(b => b.type === "tool_use");
+    if (msg.stop_reason === "end_turn" || !uses.length) return { text: msg.content.filter(b => b.type === "text").map(b => b.text).join("").trim() || text() };
+    const results = [];
+    for (const u of uses) { try { onStatus?.(u.name);
+        const r = TOOL_DEFS[u.name] && std.includes(u.name) ? (validInput(u.name, u.input) ? H[u.name](u.input) : { hata: "geçersiz girdi" }) : await run(u.name, u.input || {});
+        results.push({ type: "tool_result", tool_use_id: u.id, content: (typeof r === "string" ? r : JSON.stringify(r)).slice(0, 14000) });
+      } catch (e) { if (e?.name === "AbortError") throw e; results.push({ type: "tool_result", tool_use_id: u.id, is_error: true, content: String(e.message || e) }); } }
+    msgs.push({ role: "user", content: results });
+  }
+  throw new Error("Çok fazla adım attım; soruyu biraz daralt.");
+};
+
 /* ---------------- Kullanım / maliyet ---------------- */
 PA.usage = (() => { try { return JSON.parse(localStorage.getItem("portfoy-asistani-usage")) || { usd: 0, calls: 0, month: "" }; } catch { return { usd: 0, calls: 0, month: "" }; } })();
 PA.addUsage = (u, md) => {

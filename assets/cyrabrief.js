@@ -62,34 +62,40 @@ const media = on => { try { if (!("mediaSession" in navigator)) return; if (!on)
   navigator.mediaSession.setActionHandler("stop", stop); } catch { } };
 function stop() { V.q = []; V.sq = []; V.gen = (V.gen || 0) + 1; V.on = false; V.paused = false; V.cur = ""; try { V.ss?.cancel(); } catch { } if (V.au) { V.au.pause(); V.au.removeAttribute("src"); } media(false); ui(); }
 const ttsUrl = t => "https://translate.google.com/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&ttsspeed=" + (st.rate > 1.05 ? "1" : "1") + "&q=" + encodeURIComponent(t);
-function mkAudio() { V.au = new Audio(); V.au.preload = "auto"; V.au.addEventListener("ended", () => V.on && st.voice === "arka" && nextArka()); V.au.addEventListener("error", () => { if (!V.on || st.voice !== "arka") return; /* Google sesi alınamazsa kalan kısmı cihaz sesiyle oku */ const rest = [V.cur, ...V.q]; V.q = []; sayCihaz(rest.join(" ")); }); return V.au; }
+function mkAudio() { V.au = new Audio(); V.au.preload = "auto"; V.au.addEventListener("ended", () => V.on && (st.voice === "arka" || V.viaG) && nextArka()); V.au.addEventListener("error", () => { if (V.on && V.viaG) { stop(); K.add("a", `<span class="sub">Ne cihaz sesi ne Google sesi çalıştı (${diag()}). Telefonun sesi açık mı? Telefon Ayarları → Metin okuma (TTS) bölümünde Türkçe ses yüklü olmalı.</span>`); return; } if (!V.on || st.voice !== "arka") return; /* Google sesi alınamazsa kalan kısmı cihaz sesiyle oku */ const rest = [V.cur, ...V.q]; V.q = []; sayCihaz(rest.join(" ")); }); return V.au; }
 /* 0,1 sn sessiz WAV (blob:): ses öğesini dokunuş anında "açmak" için */
 const silentUrl = () => { if (V.sil) return V.sil; const n = 800, b = new ArrayBuffer(44 + n * 2), d = new DataView(b), w = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
   w(0, "RIFF"); d.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 16000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, "data"); d.setUint32(40, n * 2, true);
   return V.sil = URL.createObjectURL(new Blob([b], { type: "audio/wav" })); };
+const gFail = rest => { if (V.viaG) { stop(); K.add("a", `<span class="sub">Ne cihaz sesi ne Google sesi çalıştı (${diag()}). Telefonun medya sesi açık mı? Telefon Ayarları → Metin okuma (TTS) bölümünde Türkçe ses yüklü olmalı. Sonra <i>ses testi</i> yaz.</span>`); } else sayCihaz(rest.join(" ")); };
 function nextArka() {
   const t = V.q.shift(); if (!t) { stop(); return; }
   if (!V.au) mkAudio();
-  V.cur = t; ui(); clearTimeout(V.aw); const sg = V.gen; V.aw = setTimeout(() => { if (V.on && sg === V.gen && !V.paused && V.cur === t && (V.au.paused || V.au.currentTime === 0)) { const rest = [t, ...V.q]; V.q = []; V.au.pause(); sayCihaz(rest.join(" ")); } }, 6000); V.au.src = ttsUrl(t); V.au.playbackRate = st.rate || 1; V.au.play().catch(() => { const rest = [t, ...V.q]; V.q = []; sayCihaz(rest.join(" ")); });
+  V.cur = t; ui(); clearTimeout(V.aw); const sg = V.gen; V.aw = setTimeout(() => { if (V.on && sg === V.gen && !V.paused && V.cur === t && (V.au.paused || V.au.currentTime === 0)) { const rest = [t, ...V.q]; V.q = []; V.au.pause(); gFail(rest); } }, 6000); V.au.src = ttsUrl(t); V.au.playbackRate = st.rate || 1; V.au.play().catch(() => { const rest = [t, ...V.q]; V.q = []; gFail(rest); });
 }
 function sayCihaz(text) {
   if (!V.ss) { stop(); PA.toast?.("Bu tarayıcıda sesli okuma yok"); return; }
-  try { V.ss.cancel(); } catch { }
+  /* motor boşsa DOKUNUŞ ANINDA (eşzamanlı) konuş: iPhone ve bazı Android'ler gecikmeli başlayan sesi engelliyor; doluysa önce iptal + kısa bekleme */
+  let busy = false; try { busy = V.ss.speaking || V.ss.pending; } catch { }
+  if (busy) try { V.ss.cancel(); } catch { }
   const parts = chunks(text, 160); if (!parts.length) { stop(); return; }
-  V.on = true; V.paused = false; V.sq = parts; V.retry = 0; const g = V.gen = (V.gen || 0) + 1; ui(); media(true);
-  setTimeout(() => nextCihaz(g), 150); /* cancel'dan hemen sonra speak bazı Android'lerde düşüyor */
+  V.on = true; V.paused = false; V.sq = parts; V.retry = 0; V.txtAll = text; const g = V.gen = (V.gen || 0) + 1; ui(); media(true);
+  if (busy) setTimeout(() => nextCihaz(g), 150); else nextCihaz(g);
 }
 /* cümleleri tek tek oku: Android Chrome uzun kuyrukları düşürüyor; başlamazsa bir kez yeniden dener, onend gelmezse süre bekçisi ilerletir */
 function nextCihaz(g) {
   if (g !== V.gen || !V.on || V.paused) return;
   const p = V.sq.shift(); if (p == null) { V.on = false; V.cur = ""; media(false); ui(); return; }
-  const u = new SpeechSynthesisUtterance(p); u.lang = "tr-TR"; const vo = V.voice || pickVoice(); if (vo) u.voice = vo; u.rate = st.rate || 1; u.pitch = 1.05;
+  const u = new SpeechSynthesisUtterance(p); u.lang = "tr-TR"; const vo = V.voice || pickVoice(); if (vo) try { u.voice = vo; } catch { } u.rate = st.rate || 1; u.pitch = 1.05;
   let started = false, done = false, wd = 0;
   const end = next => { if (done) return; done = true; clearTimeout(wd); if (next && g === V.gen && V.on && !V.paused) setTimeout(() => nextCihaz(g), 60); };
   const guard = () => { wd = setTimeout(() => { if (done || g !== V.gen) return; if (V.paused) return guard();
     if (!started) { done = true; try { V.ss.cancel(); } catch { }
       if (V.retry++ < 1) { V.sq.unshift(p); setTimeout(() => nextCihaz(g), 250); }
-      else { stop(); K.add("a", `<span class="sub">Cihazın sesli okumayı başlatmadı. Bir kez 🔊 düğmesine dokunmayı dene; olmazsa Ayarlar → Cyra → Ses'te sesi “Arka planda da çalsın (Google sesi)” yap. Telefonun ayarlarında Türkçe metin okuma sesi yüklü olmalı.</span>`); } }
+      else if (!V.noG && navigator.onLine !== false) { /* cihaz sesi çalışmıyor: kalanını Google sesiyle oku (kişisel cümleler gizlilik ayarına göre atlanır) */
+        const rest = [p, ...V.sq].filter(x => !(st.privSay && (/pozisyon|likidasyon|kâr|zarar|portföy|bakiye|puan|cüzdan/i.test(x) || (st.name && x.includes(st.name))))); V.sq = []; V.gen++; V.noG = 1; V.viaG = 1;
+        if (!rest.length) { stop(); return; } V.q = chunks(rest.join(" "), 190); V.on = true; ui(); nextArka(); }
+      else { stop(); K.add("a", `<span class="sub">Ses başlatılamadı (${diag()}).</span>`); K.add("a", `<span class="sub">Cihazın sesli okumayı başlatmadı. Bir kez 🔊 düğmesine dokunmayı dene; olmazsa Ayarlar → Cyra → Ses'te sesi “Arka planda da çalsın (Google sesi)” yap. Telefonun ayarlarında Türkçe metin okuma sesi yüklü olmalı.</span>`); } }
     else end(true); }, started ? p.length * 95 / (st.rate || 1) + 5000 : 3500); };
   u.onstart = () => { started = true; V.retry = 0; V.cur = p; ui(); clearTimeout(wd); guard(); };
   u.onend = () => end(true);
@@ -97,6 +103,7 @@ function nextCihaz(g) {
     if (er === "not-allowed") { end(false); stop(); K.add("a", `<span class="sub">Tarayıcı sesi başlatmama izin vermedi. Bir mesajdaki 🔊 düğmesine dokun; ondan sonra kendiliğinden okuyabilirim.</span>`); return; }
     end(true); };
   V.cur = p; ui(); guard();
+  try { V.ss.resume(); } catch { }
   try { V.ss.speak(u); } catch { end(true); }
 }
 /* parts: [{t, p}] (p = kişisel); ya da düz metin */
@@ -104,13 +111,15 @@ function speak(parts) {
   V.spokeAt = Date.now();
   if (st.voice === "kapali" && !V.force) return;
   if (typeof parts === "string") parts = [{ t: parts, p: false }];
-  stop(); const arka = st.voice === "arka";
+  stop(); V.viaG = 0; V.noG = 0; const arka = st.voice === "arka";
   const text = parts.filter(x => !(arka && st.privSay && x.p)).map(x => x.t).join(" ").replace(/\s+/g, " ").trim(); if (!text) return;
   if (!arka) return sayCihaz(text);
   V.q = chunks(text, 190); V.on = true; ui(); media(true); nextArka();
 }
 const unlock = () => { document.removeEventListener("pointerdown", unlock, true);
-  try { if (V.ss && !V.on) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "tr-TR"; V.ss.speak(u); } } catch { } };
+  try { if (V.ss && !V.on) { const u = new SpeechSynthesisUtterance("."); u.volume = 0; u.lang = "tr-TR"; V.ss.speak(u); } } catch { } };
+const diag = () => { const vs = V.ss?.getVoices?.() || [], tr = vs.filter(v => /^tr/i.test(v.lang)); const ua = navigator.userAgent;
+  return `motor ${V.ss ? "var" : "yok"} · ses ${vs.length}, Türkçe ${tr.length} · ${/iPhone|iPad/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : "masaüstü"}${matchMedia("(display-mode: standalone)").matches ? " · ana ekran uygulaması" : ""}${V.err ? " · hata: " + esc(V.err) : ""}`; };
 document.addEventListener("pointerdown", unlock, true);
 /* kullanıcı mesaj gönderirken (dokunuş anında) ses motorlarını aç: telefonlar dokunuştan saniyeler sonra başlayan sesi engelleyebiliyor */
 K.prime = q => { try { const n = K.norm(q).replace(/^(?:hey |selam )?cyra[\s,:]*/, "");
@@ -126,7 +135,7 @@ K.after = async (from, t0) => { try { if (!st.sayAll || st.voice === "kapali") r
     if (!T) return; const priv = /pozisyon|likidasyon|kâr|zarar/i.test(T) || (st.name && T.includes(st.name)); speak([{ t: T, p: priv }]); } catch { } };
 PA.cyraSay = speak; PA.cyraStop = stop;
 K.ACTS.say = v => { const m = st.msgs[+v]; if (!m) return; const priv = /pozisyon|likidasyon|kâr|zarar/i.test(stripH(m.h)) || (st.name && stripH(m.h).includes(st.name));
-  speak([{ t: stripH(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, ""), p: priv }]); };
+  const f = V.force; V.force = true; speak([{ t: stripH(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, ""), p: priv }]); V.force = f; };
 K.ACTS.stop = stop;
 /* başlığa durdur düğmesi */
 const hd = K.root.querySelector(".cyhd"); if (hd && !hd.querySelector('[data-cy="stop"]')) { const b = document.createElement("button"); b.type = "button"; b.className = "btn sm"; b.dataset.cy = "stop"; b.hidden = true; b.title = "Sesi durdur"; b.textContent = "⏹"; b.setAttribute("aria-label", "Sesi durdur"); hd.insertBefore(b, hd.querySelector('[data-cy="cl"]')); }

@@ -282,5 +282,5 @@ document.addEventListener("keydown", e => {
 window.addEventListener("hashchange", () => { if (!pan.hidden) drawChips(); });
 applyHide(); drawSet(); root.querySelector(".cyclb")?.classList.toggle("on", !!st.cl); if (st.open && !st.hide) open(true);
 PA.cyra = { open: () => open(true), ask: q => { open(true); add("u", q); answer(q); },
-  k: { st, save, add, answer, open, root, pan, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr } };
+  k: { st, save, add, answer, open, root, pan, inp, TABS, cur, STORY, ageY, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr } };
 })();

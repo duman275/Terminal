@@ -1,0 +1,182 @@
+/* Cyra ajanı: Cyra'yı doğrudan Claude'a bağlar (Ajanlar sekmesindeki anahtar), konuşma bağlamını ve kalıcı hafızayı her istekte gönderir,
+   uygulama verilerini araçlarla okur (portföy, pozisyonlar, airdrop/Metric/Variational puanları, her sekmenin ekrandaki içeriği) ve
+   küçük işler yapar: sekme/grafik açar, coin karşılaştırır, puan ekler/düzeltir, bir şeyi hafızaya yazar. EMİR VERMEZ, para hareketi yapmaz.
+   Sesli komut: mikrofon düğmesi (tarayıcının konuşma tanıması, tr-TR). Hafıza ve konuşma yalnızca bu cihazda (localStorage "pa-cyra"). */
+"use strict";
+(() => {
+const K = PA.cyra?.k; if (!K) return;
+const { $, esc } = PA; const st = K.st, norm = K.norm;
+if (st.agent == null) st.agent = true;
+st.mem = Array.isArray(st.mem) ? st.mem.slice(-80) : [];
+const nm = () => st.name ? ", " + esc(st.name) : "";
+const strip = h => String(h || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/[ \t]+/g, " ").trim();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- kalıcı hafıza ---------- */
+const memAdd = t => { t = String(t || "").replace(/\s+/g, " ").trim().slice(0, 300); if (!t) return false; const n = norm(t);
+  if (st.mem.some(m => norm(m.t) === n)) return true; st.mem.push({ t, at: Date.now() }); st.mem = st.mem.slice(-80); K.save(); K.drawSet(); return true; };
+const memDel = t => { const n = norm(String(t || "")); const b = st.mem.length; st.mem = st.mem.filter((m, i) => !(String(i) === String(t) || (n.length > 2 && norm(m.t).includes(n)))); K.save(); K.drawSet(); return b - st.mem.length; };
+
+/* ---------- puan ekle / düzelt (Metric: toplam = başlangıç + haftalar; diğer airdroplar: points) ---------- */
+const mST = () => (PA.S.metric = PA.S.metric || { wallets: [], baseTotal: 0, baseDate: "2026-10-15", weeks: [] });
+const mTot = () => { const m = mST(); return (+m.baseTotal || 0) + (m.weeks || []).reduce((s, w) => s + (+w.pts || 0), 0); };
+const findAir = p => { const n = norm(p); return (PA.S.airdrops || []).find(a => norm(a.id || "") === n) || (PA.S.airdrops || []).find(a => n.length > 1 && (norm(a.name || "").includes(n) || n.includes(norm(a.name || "~")) || n.includes(norm(a.id || "~")))); };
+function setPoints(project, amount, mode) {
+  amount = +amount; if (!isFinite(amount)) return { hata: "geçersiz miktar" };
+  const isM = /metric/.test(norm(project)); const a = findAir(project);
+  if (!isM && !a) return { hata: "bu adda bir airdrop yok", mevcut: (PA.S.airdrops || []).map(x => x.name) };
+  let before, after, name;
+  if (isM) { const m = mST(); before = mTot(); st.undo = { k: "metric", base: +m.baseTotal || 0 };
+    m.baseTotal = Math.max(0, mode === "set" ? amount - (before - (+m.baseTotal || 0)) : (+m.baseTotal || 0) + amount); after = mTot(); name = "Metric";
+    const am = (PA.S.airdrops || []).find(x => x.id === "metric"); if (am) am.points = after;
+  } else { before = +a.points || 0; st.undo = { k: "air", id: a.id, pts: before }; a.points = Math.max(0, mode === "set" ? amount : before + amount); after = a.points; name = a.name; }
+  PA.save(); K.save(); PA.renderSoon?.(); return { tamam: true, proje: name, onceki: before, yeni: after };
+}
+K.ACTS.undo = () => { const u = st.undo; if (!u) return PA.toast?.("Geri alınacak bir şey yok");
+  if (u.k === "metric") { mST().baseTotal = u.base; const am = (PA.S.airdrops || []).find(x => x.id === "metric"); if (am) am.points = mTot(); }
+  else { const a = (PA.S.airdrops || []).find(x => x.id === u.id); if (a) a.points = u.pts; }
+  st.undo = null; PA.save(); K.save(); PA.renderSoon?.(); K.add("a", `Geri aldım${nm()}; puan eski haline döndü.`); };
+const ptsMsg = r => `${esc(r.proje)} puanın <b>${PA.num(r.onceki, 2)}</b> → <b>${PA.num(r.yeni, 2)}</b> oldu${nm()}. ${K.act("Geri al", "undo:1")}`;
+
+/* ---------- karşılaştır ---------- */
+const NAMES = { bitcoin: "BTC", btc: "BTC", ethereum: "ETH", ether: "ETH", eth: "ETH", solana: "SOL", sol: "SOL", hyperliquid: "HYPE", hype: "HYPE", ripple: "XRP", xrp: "XRP", dogecoin: "DOGE", doge: "DOGE",
+  lighter: "LIT", lit: "LIT", variational: "VAR", var: "VAR", avalanche: "AVAX", avax: "AVAX", cardano: "ADA", ada: "ADA", bnb: "BNB", sui: "SUI", chainlink: "LINK", link: "LINK", pepe: "PEPE", spx: "SPX", spx6900: "SPX", ton: "TON", aptos: "APT", apt: "APT" };
+const STOP = new Set("ile ve vs veya ya bana lutfen sunu sunlari bunu bunlari coin coinleri coinlerini fiyat fiyatini fiyatlarini grafik grafigini performans performansini getiri getirisini son bir gun gunluk hafta haftalik ay aylik yil yillik bugun 1 3 su an anda nasil ne hangisi daha iyi mi arasinda arasindaki fark farki yap et eder misin edebilir misin hemen otomatik".split(" "));
+const tfOf = n => /(3 ay|uc ay|ceyrek)/.test(n) ? "3a" : /(yil|sene)/.test(n) ? "1y" : /\bay(lik)?\b/.test(n) ? "1a" : /hafta/.test(n) ? "1h" : /(gunluk|bugun|1 gun|bir gun|24 saat)/.test(n) ? "1g" : null;
+const TFN = { "1g": "1 gün", "1h": "1 hafta", "1a": "1 ay", "3a": "3 ay", "1y": "1 yıl" };
+async function doCompare(coins, tf) {
+  coins = [...new Set(coins.map(c => String(c).toUpperCase().replace(/[^A-Z0-9:]/g, "")).filter(Boolean))].slice(0, 10); if (coins.length < 2) return { hata: "en az iki coin gerekli" };
+  let cur = {}; try { cur = JSON.parse(localStorage.getItem("pa-cmp") || "{}"); } catch { }
+  const t = TFN[tf] ? tf : (cur.tf || "1h"); try { localStorage.setItem("pa-cmp", JSON.stringify({ coins, tf: t })); } catch { }
+  if (PA.cmp) { PA.cmp.coins = coins.slice(); PA.cmp.tf = t; }
+  PA.go("kars"); setTimeout(() => { try { if (PA.cmp) { PA.cmp.coins = coins.slice(); PA.cmp.tf = t; const c = $("#cmpCtl"); if (c) c.innerHTML = ""; PA.views?.kars?.(); } } catch { } }, 400);
+  const px = await Promise.all(coins.map(c => K.price(c).catch(() => null)));
+  return { tamam: true, coinler: coins, aralik: TFN[t], fiyatlar: coins.map((c, i) => ({ coin: c, fiyat: px[i]?.px ?? null, degisim24saYuzde: px[i]?.ch ?? null })) };
+}
+const cmpMsg = r => { const rows = r.fiyatlar.filter(x => x.fiyat != null); const best = rows.filter(x => x.degisim24saYuzde != null).sort((a, b) => b.degisim24saYuzde - a.degisim24saYuzde);
+  return `${esc(r.coinler.join(" ile "))} karşılaştırmasını açtım${nm()} (${esc(r.aralik)}).${rows.length ? "<br>" + rows.map(x => `<b>${esc(x.coin)}</b> $${PA.num(x.fiyat, x.fiyat < 10 ? 3 : x.fiyat < 1000 ? 2 : 0)}${x.degisim24saYuzde == null ? "" : ` · 24 sa <span class="${x.degisim24saYuzde >= 0 ? "up" : "dn"}">${PA.pct(x.degisim24saYuzde, 2)}</span>`}`).join("<br>") : ""}${best.length > 1 ? `<br>Son 24 saatte en iyi giden ${esc(best[0].coin)}, en zayıf ${esc(best[best.length - 1].coin)}.` : ""}`; };
+function parseCmp(q, n) {
+  if (!/(karsilastir|kiyasla|kiyas yap|\bvs\b|versus|hangisi daha iyi)/.test(n)) return null;
+  const n2 = norm(q.replace(/['’`][a-zçğıöşüA-ZÇĞİÖŞÜ]+/g, " ")).replace(/karsilastir\w*|kiyasla\w*|kiyas yap\w*|versus|hangisi daha iyi\w*/g, " ");
+  const coins = []; for (const w of n2.split(/[\s,/+&-]+/)) { if (!w || STOP.has(w)) continue; if (NAMES[w]) coins.push(NAMES[w]); else if (/^[a-z][a-z0-9]{1,5}$/.test(w)) coins.push(w.toUpperCase()); else return null; }
+  return coins.length >= 2 ? { coins, tf: tfOf(n) } : null;
+}
+
+/* ---------- sekme oku ---------- */
+async function readTab(tab) {
+  if (!K.TABS[tab] && !$("#t-" + tab)) return { hata: "böyle bir sekme yok", sekmeler: Object.keys(K.TABS) };
+  if (PA.tabHidden?.(tab) && !PA.isOwner?.()) return { hata: "bu sekme gizli" };
+  let el = $("#t-" + tab); const txt = () => (el?.innerText || el?.textContent || "").replace(/\n\s*\n\s*\n+/g, "\n\n").replace(/[ \t]+/g, " ").trim();
+  if (K.cur() !== tab) { PA.go(tab); for (let i = 0; i < 16; i++) { await sleep(400); el = $("#t-" + tab); if (i > 4 && txt().length > 400) break; } }
+  const t = txt(); return { sekme: K.tabName(tab), acildi: true, icerik: t.slice(0, 9000), kirpildi: t.length > 9000 };
+}
+const livePos = () => { const A = PA.hlAcct?.st; if (!A) return { not: "Hyperliquid hesabı bağlı değil ya da henüz yüklenmedi" };
+  return { hesapDegeri: A.eq, kullanilabilir: A.avail, pozisyonlar: (A.positions || []).map(p => ({ coin: p.coin, yon: p.szi > 0 ? "long" : "short", buyukluk: Math.abs(p.szi), giris: p.entry, simdi: PA.hlAcct.mids?.[p.coin] ?? null, acikKZ: p.upnl, likidasyon: p.liq ?? p.liqPx ?? null, kaldirac: p.lev ?? null })),
+    acikEmirSayisi: (A.orders || []).length }; };
+const metricInfo = () => { const m = mST(); return { toplamPuan: mTot(), baslangicPuani: +m.baseTotal || 0, baslangicTarihi: m.baseDate, haftalar: (m.weeks || []).slice(-8).map(w => ({ bitis: w.end, puan: w.pts, tahmini: !!w.est, hacim: w.vol || null })), hedef: m.goal || null, cuzdanSayisi: (m.wallets || []).length }; };
+
+/* ---------- Claude araçları ---------- */
+const O = (props, req) => ({ type: "object", properties: props, required: req || Object.keys(props), additionalProperties: false });
+const TOOLS = [
+  { name: "read_tab", description: "Bir sekmeyi açar ve ekrandaki tüm içeriğini (canlı veriler dahil) metin olarak döndürür. Uygulamadaki herhangi bir veriyi görmek için kullan.", input_schema: O({ tab: { type: "string", description: "sekme kimliği (ör. metric, var, portfoy, panel, borsa)" } }) },
+  { name: "open_tab", description: "Bir sekmeyi açar (içeriği okumadan).", input_schema: O({ tab: { type: "string" } }) },
+  { name: "open_chart", description: "Bir coinin grafik ve işlem penceresini açar.", input_schema: O({ coin: { type: "string" } }) },
+  { name: "compare", description: "Coinleri Karşılaştır sekmesinde yan yana açar ve canlı fiyat + 24 sa değişimlerini döndürür. Kullanıcı 'X ile Y karşılaştır' derse bunu kullan.", input_schema: O({ coins: { type: "array", items: { type: "string" } }, range: { type: "string", enum: ["1g", "1h", "1a", "3a", "1y"], description: "1g=1 gün, 1h=1 hafta, 1a=1 ay, 3a=3 ay, 1y=1 yıl" } }, ["coins"]) },
+  { name: "live_positions", description: "Hyperliquid hesabının canlı durumu: hesap değeri, açık pozisyonlar, giriş, açık K/Z, likidasyon.", input_schema: O({}) },
+  { name: "metric_points", description: "Kullanıcının Metric puanları: toplam, haftalık kayıtlar, hedef.", input_schema: O({}) },
+  { name: "set_points", description: "Kullanıcının bir airdrop projesindeki puanını günceller. 'Metric'ten 10 puan kazandım' → project metric, mode add, amount 10. 'Variational puanım 500 oldu' → mode set.", input_schema: O({ project: { type: "string", description: "metric, variational ya da airdrop adı" }, amount: { type: "number" }, mode: { type: "string", enum: ["add", "set"] } }) },
+  { name: "remember", description: "Kullanıcı hakkında kalıcı bir bilgiyi ya da tercihini hafızaya yazar (sonraki konuşmalarda da hatırlanır). Kullanıcı kalıcı bir şey söylediğinde ya da 'hatırla' dediğinde kullan.", input_schema: O({ fact: { type: "string" } }) },
+  { name: "forget", description: "Hafızadan, verilen metni içeren kayıtları siler.", input_schema: O({ text: { type: "string" } }) },
+];
+const done = [];   /* bu turda yapılan işler: yanıtın altına düğme eklemek için */
+async function run(name, a) {
+  if (name === "read_tab") return readTab(String(a.tab || ""));
+  if (name === "open_tab") { const t = String(a.tab || ""); if (!$("#t-" + t)) return { hata: "böyle bir sekme yok", sekmeler: Object.keys(K.TABS) }; PA.go(t); return { tamam: true, sekme: K.tabName(t) }; }
+  if (name === "open_chart") { const c = String(a.coin || "").toUpperCase().replace(/[^A-Z0-9:]/g, ""); if (!c) return { hata: "coin yok" }; PA.openAsset?.({ k: "crypto", s: c, hl: c }); return { tamam: true, coin: c }; }
+  if (name === "compare") return doCompare(a.coins || [], a.range);
+  if (name === "live_positions") return livePos();
+  if (name === "metric_points") return metricInfo();
+  if (name === "set_points") { const r = setPoints(a.project, a.amount, a.mode); if (r.tamam) done.push("undo"); return r; }
+  if (name === "remember") return { tamam: memAdd(a.fact) };
+  if (name === "forget") return { silinen: memDel(a.text) };
+  return { hata: "bilinmeyen araç" };
+}
+const STD = ["get_overview", "get_portfolio", "get_market", "get_airdrops", "get_intel", "get_perps", "get_stocks", "get_options"];
+const STAT = { read_tab: "sekmeyi okuyorum", compare: "karşılaştırıyorum", set_points: "puanı güncelliyorum", remember: "hafızama yazıyorum", get_portfolio: "portföyüne bakıyorum", get_airdrops: "airdrop puanlarına bakıyorum", live_positions: "pozisyonlarına bakıyorum", metric_points: "Metric puanlarına bakıyorum", get_intel: "günlük analize bakıyorum", get_market: "piyasa verilerine bakıyorum", get_overview: "genel duruma bakıyorum" };
+const sysPrompt = () => { const tabs = Object.entries(K.TABS).filter(([t]) => K.tabOk(t)).map(([t, [d]]) => `${t} (${K.tabName(t)}): ${d}`).join("\n");
+  return `Sen Cyra'sın: Cybernetic adlı Türkçe kripto/hisse uygulamasının içinde yaşayan, kullanıcının kişisel yardımcısı. Tony Stark'ın F.R.I.D.A.Y.'ı gibi sakin, sıcak, zeki ve hafif esprili konuşursun; birinci tekil şahısla, sade Türkçe.${st.name ? " Kullanıcının adı " + st.name + "; ona adıyla hitap et." : ""}
+Kimliğin (sorulursa): 20 yaşındasın (${K.ageY ? K.ageY() : 20}), 14 Ekim 2006 doğumlu, terazi burcu; İstanbul'da Boğaz'a bakan bir veri merkezinde uyandın, evin Cybernetic'in Möbius şeridi ve kullanıcının telefonu; adın Cy(bernetic) + Lyra takımyıldızından; gümüş-turkuaz saçlı, kulaklıklısın; seni kullanıcı ve Claude birlikte yarattı.
+Kurallar:
+- Yanıtların sesli okunur: kısa ve doğal konuş (${st.deep ? "gerekirse ayrıntılı, en çok 12 cümle" : "çoğunlukla 1–5 cümle"}), tablo/markdown başlığı/madde işareti kullanma, sayıları sade yaz.
+- Kullanıcı telefonda hızlı yazar ya da sesle söyler: yazım hatalarını, eksik harfleri, yanlış duyulmuş kelimeleri hoş gör ve niyeti anla (ör. "bailasın" = başlasın, "metrik" = Metric). Emin değilsen tahmin yürütme, kısa bir soruyla netleştir.
+- Veri gerekiyorsa TAHMİN ETME, araç kullan: portföy → get_portfolio, canlı pozisyonlar → live_positions, airdrop/Variational puanları → get_airdrops, Metric puanları → metric_points, herhangi bir sekmedeki ekran verisi → read_tab. Güncel haber/bilgi için web_search.
+- Kullanıcı bir iş isterse araçla YAP ve ne yaptığını tek cümleyle söyle: sekme aç, grafik aç, coin karşılaştır (compare), puan ekle/düzelt (set_points). Kullanıcı "karşılaştır" dediğinde fiyat okumakla yetinme, compare aracını çağır.
+- Kullanıcı kalıcı bir bilgi/tercih söylerse (hedefi, alışkanlığı, sevdiği coinler, sana nasıl hitap etmeni istediği…) remember ile hafızaya yaz; hafızadaki bilgileri doğal biçimde kullan.
+- EMİR VEREMEZSİN, pozisyon açıp kapatamazsın, para gönderemezsin; istenirse Panel'deki "Tek tuşla işlem" kartına yönlendir (open_tab panel). Kesin al/sat tavsiyesi verme; veriye dayalı görüşünü risklerle birlikte söyle.
+- Önceki konuşmayı ve hafızayı dikkate al; bağlamı koparma, kullanıcı "o", "bunu", "az önceki" derse neyi kastettiğini konuşmadan çıkar.
+Şu an: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · açık sekme: ${K.cur()}.
+Kalıcı hafızan (kullanıcı hakkında bildiklerin):
+${st.mem.length ? st.mem.map(m => "- " + m.t).join("\n") : "(henüz boş)"}
+Sekmeler:
+${tabs}`; };
+/* konuşma bağlamı: ekrandaki son mesajlar (yerel yanıtlar dahil), sırayla kullanıcı/yardımcı */
+const history = () => { const out = []; for (const m of st.msgs.slice(-25, -1)) { const role = m.r === "u" ? "user" : "assistant"; const t = (m.r === "u" ? m.t : strip(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, "")).slice(0, 900); if (!t) continue;
+    if (out.length && out[out.length - 1].role === role) out[out.length - 1].content += "\n" + t; else out.push({ role, content: t }); }
+  while (out.length && out[0].role !== "user") out.shift(); return out; };
+const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#+\s*/gm, "").replace(/\n/g, "<br>");
+let busy = false;
+async function ask(q) {
+  if (busy) { K.add("a", `<span class="sub">Bir önceki soruyu yanıtlıyorum, hemen geliyorum…</span>`); return; }
+  busy = true; done.length = 0; K.add("a", `<span class="sub">düşünüyorum…</span>`);
+  const status = s => { const l = st.msgs[st.msgs.length - 1]; if (l && /class="sub">[^<]*…<\/span>$/.test(l.h || "")) { l.h = `<span class="sub">${esc(STAT[s] || (s === "web_search" ? "web'de arıyorum" : s.includes(" ") ? s : "bakıyorum"))}…</span>`; K.draw(); } };
+  try { const h = history(); const last = h[h.length - 1]; const msgs = last && last.role === "user" ? h : [...h, { role: "user", content: q }];
+    const { text } = await PA.claudeTools({ system: sysPrompt(), messages: msgs, tools: TOOLS, run, std: STD, web: true, effort: st.deep ? "medium" : "low", onStatus: status });
+    st.msgs.pop(); K.add("a", fmt(text || "Tamam.") + (done.includes("undo") ? ` ${K.act("Geri al", "undo:1")}` : "") + `<div class="sub cysm">Claude ile yanıtlandı</div>`);
+  } catch (e) { st.msgs.pop(); K.add("a", `Claude'a ulaşamadım${nm()}: ${esc(String(e.message || e).slice(0, 160))}`); }
+  busy = false;
+}
+
+/* ---------- kanca: önce anında yerel işler (karşılaştır, puan, hafıza), sonra her şey Claude'a ---------- */
+K.HOOKS.push(async (q, n, local) => {
+  if (/^(ne hatirliyorsun|neleri hatirliyorsun|hafizan|hafizanda ne var|beni taniyor musun|hakkimda ne biliyorsun)/.test(n)) { K.add("a", st.mem.length ? `Hafızamda şunlar var${nm()}:<br>${st.mem.map(m => "• " + esc(m.t)).join("<br>")}<br><span class="sub">Silmek için “şunu unut: …” de ya da Ayarlar → Cyra → Hafıza.</span>` : `Hafızam henüz boş${nm()}. “Şunu hatırla: …” dersen kalıcı olarak aklımda tutarım.`); return true; }
+  { const m = q.match(/^\s*(?:şunu |bunu |sunu )?(?:hat[ıi]rla|unutma|akl[ıi]nda tut|not al)\s*(?:ki)?\s*[:,]?\s+(.{3,})$/i); if (m && !/\?\s*$/.test(q)) { memAdd(m[1]); K.add("a", `Aklıma yazdım${nm()}: “${esc(m[1].trim())}”. Bundan sonra hatırlayacağım.`); return true; } }
+  { const m = q.match(/^\s*(?:şunu |bunu |sunu )?unut\s*[:,]?\s+(.{2,})$/i); if (m && !/^(adimi|adımı)/i.test(m[1])) { const k = memDel(m[1]); K.add("a", k ? `Hafızamdan sildim${nm()} (${k} kayıt).` : `Hafızamda buna uyan bir şey bulamadım${nm()}.`); return true; } }
+  const c = parseCmp(q, n); if (c) { K.add("a", `<span class="sub">karşılaştırıyorum…</span>`); const r = await doCompare(c.coins, c.tf); st.msgs.pop(); K.add("a", r.tamam ? cmpMsg(r) : "Karşılaştırmak için en az iki coin söyle (ör. <i>btc ile eth karşılaştır</i>)."); return true; }
+  { const m = n.match(/^(.{2,30}?)(?:'?(?:ten|tan|den|dan|te|ta|de|da))?\s+(?:bugun |bu hafta |az once |simdi )?([\d.,]+)\s*puan(?:\s+daha)?\s+(kazandim|aldim|geldi|topladim|ekle|ekler misin|yazildi|verdiler)$/);
+    if (m) { const amt = PA.parseNum ? PA.parseNum(m[2]) : +m[2].replace(",", "."); const r = setPoints(m[1], amt, "add"); if (r.tamam) { K.add("a", `Tebrikler! ` + ptsMsg(r)); return true; } } }
+  if (local || !st.agent || !PA.claudeReady?.()) return false;
+  await ask(q); return true;
+});
+
+/* ---------- sesli komut (mikrofon) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const form = K.root.querySelector(".cyin"); let rec = null, listening = false;
+if (form && SR) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "btn cymic"; b.title = "Sesli komut: dokun ve konuş"; b.setAttribute("aria-label", "Sesli komut"); b.textContent = "🎤";
+  form.insertBefore(b, form.querySelector("button[type=submit]"));
+  const setOn = v => { listening = v; b.classList.toggle("on", v); b.textContent = v ? "■" : "🎤"; if (K.inp) K.inp.placeholder = v ? "Dinliyorum… konuş" : "Sor ya da söyle: btc ile eth karşılaştır…"; };
+  b.addEventListener("click", () => {
+    if (listening) { try { rec?.stop(); } catch { } return; }
+    try { PA.cyraStop?.(); K.prime?.(""); } catch { }
+    try { rec = new SR(); rec.lang = "tr-TR"; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false; let fin = "";
+      rec.onresult = e => { let t = ""; for (const r of e.results) t += r[0].transcript; if (K.inp) K.inp.value = t; if (e.results[e.results.length - 1].isFinal) fin = t; };
+      rec.onerror = e => { setOn(false); const er = e.error; if (er === "no-speech" || er === "aborted") return;
+        K.add("a", `<span class="sub">${er === "not-allowed" || er === "service-not-allowed" ? "Mikrofon izni verilmedi: tarayıcının adres çubuğundaki kilit simgesinden bu site için mikrofona izin ver." : er === "network" ? "Konuşma tanıma için internet gerekiyor; bağlantıyı kontrol et." : "Sesi anlayamadım (" + esc(er) + "); tekrar dener misin?"}</span>`); };
+      rec.onend = () => { setOn(false); const t = (fin || K.inp?.value || "").trim(); if (t && K.inp) { K.inp.value = t; form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); } };
+      rec.start(); setOn(true); try { navigator.vibrate?.(10); } catch { }
+    } catch (e) { setOn(false); K.add("a", `<span class="sub">Bu tarayıcıda sesli komut başlatılamadı.</span>`); }
+  });
+}
+
+/* ---------- Ayarlar → Cyra: ajan + hafıza ---------- */
+K.EXTRA.push(() => `<h3 class="mt">Claude ajanı ve hafıza</h3>
+  <label class="cyrow"><input type="checkbox" data-cyag="agent"${st.agent ? " checked" : ""}> Cyra doğrudan Claude'a bağlı olsun (her soruyu Claude yanıtlar; konuşmayı ve hafızayı hatırlar, verilerimi okuyup iş yapar)</label>
+  <p class="sub">${PA.claudeReady?.() ? "Claude anahtarı kayıtlı." : "Claude anahtarı yok: Ajanlar sekmesinde gir."} Açıkken sorduğun soru, son konuşma, hafıza ve Cyra'nın o soru için okuduğu veriler (portföy, pozisyon, puanlar, açtığı sekmenin ekran metni) kendi Claude anahtarınla Anthropic'e gider; başka yere gitmez. Cyra emir veremez. ${SR ? "Sesli komut: sohbetteki 🎤 düğmesi (konuşma, tarayıcının tanıma hizmetiyle yazıya çevrilir)." : "Bu tarayıcı sesli komutu desteklemiyor."}</p>
+  <div class="sub"><b>Kalıcı hafıza</b> (${st.mem.length} kayıt · yalnızca bu cihazda, şifreli yedeğe girer)</div>
+  ${st.mem.length ? st.mem.map((m, i) => `<div class="cyrow" style="justify-content:space-between;gap:8px"><span>${esc(m.t)}</span><button type="button" class="btn sm" data-cyag="del" data-i="${i}" title="Sil">✕</button></div>`).join("") : `<p class="sub">Boş. Cyra'ya “şunu hatırla: …” de ya da konuşurken kendisi not alır.</p>`}
+  ${st.mem.length ? `<button type="button" class="btn sm" data-cyag="clr">Hafızayı temizle</button>` : ""}`);
+document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cyag='agent']"); if (c) { st.agent = c.checked; K.save(); } });
+document.addEventListener("click", e => { const b = e.target.closest?.("#cyraBox button[data-cyag]"); if (!b) return;
+  if (b.dataset.cyag === "del") { st.mem.splice(+b.dataset.i, 1); K.save(); K.drawSet(); } else if (b.dataset.cyag === "clr" && confirm("Cyra'nın hafızası silinsin mi?")) { st.mem = []; K.save(); K.drawSet(); } });
+K.drawSet();
+PA.cyraAgent = { ask, setPoints, doCompare, readTab, mem: () => st.mem };
+})();

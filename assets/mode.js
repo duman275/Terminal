@@ -43,6 +43,9 @@ const SHAPES = [["cyb", "Möbius (orijinal)"], ["cyk", "Üçlü düğüm"], ["cy
 const COLORS = [["", "Camgöbeği-navi"], ["-tq", "Turkuaz"], ["-bz", "Buz mavisi"], ["-mor", "Mor"], ["-md", "Mürdüm"], ["-zm", "Zümrüt"]];
 const OLD = [["q-turkuaz", "Turkuaz"], ["q-turkuaz-sade", "Turkuaz, sade"], ["q-indigo", "İndigo"], ["q-indigo-sade", "İndigo, sade"], ["q-eski", "Eski Quantico", "png"]];
 const LOGOS = [...SHAPES.flatMap(([sh, st]) => COLORS.map(([c, ct]) => [sh + c, st + " · " + ct, "png"])), ...OLD];
+/* telefon ana ekran simgesi: logodan ayrı seçilir; varsayılan Sonsuzluk · Turkuaz */
+const HOME0 = "cys-tq";
+const home = () => { const h = S.settings.homeIcon; return h === "logo" ? logo() : (LOGOS.some(l => l[0] === h) ? h : HOME0); };
 const shapeOf = k => (SHAPES.find(([sh]) => k === sh || k.startsWith(sh + "-")) || [null])[0];
 const colorOf = k => { const sh = shapeOf(k); return sh ? k.slice(sh.length) : ""; };
 /* renk/şeffaflık ince ayarı: uygulama içindeki logo ve sekme simgesi (ana ekran simgesi seçilen hazır renkte kalır) */
@@ -64,8 +67,9 @@ function applyLogo() {
   if (!fav) { fav = document.createElement("link"); fav.rel = "icon"; fav.dataset.secim = "1"; document.head.prepend(fav); }
   fav.type = src.endsWith(".png") ? "image/png" : "image/svg+xml"; fxFav(src, fav);
   /* ana ekran simgesi: seçilen simgenin uygulama tanımı (manifest) ve iPhone simgesi; telefon bunları uygulama eklenirken/güncellenirken okur */
-  const mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.href = "manifest-" + logo() + ".webmanifest";
-  const ap = document.querySelector('link[rel="apple-touch-icon"]'); if (ap) ap.href = "icons/" + logo() + "-apple.png";
+  const hk = home();
+  const mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.href = "manifest-" + hk + ".webmanifest";
+  const ap = document.querySelector('link[rel="apple-touch-icon"]'); if (ap) ap.href = "icons/" + hk + "-apple.png";
 }
 /* gizlenebilir sekmeler (Panel ve Ayarlar hep görünür); seçim yalnızca bu cihazda */
 /* kişisel sekmeler: sahip olmayan cihazda hiçbir yoldan görünmez (Ayarlar listesinde de yok) */
@@ -86,9 +90,11 @@ function renderBox() {
     <h3 class="mt">Sekmeler</h3>
     <div class="pcl">${tabList().map(([k, t]) => `<label class="pci"><input type="checkbox" data-tabshow="${esc(k)}" ${hidden().includes(k) ? "" : "checked"}> ${esc(t)}</label>`).join("")}</div>
     <p class="sub">İşareti kaldırılan sekme bu cihazda gizlenir.</p>
-    <h3 class="mt">Uygulama simgesi</h3>
-    ${logoUi()}`;
+    <details class="mt lgbox"${lgOpen ? " open" : ""}><summary><b>Uygulama simgesi</b> <img src="${logoSrc(logo())}" alt="" width="22" height="22" style="vertical-align:middle;border-radius:6px"> <img src="icons/${home()}-192.png" alt="" width="22" height="22" style="vertical-align:middle;border-radius:6px"> <span class="sub">logo · ana ekran</span></summary>
+    ${logoUi()}</details>`;
 }
+let lgOpen = false;
+document.addEventListener("toggle", e => { if (e.target.classList?.contains("lgbox")) lgOpen = e.target.open; }, true);
 function logoUi() {
   const k = logo(), sh = shapeOf(k), co = colorOf(k), f = fx(), css = fxCss(f).trim();
   const btn = (key, t, on, img, fxOn) => `<button data-logo="${key}" class="${on ? "on" : ""}" aria-label="${esc(t)}"><img src="${img}" alt="" width="44" height="44"${css && fxOn ? ` style="filter:${css}"` : ""}><span>${esc(t)}</span></button>`;
@@ -98,8 +104,13 @@ function logoUi() {
     <p class="sub mt">Renk ve şeffaflık ince ayarı <span class="sub">(uygulama içindeki logo ve tarayıcı sekmesi)</span></p>
     <div class="lgfxw">${sl("h", "Renk tonu", -180, 180, "°")}${sl("s", "Doygunluk", 0, 200, "%")}${sl("b", "Parlaklık", 50, 150, "%")}${sl("o", "Opaklık", 20, 100, "%")}</div>
     <button class="btn sm mt" data-lgfx0>İnce ayarı sıfırla</button>
+    <p class="sub mt">Telefon ana ekran simgesi</p>
+    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><img src="icons/${home()}-192.png" alt="" width="52" height="52" style="border-radius:12px">
+      <select data-home="sh">${SHAPES.map(([s1, t]) => `<option value="${s1}" ${shapeOf(home()) === s1 ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+      <select data-home="co">${COLORS.map(([c, t]) => `<option value="${c}" ${colorOf(home()) === c ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+      <label class="pci"><input type="checkbox" data-home="logo" ${S.settings.homeIcon === "logo" ? "checked" : ""}> Logoyla aynı olsun</label></div>
     <details class="mt"><summary class="sub">Eski simgeler</summary><div class="logos">${OLD.map(([k1, t]) => btn(k1, t, k === k1, logoSrc(k1))).join("")}</div></details>
-    <p class="sub">Logo, sekme simgesi ve ana ekran simgesi seçtiğin şekil ve renge göre ayarlanır. İnce ayar (ton, doygunluk, parlaklık, opaklık) yalnızca uygulama içindeki logoya ve tarayıcı sekmesine uygulanır; ana ekran simgesi hazır renkte kalır. Ana ekrandaki simgeyi telefon kendisi günceller: Android'de genellikle uygulamayı birkaç kez açtıktan sonra (bir iki gün sürebilir), iPhone'da ise yalnızca uygulamayı ana ekrandan kaldırıp yeniden ekleyince. Verilerin silinmez.</p>`;
+    <p class="sub">Logo ve sekme simgesi seçtiğin şekil ve renge göre ayarlanır; telefon ana ekran simgesi ayrı seçilir (varsayılan Sonsuzluk · Turkuaz). İnce ayar (ton, doygunluk, parlaklık, opaklık) yalnızca uygulama içindeki logoya ve tarayıcı sekmesine uygulanır; ana ekran simgesi hazır renkte kalır. Ana ekrandaki simgeyi telefon kendisi günceller: Android'de genellikle uygulamayı birkaç kez açtıktan sonra (bir iki gün sürebilir), iPhone'da ise yalnızca uygulamayı ana ekrandan kaldırıp yeniden ekleyince. Verilerin silinmez.</p>`;
 }
 PA.renderModeBox = renderBox;
 
@@ -121,6 +132,12 @@ document.addEventListener("input", e => {
 });
 let fxT = 0;
 document.addEventListener("change", e => {
+  const hm = e.target.closest?.("[data-home]");
+  if (hm) {
+    if (hm.dataset.home === "logo") S.settings.homeIcon = hm.checked ? "logo" : HOME0;
+    else { const sh = $('[data-home="sh"]').value, co = $('[data-home="co"]').value; S.settings.homeIcon = sh + co; }
+    PA.save(); applyLogo(); renderBox(); return;
+  }
   const tb = e.target.closest?.("[data-tabshow]"); if (tb) { const k = tb.dataset.tabshow; const h = new Set(hidden()); tb.checked ? h.delete(k) : h.add(k); S.settings.hideTabs = [...h]; PA.save(); apply(); return; }
   const c = e.target.closest?.("[data-pc]"); if (!c) return;
   const p = S.settings.pcShow = S.settings.pcShow || {}; (p[mode()] = p[mode()] || {})[c.dataset.pc] = c.checked; PA.save(); apply();

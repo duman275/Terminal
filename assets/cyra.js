@@ -204,7 +204,7 @@ const claudeOr = q => PA.claudeReady?.() ? askClaude(q) : noKey();
 /* Claude (anahtar varsa): kısa yanıt + isteğe bağlı sekme / coin */
 /* Claude'a ulaşılamazsa (kredi bitti, anahtar geçersiz, yoğunluk, ağ): ham hata yerine sade açıklama + soruyu kendi bildikleriyle yanıtla; bir süre Claude'u deneme */
 const CLD = { until: 0, told: 0 };
-const clOff = () => Date.now() < CLD.until;
+const clOff = () => Date.now() < CLD.until || !!PA.cyra?.k?.overB?.();
 async function clFail(e, q) { const m = String(e?.message || e || ""); let why, min = 1;
   if (/credit balance|billing/i.test(m)) { min = 30; why = `Claude hesabındaki kredi bitmiş${nmc()}. Anthropic Console → Plans & Billing bölümünden kredi yükleyince kendiliğinden Claude'a dönerim; o zamana kadar kendi bildiklerimle yanıtlıyorum.`; }
   else if (/\b401\b|authentication|invalid x-api-key|api key/i.test(m)) { min = 30; why = `Claude anahtarı kabul edilmedi${nmc()} (geçersiz ya da silinmiş). Ajanlar sekmesinden yeni anahtar girebilirsin; o zamana kadar kendi bildiklerimle yanıtlıyorum.`; }

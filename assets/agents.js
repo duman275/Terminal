@@ -209,9 +209,13 @@ PA.claudeJSON = async ({ system, user, schema, effort: ef, signal }) => {
 PA.claudeTools = async ({ system, messages, tools = [], run, std = [], web, effort: ef, signal, onStatus, maxTurns = 8 }) => {
   const cl = await getClient(); const md = MODELS[model()] || MODELS["claude-opus-5-5"];
   const all = [...tools, ...toolList(std.filter(n => TOOL_DEFS[n] && n !== "ask_agent")), ...(web ? [{ type: "web_search_20260209", name: "web_search", max_uses: 3, user_location: { type: "approximate", country: "TR", timezone: "Europe/Istanbul" } }] : [])];
-  const sys = [{ type: "text", text: system, cache_control: { type: "ephemeral" } }]; const msgs = messages.slice(); let retries = 0;
+  const sys = Array.isArray(system) ? system : [{ type: "text", text: system, cache_control: { type: "ephemeral" } }];
+  /* metin içerikleri blok dizisine çevrilir (önbellek öneki her turda aynı kalsın); her istekte son mesajın son bloğuna önbellek işareti konur:
+     araç döngüsünün sonraki turları önceki konuşmayı önbellekten (1/10 fiyatına) okur */
+  const msgs = messages.map(m => typeof m.content === "string" ? { role: m.role, content: [{ type: "text", text: m.content }] } : m); let retries = 0;
+  const withCache = () => msgs.map((m, i) => { if (i !== msgs.length - 1 || m.role !== "user" || !Array.isArray(m.content) || !m.content.length) return m; const c = m.content.slice(); c[c.length - 1] = { ...c[c.length - 1], cache_control: { type: "ephemeral" } }; return { ...m, content: c }; });
   for (let turn = 0; turn < maxTurns; turn++) {
-    const params = { model: model(), max_tokens: 16000, system: sys, tools: all, messages: msgs, output_config: { effort: ef || "low" } };
+    const params = { model: model(), max_tokens: 16000, system: sys, tools: all, messages: withCache(), output_config: { effort: ef || "low" } };
     if (md.fallback) Object.assign(params, { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
     let msg; try { msg = await cl.beta.messages.stream(params, { signal }).finalMessage(); retries = 0; }
     catch (err) { if (err instanceof sdk.APIError || err?.name === "AbortError" || retries++ >= 2) throw err; onStatus?.("bağlantı koptu, yeniden deniyorum…"); continue; }

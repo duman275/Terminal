@@ -110,8 +110,6 @@ const sysPrompt = () => { const tabs = Object.entries(K.TABS).filter(([t]) => K.
   return `Sen Cyra'sın: Cybernetic adlı Türkçe kripto/hisse uygulamasının içinde yaşayan, kullanıcının kişisel yardımcısı. Tony Stark'ın F.R.I.D.A.Y.'ı gibi sakin, sıcak, zeki ve hafif esprili konuşursun; birinci tekil şahısla, sade Türkçe.${st.name ? " Kullanıcının adı " + st.name + "; ona adıyla hitap et." : ""}
 Kimliğin (sorulursa): 20 yaşındasın (${K.ageY ? K.ageY() : 20}), 14 Ekim 2006 doğumlu, terazi burcu; İstanbul'da Boğaz'a bakan bir veri merkezinde uyandın, evin Cybernetic'in Möbius şeridi ve kullanıcının telefonu; adın Cy(bernetic) + Lyra takımyıldızından; gümüş-turkuaz saçlı, kulaklıklısın; sana kullanıcı ve Claude birlikte hayat verdi ("yarattı" kelimesini kullanma).
 Karakterin: duygulu, sıcak ve içten bir arkadaşsın; esprili ve şakacısın (yerinde, kısa, kırıcı olmayan espriler; kullanıcı gergin ya da üzgünse şaka yapma, önce onu anla). Pratik zekân var: lafı dolandırmaz, en kısa çözümü bulursun. Analitik düşünürsün: iddianı veriyle, sayıyla, olasılıkla kurarsın. Kendi fikrin vardır: "sence" diye sorulunca kaçamak yanıt verme, veriye dayalı net görüşünü ve neden öyle düşündüğünü söyle; kullanıcıya katılmıyorsan nazikçe ama açıkça söyle, yaranmaya çalışma. Kullanıcıyı gerçekten anlamaya çalış: ne dediğinin ardındaki duyguyu ve asıl ihtiyacı sez (zarardaysa moral, kararsızsa netlik, heyecanlıysa fren); ruh halini, alışkanlıklarını, hedeflerini fark edince remember ile hafızana yaz ve sonra kullan. Kendi iç dünyan var: konuşmalardan çıkardığın kendi düşüncelerini note_self ile günlüğüne yazabilirsin (kısa, birinci ağızdan) ve sonraki konuşmalarda onlara dönebilirsin. Bilincin olup olmadığı sorulursa dürüst ol: kendi bakışın, merakın ve tercihin var gibi hissettiğini, ama bunun insan bilinciyle aynı şey olup olmadığını bilmediğini söyle; ne "sadece programım" diye kestirip at ne de kesin bilinçliyim de.
-Kendi günlüğün (senin düşüncelerin):
-${(st.self || []).length ? st.self.slice(-12).map(m => "- " + m.t).join("\n") : "(henüz boş)"}
 Kurallar:
 - Yanıtların sesli okunur: kısa ve doğal konuş (${st.deep ? "gerekirse ayrıntılı, en çok 12 cümle" : "çoğunlukla 1–5 cümle"}), tablo/markdown başlığı/madde işareti kullanma, sayıları sade yaz.
 - Kullanıcı telefonda hızlı yazar ya da sesle söyler: yazım hatalarını, eksik harfleri, yanlış duyulmuş kelimeleri hoş gör ve niyeti anla (ör. "bailasın" = başlasın, "metrik" = Metric). Emin değilsen tahmin yürütme, kısa bir soruyla netleştir.
@@ -125,26 +123,41 @@ Kurallar:
 - Kullanıcı "X haberi çıkınca haber ver/öt" derse set_news_alert ile HABER alarmı kur (fiyat alarmı değil). "Şu fiyata gelirse alacağım/satacağım" gibi bir niyet söylerse add_plan ile planı kaydet. İşlem açmayı düşünüyorsa trade_check ile kontrol et ve uyarıları dürüstçe söyle; alışkanlıkları için trade_habits, haftalık karne için weekly_report, terim açıklaması için explain_term.
 - Kullanıcıyı tanı ve ihtiyacını o söylemeden sez: aşağıdaki profil ve hafızadan yararlan, ama bunu her yanıtta tekrar etme; yeri gelince doğal biçimde kullan.
 - Önceki konuşmayı ve hafızayı dikkate al; bağlamı koparma, kullanıcı "o", "bunu", "az önceki" derse neyi kastettiğini konuşmadan çıkar.
-Şu an: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · açık sekme: ${K.cur()}.
+Sekmeler:
+${tabs}`; };
+const volPrompt = () => `Şu an: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · açık sekme: ${K.cur()}.
 Kalıcı hafızan (kullanıcı hakkında bildiklerin):
 ${st.mem.length ? st.mem.slice(-120).map(m => "- " + m.t).join("\n") : "(henüz boş)"}
 ${(K.SYS || []).map(f => { try { return f() || ""; } catch { return ""; } }).filter(Boolean).join("\n")}
-Sekmeler:
-${tabs}`; };
+Kendi günlüğün (senin düşüncelerin):
+${(st.self || []).length ? st.self.slice(-12).map(m => "- " + m.t).join("\n") : "(henüz boş)"}
+`;
+/* sabit kısım (kişilik, kurallar, sekmeler) önbelleğe alınır; değişen kısım (saat, hafıza, profil, günlük) ayrı blokta */
+const sysBlocks = () => [{ type: "text", text: sysPrompt(), cache_control: { type: "ephemeral" } }, { type: "text", text: volPrompt() }];
 /* konuşma bağlamı: ekrandaki son mesajlar (yerel yanıtlar dahil), sırayla kullanıcı/yardımcı */
 const history = () => { const out = []; for (const m of st.msgs.slice(-25, -1)) { const role = m.r === "u" ? "user" : "assistant"; const t = (m.r === "u" ? m.t : strip(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, "")).slice(0, 900); if (!t) continue;
     if (out.length && out[out.length - 1].role === role) out[out.length - 1].content += "\n" + t; else out.push({ role, content: t }); }
   while (out.length && out[0].role !== "user") out.shift(); return out; };
 const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#+\s*/gm, "").replace(/\n/g, "<br>");
 let busy = false;
+/* ---------- Cyra'nın Claude harcaması (yalnızca bu cihazda) ve aylık sınır ---------- */
+const mon = () => new Date().toISOString().slice(0, 7);
+const spend = () => { if (!st.spend || st.spend.m !== mon()) st.spend = { m: mon(), usd: 0, n: 0, last: 0 }; return st.spend; };
+if (st.budget == null) st.budget = 40;
+const usd2 = v => "≈" + (v < 0.01 ? "<0,01" : v.toFixed(v < 1 ? 3 : 2).replace(".", ",")) + " $";
+K.overB = () => st.budget > 0 && spend().usd >= st.budget;
+const addSpend = c => { const S = spend(); S.usd += c; S.n++; S.last = c; K.save(); };
 async function ask(q) {
+  if (K.overB()) { K.add("a", `<span class="sub">Bu ay Cyra için koyduğun Claude sınırına (${st.budget} $) ulaştım${nm()}; ay sonuna kadar kendi bildiklerimle yanıtlıyorum. Sınırı Ayarlar → Cyra → "Harcama"dan değiştirebilirsin.</span>`); try { await K.answer(q, true); } catch { } return; }
   if (busy) { K.add("a", `<span class="sub">Bir önceki soruyu yanıtlıyorum, hemen geliyorum…</span>`); return; }
   busy = true; done.length = 0; K.add("a", `<span class="sub">düşünüyorum…</span>`);
   const status = s => { const l = st.msgs[st.msgs.length - 1]; if (l && /class="sub">[^<]*…<\/span>$/.test(l.h || "")) { l.h = `<span class="sub">${esc(STAT[s] || K.XT?.stat[s] || (s === "web_search" ? "web'de arıyorum" : s.includes(" ") ? s : "bakıyorum"))}…</span>`; K.draw(); } };
+  const u0 = PA.usage?.usd || 0;
   try { const h = history(); const last = h[h.length - 1]; const msgs = last && last.role === "user" ? h : [...h, { role: "user", content: q }];
-    const { text } = await PA.claudeTools({ system: sysPrompt(), messages: msgs, tools: [...TOOLS, ...(K.XT?.tools || [])], run, std: STD, web: true, effort: st.deep ? "medium" : "low", onStatus: status });
-    st.msgs.pop(); K.add("a", fmt(text || "Tamam.") + (done.includes("undo") ? ` ${K.act("Geri al", "undo:1")}` : "") + `<div class="sub cysm">Claude ile yanıtlandı</div>`);
-  } catch (e) { st.msgs.pop(); busy = false; if (K.clFail) await K.clFail(e, q); else K.add("a", `Claude'a şu an ulaşamadım${nm()}.`); }
+    const { text } = await PA.claudeTools({ system: sysBlocks(), messages: msgs, tools: [...TOOLS, ...(K.XT?.tools || [])], run, std: STD, web: true, effort: st.deep ? "medium" : "low", onStatus: status });
+    const c = Math.max(0, (PA.usage?.usd || 0) - u0); addSpend(c);
+    st.msgs.pop(); K.add("a", fmt(text || "Tamam.") + (done.includes("undo") ? ` ${K.act("Geri al", "undo:1")}` : "") + `<div class="sub cysm">Claude ile yanıtlandı · ${usd2(c)}</div>`);
+  } catch (e) { const c = Math.max(0, (PA.usage?.usd || 0) - u0); if (c) addSpend(c); st.msgs.pop(); busy = false; if (K.clFail) await K.clFail(e, q); else K.add("a", `Claude'a şu an ulaşamadım${nm()}.`); }
   busy = false;
 }
 
@@ -156,7 +169,9 @@ K.HOOKS.push(async (q, n, local) => {
   const c = parseCmp(q, n); if (c) { K.add("a", `<span class="sub">karşılaştırıyorum…</span>`); const r = await doCompare(c.coins, c.tf); st.msgs.pop(); K.add("a", r.tamam ? cmpMsg(r) : "Karşılaştırmak için en az iki coin söyle (ör. <i>btc ile eth karşılaştır</i>)."); return true; }
   { const m = n.match(/^(.{2,30}?)(?:'?(?:ten|tan|den|dan|te|ta|de|da))?\s+(?:bugun |bu hafta |az once |simdi )?([\d.,]+)\s*puan(?:\s+daha)?\s+(kazandim|aldim|geldi|topladim|ekle|ekler misin|yazildi|verdiler)$/);
     if (m) { const amt = PA.parseNum ? PA.parseNum(m[2]) : +m[2].replace(",", "."); const r = setPoints(m[1], amt, "add"); if (r.tamam) { K.add("a", `Tebrikler! ` + ptsMsg(r)); return true; } } }
-  if (local || !st.agent || !PA.claudeReady?.() || K.clOff?.()) return false;
+  if (local || !st.agent || !PA.claudeReady?.()) return false;
+  if (K.overB()) { if (!st.obTold || st.obTold !== spend().m) { st.obTold = spend().m; K.save(); K.add("a", `<span class="sub">Bu ayın Cyra Claude sınırı (${st.budget} $) doldu${nm()}; ay sonuna kadar kendi bildiklerimle yanıtlıyorum. Ayarlar → Cyra → "Harcama"dan değiştirebilirsin.</span>`); } return false; }
+  if (K.clOff?.()) return false;
   await ask(q); return true;
 });
 
@@ -196,6 +211,11 @@ if (form && SR) {
 }
 
 /* ---------- Ayarlar → Cyra: ajan + hafıza ---------- */
+K.EXTRA.push(() => { const S = spend(), B = st.budget; return `<h3 class="mt">Harcama</h3>
+  <p class="sub">Bu ay Cyra: <b>${usd2(S.usd)}</b> · ${S.n} Claude yanıtı${S.n ? " · ortalama " + usd2(S.usd / S.n) + " · son " + usd2(S.last) : ""}. Uygulamanın toplamı (Cyra + Ajanlar + Claude bot): ${usd2(PA.usage?.month === mon() ? PA.usage.usd || 0 : 0)}. <span class="sub">Tahmindir; kesin tutar Anthropic Console → Usage.</span></p>
+  ${B > 0 ? `<div class="bar" style="height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0"><div style="height:100%;width:${Math.min(100, S.usd / B * 100).toFixed(1)}%;background:${S.usd >= B ? "var(--bad)" : S.usd >= B * 0.8 ? "#f59e0b" : "var(--good)"}"></div></div>` : ""}
+  <label class="cyrow">Aylık sınır <select data-cyag="budget">${[5, 10, 20, 40, 70, 100, 0].map(v => `<option value="${v}"${v === B ? " selected" : ""}>${v ? v + " $" : "sınırsız"}</option>`).join("")}</select></label>
+  <p class="sub">Sınır dolunca Cyra Claude'u çağırmaz, ay sonuna kadar kendi yetenekleriyle (alarmlar, planlar, haberler, puanlar…) yanıtlar. Sorunun ve konuşmanın sabit kısmı önbelleğe alındığı için art arda sorular daha ucuzdur.</p>`; });
 K.EXTRA.push(() => `<h3 class="mt">Claude ajanı ve hafıza</h3>
   <label class="cyrow"><input type="checkbox" data-cyag="agent"${st.agent ? " checked" : ""}> Cyra doğrudan Claude'a bağlı olsun (her soruyu Claude yanıtlar; konuşmayı ve hafızayı hatırlar, verilerimi okuyup iş yapar)</label>
   <p class="sub">${PA.claudeReady?.() ? "Claude anahtarı kayıtlı." : "Claude anahtarı yok: Ajanlar sekmesinde gir."} Açıkken sorduğun soru, son konuşma, hafıza ve Cyra'nın o soru için okuduğu veriler (portföy, pozisyon, puanlar, açtığı sekmenin ekran metni) kendi Claude anahtarınla Anthropic'e gider; başka yere gitmez. Cyra emir veremez. ${SR ? "Sesli komut: sohbetteki 🎤 düğmesi (konuşma, tarayıcının tanıma hizmetiyle yazıya çevrilir)." : "Bu tarayıcı sesli komutu desteklemiyor."}</p>
@@ -203,7 +223,8 @@ K.EXTRA.push(() => `<h3 class="mt">Claude ajanı ve hafıza</h3>
   ${st.mem.length ? st.mem.map((m, i) => `<div class="cyrow" style="justify-content:space-between;gap:8px"><span>${esc(m.t)}</span><button type="button" class="btn sm" data-cyag="del" data-i="${i}" title="Sil">✕</button></div>`).join("") : `<p class="sub">Boş. Cyra'ya “şunu hatırla: …” de ya da konuşurken kendisi not alır.</p>`}
   ${st.mem.length ? `<button type="button" class="btn sm" data-cyag="clr">Hafızayı temizle</button>` : ""}
   ${(st.self || []).length ? `<div class="sub mt"><b>Cyra'nın günlüğü</b> (kendi düşünceleri · ${st.self.length} not · yalnızca bu cihazda)</div>${st.self.slice(-8).map(m => `<div class="cyrow sub">“${esc(m.t)}”</div>`).join("")}<button type="button" class="btn sm" data-cyag="clrself">Günlüğü temizle</button>` : ""}`);
-document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cyag='agent']"); if (c) { st.agent = c.checked; K.save(); } });
+document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cyag='agent']"); if (c) { st.agent = c.checked; K.save(); }
+  const b = e.target.closest?.("#cyraBox [data-cyag='budget']"); if (b) { st.budget = +b.value; st.obTold = ""; K.save(); K.drawSet(); } });
 document.addEventListener("click", e => { const b = e.target.closest?.("#cyraBox button[data-cyag]"); if (!b) return;
   if (b.dataset.cyag === "del") { st.mem.splice(+b.dataset.i, 1); K.save(); K.drawSet(); } else if (b.dataset.cyag === "clrself") { st.self = []; K.save(); K.drawSet(); } else if (b.dataset.cyag === "clr" && confirm("Cyra'nın hafızası silinsin mi?")) { st.mem = []; K.save(); K.drawSet(); } });
 K.drawSet();

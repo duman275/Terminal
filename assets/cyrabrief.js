@@ -9,7 +9,7 @@
 const C = PA.cyra; if (!C?.k) return;
 const K = C.k, st = K.st, { esc } = PA;
 st.feed = Array.isArray(st.feed) ? st.feed.slice(-60) : []; st.seen = st.seen && typeof st.seen === "object" ? st.seen : {};
-if (!st.voice) st.voice = "cihaz"; if (st.autoSay == null) st.autoSay = true; if (st.privSay == null) st.privSay = true; if (st.peek == null) st.peek = true;
+if (!st.voice) st.voice = "cihaz"; if (st.autoSay == null) st.autoSay = true; if (st.privSay == null) st.privSay = true; if (st.sayAll == null) st.sayAll = true; if (st.peek == null) st.peek = true;
 const nm = () => st.name ? ", " + st.name : "";
 const stripH = h => String(h || "").replace(/<button[\s\S]*?<\/button>/g, " ").replace(/<br\s*\/?>/g, ". ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
 const tr = (t, n) => (PA.trT ? PA.trT(t, n || 220) : t);
@@ -101,6 +101,7 @@ function nextCihaz(g) {
 }
 /* parts: [{t, p}] (p = kişisel); ya da düz metin */
 function speak(parts) {
+  V.spokeAt = Date.now();
   if (st.voice === "kapali" && !V.force) return;
   if (typeof parts === "string") parts = [{ t: parts, p: false }];
   stop(); const arka = st.voice === "arka";
@@ -114,9 +115,15 @@ document.addEventListener("pointerdown", unlock, true);
 /* kullanıcı mesaj gönderirken (dokunuş anında) ses motorlarını aç: telefonlar dokunuştan saniyeler sonra başlayan sesi engelleyebiliyor */
 K.prime = q => { try { const n = K.norm(q).replace(/^(?:hey |selam )?cyra[\s,:]*/, "");
     const want = READ.test(n) || /^(dinle|sesli oku|ses testi|sesi dene)/.test(n);
-    if (V.ss && (want || !V.primed)) { if (!V.on) try { V.ss.cancel(); } catch { } const u = new SpeechSynthesisUtterance(want ? "Tamam." : " "); u.lang = "tr-TR"; if (!want) u.volume = 0; const vo = V.voice || pickVoice(); if (vo) u.voice = vo; u.rate = st.rate || 1; V.ss.speak(u); V.primed = 1; }
+    if (V.ss && (want || !V.primed || (st.sayAll && !V.on))) { if (!V.on) try { V.ss.cancel(); } catch { } const u = new SpeechSynthesisUtterance(want ? "Tamam." : " "); u.lang = "tr-TR"; if (!want) u.volume = 0; const vo = V.voice || pickVoice(); if (vo) u.voice = vo; u.rate = st.rate || 1; V.ss.speak(u); V.primed = 1; }
     if (st.voice === "arka" && !V.auPrimed && !V.on) { const a = V.au || mkAudio(); a.src = silentUrl(); a.play().catch(() => { }); V.auPrimed = 1; }
   } catch { } };
+/* her yanıtı sesli oku (st.sayAll): yanıt yazılınca hemen okunur; kendi okuyan yanıtlar (brifing, oku) tekrar okunmaz */
+K.after = async (from, t0) => { try { if (!st.sayAll || st.voice === "kapali") return;
+    for (let k = 0; k < 240 && briefBusy; k++) await new Promise(r => setTimeout(r, 250));
+    if ((V.spokeAt || 0) >= t0) return;
+    const T = st.msgs.slice(from).filter(x => x.r === "a" && !/(düşünüyorum|hazırlıyorum|bakıyorum)…/.test(x.h || "")).map(x => stripH(x.h).replace(/\s*Claude ile yanıtlandı\s*$/, "")).join(" ").trim();
+    if (!T) return; const priv = /pozisyon|likidasyon|kâr|zarar/i.test(T) || (st.name && T.includes(st.name)); speak([{ t: T, p: priv }]); } catch { } };
 PA.cyraSay = speak; PA.cyraStop = stop;
 K.ACTS.say = v => { const m = st.msgs[+v]; if (!m) return; const priv = /pozisyon|likidasyon|kâr|zarar/i.test(stripH(m.h)) || (st.name && stripH(m.h).includes(st.name));
   speak([{ t: stripH(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, ""), p: priv }]); };
@@ -275,7 +282,7 @@ K.HOOKS.push(async (q, n) => {
     if (st.autoSay) speak([{ t: `Memnun oldum ${name}. Bundan sonra sana adınla hitap edeceğim.`, p: true }]);
     if (unseen().length) setTimeout(showNew, 2500); return true; }
   if (/^(adimi unut|adimi sil)$/.test(n)) { st.name = ""; K.save(); K.drawSet(); K.add("a", "Tamam, adını unuttum."); return true; }
-  if (/(brifing|bulten|durum raporu|neler oldu|ne oldu|olan biten|gelismeler|ozetle|gunun ozeti|rapor ver)/.test(n)) { brief(); return true; }
+  if (/(brifing|bulten|durum raporu|neler oldu|ne oldu|olan biten|gelismeler|ozetle|gunun ozeti|rapor ver)/.test(n)) { await brief(!!st.sayAll); return true; }
   if (/^(sus|dur|sessiz|sesi kapat|durdur)$/.test(n)) { stop(); K.add("a", "Sustum."); return true; }
   if (/^(dinle|sesli oku|oku|tekrar oku|yuksek sesle oku)$/.test(n)) { const i = [...st.msgs].map((m, j) => [m, j]).reverse().find(([m]) => m.r === "a" && !/sesli oku/i.test(m.h || ""))?.[1]; if (i != null) K.ACTS.say(i); else K.add("a", "Okuyacak bir şey yok."); return true; }
   return false;
@@ -296,6 +303,7 @@ K.EXTRA.push(() => `<h3 class="mt">Tanışma</h3>
   <label class="cyrow"><input type="radio" name="cyv" data-cyset="v:cihaz"${st.voice === "cihaz" ? " checked" : ""}> Cihazın sesi (metin cihazdan çıkmaz; arka plana alınca durabilir)</label>
   <label class="cyrow"><input type="radio" name="cyv" data-cyset="v:arka"${st.voice === "arka" ? " checked" : ""}> Arka planda da devam eden ses (Google ses servisi)</label>
   <label class="cyrow"><input type="radio" name="cyv" data-cyset="v:kapali"${st.voice === "kapali" ? " checked" : ""}> Ses kapalı</label>
+  <label class="cyrow"><input type="checkbox" data-cyset="sayAll"${st.sayAll ? " checked" : ""}> Sorduğum her şeyin yanıtını hemen sesli oku</label>
   <label class="cyrow"><input type="checkbox" data-cyset="autoSay"${st.autoSay ? " checked" : ""}> Brifing ve yeni gelişmeleri otomatik sesli oku</label>
   <label class="cyrow"><input type="checkbox" data-cyset="privSay"${st.privSay ? " checked" : ""}> Arka plan sesinde adımı ve pozisyonlarımı Google'a gönderme (o cümleler yalnızca ekranda)</label>
   <label class="cyrow">Konuşma hızı <select data-cyset="rate" style="width:auto">${[0.9, 1, 1.1, 1.25, 1.5].map(r => `<option value="${r}"${(st.rate || 1) === r ? " selected" : ""}>${String(r).replace(".", ",")}x</option>`).join("")}</select> <button type="button" class="btn sm" data-cyset="test">Sesi dene</button></label>
@@ -308,7 +316,7 @@ document.addEventListener("click", e => { const b = e.target.closest("#cyraBox [
   else if (k === "test") speak([{ t: `Merhaba${st.name ? " " + st.name : ""}, ben Cyra. Sesimi böyle duyacaksın.`, p: !!st.name }]); });
 document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cyset]"); if (!c) return; const k = c.dataset.cyset;
   if (k.startsWith("v:")) { st.voice = k.slice(2); stop(); }
-  else if (k === "autoSay" || k === "privSay" || k === "peek" || k === "cbrief") st[k] = c.checked;
+  else if (k === "sayAll" || k === "autoSay" || k === "privSay" || k === "peek" || k === "cbrief") st[k] = c.checked;
   else if (k === "rate") st.rate = +c.value || 1;
   else if (k === "name") { setName(c.value); }
   else return; K.save(); });

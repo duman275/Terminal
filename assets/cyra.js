@@ -243,10 +243,10 @@ fab.addEventListener("pointerup", dEnd); fab.addEventListener("pointercancel", d
 addEventListener("resize", () => { if (st.pos) place(); }); place();
 PA.cyraPlace = place;
 fab.addEventListener("click", e => { if (Date.now() - dragged < 600) { e.preventDefault(); return; } open(pan.hidden); }); /* klavye (Enter/Boşluk) */
-root.querySelector(".cyin").addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (!q) return; PA.cyra?.k?.prime?.(q); inp.value = ""; add("u", q); answer(q); });
+root.querySelector(".cyin").addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (!q) return; PA.cyra?.k?.prime?.(q); inp.value = ""; add("u", q); const from = st.msgs.length, t0 = Date.now(); Promise.resolve(answer(q)).finally(() => PA.cyra?.k?.after?.(from, t0)); });
 root.addEventListener("click", e => {
   const c = e.target.closest("[data-cy]"); if (c) { if (c.dataset.cy === "close") open(false); else if (c.dataset.cy === "cl") setCl(!st.cl); else { st.msgs = []; save(); draw(); drawSet(); } return; }
-  const q = e.target.closest("[data-cyq]"); if (q) { const t = q.textContent; add("u", t); answer(q.dataset.cyq, true); return; }
+  const q = e.target.closest("[data-cyq]"); if (q) { const t = q.textContent; PA.cyra?.k?.prime?.(t); add("u", t); const from = st.msgs.length, t0 = Date.now(); Promise.resolve(answer(q.dataset.cyq, true)).finally(() => PA.cyra?.k?.after?.(from, t0)); return; }
   const g = e.target.closest("[data-cygo]"); if (g) { goTab(g.dataset.cygo); return; }
   const a = e.target.closest("[data-cya]"); if (a) { const [k, v] = a.dataset.cya.split(/:(.*)/s);
     if (k === "go") goTab(v); else if (k === "asset") PA.openAsset?.({ k: "crypto", s: v, hl: v }); else if (k === "search") PA.openSearch?.(v); else ACTS[k]?.(v, a); }

@@ -39,13 +39,13 @@ async function getNews(topic, max = 5) {
         const R = await Promise.race([PA.fetchRss(u, "Google Haberler"), sleep(9000).then(() => [])]); const have = new Set(L.map(x => norm(x.title).slice(0, 50)));
         L = L.concat((R || []).filter(x => x.title && !have.has(norm(x.title).slice(0, 50))).sort((a, b) => b.t - a.t).slice(0, max - L.length)); } catch { } } }
   /* Türkçeye çevir: önbellekte yoksa kısa bekle */
-  const tr = () => L.map(x => PA.trT ? PA.trT(x.title, 200) : x.title); let T = tr();
-  if (PA.trT && T.some((t, i) => t === L[i].title && /[a-z]{4}/i.test(t) && !/[çğıöşüİ]/.test(t))) { await sleep(2600); T = tr(); }
+  const tr = () => L.map(x => PA.trT && !st.newsOrig ? PA.trT(x.title, 200) : x.title); let T = tr();
+  if (PA.trT && !st.newsOrig && T.some((t, i) => t === L[i].title && /[a-z]{4}/i.test(t) && !/[çğıöşüİ]/.test(t))) { await sleep(2600); T = tr(); }
   return LASTN = L.map((x, i) => ({ ...x, tt: T[i] || x.title }));
 }
 const newsList = (L, head) => `<b>${esc(head)}</b><br>` + L.map((x, i) => `${i + 1}. ${esc(x.tt)} <span class="sub">— ${esc(x.src || "")}${x.t ? ", " + ago(x.t) : ""}</span>`).join("<br>") + `<br><span class="sub">Ayrıntı için “2. haberi oku” de.</span> ${K.act("Haberler sekmesi", "go:haber")}`;
 async function newsDetail(i) { const x = LASTN[i]; if (!x) return null; let d = plain(x.desc).slice(0, 700); let dt = d;
-  if (d && PA.trT) { dt = PA.trT(d, 700); if (dt === d && !/[çğıöşüİ]/.test(d)) { await sleep(2600); dt = PA.trT(d, 700); } }
+  if (d && PA.trT && !st.newsOrig) { dt = PA.trT(d, 700); if (dt === d && !/[çğıöşüİ]/.test(d)) { await sleep(2600); dt = PA.trT(d, 700); } }
   const u = PA.safeUrl ? PA.safeUrl(x.url) : (/^https?:\/\//.test(x.url || "") ? x.url : "");
   return `<b>${esc(x.tt)}</b><br>${dt ? esc(dt) + (dt.length >= 690 ? "…" : "") : `<span class="sub">Bu haberin özeti akışta yok; başlığı bu kadar.</span>`}<br><span class="sub">${esc(x.src || "")}${x.t ? " · " + ago(x.t) : ""}</span>${u ? ` <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Kaynağı aç</a>` : ""}`; }
 const ORD = { ilk: 0, birinci: 0, bir: 0, ikinci: 1, ucuncu: 2, dorduncu: 3, besinci: 4, altinci: 5, son: -1 };

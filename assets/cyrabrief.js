@@ -84,7 +84,7 @@ async function ctxMap() { const out = {}; try { const [meta, ctxs] = await PA.hl
 async function scan() {
   let n = 0; const now = Date.now(), hr = Math.floor(now / 36e5), day = new Date(now).toISOString().slice(0, 10);
   /* 1) günlük Claude bülteni */
-  const I = PA.M?.intel; if (I?.updated) n += pushF("intel:" + I.updated, "bulten", `Claude'un günlük bülteni hazır${I.stance?.label ? ": " + I.stance.label : ""}.`, "brief", 3);
+  const I = PA.M?.intel; if (I?.updated) n += pushF("intel:" + I.updated, "bulten", `Günlük bülteni okudum, sana anlatmaya hazırım${I.stance?.label ? ": " + I.stance.label : ""}.`, "brief", 3);
   /* 2) önemli haberler (son 6 sa) */
   try { (PA.sdTop?.() || []).filter(i => i.imp >= 6 && now / 1000 - i.t < 6 * 3600).slice(0, 6).forEach(i => { n += pushF("n:" + (i.id || i.title), "haber", tr(i.title, 200), i.url ? "url:" + i.url : null, i.imp >= 7 ? 2 : 1); }); } catch { }
   /* 3) izlediğin coinler + pozisyon coinleri: ani hareket */
@@ -122,29 +122,38 @@ pk.addEventListener("click", () => { pk.hidden = true; K.open(true); });
 const greet = () => { const h = new Date().getHours(); return h < 5 ? "İyi geceler" : h < 11 ? "Günaydın" : h < 17 ? "İyi günler" : h < 22 ? "İyi akşamlar" : "İyi geceler"; };
 const sent = (t, n) => { const s = String(t || "").split(/(?<=[.!?])\s+/).filter(Boolean); return s.slice(0, n).join(" "); };
 const goBtn = g => !g ? "" : g === "brief" ? K.act("Brifingi anlat", "brief:1") : g.startsWith("url:") ? `<a class="btn sm cyact" href="${esc(PA.safeUrl ? PA.safeUrl(g.slice(4)) : g.slice(4))}" target="_blank" rel="noopener">Haberi aç</a>` : g.startsWith("asset:") ? K.act(g.slice(6) + " grafiği", g) : g.startsWith("go:") ? K.act("Aç", g) : "";
+const band = x => x <= -0.5 ? "belirgin olumsuz" : x < -0.1 ? "hafif olumsuz" : x <= 0.1 ? "nötr" : x < 0.5 ? "hafif olumlu" : "belirgin olumlu";
+const fgBand = v => v < 25 ? "aşırı korku" : v < 47 ? "korku" : v < 55 ? "nötr" : v < 76 ? "açgözlülük" : "aşırı açgözlülük";
+const move = (x) => (x >= 0 ? "yüzde " + f2(Math.abs(x), 1) + " yükseldi" : "yüzde " + f2(Math.abs(x), 1) + " düştü");
+const kp = x => x >= 1000 ? f2(x / 1000, 0) + " bin dolar" : f2(x, 0) + " dolar";
 async function compose() {
   const P = []; const add = (t, p, h) => P.push({ t, p: !!p, h: h || esc(t) });
-  add(`${greet()}${nm()}. Durum raporun hazır.`, !!st.name);
-  const I = PA.M?.intel;
-  if (I) { const upd = I.updated ? new Date(I.updated) : null; const age = upd ? (Date.now() - upd) / 36e5 : 99;
-    if (I.stance?.label) add(`Claude'un ${age < 30 ? "bugünkü" : "son"} görüşü: ${I.stance.label}. Skor ${f2(I.stance.score, 2)}.`);
-    if (I.summary) add(sent(I.summary, 2));
+  const I = PA.M?.intel; const upd = I?.updated ? new Date(I.updated) : null; const age = upd ? (Date.now() - upd) / 36e5 : 99;
+  add(`${greet()}${nm()}. ${I ? (age < 30 ? "Bugünün" : "Son") + " günlük bültenini senin için okudum, piyasayı ve takip ettiklerini taradım; şimdi sana özetliyorum." : "Piyasayı ve takip ettiklerini senin için taradım; şimdi özetliyorum."}`, !!st.name);
+  if (I) {
+    if (I.stance?.label) { const sc = +I.stance.score || 0; add(`Analizi okuduktan sonra vardığım sonuç şu: ${String(I.stance.label).replace(/[.\s]+$/, "")}. Genel görünümü ${band(sc)} buluyorum.`); }
+    if (I.summary) add("Neler oldu? " + sent(I.summary, 2));
     const today = new Date().toISOString().slice(0, 10); const ev = (I.events || []).filter(e => e.date === today).slice(0, 2);
-    if (ev.length) add("Bugünün takvimi: " + ev.map(e => String(e.title).split(/;\s*/).filter(x => !/doğrula/i.test(x)).slice(0, 3).join("; ").replace(/[.\s]+$/, "")).join(". Ayrıca: ") + ".");
-    const sk = I.sentiment?.kripto; if (sk?.label) add(`Kripto duygu durumu: ${sk.label}.`); }
+    if (ev.length) add("Bugün takvimde dikkat etmemiz gerekenler: " + ev.map(e => String(e.title).split(/;\s*/).filter(x => !/doğrula/i.test(x)).slice(0, 3).join("; ").replace(/[.\s]+$/, "")).map(x => (x.split("(").length > x.split(")").length ? x + ")" : x)).join(". Ayrıca ") + ".");
+    const sk = I.sentiment?.kripto; if (sk?.label) add(`Piyasanın havasını ${String(sk.label).replace(/[.\s]+$/, "").toLocaleLowerCase("tr")} olarak okuyorum.`);
+    const fc = (I.forecasts || []).find(f => f.asset === "BTC" && f.base);
+    if (fc) add(`${fc.horizon ? fc.horizon[0].toLocaleUpperCase("tr") + fc.horizon.slice(1) + "lık" : "Orta vadeli"} senaryolarda Bitcoin için temel beklenti ${kp(fc.base)} civarı${fc.pBase ? `, olasılığı yüzde ${fc.pBase}` : ""}; kötü senaryoda ${kp(fc.bear)}, iyi senaryoda ${kp(fc.bull)}.`);
+    const an = (I.analysts || []).filter(a => a.stance != null); if (an.length > 1) { const up = an.filter(a => a.stance > 0).length, dn = an.filter(a => a.stance < 0).length, nt = an.length - up - dn;
+      add(`İzlediğim ${an.length} analistten ${up} olumlu, ${dn} olumsuz${nt ? `, ${nt} nötr` : ""}.`); }
+  }
   const M = await ctxMap();
-  const b = M.BTC, e = M.ETH; if (b?.px) add(`Bitcoin ${pxs(b.px)}, 24 saatte ${pc(b.ch || 0)}.${e?.px ? ` Ethereum ${pxs(e.px)}, ${pc(e.ch || 0)}.` : ""}`);
-  const fg = PA.M?.fng?.[0]; if (fg?.value) add(`Korku ve açgözlülük endeksi ${fg.value}.`);
+  const b = M.BTC, e = M.ETH; if (b?.px) add(`Şu an Bitcoin ${pxs(b.px)} seviyesinde, son 24 saatte ${move(b.ch || 0)}.${e?.px ? ` Ethereum ${pxs(e.px)}, o da ${move(e.ch || 0)}.` : ""}`);
+  const fg = PA.M?.fng?.[0]; if (fg?.value) add(`Korku ve açgözlülük endeksi ${fg.value}; yani ${fgBand(+fg.value)} bölgesi.`);
   try { const N = (PA.sdTop?.() || []).filter(i => i.imp >= 5 && Date.now() / 1000 - i.t < 12 * 3600).slice(0, 3);
-    if (N.length) add("Öne çıkan haberler: " + N.map(i => tr(i.title, 200).replace(/\s+[-–|]\s+[^-–|]{2,40}$/, "").replace(/[.\s]+$/, "")).join(". ") + "."); } catch { }
+    if (N.length) add("Haber akışında gözüme çarpanlar: " + N.map(i => tr(i.title, 200).replace(/\s+[-–|]\s+[^-–|]{2,40}$/, "").replace(/[.\s]+$/, "")).join(". ") + "."); } catch { }
   const wc = watchCoins().filter(c => c !== "BTC" && c !== "ETH" && M[c]?.ch != null).sort((x, y) => Math.abs(M[y].ch) - Math.abs(M[x].ch)).slice(0, 4);
-  if (wc.length) add("Takip ettiklerinde: " + wc.map(c => `${c} ${pcs(M[c].ch)}`).join(", ") + ".");
+  if (wc.length) add("Takip ettiklerine de baktım; en çok oynayanlar: " + wc.map(c => `${c} ${pcs(M[c].ch)}`).join(", ") + ".");
   const A = PA.hlAcct; const PP = A?.st ? (A.livePositions?.() || []) : [];
   if (PP.length) { const tot = PP.reduce((t, p) => t + (p.upnl || 0), 0); const near = PP.filter(p => p.toLiq != null).sort((x, y) => x.toLiq - y.toLiq)[0];
-    add(`${PP.length} açık pozisyonun var, toplam ${tot >= 0 ? "kârda" : "zararda"} ${usd(Math.abs(tot))}. ` + PP.slice(0, 4).map(p => `${p.coin} ${p.szi > 0 ? "long" : "short"} ${p.upnl >= 0 ? "+" : "−"}${usd(Math.abs(p.upnl))}`).join(", ") + "." + (near && near.toLiq < 15 ? ` En yakın likidasyon ${near.coin}, yüzde ${f2(near.toLiq, 1)} uzakta.` : ""), true); }
+    add(`Senin tarafında ${PP.length} açık pozisyon var, toplamda ${tot >= 0 ? "kârdasın" : "zarardasın"}: ${usd(Math.abs(tot))}. ` + PP.slice(0, 4).map(p => `${p.coin} ${p.szi > 0 ? "long" : "short"} ${p.upnl >= 0 ? "+" : "−"}${usd(Math.abs(p.upnl))}`).join(", ") + "." + (near && near.toLiq < 15 ? ` Gözüm ${near.coin} üzerinde: likidasyona yüzde ${f2(near.toLiq, 1)} mesafe var.` : ""), true); }
   const U = unseen().filter(f => f.k !== "bulten").slice(-5);
-  if (U.length) add("Son gelişmeler: " + U.map(f => f.txt.replace(/[.\s]+$/, "")).join(". ") + ".", U.some(f => f.k === "poz"));
-  add(`Hepsi bu kadar${nm()}. Başka bir şey ister misin?`, !!st.name);
+  if (U.length) add("Ayrıca senin için şunları yakaladım: " + U.map(f => f.txt.replace(/[.\s]+$/, "")).join(". ") + ".", U.some(f => f.k === "poz"));
+  add(`Benden bu kadar${nm()}. Bir konuyu açmamı istersen söylemen yeterli.`, !!st.name);
   return P;
 }
 let briefBusy = false;
@@ -154,8 +163,8 @@ async function brief() {
   let html = P.map(x => x.h).join("<br>"), parts = P;
   if (st.cbrief && PA.claudeReady?.()) {
     try { const { data } = await PA.claudeJSON({ effort: "low",
-        system: `Sen Cyra'sın: Cybernetic uygulamasının içindeki kişisel asistan, Tony Stark'ın F.R.I.D.A.Y.'ı gibi. Sakin, kendinden emin, kısa ve net Türkçe cümleler; kullanıcıya ${st.name ? "adıyla (" + st.name + ")" : "samimi"} hitap et. Yalnızca verilen bilgileri kullan, rakam uydurma, yatırım tavsiyesi verme. Sesli okunacak; madde işareti, emoji ve kısaltma kullanma. En çok 12 cümle.`,
-        user: "Bu bilgilerden bir sesli durum raporu yaz:\n" + P.map(x => "- " + x.t).join("\n"),
+        system: `Sen Cyra'sın: Cybernetic uygulamasının içindeki kişisel asistan, Tony Stark'ın F.R.I.D.A.Y.'ı gibi. Günlük bülteni sen okudun, piyasayı sen araştırdın ve şimdi kullanıcıya kendi ağzından, birinci tekil şahısla sunuyorsun (okudum, baktım, yakaladım, bence). Sakin, kendinden emin, kısa ve net Türkçe cümleler; kullanıcıya ${st.name ? "adıyla (" + st.name + ")" : "samimi"} hitap et. Yalnızca verilen bilgileri kullan, rakam uydurma, yatırım tavsiyesi verme. Sesli okunacak; madde işareti, emoji ve kısaltma kullanma. En çok 12 cümle.`,
+        user: "Okuyup araştırdığın bu bilgileri kullanıcıya kendi ağzından sesli bir brifing olarak anlat:\n" + P.map(x => "- " + x.t).join("\n"),
         schema: { type: "object", additionalProperties: false, required: ["speech"], properties: { speech: { type: "string" } } } });
       if (data?.speech) { html = esc(data.speech).replace(/\n+/g, "<br>") + `<div class="sub cysm">Claude ile anlatıldı</div>`; parts = [{ t: data.speech, p: P.some(x => x.p) }]; } } catch { }
   }
@@ -169,8 +178,8 @@ function showNew() { const U = unseen(); if (!U.length) return;
   if (U.some(f => f.k === "bulten")) return brief();
   const list = U.slice(-6).map(f => `<div class="cynew cy-${f.k}">${esc(f.txt)} ${goBtn(f.go)}</div>`).join("");
   st.feed.forEach(f => { f.nu = 0; }); badge();
-  K.add("a", `${st.name ? esc(st.name) + ", " : ""}${U.length} yeni gelişme var:${list}<div class="cyrow">${K.act("Tam brifing", "brief:1")}</div>`);
-  if (st.autoSay) speak([{ t: `${st.name ? st.name + ", " : ""}${U.length} yeni gelişme var. ` + U.slice(-6).map(f => f.txt).join(" "), p: !!st.name || U.some(f => f.k === "poz") }]);
+  K.add("a", `${st.name ? esc(st.name) + ", " : ""}senin için ${U.length} yeni gelişme yakaladım:${list}<div class="cyrow">${K.act("Tam brifing", "brief:1")}</div>`);
+  if (st.autoSay) speak([{ t: `${st.name ? st.name + ", " : ""}senin için ${U.length} yeni gelişme yakaladım. ` + U.slice(-6).map(f => f.txt).join(" "), p: !!st.name || U.some(f => f.k === "poz") }]);
 }
 
 K.ACTS.url = v => { const u = PA.safeUrl ? PA.safeUrl(v) : v; if (u && /^https?:\/\//.test(u)) window.open(u, "_blank", "noopener"); };
@@ -211,7 +220,7 @@ K.EXTRA.push(() => `<h3 class="mt">Tanışma</h3>
   <label class="cyrow"><input type="radio" name="cyv" data-cyset="v:kapali"${st.voice === "kapali" ? " checked" : ""}> Ses kapalı</label>
   <label class="cyrow"><input type="checkbox" data-cyset="autoSay"${st.autoSay ? " checked" : ""}> Brifing ve yeni gelişmeleri otomatik sesli oku</label>
   <label class="cyrow"><input type="checkbox" data-cyset="privSay"${st.privSay ? " checked" : ""}> Arka plan sesinde adımı ve pozisyonlarımı Google'a gönderme (o cümleler yalnızca ekranda)</label>
-  <label class="cyrow">Konuşma hızı <select data-cyset="rate" style="width:auto">${[0.9, 1, 1.1, 1.25].map(r => `<option value="${r}"${(st.rate || 1) === r ? " selected" : ""}>${String(r).replace(".", ",")}x</option>`).join("")}</select> <button type="button" class="btn sm" data-cyset="test">Sesi dene</button></label>
+  <label class="cyrow">Konuşma hızı <select data-cyset="rate" style="width:auto">${[0.9, 1, 1.1, 1.25, 1.5].map(r => `<option value="${r}"${(st.rate || 1) === r ? " selected" : ""}>${String(r).replace(".", ",")}x</option>`).join("")}</select> <button type="button" class="btn sm" data-cyset="test">Sesi dene</button></label>
   <p class="sub">Arka plan sesi: okunan metin Google'ın ses servisine gider ve uygulama arka plana alınsa ya da ekran kilitlense de çalmaya devam eder (kilit ekranında durdur/devam). Cihaz sesi telefonun kendi Türkçe sesini kullanır.</p>
   <label class="cyrow"><input type="checkbox" data-cyset="cbrief"${st.cbrief ? " checked" : ""}> Brifingi Claude kendi üslubuyla anlatsın (anahtar gerekir; özet bilgiler, pozisyon özeti dahil, Claude'a gider)</label>`);
 const setName = v => { st.name = String(v || "").replace(/[^\p{L}' -]/gu, "").trim().slice(0, 30); st.askName = st.name ? 0 : st.askName; K.save(); PA.toast?.(st.name ? `Cyra sana "${st.name}" diye hitap edecek` : "Ad silindi"); };

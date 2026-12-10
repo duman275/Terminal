@@ -93,6 +93,43 @@ const coinOf = (n, raw) => { const up = (raw.match(/\b[A-Z]{2,8}\b/) || [])[0]; 
   return null; };
 const SC = `<b>Kısayollar</b><br>• <kbd>/</kbd> ara (coin, hisse, token adresi)<br>• <kbd>?</kbd> Cyra'yı aç/kapat<br>• <kbd>Esc</kbd> açık pencereyi kapat<br>• Logoya dokun: Panel'e dön<br>• Telefonda alt çubuk: Panel, Piyasa, Portföy, Cüzdan, Bot, Menü (tüm sekmeler)<br>• Tablolarda ☆: izleme listesine ekle; coin satırına dokun: grafik + işlem penceresi<br>• Grafikte iki parmak / tekerlek: yakınlaştır; ↕−/↕+: fiyat ekseni; ⟲ sıfırla`;
 
+/* ---------- günlük sohbet (anahtar gerekmez) ---------- */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const nmc = () => st.name ? ", " + esc(st.name) : "";
+const mood = () => { try { const sc = +PA.M?.intel?.stance?.score; const fg = +PA.M?.fng?.[0]?.value;
+  if (fg && fg < 25) return " Piyasada hava biraz gergin; korku endeksi aşırı korkuda.";
+  if (fg && fg > 75) return " Piyasada coşku yüksek; açgözlülük bölgesindeyiz, dikkatli olmakta fayda var.";
+  if (sc <= -0.1) return " Piyasa biraz temkinli ama gözüm üzerinde."; if (sc >= 0.1) return " Piyasa havası fena değil."; } catch { } return ""; };
+const JOKES = ["Bir trader neden asansöre binmez? Çünkü merdiveni zaten her gün stop olarak kullanıyor.",
+  "HODL ne demek biliyor musun? Satmayı unuttuğun şeyin havalı adı.",
+  "Kripto piyasası sabahları neden yorgun? Bütün gece 7/24 çalışıyor.",
+  "Kaldıraç insanı çok hızlı zengin eder; yalnızca yönü önceden söylemez.",
+  "Bir analiste fiyatın nereye gideceğini sordum: 'Yukarı, aşağı ya da yatay' dedi. Yanılmadı."];
+function chat(n) {
+  const w = s => new RegExp("(^| )(" + s + ")( |$)").test(n);
+  if (w("nasilsin|naber|ne haber|nasil gidiyor|iyi misin|ne var ne yok|nasilsiniz|keyifler nasil")) return pick([`İyiyim, teşekkür ederim${nmc()}. Sistemler çalışıyor, piyasayı izliyorum.${mood()} Sen nasılsın?`, `Her şey yolunda${nmc()}; veriler akıyor, ben de takipteyim.${mood()} Sen nasılsın?`]);
+  if (/^(ben de )?(iyiyim|iyi|fena degil|super|harika|cok iyiyim|idare eder|eh iste)( sen)?( nasilsin)?$/.test(n)) return pick([`Sevindim${nmc()}. Bir şeye bakmamı istersen buradayım.`, `Güzel. Ben de buradayım${nmc()}; brifing, fiyat ya da bir sekme, ne istersen.`]);
+  if (w("kotuyum|moralim bozuk|uzgunum|sikildim|canim sikkin|canim sikiliyor|berbat|mutsuzum|stresliyim|gerginim")) return pick([`Bunu duyduğuma üzüldüm${nmc()}. Piyasa insanı yorabilir; bazen ekrandan biraz uzaklaşmak da iyi bir stratejidir. İstersen birlikte sakince duruma bakalım.`, `Anlıyorum${nmc()}. Kayıplar ya da belirsizlik insanı yıpratır. Ben buradayım; konuşmak ya da sadece özete bakmak istersen söyle.`]);
+  if (w("yoruldum|yorgunum|uykum var|uykum geldi")) return `Dinlenmeyi hak ettin${nmc()}. Ben nöbetteyim; önemli bir şey olursa balonda haber veririm.`;
+  if (w("tesekkur|tesekkurler|tesekkur ederim|sagol|sag ol|eyvallah|tsk|tsm|eline saglik|cok sagol")) return pick([`Rica ederim${nmc()}. Her zaman.`, `Ne demek${nmc()}, işim bu.`, `Benim için zevk${nmc()}.`]);
+  if (w("aferin|bravo|helal|harikasin|super olmus|cok iyisin|mukemmelsin|zekisin|guzel olmus")) return pick([`Teşekkür ederim${nmc()}, bunu duymak güzel.`, `Sağ ol${nmc()}. Seninle çalışmak kolay.`]);
+  if (w("seni seviyorum|seviyorum seni|seni sevdim|tatlisin|cok tatlisin")) return `Çok naziksin${nmc()}. Ben de seninle çalışmayı seviyorum; buradayım.`;
+  if (w("gunaydin")) return `Günaydın${nmc()}! Güne hazır mısın?${mood()} İstersen <i>brifing</i> de, sabah özetini anlatayım.`;
+  if (w("iyi geceler|iyi uykular")) return `İyi geceler${nmc()}. Ben uyumuyorum; gece önemli bir şey olursa sabah ilk sana söylerim.`;
+  if (w("iyi aksamlar")) return `İyi akşamlar${nmc()}. Günün özetini ister misin?`;
+  if (w("iyi gunler|kolay gelsin")) return `Sana da${nmc()}. Bir şey lazım olursa buradayım.`;
+  if (w("hosca kal|gorusuruz|gorusmek uzere|bay bay|bye|hoscakal|kendine iyi bak")) return pick([`Görüşürüz${nmc()}. Ben buradayım.`, `Hoşça kal${nmc()}; gelişme olursa balonda haber veririm.`]);
+  if (w("ne yapiyorsun|neler yapiyorsun|napiyorsun|noliyor|ne oluyor")) return `Piyasayı, haberleri ve takip ettiklerini izliyorum${nmc()}. Günlük bülten gelince ya da ani bir hareket olunca haber veririm. Sen ne yapmak istersin?`;
+  if (w("saat kac|saati soyle|bugun gunlerden ne|bugunun tarihi|tarih ne|hangi gundeyiz")) { const d = new Date(); return `Şu an UTC saatiyle <b>${d.toISOString().slice(11, 16)}</b>, tarih ${d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" })}.`; }
+  if (w("espri|fikra|saka yap|guldur beni|komik bir sey|espri yap|bir fikra anlat")) return pick(JOKES) + " 🙂";
+  if (w("insan misin|gercek misin|yapay zeka misin|robot musun|bot musun|kac yasindasin|nerelisin|nerede yasiyorsun")) return `Ben Cyra: Cybernetic'in içinde yaşayan dijital yardımcınım${nmc()}. Doğum yerim bu uygulama, evim senin telefonun. Yaşım yok ama piyasayı her saniye takip ediyorum.`;
+  if (w("ozur dilerim|pardon|kusura bakma|affedersin")) return `Sorun değil${nmc()}, hiç dert etme.`;
+  if (w("canim|tatlim|dostum|kanka|kankam|reis")) return pick([`Buradayım${nmc()}. Ne yapalım?`, `Dinliyorum${nmc()}.`]);
+  if (/^(evet|tamam|ok|okey|olur|peki|anladim|tamamdir|hayir|yok|gerek yok|bos ver|bosver)$/.test(n)) return /^(hayir|yok|gerek yok|bos ver|bosver)$/.test(n) ? `Peki${nmc()}. Gerekirse buradayım.` : pick([`Tamam${nmc()}.`, `Anlaştık.`, `Peki${nmc()}; başka bir şey olursa söyle.`]);
+  if (w("sikici|aptal|salak|kotusun|ise yaramaz|beceriksiz")) return `Üzgünüm${nmc()}, beklediğin gibi olmadıysa. Ne istediğini biraz daha açık yazarsan daha iyi yardım ederim; istersen <i>rehber</i> de.`;
+  if (w("piyasa nasil|piyasalar nasil|durum ne|ortalik nasil|bugun piyasa")) { const I = PA.M?.intel; return `Kısaca${nmc()}: ${I?.stance?.label ? "günlük analizdeki görüş " + esc(String(I.stance.label).replace(/[.\s]+$/, "")) + "." : "günlük analiz henüz yok."}${mood()} Tam özet için <i>brifing</i> de.`; }
+  return null;
+}
 async function answer(q, local) {
   let n = norm(q);
   /* "Cyra, …" / "hey Cyra …" diye seslenince adı at (Cyra kim, Cyra ayarları hariç) */
@@ -103,7 +140,8 @@ async function answer(q, local) {
   if (n === "cyipucu") return PA.claudeReady?.() ? add("a", `Sorunu <b>claude</b> ile başlatarak yaz (ör. <i>claude likidasyon nedir</i>) ya da üstteki <b>✦ Claude</b> düğmesini aç: o zaman her sorun doğrudan Claude'a gider.`) : noKey();
   const cm = n.match(/^(claude(?: ?a)?(?: sor)?)[\s:,]+(.+)$/);
   if (cm || (st.cl && !local)) return claudeOr(cm ? q.replace(/^\s*\S+(\s+sor)?[\s:,]+/i, "") : q);
-  if (/^(merhaba|selam|sa|hey|naber)\b/.test(n)) return add("a", hello());
+  if (/^(merhaba|selam|sa|hey|slm|mrb|selamlar|merhabalar)\b/.test(n) && n.split(" ").length <= 3) return add("a", st.msgs.filter(m => m.r === "a").length > 1 ? pick([`Merhaba${nmc()}! Nasıl yardımcı olabilirim?`, `Selam${nmc()}. Buradayım; ne bakalım?`, `Merhaba${nmc()}, seni görmek güzel. Bir fiyat, sekme ya da brifing ister misin?`]) : hello());
+  { const r = chat(n); if (r) return add("a", r); }
   if (/(kimsin|cyra kim|sen kim|kendini tanit|adin ne)/.test(n)) return add("a", hello());
   if (/(rehber|yardim|neler yapabilir|ne yapabilir|nasil kullan|sekmeler)/.test(n)) {
     const rows = Object.entries(TABS).filter(([t]) => tabOk(t)).map(([t, [d]]) => `<div class="cyrow"><button type="button" class="cylink" data-cygo="${t}">${esc(tabName(t))}</button> ${esc(d)}</div>`).join("");
@@ -130,7 +168,7 @@ async function answer(q, local) {
   if (t) { goTab(t); return add("a", `<b>${esc(tabName(t))}</b> sekmesine geçtim. ${esc(TABS[t][0])}`); }
   if (coin) { PA.openAsset?.({ k: "crypto", s: coin, hl: coin }); return add("a", `${esc(coin)} penceresini açtım.`); }
   if (PA.claudeReady?.()) return askClaude(q);
-  add("a", `Bunu tam anlayamadım. Şunları deneyebilirsin: <i>rehber</i>, <i>sol fiyatı</i>, <i>eth grafiği</i>, <i>borsa akışları</i>, <i>yedek</i>.<br>Ajanlar sekmesinde Claude anahtarı girersen serbest soruları da yanıtlarım. ${act("Aramada bak", "search:" + q)}`);
+  add("a", `Bunu tam anlayamadım${nmc()}. Sohbet edebiliriz ya da şunları deneyebilirsin: <i>rehber</i>, <i>sol fiyatı</i>, <i>eth grafiği</i>, <i>borsa akışları</i>, <i>yedek</i>.<br>Ajanlar sekmesinde Claude anahtarı girersen serbest soruları da yanıtlarım. ${act("Aramada bak", "search:" + q)}`);
 }
 
 /* Claude'u doğrudan çağır: "claude …" ile başlayan soru ya da "Claude modu" açıkken her soru */
@@ -145,7 +183,7 @@ async function askClaude(q) {
   const hist = st.msgs.slice(-7, -1).map(m => (m.r === "u" ? "Kullanıcı: " + m.t : "Cyra: " + String(m.h).replace(/<[^>]+>/g, " ").slice(0, 300))).join("\n");
   try {
     const { data } = await PA.claudeJSON({ effort: st.deep ? "medium" : "low",
-      system: `Sen Cybernetic adlı Türkçe kripto/hisse uygulamasının içindeki yardımcı Cyra'sın. Sade Türkçe yanıt ver (${st.deep ? "gerekirse ayrıntılı, en çok 12 cümle" : "kısa, en çok 4 cümle"}). Genel sorulara da (kavramlar, piyasa bilgisi, uygulamanın kullanımı) yanıt verebilirsin; güncel fiyat bilmiyorsan bunu söyle. Yatırım tavsiyesi verme; emir veremezsin. Kullanıcıyı ilgili sekmeye yönlendirebilirsin. Açık sekme: ${cur()}.\nSekmeler:\n${tabs}`,
+      system: `Sen Cybernetic adlı Türkçe kripto/hisse uygulamasının içindeki yardımcı Cyra'sın. Sade Türkçe yanıt ver (${st.deep ? "gerekirse ayrıntılı, en çok 12 cümle" : "kısa, en çok 4 cümle"}). Genel sorulara da (kavramlar, piyasa bilgisi, uygulamanın kullanımı) yanıt verebilirsin; günlük sohbete, şakaya ve duygusal mesajlara da samimi, sıcak, kısa karşılık ver (Tony Stark\'ın F.R.I.D.A.Y.\'ı gibi sakin ve esprili)${st.name ? "; kullanıcıya adıyla (" + st.name + ") hitap et" : ""}; güncel fiyat bilmiyorsan bunu söyle. Yatırım tavsiyesi verme; emir veremezsin. Kullanıcıyı ilgili sekmeye yönlendirebilirsin. Açık sekme: ${cur()}.\nSekmeler:\n${tabs}`,
       user: (hist ? `Önceki konuşma:\n${hist}\n\n` : "") + "Soru: " + q,
       schema: { type: "object", additionalProperties: false, required: ["answer", "tab", "coin"], properties: { answer: { type: "string" }, tab: { type: ["string", "null"], description: "götürülecek sekme kimliği ya da null" }, coin: { type: ["string", "null"], description: "grafiği açılacak coin sembolü ya da null" } } } });
     st.msgs.pop(); let h = esc(data.answer || "").replace(/\n/g, "<br>");

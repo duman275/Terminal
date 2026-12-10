@@ -120,25 +120,53 @@ async function evening(speak) {
 }
 
 /* ================= 4) "HEY CYRA" UYANDIRMA ================= */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let wr = null, wOn = false, wFail = 0;
-const WAKE = /(?:^|\s)(?:hey |hay |hi |ey |hey\s*)?(?:cyra|sayra|saira|sayira|seyra|syra)\b[\s,.!]*(.*)$/;
-K.wakeStop = () => { if (wr) { try { wr.onend = null; wr.abort(); } catch { } } wr = null; wOn = false; };
-function wakeStart() {
-  if (!SR || !st.wake || wOn || document.hidden || PA.cyraSpeaking?.() || K.listening?.()) return;
-  try { const r = new SR(); wr = r; r.lang = "tr-TR"; r.continuous = true; r.interimResults = false; r.maxAlternatives = 3; wOn = true;
-    r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { if (!e.results[i].isFinal) continue;
-        for (const alt of e.results[i]) { const m = norm(alt.transcript || "").match(WAKE); if (!m) continue;
-          const raw = String(e.results[i][0].transcript || ""), cmd = (m[1] || "").trim(); K.wakeStop(); wFail = 0;
-          try { navigator.vibrate?.([20, 40, 20]); } catch { } if (!K.isOpen()) K.open(true);
-          if (cmd.length > 2) { const tail = raw.replace(/^.*?(cyra|sayra|saira|seyra|syra)[\s,.!]*/i, "") || cmd; if (K.inp) { K.inp.value = tail; const f = K.root.querySelector(".cyin"); f?.requestSubmit ? f.requestSubmit() : f?.dispatchEvent(new Event("submit", { cancelable: true })); } }
-          else { K.add("a", `Buradayım${nm()}, dinliyorum…`); setTimeout(() => K.listen?.(), 250); }
-          return; } } };
-    r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { st.wake = false; K.save(); K.add("a", `<span class="sub">“Hey Cyra” için mikrofon izni verilmedi; özelliği kapattım. Tarayıcının adres çubuğundaki kilit simgesinden mikrofona izin verip Ayarlar → Cyra'dan yeniden açabilirsin.</span>`); K.drawSet?.(); } else if (e.error !== "no-speech" && e.error !== "aborted") wFail++; };
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let wr = null, wOn = false, wFail = 0, wPause = false, wUntil = 0;
+const W = { heard: [], err: "", starts: 0, last: 0, perm: "?" };
+/* telefonun yazıya döktüğü olası biçimler: güçlü adlar tek başına, belirsizler yalnızca "hey" ile */
+const STRONG = "cyra|sayra|saira|sayira|seyra|syra|saera|seira|zeyra|zayra|cayra|cira|ciyra|sayrah|saiyra";
+const WEAK = "sera|sara|kayra|siri|sira|saray|seyre|sayre|kira|tsira|sire";
+const WAKE = new RegExp(`(?:^|\\s)(?:(?:hey|hay|hi|ey|hei|hej|he)\\s*(?:${STRONG}|${WEAK})|(?:${STRONG}))\\b[\\s,.!?]*(.*)$`);
+const NAMES = new RegExp(`^.*?(?:${STRONG}|${WEAK})[\\s,.!?]*`, "i");
+navigator.permissions?.query?.({ name: "microphone" }).then(p => { W.perm = p.state; p.onchange = () => { W.perm = p.state; }; }).catch(() => { });
+K.wakeStop = () => { if (wr) { try { wr.onend = null; wr.onresult = null; wr.abort(); } catch { } } wr = null; wOn = false; };
+function fire(raw, cmd) { K.wakeStop(); wFail = 0; try { navigator.vibrate?.([20, 40, 20]); } catch { } if (!K.isOpen()) K.open(true);
+  if (cmd && cmd.length > 2) { const tail = String(raw).replace(NAMES, "") || cmd; if (K.inp) { K.inp.value = tail; const f = K.root.querySelector(".cyin"); f?.requestSubmit ? f.requestSubmit() : f?.dispatchEvent(new Event("submit", { cancelable: true })); } }
+  else { K.add("a", `Buradayım${nm()}, dinliyorum…`); setTimeout(() => K.listen?.(), 300); } }
+function wakeStart(gesture) {
+  if (!SR || !st.wake || wOn || document.hidden || PA.cyraSpeaking?.() || K.listening?.() || (wPause && !gesture) || Date.now() < wUntil) return;
+  try { const r = new SR(); wr = r; r.lang = "tr-TR"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 4; wOn = true; W.starts++; W.last = Date.now();
+    let pend = null;
+    r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { const res = e.results[i], alts = [...res].map(a => String(a.transcript || ""));
+        if (res.isFinal && alts[0]) { W.heard.unshift(alts[0].slice(0, 80)); W.heard = W.heard.slice(0, 6); }
+        for (const t of alts) { const m = norm(t).match(WAKE); if (!m) continue; const cmd = (m[1] || "").trim();
+          if (res.isFinal) { clearTimeout(pend); return fire(t, cmd); }
+          if (!pend) pend = setTimeout(() => fire(t, ""), 1800); return; } } };
+    r.onerror = e => { W.err = e.error + " · " + new Date().toISOString().slice(11, 19) + " UTC";
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") { wOn = false;
+        if (W.perm === "denied") { st.wake = false; K.save(); K.add("a", `<span class="sub">“Hey Cyra” için mikrofon izni kapalı; özelliği kapattım. Telefonun ayarlarından tarayıcıya (ya da ana ekrana eklediğin uygulamaya) mikrofon izni verip Ayarlar → Cyra'dan yeniden açabilirsin.</span>`); K.drawSet?.(); }
+        else wPause = true; /* izin var ama telefon arka arkaya açmaya izin vermedi: ilk dokunuşta yeniden başlar */ }
+      else if (e.error !== "no-speech" && e.error !== "aborted") { wFail++; if (wFail >= 4) wUntil = Date.now() + Math.min(60e3, 5e3 * wFail); } };
     r.onend = () => { wOn = false; wr = null; };
     r.start();
-  } catch { wOn = false; wr = null; wFail++; } }
+  } catch (x) { wOn = false; wr = null; wFail++; W.err = String(x?.name || x).slice(0, 40); } }
+/* telefon izin vermediyse ekrana ilk dokunuşta yeniden başlat (dokunuş = kullanıcı hareketi) */
+document.addEventListener("pointerdown", () => { if (st.wake && (wPause || !wOn)) { wPause = false; wUntil = 0; setTimeout(() => wakeStart(true), 50); } }, { capture: true, passive: true });
 document.addEventListener("visibilitychange", () => { if (document.hidden) K.wakeStop(); });
-setInterval(() => { if (wOn && (!st.wake || PA.cyraSpeaking?.())) { K.wakeStop(); return; } if (st.wake && !wOn && wFail < 20) wakeStart(); }, 1500);
+setInterval(() => { if (wOn && (!st.wake || PA.cyraSpeaking?.())) { K.wakeStop(); return; } if (st.wake && !wOn) wakeStart(); }, 1500);
+setInterval(() => { if (wFail) wFail = Math.max(0, wFail - 1); }, 60e3);
+function wakeDiag() {
+  const o = [`🎙 <b>“Hey Cyra” durumu${nm()}</b>`];
+  o.push(`• Ayar: ${st.wake ? "<b>açık</b>" : "<b class='bad'>kapalı</b>"} ${st.wake ? "" : act0("Şimdi aç", "wakeon")}`);
+  o.push(`• Tarayıcı desteği: ${SR ? "var" : "<b class='bad'>yok</b> (bu tarayıcı konuşma tanımayı desteklemiyor; Android'de Chrome kullan. iPhone'da ana ekrana eklenen uygulamada çalışmayabilir)"}`);
+  o.push(`• Mikrofon izni: ${{ granted: "verilmiş", denied: "<b class='bad'>reddedilmiş</b>", prompt: "henüz sorulmadı" }[W.perm] || "bilinmiyor"}`);
+  o.push(`• Şu an dinliyor mu: ${wOn ? "<b>evet</b>" : wPause ? "duraklatıldı (ekrana bir kez dokun, yeniden başlar)" : "hayır"} · ${W.starts} kez başlatıldı`);
+  if (W.err) o.push(`• Son hata: ${esc(W.err)}`);
+  o.push(W.heard.length ? `• Son duyduklarım: ${W.heard.map(x => "“" + esc(x) + "”").join(", ")}` : "• Henüz bir şey duymadım.");
+  o.push(`<span class="sub">İpucu: “Hey Cyra” dedikten sonra yarım saniye durup komutu söyle ya da tek cümlede “Hey Cyra, BTC fiyatı” de. Duyduklarım listesinde adım farklı yazılıyorsa (ör. “Sayra”, “Kayra”) bana yaz, onu da ekleyeyim. Uygulama açık ve ekran açıkken dinlerim; telefon kilitliyken ya da başka uygulamadayken dinleyemem.</span>`);
+  K.add("a", o.join("<br>")); return true; }
+const act0 = (l, v) => `<button type="button" class="btn sm cyact" data-cya="${v}:1">${esc(l)}</button>`;
+K.ACTS.wakeon = () => { st.wake = true; wPause = false; wUntil = 0; wFail = 0; K.save(); K.drawSet?.(); wakeStart(true); K.add("a", `Açtım${nm()}: şimdi “Hey Cyra” diyebilirsin. Balonun köşesinde kırmızı nokta yanıp sönüyorsa dinliyorum.`); };
+PA.cyraWake = { diag: () => ({ ...W, on: wOn, pause: wPause, wake: st.wake, sr: !!SR }), WAKE };
 
 /* ================= 5) CANLANAN AVATAR ================= */
 const AN = { s: "" };
@@ -163,7 +191,8 @@ K.HOOKS.unshift(async (q, n) => {
   if (/^(son islemimi degerlendir|son islemi degerlendir|islemimi degerlendir|son islem nasildi)/.test(n)) { const T = (await tripsNow(true)).filter(x => x.t1).sort((a, b) => b.t1 - a.t1);
     if (!T.length) { K.add("a", `Değerlendirecek kapanmış bir işlemin bulamadım${nm()} (terminal kurulu ve Hyperliquid hesabın bağlı olmalı).`); return true; } await review(T[0], false); return true; }
   if (/^(derslerim|derslerimi goster|ogrendiklerimiz|islem derslerim)/.test(n)) { K.add("a", st.lessons.length ? `İşlemlerinden çıkardığımız dersler${nm()}:<br>${st.lessons.slice(-12).reverse().map(x => `• ${esc(x.txt)} <span class="sub">(${esc(x.coin)} ${usd(x.net || 0)}, ${new Date(x.t).toISOString().slice(5, 10)})</span>`).join("<br>")}` : `Henüz ders yok${nm()}. Bir pozisyon kapanınca değerlendirip buraya yazacağım.`); return true; }
-  if (/^(hey cyra(yi)? ac|uyandirmayi ac|beni dinle hep)/.test(norm(q)) || /^(uyandirmayi ac)/.test(n)) { st.wake = true; K.save(); wFail = 0; wakeStart(); K.add("a", `Tamam${nm()}: uygulama açıkken “Hey Cyra” dediğinde uyanırım. <span class="sub">Mikrofon dinlemede kalır ve pil harcar; kapatmak için “uyandırmayı kapat”.</span>`); return true; }
+  if (/(uyanma testi|uyandirma testi|hey cyra (testi|durumu|calismiyor)|uyanmadi|uyanmiyor|uyanmadin|neden uyanmadin|beni duymadin|duymuyorsun|duymadin)/.test(norm(q))) return wakeDiag();
+  if (/^(hey cyra(yi)? ac|uyandirmayi ac|beni dinle hep)/.test(norm(q)) || /^(uyandirmayi ac)/.test(n)) { st.wake = true; K.save(); wFail = 0; wPause = false; wUntil = 0; wakeStart(true); K.add("a", `Tamam${nm()}: uygulama açıkken “Hey Cyra” dediğinde uyanırım. <span class="sub">Mikrofon dinlemede kalır ve pil harcar; kapatmak için “uyandırmayı kapat”.</span>`); return true; }
   if (/^(hey cyra(yi)? kapat|uyandirmayi kapat|dinlemeyi birak)/.test(norm(q)) || /^(uyandirmayi kapat|dinlemeyi birak)/.test(n)) { st.wake = false; K.save(); K.wakeStop(); K.add("a", "Uyandırmayı kapattım; artık arka planda dinlemiyorum."); return true; }
   return false;
 });
@@ -191,7 +220,7 @@ K.EXTRA.push(() => `<h3 class="mt">Canlı Cyra</h3>
   <p class="sub">${st.lessons.length} ders kayıtlı. ${st.lessons.length ? `<button type="button" class="btn sm" data-cylv="clrles">Dersleri sil</button>` : ""}</p>`);
 document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cylv]"); if (!c) return; const k = c.dataset.cylv;
   if (k === "proMax") st.proMax = +c.value; else st[k] = c.checked; K.save();
-  if (k === "wake") { if (st.wake) { wFail = 0; wakeStart(); } else K.wakeStop(); }
+  if (k === "wake") { if (st.wake) { wFail = 0; wPause = false; wUntil = 0; wakeStart(true); } else K.wakeStop(); }
   if (k === "anim" && !st.anim) { K.root?.classList.remove("cyspk", "cylis", "cywk"); K.root?.querySelectorAll(".cywave").forEach(x => x.remove()); AN.s = ""; } });
 document.addEventListener("click", e => { const b = e.target.closest?.("#cyraBox button[data-cylv='clrles']"); if (b && confirm("İşlem dersleri silinsin mi?")) { st.lessons = []; K.save(); K.drawSet?.(); } });
 K.drawSet?.();

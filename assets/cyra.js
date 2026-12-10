@@ -94,7 +94,10 @@ const coinOf = (n, raw) => { const up = (raw.match(/\b[A-Z]{2,8}\b/) || [])[0]; 
 const SC = `<b>Kısayollar</b><br>• <kbd>/</kbd> ara (coin, hisse, token adresi)<br>• <kbd>?</kbd> Cyra'yı aç/kapat<br>• <kbd>Esc</kbd> açık pencereyi kapat<br>• Logoya dokun: Panel'e dön<br>• Telefonda alt çubuk: Panel, Piyasa, Portföy, Cüzdan, Bot, Menü (tüm sekmeler)<br>• Tablolarda ☆: izleme listesine ekle; coin satırına dokun: grafik + işlem penceresi<br>• Grafikte iki parmak / tekerlek: yakınlaştır; ↕−/↕+: fiyat ekseni; ⟲ sıfırla`;
 
 async function answer(q, local) {
-  const n = norm(q);
+  let n = norm(q);
+  /* "Cyra, …" / "hey Cyra …" diye seslenince adı at (Cyra kim, Cyra ayarları hariç) */
+  const cz = n.match(/^(?:hey |selam )?cyra(?:\s*[:,]?\s+|$)(.*)$/);
+  if (cz && cz[1] && !/^(kim|kimsin|nedir|ayar|gorunum|balon)/.test(cz[1])) { n = cz[1]; q = q.replace(/^\s*(?:hey |selam )?cyra\s*[:,]?\s*/i, ""); }
   if (!n) return;
   for (const f of HOOKS) if (await f(q, n, local)) return;
   if (n === "cyipucu") return PA.claudeReady?.() ? add("a", `Sorunu <b>claude</b> ile başlatarak yaz (ör. <i>claude likidasyon nedir</i>) ya da üstteki <b>✦ Claude</b> düğmesini aç: o zaman her sorun doğrudan Claude'a gider.`) : noKey();
@@ -170,19 +173,37 @@ const drawSet = () => { const box = $("#cyraBox"), now = $("#cyNow"); if (now) n
   <h3 class="mt">Konuşma balonu</h3>
   <label class="cyrow"><input type="checkbox" data-cyset="show"${st.hide ? "" : " checked"}> Sağ altta balonu göster</label>
   <p class="sub">Balon gizliyken Cyra'yı <b>?</b> tuşuyla ya da aşağıdaki düğmeyle açabilirsin.</p>
-  <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-cyset="open">Cyra'yı aç</button><button type="button" class="btn sm" data-cyset="clear">Konuşmayı temizle (${st.msgs.length} mesaj)</button></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-cyset="open">Cyra'yı aç</button><button type="button" class="btn sm" data-cyset="pos0" title="Balonu sürükleyerek istediğin yere taşıyabilirsin">Balonu köşeye al</button><button type="button" class="btn sm" data-cyset="clear">Konuşmayı temizle (${st.msgs.length} mesaj)</button></div>
   <p class="sub">Konuşma ve tercihler yalnızca bu cihazda saklanır. Claude anahtarın varsa (Ajanlar sekmesi) anlamadığım sorular Claude'a gider; yalnızca soru, sekme listesi ve açık sekme adı gönderilir.</p>`; };
 document.addEventListener("click", e => {
   const av = e.target.closest("#cyraBox [data-cyav]"); if (av) { setAv(av.dataset.cyav); return; }
   const b = e.target.closest("#cyraBox [data-cyset]"); if (!b || b.type === "checkbox") return;
-  if (b.dataset.cyset === "open") open(true); else if (b.dataset.cyset === "clear") { st.msgs = []; save(); draw(); drawSet(); PA.toast?.("Cyra konuşması temizlendi"); }
+  if (b.dataset.cyset === "open") open(true); else if (b.dataset.cyset === "pos0") { st.pos = null; save(); place(); PA.toast?.("Balon köşeye döndü"); } else if (b.dataset.cyset === "clear") { st.msgs = []; save(); draw(); drawSet(); PA.toast?.("Cyra konuşması temizlendi"); }
 });
 const setCl = v => { st.cl = !!v; save(); root.querySelector(".cyclb")?.classList.toggle("on", st.cl); drawSet(); if (st.cl && !PA.claudeReady?.() && !pan.hidden) noKey(); };
 document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cyset]"); if (!c) return; const k = c.dataset.cyset;
   if (k === "show") { st.hide = !c.checked; save(); applyHide(); drawSet(); } else if (k === "cl0" || k === "cl1") setCl(k === "cl1"); else if (k === "deep") { st.deep = c.checked; save(); } });
 
 /* ---------- olaylar ---------- */
-root.querySelector(".cyfab").addEventListener("click", () => open(pan.hidden));
+/* balonu sürükleyerek taşı: konum ekranın yüzdesi olarak saklanır (st.pos {x, y}: simge merkezi, 0..1) */
+const fab = root.querySelector(".cyfab"); let drag = null, dragged = 0;
+const place = () => { const P = st.pos; root.classList.toggle("cytop", !!P && P.y < 0.5); root.classList.toggle("cyleft", !!P && P.x < 0.5);
+  if (!P) { root.style.left = root.style.top = root.style.right = root.style.bottom = ""; root.style.removeProperty("--cypw"); return; }
+  const W = innerWidth, H = innerHeight, r = fab.getBoundingClientRect(), fw = r.width || 50, fh = r.height || 50, m = 8;
+  const cx = Math.min(W - fw / 2 - m, Math.max(fw / 2 + m, P.x * W)), cy = Math.min(H - fh / 2 - m, Math.max(fh / 2 + m, P.y * H));
+  if (P.x < 0.5) { root.style.left = cx - fw / 2 + "px"; root.style.right = "auto"; } else { root.style.right = W - cx - fw / 2 + "px"; root.style.left = "auto"; }
+  root.style.setProperty("--cypw", Math.max(220, P.x < 0.5 ? W - (cx - fw / 2) - 10 : cx + fw / 2 - 10) + "px");
+  if (P.y < 0.5) { root.style.top = cy - fh / 2 + "px"; root.style.bottom = "auto"; } else { root.style.bottom = H - cy - fh / 2 + "px"; root.style.top = "auto"; } };
+fab.addEventListener("pointerdown", e => { if (e.button > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false }; dragged = 0; });
+fab.addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.on && Math.hypot(dx, dy) < 8) return; if (!drag.on) { drag.on = true; try { fab.setPointerCapture(e.pointerId); } catch { } root.classList.add("cydrag"); }
+  e.preventDefault(); st.pos = { x: e.clientX / innerWidth, y: e.clientY / innerHeight }; place(); });
+const dEnd = e => { if (!drag || (e && e.pointerId !== drag.id)) return; const was = drag.on; drag = null; dragged = Date.now();
+  if (was) { root.classList.remove("cydrag"); save(); try { navigator.vibrate?.(8); } catch { } } else if (e?.type === "pointerup") open(pan.hidden); };
+fab.addEventListener("pointerup", dEnd); fab.addEventListener("pointercancel", dEnd);
+addEventListener("resize", () => { if (st.pos) place(); }); place();
+PA.cyraPlace = place;
+fab.addEventListener("click", e => { if (Date.now() - dragged < 600) { e.preventDefault(); return; } open(pan.hidden); }); /* klavye (Enter/Boşluk) */
 root.querySelector(".cyin").addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (!q) return; inp.value = ""; add("u", q); answer(q); });
 root.addEventListener("click", e => {
   const c = e.target.closest("[data-cy]"); if (c) { if (c.dataset.cy === "close") open(false); else if (c.dataset.cy === "cl") setCl(!st.cl); else { st.msgs = []; save(); draw(); drawSet(); } return; }
@@ -198,5 +219,5 @@ document.addEventListener("keydown", e => {
 window.addEventListener("hashchange", () => { if (!pan.hidden) drawChips(); });
 applyHide(); drawSet(); root.querySelector(".cyclb")?.classList.toggle("on", !!st.cl); if (st.open && !st.hide) open(true);
 PA.cyra = { open: () => open(true), ask: q => { open(true); add("u", q); answer(q); },
-  k: { st, save, add, open, root, pan, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr } };
+  k: { st, save, add, answer, open, root, pan, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr } };
 })();

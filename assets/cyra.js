@@ -6,10 +6,12 @@
 (() => {
 const { $, esc } = PA;
 const KEY = "pa-cyra";
-const AV = "icons/brand/cyra-a.svg";   /* Cyra görseli: a küre (varsayılan), b android, c baykuş */
+const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı", 2: "Gerçekçi", 1: "Anime" };   /* Cyra görselleri, 3 varsayılan */
+const avUrl = k => `icons/brand/cyra-${AVS[k] ? k : 3}.jpg`;
 const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-40) : [];
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ msgs: st.msgs.slice(-40), open: !!st.open })); } catch { } };
+st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-40).filter(m => !/cyra-[abc]\.svg/.test(m.h || "")) : [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ msgs: st.msgs.slice(-40), open: !!st.open, av: st.av })); } catch { } };
+let AV = avUrl(st.av);
 
 /* sekme rehberi: ne işe yarar + arama kelimeleri */
 const TABS = {
@@ -51,9 +53,9 @@ const goTab = (t, sel) => { PA.go(t); if (sel) setTimeout(() => { const el = $(s
 
 /* ---------- arayüz ---------- */
 const root = document.createElement("div"); root.id = "cyra";
-root.innerHTML = `<button type="button" class="cyfab" aria-label="Cyra yardımcıyı aç" title="Cyra · yardımcı (kısayol: ?)"><img src="${AV}" alt="" width="32" height="32"><span class="cyfn">Cyra</span></button>
+root.innerHTML = `<button type="button" class="cyfab" aria-label="Cyra yardımcıyı aç" title="Cyra · yardımcı (kısayol: ?)"><img class="cyavi" src="${AV}" alt="" width="32" height="32"><span class="cyfn">Cyra</span></button>
 <div class="cypan" role="dialog" aria-label="Cyra yardımcı" hidden>
-  <div class="cyhd"><img src="${AV}" alt="" width="28" height="28"><b>Cyra</b><span class="sub">yardımcın</span><span style="flex:1"></span><button type="button" class="btn sm" data-cy="clear" title="Konuşmayı temizle">Temizle</button><button type="button" class="btn sm" data-cy="close" aria-label="Küçült">✕</button></div>
+  <div class="cyhd"><img class="cyavi" src="${AV}" alt="" width="28" height="28"><b>Cyra</b><span class="sub">yardımcın</span><span style="flex:1"></span><button type="button" class="btn sm" data-cy="clear" title="Konuşmayı temizle">Temizle</button><button type="button" class="btn sm" data-cy="close" aria-label="Küçült">✕</button></div>
   <div class="cymsg" aria-live="polite"></div>
   <div class="cychips"></div>
   <form class="cyin"><input type="text" autocomplete="off" placeholder="Sor ya da yaz: btc fiyatı, altın, pozisyonlarım…" aria-label="Cyra'ya yaz"><button class="btn" type="submit">Gönder</button></form>
@@ -62,9 +64,9 @@ document.body.appendChild(root);
 const pan = root.querySelector(".cypan"), list = root.querySelector(".cymsg"), inp = root.querySelector(".cyin input"), chips = root.querySelector(".cychips");
 
 const bubble = m => `<div class="cyb ${m.r === "u" ? "me" : ""}">${m.r === "u" ? esc(m.t) : m.h}</div>`;
-const draw = () => { list.innerHTML = st.msgs.length ? st.msgs.map(bubble).join("") : bubble({ r: "a", h: hello() }); list.scrollTop = list.scrollHeight; };
+const draw = () => { list.innerHTML = st.msgs.length ? st.msgs.map(bubble).join("") : bubble({ r: "a", h: hello() }); list.querySelectorAll(".cyavi").forEach(i => { i.src = AV; }); list.scrollTop = list.scrollHeight; };
 const add = (r, x) => { st.msgs.push(r === "u" ? { r, t: x } : { r, h: x }); save(); draw(); };
-const hello = () => `<img class="cyav" src="${AV}" alt="" width="64" height="64">Merhaba, ben <b>Cyra</b>: Cybernetic'in içinde yaşayan küçük ışık rehberiyim. Etrafımdaki halka uygulamanın Möbius logosundan geliyor; sekmeler arasında dolaşıp sana yol gösteririm.<br> Bir sekmeye götürürüm, coin fiyatı söylerim, grafik açarım, ayarları bulurum.<br>Aşağıdaki kısayollara dokun ya da yaz (ör. <i>eth fiyatı</i>, <i>altın</i>, <i>önbelleği temizle</i>, <i>rehber</i>).`;
+const hello = () => `<img class="cyav cyavi" src="${AV}" alt="" width="64" height="64">Merhaba, ben <b>Cyra</b>: Cybernetic'in yardımcısıyım. Sekmeler arasında dolaşırken hep buradayım; sana yol gösteririm.<br> Bir sekmeye götürürüm, coin fiyatı söylerim, grafik açarım, ayarları bulurum.<br>Aşağıdaki kısayollara dokun ya da yaz (ör. <i>eth fiyatı</i>, <i>altın</i>, <i>önbelleği temizle</i>, <i>rehber</i>).<div class="cyavs">Görünümüm: ${Object.keys(AVS).map(k => `<button type="button" data-cyav="${k}" title="${AVS[k]}" class="${avUrl(k) === AV ? "on" : ""}"><img src="${avUrl(k)}" alt="${AVS[k]}" width="36" height="36"></button>`).join("")}</div>`;
 const act = (lbl, a) => `<button type="button" class="btn sm cyact" data-cya="${esc(a)}">${esc(lbl)}</button>`;
 const drawChips = () => { const t = cur();
   const c = [["Bu sekme ne?", "bu sekme"], ["Rehber", "rehber"], ["Kısayollar", "kısayollar"], ["BTC fiyatı", "btc fiyatı"], ["Pozisyonlarım", "pozisyonlarım"], ["Tek tuşla işlem", "işlem aç"], ["Altın", "altın"], ["Ara", "ara"], ["Önbelleği temizle", "önbelleği temizle"], ["Yedek al", "yedek"]];
@@ -144,6 +146,7 @@ async function askClaude(q) {
 root.querySelector(".cyfab").addEventListener("click", () => open(pan.hidden));
 root.querySelector(".cyin").addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (!q) return; inp.value = ""; add("u", q); answer(q); });
 root.addEventListener("click", e => {
+  const av = e.target.closest("[data-cyav]"); if (av) { st.av = +av.dataset.cyav; AV = avUrl(st.av); save(); root.querySelectorAll(".cyavi").forEach(i => { i.src = AV; }); root.querySelectorAll("[data-cyav]").forEach(b => b.classList.toggle("on", b === av)); return; }
   const c = e.target.closest("[data-cy]"); if (c) { if (c.dataset.cy === "close") open(false); else { st.msgs = []; save(); draw(); } return; }
   const q = e.target.closest("[data-cyq]"); if (q) { const t = q.textContent; add("u", t); answer(q.dataset.cyq); return; }
   const g = e.target.closest("[data-cygo]"); if (g) { goTab(g.dataset.cygo); return; }

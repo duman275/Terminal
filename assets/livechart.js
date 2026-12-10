@@ -67,7 +67,10 @@ PA.drawCandles = (cv, all, o = {}) => {
   if (Z.y) { lo = Z.y.mid - Z.y.half; hi = Z.y.mid + Z.y.half; }   /* elle kaydırılmış / ölçeklenmiş fiyat ekseni */   // pozisyon seviyeleri aralığa (makul uzaklıktaysa)
   const pad = (hi - lo) * 0.06 || hi * 0.01; const ph = mainH - P.t - 6; const y = v => P.t + ph - (v - lo + pad) / (hi - lo + 2 * pad) * ph;
   const tx = o.fg || mut; g.font = "10px system-ui"; g.strokeStyle = o.grid || line; g.lineWidth = 1;
-  for (let i = 0; i <= 4; i++) { const v = lo - pad + (hi - lo + 2 * pad) * i / 4; g.beginPath(); g.moveTo(P.l, y(v)); g.lineTo(W - P.r, y(v)); g.stroke(); g.fillStyle = tx; g.fillText(U(v, dg), W - P.r + 4, y(v) + 3); }
+  const ticks = []; for (let i = 0; i <= 4; i++) { const v = lo - pad + (hi - lo + 2 * pad) * i / 4; g.beginPath(); g.moveTo(P.l, y(v)); g.lineTo(W - P.r, y(v)); g.stroke(); ticks.push(v); }
+  /* üst şerit: SMA açıklaması (düğmelere taşarsa alt satıra) ve yakınlaştırma düğmeleri; trend etiketleri bunun altına yazılır */
+  g.font = "10px system-ui"; const zl = cv._zbox ? W - 220 : W - P.r - 4, leg = []; { let lx = P.l + 2, ly = P.t + 10; for (const [nm, s, c] of ov) { const v = s[s.length - 1]; if (v == null) continue; const t = `${nm} ${U(v, dg)}`, w = g.measureText(t).width; if (lx > P.l + 2 && lx + w > zl) { lx = P.l + 2; ly += 12; } leg.push([t, c, lx, ly]); lx += w + 8; } }
+  const topY = Math.max(cv._zbox ? P.t + 34 : P.t + 10, (leg.length ? leg[leg.length - 1][3] : 0) + 12);
   if (bb) { g.fillStyle = "rgba(37,99,235,.07)"; g.beginPath(); let st = false; C.forEach((_, i) => { const b = bb[i + off]; if (!b) return; st ? g.lineTo(X(i), y(b[0])) : (g.moveTo(X(i), y(b[0])), st = true); });
     for (let i = n - 1; i >= 0; i--) { const b = bb[i + off]; if (b) g.lineTo(X(i), y(b[1])); } g.closePath(); g.fill(); }
   if (I.has("vol")) { const mv = Math.max(...C.map(k => k.v || 0)) || 1; const vb = P.t + ph; C.forEach((k, i) => { const hh = (k.v || 0) / mv * ph * 0.18; const x = x0 + i * cw + cw * 0.15, bw = Math.max(1, cw * 0.7); const bs = (k.buy || 0) + (k.sell || 0);
@@ -75,10 +78,11 @@ PA.drawCandles = (cv, all, o = {}) => {
   /* etiket yerleşimi: aynı yüksekliğe düşen yazılar ve fiyat kutuları üst üste binmesin, en yakın boş yere kaysın */
   const slot = (arr, v, h, mn = P.t + 8, mx = P.t + ph - 2) => { for (let k = 0; k < 16; k++) { const d = k === 0 ? 0 : (k % 2 ? -1 : 1) * Math.ceil(k / 2) * h; const c = Math.max(mn, Math.min(mx, v + d)); if (!arr.some(u => Math.abs(u - c) < h)) { arr.push(c); return c; } } arr.push(v); return v; };
   const usedR = [], usedL = [], usedB = [y(C[n - 1].c)], usedE = [];
+  /* grafik üstündeki yazılar: zemin renginde kontur, mumların üstünde de okunsun */ const hal = o.bg || bg, TQ = [], txt = (t, x, yy) => TQ.push([t, x, yy, g.fillStyle, g.font, g.textAlign]); /* mumlardan sonra yazılır */
   for (const lv of o.levels || []) { const out = lv.p < lo - pad ? -1 : lv.p > hi + pad ? 1 : 0;
-    if (out) { if (!lv.edge) continue; const yy = slot(usedE, out > 0 ? P.t + 22 : P.t + ph - 14, 12); g.fillStyle = lv.c; g.font = "bold 10px system-ui"; g.textAlign = "right"; g.fillText((out > 0 ? "↑ " : "↓ ") + lv.l, W - P.r - 4, yy); g.textAlign = "left"; g.font = "10px system-ui"; continue; }
+    if (out) { if (!lv.edge) continue; const yy = slot(usedE, out > 0 ? P.t + 22 : P.t + ph - 14, 12); g.fillStyle = lv.c; g.font = "bold 10px system-ui"; g.textAlign = "right"; txt((out > 0 ? "↑ " : "↓ ") + lv.l, W - P.r - 4, yy); g.textAlign = "left"; g.font = "10px system-ui"; continue; }
     const ly = y(lv.p); g.setLineDash(lv.solid ? [] : [4, 4]); g.lineWidth = lv.w || 1; g.strokeStyle = lv.c; g.beginPath(); g.moveTo(P.l, ly); g.lineTo(W - P.r, ly); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
-    g.fillStyle = lv.c; if (lv.tag) { g.textAlign = "right"; g.fillText(lv.l, W - P.r - 4, slot(usedR, ly - 3, 11)); g.textAlign = "left"; } else g.fillText(lv.l, P.l + 2, slot(usedL, ly - 2, 11));
+    g.fillStyle = lv.c; if (lv.tag) { g.textAlign = "right"; txt(lv.l, W - P.r - 4, slot(usedR, ly - 3, 11)); g.textAlign = "left"; } else txt(lv.l, P.l + 2, slot(usedL, ly - 2, 11));
     if (lv.tag) { const t = U(lv.p, dg), by = slot(usedB, ly, 14, P.t + 7, P.t + ph); g.fillRect(W - P.r + 1, by - 7, P.r - 2, 14); g.fillStyle = "#fff"; g.fillText(t, W - P.r + 4, by + 3); } }
   /* eğimli çizgiler (trend): {t1,p1,t2,p2,c,l,dash,w}; zamana bağlı, sağ kenara uzatılır, ana panele kırpılır */
   if (o.lines?.length && n > 1) { const ts = C.map(k => k.t), dd = []; for (let i = 1; i < n; i++) dd.push(ts[i] - ts[i - 1]); dd.sort((a, b) => a - b); const ms = dd[dd.length >> 1] || 1;
@@ -86,14 +90,16 @@ PA.drawCandles = (cv, all, o = {}) => {
     for (const ln of o.lines) { const sl = (ln.p2 - ln.p1) / ((ln.t2 - ln.t1) || 1), val = t => ln.p1 + sl * (t - ln.t1);
       const ta = Math.max(ln.t1, ts[0] - ms * 0.5), tb = ts[0] + (xr - x0 - cw / 2) / cw * ms; if (tb <= ta) continue;
       g.strokeStyle = ln.c; g.lineWidth = ln.w || 1.6; g.setLineDash(ln.dash ? [6, 4] : []); g.beginPath(); g.moveTo(tx2(ta), y(val(ta))); g.lineTo(tx2(tb), y(val(tb))); g.stroke(); g.setLineDash([]);
-      if (ln.l) { /* etiket çizginin üstünde, grafiğin ortasında (sağdaki seviye etiketleriyle çakışmasın) */ const lx = Math.max(tx2(ta) + 4, P.l + (xr - P.l) * 0.38), lt = ts[0] + (lx - x0 - cw / 2) / cw * ms;
-        let ty = Math.max(P.t + 10, Math.min(P.t + ph - 4, y(val(lt)) - 4)); while (used.some(u => Math.abs(u - ty) < 11)) ty += ty > P.t + ph - 20 ? -11 : 11; used.push(ty);
-        g.fillStyle = ln.c; g.font = "bold 10px system-ui"; g.textAlign = "left"; g.fillText(ln.l, lx, ty); g.textAlign = "left"; g.font = "10px system-ui"; } }
+      if (ln.l) { /* etiket çizginin üstünde, grafiğin ortasında; sağ kenara taşmaz, üst şeride ve sağdaki seviye etiketlerine binmez */ g.font = "bold 10px system-ui"; const lw = g.measureText(ln.l).width; const lx = Math.max(P.l + 2, Math.min(Math.max(tx2(ta) + 4, P.l + (xr - P.l) * 0.38), xr - lw - 6)), lt = ts[0] + (lx - x0 - cw / 2) / cw * ms;
+        const busy = lx + lw > xr - 150 ? used.concat(usedR) : used; let ty = Math.max(topY, Math.min(P.t + ph - 4, y(val(lt)) - 4)), k = 0; while (k++ < 20 && busy.some(u => Math.abs(u - ty) < 11)) ty += ty > P.t + ph - 20 ? -11 : 11; used.push(ty);
+        g.fillStyle = ln.c; g.font = "bold 10px system-ui"; g.textAlign = "left"; txt(ln.l, lx, ty); g.textAlign = "left"; g.font = "10px system-ui"; } }
     g.restore(); g.lineWidth = 1; }
   C.forEach((k, i) => { const up = k.c >= k.o; g.strokeStyle = g.fillStyle = up ? "#16a34a" : "#dc2626"; g.beginPath(); g.moveTo(X(i), y(k.h)); g.lineTo(X(i), y(k.l)); g.stroke(); const bw = Math.max(1, cw * 0.7); g.fillRect(X(i) - bw / 2, Math.min(y(k.o), y(k.c)), bw, Math.max(1, Math.abs(y(k.o) - y(k.c)))); });
   for (const [, s, c] of ov) { g.strokeStyle = c; g.lineWidth = 1.4; g.beginPath(); let st = false; C.forEach((_, i) => { const v = s[i + off]; if (v == null) return; st ? g.lineTo(X(i), y(v)) : (g.moveTo(X(i), y(v)), st = true); }); g.stroke(); }
   g.lineWidth = 1; const last = C[n - 1].c; g.fillStyle = o.fg || ink; g.fillRect(W - P.r, y(last) - 8, P.r, 16); g.fillStyle = o.bg || bg; g.font = "bold 10px system-ui"; g.fillText(U(last, dg), W - P.r + 3, y(last) + 3);
-  g.font = "10px system-ui"; let lx = P.l + 2; for (const [nm, s, c] of ov) { const v = s[s.length - 1]; if (v == null) continue; const t = `${nm} ${U(v, dg)}`; g.fillStyle = c; g.fillText(t, lx, P.t + 10); lx += g.measureText(t).width + 8; }
+  g.font = "10px system-ui"; for (const [t, c, lx, ly] of leg) { g.fillStyle = c; txt(t, lx, ly); }
+  g.save(); g.lineWidth = 3; g.lineJoin = "round"; g.strokeStyle = hal; for (const [t, x, yy, fs, f, al] of TQ) { g.font = f; g.textAlign = al; g.strokeText(t, x, yy); g.fillStyle = fs; g.fillText(t, x, yy); } g.restore(); g.font = "10px system-ui"; g.textAlign = "left";
+  /* eksen fiyatları: son fiyat ya da seviye kutusunun altında kalanlar yazılmaz */ g.fillStyle = tx; for (const v of ticks) { const yy = y(v); if (!usedB.some(u => Math.abs(u - yy) < 13)) g.fillText(U(v, dg), W - P.r + 4, yy + 3); }
   let yy = mainH;
   if (R) { const ys = v => yy + 4 + (100 - v) / 100 * (subH - 10); g.strokeStyle = o.grid || line; [30, 70].forEach(v => { g.setLineDash([3, 3]); g.beginPath(); g.moveTo(P.l, ys(v)); g.lineTo(W - P.r, ys(v)); g.stroke(); }); g.setLineDash([]);
     g.strokeStyle = "#8b5cf6"; g.lineWidth = 1.4; g.beginPath(); let st = false; C.forEach((_, i) => { const v = R[i + off]; if (v == null) return; st ? g.lineTo(X(i), ys(v)) : (g.moveTo(X(i), ys(v)), st = true); }); g.stroke(); g.lineWidth = 1;

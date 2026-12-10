@@ -69,7 +69,7 @@ const ui = () => { K.root.classList.toggle("cyspeak", V.on); const b = K.root.qu
   const im = mini.querySelector(".cyavi"), fa = K.root.querySelector(".cyfab .cyavi"); if (im && fa && im.src !== fa.src) im.src = fa.src;
   mini.querySelector(".cymc").textContent = V.cur || ""; const pp = mini.querySelector('[data-cym="pp"]'); pp.textContent = V.paused ? "▶" : "⏸"; pp.setAttribute("aria-label", V.paused ? "Devam et" : "Duraklat"); };
 const pause = v => { V.paused = v;
-  try { if (st.voice === "arka" && V.au?.src) { v ? V.au.pause() : V.au.play().catch(() => { }); }
+  try { if ((st.voice === "arka" || V.elOn) && V.au?.src) { v ? V.au.pause() : V.au.play().catch(() => { }); }
     else if (V.sq) { if (v) { V.gen++; V.ss?.cancel(); if (V.cur) V.sq.unshift(V.cur); } else { const g = ++V.gen; nextCihaz(g); } } } catch { }
   try { navigator.mediaSession.playbackState = v ? "paused" : "playing"; } catch { } ui(); };
 mini.addEventListener("click", e => { const k = e.target.closest("[data-cym]")?.dataset.cym; if (k === "up") K.open(true); else if (k === "pp") pause(!V.paused); else if (k === "st") stop(); });
@@ -82,13 +82,14 @@ const media = on => { try { if (!("mediaSession" in navigator)) return; if (!on)
   navigator.mediaSession.setActionHandler("pause", () => pause(true));
   navigator.mediaSession.setActionHandler("play", () => pause(false));
   navigator.mediaSession.setActionHandler("stop", stop); } catch { } };
-function stop() { refPol(false); V.q = []; V.sq = []; V.gen = (V.gen || 0) + 1; V.on = false; V.paused = false; V.cur = ""; try { V.ss?.cancel(); } catch { } if (V.au) { V.au.pause(); V.au.removeAttribute("src"); } media(false); ui(); }
+function stop() { refPol(false); V.q = []; V.sq = []; V.elOn = 0; V.eq = []; V.elNext = null; try { V.elAb?.abort(); } catch { } if (V.elUrl) { try { URL.revokeObjectURL(V.elUrl); } catch { } V.elUrl = ""; } V.gen = (V.gen || 0) + 1; V.on = false; V.paused = false; V.cur = ""; try { V.ss?.cancel(); } catch { } if (V.au) { V.au.pause(); V.au.removeAttribute("src"); } media(false); ui(); }
 /* Google sesi: iki sunucu sırayla denenir; istek "yönlendiren" (Referer) başlığı olmadan gider (Google, başka siteden gelen isteği geri çevirebiliyor) */
 const GH = ["https://translate.google.com/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&q=", "https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=tr&client=gtx&q="];
 const ttsUrl = t => GH[V.gh || 0] + encodeURIComponent(t);
 const refPol = on => { try { let m = document.querySelector('meta[name="referrer"]'); if (!m) { if (!on) return; m = document.createElement("meta"); m.name = "referrer"; document.head.appendChild(m); } m.content = on ? "no-referrer" : "strict-origin-when-cross-origin"; } catch { } };
 const gTry = id => { if (id !== V.tid || V.fdone === id || !V.on) return; V.fdone = id; const rest = [V.cur, ...V.q].filter(Boolean); V.q = []; try { V.au.pause(); } catch { } gFail(rest); };
 function mkAudio() { V.au = new Audio(); V.au.preload = "auto"; V.au.addEventListener("ended", () => V.on && (st.voice === "arka" || V.viaG) && !/^blob:/.test(V.au.src) && nextArka());
+  V.au.addEventListener("ended", () => { if (V.on && V.elOn && V.elUrl && V.au.src === V.elUrl) nextEl(V.gen); });
   V.au.addEventListener("playing", () => { if (!/^blob:/.test(V.au.src)) { V.gOk = 1; V.gErr = ""; } });
   V.au.addEventListener("error", () => { if (/^blob:/.test(V.au.src || "") || !V.au.getAttribute("src")) return; V.gErr = "ses dosyası alınamadı" + (V.au.error?.code ? ", kod " + V.au.error.code : ""); gTry(V.tid); }); return V.au; }
 /* 0,1 sn sessiz WAV (blob:): ses öğesini dokunuş anında "açmak" için */
@@ -140,13 +141,68 @@ function nextCihaz(g) {
   try { V.ss.resume(); } catch { }
   try { V.ss.speak(u); } catch { end(true); }
 }
+/* ================= ElevenLabs sesi =================
+   Anahtar yalnızca bu cihazda (localStorage "pa-eleven"; yedeğe, depoya, sunucuya girmez). Okunan metin kullanıcının kendi anahtarıyla
+   doğrudan api.elevenlabs.io'ya gider; ses dosyası (mp3) blob olarak tek <audio> öğesinde çalar (arka planda da sürer). */
+const ELK = "pa-eleven", ELAPI = "https://api.elevenlabs.io";
+const ELM = [["eleven_multilingual_v2", "Çok dilli v2 (en doğal)"], ["eleven_flash_v2_5", "Flash v2.5 (hızlı, yarı fiyat)"]];
+const el = () => { try { return JSON.parse(localStorage.getItem(ELK) || "{}") || {}; } catch { return {}; } };
+const elSave = o => { try { localStorage.setItem(ELK, JSON.stringify(o)); } catch { } };
+const elName = c => String(c.name || "Arabella").trim() || "Arabella";
+const elMsg = async r => { let s = "", m = ""; try { const j = await r.json(), d = j?.detail; if (d && typeof d === "object") { s = String(d.status || d.code || ""); m = String(d.message || ""); } else if (d) m = String(d); } catch { }
+  const k = (s + " " + m).toLowerCase();
+  const t = /quota/.test(k) ? "karakter kotan doldu" : /voice_not_found|voice.*not.*found/.test(k) ? "ses kimliği bulunamadı" : /missing_permissions|permission/.test(k) ? "anahtarın bu işe izni yok (Text to Speech ve Voices izni gerekir)"
+    : r.status === 401 ? "anahtar geçersiz" : r.status === 402 || /payment|free_users|subscription|paid/.test(k) ? "bu ses, planında API'den kullanılamıyor (kitaplık sesleri ücretli plan ister)" : r.status === 429 ? "çok fazla istek, biraz bekle" : "HTTP " + r.status;
+  return t + (m && !/^HTTP/.test(t) ? "" : m ? ": " + m.slice(0, 120) : ""); };
+/* ses kimliği: elle girilen → önceki arama → hesabındaki sesler → ses kitaplığı (ada göre) */
+async function elVoice() { const c = el(); if (c.vid) return c.vid; const name = elName(c); if (c.fid && c.fname === name) return c.fid;
+  const h = { "xi-api-key": c.key }, n = name.toLowerCase(), q = encodeURIComponent(name);
+  const pick = vs => vs.find(v => String(v.name || "").toLowerCase() === n) || vs.find(v => String(v.name || "").toLowerCase().startsWith(n)) || vs.find(v => String(v.name || "").toLowerCase().includes(n));
+  let v = null, lib = 0, last = "";
+  for (const u of [`/v2/voices?search=${q}&page_size=50`, "/v1/voices", `/v1/shared-voices?search=${q}&page_size=30`]) {
+    try { const r = await fetch(ELAPI + u, { headers: h, referrerPolicy: "no-referrer", signal: V.elAb?.signal }); if (!r.ok) { last = await elMsg(r); if (/geçersiz/.test(last)) break; continue; }
+      v = pick((await r.json())?.voices || []); if (v) { lib = /shared/.test(u) ? 1 : 0; break; } } catch (e) { if (e?.name === "AbortError") throw e; last = "ElevenLabs'e ulaşılamadı"; } }
+  if (!v?.voice_id) throw new Error(/geçersiz/.test(last) ? last : last && !/^HTTP 404/.test(last) ? `ses listesi okunamadı (${last}); ses kimliğini elle gir` : `"${name}" adlı ses bulunamadı; ElevenLabs'te Voice Library'den "Add to My Voices" yap ya da ses kimliğini gir`);
+  const c2 = el(); c2.fid = v.voice_id; c2.fname = name; c2.flabel = String(v.name || name).slice(0, 60); c2.lib = lib; elSave(c2); setTimeout(() => K.drawSet?.(), 50); return v.voice_id; }
+async function elTts(t) { const c = el(), vid = await elVoice(), model = c.model || ELM[0][0], sp = Math.min(1.2, Math.max(0.7, st.rate || 1)); V.elPr = (st.rate || 1) / sp;
+  const body = { text: t, model_id: model, voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.25, use_speaker_boost: true, speed: sp } }; if (/v2_5/.test(model)) body.language_code = "tr";
+  const go = b => fetch(`${ELAPI}/v1/text-to-speech/${encodeURIComponent(vid)}?output_format=mp3_44100_128`, { method: "POST", headers: { "xi-api-key": c.key, "content-type": "application/json", accept: "audio/mpeg" }, body: JSON.stringify(b), referrerPolicy: "no-referrer", signal: V.elAb?.signal });
+  let r = await go(body);
+  if (r.status === 400 || r.status === 422) { const r2 = await go({ text: t, model_id: model }); if (r2.ok) r = r2; }   /* ayar alanı kabul edilmediyse sade istekle bir kez daha */
+  if (!r.ok) { if (r.status === 404 || r.status === 400) { const c2 = el(); if (!c2.vid && c2.fid) { delete c2.fid; elSave(c2); } } throw new Error(await elMsg(r)); }
+  V.elChars = (V.elChars || 0) + t.length; return URL.createObjectURL(await r.blob()); }
+const elGet = (t, g) => elTts(t).then(u => { if (g !== V.gen) { try { URL.revokeObjectURL(u); } catch { } return { x: 1 }; } return { u }; }, e => ({ e: e?.name === "AbortError" ? "" : String(e?.message || e || "hata").replace(/^TypeError.*|Failed to fetch.*/i, "ElevenLabs'e ulaşılamadı") }));
+/* ilk parça kısa (çabuk başlasın), sonrakiler ~700 karakter (doğal vurgu, az istek) */
+const elChunks = text => { const out = []; let cur = ""; for (const s of chunks(text, 400)) { const max = out.length ? 700 : 220; if (cur && (cur + " " + s).length > max) { out.push(cur); cur = s; } else cur = cur ? cur + " " + s : s; } if (cur) out.push(cur); return out; };
+function elFail(msg, rest) { const txt = (rest || []).filter(Boolean).join(" "); V.elErr = msg; stop();
+  if (msg && V.elNote !== msg) { V.elNote = msg; K.add("a", `<span class="sub">ElevenLabs sesi çalışmadı (${esc(msg)}); cihazın sesiyle devam ediyorum. Ayarlar → Cyra → Ses bölümünden kontrol edebilirsin.</span>`); PA.toast?.("ElevenLabs: " + msg); }
+  if (msg && txt) sayCihaz(txt); K.drawSet?.(); }
+async function nextEl(g) {
+  if (g !== V.gen || !V.elOn) return;
+  const t = V.eq.shift(); if (t == null) { stop(); return; }
+  V.cur = t; ui();
+  const r = await (V.elNext && V.elNext.t === t ? V.elNext.p : elGet(t, g)); if (r.x) return;
+  if (g !== V.gen || !V.elOn) { if (r.u) try { URL.revokeObjectURL(r.u); } catch { } return; }
+  if (r.u == null) return elFail(r.e, [t, ...V.eq]);
+  V.elNext = V.eq[0] ? { t: V.eq[0], p: elGet(V.eq[0], g) } : null; V.elErr = "";
+  if (V.elUrl) try { URL.revokeObjectURL(V.elUrl); } catch { } V.elUrl = r.u;
+  V.au.src = r.u; V.au.playbackRate = V.elPr || 1; if (V.paused) return;
+  V.au.play().catch(e => { if (e?.name === "AbortError" || g !== V.gen) return; elFail(e?.name === "NotAllowedError" ? "tarayıcı sesi başlatmama izin vermedi; bir mesajdaki 🔊 düğmesine dokun" : "ses çalınamadı", [t, ...V.eq]); });
+}
+function sayEl(text) { const parts = elChunks(text); if (!parts.length) return;
+  if (!V.au) mkAudio();
+  if (!V.auPrimed) { try { V.au.src = silentUrl(); V.au.play().catch(() => { }); } catch { } V.auPrimed = 1; }   /* dokunuş anında ses öğesini aç (ses dosyası ~1 sn sonra gelir) */
+  V.eq = parts; V.elOn = 1; V.on = true; V.paused = false; V.elNext = null; try { V.elAb = new AbortController(); } catch { V.elAb = null; } ui(); media(true); nextEl(V.gen); }
+const elUsage = async () => { try { const r = await fetch(ELAPI + "/v1/user/subscription", { headers: { "xi-api-key": el().key }, referrerPolicy: "no-referrer" }); if (!r.ok) return; const j = await r.json();
+  if (j?.character_limit) { V.elUse = `${(+j.character_count || 0).toLocaleString("tr-TR")} / ${(+j.character_limit).toLocaleString("tr-TR")} karakter (bu dönem)`; K.drawSet?.(); } } catch { } };
 /* parts: [{t, p}] (p = kişisel); ya da düz metin */
 function speak(parts) {
   V.spokeAt = Date.now();
   if (st.voice === "kapali" && !V.force) return;
   if (typeof parts === "string") parts = [{ t: parts, p: false }];
-  stop(); V.viaG = 0; V.noG = 0; const arka = st.voice === "arka";
-  const text = parts.filter(x => !(arka && st.privSay && x.p)).map(x => x.t).join(" ").replace(/\s+/g, " ").trim(); if (!text) return;
+  stop(); V.viaG = 0; V.noG = 0; const eleven = st.voice === "eleven" && !!el().key, arka = st.voice === "arka";
+  const text = parts.filter(x => !((arka || eleven) && st.privSay && x.p)).map(x => x.t).join(" ").replace(/\s+/g, " ").trim(); if (!text) return;
+  if (eleven) return sayEl(text);
   if (!arka) return sayCihaz(text);
   V.q = chunks(text, 190); V.on = true; ui(); media(true); nextArka();
 }
@@ -312,7 +368,7 @@ K.HOOKS.unshift(async (q, n) => {
   { const m = n.match(/^(.{2,40}?) telaffuzunu (?:sil|unut|kaldir|sifirla)$/); if (m && st.pron) { const k = Object.keys(st.pron).find(x => K.norm(x) === m[1]); if (k) { delete st.pron[k]; K.save(); PRX = null; K.add("a", `“${esc(k)}” için özel telaffuzu sildim.`); return true; } } }
   if (/^(telaffuzlar|telaffuz listesi|ozel telaffuzlar)/.test(n)) { const e = Object.entries(st.pron || {}); K.add("a", e.length ? `Senin öğrettiğin telaffuzlar:<br>${e.map(([k, v]) => `• ${esc(k)} → ${esc(v)}`).join("<br>")}` : `Henüz özel telaffuz yok. Örnek: <i>HYPE'ı hayp diye oku</i>. Sık geçen yabancı adları zaten okunuşuna göre söylüyorum.`); return true; }
   if (/^(ses testi|sesi dene|ses kontrol|sesin geliyor mu|beni duyuyor musun|ses calismiyor|ses yok)/.test(n)) { const vs = V.ss?.getVoices?.() || [], tr = vs.filter(v => /^tr/i.test(v.lang));
-    K.add("a", `Ses testi: şimdi konuşuyorum.<br><span class="sub">Motor: ${V.ss ? "var" : "yok"} · ses ayarı: ${esc(st.voice)} · hız ${String(st.rate || 1).replace(".", ",")}x · cihazdaki ses sayısı ${vs.length}, Türkçe ${tr.length}${tr[0] ? " (" + esc(tr[0].name) + ")" : ""}${V.err ? " · son hata: " + esc(V.err) : ""}.${tr.length ? "" : " Türkçe ses yoksa telefonun Ayarlar → Metin okuma (TTS) bölümünden Türkçe sesi indir."}</span>`);
+    K.add("a", `Ses testi: şimdi konuşuyorum.<br><span class="sub">Motor: ${V.ss ? "var" : "yok"} · ses ayarı: ${esc(st.voice)}${st.voice === "eleven" ? (el().key ? " (" + esc(elName(el())) + (V.elErr ? ", son hata: " + esc(V.elErr) : "") + ")" : " (anahtar yok, cihaz sesi)") : ""} · hız ${String(st.rate || 1).replace(".", ",")}x · cihazdaki ses sayısı ${vs.length}, Türkçe ${tr.length}${tr[0] ? " (" + esc(tr[0].name) + ")" : ""}${V.err ? " · son hata: " + esc(V.err) : ""}.${tr.length ? "" : " Türkçe ses yoksa telefonun Ayarlar → Metin okuma (TTS) bölümünden Türkçe sesi indir."}</span>`);
     V.force = true; speak([{ t: `Merhaba${st.name ? " " + st.name : ""}, sesim geliyor mu?`, p: !!st.name }]); V.force = false; return true; }
   const m = n.match(READ); if (!m) return false; V.force = true;
   let topic = (m[1] || m[2] || "").replace(/^(bana|benim icin|lutfen)\s+/, "").replace(/\s+(bana|lutfen)$/, "").trim();
@@ -362,10 +418,18 @@ K.EXTRA.push(() => `<h3 class="mt">Tanışma</h3>
   <h3 class="mt">Ses</h3>
   <label class="cyrow"><input type="radio" name="cyv" data-cyset="v:cihaz"${st.voice === "cihaz" ? " checked" : ""}> Cihazın sesi (metin cihazdan çıkmaz; arka plana alınca durabilir)</label>
   <label class="cyrow"><input type="radio" name="cyv" data-cyset="v:arka"${st.voice === "arka" ? " checked" : ""}> Arka planda da devam eden ses (Google ses servisi)</label>
+  <label class="cyrow"><input type="radio" name="cyv" data-cyset="v:eleven"${st.voice === "eleven" ? " checked" : ""}> ElevenLabs · ${esc(elName(el()))} (en doğal ses; ücretli, arka planda da çalar)</label>
+  ${(() => { const c = el(); return `<details class="cyel"${st.voice === "eleven" || V.elOpen ? " open" : ""}><summary>ElevenLabs ayarları · ${c.key ? "anahtar kayıtlı" : "anahtar yok"}${c.key && (c.vid || c.fid) ? " · ses hazır" : ""}</summary>
+  <p class="sub">Anahtarı yalnızca buraya gir (sohbete yazma). Yalnızca bu cihazda saklanır; yedeğe, depoya ya da başka bir yere gitmez. Okunan metin senin anahtarınla doğrudan ElevenLabs'e gider ve karakter başına senin ElevenLabs hesabından düşer (bir brifing ~2.000–3.000 karakter).</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><input type="password" data-cyel="key" autocomplete="off" placeholder="${c.key ? "Anahtar kayıtlı (değiştirmek için yenisini yaz)" : "ElevenLabs API anahtarı"}" style="flex:1;min-width:180px"></div>
+  <div class="row mt" style="gap:8px;flex-wrap:wrap"><input type="text" data-cyel="name" maxlength="40" placeholder="Ses adı" value="${esc(elName(c))}" style="flex:1;min-width:110px"><input type="text" data-cyel="vid" maxlength="40" autocomplete="off" placeholder="Ses kimliği (isteğe bağlı)" value="${esc(c.vid || "")}" style="flex:1;min-width:150px"></div>
+  <label class="cyrow">Model <select data-cyel="model" style="width:auto">${ELM.map(([v, l]) => `<option value="${v}"${(c.model || ELM[0][0]) === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-cyset="elsave">Kaydet ve dene</button>${c.key ? `<button type="button" class="btn sm" data-cyset="eldel">Anahtarı sil</button>` : ""}</div>
+  <p class="sub">${c.fid && !c.vid ? `Bulunan ses: <b>${esc(c.flabel || c.fname || "")}</b>${c.lib ? " (ses kitaplığından)" : " (hesabından)"}. ` : ""}${V.elUse ? "Kullanım: " + esc(V.elUse) + ". " : ""}${V.elErr ? `<span class="neg">Son hata: ${esc(V.elErr)}.</span> ` : ""}Anahtar: elevenlabs.io → Developers → API Keys (izinler: Text to Speech, Voices okuma). “${esc(elName(c))}” sesi bulunamazsa ElevenLabs'te Voices → Voice Library'de sesi bulup “Add to My Voices” yap ya da sesin üç nokta menüsünden “Copy voice ID” ile kimliğini buraya yapıştır. Çalışmazsa Cyra cihazın sesine döner.</p></details>`; })()}
   <label class="cyrow"><input type="radio" name="cyv" data-cyset="v:kapali"${st.voice === "kapali" ? " checked" : ""}> Ses kapalı</label>
   <label class="cyrow"><input type="checkbox" data-cyset="sayAll"${st.sayAll ? " checked" : ""}> Sorduğum her şeyin yanıtını hemen sesli oku</label>
   <label class="cyrow"><input type="checkbox" data-cyset="autoSay"${st.autoSay ? " checked" : ""}> Brifing ve yeni gelişmeleri otomatik sesli oku</label>
-  <label class="cyrow"><input type="checkbox" data-cyset="privSay"${st.privSay ? " checked" : ""}> Arka plan sesinde adımı ve pozisyonlarımı Google'a gönderme (o cümleler yalnızca ekranda)</label>
+  <label class="cyrow"><input type="checkbox" data-cyset="privSay"${st.privSay ? " checked" : ""}> Dış ses servisine (Google / ElevenLabs) adımı ve pozisyonlarımı gönderme (o cümleler yalnızca ekranda)</label>
   <label class="cyrow">Konuşma hızı <select data-cyset="rate" style="width:auto">${[0.9, 1, 1.1, 1.25, 1.5].map(r => `<option value="${r}"${(st.rate || 1) === r ? " selected" : ""}>${String(r).replace(".", ",")}x</option>`).join("")}</select> <button type="button" class="btn sm" data-cyset="test">Sesi dene</button></label>
   ${(() => { const vs = trVoices(), cur = (V.voice || pickVoice())?.name; return `<label class="cyrow">Cyra'nın sesi <select data-cyset="vname" style="width:auto;max-width:60%"><option value="">Otomatik (en doğal)</option>${vs.map(v => `<option value="${esc(v.name)}"${st.vname === v.name ? " selected" : ""}>${esc(v.name.replace(/Microsoft |Google /, "").slice(0, 34))}${v.localService === false ? " · çevrimiçi" : ""}</option>`).join("")}</select></label>
   <label class="cyrow">Ses tonu <select data-cyset="pitch" style="width:auto">${[[0.9, "Kalın"], [1, "Doğal"], [1.08, "Canlı"], [1.2, "İnce"]].map(([v, l]) => `<option value="${v}"${(st.pitch || 1.08) === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -377,9 +441,16 @@ const setName = v => { st.name = String(v || "").replace(/[^\p{L}' -]/gu, "").tr
 document.addEventListener("click", e => { const b = e.target.closest("#cyraBox [data-cyset]"); if (!b) return; const k = b.dataset.cyset;
   if (k === "namesave") { setName(document.querySelector('#cyraBox [data-cyset="name"]')?.value); K.drawSet(); }
   else if (k === "brief") { K.open(true); brief(); }
+  else if (k === "elsave") { const g = s => document.querySelector(`#cyraBox [data-cyel="${s}"]`)?.value?.trim() || "", c = el(), key = g("key").replace(/\s+/g, ""), name = g("name").replace(/[^\p{L}\p{N} ._'-]/gu, "").slice(0, 40) || "Arabella", vid = g("vid").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+    if (key) c.key = key; if (!c.key) { PA.toast?.("Önce ElevenLabs API anahtarını gir"); return; }
+    if (name !== c.name || vid !== (c.vid || "")) { delete c.fid; delete c.fname; delete c.flabel; delete c.lib; }
+    c.name = name; if (vid) c.vid = vid; else delete c.vid; c.model = g("model") || ELM[0][0]; elSave(c);
+    st.voice = "eleven"; K.save(); V.elErr = ""; V.elNote = ""; V.elOpen = 1; K.drawSet(); PA.toast?.("ElevenLabs kaydedildi; ses deneniyor…");
+    const f = V.force; V.force = true; speak([{ t: "Merhaba, ben Cyra. Yeni sesim böyle; umarım beğenirsin.", p: false }]); V.force = f; setTimeout(elUsage, 4000); }
+  else if (k === "eldel") { if (!confirm("ElevenLabs anahtarı bu cihazdan silinsin mi?")) return; stop(); try { localStorage.removeItem(ELK); } catch { } if (st.voice === "eleven") { st.voice = "cihaz"; K.save(); } V.elErr = ""; V.elUse = ""; K.drawSet(); PA.toast?.("ElevenLabs anahtarı silindi"); }
   else if (k === "test") speak([{ t: `Merhaba${st.name ? " " + st.name : ""}, ben Cyra. Sesimi böyle duyacaksın.`, p: !!st.name }]); });
 document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cyset]"); if (!c) return; const k = c.dataset.cyset;
-  if (k.startsWith("v:")) { st.voice = k.slice(2); stop(); }
+  if (k.startsWith("v:")) { st.voice = k.slice(2); stop(); if (st.voice === "eleven") { V.elOpen = 1; K.save(); K.drawSet(); if (!el().key) PA.toast?.("ElevenLabs anahtarını aşağıya gir, sonra “Kaydet ve dene”"); return; } }
   else if (k === "sayAll" || k === "autoSay" || k === "privSay" || k === "peek" || k === "cbrief" || k === "mornOn") st[k] = c.checked;
   else if (k === "rate") st.rate = +c.value || 1;
   else if (k === "vname") { st.vname = c.value; V.voice = null; pickVoice(); }

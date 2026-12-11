@@ -1,0 +1,136 @@
+/* Cyra ↔ Vega sohbeti (v402, yalnızca sahibin cihazında; PA.cyraDuo).
+   İkisi kendi aralarında konuşur: Vega gözcü olarak bulduklarını getirir, Cyra yorumlar, soru sorar, karar önerir.
+   - Komutlar: "cyra ve vega konuşsun", "vega ile konuşun", "aranızda konuşun", "btc hakkında konuşun / tartışın",
+     "konuşmanızı dinle" (son sohbeti iki sesle sırayla okur), "sohbetinizi otomatik aç/kapat".
+   - Claude bağlıysa (harcama sınırı içinde) karakterlerine uygun gerçek bir diyalog yazılır (effort low); yoksa elindeki
+     verilerden (Vega'nın yakaladıkları, takip edilen projeler, fiyatlar, korku endeksi) yerel diyalog kurulur.
+   - Otomatik: Vega son sohbetten sonra en az 2 yeni şey yakaladıysa günde en çok bir kez, YALNIZCA yazılı (ses kendiliğinden başlamaz).
+   - Ses yalnızca "Dinle"ye dokununca ya da "dinle" denince: Cyra kendi sesiyle, Vega kendi sesiyle, sırayla. */
+"use strict";
+(() => {
+const K = PA.cyra?.k, G = PA.cyraVega; if (!K || !G || !PA.isOwner?.()) return;
+const esc = PA.esc, st = K.st, V = G.V;
+st.duo = st.duo || { auto: true, at: 0, n0: 0, last: null };
+const D = st.duo;
+const strip = h => String(h || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+const nm = () => (PA.cyraHitap ? PA.cyraHitap() : st.name || "");
+const fx = (v, d) => PA.num ? PA.num(v, d) : (+v).toFixed(d);
+const pct = v => (v >= 0 ? "+" : "−") + "%" + fx(Math.abs(v), 1);
+const claudeOk = () => !!(PA.claudeReady?.() && st.agent !== false && !K.overB?.() && !K.clOff?.());
+const myProj = () => { try { return JSON.parse(localStorage.getItem("pa-radar-my")) || []; } catch { return []; } };
+
+/* ---- konuşmanın malzemesi (kişisel tutar yok: pozisyonlar yalnızca coin ve yön) ---- */
+async function facts(topic) {
+  const F = { px: [], vega: [], pj: [], fg: null, pos: [], topic: topic || "" };
+  for (const c of [...new Set(["BTC", "ETH", "SOL", "HYPE", ...(topic && /^[A-Z0-9]{2,8}$/.test(topic) ? [topic] : [])])]) { try { const p = await K.price?.(c); if (p?.px) F.px.push({ c, px: p.px, ch: p.ch }); } catch { } }
+  F.vega = V.log.filter(l => Date.now() - l.t < 3 * 864e5).slice(0, 6).map(l => ({ ne: strip(l.m).slice(0, 220), ne_zaman: window.trIso ? window.trIso(l.t).slice(5, 16).replace("T", " ") : "" }));
+  F.pj = V.tasks.filter(t => t.k === "pj").map(t => ({ proje: t.w, son: (t.log || []).slice(0, 2).map(x => `${x.ev} ${String(x.title).slice(0, 110)}`), izlenen: (t.izle || []).slice(0, 4) }));
+  const fg = PA.M?.fng?.[0]; if (fg?.value) F.fg = +fg.value;
+  try { const P = PA.hlAcct?.st?.pos || []; F.pos = P.slice(0, 6).map(p => `${p.coin} ${+p.szi > 0 ? "long" : "short"}`); } catch { }
+  F.gorev = V.tasks.length; F.gorevler = V.tasks.slice(0, 25).map(t => G.desc(t).slice(0, 90)); F.is = (V.jobs || []).filter(j => j.s === "done" && Date.now() - (j.t || 0) < 864e5).map(j => String(j.q || "").slice(0, 80)).slice(0, 3);
+  return F; }
+
+/* ---- Claude'suz diyalog: veriden kurulur ---- */
+function localDialog(F) { const L = [], C = t => L.push({ s: "cyra", t }), Vg = t => L.push({ s: "vega", t });
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  C(pick(["Vega, buradasın değil mi? Neler gördün bakalım?", "Hu-hu sesini duydum Vega, anlat bakalım, gece neler oldu?", "Vega, kısa bir durum toplantısı yapalım mı?"]));
+  const b = F.px.find(p => p.c === "BTC"), up = F.px.filter(p => p.ch > 0).length;
+  if (b) Vg(`Saydım: BTC ${fx(b.px, 0)} dolar, 24 saatte ${pct(b.ch)}. ${up === 0 ? "Baktığım coinlerin hiçbiri artıda değil." : up === F.px.length ? "Baktığım coinlerin hepsi artıda." : `Baktığım ${F.px.length} coinden ${up} tanesi artıda.`}${F.fg != null ? ` Korku endeksi ${F.fg}.` : ""}`);
+  if (b) C(Math.abs(b.ch) >= 3 ? `Bu sert bir hareket. ${b.ch > 0 ? "Peşinden koşmak yerine geri çekilme beklemek daha akıllıca" : "Panikle satmak yerine stopların yerinde olup olmadığına bakmak lazım"}.` : F.fg != null && F.fg <= 25 ? "Korku bölgesindeyiz; tarihsel olarak sabırlı alıcının işine yarar ama dibi kimse bilemez." : F.fg != null && F.fg >= 75 ? "Açgözlülük yüksek; böyle zamanlarda kâr almayı unutmamak gerek." : "Piyasa sakin görünüyor. Sakin günler plan yapmak için iyidir.");
+  if (b && Math.abs(b.ch) >= 3) { L.push({ s: "cyra", t: "Vega, BTC'yi bir süre yakından izle; saatlik %2'lik hareket olursa hemen söyle.", cmd: "btc 1 saatte %2 hareket ederse haber ver" }); Vg("Aldım. Gözüm BTC'de, hu-hu."); }
+  if (F.vega.length) { Vg(`Son üç günde yakaladıklarımın en önemlisi: ${F.vega[0].ne}`); C(F.vega.length > 1 ? `Bir tane daha vardı galiba: ${F.vega[1].ne.slice(0, 140)}. İkisini de not ettim.` : "Bunu not ettim, gerekirse kullanıcıya ayrıca hatırlatırım."); }
+  else { Vg("Son üç günde görevlerimden hiçbiri tetiklenmedi. Sessiz geçti, hu-hu."); C("Sessizlik de bir bilgi. Görevlerini yerinde tut."); }
+  const act = F.pj.filter(p => p.son.length), quiet = F.pj.filter(p => !p.son.length);
+  if (act.length) { Vg(`Takip ettiğimiz projelerde: ${act.slice(0, 2).map(p => `${p.proje} → ${p.son[0]}`).join("; ")}.`); C(`${act[0].proje} için resmi kanaldan teyit edelim; sahte bağlantılara dikkat. Gerekirse derin araştırma isterim.`); }
+  else if (F.pj.length) { Vg(`${F.pj.map(p => p.proje).slice(0, 7).join(", ")}: hepsini izliyorum ama yeni bir duyuru yok.`); C(`Peki en çok neyi bekliyoruz? ${quiet[0]?.izlenen?.[0] ? `Mesela ${quiet[0].proje} için “${quiet[0].izlenen[0]}”.` : ""} Çıkınca ilk sen haber ver.`); Vg("Gözüm açık. Çıktığı an söylerim."); }
+  if (F.pos.length) { C(`Bu arada açık pozisyonlar var: ${F.pos.join(", ")}. Stoplarını da gözünün ucuyla izle.`); Vg("İzliyorum. Stopa yaklaşan olursa önce sana söylerim."); }
+  C(pick([`Tamam Vega, teşekkürler. ${nm() ? nm() + ", " : ""}soracağın bir şey varsa araya girebilirsin.`, "Güzel toplantıydı. Sen nöbete, ben sohbete.", "Anlaştık. Bir şey olursa haber ver, hu-hu'nu bekliyorum."]));
+  return L; }
+
+/* ---- Claude ile gerçek diyalog ---- */
+async function claudeDialog(F, topic) {
+  const sys = `İki karakterin kendi aralarındaki kısa sohbetini yazıyorsun (Türkçe, doğal, samimi, esprili ama bilgilendirici; yatırım tavsiyesi değil).
+CYRA: Cybernetic uygulamasının içinde yaşayan, 20 yaşında, terazi burcu, duygulu, analitik, kendi görüşü olan yardımcı; yönetir, yorumlar, karar önerir, soru sorar.
+VEGA: Cyra'nın yol arkadaşı bilge baykuş (kurgu), gözcü ajan; az konuşur, sayılarla konuşur, kuru mizah, ara sıra "hu-hu"; izler, tarar, bulgu getirir, hafıza deposudur. ${String(G.VPERSONA || "").slice(0, 600)}
+Kurallar: yalnızca verilen verilere dayan, uydurma rakam/haber yok; veri yoksa "bilmiyorum, bakarım" de. Kullanıcı ("${st.name || "kullanıcı"}") dinliyor; ona gerekirse doğrudan seslenebilirsiniz. Kişisel tutar (bakiye, kâr/zarar dolar) söyleme. 6–10 replik, her biri en çok 2 cümle. Sohbet sırasında Cyra, Vega'ya gerçekten işe yarayacak izleme görevleri verebilir (cmd alanı; en çok 2, Vega'nın zaten izlediklerini tekrarlama: veride "gorevler" listesi); Vega bir sonraki replikte görevi aldığını söyler. Kullanıcı konu olarak bir istek verdiyse (ör. "şunu izlesin") onu mutlaka cmd ile Vega'ya ver. Son replikte birlikte vardıkları sonuç ya da bir sonraki adım olsun.`;
+  const user = `Konu: ${topic || "son durum: Vega'nın yakaladıkları, piyasa, takip edilen airdrop projeleri"}\nVeriler (JSON): ${JSON.stringify(F).slice(0, 5500)}`;
+  const u0 = PA.usage?.usd || 0;
+  const r = await PA.claudeJSON({ system: sys, user, effort: "low", schema: { type: "object", additionalProperties: false, required: ["lines"], properties: { lines: { type: "array", items: { type: "object", additionalProperties: false, required: ["s", "t", "cmd"], properties: { s: { type: "string", enum: ["cyra", "vega"] }, t: { type: "string" }, cmd: { type: "string", description: "Yalnızca Cyra repliğinde ve gerçekten gerekiyorsa: Vega'ya verilen GERÇEK izleme görevi, Türkçe kısa komut (ör. \"btc 90 bin altına inerse haber ver\", \"eth %5 hareket ederse haber ver\", \"hype fonlama %50 geçerse haber ver\", \"loaf projesini izle\", \"hyperliquid haberi çıkınca haber ver\"). Gerek yoksa boş dize." } } } } } } });
+  try { K.addSpend?.(Math.max(0, (PA.usage?.usd || 0) - u0)); } catch { }
+  const L = (r?.lines || []).filter(x => x && (x.s === "cyra" || x.s === "vega") && x.t).slice(0, 12).map(x => ({ s: x.s, t: String(x.t).slice(0, 400), ...(x.s === "cyra" && x.cmd ? { cmd: String(x.cmd).slice(0, 140) } : {}) }));
+  if (L.length < 2) throw new Error("boş diyalog"); return L; }
+
+/* ---- konuşma içinde verilen görevler: Vega'nın kendi ayrıştırıcısıyla gerçek görev olur (aynısı varsa tekrar kurulmaz) ---- */
+function runCmd(cmd, by) { const txt = String(cmd || "").trim(); if (txt.length < 4) return null;
+  let t = null; try { t = G.parse(txt, K.norm ? K.norm(txt) : txt.toLowerCase()); } catch { }
+  if (!t) return { ok: false, m: `“${txt}” görevini anlayamadım` };
+  const a = G.add(t, by || "Cyra"); return a ? { ok: true, m: G.desc(a) } : { ok: true, m: "zaten izliyorum: " + G.desc(t), old: 1 }; }
+function applyCmds(L, by) { let n = 0; for (let i = 0; i < L.length; i++) { const x = L[i]; if (x.s !== "cyra" || !x.cmd || n >= 3) continue; n++;
+    const r = runCmd(x.cmd, by); x.res = r; } return L; }
+
+/* ---- gösterim ---- */
+const VIMG = "icons/brand/vega-s.jpg";
+function html(L, topic, via) { const ca = K.av?.() || "";
+  return `<div class="cyduo"><b>💬 Cyra ↔ Vega</b>${topic ? ` <span class="sub">· ${esc(topic)}</span>` : ""}
+${L.map(x => `<div style="display:flex;gap:8px;align-items:flex-start;margin:7px 0${x.s === "vega" ? ";padding-left:14px" : ""}"><img src="${esc(x.s === "vega" ? VIMG : ca)}" alt="" width="26" height="26" style="border-radius:${x.s === "vega" ? "8px" : "50%"};flex:none;object-fit:cover"><div><b style="color:${x.s === "vega" ? "#22d3ee" : "var(--accent)"}">${x.s === "vega" ? "Vega" : "Cyra"}</b> ${esc(x.t)}${x.res ? `<div class="sub">${x.res.ok ? "✅ Vega'ya görev" : "⚠️"} ${esc(x.res.m)}</div>` : ""}</div></div>`).join("")}
+<div style="margin-top:6px"><button class="btn sm" data-cya="duosay">🔊 Dinle (iki ses)</button> <button class="btn sm" data-cya="duomore">↻ Devam etsinler</button></div>
+<div class="sub">${via === "claude" ? "Claude ile yazıldı" : "Vega'nın verilerinden"} · araya girmek için yazman yeterli.</div></div>`; }
+
+let busy = false;
+async function talk(topic, why) { if (busy) return false; busy = true;
+  try { const F = await facts(topic); let L, via = "yerel";
+    if (claudeOk()) { try { L = await claudeDialog(F, topic); via = "claude"; } catch { L = null; } }
+    if (!L) L = localDialog(F);
+    applyCmds(L, "Cyra");
+    D.last = { L, topic: topic || "", t: Date.now() }; D.at = Date.now(); D.n0 = V.n || 0; K.save();
+    K.add("a", html(L, topic || (why === "auto" ? "Vega yeni şeyler yakaladı" : ""), via)); return true; }
+  finally { busy = false; } }
+
+/* iki sesle sırayla okuma: Cyra → cyraSay, Vega → vegaSay; her repliğin bitmesi beklenir */
+let playGen = 0;
+async function play() { const L = D.last?.L; if (!L?.length) return K.add("a", "Henüz Vega'yla konuşmadık. “Cyra ve Vega konuşsun” de."); const g = ++playGen;
+  const old = st.voice, wasOff = st.voice === "kapali"; if (wasOff) st.voice = "cihaz";
+  const busyOf = s => s === "vega" ? !!G.vegaSay?.busy?.() : !!PA.cyraSpeaking?.();
+  try { for (const x of L) { if (g !== playGen) return;
+      if (x.s === "vega") { G.vegaSay.force = 1; G.vegaSay(x.t); } else { PA.cyraSay?.([{ t: x.t, p: false }]); }
+      const t0 = Date.now(); let idle = 0; await new Promise(r => setTimeout(r, 400));
+      while (g === playGen && Date.now() - t0 < 60e3) { await new Promise(r => setTimeout(r, 250)); if (busyOf(x.s)) idle = 0; else if ((idle += 250) >= 900) break; } } }
+  finally { if (wasOff) st.voice = old; } }
+const stopPlay = () => { playGen++; try { PA.cyraStop?.(); G.vegaSay?.stop?.(); } catch { } };
+
+K.ACTS.duosay = () => play();
+K.ACTS.duomore = () => talk(D.last?.topic ? D.last.topic + " (devam: önceki konuşmanın üstüne)" : "devam: yeni bir açıdan", "more");
+
+/* ---- komutlar ---- */
+K.HOOKS.unshift(async (q, n) => {
+  if (/(konusmanizi|sohbetinizi|aranizdaki konusmayi)\s*(dinle|oku|sesli)|ikinizi dinle/.test(n)) { play(); return true; }
+  if (/(cyra|vega).*(sohbet|konusma).*(otomatik).*(kapat|durdur)|aranizda konusmayi kapat/.test(n)) { D.auto = false; K.save(); K.add("a", "Tamam, Vega'yla kendiliğimizden konuşmayacağız; sen istersen konuşuruz."); return true; }
+  if (/(cyra|vega).*(sohbet|konusma).*(otomatik).*(ac|baslat)/.test(n)) { D.auto = true; K.save(); K.add("a", "Açtım: Vega yeni şeyler yakalayınca günde en çok bir kez kendi aramızda konuşup sana yazarız (ses kendiliğinden başlamaz)."); return true; }
+  const pair = /(cyra\s*(ve|ile|&)\s*vega|vega\s*(ve|ile|&)\s*cyra|ikiniz|aranizda|kendi aranizda|birbirinizle)/.test(n), verb = /(konus|sohbet|tartis|muhabbet|toplanti|istisare|fikir alisverisi)/.test(n);
+  const vegaWith = /vega\s*(ile|yla|la)\s*(konus|sohbet|tartis)/.test(n) && !/benimle/.test(n);
+  if (!(pair && verb) && !vegaWith) return false;
+  const tm = q.match(/(?:hakkında|üzerine|konusunda|ile ilgili)\s*/i) ? q.replace(/^(?:hey\s+)?cyra[,\s]*/i, "").match(/(.{2,60}?)\s+(?:hakkında|üzerine|konusunda|ile ilgili)/i)?.[1] : null;
+  const topic = tm ? tm.replace(/^(cyra|vega)\s*(ve|ile)\s*(cyra|vega)\s*/i, "").trim() : "";
+  const sym = (topic.match(/\b[A-Z]{2,6}\b/) || [])[0] || ({ bitcoin: "BTC", ethereum: "ETH", solana: "SOL", hype: "HYPE", hyperliquid: "HYPE" })[topic.toLowerCase()] || "";
+  K.add("a", `<span class="sub">Vega'yı çağırıyorum, hu-hu…</span>`);
+  await talk(sym || topic, "user"); return true; });
+
+/* "Cyra, Vega'ya söyle … / Vega'ya ilet … / Vega'ya de ki …": Cyra iletir, Vega görevi kurar ya da yanıtlar (sohbet biçiminde) */
+K.HOOKS.unshift(async (q, n) => { const m = n.match(/vega(?:ya|'ya)?\s*(?:soyle|soyler misin|ilet|iletir misin|de ki|deki|haber ver|gorev ver|sor)\s*(?:ki\s*)?(.{3,})$/) || n.match(/^(.{3,}?)\s+(?:diye\s+)?vega(?:ya)?\s*(?:soyle|ilet|soyler misin|iletir misin)$/);
+  if (!m) return false; const raw = q.replace(/^\s*(?:hey\s+)?cyra[,:]?\s*/i, ""); const rest = (raw.match(/vega(?:'?ya)?\s*(?:söyle|söyler misin|ilet|iletir misin|de ki|deki|haber ver|görev ver|sor)\s*(?:ki\s*)?(.+)$/i)?.[1] || raw.match(/^(.+?)\s+(?:diye\s+)?vega(?:'?ya)?\s*(?:söyle|ilet|söyler misin|iletir misin)\s*$/i)?.[1] || m[1]).trim();
+  const r = runCmd(rest, "sen");
+  if (r?.ok) { const L = [{ s: "cyra", t: `Vega, ${rest.replace(/[.!]+$/, "")}. ${nm() ? nm() + " istiyor." : "Kullanıcımız istiyor."}`, res: r }, { s: "vega", t: r.old ? "Hu-hu, bunu zaten izliyorum; gözüm açık." : `Aldım: ${r.m}. Olunca önce Cyra'ya, sonra sana haber veririm.` }];
+    D.last = { L, topic: "görev", t: Date.now() }; K.save(); K.add("a", html(L, "görev", "yerel")); return true; }
+  K.add("a", `Vega'ya ilettim: “${esc(rest)}”.`); await K.answer("vega " + rest); return true; });
+
+/* Claude aracı: Cyra kendi isteğiyle Vega'yla konuşabilir */
+if (K.XT) { K.XT.tools.push({ name: "talk_with_vega", description: "Vega ile kullanıcının da göreceği kısa bir karşılıklı sohbet yap (Vega bulgularını getirir, sen yorumlarsın). Kullanıcı 'Vega ile konuşun / aranızda konuşun' derse ya da bir konuda Vega'nın gözlemini birlikte tartışmak istersen kullan.", input_schema: { type: "object", properties: { topic: { type: "string" } } } });
+  K.XT.run.talk_with_vega = async a => { await talk(a.topic || "", "tool"); return { tamam: true, replik: D.last?.L?.length || 0, not: "Sohbet kullanıcıya gösterildi; tekrar etme, kısa bir yorum ekleyebilirsin." }; };
+  K.XT.stat.talk_with_vega = "Vega'yla konuşuyorum"; }
+
+/* otomatik: Vega son sohbetten sonra ≥2 yeni şey yakaladıysa, günde en çok bir kez, sayfa görünürken, yalnızca yazılı */
+setInterval(() => { try { if (!D.auto || document.hidden || busy) return; const day = new Date().toISOString().slice(0, 10);
+  if (D.day === day || (V.n || 0) - (D.n0 || 0) < 2 || new Date().getHours() < 9) return; D.day = day; K.save(); talk("", "auto"); } catch { } }, 5 * 6e4);
+
+PA.cyraDuo = { talk, play, stop: stopPlay, facts, localDialog, D };
+})();

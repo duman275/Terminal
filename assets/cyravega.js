@@ -228,7 +228,7 @@ function vegaSay(text) { try { if (st.voice === "kapali" && !vegaSay.force) retu
     if (useEl) { const parts = []; let cur = ""; for (const s of sents) { if (vPriv(s) !== vPriv(cur) && cur) { parts.push(cur); cur = s; } else if ((cur + " " + s).length > 600 && cur) { parts.push(cur); cur = s; } else cur = cur ? cur + " " + s : s; } if (cur) parts.push(cur);
       vEleven(parts, g, c).catch(e => { V.voiceErr = String(e.message || e); if (g === vGen && "speechSynthesis" in window) vDevice(sents.slice(), g); }); }
     else if ("speechSynthesis" in window) vDevice(sents, g); } catch { } vegaSay.force = 0; }
-vegaSay.stop = vStop;
+vegaSay.stop = vStop; vegaSay.busy = () => !!(vAu && !vAu.paused && !vAu.ended) || ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending));
 K.ACTS.vgvoice = v => { const [k2, x] = String(v).split("="); if (k2 === "mode") VV.mode = x; else if (k2 === "pitch") VV.pitch = +x; else if (k2 === "rate") VV.rate = +x; K.save(); vegaSay.force = 1; vegaSay("Hu-hu, ben Vega. Sesim böyle; Cyra'nın gözcüsüyüm, gece gündüz piyasayı izliyorum."); const g = document.querySelector("#cytVg"), o = document.querySelector("#cytVgVo")?.open; if (g && PA.cyraVega?.paneHtml) { g.innerHTML = PA.cyraVega.paneHtml(); const d = document.querySelector("#cytVgVo"); if (d && o) d.open = true; } };
 K.ACTS.vgsay = v => { vegaSay.force = 1; vegaSay(v); };
 /* ---- Vega'nın karakteri ve hikâyesi (kurgu) ---- */

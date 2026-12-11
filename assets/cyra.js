@@ -186,7 +186,7 @@ async function answer(q, local) {
   let n = norm(q);
   /* "Cyra, …" / "hey Cyra …" diye seslenince adı at (Cyra kim, Cyra ayarları hariç) */
   const cz = n.match(/^(?:hey |selam )?cyra(?:\s*[:,]?\s+|$)(.*)$/);
-  if (cz && cz[1] && !/^(kim|kimsin|nedir|ayar|gorunum|balon|sekme)/.test(cz[1])) { n = cz[1]; q = q.replace(/^\s*(?:hey |selam )?cyra\s*[:,]?\s*/i, ""); }
+  if (cz && cz[1] && !/^(kim|kimsin|nedir|ayar|gorunum|balon|sekme|(ve|ile|&) vega)/.test(cz[1])) { n = cz[1]; q = q.replace(/^\s*(?:hey |selam )?cyra\s*[:,]?\s*/i, ""); }
   if (!n) return;
   for (const f of HOOKS) if (await f(q, n, local)) return;
   if (n === "cyipucu") return PA.claudeReady?.() ? add("a", `Sorunu <b>claude</b> ile başlatarak yaz (ör. <i>claude likidasyon nedir</i>) ya da üstteki <b>✦ Claude</b> düğmesini aç: o zaman her sorun doğrudan Claude'a gider.`) : noKey();

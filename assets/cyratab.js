@@ -75,7 +75,7 @@ function drawChat(force) { const box = $("#cytChat"); const k = K(); if (!box ||
 /* v372 düzen: sohbet öncelikli. Üstte küçük başlık + durum çipleri, altında bölmeler: Sohbet (varsayılan) · Yetenekler (aranabilir) · Hakkımda · Durum.
    Geniş ekranda solda sohbet, sağda diğer bölme. Seçili bölme yalnızca cihazda (pa-cyt-v). */
 const QUICK = [["☀ Brifing", "brifing"], ["🌡 Piyasa havası", "piyasa havası"], ["💼 Pozisyonlarım", "pozisyonlarım"], ["₿ BTC", "btc fiyatı"], ["📰 Haberleri yorumla", "haberleri yorumla"], ["🔥 Trendler", "yükselen trendler"],
-  ["🛡 Risk taraması", "risk taraması"], ["🔮 Tahminlerin", "tahminlerin"], ["🔔 Alarmlarım", "alarmlarım"], ["🪂 Airdrop adayları", "airdrop adayı projeler"], ["🌙 Akşam özeti", "akşam özeti"]];
+  ["🛡 Risk taraması", "risk taraması"], ["🔮 Tahminlerin", "tahminlerin"], ["🔔 Alarmlarım", "alarmlarım"], ["🪂 Airdrop adayları", "airdrop adayı projeler"], ["🌙 Akşam özeti", "akşam özeti"], ["🦉 Vega ile konuşun", "Cyra ve Vega konuşsun"]];
 const VK = "pa-cyt-v"; T.v = (() => { try { return localStorage.getItem(VK) || "sohbet"; } catch { return "sohbet"; } })(); T.q = "";
 const wide = () => matchMedia("(min-width:900px)").matches;
 function chips() { const k = K(), s = k.st, cl = PA.claudeReady?.();

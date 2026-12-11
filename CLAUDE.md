@@ -569,3 +569,5 @@ Panel (cyra.js + index.html "Cyra paneli v341" CSS): başlıkta avatar + ad + ca
 **v389:** Menü sayfasında Cyra portresi ile "Cyra" yazısı arası açıldı (portre üst boşluğa kaydırıldı, `margin:-10px 0 0`); yazı diğer sekmelerle aynı hizada.
 
 **v390:** Menü sayfasında Cyra portresi v389'da düğmenin üst kenarına değiyordu (−10 px): 30 px, `margin:-6px 0 0`, 1,5 px halka → üstte ~6 px, yazıyla 6 px boşluk, hiza diğer sekmelerle aynı.
+
+**v391:** Menü sayfası düğmeleri: içerik dikeyde ortada (`justify-content:center`), her simge 30 px'lik eşit kutuda (24 px simgeler + 3 px boşluk, Cyra portresi 30 px negatif boşluksuz) → Cyra üst/alt boşluğu eşit (13/13 px), tüm yazılar aynı hizada; iki satırlı yazılı satırlarda tek satırlılar da ortalanır.

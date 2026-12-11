@@ -162,8 +162,8 @@ const mySet = L => { try { localStorage.setItem(MK, JSON.stringify(L.slice(0, 60
 const myItem = m => ({ id: "my" + String(m.n).toLowerCase().replace(/[^a-z0-9]/g, ""), name: m.n, tw: m.x || "", url: m.u || "", k: "my", cat: m.st ? MST[m.st] : "", title: m.note || "" });
 /* her takip edilen proje için Vega'da ⭐ proje görevi (pj): uygulamada 10 dk, sunucuda saatte bir (şifreli görev listesiyle) */
 const pjOf = n => (R.pj?.list || []).find(p => p.n.toLowerCase() === String(n || "").toLowerCase());
-function vSync() { try { const V = PA.cyraVega; if (!V?.add) return; for (const m of myGet()) { const P = pjOf(m.n), kw = (P?.kw || []).slice(0, 16), t = V.V.tasks.find(t => t.k === "pj" && String(t.w).toLowerCase() === m.n.toLowerCase());
-    if (!t) V.add({ k: "pj", w: m.n, x: m.x || "", kw, ...(P?.nn ? { nn: 1 } : {}) }, "sen"); else { if (m.x && t.x !== m.x) t.x = m.x; if (P?.nn && !t.nn) t.nn = 1; if (kw.length && JSON.stringify(t.kw || []) !== JSON.stringify(kw)) t.kw = kw; } }
+function vSync() { try { const V = PA.cyraVega; if (!V?.add) return; for (const m of myGet()) { const P = pjOf(m.n), kw = [...new Set([...(P?.kw || []), ...(P?.ekip || []).map(e => e.x).filter(Boolean)])].slice(0, 18), iz = (P?.izle || []).slice(0, 8), t = V.V.tasks.find(t => t.k === "pj" && String(t.w).toLowerCase() === m.n.toLowerCase());
+    if (!t) V.add({ k: "pj", w: m.n, x: m.x || "", kw, ...(iz.length ? { izle: iz } : {}), ...(P?.nn ? { nn: 1 } : {}) }, "sen"); else { if (iz.length && JSON.stringify(t.izle || []) !== JSON.stringify(iz)) t.izle = iz; if (m.x && t.x !== m.x) t.x = m.x; if (P?.nn && !t.nn) t.nn = 1; if (kw.length && JSON.stringify(t.kw || []) !== JSON.stringify(kw)) t.kw = kw; } }
   /* araştırma notlarını Vega'nın hafızasına bir kez (her yeni araştırma tarihinde) yaz: Vega/Cyra sorulunca bunları kullanır */
   if (R.pj?.asOf && V.memSave) { let k = ""; try { k = localStorage.getItem("pa-radar-pjmem") || ""; } catch { }
     if (k !== R.pj.asOf) { for (const P of R.pj.list) if (myGet().some(m => m.n.toLowerCase() === P.n.toLowerCase()))

@@ -236,6 +236,6 @@ if (K.XT) { K.XT.tools.push({ name: "ask_vega", description: "Vega'dan yardım i
   K.XT.stat.ask_vega = "Vega'dan yardım istiyorum"; }
 /* v396: takip edilen projeler için haftada bir otomatik derin araştırma (Claude bağlıysa ve harcama sınırı dolmadıysa; tur başına 1 proje) */
 setInterval(() => { try { if (!canAI() || document.hidden) return; const t = V.tasks.find(t => t.k === "pj" && Date.now() - (t.rsAt || 0) > 7 * 864e5); if (!t) return; t.rsAt = Date.now();
-  addJob(`${t.w} projesini araştır (${[t.x ? "@" + t.x : "", ...(t.kw || []).slice(0, 4)].filter(Boolean).join(", ")}): son 7 günde mainnet/TGE/airdrop/puan-sezon duyurusu, yeni yatırım turu ve yatırımcılar, ekip/kurucu değişiklikleri, ortaklıklar, güvenlik sorunları; katılım için şimdi ne yapmalıyım; kısa rapor, kaynaklarıyla`); } catch { } }, 60 * 6e4);
+  addJob(`${t.w} projesini araştır (${[t.x ? "@" + t.x : "", ...(t.kw || []).slice(0, 4)].filter(Boolean).join(", ")}): son 7 günde mainnet/TGE/airdrop/puan-sezon duyurusu, yeni yatırım turu ve yatırımcılar, ekip/kurucu değişiklikleri, ortaklıklar, güvenlik sorunları; katılım için şimdi ne yapmalıyım${(t.izle || []).length ? "; özellikle şu izlenen konularda yeni bir şey var mı: " + t.izle.join(", ") : ""}; kısa rapor, kaynaklarıyla`); } catch { } }, 60 * 6e4);
 Object.assign(PA.cyraVega, { agenda, record, maint, agentTalk, addJob, runJobs, jobsHtml, vhist });
 })();

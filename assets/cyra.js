@@ -302,7 +302,7 @@ document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBo
 const fab = root.querySelector(".cyfab"); let drag = null, dragged = 0;
 const place = () => { const P = st.pos; root.classList.toggle("cytop", !!P && P.y < 0.5); root.classList.toggle("cyleft", !!P && P.x < 0.5);
   if (!P) { root.style.left = root.style.top = root.style.right = root.style.bottom = ""; root.style.removeProperty("--cypw"); return; }
-  const W = innerWidth, H = innerHeight, r = fab.getBoundingClientRect(), fw = r.width || 50, fh = r.height || 50, m = 8;
+  const W = innerWidth, H = innerHeight, r = fab.getBoundingClientRect(), fw = r.width || 50, fh = r.height || 50, m = 12;
   const cx = Math.min(W - fw / 2 - m, Math.max(fw / 2 + m, P.x * W)), cy = Math.min(H - fh / 2 - m, Math.max(fh / 2 + m, P.y * H));
   if (P.x < 0.5) { root.style.left = cx - fw / 2 + "px"; root.style.right = "auto"; } else { root.style.right = W - cx - fw / 2 + "px"; root.style.left = "auto"; }
   root.style.setProperty("--cypw", Math.max(220, P.x < 0.5 ? W - (cx - fw / 2) - 10 : cx + fw / 2 - 10) + "px");
@@ -315,6 +315,8 @@ const dEnd = e => { if (!drag || (e && e.pointerId !== drag.id)) return; const w
   if (was) { root.classList.remove("cydrag"); save(); try { navigator.vibrate?.(8); } catch { } } else if (e?.type === "pointerup") open(pan.hidden); };
 fab.addEventListener("pointerup", dEnd); fab.addEventListener("pointercancel", dEnd);
 addEventListener("resize", () => { if (st.pos) place(); }); place();
+/* v401: sayfa kaydırılırken balon yazıların üstünü kapatmasın: ekran kenarına çekilir, kaydırma bitince 1,2 sn sonra geri gelir (yalnızca transform/opacity) */
+{ let tk = 0, on = false; addEventListener("scroll", e => { if (e.target !== document || !pan.hidden || drag) return; if (!on) { on = true; root.classList.add("cytuck"); } clearTimeout(tk); tk = setTimeout(() => { on = false; root.classList.remove("cytuck"); }, 1200); }, { passive: true }); }
 PA.cyraPlace = place;
 fab.addEventListener("click", e => { if (Date.now() - dragged < 600) { e.preventDefault(); return; } open(pan.hidden); }); /* klavye (Enter/Boşluk) */
 root.querySelector(".cyin").addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (!q) return; PA.cyra?.k?.prime?.(q); inp.value = ""; add("u", q); const from = st.msgs.length, t0 = Date.now();

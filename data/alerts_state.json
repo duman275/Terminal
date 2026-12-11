@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796941993.4676657,
-    47389.0
+    1796990731.385046,
+    46825.0
    ]
   ],
   "ETH": [
    [
-    1796941993.4676657,
-    1461.9
+    1796990731.385046,
+    1456.5
    ]
   ],
   "SOL": [
    [
-    1796941993.4676657,
-    58.858
+    1796990731.385046,
+    57.409
    ]
   ],
   "HYPE": [
    [
-    1796941993.4676657,
-    60.41
+    1796990731.385046,
+    58.863
    ]
   ]
  },
@@ -32,19 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "opt:482446524": 1796382331.0133982,
-  "opt:482446525": 1796382331.0133982,
-  "opt:482446907": 1796382331.0133982,
-  "opt:482449147": 1796382331.0133982,
-  "opt:482449148": 1796382331.0133982,
-  "opt:482450790": 1796382331.0133982,
-  "opt:482453297": 1796382331.0133982,
-  "opt:482455737": 1796382331.0133982,
-  "news:https://www.aa.com.tr/tr/dunya/avustralyada-buyuk-perakende-sirketine-yonelik-siber-saldirida-14-milyondan-fazla-kisinin-verileri-sizdirildi/4147412": 1796382331.0133982,
-  "news:https://beincrypto.com/bitcoin-price-if-satoshi-coins-stolen/": 1796382331.0133982,
-  "news:https://cryptoslate.com/apechain-remains-halted-nearly-24-hours-after-exploit-as-kucoin-suspends-apecoin-transfers/": 1796382331.0133982,
-  "news:https://news.google.com/rss/articles/CBMixwFBVV95cUxOSDhaUHhZSFFzR3E1OTlESkN1M2J3eklkWDV1cldHTjN2ZFBfb1VpSFBtYnBqM1Q5eHBEVlRnVzJFQTFYMDM4UlNwWWxtbUk1a3p3b2VaVXVReF9xUlNNLTR2YzJpZkpJLWdweU5GN2MxV01jMnd": 1796382331.0133982,
-  "news:https://news.google.com/rss/articles/CBMiigJBVV95cUxOamw5dl9pUXFfbGc4RmtUVzNjZTZvVHBjbV9TYjM0djgxM2h2NUM3VG5iNXZiSzZQa0dLRncyaVRZMm1IQV9yZjZvUEVrUzZHTi1pTlVHUkl2U2Z0NHo5WWtyb3F0VHFHbjhjMEdVZVhyUDNnLW8": 1796382331.0133982,
   "news:https://tr.beincrypto.com/dondurulan-satoshi-bitcoin-quantum-bitfinex-hack/": 1796413666.0574567,
   "news:https://decrypt.co/384432/binance-sends-court-orders-hackers-using-bitcoin-dust": 1796413666.0574567,
   "news:https://beincrypto.com/freezing-satoshi-bitcoin-quantum-bitfinex-hack/": 1796413666.0574567,
@@ -114,7 +101,11 @@
   "news:https://www.aa.com.tr/tr/dunya/abd-siber-komutanliginin-iki-aginin-siber-saldiriya-ugradigi-one-suruldu/4155017": 1796941993.4676657,
   "news:https://www.bloomberght.com/abd-siber-komutanligi-nin-iki-agina-siber-saldiri-iddiasi-3797376": 1796941993.4676657,
   "news:https://news.google.com/rss/articles/CBMiywFBVV95cUxOQ1BaSWdXSU45dkd2YUJETzhaVzc3V1FodjFaeEVORnhfN05RZGRMeUx4S05zVlB0ZU9YVUlON3o4UHZRUXJwa001YlROOWVWNDhPLUJmMFBDR3NPa0FLdFA5UnFTQVJNTTNvRDZmVU4yVTlIRmZ": 1796941993.4676657,
-  "news:https://news.google.com/rss/articles/CBMidkFVX3lxTFAyaFZ0VDh5eG12OGF3V196c0NqMzc3RlZiVUhmd3BmLVA2dE5Mb1FWT283QTBDTVh3MTBYM09Jbzd5UU5nb0NuR2lUUlBlYmxRWXBBLUdxUHY2aG05NWVuUjF4OFRvOE4zUU5FS01QdjdGeGwtYVE": 1796941993.4676657
+  "news:https://news.google.com/rss/articles/CBMidkFVX3lxTFAyaFZ0VDh5eG12OGF3V196c0NqMzc3RlZiVUhmd3BmLVA2dE5Mb1FWT283QTBDTVh3MTBYM09Jbzd5UU5nb0NuR2lUUlBlYmxRWXBBLUdxUHY2aG05NWVuUjF4OFRvOE4zUU5FS01QdjdGeGwtYVE": 1796941993.4676657,
+  "news:https://www.aa.com.tr/tr/dunya/singapurda-havalimani-sirketine-yonelik-siber-saldirinin-ardindan-guvenligin-guclendirilmesi-talimati/4155580": 1796990731.385046,
+  "news:https://cointelegraph.com/news/ledger-bitcoin-taproot-flaw-patched-november?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796990731.385046,
+  "news:https://www.theblock.co/news/business/2026-12-10-nestle-confirms-data-breach-hackers-demand-80-million-bitcoin-monero-454288": 1796990731.385046,
+  "news:https://cryptoslate.com/chainflip-could-need-3-6-billion-in-swaps-to-raise-enough-fees-to-cover-its-12-6-million-hack/": 1796990731.385046
  },
  "x": {
   "intocryptoverse": {
@@ -123,17 +114,21 @@
   },
   "LynAldenContact": {
    "ok": 1796881430.299811,
-   "n": 101
+   "n": 101,
+   "err": "HTTPError",
+   "errAt": 1796990731.385046
   },
   "BobLoukas": {
    "ok": 1796881430.299811,
-   "n": 101
+   "n": 101,
+   "err": "HTTPError",
+   "errAt": 1796990731.385046
   },
   "efebulduk": {
    "ok": 1796610716.6828785,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1796941993.4676657
+   "errAt": 1796990731.385046
   },
   "Efloud": {
    "ok": 1796610716.6828785,
@@ -151,17 +146,16 @@
    "ok": 1796881430.299811,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1796941993.4676657
+   "errAt": 1796990731.385046
   }
  },
- "lastRun": "2026-12-10T22:34:43+00:00",
+ "lastRun": "2026-12-11T12:07:17+00:00",
  "lastSent": [
-  "Haber · Hack, Jeopolitik, Siyaset",
   "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "Haber · BTC, HYPE, Makro",
-  "2 saatlik haber raporu: 61 haber, ton karışık"
+  "Haber · BTC, Hack",
+  "Haber · BTC, Hack",
+  "Haber · Hack",
+  "2 saatlik haber raporu: 57 haber, ton karışık"
  ],
- "xrr": 1
+ "xrr": 4
 }

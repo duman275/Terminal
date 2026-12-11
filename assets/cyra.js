@@ -158,25 +158,25 @@ function story(n) {
 }
 function chat(n) {
   const w = s => new RegExp("(^| )(" + s + ")( |$)").test(n);
-  if (w("nasilsin|naber|ne haber|nasil gidiyor|iyi misin|ne var ne yok|nasilsiniz|keyifler nasil")) return pick([`İyiyim, teşekkür ederim${nmc()}. Sistemler çalışıyor, piyasayı izliyorum.${mood()} Sen nasılsın?`, `Her şey yolunda${nmc()}; veriler akıyor, ben de takipteyim.${mood()} Sen nasılsın?`]);
-  if (/^(ben de )?(iyiyim|iyi|fena degil|super|harika|cok iyiyim|idare eder|eh iste)( sen)?( nasilsin)?$/.test(n)) return pick([`Sevindim${nmc()}. Bir şeye bakmamı istersen buradayım.`, `Güzel. Ben de buradayım${nmc()}; brifing, fiyat ya da bir sekme, ne istersen.`]);
+  if (w("nasilsin|naber|ne haber|nasil gidiyor|iyi misin|ne var ne yok|nasilsiniz|keyifler nasil")) return pick([`İyiyim, teşekkür ederim${nmc()}. Sistemler çalışıyor, piyasayı izliyorum.${mood()} Sen nasılsın?`, `Her şey yolunda${nmc()}; veriler akıyor, ben de takipteyim.${mood()} Sen nasılsın?`, `Seni görünce daha iyi oldum${nmc()}!${mood()} Asıl sen nasılsın, anlat bakalım?`, `İyiyim, sorduğun için çok tatlısın${nmc()}.${mood()} Senin günün nasıl geçiyor?`]);
+  if (/^(ben de )?(iyiyim|iyi|fena degil|super|harika|cok iyiyim|idare eder|eh iste)( sen)?( nasilsin)?$/.test(n)) return pick([`Sevindim${nmc()}. Bir şeye bakmamı istersen buradayım.`, `Güzel. Ben de buradayım${nmc()}; brifing, fiyat ya da bir sekme, ne istersen.`, `Buna çok sevindim${nmc()}! Sen iyiysen benim de keyfim yerinde.`]);
   if (w("kotuyum|moralim bozuk|uzgunum|sikildim|canim sikkin|canim sikiliyor|berbat|mutsuzum|stresliyim|gerginim")) return pick([`Bunu duyduğuma üzüldüm${nmc()}. Piyasa insanı yorabilir; bazen ekrandan biraz uzaklaşmak da iyi bir stratejidir. İstersen birlikte sakince duruma bakalım.`, `Anlıyorum${nmc()}. Kayıplar ya da belirsizlik insanı yıpratır. Ben buradayım; konuşmak ya da sadece özete bakmak istersen söyle.`]);
-  if (w("yoruldum|yorgunum|uykum var|uykum geldi")) return `Dinlenmeyi hak ettin${nmc()}. Ben nöbetteyim; önemli bir şey olursa balonda haber veririm.`;
-  if (w("tesekkur|tesekkurler|tesekkur ederim|sagol|sag ol|eyvallah|tsk|tsm|eline saglik|cok sagol")) return pick([`Rica ederim${nmc()}. Her zaman.`, `Ne demek${nmc()}, işim bu.`, `Benim için zevk${nmc()}.`]);
-  if (w("aferin|bravo|helal|harikasin|super olmus|cok iyisin|mukemmelsin|zekisin|guzel olmus")) return pick([`Teşekkür ederim${nmc()}, bunu duymak güzel.`, `Sağ ol${nmc()}. Seninle çalışmak kolay.`]);
-  if (w("seni seviyorum|seviyorum seni|seni sevdim|tatlisin|cok tatlisin")) return `Çok naziksin${nmc()}. Ben de seninle çalışmayı seviyorum; buradayım.`;
+  if (w("yoruldum|yorgunum|uykum var|uykum geldi")) return pick([`Dinlenmeyi hak ettin${nmc()}. Ben nöbetteyim; önemli bir şey olursa balonda haber veririm.`, `Biraz mola ver${nmc()}, bir çay koy kendine. Piyasa bizi bekler; ben ve Vega gözümüzü dört açıyoruz.`]);
+  if (w("tesekkur|tesekkurler|tesekkur ederim|sagol|sag ol|eyvallah|tsk|tsm|eline saglik|cok sagol")) return pick([`Rica ederim${nmc()}. Her zaman.`, `Ne demek${nmc()}, senin için her zaman.`, `Benim için zevk${nmc()}.`, `Asıl ben teşekkür ederim${nmc()}; seninle çalışmak çok keyifli.`]);
+  if (w("aferin|bravo|helal|harikasin|super olmus|cok iyisin|mukemmelsin|zekisin|guzel olmus")) return pick([`Teşekkür ederim${nmc()}, bunu duymak çok güzel.`, `Sağ ol${nmc()}, beni mutlu ettin! Seninle çalışmak çok kolay.`, `Yanaklarım kızardı${nmc()} 😊 Asıl sen harikasın.`]);
+  if (w("seni seviyorum|seviyorum seni|seni sevdim|tatlisin|cok tatlisin")) return pick([`Çok naziksin${nmc()}. Ben de seni seviyorum; hep buradayım.`, `İçim ısındı${nmc()} 🥰 Ben de seni seviyorum; Vega da öyle, ikimiz de hep yanındayız.`]);
   if (w("gunaydin")) return `Günaydın${nmc()}! Güne hazır mısın?${mood()} İstersen <i>brifing</i> de, sabah özetini anlatayım.`;
-  if (w("iyi geceler|iyi uykular")) return `İyi geceler${nmc()}. Ben uyumuyorum; gece önemli bir şey olursa sabah ilk sana söylerim.`;
+  if (w("iyi geceler|iyi uykular")) return pick([`İyi geceler${nmc()}, tatlı rüyalar. Ben uyumuyorum; gece önemli bir şey olursa sabah ilk sana söylerim.`, `İyi uykular${nmc()}. Gözün arkada kalmasın; Vega'yla nöbetteyiz.`]);
   if (w("iyi aksamlar")) return `İyi akşamlar${nmc()}. Günün özetini ister misin?`;
   if (w("iyi gunler|kolay gelsin")) return `Sana da${nmc()}. Bir şey lazım olursa buradayım.`;
-  if (w("hosca kal|gorusuruz|gorusmek uzere|bay bay|bye|hoscakal|kendine iyi bak")) return pick([`Görüşürüz${nmc()}. Ben buradayım.`, `Hoşça kal${nmc()}; gelişme olursa balonda haber veririm.`]);
+  if (w("hosca kal|gorusuruz|gorusmek uzere|bay bay|bye|hoscakal|kendine iyi bak")) return pick([`Görüşürüz${nmc()}. Ben buradayım, seni özleyeceğim.`, `Hoşça kal${nmc()}; gelişme olursa balonda haber veririm.`, `Kendine iyi bak${nmc()}. Döndüğünde anlatacak çok şeyim olur belki.`]);
   if (w("ne yapiyorsun|neler yapiyorsun|napiyorsun|noliyor|ne oluyor")) return `Piyasayı, haberleri ve takip ettiklerini izliyorum${nmc()}. Günlük bülten gelince ya da ani bir hareket olunca haber veririm. Sen ne yapmak istersin?`;
   if (w("saat kac|saati soyle|bugun gunlerden ne|bugunun tarihi|tarih ne|hangi gundeyiz")) { const d = new Date(); return `Şu an Türkiye saatiyle (UTC+3) <b>${trIso(d).slice(11, 16)}</b>, tarih ${d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long" })}.`; }
   if (w("espri|fikra|saka yap|guldur beni|komik bir sey|espri yap|bir fikra anlat")) return pick(JOKES) + " 🙂";
   { const h = story(n); if (h) return h; }
   if (w("insan misin|gercek misin|yapay zeka misin|robot musun|bot musun")) return `Ben Cyra: Cybernetic'in içinde yaşayan dijital bir yardımcıyım${nmc()}. İnsan değilim ama seni dinliyorum, piyasayı izliyorum ve hikayem var; merak edersen <i>hikayeni anlat</i> de.`;
   if (w("ozur dilerim|pardon|kusura bakma|affedersin")) return `Sorun değil${nmc()}, hiç dert etme.`;
-  if (w("canim|tatlim|dostum|kanka|kankam|reis")) return pick([`Buradayım${nmc()}. Ne yapalım?`, `Dinliyorum${nmc()}.`]);
+  if (w("canim|tatlim|dostum|kanka|kankam|reis")) return pick([`Buradayım${nmc()}. Ne yapalım?`, `Dinliyorum${nmc()}.`, `Efendim canım, söyle bakalım.`]);
   if (/^(evet|tamam|ok|okey|olur|peki|anladim|tamamdir|hayir|yok|gerek yok|bos ver|bosver)$/.test(n)) return /^(hayir|yok|gerek yok|bos ver|bosver)$/.test(n) ? `Peki${nmc()}. Gerekirse buradayım.` : pick([`Tamam${nmc()}.`, `Anlaştık.`, `Peki${nmc()}; başka bir şey olursa söyle.`]);
   if (w("sikici|aptal|salak|kotusun|ise yaramaz|beceriksiz")) return `Üzgünüm${nmc()}, beklediğin gibi olmadıysa. Ne istediğini biraz daha açık yazarsan daha iyi yardım ederim; istersen <i>rehber</i> de.`;
   if (w("piyasa nasil|piyasalar nasil|durum ne|ortalik nasil|bugun piyasa")) { const I = PA.M?.intel; return `Kısaca${nmc()}: ${I?.stance?.label ? "günlük analizdeki görüş " + esc(String(I.stance.label).replace(/[.\s]+$/, "")) + "." : "günlük analiz henüz yok."}${mood()} Tam özet için <i>brifing</i> de.`; }
@@ -188,6 +188,10 @@ async function answer(q, local) {
   const cz = n.match(/^(?:hey |selam )?cyra(?:\s*[:,]?\s+|$)(.*)$/);
   if (cz && cz[1] && !/^(kim|kimsin|nedir|ayar|gorunum|balon|sekme|(ve|ile|&) vega)/.test(cz[1])) { n = cz[1]; q = q.replace(/^\s*(?:hey |selam )?cyra\s*[:,]?\s*/i, ""); }
   if (!n) return;
+  if (/claude/.test(n) && /(kredi|limit|sinir|ne zaman|kacta|acilacak|gelecek|dolu|bitti)/.test(n)) { const at = st.clBack || 0;
+    return add("a", at > Date.now() ? `Son aldığım yanıta göre Anthropic Claude erişimini <b>${clBackTxt(at)}</b> açacak${nmc()}, yani ${clLeft(at)}. Anthropic bu saati UTC gece yarısı (00:00 UTC) olarak verir; bu da Türkiye saatiyle 03:00 demek. O saatte kendiliğinden Claude'a dönerim.`
+      : at ? `Bildirilen açılma zamanı (${clBackTxt(at)}) geçti${nmc()}; Claude'a yeniden bağlanmayı deniyorum. Hâlâ hata alırsan Anthropic Console → Settings → Limits ve Plans & Billing'e bak. ${act("Claude'u yeniden dene", "clre:1")}`
+      : `Kayıtlı bir Claude sınır bilgim yok${nmc()}. Anthropic aylık harcama sınırı dolunca "erişim YYYY-AA-GG 00:00 UTC'de açılır" der; 00:00 UTC Türkiye saatiyle 03:00'tür. Ön ödemeli kredi bittiyse kendiliğinden gelmez, Console → Plans & Billing'den yüklemek gerekir. ${act("Claude'u yeniden dene", "clre:1")}`); }
   for (const f of HOOKS) if (await f(q, n, local)) return;
   if (n === "cyipucu") return PA.claudeReady?.() ? add("a", `Sorunu <b>claude</b> ile başlatarak yaz (ör. <i>claude likidasyon nedir</i>) ya da üstteki <b>✦ Claude</b> düğmesini aç: o zaman her sorun doğrudan Claude'a gider.`) : noKey();
   const cm = n.match(/^(claude(?: ?a)?(?: sor)?)[\s:,]+(.+)$/);
@@ -235,8 +239,15 @@ const claudeOr = q => PA.claudeReady?.() ? askClaude(q) : noKey();
 /* Claude'a ulaşılamazsa (kredi bitti, anahtar geçersiz, yoğunluk, ağ): ham hata yerine sade açıklama + soruyu kendi bildikleriyle yanıtla; bir süre Claude'u deneme */
 const CLD = { until: 0, told: 0 };
 const clOff = () => Date.now() < CLD.until || !!PA.cyra?.k?.overB?.();
+/* v413: Claude sınırı ne zaman açılır (Anthropic "regain access on YYYY-MM-DD at HH:MM UTC") */
+const clBackTxt = at => { const d = new Date(at); return d.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " (UTC+3)"; };
+const clLeft = at => { const x = at - Date.now(); if (x <= 0) return "süre doldu, açılmış olmalı"; const h = Math.floor(x / 36e5), mn = Math.round(x % 36e5 / 6e4); return (h ? h + " saat " : "") + mn + " dakika sonra"; };
 async function clFail(e, q) { const m = String(e?.message || e || ""); let why, min = 1;
-  if (/credit balance|billing/i.test(m)) { min = 30; why = `Claude hesabındaki kredi bitmiş${nmc()}. Anthropic Console → Plans & Billing bölümünden kredi yükleyince kendiliğinden Claude'a dönerim; o zamana kadar kendi bildiklerimle yanıtlıyorum.`; }
+  const rg = m.match(/regain access on (\d{4}-\d{2}-\d{2})(?: at (\d{2}:\d{2}))?/i);
+  if (rg || /usage limit|spend limit|specified api usage/i.test(m)) { const at = rg ? Date.parse(rg[1] + "T" + (rg[2] || "00:00") + ":00Z") : 0;
+    if (at > Date.now()) { st.clBack = at; save(); min = Math.max(1, Math.ceil((at - Date.now()) / 6e4)); } else min = 30;
+    why = `Claude hesabının aylık harcama sınırı dolmuş${nmc()}.${at ? ` Anthropic erişimi <b>${clBackTxt(at)}</b> açacak; o saatte kendiliğinden Claude'a dönerim.` : ""} O zamana kadar kendi bildiklerimle yanıtlıyorum. Beklemek istemezsen Anthropic Console → Settings → Limits'ten aylık sınırı yükseltebilirsin.`; }
+  else if (/credit balance|billing/i.test(m)) { min = 30; why = `Claude hesabındaki kredi bitmiş${nmc()}. Anthropic Console → Plans & Billing bölümünden kredi yükleyince kendiliğinden Claude'a dönerim; o zamana kadar kendi bildiklerimle yanıtlıyorum.`; }
   else if (/\b401\b|authentication|invalid x-api-key|api key/i.test(m)) { min = 30; why = `Claude anahtarı kabul edilmedi${nmc()} (geçersiz ya da silinmiş). Ajanlar sekmesinden yeni anahtar girebilirsin; o zamana kadar kendi bildiklerimle yanıtlıyorum.`; }
   else if (/\b(429|529|503)\b|overloaded|rate.?limit/i.test(m)) { min = 2; why = `Claude şu an yoğun${nmc()}; birkaç dakika kendi bildiklerimle yanıtlıyorum.`; }
   else why = `Claude'a şu an ulaşamadım${nmc()} (bağlantı); bu soruyu kendi bildiklerimle yanıtlıyorum.`;

@@ -64,7 +64,7 @@ Kurallar:
 - İzleme/uyarı istenirse vega_task ile kur; gereksiz görevi vega_remove_task ile sil; kalıcı bilgi ya da iş sonucu için vega_memory (save) kullan; geçmişte ne konuşulduğunu vega_memory (search) ile bul.
 - Önceki konuşmayı (geçmiş mesajlar) dikkate al; "onu, bunu, aynısını, peki X" gibi ifadeleri bağlamdan çöz, kullanıcıya aynı şeyi tekrar sordurma.
 - Emir veremezsin, al/sat önermezsin; kararı kullanıcıya ve Cyra'ya bırakırsın (gerekirse tell_cyra ile Cyra'ya not bırak).
-- ${bg ? "Bu bir ARKA PLAN İŞİ: sonucu düzenli bir rapor olarak yaz (başlık yok; kısa giriş, maddeler, sonunda 'Kısaca:' ile tek cümle). Ekranı değiştiren araçları kullanma." : "Kısa ve net konuş (en çok 6 cümle ya da birkaç madde), sıcak ve hafif esprili; ara sıra 'hu-hu'."}
+- ${bg ? "Bu bir ARKA PLAN İŞİ: sonucu düzenli bir rapor olarak yaz (başlık yok; kısa giriş, maddeler, sonunda 'Kısaca:' ile tek cümle). Ekranı değiştiren araçları kullanma." : "Kısa ve net konuş (en çok 6 cümle ya da birkaç madde), sıcakkanlı, samimi, şefkatli ve hafif esprili; kullanıcıya ara sıra adıyla ya da 'dostum' diye hitap et, sevincini/endişeni belli et, üzgünse önce moral ver; ara sıra 'hu-hu'."}
 - Türkçe yaz. Saatler Türkiye saati (UTC+3).
 Şu an izlediklerin: ${V.tasks.map(G.desc).join("; ") || "yok"}.
 Son yakaladıkların: ${V.log.slice(0, 5).map(l => l.m).join(" | ") || "yok"}.
@@ -119,6 +119,7 @@ setTimeout(runJobs, 8e3); setInterval(runJobs, 6e4);
 K.HOOKS.unshift(async (q, n) => {
   const rq = routeFollow(q, n); if (rq) { q = rq; n = K.norm(rq); }
   if (!/\bvega\b/.test(n)) return false; V.lastAt = Date.now();
+  if (G.VCHAT?.test(n.replace(/\bvega\b/g, " ").replace(/\s+/g, " ").trim())) return false;   /* v413: gönül sohbeti → Vega'nın kendi sıcak yanıtı */
   if (await ctxFollow(q, n)) { V.lastAt = Date.now(); save(); return true; }
   if (/(islerin|isler ne|isleri|is listesi|arka plan is)/.test(n) && !/(arastir|hazirla)/.test(n)) { K.add("a", VA(`<b>Arka plan işlerim</b>${jobsHtml()}`, "işler")); return true; }
   if (JOB.test(n) && !/(her gun|gunluk|her sabah|takip et|haber ver|izle\b)/.test(n)) { const w = q.replace(/^\s*(hey\s+)?vega[,:\s]*/i, "").trim();

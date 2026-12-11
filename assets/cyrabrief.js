@@ -176,7 +176,8 @@ const elMsg = async r => { let s = "", m = ""; try { const j = await r.json(), d
   const k = (s + " " + m).toLowerCase();
   const t = /quota/.test(k) ? "karakter kotan doldu" : /voice_not_found|voice.*not.*found/.test(k) ? "ses kimliği bulunamadı" : /missing_permissions|permission/.test(k) ? "anahtarın bu işe izni yok (Text to Speech ve Voices izni gerekir)"
     : r.status === 401 ? "anahtar geçersiz" : r.status === 402 || /payment|free_users|subscription|paid/.test(k) ? "bu ses, planında API'den kullanılamıyor (kitaplık sesleri ücretli plan ister)" : r.status === 429 ? "çok fazla istek, biraz bekle" : "HTTP " + r.status;
-  return t + (m && !/^HTTP/.test(t) ? "" : m ? ": " + m.slice(0, 120) : ""); };
+  if (/kotan doldu/.test(t)) elUsage();
+  return t + (/kotan doldu/.test(t) && V.elRes ? " (yenilenme: " + elWhen(V.elRes) + ")" : "") + (m && !/^HTTP/.test(t) ? "" : m ? ": " + m.slice(0, 120) : ""); };
 /* v411: ElevenLabs'in her hesapta (ücretsiz planda da) bulunan hazır sesleri: kimlik araması gerekmez */
 const ELPRE = { jessica: "cgSgspJ2msm6clMCkdW9", laura: "FGY2WhTYpPnrIDTdsKH5", lily: "pFZP5JQG7iQjIQuC4Bku", alice: "Xb7hH8MSUJpSbSDYk0k2", matilda: "XrExE9yKIg1WjnnlVkGX", sarah: "EXAVITQu4vr4xnSDxMaL", rachel: "21m00Tcm4TlvDq8ikWAM", liam: "TX3LPaxmHKxFdv7VOQHJ" };
 /* v412: Cyra'nın yedek sesi genç ve ince Jessica (Sarah olgun/kalın duyuluyordu); ton ayarı ElevenLabs'te çalışmaz, ses seçilir */
@@ -234,7 +235,12 @@ function sayEl(text) { const parts = elChunks(text); if (!parts.length) return;
   if (!V.auPrimed) { try { V.au.src = silentUrl(); V.au.play().catch(() => { }); } catch { } V.auPrimed = 1; }   /* dokunuş anında ses öğesini aç (ses dosyası ~1 sn sonra gelir) */
   V.eq = parts; V.elOn = 1; V.on = true; V.paused = false; V.elNext = null; try { V.elAb = new AbortController(); } catch { V.elAb = null; } ui(); media(true); nextEl(V.gen); }
 const elUsage = async () => { try { const r = await fetch(ELAPI + "/v1/user/subscription", { headers: { "xi-api-key": el().key }, referrerPolicy: "no-referrer" }); if (!r.ok) return; const j = await r.json();
-  if (j?.character_limit) { V.elUse = `${(+j.character_count || 0).toLocaleString("tr-TR")} / ${(+j.character_limit).toLocaleString("tr-TR")} karakter (bu dönem)`; K.drawSet?.(); } } catch { } };
+  if (j?.character_limit) { const rs = +j.next_character_count_reset_unix || 0; V.elRes = rs ? rs * 1000 : 0; V.elLeft = Math.max(0, (+j.character_limit) - (+j.character_count || 0)); V.elTier = String(j.tier || "");
+    V.elUse = `${(+j.character_count || 0).toLocaleString("tr-TR")} / ${(+j.character_limit).toLocaleString("tr-TR")} karakter (bu dönem)${V.elRes ? ", yenilenme " + elWhen(V.elRes) : ""}`; K.drawSet?.(); } return j; } catch { } };
+/* v413: kredi (karakter) yenilenme zamanı Türkiye saatiyle */
+const elWhen = ms => { const d = new Date(ms); return d.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", weekday: "long", hour: "2-digit", minute: "2-digit" }) + " (UTC+3)"; };
+const elLeftTxt = ms => { const x = ms - Date.now(); if (x <= 0) return "yenilenme zamanı geçti; birkaç dakika içinde gelmesi gerekir"; const h = Math.floor(x / 36e5), m = Math.round(x % 36e5 / 6e4); return (h >= 24 ? Math.floor(h / 24) + " gün " + (h % 24) + " saat" : h ? h + " saat " + m + " dakika" : m + " dakika") + " sonra"; };
+K.elCredit = async () => { if (!el().key) return null; const j = await elUsage(); return j ? { reset: V.elRes, left: V.elLeft, use: V.elUse, tier: V.elTier } : null; };
 /* parts: [{t, p}] (p = kişisel); ya da düz metin */
 function speak(parts) {
   V.spokeAt = Date.now();
@@ -409,6 +415,15 @@ document.addEventListener("selectionchange", () => { try { const x = getSelectio
 const sayMsg = i => { const m = st.msgs[i]; if (m) K.ACTS.say(i); };
 /* "oku" komutu: önce yazılı yanıt, aynı anda sesli okuma (otomatik ses kapalı olsa da) */
 const READ = /^(?:(?:su|bu|sunu|bunu|bunlari|sunlari|sunu bana|bunu bana)\s+)?(?:(.*?)\s+)?(?:sesli |yuksek sesle )?(?:oku|okur musun|okusana|okuyabilir misin|seslendir|dinlet|sesli anlat)$|^(?:sesli |yuksek sesle )?oku(?:r musun)?\s+(.+)$/;
+/* v413: "elevenlabs kredim ne zaman gelir / kotam ne zaman yenilenir" */
+K.HOOKS.unshift(async (q, n) => { if (/claude/.test(n)) return false;
+  if (!/(eleven|ses kredi|ses kota|karakter kota|karakter hakk)/.test(n) && !(/(kredi|kota|hakk)/.test(n) && /(ne zaman|kacta|saat kac|yenilen|gelecek|gelir|dolu|bitti|kaldi)/.test(n) && st.voice === "eleven")) return false;
+  if (!/(kredi|kota|hakk|karakter|yenilen|kaldi|bitti)/.test(n)) return false;
+  if (!el().key) { K.add("a", `ElevenLabs anahtarın bu cihazda kayıtlı değil${PA.cyraHitap?.() || ""}, o yüzden kredine bakamıyorum. Ayarlar → Cyra → Ses → ElevenLabs'e anahtarını girersen sorabilirim.`); return true; }
+  const r = await K.elCredit();
+  if (!r) { K.add("a", `ElevenLabs'e şu an ulaşamadım${PA.cyraHitap?.() || ""}. Biraz sonra tekrar sorar mısın? Kendin bakmak istersen: elevenlabs.io → sol altta profil → Subscription.`); return true; }
+  K.add("a", `<b>ElevenLabs kredin</b>: ${r.left != null ? `<b>${r.left.toLocaleString("tr-TR")}</b> karakter kaldı. ` : ""}${r.reset ? `Yenilenme: <b>${esc(elWhen(r.reset))}</b>, yani ${esc(elLeftTxt(r.reset))}.` : "Yenilenme zamanını ElevenLabs bildirmedi."}${r.left === 0 ? " O zamana kadar ben telefonun kendi sesiyle konuşurum." : ""}<div class="sub">ElevenLabs krediyi aboneliği başlattığın gün ve saatte yeniler; gece yarısında değil. Bu yüzden takvim gününe girmen yetmez, o saati bekler.</div>`);
+  return true; });
 K.HOOKS.unshift(async (q, n) => {
   { const m = q.replace(/^\s*(?:hey\s+|selam\s+)?cyra\s*[:,]?\s+(?=\S+\s+\S+\s+\S)/i, "").match(/^\s*["“”']?(.{2,40}?)["“”']?(?:['’][a-zçğıöşü]{1,4})?\s+(?:kelimesini\s+|sözcüğünü\s+|adını\s+|ismini\s+)?["“”']?(.{1,40}?)["“”']?\s+diye\s+(?:oku|söyle|telaffuz et|seslendir)\.?\s*$/i);
     if (m) { const k = m[1].trim().toLocaleLowerCase("tr"), v = m[2].trim(); st.pron = st.pron && typeof st.pron === "object" ? st.pron : {}; st.pron[k] = v; K.save(); PRX = null;

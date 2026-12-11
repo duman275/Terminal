@@ -77,7 +77,7 @@ const audio = () => { if (M.au) return M.au; const a = M.au = new Audio(); a.pre
   a.addEventListener("play", () => { if (M.paused) { M.paused = false; setPP(); } });
   a.addEventListener("error", () => { if (M.cur?.k === "r" && M.playing && !M.paused && Date.now() - (M.playing || 0) > 15e3) ended(); });   /* v352: yayın hatası → yeniden bağlan */
   return a; };
-function media(t) { try { const ms = navigator.mediaSession; if (!ms) return; ms.metadata = new MediaMetadata({ title: t, artist: "Cyra", album: "Cybernetic", artwork: PA.cyraArt?.() || [] });
+function media(t) { try { const ms = navigator.mediaSession; if (!ms) return; ms.metadata = new MediaMetadata({ title: "∞ " + String(t || "").replace(/^\s*(?:📻|🎵|🎶|🎧|▶️?|∞)\s*/u, ""), artist: "Cybernetic", album: "Cyra", artwork: PA.cyraArt?.() || [] });
     ms.setActionHandler("play", () => { if (M.paused) toggle(); }); ms.setActionHandler("pause", () => { if (!M.paused) toggle(); }); ms.setActionHandler("nexttrack", () => next()); ms.setActionHandler("stop", () => stop()); } catch { } }
 /* v346: YouTube Premium'da reklamsız ve arka planda çalma yalnızca YouTube'un kendi uygulamasında olur (gömülü oynatıcı oturum açmaz).
    st.ytOut: "music" (YouTube Music uygulaması, varsayılan) | "yt" (YouTube uygulaması) | "in" (uygulama içi oynatıcı). */

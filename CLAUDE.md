@@ -533,4 +533,4 @@ Panel (cyra.js + index.html "Cyra paneli v341" CSS): başlıkta avatar + ad + ca
 
 **v378:** Hakkımda portresi en üstten alındı, "Kimliğim" bölümünün solunda paragraf resmi gibi (`.cytabout` + `img.cytpimg` float sol, en çok 170 px / %40vw); sağında ad, tanıtım ve 2 sütunlu kimlik kutuları, alttaki metin resmin altından akar (kullanıcı isteği).
 
-**v379:** Hakkımda portresi net: kullanıcının verdiği yüksek çözünürlüklü özgün görselden (1248 px, kulaklıklı gerçekçi = cyra-3) aynı kırpmayla (%90 genişlik, üstten) `icons/brand/cyra-3hd.jpg` (480 px, ~57 KB, meta veri yok); seçili görsel cyra-3 ise bu kullanılır (diğerleri 192 px). Görüntü 190 px / %42vw.
+**v379:** Hakkımda portresi net: kullanıcının verdiği yüksek çözünürlüklü özgün görselden (1248 px, kulaklıklı gerçekçi = cyra-3) kırpılmadan (v380, kullanıcı isteği) `icons/brand/cyra-3hd.jpg` (480 px, ~57 KB, meta veri yok); seçili görsel cyra-3 ise bu kullanılır (diğerleri 192 px). Görüntü 190 px / %42vw.

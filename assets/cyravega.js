@@ -363,8 +363,8 @@ const card = (P, n) => (P?.list || []).find(p => p.n.toLowerCase() === String(n)
 const task = n => V.tasks.find(t => t.k === "pj" && String(t.w).toLowerCase() === String(n).toLowerCase());
 async function track(n, x, note, kw) { n = String(n || "").trim().slice(0, 40); if (n.length < 2) return null; const P = card(await pjLoad(), n);
   const L = myGet(); if (!L.some(m => m.n.toLowerCase() === n.toLowerCase())) { L.unshift({ n, x: String(x || P?.x || "").replace(/[^A-Za-z0-9_]/g, "").slice(0, 30), u: P?.u || "", st: "waitlist", note: String(note || "").slice(0, 80), t: Date.now() }); mySet(L); }
-  const k2 = [...new Set([...(P?.kw || []), ...(kw || [])])].slice(0, 10); let t = task(n);
-  if (!t) t = add({ k: "pj", w: n, x: x || P?.x || "", kw: k2 }, "Cyra"); else if (k2.length) { t.kw = [...new Set([...(t.kw || []), ...k2])].slice(0, 12); save(); }
+  const k2 = [...new Set([...(P?.kw || []), ...(kw || [])])].slice(0, 16); let t = task(n);
+  if (!t) t = add({ k: "pj", w: n, x: x || P?.x || "", kw: k2 }, "Cyra"); else if (k2.length) { t.kw = [...new Set([...(t.kw || []), ...k2])].slice(0, 18); save(); }
   return t; }
 async function info(n) { const P = card(await pjLoad(), n), t = task(n);
   return { proje: n, takipte: !!t, arastirma: P ? { tarih: PJ.asOf, ozet: P.ozet, destek: P.destek, zincir: P.zincir, durum: P.durum, token: P.token, yatirim: P.yatirim, program: P.program, ekip: P.ekip, riskler: P.risk, izlenecek: P.izle } : null,

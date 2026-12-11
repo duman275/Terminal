@@ -124,20 +124,24 @@
     "xORCA",
     "Luke Truitt",
     "Luketruitt",
-    "Formation Securities"
+    "Formation Securities",
+    "Formation token",
+    "Formation airdrop",
+    "FORMATION token"
    ],
    "ozet": "Orca (Solana'nın büyük DEX'i) ile Loopscale'in (sabit faizli kredi) 2026-10-07'de birleşmesiyle kuruldu; tek platformda işlem, kredi, kasa (vault) ve likidite. CEO Luke Truitt (Loopscale kurucu ortağı), merkez New York. Formation Securities SEC'e Solana'da tokenize hisse işlem yeri bildirdi (2027 başı; Galaxy, Forward, Exodus hisseleri; Orca teknolojisi).",
    "zincir": "Solana",
    "durum": "app.formation.so özel beta + waitlist (sıra, davetle yükselme, beta kodu)",
-   "token": "TOKENSİZ DEĞİL: token $ORCA (xORCA stake aynen sürüyor); Loopscale ayrı token çıkarmayacak. Loopscale puanları yıl içinde dönüştürülecek (ayrıntı bekleniyor).",
+   "token": "Resmi açıklama (Ekim 2026): şimdilik $ORCA Formation'ın tokenı, Loopscale ayrı token çıkarmayacak; Loopscale puanları dönüştürülecek. Ancak Formation'ın ileride kendi tokenını çıkarması (ORCA'dan geçiş ya da yeni token) olası — kullanıcı beklentisi, henüz duyuru yok. Vega yeni token / geçiş haberini izliyor.",
    "yatirim": "Loopscale (eski Bridgesplit): 4,25 Mn $ seed, Aralık 2021 — Coinbase Ventures, Solana Ventures/Labs, CoinFund, Jump Capital (kaynaklar farklı listeliyor). Orca tarafı: eski Polychain/Placeholder destekli (doğrulanmadı).",
    "program": "Waitlist → beta; Loopscale puanları ORCA'ya ya da başka ödüle dönüşebilir; ORCA/xORCA tutma.",
    "risk": [
     "Loopscale 2025'te saldırıya uğradı (Messari analizi)",
     "ORCA hazine oylaması tartışmalı (14,2 Mn ORCA ekibin stratejik hesabına)",
-    "airdrop değil, mevcut token; kazanç ORCA fiyatına bağlı"
+    "yeni token çıkmazsa ödül ORCA'ya bağlı kalır; Loopscale puan dönüşümü ayrıntısı bekleniyor"
    ],
    "izle": [
+    "Formation'ın kendi tokenı / ORCA'dan geçiş duyurusu",
     "Loopscale puan dönüşümü ayrıntısı",
     "beta açılışı",
     "ORCA oylamaları",

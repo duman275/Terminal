@@ -36,12 +36,13 @@ FEEDS = [
     ("Google Haberler", GN('(crypto OR defi OR blockchain) ("stealth" OR "emerges from stealth" OR "early access" OR "waitlist" OR "closed beta" OR "private beta") when:3d')),
     ("Google Haberler", GN('("points" OR "season 2" OR "XP") ("perp" OR "dex" OR "restaking" OR "L2" OR "wallet") (launch OR live OR begins) crypto when:3d')),
     ("Google Haberler", GN('(crypto OR web3) "backed by" (Paradigm OR a16z OR Polychain OR "Coinbase Ventures" OR "YZi Labs" OR Pantera OR Dragonfly OR Multicoin) when:3d')),
+    ("Google Haberler", GN('("join the waitlist" OR "waitlist is live" OR "private beta" OR "public beta" OR "Base Batches" OR "launching on Base") (exchange OR protocol OR perp OR dex OR tokenized) when:4d')),
     ("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"),
     ("The Block", "https://www.theblock.co/rss.xml"),
     ("Decrypt", "https://decrypt.co/feed"),
     ("Cointelegraph", "https://cointelegraph.com/rss"),
 ]
-XACC = ["frontrunvc", "ICODrops", "CryptoRank_io", "RootDataCrypto"]
+XACC = ["frontrunvc", "ICODrops", "CryptoRank_io", "RootDataCrypto", "atoms_res"]  # v394: atoms_res yeni waitlist (bekleme listesi) duyuruları
 
 TIER1 = re.compile(r"paradigm|a16z|andreessen|polychain|coinbase ventures|binance labs|yzi labs|pantera|multicoin|dragonfly|framework ventures|electric capital|hack vc|sequoia|founders fund|haun|variant|delphi|jump crypto|galaxy|robot ventures|hashed|okx ventures|animoca|spartan|placeholder|1kx|lightspeed|tiger|blockchain capital|standard crypto|bain capital crypto|maven11|arrington|ribbit|kraken ventures|circle ventures|jane street|citadel|fidelity|franklin templeton|blackrock|google|nvidia", re.I)
 HOTCAT = [(r"layer[- ]?1|\bl1\b|blockchain network", "L1"), (r"layer[- ]?2|\bl2\b|rollup", "L2"), (r"\bperps?\b|derivatives? (dex|exchange)", "perp DEX"),
@@ -184,7 +185,7 @@ def parse(o):
     kind = None
     if fund and (amt or rnd) and (o.get("x") or name or re.search(r"(seed|series [a-d]|strategic|funding|private|pre-seed) (round|raise)", o["title"], re.I)):
         kind = "tur"
-    elif re.search(r"incentivi[sz]ed testnet|public testnet|testnet (is )?(live|launch)|points? (program|campaign|season)|season (1|one|2|two)|airdrop (season|campaign|checker|eligib|snapshot|confirmed)|announces? airdrop|token generation event|\btge\b|early access|waitlist opens|mainnet launch", t, re.I) and not tok:
+    elif re.search(r"incentivi[sz]ed testnet|public testnet|testnet (is )?(live|launch)|points? (program|campaign|season)|season (1|one|2|two)|airdrop (season|campaign|checker|eligib|snapshot|confirmed)|announces? airdrop|token generation event|\btge\b|early access|waitlist opens|join (the|our) waitlist|waitlist (is )?(live|open)|private beta|public beta|base batch(es)?|mainnet launch", t, re.I) and not tok:
         kind = "firsat"
     if not kind:
         return None
@@ -240,7 +241,8 @@ def early(st, news):
             pp = par.get(pk) or {}
             G[k] = {"name": nkey(pp.get("name") or p.get("name")), "tok": pk in tok_par, "tvl": 0.0, "tvlW": 0.0, "v7": 0.0, "v7p": 0.0, "v30": 0.0, "v30p": 0.0,
                     "f30": 0.0, "f30p": 0.0, "listed": 0, "chains": set(), "cat": {}, "url": pp.get("url") or p.get("url") or "",
-                    "tw": pp.get("twitter") or p.get("twitter") or "", "desc": (pp.get("description") or p.get("description") or "")[:220], "slug": p.get("slug") or ""}
+                    "tw": pp.get("twitter") or p.get("twitter") or "", "desc": (pp.get("description") or p.get("description") or "")[:220], "slug": p.get("slug") or "",
+                    "aud": 0, "fork": False, "bad": "", "prop": False, "gh": bool(pp.get("github"))}
         return G[k]
     for p in protos:
         byid[str(p.get("id"))] = p
@@ -260,6 +262,18 @@ def early(st, news):
             g["listed"] = min(g["listed"] or p["listedAt"], p["listedAt"])
         if not g["tw"] and p.get("twitter"):
             g["tw"] = p["twitter"]
+        # v394 güven bayrakları (DefiLlama kayıtları)
+        g["aud"] = max(g["aud"], int(p.get("audits") or 0) if str(p.get("audits") or "0").isdigit() else 0)
+        g["gh"] = g["gh"] or bool(p.get("github"))
+        dsc = (p.get("description") or "") + " " + (p.get("name") or "")
+        if p.get("forkedFrom") or p.get("forkedFromIds") or re.search(r"\b(unmodified|fork of|forked from)\b", dsc, re.I):
+            g["fork"] = True
+        if re.search(r"\bprop(rietary|\.)?\s*amm\b|\bprop amm\b|programmable prop", dsc, re.I):
+            g["prop"] = True
+        if p.get("rugged") or p.get("deadUrl") or p.get("deprecated") or p.get("misrepresentedTokens") or p.get("warningBanners"):
+            g["bad"] = "rugged" if p.get("rugged") else "uyarı" if p.get("warningBanners") else "kapalı" if (p.get("deadUrl") or p.get("deprecated")) else "yanlış token"
+        if not str(g["url"]).strip().startswith("http") and str(p.get("url") or "").strip().startswith("http"):
+            g["url"] = p["url"].strip()
     for kind in ("dexs", "fees"):
         try:
             ov = jget(LL + f"/overview/{kind}?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true")
@@ -291,6 +305,10 @@ def early(st, news):
             continue
         tvl, v7, f30 = g["tvl"], g["v7"], g["f30"]
         if tvl < 3e6 and v7 < 2e7 and f30 < 3e5:
+            continue
+        # v394: kimliksiz (sitesi ve X'i yok), piyasa yapıcının özel havuzu (prop AMM: kullanıcı katılamaz), rug/kapalı → listeye hiç girmez
+        has_url, has_tw = str(g["url"]).strip().startswith("http"), bool(re.sub(r"[^A-Za-z0-9_]", "", g["tw"] or ""))
+        if g["bad"] or g["prop"] or not (has_url or has_tw):
             continue
 
         why = []
@@ -349,7 +367,8 @@ def early(st, news):
         out.append({"id": "e" + hashlib.sha1(k.encode()).hexdigest()[:12], "key": k, "name": g["name"][:60], "cat": cat, "sc": max(0.0, min(10.0, round(sc, 1))),
                     "why": why[:6], "tvl": round(tvl), "gt": round(gt, 1), "v7": round(v7), "gv": round(gv, 1), "f30": round(f30), "gf": round(gf, 1),
                     "age": round(age) if age < 9999 else None, "chains": sorted(g["chains"])[:6], "url": g["url"] if str(g["url"]).startswith("http") else "",
-                    "tw": re.sub(r"[^A-Za-z0-9_]", "", g["tw"] or "")[:30], "desc": strip(g["desc"]), "slug": g["slug"]})
+                    "tw": re.sub(r"[^A-Za-z0-9_]", "", g["tw"] or "")[:30], "desc": strip(g["desc"]), "slug": g["slug"],
+                    "_f": {"url": has_url, "tw": has_tw, "aud": g["aud"], "fork": g["fork"], "gh": g["gh"]}})
     out.sort(key=lambda x: -x["sc"])
     # CoinGecko adı kontrolü (en iyi 25; 7 günde bir; hız sınırına takılınca durur)
     n = 0
@@ -363,9 +382,9 @@ def early(st, news):
             time.sleep(2.5)
             r = jget("https://api.coingecko.com/api/v3/search?query=" + urllib.parse.quote(e["name"]), 20)
             sym = ""
-            nn = re.sub(r"[^a-z0-9]", "", e["name"].lower())
+            nnm = re.sub(r"[^a-z0-9]", "", e["name"].lower())
             for co in (r.get("coins") or [])[:8]:
-                if re.sub(r"[^a-z0-9]", "", (co.get("name") or "").lower()) == nn and co.get("market_cap_rank"):
+                if re.sub(r"[^a-z0-9]", "", (co.get("name") or "").lower()) == nnm and co.get("market_cap_rank"):
                     sym = (co.get("symbol") or "").upper()[:10]
                     break
             cgc[e["key"]] = [NOW, sym]
@@ -379,10 +398,10 @@ def early(st, news):
     # derin bakış: en iyi 20 adayın DefiLlama sayfasındaki yatırım turları (lider/yatırımcılar), denetim, GitHub (3 günde bir)
     rz = E.get("rz") or {}
     m = 0
-    for e in out[:20]:
+    for e in out[:45]:
         r = rz.get(e["key"])
         if not r or NOW - r[0] > 3 * 86400:
-            if m >= 20:
+            if m >= 50:
                 continue
             try:
                 d = jget(f"{LL}/protocol/{e['slug']}", 30)
@@ -409,6 +428,9 @@ def early(st, news):
             tot = sum(x["amt"] or 0 for x in r[1])
             e["sc"] = min(10.0, round(e["sc"] + 1.0 + (1.5 if TIER1.search(txt) else 0), 1))
             e["why"].insert(1, ("üst düzey yatırımcı, " if TIER1.search(txt) else "") + (f"{tot / 1e6:.0f} Mn $ tur" if tot else "yatırım turu var"))
+    news_fund = {nn(i.get("name")): i for i in news if i.get("k") == "tur" and (i.get("lead") or i.get("inv") or i.get("amt"))}
+    for e in out:
+        trust_early(e, news_fund)
     rz = {k: v for k, v in rz.items() if NOW - v[0] < 10 * 86400}
     keep = {e["key"] for e in out}
     cgc = {k: v for k, v in cgc.items() if k in keep or NOW - v[0] < 30 * 86400}
@@ -418,7 +440,7 @@ def early(st, news):
     for e in out[:80]:
         if e["key"] not in first:
             first[e["key"]] = NOW
-            if E.get("at") and e["sc"] >= 6:
+            if E.get("at") and e["sc"] >= 6 and e.get("ok"):
                 newk.append(e["id"])
         e["seen"] = first[e["key"]]
     first = {k: v for k, v in first.items() if k in keep or NOW - v < 60 * 86400}
@@ -432,6 +454,100 @@ def early(st, news):
             if E.get("at"):
                 newk.append("tge:" + e["id"])
     return {"at": NOW, "since": E.get("since") or NOW, "list": out[:80], "first": first, "cg": cgc, "rz": rz, "n": len(out), "tge": tge[-40:]}, newk
+
+
+# ---------- v394: yatırım ve güven kontrolü (kullanıcı: "yatırım almaları çok önemli; bazıları scam gibi") ----------
+PRW = re.compile(r"streetinsider|globenewswire|prnewswire|pr newswire|accesswire|access newswire|chainwire|ein ?presswire|newsfile|newswire|send2press|openpr|benzinga pr|issuewire|crypto ?pr|coinmarketcap press", re.I)
+SCAM = re.compile(r"presale|pre-sale|\b(\d{2,4})x\b|guarantee|next (bitcoin|solana|xrp)|best crypto to buy|buy now|don.t miss|last chance|whale(s)? (buy|load)|1000%|could (soar|explode)|millionaire|ico (is )?live|token sale (is )?live", re.I)
+JUNK = re.compile(r"funding rounds, token sale review|tokenomics review|price prediction", re.I)
+
+
+def fund_of(raises=None, lead="", inv="", amt=None):
+    """0 = yatırım bilinmiyor, 1 = yatırım var, 2 = üst düzey yatırımcı."""
+    txt = " ".join((r.get("lead") or "") + " " + (r.get("inv") or "") for r in raises or []) + " " + (lead or "") + " " + (inv or "")
+    if TIER1.search(txt):
+        return 2
+    return 1 if (raises or txt.strip()) else 0
+
+
+def risk_of(rk):
+    return "yüksek" if any(r.startswith("!") for r in rk) else "orta" if len(rk) >= 2 else "düşük"
+
+
+def trust_early(e, news_fund):
+    f = e.pop("_f", {}) or {}
+    rk = []
+    rz = e.get("raises") or []
+    nf = news_fund.get(nn(e["name"]))
+    fd = fund_of(rz, *(nf and [nf.get("lead"), nf.get("inv")] or []))
+    if not rz and nf:
+        e["why"].insert(1, f"haberde yatırım turu: {(nf.get('lead') or nf.get('inv') or '')[:50]}".rstrip(": "))
+        e["sc"] = min(10.0, round(e["sc"] + (2.5 if fd == 2 else 1.0), 1))
+        fd = max(fd, 1)
+    if fd == 0:
+        e["sc"] = max(0.0, round(e["sc"] - 1.5, 1))
+        rk.append("yatırım turu bilinmiyor (DefiLlama ve haberlerde yok)")
+    if not f.get("url"):
+        rk.append("resmi sitesi kayıtlı değil")
+    if not f.get("tw"):
+        rk.append("X hesabı kayıtlı değil")
+    if f.get("fork") and not f.get("aud"):
+        rk.append("!başka protokolün kopyası (fork) ve denetimsiz")
+    elif f.get("fork"):
+        rk.append("başka protokolün kopyası (fork)")
+    if not f.get("aud") and (e.get("tvl") or 0) > 5e6:
+        rk.append("denetim kaydı yok ama büyük para tutuyor")
+    if (e.get("gt") or 0) > 300 and (e.get("age") or 999) < 60:
+        rk.append("!TVL birkaç günde aşırı şişti (yapay/teşvikli olabilir)")
+    if (e.get("v7") or 0) > 50 * max(e.get("tvl") or 0, 1) and (e.get("v7") or 0) > 2e7 and not f.get("aud"):
+        rk.append("!hacim, kilitli paraya göre aşırı yüksek (yapay hacim şüphesi)")
+    if not f.get("gh") and not f.get("aud"):
+        rk.append("açık kod (GitHub) ve denetim kaydı yok")
+    e["fund"], e["rk"] = fd, [r.lstrip("!") for r in rk][:6]
+    e["risk"] = risk_of(rk)
+    if e["risk"] == "yüksek":
+        e["sc"] = max(0.0, round(e["sc"] - 3, 1))
+    elif e["risk"] == "orta":
+        e["sc"] = max(0.0, round(e["sc"] - 0.5, 1))
+    e["ok"] = fd >= 1 and e["risk"] != "yüksek"
+
+
+def trust_items(items, early_list):
+    tur = {}
+    for i in items:
+        if i.get("k") == "tur" and (i.get("lead") or i.get("inv")):
+            tur.setdefault(nn(i.get("name")), i)
+    efund = {nn(e["name"]): e for e in early_list if e.get("fund")}
+    for i in items:
+        if "sc0" not in i:
+            i["sc0"] = i["sc"]
+        i["sc"] = i["sc0"]
+        t = (i.get("title") or "") + " " + (i.get("name") or "")
+        rk = []
+        if JUNK.search(t):
+            i["skip"] = 1
+        if i.get("k") == "tur":
+            fd = fund_of(None, i.get("lead"), i.get("inv"))
+            if not (i.get("lead") or i.get("inv")):
+                rk.append("yatırımcı adı yok: tur doğrulanmadı" + (" (yalnızca tutar)" if i.get("amt") else ""))
+            fd = max(fd, 1 if i.get("amt") and (i.get("lead") or i.get("inv")) else fd)
+        else:
+            m = tur.get(nn(i.get("name"))) or efund.get(nn(i.get("name")))
+            fd = (2 if TIER1.search((m.get("lead") or "") + " " + (m.get("inv") or "") + " ".join((r.get("lead") or "") + (r.get("inv") or "") for r in m.get("raises") or [])) else 1) if m else 0
+            if fd == 0:
+                rk.append("yatırım turu bilinmiyor")
+        if PRW.search(i.get("src") or "") or PRW.search(i.get("url") or ""):
+            rk.append("kaynak ücretli basın bülteni (proje kendisi yazdırmış olabilir)")
+        if SCAM.search(t):
+            rk.append("!ön satış / reklam dili (dolandırıcılık riski)")
+        i["fund"], i["rk"], i["risk"] = fd, [r.lstrip("!") for r in rk][:5], risk_of(rk)
+        if i["risk"] == "yüksek":
+            i["sc"] = max(0.0, round(i["sc"] - 3, 1))
+        elif fd == 0:
+            i["sc"] = max(0.0, round(i["sc"] - 1.0, 1))
+        if fd == 2 and i.get("k") == "firsat":
+            i["sc"] = min(10.0, round(i["sc"] + 1, 1))
+        i["ok"] = fd >= 1 and i["risk"] != "yüksek" and not i.get("skip")
 
 
 # ---------- v392: tokenı olan projeleri ayıkla + proje X hesabı ----------
@@ -565,6 +681,8 @@ def main():
     except Exception as e:  # noqa
         print("radar: erken sinyal hatası", type(e).__name__)
         E, enew = st.get("early") or {}, []
+    trust_items(items, E.get("list") or [])
+    new = [f for f in new if f.get("ok")]  # v394: yalnızca yatırım almış ve yüksek riskli olmayan
     # bildirim: puan >= 6, son 12 saatte yayımlanmış; gece bekletilir
     first = not st.get("items")
     pend += [f["id"] for f in new if (f["sc"] >= 6 or (f["k"] == "firsat" and f["sc"] >= 5)) and NOW - f["t"] < 12 * 3600 and not first] + enew
@@ -584,7 +702,7 @@ def main():
         for f in L[:3]:
             a = f" · {f['amt'] / 1e6:.0f} Mn $" if f.get("amt") else ""
             what = {"tur": "Yeni yatırım turu", "erken": "Erken sinyal (tokensiz, büyüyor)", "tge": "Radardaki proje TGE yaptı"}.get(f["k"], "Airdrop fırsatı")
-            body = f"{f['name']}{' · ' + stage(f) + ' dönem' if f['k'] != 'tge' else ''}{' · ' + f['cat'] if f['k'] == 'erken' else ''}{a}{' · ' + f['round'] if f['round'] else ''} · airdrop adayı puanı {f['sc']}/10" + (f" · {', '.join(f['why'][:3])}" if f["why"] else "")
+            body = f"{f['name']}{' · ' + stage(f) + ' dönem' if f['k'] != 'tge' else ''}{' · ' + f['cat'] if f['k'] == 'erken' else ''}{a}{' · ' + f['round'] if f['round'] else ''} · airdrop adayı puanı {f['sc']}/10" + (" · üst düzey yatırımcı" if f.get("fund") == 2 else " · yatırım almış" if f.get("fund") == 1 else "") + (f" · risk {f['risk']}" if f.get("risk") and f["k"] != "tge" else "") + (f" · {', '.join(f['why'][:3])}" if f["why"] else "")
             if not topic or os.environ.get("CYRA_DRY"):
                 print("radar: (kuru) bildirim atlandı")
                 continue

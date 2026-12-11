@@ -8,7 +8,7 @@ açık metin hiçbir dosyaya ya da kayda yazılmaz. Kayda yalnızca sayılar yaz
 Görevler: px fiyat · mv sert hareket · fd fonlama · fg korku endeksi · nw haber · tr anlatı · rsi teknik · tara piyasa taraması ·
 liste yeni listeleme · radar erken sinyal · takvim makro olay · rapor sabah raporu · gece gece nöbeti.
 """
-import base64, hashlib, json, os, sys, time, urllib.request
+import base64, hashlib, json, os, re, sys, time, urllib.request
 from datetime import datetime, timezone, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,7 +20,7 @@ UA = {"User-Agent": "Mozilla/5.0 (cybernetic-vega)"}
 
 PUBK = ("tara", "liste", "radar", "takvim", "fg", "gece", "rapor")   # herkese açık piyasa bilgisi: bildirimde ayrıntı olabilir
 PRIVMSG = {"px": "Fiyat seviyesi görevin tetiklendi.", "mv": "Sert hareket görevin tetiklendi.", "fd": "Fonlama görevin tetiklendi.",
-           "rsi": "Teknik (RSI) görevin tetiklendi.", "nw": "Haber görevin tetiklendi.", "tr": "Anlatı görevin tetiklendi."}
+           "rsi": "Teknik (RSI) görevin tetiklendi.", "nw": "Haber görevin tetiklendi.", "pj": "Takip ettiğin projede gelişme var.", "tr": "Anlatı görevin tetiklendi."}
 
 
 def key():
@@ -185,6 +185,27 @@ def main():
                         S["seen"][hid] = NOW
                         fire(t, f"“{ti[:160]}”")
                         break
+            elif kk == "pj":  # v394 takip edilen proje: ad tam kelime ya da @X hesabı; haber, radar, X paylaşımları, DefiLlama'da görünme, TGE
+                w = str(t.get("w") or "").strip()
+                if len(w) >= 3:
+                    rx = re.compile(r"(^|[^a-z0-9])" + re.escape(w.lower()) + r"([^a-z0-9]|$)", re.I)
+                    hx = ("@" + str(t["x"]).lower()) if t.get("x") else None
+                    RJ = load("radar.json", {})
+                    src = [("n" + str(it.get("id") or it.get("title", ""))[:40], it.get("title") or "", float(it.get("t") or 0), None) for it in (load("news_live.json", {}).get("items") or [])]
+                    src += [("r" + str(it.get("id")), it.get("title") or it.get("name") or "", float(it.get("t") or 0), None) for it in (RJ.get("items") or [])]
+                    src += [("x" + hashlib.sha1(str(it.get("text") or it.get("title") or "").encode()).hexdigest()[:10], str(it.get("text") or it.get("title") or ""), NOW, None) for it in (load("xfeed.json", {}).get("posts") or [])[:400] if isinstance(it, dict)]
+                    src += [("e" + str(it.get("key")), f"{it.get('name')} DefiLlama'da görünüyor ({it.get('cat', '')})", float(it.get("seen") or NOW), it.get("name")) for it in (RJ.get("early", {}).get("list") or [])]
+                    src += [("t" + str(it.get("key")), f"{it.get('name')} token çıkardı" + (f" ${it['sym']}" if it.get("sym") else ""), float(it.get("t") or NOW), it.get("name")) for it in (RJ.get("early", {}).get("tge") or [])]
+                    hits = []
+                    for hid, ti, tt, nm in src:
+                        k2 = "pj:" + hid
+                        if k2 in S["seen"] or NOW - tt > 4 * 86400:
+                            continue
+                        if rx.search(nm or ti) or (hx and hx in ti.lower()):
+                            S["seen"][k2] = NOW
+                            hits.append(ti[:150])
+                    if hits:
+                        fire(t, f"⭐ {w}: " + " · ".join(hits[:3]))
             elif kk == "tr":
                 for th in load("trend.json", {}).get("themes") or []:
                     if (th["id"] == t.get("id") or t.get("id", "") in th["name"].lower()) and th["mom"] >= 2.5 and th["c24"] >= 4 and NOW - last > 48 * 3600:
@@ -212,10 +233,10 @@ def main():
                     S["known"] = names
             elif kk == "radar":
                 RJ = load("radar.json", {})
-                L = [x for x in (RJ.get("early", {}).get("list") or []) if x.get("sc", 0) >= float(t.get("sc") or 6)]
+                L = [x for x in (RJ.get("early", {}).get("list") or []) if x.get("sc", 0) >= float(t.get("sc") or 6) and x.get("ok") is not False]
                 new = [x for x in L if "rd:" + x["key"] not in S["seen"]]
                 # v392: tokensiz haber adayları (tur/testnet/puan) ve radardaki projenin TGE'si
-                N = [x for x in (RJ.get("items") or []) if not x.get("tok") and x.get("sc", 0) >= (5 if x.get("k") == "firsat" else min(float(t.get("sc") or 6), 6))
+                N = [x for x in (RJ.get("items") or []) if not x.get("tok") and x.get("ok") is not False and x.get("sc", 0) >= (5 if x.get("k") == "firsat" else min(float(t.get("sc") or 6), 6))
                      and NOW - x.get("t", 0) < 3 * 86400 and "rn:" + x["id"] not in S["seen"]]
                 T = [x for x in (RJ.get("early", {}).get("tge") or []) if "rt:" + x["key"] not in S["seen"]]
                 msg = []

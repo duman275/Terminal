@@ -18,13 +18,14 @@ const save = () => { V.t = Date.now(); K.save(); clearTimeout(save.tm); save.tm 
 const nm = () => PA.cyraHitap ? PA.cyraHitap(esc) : "";
 const fx = v => v >= 1000 ? PA.num(v, 0) : v >= 1 ? PA.num(v, 2) : PA.num(v, 6);
 const VA = (h, sub) => `<div style="display:flex;gap:8px;align-items:flex-start"><img src="icons/brand/vega-s.jpg" alt="Vega" width="34" height="34" style="border-radius:10px;flex:none;box-shadow:0 0 0 2px color-mix(in srgb,#22d3ee 50%,transparent)"><div style="min-width:0"><b style="color:#22d3ee">Vega</b> <span class="sub">gözcü${sub ? " · " + sub : ""}</span><div>${h}</div></div></div>`;
-const SRV = ["px", "mv", "fd", "fg", "nw", "tr", "rsi", "tara", "liste", "radar", "takvim", "rapor", "gece"];
+const SRV = ["px", "mv", "fd", "fg", "nw", "pj", "tr", "rsi", "tara", "liste", "radar", "takvim", "rapor", "gece"];
 function desc(t) { switch (t.k) {
   case "px": return `${t.c} ${fx(t.v)} $ ${t.op === ">" ? "üstüne çıkınca" : "altına inince"} haber ver`;
   case "mv": return `${t.c} ${t.h} saatte %${t.pct} oynarsa haber ver`;
   case "fd": return `${t.c} fonlaması yıllık %${t.v}'i geçerse haber ver`;
   case "fg": return `korku endeksi ${t.op === "<" ? t.v + " altına inerse" : t.v + " üstüne çıkarsa"} haber ver`;
   case "nw": return `“${t.w}” geçen önemli haber çıkınca haber ver`;
+  case "pj": return `⭐ ${t.w} projesini yakından izle: mainnet, TGE/airdrop, puan/sezon, yatırım turu, testnet, hack haberi ya da radarda/DefiLlama'da görünmesi`;
   case "tr": return `“${t.lab || t.id}” anlatısı ısınırsa haber ver`;
   case "rsi": return `${t.c} ${t.tf} RSI ${t.op === "<" ? t.v + " altına (aşırı satım)" : t.v + " üstüne (aşırı alım)"} gelirse haber ver`;
   case "tara": return `piyasa taraması: Hyperliquid'de 24 sa %${t.pct}+ hareket ya da uç fonlama olursa haber ver`;
@@ -57,6 +58,7 @@ function parse(q, n) { const c = coin(n); n = n + " " + String(q || "").toLocale
   if (/\brsi\b/.test(n) && c) { const tf = /gunluk|1d|1 gun/.test(n) ? "1d" : /4 ?saat|4h/.test(n) ? "4h" : /1 ?saat|1h|saatlik/.test(n) ? "1h" : "4h"; const v = +(n.match(/rsi[^0-9]*(\d{2})/)?.[1] || (/(alt|dus|satim)/.test(n) ? 30 : 70)); return { k: "rsi", c, tf, v, op: v <= 50 ? "<" : ">" }; }
   if (/korku|fear|endeks/.test(n) && /(\d+)/.test(n)) { const v = +n.match(/(\d+)/)[1]; return { k: "fg", op: /(alt|dus|in)/.test(n) ? "<" : ">", v }; }
   if (/fonlama|funding/.test(n) && c) return { k: "fd", c, v: pctOf(n) || 30 };
+  { const m = n.match(/(?:vega\w*\s+)?([a-z0-9][a-z0-9 .]{1,28}?)\s+projesini\s+(?:yakindan\s+|cok iyi\s+)?(?:izle|takip)/); if (m) return { k: "pj", w: m[1].replace(/^(vega\w*|bana|bu)\s+/g, "").trim() }; }
   if (/haber(i|leri)?\s+(cik|gel|dus|olur|varsa|yayin)|haberlerini|haberi izle|haberleri izle|haber takip/.test(n)) { const m = q.match(/[“"']([^”"']{2,40})[”"']/) || n.match(/(?:vega\w*\s+)?(?:gorev ver:?\s*)?([a-z0-9 ]{2,30}?)\s+(?:ile ilgili |hakkinda )?haber/); const w = (m?.[1] || "").replace(/^(vega\w*|gorev ver|bana|bir)\s+/g, "").trim(); if (w && w.length >= 2) return { k: "nw", w }; }
   if (/(trend|anlati)/.test(n)) { const w = n.replace(/.*?(vega\w*|gorev ver:?)\s*/, "").replace(/\s*(anlatisi|anlatisini|trendi|trendini|anlati|trend).*$/, "").trim(); if (w.length >= 3) return { k: "tr", id: w, lab: w }; }
   if (c && pctOf(n) && /(oynar|hareket|duser|yukselir|degisir|sert)/.test(n)) { const h = /(\d+)\s*(saat|sa)\b/.test(n) ? +n.match(/(\d+)\s*(saat|sa)\b/)[1] : 24; return { k: "mv", c, pct: pctOf(n), h: Math.min(72, h) }; }
@@ -68,6 +70,18 @@ function rsi(c, p = 14) { if (c.length < p + 1) return null; let g = 0, l = 0; f
 async function closes(coin, tf) { const ms = { "1h": 36e5, "4h": 144e5, "1d": 864e5 }[tf]; const r = await fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "candleSnapshot", req: { coin, interval: tf, startTime: Date.now() - ms * 120, endTime: Date.now() } }) }); return r.ok ? (await r.json()).map(x => +x.c) : []; }
 const pxOf = async c => { const p = await K.price(c); return p?.px ?? p?.price ?? (typeof p === "number" ? p : null); };
 async function ctxAll() { const [meta, cx] = (await PA.hlCtx("", 60e3)) || []; return (meta?.universe || []).map((u, i) => ({ c: u.name, px: +(cx[i]?.midPx || cx[i]?.markPx), pv: +cx[i]?.prevDayPx, f: +cx[i]?.funding * 24 * 365 * 100, vol: +cx[i]?.dayNtlVlm, dl: u.isDelisted })).filter(x => !x.dl && x.px); }
+/* v394 ⭐ takip edilen proje (radar → "Takip ettiğim projeler"): ad tam kelime olarak (ör. "formation" "information"ı yakalamaz) ya da @X hesabı geçen haber/radar kaydı */
+const PJEV = [[/mainnet|launch(es|ed)? |goes live|is live|now live|açıl/i, "🚀 lansman/mainnet"], [/\btge\b|token generation|airdrop|token launch|\$[A-Z]{2,8}\b/i, "🪂 TGE/airdrop"], [/points?|season|xp\b|leaderboard|campaign/i, "🎯 puan/sezon"],
+  [/raise[sd]?|funding|seed|series [a-d]|backed by|led by|investment/i, "💰 yatırım"], [/testnet|beta|waitlist/i, "🧪 testnet/beta"], [/hack|exploit|drain|rug|scam/i, "⛔ güvenlik"]];
+async function pjHits(t) { const w = String(t.w || "").trim(); if (w.length < 3) return []; const re = new RegExp("(^|[^a-z0-9])" + w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)", "i");
+  const hx = t.x ? "@" + String(t.x).toLowerCase() : null, seen = new Set(t.seen || []), out = [];
+  let rd = null; try { rd = await (await fetch("data/radar.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" })).json(); } catch { }
+  const src = [...(PA.sd?.items || []).map(x => ({ id: "s" + (x.id || x.title), title: x.title || "", t: (x.t || 0) * 1e3 })), ...(rd?.items || []).map(x => ({ id: "r" + x.id, title: x.title || x.name || "", t: (x.t || 0) * 1e3 })),
+    ...(rd?.early?.list || []).map(x => ({ id: "e" + x.key, title: `${x.name} DefiLlama'da görünüyor (${x.cat || ""}${x.tvl ? ", TVL " + PA.bigN(x.tvl) + " $" : ""})`, nm: x.name, t: (x.seen || 0) * 1e3 })),
+    ...(rd?.early?.tge || []).map(x => ({ id: "t" + x.key, title: `${x.name} token çıkardı${x.sym ? " $" + x.sym : ""}: airdrop hakkını kontrol et`, nm: x.name, t: x.t * 1e3 }))];
+  for (const x of src) { if (seen.has(x.id) || Date.now() - x.t > 4 * 864e5) continue; const txt = x.nm || x.title; if (!(re.test(txt) || (hx && x.title.toLowerCase().includes(hx)))) continue;
+    out.push({ ...x, ev: (PJEV.find(([r]) => r.test(x.title)) || [0, x.id[0] === "e" ? "📈 zincirde göründü" : "📰 haber"])[1] }); }
+  return out; }
 async function check() { V.chkAt = Date.now(); if (!V.tasks.length) return; const now = Date.now(); let all = null; const A = async () => all || (all = await ctxAll().catch(() => []));
   for (const t of V.tasks.slice()) { try {
     if (t.exp && now > t.exp) { gone(t); V.tasks = V.tasks.filter(x => x !== t); save(); continue; }
@@ -76,15 +90,16 @@ async function check() { V.chkAt = Date.now(); if (!V.tasks.length) return; cons
     if (t.k === "fd") { const x = (await A()).find(x => x.c === t.c); if (x && Math.abs(x.f) >= t.v && now - (t.f || 0) > 12 * 36e5) fire(t, `${t.c} fonlaması yıllık %${PA.num(x.f, 0)} (${x.f > 0 ? "longlar ödüyor" : "shortlar ödüyor"}).`); }
     if (t.k === "fg") { const v = +(PA.M?.fng?.[0]?.value) || null; if (v && (t.op === "<" ? v <= t.v : v >= t.v) && now - (t.f || 0) > 24 * 36e5) fire(t, `Korku endeksi ${v}.`); }
     if (t.k === "nw") { const x = (PA.sd?.items || []).find(x => (x.imp || 0) >= 5 && now / 1e3 - (x.t || 0) < 3 * 3600 && K.norm(x.title || "").includes(K.norm(t.w)) && !(t.seen || []).includes(x.id || x.title)); if (x) { t.seen = [...(t.seen || []), x.id || x.title].slice(-30); fire(t, `“${PA.trT ? PA.trT(x.title, 160) : x.title}”`); } }
+    if (t.k === "pj" && now - (t.chk || 0) > 10 * 6e4) { t.chk = now; const hits = await pjHits(t); if (hits.length) { t.seen = [...(t.seen || []), ...hits.map(h => h.id)].slice(-60); fire(t, `⭐ ${t.w}: ` + hits.slice(0, 3).map(h => `${h.ev} · “${PA.trT ? PA.trT(h.title, 150) : h.title}”`).join(" · ")); } }
     if (t.k === "tr" && PA.cyraTrend) { const d = await PA.cyraTrend.load(); const th = (d?.themes || []).find(x => x.id === t.id || K.norm(x.name).includes(K.norm(t.id))); if (th && th.mom >= 2.5 && th.c24 >= 4 && now - (t.f || 0) > 48 * 36e5) fire(t, `${th.name} ısınıyor: 24 sa ${th.c24} bahis (normalin ~${PA.num(th.mom, 1)} katı).`); }
     if (t.k === "rsi" && now - (t.chk || 0) > 15 * 6e4) { t.chk = now; const r = rsi(await closes(t.c, t.tf)); if (r != null && (t.op === "<" ? r <= t.v : r >= t.v) && now - (t.f || 0) > 12 * 36e5) fire(t, `${t.c} ${t.tf} RSI ${PA.num(r, 0)}: ${t.op === "<" ? "aşırı satım bölgesinde" : "aşırı alım bölgesinde"}.`); }
     if (t.k === "tara") { const L = (await A()).filter(x => x.vol >= 5e6 && x.pv); const hits = L.map(x => ({ ...x, ch: (x.px / x.pv - 1) * 100 })).filter(x => Math.abs(x.ch) >= t.pct && now - (V.seen["tara:" + x.c] || 0) > 24 * 36e5).sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 4);
       const fh = L.filter(x => Math.abs(x.f) >= 100 && now - (V.seen["taraf:" + x.c] || 0) > 24 * 36e5).slice(0, 2);
       if (hits.length || fh.length) { hits.forEach(x => V.seen["tara:" + x.c] = now); fh.forEach(x => V.seen["taraf:" + x.c] = now); fire(t, [hits.length ? "Büyük hareket: " + hits.map(x => `${x.c} ${x.ch >= 0 ? "+" : "−"}%${PA.num(Math.abs(x.ch), 1)}`).join(", ") : "", fh.length ? "Uç fonlama: " + fh.map(x => `${x.c} yıllık %${PA.num(x.f, 0)}`).join(", ") : ""].filter(Boolean).join(" · ") + "."); } }
     if (t.k === "liste") { const L = (await A()).map(x => x.c); if (L.length > 50) { if (!V.known) { V.known = L; K.save(); } else { const nw = L.filter(c => !V.known.includes(c)); if (nw.length) { V.known = L; fire(t, `Hyperliquid'e yeni listelendi: ${nw.slice(0, 6).join(", ")}.`); } } } }
-    if (t.k === "radar" && now - (t.chk || 0) > 30 * 6e4) { t.chk = now; const r = await (await fetch("data/radar.json?t=" + Math.floor(now / 6e5), { cache: "no-cache" })).json(); const L = (r?.early?.list || []).filter(x => x.sc >= t.sc && !V.seen["rd:" + x.key]);
+    if (t.k === "radar" && now - (t.chk || 0) > 30 * 6e4) { t.chk = now; const r = await (await fetch("data/radar.json?t=" + Math.floor(now / 6e5), { cache: "no-cache" })).json(); const L = (r?.early?.list || []).filter(x => x.sc >= t.sc && x.ok !== false && !V.seen["rd:" + x.key]);
       /* v392: tokensiz (TGE yapmamış) haber adayları ve radardaki projenin TGE'si de */
-      const N = (r?.items || []).filter(x => !x.tok && (x.k === "firsat" ? x.sc >= 5 : x.sc >= Math.min(t.sc, 6)) && now / 1e3 - x.t < 3 * 86400 && !V.seen["rn:" + x.id]);
+      const N = (r?.items || []).filter(x => !x.tok && x.ok !== false && (x.k === "firsat" ? x.sc >= 5 : x.sc >= Math.min(t.sc, 6)) && now / 1e3 - x.t < 3 * 86400 && !V.seen["rn:" + x.id]);
       const T = (r?.early?.tge || []).filter(x => !V.seen["rt:" + x.key]);
       if (V.radarInit && V.radarInit2) { const m = [L.length ? "Yeni erken sinyal (tokensiz): " + L.slice(0, 3).map(x => `${x.name} (${x.stg || "?"} dönem, puan ${x.sc})`).join(", ") : "", N.length ? "Tokensiz airdrop adayı: " + N.slice(0, 3).map(x => `${x.name} (${x.k === "firsat" ? "testnet/puan" : "yatırım turu"}, ${x.stg || "?"} dönem, puan ${x.sc})`).join(", ") : "", T.length ? "TGE yaptı: " + T.slice(0, 3).map(x => `${x.name}${x.sym ? " ($" + x.sym + ")" : ""}`).join(", ") + " · airdrop hakkını kontrol et" : ""].filter(Boolean); if (m.length) fire(t, m.join(" · ") + "."); }
       L.forEach(x => V.seen["rd:" + x.key] = now); N.forEach(x => V.seen["rn:" + x.id] = now); T.forEach(x => V.seen["rt:" + x.key] = now); V.radarInit = V.radarInit2 = 1; K.save(); }
@@ -126,7 +141,7 @@ setTimeout(() => { if (V.radarV >= 1) return; V.radarV = 1; if (V.off) delete V.
   if (r) { r.sc = Math.min(+r.sc || 7, 6); delete r.exp; save(); } else add({ k: "radar", sc: 6 }, "sen"); }, 8e3);
 /* ---- Cyra'nın kendiliğinden verdiği görevler (yönetici Cyra) ---- */
 /* aynı işi tekrar tekrar vermesin: anahtar türe (tr/mv'de konuya) göre; sen silersen bir daha vermez, biten/süresi dolan görevi 24 sa yeniden vermez */
-const akey = t => t.k === "tr" ? "tr:" + t.id : t.k === "mv" || t.k === "fd" || t.k === "rsi" ? t.k + ":" + t.c : t.k === "nw" ? "nw:" + t.w : t.k;
+const akey = t => t.k === "tr" ? "tr:" + t.id : t.k === "mv" || t.k === "fd" || t.k === "rsi" ? t.k + ":" + t.c : t.k === "nw" ? "nw:" + t.w : t.k === "pj" ? "pj:" + String(t.w).toLowerCase() : t.k;
 const gone = t => { if (t.by === "Cyra") { V.gone = V.gone || {}; V.gone[akey(t)] = Date.now(); for (const [k2, v] of Object.entries(V.gone)) if (Date.now() - v > 3 * 864e5) delete V.gone[k2]; } };
 const canGive = t => !(V.off || {})[akey(t)] && !(V.off || {})[/^(tr|mv|fd|rsi|nw)$/.test(t.k) ? "_" : t.k] && Date.now() - ((V.gone || {})[akey(t)] || 0) > 864e5;
 async function cyraAssigns() { const now = Date.now(); if (now - (V.auto || 0) < 6 * 36e5) return; V.auto = now; const off = V.off || {};

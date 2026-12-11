@@ -90,7 +90,7 @@ function capsHtml() { const q = k2n(T.q);
     <p class="sub" style="margin:8px 0 0">Örneğe dokununca sohbette hemen çalışır. Tam liste için sohbette “neler yapabilirsin” de.</p>`; }
 const k2n = t => String(t || "").toLocaleLowerCase("tr").replace(/[ıi̇]/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function aboutHtml() { const k = K();
-  return `   <div class="cytsec cytabout"><img class="cytpimg" src="${esc(k.av())}" alt="Cyra" width="192" height="192" decoding="async"><h3>Kimliğim</h3><p style="margin:0 0 6px"><b>Cyra</b> · Cybernetic'in içinde yaşayan yardımcın.</p><div class="cytid">
+  return `   <div class="cytsec cytabout"><img class="cytpimg" src="${esc(/cyra-3\.jpg/.test(k.av()) ? "icons/brand/cyra-3hd.jpg" : k.av())}" alt="Cyra" width="480" height="480" decoding="async"><h3>Kimliğim</h3><p style="margin:0 0 6px"><b>Cyra</b> · Cybernetic'in içinde yaşayan yardımcın.</p><div class="cytid">
       <div><span class="sub">Burç</span><b>♎ Terazi</b></div><div><span class="sub">Doğum günü</span><b>14 Ekim</b></div><div><span class="sub">Yaş</span><b>${k.ageY()}</b></div><div><span class="sub">Doğduğu yer</span><b>İstanbul</b></div></div>
       <p class="sub" style="margin:6px 0 0">Terazi burcuyum: dengeyi severim, risk ile ödül arasında da.</p></div>
    <div class="cytsec"><h3>Karakterim</h3><p style="margin:0 0 6px">Sıcakkanlı, esprili ve analitik bir arkadaş gibi konuşurum: verilere dayanırım ama kendi görüşümü de söylerim. Moralin bozuksa önce seni dinlerim.</p>

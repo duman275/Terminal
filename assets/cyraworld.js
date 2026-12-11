@@ -60,7 +60,7 @@ async function find(q, opt = {}) {
   await withT(hlIndex(), 10000); try { await withT(PA.loadBist?.(), 6000); } catch { }
   const B = M.bist?.companies || {}, US = (M.markets?.stocks?.us || []), PERPS = M.markets?.perps || [];
   const C = []; const add = (sc, o) => C.push({ sc, ...o });
-  const toks = tokens(q); const al = Object.keys(ALIAS).filter(a => n.includes(a));
+  const toks = tokens(q); const al = Object.keys(ALIAS).filter(a => (" " + n).includes(" " + a));
   for (const a of al) for (const s of ALIAS[a]) toks.push({ n: s.toLowerCase(), up: true, raw: s, alias: a });
   for (const t of toks) { const U = t.n.toUpperCase(); if (U.length < 2 || (U.length < 3 && !t.up)) continue;
     if (U.includes(":")) { const [d, b] = U.split(":"); for (const e of IDX.hl.get(b) || []) if (e.dex.toUpperCase() === d) add(200, { kind: "hl", e }); continue; }

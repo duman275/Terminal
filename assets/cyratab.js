@@ -93,7 +93,7 @@ function aboutHtml() { const k = K();
   return `   <div class="cytsec cytabout"><img class="cytpimg" src="${esc(k.av().replace(/cyra-([345])\.jpg/, "cyra-$1hd.jpg"))}" alt="Cyra" width="480" height="480" decoding="async"><h3>Kimliğim</h3><p style="margin:0 0 6px"><b>Cyra</b> · Cybernetic'in içinde yaşayan yardımcın.</p><div class="cytid">
       <div><span class="sub">Burç</span><b>♎ Terazi</b></div><div><span class="sub">Doğum günü</span><b>14 Ekim</b></div><div><span class="sub">Yaş</span><b>${k.ageY()}</b></div><div><span class="sub">Doğduğu yer</span><b>İstanbul</b></div></div>
       <p class="sub" style="margin:6px 0 0">Terazi burcuyum: dengeyi severim, risk ile ödül arasında da.</p></div>
-   <div class="cytsec cytabout"><img class="cytpimg cytvega" src="icons/brand/vega.jpg" alt="Vega" width="480" height="480" decoding="async"><h3>🦉 Yol arkadaşım: Vega</h3>
+   <div class="cytsec cytabout"><img class="cytpimg cytvega" src="icons/brand/vega.jpg" alt="Vega" width="480" height="480" decoding="async"><h3><img src="icons/brand/vega-s.jpg" class="vgi" alt="Vega"> Yol arkadaşım: Vega</h3>
       <p style="margin:0 0 6px">Küçük turkuaz gözlü bir baykuş. Adını Lyra takımyıldızının en parlak yıldızından aldım; benim adımdaki “ra” da oradan geliyor, yani ikimiz aynı yıldızdanız.</p>
       <p style="margin:0 0 6px">Baykuşlar gece görür: Vega gece nöbetlerimde yanımda durur, piyasanın gece hareketlerini benimle birlikte izler. Bilgeliği temsil eder; acele kararlarda omzuma konup “bir dur, stopun nerede?” der.</p>
       <p class="sub" style="margin:0">Sevdiği şey: sakin, planlı işlemler. Korktuğu şey: stopsuz pozisyon ve gece 3'te FOMO.</p></div>
@@ -130,7 +130,7 @@ function musicHtml() { const k = K(), st = k?.st || {}, M = PA.cyraMusic || {}, 
     <div class="cytsec"><h3>🟢 Spotify</h3><p style="margin:0 0 6px">${spOn ? "Bağlı: şarkılar Spotify uygulamasında arkada çalar, Cybernetic önde kalır." : "Bağlı değil. Bağlarsan şarkı istediğinde Spotify uygulamasında çalar (Premium gerekir)."}</p>
       <div class="cytcoins">${spOn ? run("Mixlerim ve listelerim", "mixlerim") + run("Ne çalıyor?", "ne çalıyor") : `<button class="btn sm" data-cytset>Ayarlar → Müzik</button>`}</div></div>
     <div class="cytsec"><h3>🎧 Winning Circle</h3><div class="cytcoins">${run("Erken Uyarı son bölüm", "erken uyarı dinle")}${run("Tüm Erken Uyarılar", "tüm erken uyarıları dinle")}</div></div>`; }
-/* 🦉 Vega bölmesi: gözcünün görevleri, bulguları, durumu; buradan görev verilir ya da Vega ile konuşulur */
+/* Vega bölmesi: gözcünün görevleri, bulguları, durumu; buradan görev verilir ya da Vega ile konuşulur */
 const VQ = [["☀ Sabah raporu", "vega raporu"], ["🔎 Piyasayı tara", "vega piyasayı tara %12"], ["🆕 Yeni listelemeler", "vega yeni listelemeleri izle"], ["🛰 Radar", "vega radar 7 puan"], ["🌙 Gece nöbeti", "vega gece nöbeti tut"], ["💼 Pozisyonlarım", "vega pozisyonlarımı izle"], ["📅 Takvim", "vega takvimi izle"], ["✨ Yetenekleri", "vega yeteneklerin"], ["💬 Nasılsın?", "vega nasılsın"]];
 function vegaHtml() { const G = PA.cyraVega; if (!G) { setTimeout(() => { const g = document.querySelector("#cytVg"); if (g && PA.cyraVega) g.innerHTML = vegaHtml(); }, 1200); return `<p class="sub">Vega uyanıyor… hu-hu</p>`; } const V = G.V, T = V.tasks || [], ago = t => t ? Math.max(1, Math.round((Date.now() - t) / 6e4)) + " dk önce" : "—";
   const J = V.jobs || [], jRun = J.filter(j => j.s === "run" || j.s === "wait").length, sy = V.sync === "ok" ? "☁ kapalıyken açık" : V.sync === "yok" ? "⚠️ kapalıyken kapalı" : "☁ eşitleniyor";
@@ -166,7 +166,7 @@ function vegaTalkHtml() { const k = K(); if (!k) return ""; const M = k.st.msgs 
   return out.length ? `<div class="cytsec" style="padding-top:4px"><h3>💬 Son konuşma</h3>${out.join("")}</div>` : ""; }
 setInterval(() => { if (document.hidden || PA.curTab?.() !== "cyra") return; const c = $("#cytVgC"); if (!c) return; const h = vegaTalkHtml(); if (c._h !== h) { c._h = h; c.innerHTML = h; } }, 1500);
 function chatCard() { return `<div class="card cytchat"><div id="cytChat"></div>
-    <div class="cytquick">${QUICK.map(([l, q]) => `<button class="btn sm" data-cytq="${esc(q)}">${esc(l)}</button>`).join("")}</div>
+    <div class="cytquick">${QUICK.map(([l, q]) => `<button class="btn sm" data-cytq="${esc(q)}">${l.startsWith("🦉 ") ? '<img src="icons/brand/vega-s.jpg" class="vgi" alt="Vega"> ' + esc(l.slice(3)) : esc(l)}</button>`).join("")}</div>
     <form id="cytForm" class="cytform"><input id="cytIn" autocomplete="off" enterkeyhint="send" placeholder="Cyra'ya yaz…"><button class="btn" type="button" data-cytimg title="Grafik fotoğrafı gönder: Cyra yorumlasın (yazdığın not da gider)" aria-label="Grafik fotoğrafı">📷</button>${SRok ? `<button class="btn" type="button" data-cytmic title="Sesli sor: dokun, söyle; yanıt sesli okunur" aria-label="Sesli sor">🎤</button><button class="btn" type="button" data-cythf title="Sesli sohbet (eller serbest): yanıtlayınca yeniden dinler; bitirmek için “tamam Cyra”" aria-label="Sesli sohbet">🎧</button>` : ""}<button class="btn pri" type="submit" aria-label="Gönder">➤</button></form>
     <div class="sub" id="cytVs">${SRok ? "📷 grafik fotoğrafı · 🎤 tek soru · 🎧 sesli sohbet (bitirmek için “tamam Cyra”). Mikrofon yalnızca dokununca açılır." : "Bu tarayıcı konuşma tanımayı desteklemiyor; yazarak konuşabilir, yanıtları 🔊 ile dinleyebilirsin."}</div></div>`; }
 function draw() { const el = $("#cyraTab"); if (!el) return; const k = K();
@@ -272,6 +272,7 @@ async function sugHtml() { const k = K(), s = k.st, o = [], add = (ic, t, btn) =
   if (!(s.hava?.loc || []).length) add("🌤", "<b>Hava durumu yeri ekli değil.</b> “hava durumu &lt;şehir&gt; ekle” de.", "");
   add("📰", "<b>Haberlerin piyasaya etkisi</b>: son haberleri olay türüne göre yorumlarım.", q("Yorumla", "haberleri yorumla"));
   add("🔮", "<b>Tahmin defterim</b>: 24 saatlik yön tahminlerim ve isabetim.", q("Tahminlerin", "tahminlerin"));
+  add('<img src="icons/brand/vega-s.jpg" class="vgi" alt="Vega">', "<b>Vega ile ben konuşalım</b>: Vega bulduklarını anlatsın, ben yorumlayayım; sen de dinle ya da araya gir.", q("Konuşun", "Cyra ve Vega konuşsun"));
   add("🛠️", "<b>Kendimde gördüğüm eksikler</b> ve geliştirme önerilerim.", q("Göster", "sende ne eksik"));
   return `<div class="cytsec"><h3>💡 Cyra'nın önerileri</h3>${o.join("")}</div>`; }
 
@@ -281,7 +282,7 @@ function send(q, voice) { const k = K(); if (!k || !q) return; k.prime?.(q); k.a
 document.addEventListener("submit", e => { if (e.target.id !== "cytVgVoF") return; e.preventDefault(); const G = PA.cyraVega; if (!G) return; const n = ($("#cytVgVoN")?.value || "").trim().slice(0, 40); if (n) { G.VV.name = n; delete G.VV.fid; delete G.V.voiceErr; K()?.save(); } K()?.ACTS.vgvoice("mode=oto"); });
 document.addEventListener("change", e => { if (e.target.id !== "cytVgVoD") return; const G = PA.cyraVega; if (!G) return; G.VV.dev = e.target.value || ""; K()?.save(); K()?.ACTS.vgvoice("mode=cihaz"); });
 document.addEventListener("submit", e => { if (e.target.id !== "cytVgF") return; e.preventDefault(); const i = $("#cytVgI"), k = K(); let q = (i?.value || "").trim(); if (!q || !k) return; i.value = ""; if (!/^vega/i.test(q)) q = "vega " + q;
-  k.add("u", q); Promise.resolve(k.answer(q)).finally(() => setTimeout(() => { const g = $("#cytVg"); if (g) g.innerHTML = vegaHtml(); }, 500)); PA.toast?.("🦉 Vega'ya iletildi"); });
+  k.add("u", q); Promise.resolve(k.answer(q)).finally(() => setTimeout(() => { const g = $("#cytVg"); if (g) g.innerHTML = vegaHtml(); }, 500)); PA.toast?.("Vega'ya iletildi"); });
 document.addEventListener("submit", e => { if (e.target.id !== "cytForm") return; e.preventDefault(); const i = $("#cytIn"); const q = i.value.trim(); i.value = "";
   const k = K(); const voice = !!k?.vt && (k.HF?.on?.() || (Date.now() - T.vAt < 60e3 && !T.typed)); T.typed = false; send(q, voice); });
 document.addEventListener("input", e => { if (e.target.id === "cytIn" && e.isTrusted) T.typed = true; });

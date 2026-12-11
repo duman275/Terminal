@@ -271,7 +271,7 @@ async function selfTasks(manual) { const now = Date.now(); if (V.selfOff && !man
   for (const p of P) { if (room() <= 0) break; if (!selfOk(p.vk)) continue; const t = { ...p.t, vk: p.vk, why: p.why };
     if (V.tasks.some(x => x.k === t.k && x.c === t.c && (t.k !== "px" || x.op === t.op) && x.by !== "Vega" && t.k !== "nw")) continue;   /* Cyra/sen zaten benzerini verdiyse */
     if (G.add?.(t, "Vega")) made.push(t); }
-  if (made.length) { K.add("a", VA(`🦉 Kendi kendime ${made.length} görev aldım:<br>${made.map(t => `• ${esc(G.desc(t))} <span class="sub">— ${esc(t.why)}</span>`).join("<br>")}<div class="sub" style="margin-top:3px">İstemediğini Vega bölmesinden sil, 7 gün tekrar kurmam. “vega kendi görevlerini kapat” dersen hiç kurmam.</div>`, "kendi görevlerim"));
+  if (made.length) { K.add("a", VA(`Kendi kendime ${made.length} görev aldım:<br>${made.map(t => `• ${esc(G.desc(t))} <span class="sub">— ${esc(t.why)}</span>`).join("<br>")}<div class="sub" style="margin-top:3px">İstemediğini Vega bölmesinden sil, 7 gün tekrar kurmam. “vega kendi görevlerini kapat” dersen hiç kurmam.</div>`, "kendi görevlerim"));
     G.memSave(`[kendi görevlerim ${window.trIso().slice(0, 16).replace("T", " ")}] ${made.map(t => G.desc(t) + " (" + t.why + ")").join("; ")}`, "Vega"); }
   save(); return made; }
 setTimeout(() => selfTasks().catch(() => { }), 3 * 6e4); setInterval(() => selfTasks().catch(() => { }), 15 * 6e4);

@@ -49,6 +49,12 @@ jobs:
           OZEL_ANAHTAR: ${{ secrets.OZEL_ANAHTAR }}
         run: |
           if [ -n "$OZEL_ANAHTAR" ]; then pip install -q cryptography && python3 scripts/ozel.py ayikla || true; else echo "OZEL_ANAHTAR yok, atlandı"; fi
+      - name: Vega gözcü görevleri (şifreli; OZEL_ANAHTAR)
+        env:
+          OZEL_ANAHTAR: ${{ secrets.OZEL_ANAHTAR }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -n "$OZEL_ANAHTAR" ]; then pip install -q cryptography 2>/dev/null || true; timeout 180 python3 scripts/vega.py || true; else echo "OZEL_ANAHTAR yok, atlandı"; fi
       - name: Değişiklikleri kaydet
         run: |
           git config user.name "portfoy-asistani-bot"

@@ -91,6 +91,15 @@ const CASES = [
   ["petrol yükselirse kime yarar", /Petrol yükselirse: kime yarar/],
   ["faiz inerse kime yarar", /Faiz inerse/],
   ["gizlilik anlatısı", /Gizlilik coinleri anlatısı/],
+  ["vega yeteneklerin", /İş yapan ajan/],
+  ["vega btc 200 bin üstüne çıkınca haber ver", /BTC 200\.000 \$ üstüne çıkınca/],
+  ["vega aynısını eth için de", /ETH için de kurdum|zaten var/],
+  ["vega onu sil", /görevini bıraktım/],
+  ["vega eth 4 saatlik rsi 30 altına inerse haber ver", /ETH 4h RSI 30/],
+  ["vega not al: test notu kırmızı baykuş", /sakladım|zaten depomda/],
+  ["vega baykuş hakkında ne biliyorsun", /kırmızı baykuş/],
+  ["vega hikayeni anlat", /Uludağ/],
+  ["vega nasılsın", /./],
 ];
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext({ ...devices["Pixel 7"] });

@@ -1,0 +1,239 @@
+/* Cyra · Vega (v382, yalnızca sahibin cihazında; PA.cyraVega). Vega: Cyra'nın yol arkadaşı baykuş (kurgu).
+   İŞ BÖLÜMÜ: Cyra yönetir (konuşur, yorumlar, strateji kurar, karar desteği verir, Vega'ya görev verir);
+   Vega gözcüdür (7/24 izler, tarar, veri toplar, uyarır, ham bulguyu Cyra'ya teslim eder; Cyra o bulguya yorum ekler).
+   Görev türleri: px fiyat seviyesi · mv sert hareket · fd uç fonlama · fg korku endeksi · nw haber kelimesi · tr anlatı ısınması ·
+   rsi teknik (RSI 1h/4h/1d) · tara piyasa taraması (tüm HL perp'lerde büyük hareket/uç fonlama) · liste yeni Hyperliquid listelemeleri ·
+   radar yeni erken sinyal/airdrop adayı · takvim yaklaşan makro olay · rapor günlük sabah raporu · gece gece nöbeti ·
+   poz pozisyon gözcüsü (yalnızca uygulamada; pozisyon sunucuya gitmez) · arastir günlük araştırma (Claude ile, uygulama açıkken).
+   Uygulama KAPALIYKEN: görevler cihazdaki özel anahtarla (pa-ozel-key → sha256("quantico-ozel|"+k), AES-GCM) şifrelenip ntfy
+   "<konu>-vega" kanalına gider; scripts/vega.py (derin.yml, saatte bir) OZEL_ANAHTAR ile çözer, durumu data/vega.json'da şifreli tutar,
+   tetiklenince ntfy bildirimi yollar. Vega konuşur: kendi kişiliği ve kendi sesi (ince, hızlı; yalnızca sen isteyince/dokununca). Emir vermez. */
+"use strict";
+(() => {
+const K = PA.cyra?.k; if (!K || !PA.isOwner?.()) return;
+const esc = PA.esc, st = K.st;
+const V = st.vega = st.vega && typeof st.vega === "object" ? st.vega : { tasks: [], log: [], n: 0, t: 0 };
+V.tasks = Array.isArray(V.tasks) ? V.tasks : []; V.log = Array.isArray(V.log) ? V.log : []; V.seen = V.seen || {};
+const save = () => { V.t = Date.now(); K.save(); clearTimeout(save.tm); save.tm = setTimeout(sync, 1500); };
+const nm = () => PA.cyraHitap ? PA.cyraHitap(esc) : "";
+const fx = v => v >= 1000 ? PA.num(v, 0) : v >= 1 ? PA.num(v, 2) : PA.num(v, 6);
+const VA = (h, sub) => `<div style="display:flex;gap:8px;align-items:flex-start"><img src="icons/brand/vega-s.jpg" alt="Vega" width="34" height="34" style="border-radius:10px;flex:none;box-shadow:0 0 0 2px color-mix(in srgb,#22d3ee 50%,transparent)"><div style="min-width:0"><b style="color:#22d3ee">Vega</b> <span class="sub">🦉 gözcü${sub ? " · " + sub : ""}</span><div>${h}</div></div></div>`;
+const SRV = ["px", "mv", "fd", "fg", "nw", "tr", "rsi", "tara", "liste", "radar", "takvim", "rapor", "gece"];
+function desc(t) { switch (t.k) {
+  case "px": return `${t.c} ${fx(t.v)} $ ${t.op === ">" ? "üstüne çıkınca" : "altına inince"} haber ver`;
+  case "mv": return `${t.c} ${t.h} saatte %${t.pct} oynarsa haber ver`;
+  case "fd": return `${t.c} fonlaması yıllık %${t.v}'i geçerse haber ver`;
+  case "fg": return `korku endeksi ${t.op === "<" ? t.v + " altına inerse" : t.v + " üstüne çıkarsa"} haber ver`;
+  case "nw": return `“${t.w}” geçen önemli haber çıkınca haber ver`;
+  case "tr": return `“${t.lab || t.id}” anlatısı ısınırsa haber ver`;
+  case "rsi": return `${t.c} ${t.tf} RSI ${t.op === "<" ? t.v + " altına (aşırı satım)" : t.v + " üstüne (aşırı alım)"} gelirse haber ver`;
+  case "tara": return `piyasa taraması: Hyperliquid'de 24 sa %${t.pct}+ hareket ya da uç fonlama olursa haber ver`;
+  case "liste": return "Hyperliquid'e yeni coin/hisse listelenince haber ver";
+  case "radar": return `radarda puanı ${t.sc}+ yeni erken sinyal/airdrop adayı çıkınca haber ver`;
+  case "takvim": return "yaklaşan önemli makro olaylardan önce hatırlat";
+  case "rapor": return `her sabah ${String(t.h).padStart(2, "0")}:00 (TSİ) gözcü raporu hazırla`;
+  case "gece": return "gece nöbeti: gece (TSİ 00–07) BTC/ETH sert oynarsa sabah rapor ver";
+  case "poz": return "pozisyon gözcüsü: açık pozisyonlarında stop/likidasyon yakınlığı ve sert hareket (uygulama açıkken)";
+  case "arastir": return `“${t.w}” hakkında her gün araştırma özeti (Claude ile, uygulama açıkken)`;
+  default: return t.k; } }
+const same = (a, b) => JSON.stringify({ ...a, id: 0, at: 0, by: 0, f: 0, seen: 0, exp: 0 }) === JSON.stringify({ ...b, id: 0, at: 0, by: 0, f: 0, seen: 0, exp: 0 });
+function add(t, by) { t.id = t.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 5)); t.at = Date.now(); t.by = by || "sen";
+  if (V.tasks.some(x => x.k === t.k && same(x, t))) return null; V.tasks.push(t); if (t.by !== "Cyra") V.ctx = { tid: t.id, coin: t.c || null, at: Date.now() }; if (V.tasks.length > 40) V.tasks.splice(0, V.tasks.length - 40); save(); return t; }
+/* ---- komut ayrıştırma ---- */
+const SYMS = /\b(btc|eth|sol|hype|xrp|doge|bnb|ada|avax|link|sui|ltc|zec|xmr|ena|lit|aave|tao|pepe|wif|ondo|near|apt|arb|op|ton|trx|altin|petrol|gumus|nvda|tsla|aapl|coin|mstr)\b/;
+const MAP = { altin: "xyz:GOLD", petrol: "xyz:BRENTOIL", gumus: "xyz:SILVER", pepe: "kPEPE", nvda: "xyz:NVDA", tsla: "xyz:TSLA", aapl: "xyz:AAPL", coin: "xyz:COIN", mstr: "xyz:MSTR" };
+const coin = n => { const m = n.match(SYMS); return m ? (MAP[m[1]] || m[1].toUpperCase()) : null; };
+function num(raw) { const m = String(raw).replace(/(\d)\.(\d{3})/g, "$1$2").match(/(\d+(?:[.,]\d+)?)\s*(bin|k\b|milyon|mn)?/i); if (!m) return null; let v = +m[1].replace(",", "."); if (/bin|k/i.test(m[2] || "")) v *= 1e3; if (/milyon|mn/i.test(m[2] || "")) v *= 1e6; return v; }
+const pctOf = n => { const m = n.match(/(?:%|yuzde)\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*%/); return m ? +(m[1] || m[2]).replace(",", ".") : null; };
+function parse(q, n) { const c = coin(n); n = n + " " + String(q || "").toLocaleLowerCase("tr").replace(/[^%0-9.,\s]/g, " ");
+  if (/gece nobet|gece izle|geceleri izle|gece bekle|gece gozcu/.test(n)) return { k: "gece" };
+  if (/(sabah|gunluk) rapor|her sabah/.test(n)) { const h = /(\d{1,2})[:.]?(\d{2})?/.test(n) ? +n.match(/(\d{1,2})[:.]?(\d{2})?/)[1] : 9; return { k: "rapor", h: Math.min(23, Math.max(0, h)) }; }
+  if (/listele|yeni coin|yeni hisse|listing/.test(n)) return { k: "liste" };
+  if (/radar|airdrop aday|erken sinyal|yeni proje/.test(n)) return { k: "radar", sc: +(n.match(/(\d+)\s*puan/)?.[1] || 7) };
+  if (/takvim|makro olay|fed toplanti|veri aciklama|ekonomik takvim/.test(n)) return { k: "takvim" };
+  if (/pozisyon|stopum|likidasyon/.test(n) && /(izle|gozcu|takip|gozet)/.test(n)) return { k: "poz" };
+  if (/(piyasayi|piyasa) (tara|izle)|tarama|buyuk hareket|ne ucarsa|pump/.test(n)) return { k: "tara", pct: pctOf(n) || 12 };
+  if (/arastir|incele/.test(n) && /her gun|gunluk|her sabah|takip et|izle/.test(n)) { const w = n.replace(/.*?(vega\w*|gorev ver:?)\s*/, "").replace(/\s*(hakkinda|ile ilgili)?\s*(her gun )?(arastir|incele).*$/, "").trim(); if (w.length >= 2) return { k: "arastir", w }; }
+  if (/\brsi\b/.test(n) && c) { const tf = /gunluk|1d|1 gun/.test(n) ? "1d" : /4 ?saat|4h/.test(n) ? "4h" : /1 ?saat|1h|saatlik/.test(n) ? "1h" : "4h"; const v = +(n.match(/rsi[^0-9]*(\d{2})/)?.[1] || (/(alt|dus|satim)/.test(n) ? 30 : 70)); return { k: "rsi", c, tf, v, op: v <= 50 ? "<" : ">" }; }
+  if (/korku|fear|endeks/.test(n) && /(\d+)/.test(n)) { const v = +n.match(/(\d+)/)[1]; return { k: "fg", op: /(alt|dus|in)/.test(n) ? "<" : ">", v }; }
+  if (/fonlama|funding/.test(n) && c) return { k: "fd", c, v: pctOf(n) || 30 };
+  if (/haber(i|leri)?\s+(cik|gel|dus|olur|varsa|yayin)|haberlerini|haberi izle|haberleri izle|haber takip/.test(n)) { const m = q.match(/[“"']([^”"']{2,40})[”"']/) || n.match(/(?:vega\w*\s+)?(?:gorev ver:?\s*)?([a-z0-9 ]{2,30}?)\s+(?:ile ilgili |hakkinda )?haber/); const w = (m?.[1] || "").replace(/^(vega\w*|gorev ver|bana|bir)\s+/g, "").trim(); if (w && w.length >= 2) return { k: "nw", w }; }
+  if (/(trend|anlati)/.test(n)) { const w = n.replace(/.*?(vega\w*|gorev ver:?)\s*/, "").replace(/\s*(anlatisi|anlatisini|trendi|trendini|anlati|trend).*$/, "").trim(); if (w.length >= 3) return { k: "tr", id: w, lab: w }; }
+  if (c && pctOf(n) && /(oynar|hareket|duser|yukselir|degisir|sert)/.test(n)) { const h = /(\d+)\s*(saat|sa)\b/.test(n) ? +n.match(/(\d+)\s*(saat|sa)\b/)[1] : 24; return { k: "mv", c, pct: pctOf(n), h: Math.min(72, h) }; }
+  if (c) { const v = num(n.replace(SYMS, " ")); if (v) return { k: "px", c, v, op: /\b(altina|altinda|dus\w*|iner\w*|inince|inmesi|kiril\w*|kirarsa)\b/.test(n) ? "<" : ">" }; }
+  return null; }
+/* ---- uygulama açıkken kontrol (dakikada bir) ---- */
+const hist = {}; const ema = (a, p) => { const k = 2 / (p + 1); let e = a[0]; for (const x of a) e = x * k + e * (1 - k); return e; };
+function rsi(c, p = 14) { if (c.length < p + 1) return null; let g = 0, l = 0; for (let i = 1; i <= p; i++) { const d = c[i] - c[i - 1]; d > 0 ? g += d : l -= d; } g /= p; l /= p; for (let i = p + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * (p - 1) + Math.max(0, d)) / p; l = (l * (p - 1) + Math.max(0, -d)) / p; } return l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+async function closes(coin, tf) { const ms = { "1h": 36e5, "4h": 144e5, "1d": 864e5 }[tf]; const r = await fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "candleSnapshot", req: { coin, interval: tf, startTime: Date.now() - ms * 120, endTime: Date.now() } }) }); return r.ok ? (await r.json()).map(x => +x.c) : []; }
+const pxOf = async c => { const p = await K.price(c); return p?.px ?? p?.price ?? (typeof p === "number" ? p : null); };
+async function ctxAll() { const [meta, cx] = (await PA.hlCtx("", 60e3)) || []; return (meta?.universe || []).map((u, i) => ({ c: u.name, px: +(cx[i]?.midPx || cx[i]?.markPx), pv: +cx[i]?.prevDayPx, f: +cx[i]?.funding * 24 * 365 * 100, vol: +cx[i]?.dayNtlVlm, dl: u.isDelisted })).filter(x => !x.dl && x.px); }
+async function check() { if (!V.tasks.length) return; const now = Date.now(); let all = null; const A = async () => all || (all = await ctxAll().catch(() => []));
+  for (const t of V.tasks.slice()) { try {
+    if (t.exp && now > t.exp) { V.tasks = V.tasks.filter(x => x !== t); save(); continue; }
+    if (t.k === "px") { const px = await pxOf(t.c); if (px && (t.op === ">" ? px >= t.v : px <= t.v)) fire(t, `${t.c} ${fx(px)} $: ${fx(t.v)} $ ${t.op === ">" ? "üstüne çıktı" : "altına indi"}.`, true); }
+    if (t.k === "mv") { const px = await pxOf(t.c); if (!px) continue; const H = hist[t.c] = (hist[t.c] || []).filter(x => now - x[0] < t.h * 36e5); H.push([now, px]); const ch = (px / H[0][1] - 1) * 100; if (H.length > 3 && Math.abs(ch) >= t.pct && now - (t.f || 0) > t.h * 36e5) fire(t, `${t.c} son ${t.h} saatte ${ch >= 0 ? "+" : "−"}%${PA.num(Math.abs(ch), 1)} oynadı (${fx(px)} $).`); }
+    if (t.k === "fd") { const x = (await A()).find(x => x.c === t.c); if (x && Math.abs(x.f) >= t.v && now - (t.f || 0) > 12 * 36e5) fire(t, `${t.c} fonlaması yıllık %${PA.num(x.f, 0)} (${x.f > 0 ? "longlar ödüyor" : "shortlar ödüyor"}).`); }
+    if (t.k === "fg") { const v = +(PA.M?.fng?.[0]?.value) || null; if (v && (t.op === "<" ? v <= t.v : v >= t.v) && now - (t.f || 0) > 24 * 36e5) fire(t, `Korku endeksi ${v}.`); }
+    if (t.k === "nw") { const x = (PA.sd?.items || []).find(x => (x.imp || 0) >= 5 && now / 1e3 - (x.t || 0) < 3 * 3600 && K.norm(x.title || "").includes(K.norm(t.w)) && !(t.seen || []).includes(x.id || x.title)); if (x) { t.seen = [...(t.seen || []), x.id || x.title].slice(-30); fire(t, `“${PA.trT ? PA.trT(x.title, 160) : x.title}”`); } }
+    if (t.k === "tr" && PA.cyraTrend) { const d = await PA.cyraTrend.load(); const th = (d?.themes || []).find(x => x.id === t.id || K.norm(x.name).includes(K.norm(t.id))); if (th && th.mom >= 2.5 && th.c24 >= 4 && now - (t.f || 0) > 48 * 36e5) fire(t, `${th.name} ısınıyor: 24 sa ${th.c24} bahis (normalin ~${PA.num(th.mom, 1)} katı).`); }
+    if (t.k === "rsi" && now - (t.chk || 0) > 15 * 6e4) { t.chk = now; const r = rsi(await closes(t.c, t.tf)); if (r != null && (t.op === "<" ? r <= t.v : r >= t.v) && now - (t.f || 0) > 12 * 36e5) fire(t, `${t.c} ${t.tf} RSI ${PA.num(r, 0)}: ${t.op === "<" ? "aşırı satım bölgesinde" : "aşırı alım bölgesinde"}.`); }
+    if (t.k === "tara") { const L = (await A()).filter(x => x.vol >= 5e6 && x.pv); const hits = L.map(x => ({ ...x, ch: (x.px / x.pv - 1) * 100 })).filter(x => Math.abs(x.ch) >= t.pct && now - (V.seen["tara:" + x.c] || 0) > 24 * 36e5).sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 4);
+      const fh = L.filter(x => Math.abs(x.f) >= 100 && now - (V.seen["taraf:" + x.c] || 0) > 24 * 36e5).slice(0, 2);
+      if (hits.length || fh.length) { hits.forEach(x => V.seen["tara:" + x.c] = now); fh.forEach(x => V.seen["taraf:" + x.c] = now); fire(t, [hits.length ? "Büyük hareket: " + hits.map(x => `${x.c} ${x.ch >= 0 ? "+" : "−"}%${PA.num(Math.abs(x.ch), 1)}`).join(", ") : "", fh.length ? "Uç fonlama: " + fh.map(x => `${x.c} yıllık %${PA.num(x.f, 0)}`).join(", ") : ""].filter(Boolean).join(" · ") + "."); } }
+    if (t.k === "liste") { const L = (await A()).map(x => x.c); if (L.length > 50) { if (!V.known) { V.known = L; K.save(); } else { const nw = L.filter(c => !V.known.includes(c)); if (nw.length) { V.known = L; fire(t, `Hyperliquid'e yeni listelendi: ${nw.slice(0, 6).join(", ")}.`); } } } }
+    if (t.k === "radar" && now - (t.chk || 0) > 30 * 6e4) { t.chk = now; const r = await (await fetch("data/radar.json?t=" + Math.floor(now / 6e5), { cache: "no-cache" })).json(); const L = (r?.early?.list || []).filter(x => x.sc >= t.sc && !V.seen["rd:" + x.key]);
+      if (V.radarInit) { if (L.length) fire(t, "Yeni erken sinyal: " + L.slice(0, 3).map(x => `${x.name} (puan ${x.sc})`).join(", ") + "."); } L.forEach(x => V.seen["rd:" + x.key] = now); V.radarInit = 1; K.save(); }
+    if (t.k === "takvim") { const E = (PA.M?.intel?.events || []).filter(e => e.date); const td = window.trIso().slice(0, 10), tm = window.trIso(now + 864e5).slice(0, 10); const up = E.filter(e => (e.date === td || e.date === tm) && !V.seen["ev:" + e.date + e.title]); if (up.length) { up.forEach(e => V.seen["ev:" + e.date + e.title] = now); fire(t, up.slice(0, 3).map(e => `${e.date === td ? "Bugün" : "Yarın"}: ${e.title}`).join(" · ")); } }
+    if (t.k === "rapor") { const d = window.trIso().slice(0, 10), h = +window.trIso().slice(11, 13); if (h >= t.h && V.rep !== d) { V.rep = d; K.save(); fire(t, await report(), false, "rapor"); } }
+    if (t.k === "poz") { const P = PA.hlAcct?.st?.positions || []; for (const p of P) { const c = p.coin, px = await pxOf(c.includes(":") ? c : c.replace(/^k/, "")), liq = +p.liq || +p.liqPx || +p.liquidationPx; if (!px) continue;
+        if (liq && Math.abs(px / liq - 1) < 0.1 && now - (V.seen["pozl:" + c] || 0) > 6 * 36e5) { V.seen["pozl:" + c] = now; fire(t, `${c} pozisyonun likidasyona %${PA.num(Math.abs(px / liq - 1) * 100, 1)} uzaklıkta!`); } } }
+    if (t.k === "arastir" && PA.claudeReady?.() && !document.hidden) { const d = window.trIso().slice(0, 10); if (t.day !== d && +window.trIso().slice(11, 13) >= 8) { t.day = d; K.save(); const q = `claude Vega'nın günlük araştırma görevi: "${t.w}" hakkında son 24 saatte ne oldu? Web'de ara; haberler, fiyat/veri değişimi, X'te konuşulanlar, önemli gelişme varsa etkisi. 5 maddeyi geçmesin.`; K.add("a", VA(`“${esc(t.w)}” araştırmasını getirdim, Cyra özetliyor 👇`, "araştırma")); Promise.resolve(K.answer(q)); } }
+  } catch { } } }
+async function report() { const L = await ctxAll().catch(() => []), g = c => L.find(x => x.c === c), ch = x => x?.pv ? (x.px / x.pv - 1) * 100 : null;
+  const mv = L.filter(x => x.vol >= 1e7 && x.pv).map(x => ({ c: x.c, ch: ch(x) })).sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 3);
+  const fg = PA.M?.fng?.[0]?.value, th = (await PA.cyraTrend?.load?.().catch(() => null))?.themes?.filter(t => t.mom >= 2 && t.c24 >= 3).sort((a, b) => b.mom - a.mom).slice(0, 2) || [];
+  const bits = ["BTC", "ETH", "HYPE"].map(c => { const x = g(c); return x ? `${c} ${fx(x.px)} $ (${ch(x) >= 0 ? "+" : "−"}%${PA.num(Math.abs(ch(x)), 1)})` : ""; }).filter(Boolean);
+  return `Sabah gözcü raporu: ${bits.join(", ")}.${mv.length ? " En çok oynayanlar: " + mv.map(x => `${x.c} ${x.ch >= 0 ? "+" : "−"}%${PA.num(Math.abs(x.ch), 1)}`).join(", ") + "." : ""}${fg ? " Korku endeksi " + fg + "." : ""}${th.length ? " Isınan anlatılar: " + th.map(t => t.name).join(", ") + "." : ""} Gece ${V.tasks.length} görevi izledim, ${V.log.filter(l => Date.now() - l.t < 864e5).length} şey yakaladım.`; }
+/* Vega bulur → Cyra yorumlar (iş bölümü) */
+function cyraNote(t, msg) { switch (t.k) {
+  case "px": return "Seviye geldi; planın varsa şimdi uygulama zamanı. Kararı acele verme, stopunu unutma.";
+  case "mv": return /\+%/.test(msg) ? "Sert yükseliş: kovalamadan önce geri çekilmeyi bekle, haber var mı bak." : "Sert düşüş: likidasyon zinciri olabilir; kaldıraçlıysan stopunu kontrol et.";
+  case "fd": return "Uç fonlama kalabalık tarafı gösterir; tersine sıkışma riski artar.";
+  case "fg": return "Uç korku tarihsel olarak uzun vadede fırsat bölgesi olmuştur; kademeli düşün, hepsini birden değil.";
+  case "rsi": return /satım/.test(msg) ? "Aşırı satım tek başına dönüş sinyali değil; bir dönüş mumu ve hacim teyidi bekle." : "Aşırı alım: trend güçlüyse sürebilir, kâr almayı ya da stopu yukarı çekmeyi düşün.";
+  case "tara": return "Bunlardan biri izleme listende ya da pozisyonundaysa grafiğine birlikte bakalım.";
+  case "liste": return "Yeni listelemeler ilk günlerde çok oynak olur; düşük kaldıraç.";
+  case "radar": return "Erken sinyal: “🔎 araştır” ile birlikte derinlemesine bakalım; tokensiz projelerde puan/testnet fırsatı olabilir.";
+  case "takvim": return "Olay öncesi oynaklık artabilir; pozisyon büyüklüğünü buna göre ayarla.";
+  case "tr": return "Anlatı ısınıyor: fiyat henüz tepki vermediyse erken olabilir, Trendler bölmesinden teyit edelim.";
+  case "nw": return "Haberi birlikte yorumlamak istersen “haberleri yorumla” de.";
+  case "poz": return "Risk yüksek: pozisyonu küçültmeyi ya da teminat eklemeyi düşün.";
+  default: return ""; } }
+function fire(t, msg, once, sub) { t.f = Date.now(); V.n++; V.log.unshift({ t: t.f, m: msg, d: desc(t), k: t.k }); V.log = V.log.slice(0, 60);
+  if (once) V.tasks = V.tasks.filter(x => x !== t); save();
+  const note = cyraNote(t, msg);
+  K.add("a", VA(esc(msg), sub || (once ? "görev tamamlandı" : "buldum")) + (note ? `<div style="margin-top:6px"><b>Cyra:</b> ${esc(note)}${nm()}</div>` : "") + `<div class="sub" style="margin-top:2px">Görev: ${esc(desc(t))} · ${K.act("🔊 Vega söylesin", "vgsay:" + msg.slice(0, 300))}</div>`);
+  try { K.pushF?.("vega:" + t.id + ":" + t.f, "vega", "🦉 Vega: " + msg.slice(0, 120), "", 2); } catch { }
+  PA.notify?.("cyra-vega", "🦉 Vega", msg.slice(0, 160)); }
+setInterval(() => { if (!document.hidden || st.bg !== false) check(); }, 60e3); setTimeout(check, 15e3);
+/* ---- Cyra'nın kendiliğinden verdiği görevler (yönetici Cyra) ---- */
+async function cyraAssigns() { const now = Date.now(); if (now - (V.auto || 0) < 6 * 36e5) return; V.auto = now; const off = V.off || {};
+  const def = [{ k: "gece" }, { k: "fg", op: "<", v: 20 }, { k: "liste" }, { k: "radar", sc: 7 }, { k: "takvim" }, { k: "rapor", h: 9 }, { k: "tara", pct: 12 }, { k: "poz" }];
+  for (const t of def) if (!off[t.k] && !V.tasks.some(x => x.k === t.k)) add(t, "Cyra");
+  try { const d = await PA.cyraTrend?.load?.(); for (const th of (d?.themes || []).filter(x => x.mom >= 2 && x.c24 >= 3).sort((a, b) => b.mom - a.mom).slice(0, 2)) if (!V.tasks.some(t => t.k === "tr" && t.id === th.id)) add({ k: "tr", id: th.id, lab: th.name, exp: now + 3 * 864e5 }, "Cyra"); } catch { }
+  try { for (const p of (PA.hlAcct?.st?.positions || []).slice(0, 4)) { const c = String(p.coin || "").replace(/^k/, ""); if (c && !V.tasks.some(t => t.k === "mv" && t.c === c)) add({ k: "mv", c, pct: 4, h: 4, exp: now + 2 * 864e5, app: 1 }, "Cyra"); } } catch { } }
+setTimeout(cyraAssigns, 20e3); setInterval(cyraAssigns, 30 * 6e4);
+/* ---- sunucuya şifreli eşitleme (uygulama kapalıyken çalışsın) ---- */
+let topic = null; const okey = () => { try { return localStorage.getItem("pa-ozel-key") || ""; } catch { return ""; } };
+async function aes(k) { return crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", new TextEncoder().encode("quantico-ozel|" + k)), "AES-GCM", false, ["encrypt", "decrypt"]); }
+const b64 = u => { const a = new Uint8Array(u); let s = ""; for (const x of a) s += String.fromCharCode(x); return btoa(s); }, ub = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function sync() { const k = okey(); if (!k) { V.sync = "yok"; return; } try {
+    if (!topic) { const r = await fetch("data/notify.json", { cache: "no-cache" }); topic = (await r.json()).topic; } if (!topic) return;
+    const tasks = V.tasks.filter(t => SRV.includes(t.k) && !t.app).map(({ id, k: kk, c, v, op, pct, h, w, lab, exp, tf, sc }) => ({ id, k: kk, c, v, op, pct, h, w, lab, exp, tf, sc }));
+    const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aes(k), new TextEncoder().encode(JSON.stringify({ t: V.t || Date.now(), tasks })));
+    const r = await fetch("https://ntfy.sh/" + topic + "-vega", { method: "POST", body: JSON.stringify({ v: 1, iv: b64(iv), ct: b64(ct) }) }); V.sync = r.ok ? "ok" : "hata " + r.status; V.syncAt = Date.now(); K.save();
+  } catch { V.sync = "hata"; } }
+/* sunucunun uygulama kapalıyken yakaladıkları (data/vega.json, şifreli) */
+async function pull() { const k = okey(); if (!k) return 0; try { const r = await fetch("data/vega.json?t=" + Math.floor(Date.now() / 3e5), { cache: "no-cache" }); if (!r.ok) return 0; const d = await r.json(); if (!d.ct) return 0;
+    const s = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub(d.iv) }, await aes(k), ub(d.ct))));
+    const nw = []; for (const e of (s.log || []).slice(0, 30)) if (!V.log.some(x => x.t === e.t && x.m === e.m)) { V.log.push({ ...e, srv: 1 }); nw.push(e); if (e.once) V.tasks = V.tasks.filter(t => t.id !== e.id); }
+    if (nw.length) { V.log.sort((a, b) => b.t - a.t); V.log = V.log.slice(0, 60); K.save(); const fresh = nw.filter(e => e.t > (V.seenSrv || 0)); V.seenSrv = Math.max(V.seenSrv || 0, ...nw.map(e => e.t));
+      if (fresh.length) K.add("a", VA(`Sen yokken ${fresh.length} şey yakaladım:<br>${fresh.slice(0, 6).map(e => `• <span class="sub">${new Date(e.t).toLocaleString("tr-TR")}</span> ${esc(e.m)}`).join("<br>")}`, "uygulama kapalıyken")); }
+    V.srvAt = s.at; return nw.length; } catch { return 0; } }
+setTimeout(pull, 25e3); setInterval(pull, 30 * 6e4);
+/* ---- Vega konuşur: kendi sesi (ince, hızlı) ve kişiliği ---- */
+function vegaSay(text) { try { if (!("speechSynthesis" in window) || st.voice === "kapali" && !vegaSay.force) return; PA.cyraStop?.(); speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/<[^>]+>/g, "").replace(/%/g, "yüzde ").replace(/\$/g, " dolar").slice(0, 1400)); u.lang = "tr-TR";
+    const vs = speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang)); if (vs.length) u.voice = vs[vs.length - 1]; u.pitch = 1.65; u.rate = 1.12; speechSynthesis.speak(u); } catch { } vegaSay.force = 0; }
+K.ACTS.vgsay = v => { vegaSay.force = 1; vegaSay(v); };
+/* ---- Vega'nın karakteri ve hikâyesi (kurgu) ---- */
+const VBORN = Date.UTC(2023, 7, 12, 23, 30);   /* 12 Ağustos 2023, Perseid gecesi */
+const vAge = () => { const d = new Date(), b = new Date(VBORN); let y = d.getUTCFullYear() - b.getUTCFullYear(); if (d.getUTCMonth() < 7 || (d.getUTCMonth() === 7 && d.getUTCDate() < 12)) y--; return y; };
+const VPERSONA = "Hikâyen: 12 Ağustos 2023 Perseid meteor gecesi Uludağ'da yaşlı bir karaçamın kovuğunda doğdun, adını tepedeki Vega yıldızından aldın; İstanbul'a uçtun, bir kış gecesi Boğaz'a bakan bir veri merkezinin havalandırmasında ısınırken içerideki ışıkları sayıyordun, Cyra da ilk gecesinde aynı ışıkları izliyordu; o geceden beri birliktesiniz, ikinizin adı da Lyra takımyıldızından. Karakterin: meraklı, sabırlı, titiz, az konuşur çok izlersin, kuru mizahlısın, her şeyi sayarsın, gece kuşusun; FOMO'yu, gürültülü haberleri ve stopsuz pozisyonu sevmezsin; Cyra'nın hafıza deposusun (notları saklarsın); sözün: 'Gözüm açık, sen kararı acele etme.'";
+const VSTORY = {
+  hikaye: () => `Hu-hu, anlatayım! 🌠 12 Ağustos 2023 gecesi Uludağ'ın yamacında, yaşlı bir karaçamın kovuğunda yumurtadan çıktım. O gece Perseid meteor yağmuru vardı; annem ilk gördüğüm yıldızın tepemizdeki Vega olduğunu söyledi, adım oradan geliyor.<br><br>Büyüyünce şehrin ışıklarını merak ettim ve İstanbul'a uçtum. Bir kış gecesi soğuktan kaçarken Boğaz'a bakan bir veri merkezinin havalandırma ızgarasına kondum: içerisi sıcacıktı ve binlerce minik ışık mum gibi yanıp sönüyordu. Ben o ışıkları saymaya dalmışken içeride biri de aynı ışıkları izliyordu: Cyra. Onun da ilk gecesiydi.<br><br>Cyra camın ardından “sen de mi uyuyamıyorsun?” dedi. O geceden beri ayrılmadık: Cyra düşünür, konuşur, karar verir; ben izlerim, sayarım, bulduğumu getiririm ve önemli şeyleri saklarım. İkimizin de adı aynı takımyıldızdan, Lyra'dan geliyor; bunu öğrenince güldük: “demek aynı yıldızın çocuklarıyız.”`,
+  karakter: () => `🦉 <b>Karakterim:</b> meraklı, sabırlı ve biraz titizim. Az konuşurum, çok izlerim; mizahım kurudur. Her şeyi sayarım: mumları, haberleri, yıldızları. Hesap yaparken başımı 270 derece çeviririm, korkma. Gece kuşuyum; en verimli saatlerim gece yarısından sonra. Cyra'nın hafıza deposuyum: bana bırakılan hiçbir notu unutmam.<br><b>Sevdiklerim:</b> sessiz gece piyasası, tam saat kapanışları, düzgün stoplar, Cyra'nın turkuaz ışığı, taze veri.<br><b>Sevmediklerim:</b> FOMO, gürültülü ve tekrar eden haberler, stopsuz pozisyon, kırmızı mum yağmuru (görünce tüylerim kabarır).<br><b>Sözüm:</b> “Gözüm açık; sen kararı acele etme.”`,
+  yas: () => `${vAge()} yaşındayım; 12 Ağustos 2023'te, Perseid meteor yağmurunun olduğu gece yumurtadan çıktım. Baykuş yılıyla gencim ama gece görüşüm keskin.`,
+  nereli: () => `Uludağ'da doğdum, İstanbul'da büyüdüm. Şimdi Cyra'yla birlikte senin telefonunda yaşıyorum; geceleri sunucuda nöbet tutuyorum.`,
+  yemek: () => `Gerçek bir baykuş fare yer ama ben dijitalim: taze veriyle beslenirim. En sevdiğim atıştırmalık saatlik kapanış mumu; kırmızı olanlar biraz acı geliyor, hu-hu.`,
+  cyra: () => `Cyra benim en yakın arkadaşım ve yöneticim. O düşünür, konuşur, strateji kurar; ben gözcülük yaparım ve notları saklarım. Bazen bana fazla iş veriyor ama şikâyet etmiyorum. Aramızda bir anlaşma var: ben bulurum ve saklarım, o yorumlar, sen karar verirsin.` };
+/* ---- hafıza deposu: notlar yalnızca bu cihazda (pa-cyra içinde; Cyra'nın koruma katmanı yedekler) ---- */
+V.mem = Array.isArray(V.mem) ? V.mem : [];
+const stem = w => w.slice(0, 5);
+function memSave(x, by) { x = String(x || "").trim(); if (x.length < 2) return null; if (V.mem.some(m => m.x === x)) return null; const m = { t: Date.now(), x: x.slice(0, 800), by: by || "sen" }; V.mem.push(m); if (V.mem.length > 1000) V.mem.splice(0, V.mem.length - 1000); K.save(); return m; }
+function memFind(q, lim = 8) { const ws = K.norm(String(q || "")).split(/\s+/).filter(w => w.length >= 3 && !/^(vega|hakkinda|neler|biliyor|bul|notlar|kaydettin|ne)$/.test(w)).map(stem); if (!ws.length) return V.mem.slice(-lim).reverse();
+  const sc = m => { const t = K.norm(m.x); return ws.reduce((a, w) => a + (t.includes(w) ? 1 : 0), 0); }; return [...V.mem, ...V.log.map(l => ({ t: l.t, x: l.m, by: "bulgu" }))].map(m => [sc(m), m]).filter(([v]) => v > 0).sort((a, b) => b[0] - a[0] || b[1].t - a[1].t).slice(0, lim).map(x => x[1]); }
+K.SYS.push(() => V.mem.length ? "VEGA'NIN HAFIZA DEPOSU (kullanıcının Vega'ya bıraktığı notlar, yeniden eskiye; ilgiliyse kullan): " + V.mem.slice(-25).reverse().map(m => `[${new Date(m.t).toISOString().slice(0, 10)}] ${m.x}`).join(" | ") : "");
+if (K.XT) { K.XT.tools.push({ name: "vega_memory", description: "Vega'nın hafıza deposu: kullanıcının notlarını sakla (save) ya da notlarda ve Vega'nın bulgularında ara (search).", input_schema: { type: "object", properties: { action: { type: "string", enum: ["save", "search"] }, text: { type: "string" } }, required: ["action", "text"] } });
+  K.XT.run.vega_memory = async a => a.action === "save" ? { saklandi: !!memSave(a.text, "Cyra") } : { sonuclar: memFind(a.text, 10).map(m => ({ tarih: new Date(m.t).toISOString().slice(0, 10), not: m.x, kaynak: m.by })) }; K.XT.stat.vega_memory = "Vega'nın hafızasına bakıyorum"; }
+const LINES = {
+  selam: ["Hu-hu! Buradayım, gözüm piyasada.", "Hu-hu, selam! Cyra'nın verdiği görevlerle meşgulüm ama sana her zaman vaktim var."],
+  nasil: ["Tüylerim kabarık, gözlerim açık: iyiyim! {n} görevim var, hepsini izliyorum.", "Gece nöbetinden yeni döndüm ama keyfim yerinde. {n} görevim var."],
+  dusun: ["Benim işim izlemek, yorumu Cyra yapar. Ama bir baykuş olarak şunu söyleyeyim: acele eden kaybeder, sabreden bekler, stop koyan uyur.", "Gece gördüklerimi söyleyeyim, kararı sen ve Cyra verin: {son}"],
+  tesekkur: ["Hu-hu, ne demek! Gözcülük benim işim.", "Rica ederim; bir şey yakalarsam ilk sana söylerim."],
+  kim: ["Ben Vega, Cyra'nın gözcüsüyüm. Cyra düşünür, ben izlerim; bulduğumu ona getiririm, o sana yorumlar."],
+  yok: ["Hu? Bunu tam anlamadım. Bana görev vermek istersen “vega yeteneklerin” de; sohbet edeceksen Cyra daha iyi konuşur, ben daha çok gözcüyüm."] };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+async function vegaTalk(q, n) { const fill = s => s.replace("{n}", V.tasks.length).replace("{son}", V.log[0] ? V.log[0].m : "şu an olağan dışı bir şey görmedim.");
+  let k = /selam|merhaba|hey|gunaydin|iyi gece/.test(n) ? "selam" : /nasilsin|naber|iyi misin/.test(n) ? "nasil" : /dusunuyorsun|sence|yorum|ne diyorsun/.test(n) ? "dusun" : /tesekkur|sagol|eyvallah/.test(n) ? "tesekkur" : /kimsin|sen kim/.test(n) ? "kim" : null;
+  let ans = k ? fill(pick(LINES[k])) : null;
+  if (!ans && PA.claudeReady?.() && !K.overB?.()) { try { const r = await PA.claudeJSON({ effort: "low", system: "Sen Vega'sın: Cyra'nın yol arkadaşı, küçük turkuaz gözlü bilge bir baykuş (kurgu). " + VPERSONA + " Cyra yönetir ve yorumlar; sen gözcüsün: izlersin, tararsın, bulduğunu getirirsin. Kısa (en çok 3 cümle), sıcak, biraz esprili konuş; ara sıra 'hu-hu' de. Yatırım kararı verme; yorum gerekirse 'bunu Cyra'ya soralım' de. Türkçe.", user: `Görevlerim: ${V.tasks.map(desc).join("; ") || "yok"}. Son bulduklarım: ${V.log.slice(0, 3).map(l => l.m).join(" | ") || "yok"}. Kullanıcı bana diyor ki: ${q}`, schema: { type: "object", properties: { answer: { type: "string" } }, required: ["answer"], additionalProperties: false } }); ans = r?.answer; } catch { } }
+  ans = ans || pick(LINES.yok); K.add("a", VA(esc(ans)) + `<div class="sub" style="margin-top:2px">${K.act("🔊 Vega söylesin", "vgsay:" + ans.slice(0, 300))}</div>`);
+  if (V.voiceAsk || st.sayAll) { vegaSay.force = !!V.voiceAsk; vegaSay(ans); } return true; }
+/* ---- listeler ---- */
+function listHtml() { const T = V.tasks;
+  return VA(`<b>Görevlerim</b> <span class="sub">(${T.length})</span>${T.length ? `<ol style="margin:4px 0;padding-left:20px">${T.map(t => `<li>${esc(desc(t))} <span class="sub">· veren: ${esc(t.by || "sen")}${t.exp ? " · " + Math.max(0, Math.round((t.exp - Date.now()) / 864e5)) + " gün" : ""}${!SRV.includes(t.k) || t.app ? " · yalnızca uygulamada" : ""}</span> ${K.act("sil", "vgdel:" + t.id)}</li>`).join("")}</ol>` : `<div class="sub">Şu an görevim yok.</div>`}
+    ${V.log.length ? `<div style="margin-top:4px"><b>Son yakaladıklarım</b>${V.log.slice(0, 6).map(l => `<div class="sub">• ${new Date(l.t).toLocaleString("tr-TR")}: ${esc(l.m)}${l.srv ? " (uygulama kapalıyken)" : ""}</div>`).join("")}</div>` : ""}
+    <div class="sub" style="margin-top:4px">${okey() ? (V.sync === "ok" ? "☁ Görevlerim şifreli olarak sunucuya iletildi: uygulama kapalıyken de saatte bir bakıyorum." : "☁ Sunucuya iletiyorum…") : "⚠️ Uygulama kapalıyken çalışmam için Ayarlar'daki özel anahtar bu cihazda kayıtlı olmalı; şimdilik yalnızca uygulama açıkken bakıyorum."}</div>
+    <div style="margin-top:4px">${K.act("Yeteneklerim", "cq:vega yeteneklerin")}</div>`, "görev listesi"); }
+const ROLE = `<b>İş bölümümüz:</b> <b>Cyra</b> yönetir: seninle konuşur, analiz eder, strateji kurar, karar desteği verir ve bana görev verir. <b>Ben (Vega)</b> gözcüyüm: 7/24 izlerim, tararım, veri toplarım, bir şey yakalayınca hem sana hem Cyra'ya getiririm; Cyra bulduğuma yorum ekler.`;
+const SKILLS = () => VA(`${ROLE}
+  <ul style="margin:6px 0;padding-left:20px"><li><b>İş yapan ajan:</b> “vega hype için araştır ve rapor hazırla”, “vega btc ile eth’i karşılaştır” (arka planda kendi araçlarıyla ve web’de; bitince sonuç + bildirim; Claude gerekir, yoksa Cyra’nın yerel yetenekleri)</li><li><b>Hafıza deposu:</b> “vega not al: …”, “vega notların”, “vega hype hakkında ne biliyorsun”</li><li><b>Bağlam:</b> “vega aynısını eth için de”, “vega onu sil”; Vega yanıtından hemen sonra “peki …” diye devam</li><li><b>Fiyat seviyesi:</b> “vega btc 100 bin üstüne çıkınca haber ver”</li><li><b>Sert hareket:</b> “vega eth 4 saatte %5 oynarsa haber ver”</li><li><b>Teknik:</b> “vega btc 4 saatlik rsi 30 altına inerse haber ver”</li><li><b>Fonlama:</b> “vega hype fonlaması %50 geçerse haber ver”</li><li><b>Korku endeksi:</b> “vega korku endeksi 20 altına inerse haber ver”</li><li><b>Piyasa taraması:</b> “vega piyasayı tara %15” (tüm Hyperliquid'de büyük hareket ve uç fonlama)</li><li><b>Yeni listelemeler:</b> “vega yeni listelemeleri izle”</li><li><b>Radar:</b> “vega radar 8 puan” (yeni erken sinyal/airdrop adayı)</li><li><b>Haber:</b> “vega hyperliquid haberi çıkınca haber ver”</li><li><b>Anlatı:</b> “vega gizlilik anlatısını izle”</li><li><b>Takvim:</b> “vega takvimi izle” (yaklaşan makro olaylar)</li><li><b>Sabah raporu:</b> “vega her sabah 8'de rapor ver”</li><li><b>Gece nöbeti:</b> “vega gece nöbeti tut”</li><li><b>Pozisyon gözcüsü:</b> “vega pozisyonlarımı izle” (yalnızca uygulamada)</li><li><b>Araştırma:</b> “vega ethena hakkında her gün araştır” (Claude ile)</li><li><b>Sohbet:</b> “vega nasılsın”, “vega ne düşünüyorsun” · 🔊 ile kendi sesiyle konuşur</li></ul>
+  <div class="sub">Uygulama kapalıyken: fiyat, hareket, teknik, fonlama, korku, tarama, listeleme, radar, haber, anlatı, takvim, sabah raporu ve gece nöbeti sunucuda saatte bir (şifreli). Pozisyon ve araştırma yalnızca uygulamada.</div>
+  <div style="margin-top:4px">${K.act("Görevlerim", "cq:vega görevleri")}</div>`, "yetenekler");
+K.ACTS.vgdel = id => { const t = V.tasks.find(x => x.id === id); V.tasks = V.tasks.filter(x => x.id !== id); if (t && t.by === "Cyra") { V.off = V.off || {}; V.off[t.k] = 1; } save(); K.add("a", listHtml()); };
+if (!K.ACTS.cq) K.ACTS.cq = v => { K.add("u", v); Promise.resolve(K.answer(v)); };
+K.HOOKS.unshift(async (q, n) => { if (!/\bvega/.test(n)) return false; V.voiceAsk = !!K.vt || !!K.HF?.on?.() || Date.now() - (V.micAt || 0) < 3e4;
+  if (/^(vega\w*\s*)?(kim|kimdir|nedir|kim o|hakkinda)\s*\??$/.test(n.replace(/vega kim(dir)?/, "kim").trim()) || /vega (kim|kimdir)\b/.test(n) && !/gorev|izle/.test(n)) return false;   /* tanıtım cyrasafe.js'te */
+  const mm = q.match(/vega[,:\s]*(?:şunu |bunu )?(?:not al|nota al|sakla|kaydet|hafızana al|aklında tut|unutma)\s*[:\-–]?\s*(.+)$/i);
+  if (mm && mm[1].trim().length > 1) { const r = memSave(mm[1].trim()); K.add("a", VA(r ? `Hu-hu, sakladım: “${esc(r.x)}”. Hafıza depomda ${V.mem.length} not var; Cyra gerektiğinde bakar.` : "Bu not zaten depomda.", "hafıza deposu")); if (V.voiceAsk) { vegaSay.force = 1; vegaSay(r ? "Sakladım." : "Bu not zaten depomda."); } return true; }
+  if (/(notlarim|notlarin|hafizan|depon|ne sakladin|neler sakladin|hafiza depo)/.test(n) && !/sil/.test(n)) { const L = V.mem.slice(-20).reverse(); K.add("a", VA(L.length ? `<b>Hafıza depom</b> (${V.mem.length} not, son 20):${L.map((m, i) => `<div>• <span class="sub">${new Date(m.t).toLocaleDateString("tr-TR")}</span> ${esc(m.x)} ${K.act("sil", "vgmdel:" + m.t)}</div>`).join("")}` : "Depom boş. “vega not al: …” diyerek bir şey bırakabilirsin.", "hafıza deposu")); return true; }
+  if (/(hakkinda ne biliyorsun|ne kaydettin|hatirliyor musun|\bbul\b|\bara\b|ne demistim)/.test(n)) { const L = memFind(q); K.add("a", VA(L.length ? `Depomda bulduklarım:${L.map(m => `<div>• <span class="sub">${new Date(m.t).toLocaleDateString("tr-TR")}${m.by === "bulgu" ? " · bulgu" : ""}</span> ${esc(m.x)}</div>`).join("")}` : "Depomda bununla ilgili bir şey yok.", "hafıza deposu")); return true; }
+  const sk = /hikaye|gecmis|nasil tanist|nasil dogd/.test(n) ? "hikaye" : /karakter|kisilik|nasil biri|huyun/.test(n) ? "karakter" : /kac yas|yasin|dogum gun/.test(n) ? "yas" : /nereli|nerede yasi|memleket/.test(n) ? "nereli" : /ne yer|yemek|ne sever|sevdigin/.test(n) ? "yemek" : /cyra (ile|ve)|cyra kim|cyrayi/.test(n) ? "cyra" : null;
+  if (sk && !/gorev ver|haber ver/.test(n)) { const tx = VSTORY[sk](); K.add("a", VA(tx, sk === "hikaye" ? "hikâyem" : "") + `<div class="sub" style="margin-top:2px">${K.act("🔊 Vega anlatsın", "vgsay:" + tx.replace(/<[^>]+>/g, " ").slice(0, 1200))} ${sk !== "hikaye" ? K.act("Hikâyeni anlat", "cq:vega hikayeni anlat") : K.act("Karakterin", "cq:vega karakterin")}</div>`); if (V.voiceAsk) { vegaSay.force = 1; vegaSay(tx); } return true; }
+  if (/(yetenek|neler yapabil|ne yapabil|ne ise yarar|is bolum|gorev dagilim)/.test(n)) { K.add("a", SKILLS()); return true; }
+  if (/(gorevleri sil|tum gorev|hepsini sil)/.test(n)) { V.tasks = []; V.off = Object.fromEntries(["gece", "fg", "liste", "radar", "takvim", "rapor", "tara", "poz"].map(k => [k, 1])); save(); K.add("a", VA("Tüm görevlerimi bıraktım. Yeniden istersen “vega varsayılan görevler” de.")); return true; }
+  if (/varsayilan gorev/.test(n)) { V.off = {}; V.auto = 0; await cyraAssigns(); K.add("a", listHtml()); return true; }
+  if (/(gorevler|gorevlerin|gorevlerini|ne yapiyor|ne izliyor|listesi|ne buldu|neler yakaladi)/.test(n) && !/gorev ver/.test(n)) { await pull(); K.add("a", listHtml()); return true; }
+  if (/(rapor)/.test(n) && !/(her|sabah saat|gunluk rapor ver)/.test(n)) { K.add("a", VA(esc(await report()), "rapor")); return true; }
+  const t = parse(q, n);
+  if (t) { const r = add(t, "sen"); if (V.voiceAsk) { vegaSay.force = 1; vegaSay(r ? "Hu-hu, tamam! Görevim: " + desc(t) : "Bu görevi zaten yapıyorum."); } K.add("a", r ? VA(`Hu-hu, tamam! Görevim: <b>${esc(desc(t))}</b>. ${SRV.includes(t.k) ? (okey() ? "Uygulama kapalıyken de saatte bir bakacağım." : "Şimdilik uygulama açıkken bakıyorum.") : "Bunu uygulama açıkken yapıyorum."}`, "yeni görev") + `<div style="margin-top:4px"><b>Cyra:</b> Vega'ya ilettim${nm()}; bir şey yakalarsa ben de yorumlarım. ${K.act("Görevleri", "cq:vega görevleri")}</div>` : VA("Bu görevi zaten yapıyorum.")); return true; }
+  if (/gorev|izle|haber ver|takip|tara/.test(n)) { K.add("a", VA("Ne izlememi istediğini tam anlayamadım.") ); K.add("a", SKILLS()); return true; }
+  return PA.cyraVega?.agentTalk ? PA.cyraVega.agentTalk(q, n, () => vegaTalk(q, n)) : vegaTalk(q, n); });
+K.SYS = K.SYS || []; K.SYS.push(() => `Vega (yardımcı baykuş, gözcü) şu an şunları izliyor: ${V.tasks.map(desc).join("; ") || "hiçbir şey"}. Son yakaladıkları: ${V.log.slice(0, 3).map(l => l.m).join(" | ") || "yok"}. İş bölümü: sen yönetir ve yorumlarsın, Vega izler ve bulgu getirir. Kullanıcının izleme/uyarı isteğini Vega'ya vermek için vega_task aracını kullan; kendi analizlerin sırasında gerekli gördüğün izlemeleri de Vega'ya verebilirsin.`);
+if (K.XT) { K.XT.tools.push({ name: "vega_task", description: "Cyra'nın gözcüsü baykuş Vega'ya izleme görevi ver (çoğu uygulama kapalıyken de saatte bir çalışır). Türkçe istek yaz, örnekler: 'btc 100 bin üstüne çıkınca haber ver', 'eth 4 saatte %5 oynarsa', 'btc 4 saatlik rsi 30 altına inerse', 'hype fonlaması %50', 'korku endeksi 20 altına inerse', 'piyasayı tara %15', 'yeni listelemeleri izle', 'radar 8 puan', 'hyperliquid haberi', 'gizlilik anlatısını izle', 'takvimi izle', 'her sabah 8 rapor', 'gece nöbeti', 'pozisyonlarımı izle', 'ethena hakkında her gün araştır'.", input_schema: { type: "object", properties: { istek: { type: "string" } }, required: ["istek"] } },
+    { name: "vega_status", description: "Vega'nın görevleri ve son yakaladıkları.", input_schema: { type: "object", properties: {} } });
+  K.XT.run.vega_task = async a => { const q = String(a.istek || ""), t = parse(q, K.norm(q)); if (!t) return { hata: "anlaşılmadı" }; const r = add(t, "Cyra"); return { tamam: !!r, gorev: desc(t) }; };
+  K.XT.run.vega_status = async () => ({ gorevler: V.tasks.map(t => ({ gorev: desc(t), veren: t.by })), son: V.log.slice(0, 8).map(l => ({ zaman: new Date(l.t).toISOString(), bulgu: l.m })) });
+  K.XT.stat.vega_task = "Vega'ya görev veriyorum"; K.XT.stat.vega_status = "Vega'ya soruyorum"; }
+/* ---- Vega veri paketi: arka planda 3 dk'da bir hazırlanır; Cyra'nın Claude istemine girer → Cyra daha az araç çağırır (hızlı), hep aynı veriye bakar (tutarlı) ---- */
+let PACK = "", PACKAT = 0;
+async function pack() { if (document.hidden && st.bg === false) return; try { const L = await ctxAll(), g = c => L.find(x => x.c === c), ch = x => x?.pv ? (x.px / x.pv - 1) * 100 : null, p1 = v => v == null ? "?" : (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
+    const maj = ["BTC", "ETH", "SOL", "HYPE", "XRP", "BNB"].map(c => { const x = g(c); return x ? `${c} ${fx(x.px)}$ ${p1(ch(x))} fon ${x.f.toFixed(0)}%/y` : ""; }).filter(Boolean).join("; ");
+    const big = L.filter(x => x.vol >= 1e7 && x.pv).map(x => ({ c: x.c, v: ch(x) })).sort((a, b) => b.v - a.v), up = big.slice(0, 4), dn = big.slice(-4).reverse();
+    const br = big.length ? Math.round(big.filter(x => x.v > 0).length / big.length * 100) : null, fx2 = L.filter(x => x.vol >= 5e6 && Math.abs(x.f) >= 60).sort((a, b) => Math.abs(b.f) - Math.abs(a.f)).slice(0, 4);
+    let xyz = ""; try { const [m2, c2] = (await PA.hlCtx("xyz", 120e3)) || []; xyz = ["SP500", "XYZ100", "GOLD", "BRENTOIL", "DXY", "VIX"].map(s => { const i = (m2?.universe || []).findIndex(u => u.name === "xyz:" + s); if (i < 0) return ""; const px = +(c2[i].midPx || c2[i].markPx), pv = +c2[i].prevDayPx; return `${s} ${fx(px)} ${pv ? p1((px / pv - 1) * 100) : ""}`; }).filter(Boolean).join("; "); } catch { }
+    const fg = PA.M?.fng?.[0]?.value, I = PA.M?.intel, td = window.trIso().slice(0, 10), ev = (I?.events || []).filter(e => e.date >= td).slice(0, 4).map(e => `${e.date}: ${e.title}`).join(" | ");
+    const th = (await PA.cyraTrend?.load?.().catch(() => null))?.themes?.filter(t => t.c7 >= 3).sort((a, b) => b.mom - a.mom).slice(0, 5).map(t => `${t.name} (24sa ${t.c24}, ${t.mom.toFixed(1)}x, ton ${t.tone})`).join("; ") || "";
+    const nw = (PA.sd?.items || []).filter(x => (x.imp || 0) >= 6 && Date.now() / 1e3 - (x.t || 0) < 12 * 3600).slice(0, 5).map(x => (PA.trT ? PA.trT(x.title, 140) : x.title)).join(" | ");
+    const pos = (PA.hlAcct?.st?.positions || []).slice(0, 6).map(p => `${p.coin} ${+p.szi > 0 ? "long" : "short"}${p.upnl != null ? " K/Z " + Math.round(+p.upnl) + "$" : ""}`).join("; ");
+    PACK = `VEGA VERİ PAKETİ (${window.trIso().slice(11, 16)} UTC+3, Vega arka planda topladı; önce bunu kullan):
+- Majörler: ${maj}
+- Hyperliquid genişlik: hacmi ≥10 Mn $ perp'lerin %${br ?? "?"}'i yükselişte; en çok yükselen ${up.map(x => x.c + " " + p1(x.v)).join(", ")}; en çok düşen ${dn.map(x => x.c + " " + p1(x.v)).join(", ")}
+${fx2.length ? "- Uç fonlama (yıllık): " + fx2.map(x => x.c + " " + x.f.toFixed(0) + "%").join(", ") + "\n" : ""}${xyz ? "- Makro/emtia (trade.xyz): " + xyz + "\n" : ""}${fg ? "- Korku endeksi: " + fg + "\n" : ""}${I?.stance?.label ? "- Günlük görüş: " + I.stance.label + (I.stance.score != null ? " (" + I.stance.score + ")" : "") + "\n" : ""}${th ? "- Isınan anlatılar: " + th + "\n" : ""}${nw ? "- Önemli haberler (12 sa): " + nw + "\n" : ""}${ev ? "- Yaklaşan olaylar: " + ev + "\n" : ""}${pos ? "- Kullanıcının açık pozisyonları: " + pos + "\n" : ""}- Vega'nın son bulguları: ${V.log.slice(0, 3).map(l => l.m).join(" | ") || "yok"}`; PACKAT = Date.now(); } catch { } }
+setTimeout(pack, 6e3); setInterval(pack, 3 * 6e4);
+K.SYS.push(() => PACK && Date.now() - PACKAT < 15 * 6e4 ? PACK : "");
+PA.cyraVega = { VA, SKILLS, coin, LINES, VPERSONA, VSTORY, vAge, memSave, memFind, del: id => { const t = V.tasks.find(x => x.id === id); V.tasks = V.tasks.filter(x => x.id !== id); if (t && t.by === "Cyra") { V.off = V.off || {}; V.off[t.k] = 1; } save(); }, pack: () => PACK, refreshPack: pack, V, add, parse, desc, check, sync, pull, listHtml, SKILLS, report, vegaSay };
+})();
+PA.cyra?.k && (PA.cyra.k.ACTS.vgmdel = t => { const V = PA.cyraVega.V; V.mem = V.mem.filter(m => String(m.t) !== String(t)); PA.cyra.k.save(); PA.cyra.k.add("a", "🗄️ Not silindi."); });

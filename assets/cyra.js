@@ -8,7 +8,7 @@ const { $, esc } = PA;
 /* Cyra yalnızca sahibin cihazında (yeni kurulumda yok) */
 if (!PA.isOwner?.()) { const cs = document.getElementById("cyraSet"); if (cs) cs.remove(); return; }
 const KEY = "pa-cyra";
-const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı", 2: "Gerçekçi", 1: "Anime" };   /* Cyra görselleri, 3 varsayılan */
+const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı", 5: "Piyasa ekranında", 2: "Gerçekçi", 1: "Anime" };   /* Cyra görselleri, 3 varsayılan */
 const avUrl = k => `icons/brand/cyra-${AVS[k] ? k : 3}.jpg`;
 const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
 st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-80).filter(m => !/cyra-[abc]\.svg/.test(m.h || "")) : [];
@@ -266,7 +266,12 @@ ACTS.copy = v => { const m = st.msgs[+v]; if (!m) return; const d = document.cre
   const t = (d.innerText || d.textContent || "").trim(); (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => PA.toast?.("Kopyalandı"), () => PA.toast?.("Kopyalanamadı")); };
 ACTS.clre = () => { CLD.until = 0; CLD.told = 0; add("a", "Tamam, bir sonraki soruda Claude'u yeniden deneyeceğim."); };
 /* ---------- Ayarlar → Cyra (açılır bölüm) ---------- */
-const setAv = k => { st.av = +k; AV = avUrl(st.av); save(); document.querySelectorAll("#cyra .cyavi, #cyNow img").forEach(i => { i.src = AV; }); drawSet(); };
+/* görünüm değişince her yerdeki Cyra görseli (balon, mini oynatıcı, sekme simgesi, alt çubuk, Cyra sekmesi, ayarlar) aynı anda değişir */
+const avHd = u => u.replace(/cyra-([345])\.jpg/, "cyra-$1hd.jpg");
+const setAv = k => { st.av = +k; AV = avUrl(st.av); save();
+  document.querySelectorAll('img[src*="icons/brand/cyra-"]').forEach(i => { if (i.closest("[data-cyav]")) return; i.src = i.classList.contains("cytpimg") ? avHd(AV) : AV; });
+  try { PA.cyraArtBuild?.(); if (navigator.mediaSession?.metadata && PA.cyraArt) navigator.mediaSession.metadata.artwork = PA.cyraArt(); } catch { }
+  dispatchEvent(new CustomEvent("cyra-av", { detail: AV })); drawSet(); };
 const applyHide = () => { root.classList.toggle("cyoff", !!st.hide); if (st.hide && !pan.hidden) open(false); };
 const drawSet = () => { const box = $("#cyraBox"), now = $("#cyNow"); if (now) now.innerHTML = `<img class="cyavi" src="${AV}" alt="" width="22" height="22" style="vertical-align:middle"> <span class="sub">${esc(AVS[st.av] || AVS[3])}${st.hide ? " · balon gizli" : ""}</span>`;
   if (!box) return;

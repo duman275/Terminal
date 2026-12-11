@@ -51,7 +51,7 @@ const BRAND = {
   lighter: [CG + "71121/small/lighter.png"],
   metric: ["icons/brand/metric.svg"],
   wc: ["icons/brand/wc.svg"],
-  cyra: ["icons/brand/cyra-3.jpg"],
+  get cyra() { let k = 3; try { k = +JSON.parse(localStorage.getItem("pa-cyra") || "{}").av || 3; } catch { } return [`icons/brand/cyra-${[1, 2, 3, 4, 5].includes(k) ? k : 3}.jpg`]; },
   borsa: ["icons/brand/borsa.svg"],
   spx: [CG + "31401/small/centeredcoin_%281%29.png"],
 };

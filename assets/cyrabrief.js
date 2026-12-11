@@ -178,13 +178,17 @@ const elMsg = async r => { let s = "", m = ""; try { const j = await r.json(), d
     : r.status === 401 ? "anahtar geçersiz" : r.status === 402 || /payment|free_users|subscription|paid/.test(k) ? "bu ses, planında API'den kullanılamıyor (kitaplık sesleri ücretli plan ister)" : r.status === 429 ? "çok fazla istek, biraz bekle" : "HTTP " + r.status;
   return t + (m && !/^HTTP/.test(t) ? "" : m ? ": " + m.slice(0, 120) : ""); };
 /* v411: ElevenLabs'in her hesapta (ücretsiz planda da) bulunan hazır sesleri: kimlik araması gerekmez */
-const ELPRE = { sarah: "EXAVITQu4vr4xnSDxMaL", rachel: "21m00Tcm4TlvDq8ikWAM", liam: "TX3LPaxmHKxFdv7VOQHJ" };
+const ELPRE = { jessica: "cgSgspJ2msm6clMCkdW9", laura: "FGY2WhTYpPnrIDTdsKH5", lily: "pFZP5JQG7iQjIQuC4Bku", alice: "Xb7hH8MSUJpSbSDYk0k2", matilda: "XrExE9yKIg1WjnnlVkGX", sarah: "EXAVITQu4vr4xnSDxMaL", rachel: "21m00Tcm4TlvDq8ikWAM", liam: "TX3LPaxmHKxFdv7VOQHJ" };
+/* v412: Cyra'nın yedek sesi genç ve ince Jessica (Sarah olgun/kalın duyuluyordu); ton ayarı ElevenLabs'te çalışmaz, ses seçilir */
+const ELF = "jessica", ELFL = "Jessica (hazır ses · genç, ince)";
+const ELPICK = [["jessica", "Jessica · genç, ince"], ["laura", "Laura · neşeli"], ["lily", "Lily · yumuşak"], ["alice", "Alice · net"], ["matilda", "Matilda · sıcak"], ["sarah", "Sarah · olgun"]];
+try { const c0 = JSON.parse(localStorage.getItem("pa-eleven") || "null"); if (c0 && !c0.v412) { c0.v412 = 1; if (c0.fid === ELPRE.sarah && /hazır ses/.test(c0.flabel || "")) { c0.fid = ELPRE[ELF]; c0.flabel = ELFL; } localStorage.setItem("pa-eleven", JSON.stringify(c0)); } } catch { }
 PA.elPre = ELPRE;
 /* ses kimliği: elle girilen → önceki arama → hazır ses → hesabındaki sesler → ses kitaplığı (ada göre); bulunamazsa hazır Sarah */
 async function elVoice() { try { return await elVoice0(); } catch (e) { if (/geçersiz|ulaşılamadı/.test(String(e?.message || "")) || e?.name === "AbortError") throw e;
-  const c = el(); c.fid = ELPRE.sarah; c.fname = elName(c); c.flabel = "Sarah (hazır ses)"; c.lib = 0; elSave(c);
-  if (!V.elNote) { V.elNote = 1; K.add("a", `<span class="sub">“${esc(elName(c))}” sesine hesabından ulaşamadım (${esc(String(e?.message || e).slice(0, 120))}); ElevenLabs'in hazır sesi <b>Sarah</b> ile okuyorum. Ayarlar → Cyra → Ses → ElevenLabs'ten ses adını değiştirebilirsin.</span>`); }
-  setTimeout(() => K.drawSet?.(), 50); return ELPRE.sarah; } }
+  const c = el(); c.fid = ELPRE[ELF]; c.fname = elName(c); c.flabel = ELFL; c.lib = 0; elSave(c);
+  if (!V.elNote) { V.elNote = 1; K.add("a", `<span class="sub">“${esc(elName(c))}” sesine hesabından ulaşamadım (${esc(String(e?.message || e).slice(0, 120))}); ElevenLabs'in hazır sesi <b>Jessica</b> ile okuyorum. Ayarlar → Cyra → Ses → ElevenLabs'ten ses adını değiştirebilirsin.</span>`); }
+  setTimeout(() => K.drawSet?.(), 50); return ELPRE[ELF]; } }
 async function elVoice0() { const c = el(); if (c.vid) return c.vid; const name = elName(c); if (c.fid && c.fname === name) return c.fid;
   if (ELPRE[name.toLowerCase()]) return ELPRE[name.toLowerCase()];
   const h = { "xi-api-key": c.key }, n = name.toLowerCase(), q = encodeURIComponent(name);
@@ -199,9 +203,9 @@ async function elTts(t) { const c = el(), vid = await elVoice(), model = c.model
   const body = { text: t, model_id: model, voice_settings: { stability: st.expr === false ? 0.45 : 0.32, similarity_boost: 0.8, style: st.expr === false ? 0.25 : ((m => m.pos || m.neg || m.wr ? 0.55 : 0.42)(moodOf(t))), use_speaker_boost: true, speed: sp } }; if (/v2_5/.test(model)) body.language_code = "tr";
   const go = b => fetch(`${ELAPI}/v1/text-to-speech/${encodeURIComponent(vid)}?output_format=mp3_44100_128`, { method: "POST", headers: { "xi-api-key": c.key, "content-type": "application/json", accept: "audio/mpeg" }, body: JSON.stringify(b), referrerPolicy: "no-referrer", signal: V.elAb?.signal });
   let r = await go(body);
-  if (!r.ok && [401, 402, 403, 404].includes(r.status) && vid !== ELPRE.sarah && !c.vid) { const m = await elMsg(r.clone());   /* kitaplık sesi ücretli plan ister / bulunamadı → hazır Sarah */
-    if (!/geçersiz/.test(m)) { const c2 = el(); c2.fid = ELPRE.sarah; c2.fname = elName(c2); c2.flabel = "Sarah (hazır ses)"; elSave(c2);
-      if (!V.elNote) { V.elNote = 1; K.add("a", `<span class="sub">“${esc(elName(c2))}” sesi planında kullanılamıyor (${esc(m.slice(0, 100))}); hazır ses <b>Sarah</b> ile okuyorum.</span>`); }
+  if (!r.ok && [401, 402, 403, 404].includes(r.status) && vid !== ELPRE[ELF] && !c.vid) { const m = await elMsg(r.clone());   /* kitaplık sesi ücretli plan ister / bulunamadı → hazır Jessica */
+    if (!/geçersiz/.test(m)) { const c2 = el(); c2.fid = ELPRE[ELF]; c2.fname = elName(c2); c2.flabel = ELFL; elSave(c2);
+      if (!V.elNote) { V.elNote = 1; K.add("a", `<span class="sub">“${esc(elName(c2))}” sesi planında kullanılamıyor (${esc(m.slice(0, 100))}); hazır ses <b>Jessica</b> ile okuyorum.</span>`); }
       return elTts(t); } }
   if (r.status === 400 || r.status === 422) { const r2 = await go({ text: t, model_id: model }); if (r2.ok) r = r2; }   /* ayar alanı kabul edilmediyse sade istekle bir kez daha */
   if (!r.ok) { if (r.status === 404 || r.status === 400) { const c2 = el(); if (!c2.vid && c2.fid) { delete c2.fid; elSave(c2); } } throw new Error(await elMsg(r)); }
@@ -470,6 +474,8 @@ K.EXTRA.push(() => `<h3 class="mt">Tanışma</h3>
   <div class="row mt" style="gap:8px;flex-wrap:wrap"><input type="text" data-cyel="name" maxlength="40" placeholder="Ses adı" value="${esc(elName(c))}" style="flex:1;min-width:110px"><input type="text" data-cyel="vid" maxlength="40" autocomplete="off" placeholder="Ses kimliği (isteğe bağlı)" value="${esc(c.vid || "")}" style="flex:1;min-width:150px"></div>
   <label class="cyrow">Model <select data-cyel="model" style="width:auto">${ELM.map(([v, l]) => `<option value="${v}"${(c.model || ELM[0][0]) === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-cyset="elsave">Kaydet ve dene</button>${c.key ? `<button type="button" class="btn sm" data-cyset="eldel">Anahtarı sil</button>` : ""}</div>
+  <div class="sub mt" style="margin-bottom:4px">Hazır kadın sesleri (ücretsiz planda da çalışır; dokununca dener):</div>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${ELPICK.map(([k2, l]) => `<button type="button" class="btn sm${c.fid === ELPRE[k2] && !c.vid ? " pri" : ""}" data-cyset="elpick:${k2}">${l}</button>`).join("")}</div>
   <p class="sub">${c.fid && !c.vid ? `Bulunan ses: <b>${esc(c.flabel || c.fname || "")}</b>${c.lib ? " (ses kitaplığından)" : " (hesabından)"}. ` : ""}${V.elUse ? "Kullanım: " + esc(V.elUse) + ". " : ""}${V.elErr ? `<span class="neg">Son hata: ${esc(V.elErr)}.</span> ` : ""}Anahtar: elevenlabs.io → Developers → API Keys (izinler: Text to Speech, Voices okuma). “${esc(elName(c))}” sesi bulunamazsa ElevenLabs'te Voices → Voice Library'de sesi bulup “Add to My Voices” yap ya da sesin üç nokta menüsünden “Copy voice ID” ile kimliğini buraya yapıştır. Çalışmazsa Cyra cihazın sesine döner.</p></details>`; })()}
   <label class="cyrow"><input type="radio" name="cyv" data-cyset="v:kapali"${st.voice === "kapali" ? " checked" : ""}> Ses kapalı</label>
   <label class="cyrow"><input type="checkbox" data-cyset="sayAll"${st.sayAll ? " checked" : ""}> Sorduğum her şeyin yanıtını hemen sesli oku</label>
@@ -477,7 +483,7 @@ K.EXTRA.push(() => `<h3 class="mt">Tanışma</h3>
   <label class="cyrow"><input type="checkbox" data-cyset="privSay"${st.privSay ? " checked" : ""}> Dış ses servisine (Google / ElevenLabs) adımı ve pozisyonlarımı gönderme (o cümleler yalnızca ekranda)</label>
   <label class="cyrow">Konuşma hızı <select data-cyset="rate" style="width:auto">${[0.9, 1, 1.1, 1.25, 1.5].map(r => `<option value="${r}"${(st.rate || 1) === r ? " selected" : ""}>${String(r).replace(".", ",")}x</option>`).join("")}</select> <button type="button" class="btn sm" data-cyset="test">Sesi dene</button></label>
   ${(() => { const vs = trVoices(), cur = (V.voice || pickVoice())?.name; return `<label class="cyrow">Cyra'nın sesi <select data-cyset="vname" style="width:auto;max-width:60%"><option value="">Otomatik (en doğal)</option>${vs.map(v => `<option value="${esc(v.name)}"${st.vname === v.name ? " selected" : ""}>${esc(v.name.replace(/Microsoft |Google /, "").slice(0, 34))}${v.localService === false ? " · çevrimiçi" : ""}</option>`).join("")}</select></label>
-  <label class="cyrow">Ses tonu <select data-cyset="pitch" style="width:auto">${[[0.9, "Kalın"], [1, "Doğal"], [1.08, "Canlı"], [1.2, "İnce"]].map(([v, l]) => `<option value="${v}"${(st.pitch || 1.08) === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+  <label class="cyrow">Ses tonu <select data-cyset="pitch" style="width:auto">${[[0.9, "Kalın"], [1, "Doğal"], [1.08, "Canlı"], [1.2, "İnce"]].map(([v, l]) => `<option value="${v}"${(st.pitch || 1.08) === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>${st.voice === "eleven" && el().key ? `<div class="sub" style="margin:-2px 0 6px">Ses tonu yalnızca telefonun kendi sesinde çalışır. ElevenLabs'te sesin kalınlığı seçtiğin sese bağlı: ince ses için yukarıdan <b>Jessica</b>'yı seç.</div>` : ""}
   <label class="cyrow"><input type="checkbox" data-cyset="expr"${st.expr !== false ? " checked" : ""}> Duygulu okuma (sevinçte canlı, kötü haberde yavaş ve alçak, uyarıda vurgulu, soruda yükselen ton; cümle aralarında doğal duraklama)</label> <select data-cyset="exprLv"><option value="2"${st.exprLv === 1 ? "" : " selected"}>Güçlü</option><option value="1"${st.exprLv === 1 ? " selected" : ""}>Hafif</option></select>
   <p class="sub">Cihazda ${vs.length} Türkçe ses var${cur ? " · şu an: " + esc(cur) : ""}. Daha doğal ses için: <b>Android</b> Ayarlar → Erişilebilirlik → Metin okuma → Google Konuşma Hizmetleri → Ses verisi yükle → Türkçe (kadın seslerinden birini seç). <b>iPhone</b> Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Türkçe → “Yelda (Geliştirilmiş)” indir. Sonra burada seç.</p>`; })()}
   <p class="sub">Arka plan sesi: okunan metin Google'ın ses servisine gider ve uygulama arka plana alınsa ya da ekran kilitlense de çalmaya devam eder (kilit ekranında durdur/devam). Cihaz sesi telefonun kendi Türkçe sesini kullanır.</p>
@@ -486,6 +492,9 @@ const setName = v => { st.name = String(v || "").replace(/[^\p{L}' -]/gu, "").tr
 document.addEventListener("click", e => { const b = e.target.closest("#cyraBox [data-cyset]"); if (!b) return; const k = b.dataset.cyset;
   if (k === "namesave") { setName(document.querySelector('#cyraBox [data-cyset="name"]')?.value); K.drawSet(); }
   else if (k === "brief") { K.open(true); brief(); }
+  else if (k.startsWith("elpick:")) { const n = k.slice(7), c = el(); if (!ELPRE[n]) return; if (!c.key) { PA.toast?.("Önce ElevenLabs API anahtarını gir"); return; }
+    const lab = (ELPICK.find(x => x[0] === n) || [n, n])[1]; c.name = lab.split(" ·")[0]; delete c.vid; c.fid = ELPRE[n]; c.fname = c.name; c.flabel = lab; c.lib = 0; c.v412 = 1; elSave(c);
+    st.voice = "eleven"; K.save(); V.elErr = ""; V.elNote = ""; V.elOpen = 1; K.drawSet(); const f = V.force; V.force = true; speak([{ t: "Merhaba, ben Cyra. Yeni sesim böyle; umarım beğenirsin.", p: false }]); V.force = f; }
   else if (k === "elsave") { const g = s => document.querySelector(`#cyraBox [data-cyel="${s}"]`)?.value?.trim() || "", c = el(), key = g("key").replace(/\s+/g, ""), name = g("name").replace(/[^\p{L}\p{N} ._'-]/gu, "").slice(0, 40) || "Arabella", vid = g("vid").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
     if (key) c.key = key; if (!c.key) { PA.toast?.("Önce ElevenLabs API anahtarını gir"); return; }
     if (name !== c.name || vid !== (c.vid || "")) { delete c.fid; delete c.fname; delete c.flabel; delete c.lib; }

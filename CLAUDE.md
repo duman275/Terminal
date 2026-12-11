@@ -492,3 +492,5 @@ Panel (cyra.js + index.html "Cyra paneli v341" CSS): başlıkta avatar + ad + ca
 **v359:** kullanıcı isteğiyle medya kartı v357 haline döndü (kapakta yalnızca Cyra görseli, başlık "∞ <ad>", altında "Cybernetic"); v358'in kapaktaki logo kutusu kaldırıldı.
 
 **v360:** radyo açılınca "Başka yayın" düğmelerinde aynı istasyonun yedek yayın adresleri (ör. iki "Kafa Radyo") gösterilmez; yalnızca adı farklı istasyonlar ("Başka istasyon"). Aynı adlı adaylar listede kalır: yayın koparsa `R.alt()` kendiliğinden onlara geçer. FM frekansı internet yayınını etkilemez (yayın adresleri aynı istasyonun kopyaları).
+
+**v361:** hava durumu (cyrahava.js) saatleri kullanıcı isteğiyle Türkiye saati (Open-Meteo `timezone=Europe/Istanbul`, "TSİ" etiketi); genel UTC kuralına bu kartta istisna. Uygulamanın geri kalanı UTC.

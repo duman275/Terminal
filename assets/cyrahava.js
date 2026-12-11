@@ -1,7 +1,7 @@
 /* Cyra · hava durumu (v357, yalnızca sahibin cihazında; PA.cyraHava).
    Konumlar yalnızca cihazda (pa-cyra → st.hava.loc: {n, lat, lon}); kodda/depoda varsayılan konum YOK.
    Veri Open-Meteo (anahtarsız, CORS açık): yer arama geocoding-api.open-meteo.com, tahmin api.open-meteo.com.
-   Panel'de "Hava durumu" kartı (konum varsa), 15 dk'da bir (Panel açıkken). Saatler UTC. Cyra: "hava durumu", "yarın hava",
+   Panel'de "Hava durumu" kartı (konum varsa), 15 dk'da bir (Panel açıkken). Saatler Türkiye saati (TSİ, kullanıcı isteği v361). Cyra: "hava durumu", "yarın hava",
    "hava durumu <yer> ekle", "<yer> havasını sil". */
 "use strict";
 (() => {
@@ -23,7 +23,7 @@ async function getJ(u) { const c = new AbortController(), tm = setTimeout(() => 
 async function geo(q) { const j = await getJ(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=tr&format=json`);
   return (j.results || []).map(r => ({ n: [r.name, r.admin2 && r.admin2 !== r.name ? r.admin2 : "", r.admin1, r.country_code !== "TR" ? r.country : ""].filter(Boolean).join(", "), lat: +r.latitude, lon: +r.longitude })); }
 async function fc(l, force) { const k = key(l), c = C[k]; if (c && !force && Date.now() - c.t < 14 * 60e3) return c.d;
-  const u = `https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&timezone=GMT&forecast_days=7&wind_speed_unit=kmh` +
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&timezone=Europe%2FIstanbul&forecast_days=7&wind_speed_unit=kmh` +
     "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,precipitation,is_day" +
     "&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset";
   const d = await getJ(u); C[k] = { t: Date.now(), d }; return d; }
@@ -31,12 +31,12 @@ const r0 = x => x == null || !isFinite(x) ? "—" : Math.round(x);
 const hh = s => String(s).slice(11, 16);
 function block(l, d, full) {
   const cu = d.current || {}, [ic, tx] = wx(cu.weather_code), dy = d.daily || {}, hr = d.hourly || {};
-  const now = Date.now(); let i0 = (hr.time || []).findIndex(t => Date.parse(t + "Z") >= now - 30 * 60e3); if (i0 < 0) i0 = 0;
+  const now = Date.now(); let i0 = (hr.time || []).findIndex(t => Date.parse(t + ":00+03:00") >= now - 30 * 60e3); if (i0 < 0) i0 = 0;
   const hrs = []; for (let i = i0; i < Math.min(i0 + 24, (hr.time || []).length); i += 3) hrs.push(`<div class="hvh"><span class="sub">${hh(hr.time[i])}</span><span>${wx(hr.weather_code[i])[0]}</span><b>${r0(hr.temperature_2m[i])}°</b><span class="sub">${hr.precipitation_probability?.[i] != null ? "%" + hr.precipitation_probability[i] : ""}</span></div>`);
   const days = (dy.time || []).slice(0, full ? 7 : 5).map((t, i) => { const g = new Date(t + "T00:00:00Z").getUTCDay();
     return `<div class="hvh"><span class="sub">${i === 0 ? "Bugün" : GUN[g]}</span><span>${wx(dy.weather_code[i])[0]}</span><b>${r0(dy.temperature_2m_max[i])}°</b><span class="sub">${r0(dy.temperature_2m_min[i])}° · %${r0(dy.precipitation_probability_max?.[i])}</span></div>`; }).join("");
   return `<div class="hvl"><div class="hvtop"><span class="hvic">${ic}</span><div><b>${esc(l.n)}</b><div class="hvbig">${r0(cu.temperature_2m)}°C <span class="sub">${esc(tx)}</span></div>
-    <div class="sub">Hissedilen ${r0(cu.apparent_temperature)}° · nem %${r0(cu.relative_humidity_2m)} · rüzgâr ${r0(cu.wind_speed_10m)} km/sa${cu.precipitation > 0 ? ` · yağış ${cu.precipitation} mm` : ""}${dy.sunrise?.[0] ? ` · gün doğumu ${hh(dy.sunrise[0])}, batımı ${hh(dy.sunset[0])} UTC` : ""}</div></div></div>
+    <div class="sub">Hissedilen ${r0(cu.apparent_temperature)}° · nem %${r0(cu.relative_humidity_2m)} · rüzgâr ${r0(cu.wind_speed_10m)} km/sa${cu.precipitation > 0 ? ` · yağış ${cu.precipitation} mm` : ""}${dy.sunrise?.[0] ? ` · gün doğumu ${hh(dy.sunrise[0])}, batımı ${hh(dy.sunset[0])} TSİ` : ""}</div></div></div>
     <div class="hvrow">${hrs.join("")}</div><div class="hvrow">${days}</div></div>`; }
 const CSS = `#cyHava .hvl{padding:6px 0;border-top:1px solid var(--line,#8884)}#cyHava .hvl:first-of-type{border-top:0}#cyHava .hvtop{display:flex;gap:10px;align-items:center}#cyHava .hvic{font-size:34px;line-height:1}
 #cyHava .hvbig{font-size:22px;font-weight:700}#cyHava .hvrow{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:thin}#cyHava .hvh{flex:none;min-width:54px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;padding:4px 2px;border-radius:10px;background:var(--bg2,#8881)}
@@ -49,7 +49,7 @@ async function card(force) {
   let el = document.getElementById("cyHava");
   if (!el) { el = document.createElement("div"); el.className = "card"; el.id = "cyHava"; const a = document.getElementById("cyPulse") || document.getElementById("ratioBar"); a ? a.after(el) : host.prepend(el); el.innerHTML = `<h3>🌤️ Hava durumu</h3><div class="hvb sub">Yükleniyor…</div>`; }
   const out = []; for (const l of H.loc) { try { out.push(block(l, await fc(l, force), false)); } catch (e) { out.push(`<div class="hvl"><b>${esc(l.n)}</b> <span class="sub">alınamadı (${esc(e.message || "ağ")})</span></div>`); } }
-  el.querySelector(".hvb").outerHTML = `<div class="hvb">${out.join("")}<div class="sub">Open-Meteo · saatler UTC · ${new Date().toISOString().slice(11, 16)} UTC güncellendi</div></div>`; }
+  el.querySelector(".hvb").outerHTML = `<div class="hvb">${out.join("")}<div class="sub">Open-Meteo · saatler Türkiye saati (TSİ) · ${new Date(Date.now() + 3 * 3600e3).toISOString().slice(11, 16)} TSİ güncellendi</div></div>`; }
 setInterval(() => { const t = document.getElementById("t-panel"); if (!document.hidden && t && !t.hidden) card(); }, 15 * 60e3); setTimeout(card, 5000);
 window.addEventListener("hashchange", () => { if (/panel/.test(location.hash) && H.loc.length && !document.getElementById("cyHava")) card(); });
 

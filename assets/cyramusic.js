@@ -2,7 +2,7 @@
    "candan erçetin gamsız hayat aç", "şarkı aç tarkan kuzu kuzu", "… çal", "müziği durdur", "sonraki şarkı".
    Şarkı YouTube'da aranır (yalnızca şarkı adı gider: Piped / Invidious arama servisleri ya da YouTube arama sayfası herkese açık aracılar üzerinden),
    bulunan video YouTube'un kendi çerçevesinde (youtube-nocookie.com) küçük oynatıcıda açılır. Bulunamazsa YouTube / YouTube Music / Spotify bağlantıları.
-   Oynatıcı Cyra panelinden bağımsızdır (panel kapansa da çalar). Telefonda ekran kapanınca YouTube çerçevesi durabilir: "YouTube'da aç" ile uygulamada dinlenir. */
+   Oynatıcı Cyra panelinden bağımsızdır (panel kapansa da çalar). v346: varsayılan olarak şarkı telefondaki YouTube Music / YouTube uygulamasında açılır (Premium: reklamsız, arka planda); "uygulama içinde çal" ayarıyla eski gömülü oynatıcı. */
 "use strict";
 (() => {
 const K = PA.cyra?.k; if (!K) return;
@@ -72,8 +72,30 @@ const audio = () => { if (M.au) return M.au; const a = M.au = new Audio(); a.pre
   a.addEventListener("play", () => { if (M.paused) { M.paused = false; setPP(); } }); return a; };
 function media(t) { try { const ms = navigator.mediaSession; if (!ms) return; ms.metadata = new MediaMetadata({ title: t, artist: "Cyra", album: "Cybernetic" });
     ms.setActionHandler("play", () => { if (M.paused) toggle(); }); ms.setActionHandler("pause", () => { if (!M.paused) toggle(); }); ms.setActionHandler("nexttrack", () => next()); ms.setActionHandler("stop", () => stop()); } catch { } }
+/* v346: YouTube Premium'da reklamsız ve arka planda çalma yalnızca YouTube'un kendi uygulamasında olur (gömülü oynatıcı oturum açmaz).
+   st.ytOut: "music" (YouTube Music uygulaması, varsayılan) | "yt" (YouTube uygulaması) | "in" (uygulama içi oynatıcı). */
+const UA = navigator.userAgent || "", AND = /Android/i.test(UA);
+const OUT = () => st.ytOut || "music";
+const ext = () => OUT() !== "in";
+function extUrl(ids, tgt = OUT()) {
+  ids = ids.filter(x => /^[\w-]{11}$/.test(x)).slice(0, 50); if (!ids.length) return null;
+  const one = ids.length === 1, mus = tgt === "music" && one;
+  const web = mus ? `https://music.youtube.com/watch?v=${ids[0]}` : one ? `https://www.youtube.com/watch?v=${ids[0]}` : `https://www.youtube.com/watch_videos?video_ids=${ids.join(",")}`;
+  if (!AND) return { web, href: web };
+  const u = new URL(web), pkg = mus ? "com.google.android.apps.youtube.music" : "com.google.android.youtube";
+  return { web, href: `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${enc(web)};end` }; }
+const appName = (n = 1) => OUT() === "music" && n === 1 ? "YouTube Music" : "YouTube";
+const extBtn = (x, n = 1) => x ? `<a class="btn sm cyact" href="${esc(x.href)}" target="${AND ? "_self" : "_blank"}" rel="noopener">▶ ${appName(n)} uygulamasında çal</a>` : "";
+function openExt(ids, t) {
+  const x = extUrl(ids); if (!x) return null; M.ext = { x, n: ids.length, t }; K.quietAt = Date.now();
+  if (M.playing) stop();
+  /* dokunuştan hemen sonra açılabilir; tarayıcı engellerse mesajdaki düğme açar */
+  try { if (AND) location.href = x.href; else window.open(x.href, "_blank", "noopener"); } catch { }
+  return x; }
 async function playItem(it) {
-  if (!it) return false; const b = box(); b.hidden = false; M.cur = it; M.paused = false;
+  if (!it) return false;
+  if (it.k !== "f" && ext()) return !!openExt([it.id], it.t);
+  const b = box(); b.hidden = false; M.cur = it; M.paused = false;
   b.querySelector(".cymt").textContent = it.t || M.q || "Müzik";
   M.playing = Date.now(); M.duck = false;
   if (it.k === "f") {
@@ -98,7 +120,8 @@ const rawPlay = () => { if (M.cur?.k === "f") M.au?.play().catch(() => { }); els
 setInterval(() => { if (!M.playing) { M.duck = false; return; } const sp = !!PA.cyraSpeaking?.();
   if (sp && !M.duck && !M.paused) { M.duck = true; rawPause(); document.getElementById("cymus")?.classList.add("cymduck"); }
   else if (!sp && M.duck) { M.duck = false; document.getElementById("cymus")?.classList.remove("cymduck"); if (!M.paused) setTimeout(() => { if (!M.duck && !M.paused && !PA.cyraSpeaking?.()) rawPlay(); }, 400); } }, 300);
-function next() { if (M.mode === "liste") return plNext(); if (M.list.length < 2) return false; return play((M.i + 1) % M.list.length); }
+function next() { if (ext() && M.ext && M.list.length > 1) { M.i = (M.i + 1) % M.list.length; const it = M.list[M.i]; return !!openExt([it.id], it.title); }
+  if (M.mode === "liste") return plNext(); if (M.list.length < 2) return false; return play((M.i + 1) % M.list.length); }
 function ended() { if (M.mode === "liste") { if (!plNext(true)) { M.paused = true; setPP(); } } else { M.paused = true; setPP(); } return false; }
 
 /* ---------- oynatma listesi ---------- */
@@ -107,6 +130,7 @@ function plAdd(it) { if (!it || (!it.id && !it.fk)) return false; if (st.pl.some
 function plPlay(start = 0, shuffle = false) { if (!st.pl.length) return false; const idx = st.pl.map((_, i) => i);
   if (shuffle) for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
   else { const s = Math.max(0, Math.min(start, idx.length - 1)); idx.push(...idx.splice(0, s)); }
+  if (ext() && st.pl.some(x => x.k !== "f")) { const ids = idx.map(i => st.pl[i]).filter(x => x.k !== "f").map(x => x.id); M.order = idx; M.pi = 0; return !!openExt(ids, "liste"); }
   M.order = idx; M.pi = 0; M.mode = "liste"; M.shuffle = shuffle; K.quietAt = Date.now(); playItem(st.pl[idx[0]]); return true; }
 function plNext(auto) { if (!M.order?.length) return false; M.pi++; if (M.pi >= M.order.length) { if (auto && !st.plLoop) return false; M.pi = 0; }
   const it = st.pl[M.order[M.pi]]; if (!it) return false; playItem(it); return true; }
@@ -117,8 +141,9 @@ function plHtml() {
   return `🎶 <b>Oynatma listen</b> (${st.pl.length} şarkı)${nm()}:<div class="cypl">${st.pl.map((x, i) => `<div class="cyplr"><span class="n">${i + 1}.</span><span class="t">${x.k === "f" ? "📁 " : ""}${esc(x.t || "şarkı")}</span>${act("▶", "mplay:" + i)}${act("✕", "mrm:" + i)}</div>`).join("")}</div>` +
     `${act("▶ Listeyi çal", "mplay:0")} ${act("🔀 Karışık çal", "mshuf:1")} ${act(st.plLoop ? "🔁 Tekrar: açık" : "🔁 Tekrar: kapalı", "mloop:1")} ${act("📁 Dosyalarımdan ekle", "mfile:1")} ${act("Listeyi temizle", "mclr:1")}`; }
 const act = (l, v) => `<button type="button" class="btn sm cyact" data-cya="${esc(v)}">${esc(l)}</button>`;
-K.ACTS.mplay = v => { if (plPlay(+v || 0)) K.add("a", `▶ Listeyi çalıyorum: <b>${esc(st.pl[M.order[0]].t)}</b>${st.pl.length > 1 ? ` ve ardından ${st.pl.length - 1} şarkı daha` : ""}.`); };
-K.ACTS.mshuf = () => { if (plPlay(0, true)) K.add("a", `🔀 Karışık çalıyorum: <b>${esc(st.pl[M.order[0]].t)}</b>.`); };
+const extMsg = () => { const nYt = st.pl.filter(x => x.k !== "f").length, nF = st.pl.length - nYt; K.add("a", `▶ Listendeki ${nYt} şarkıyı YouTube uygulamasında sırayla açıyorum (Premium: reklamsız, arka planda çalar).${nF ? ` Telefonundaki ${nF} dosya orada çalmaz; onlar için ayarlardan “uygulama içinde çal”ı seç.` : ""} Açılmadıysa: ${extBtn(M.ext?.x, M.ext?.n)}`); };
+K.ACTS.mplay = v => { if (ext() && st.pl.some(x => x.k !== "f")) { if (plPlay(+v || 0)) extMsg(); return; } if (plPlay(+v || 0)) K.add("a", `▶ Listeyi çalıyorum: <b>${esc(st.pl[M.order[0]].t)}</b>${st.pl.length > 1 ? ` ve ardından ${st.pl.length - 1} şarkı daha` : ""}.`); };
+K.ACTS.mshuf = () => { if (ext() && st.pl.some(x => x.k !== "f")) { if (plPlay(0, true)) extMsg(); return; } if (plPlay(0, true)) K.add("a", `🔀 Karışık çalıyorum: <b>${esc(st.pl[M.order[0]].t)}</b>.`); };
 K.ACTS.mloop = () => { st.plLoop = !st.plLoop; K.save(); K.add("a", st.plLoop ? "🔁 Liste bitince başa döneceğim." : "Liste bitince duracağım."); };
 K.ACTS.mrm = async v => { const it = await plRemove(+v); K.add("a", it ? `“${esc(it.t)}” listeden çıktı.` : "Bulamadım."); };
 K.ACTS.mclr = () => { if (!confirm("Oynatma listesi temizlensin mi? (Eklediğin dosyalar da bu cihazdan silinir)")) return; const fs = st.pl.filter(x => x.k === "f").map(x => x.fk); st.pl = []; K.save(); fs.forEach(k => idb("del", k).catch(() => { })); K.add("a", "Oynatma listesini temizledim."); };
@@ -160,6 +185,7 @@ async function handle(q) {
   const r = await open(s);
   if (!r) return true;
   if (!r.ok) { K.add("a", `Şarkıyı uygulamanın içinden bulamadım${nm()} (arama servislerine şu an ulaşamadım). Buradan tek dokunuşla açabilirsin:<br>${links(s)}`); return true; }
+  if (ext()) { K.add("a", `🎵 Buldum${nm()}: <b>${esc(r.title || s)}</b>. ${appName()} uygulamasında açıyorum; Premium üyeliğinle reklamsız ve ekran kapalıyken de çalar. Açılmadıysa: ${extBtn(M.ext?.x)}${r.others.length ? `<br><span class="sub">Yanlış şarkıysa “sonraki şarkı” de: ${r.others.map(esc).join(" · ")}</span>` : ""}`); return true; }
   K.add("a", `🎵 Açtım${nm()}: <b>${esc(r.title || s)}</b>. Yalnızca sesi çalıyorum; altta küçük müzik çubuğu var (⏸ duraklat, ⏭ sonraki, ＋ listeye ekle, 🎬 klip, ▾ alta al). Ses gelmezse 🎬 ile klibi açıp ▶'ye dokun.${r.others.length ? `<br><span class="sub">Yanlış şarkıysa ⏭ ile sıradaki sonuca geç: ${r.others.map(esc).join(" · ")}</span>` : ""}`);
   return true; }
 const DL = /(indir|kaydet|cevrimdisi|internetsiz|offline)/;
@@ -184,7 +210,8 @@ K.HOOKS.unshift(async (q, n) => {
   if (/^(muzigi|sarkiyi|muzik|sarki|videoyu)\s*(durdur|kapat|sustur|bitir|kes)|^(muzigi |sarkiyi )?(durdur|kapat) (muzigi|sarkiyi)$|^(sus muzik|muzik yeter)/.test(n)) { if (!M.playing) { K.add("a", "Şu an çalan bir müzik yok."); return true; } stop(); K.add("a", "Müziği kapattım."); return true; }
   if (/^(muzigi|sarkiyi)?\s*(duraklat|beklet)|^(muzigi|sarkiyi) (devam ettir|surdur)|^(muzige|sarkiya) devam/.test(n)) { if (!M.playing) return false; const want = /(duraklat|beklet)/.test(n); if (want !== !!M.paused) toggle(); K.add("a", want ? "Duraklattım." : "Devam ediyor."); return true; }
   if (/^(klibi|videoyu) (goster|ac)|^(klibi|videoyu) (gizle|kapat)|^(muzik calari|muzigi|oynaticiyi) (alta al|kucult|gizle)/.test(n)) { if (!M.playing) return false; if (/alta al|kucult|gizle$/.test(n) && /oynatici|muzik|muzigi/.test(n)) view("mini"); else view(/goster|ac/.test(n) ? "video" : "bar"); K.add("a", "Tamam."); return true; }
-  if (/^(sonraki|baska|diger|siradaki) (sarki|sonuc|video|parca)|^(yanlis sarki|bu degil)|^(sonraki|gec|atla)$/.test(n)) { if (!M.playing) { K.add("a", `Şu an çalan bir şarkı yok${nm()}. “şarkı aç …” diye iste.`); return true; } if (next()) K.add("a", `Sıradakini açtım: <b>${esc(M.cur?.t || M.q)}</b>.`); else K.add("a", "Başka sonuç yok; şarkı adını biraz farklı yazabilir misin?"); return true; }
+  if (/^(sonraki|baska|diger|siradaki) (sarki|sonuc|video|parca)|^(yanlis sarki|bu degil)|^(sonraki|gec|atla)$/.test(n)) { if (ext() && M.ext && M.list.length > 1) { next(); K.add("a", `Sıradaki sonucu ${appName()} uygulamasında açıyorum: <b>${esc(M.list[M.i]?.title || M.q)}</b>. Açılmadıysa: ${extBtn(M.ext?.x)}`); return true; }
+    if (!M.playing) { K.add("a", `Şu an çalan bir şarkı yok${nm()}. “şarkı aç …” diye iste.`); return true; } if (next()) K.add("a", `Sıradakini açtım: <b>${esc(M.cur?.t || M.q)}</b>.`); else K.add("a", "Başka sonuç yok; şarkı adını biraz farklı yazabilir misin?"); return true; }
   if (M.wait && Date.now() - M.wait < 120e3 && /^(bosver|vazgec|iptal|gerek yok|hayir|yok|tesekkur|sagol|iyi geceler|tamam)/.test(n)) { M.wait = 0; K.add("a", "Tamam, açmıyorum."); return true; }
   if (M.wait && Date.now() - M.wait < 120e3 && n.split(" ").length <= 9 && !/(fiyat|grafik|haber|portfoy|pozisyon|alarm|nasil|neden|nedir|kac )/.test(n)) { M.wait = 0; return handle(q + " aç"); }
   const music = MUSW.test(n) && (VERB.test(n) || /(sarki|muzik|parca) (ac|cal|oynat|baslat|koy)/.test(n) || /dinlemek istiyorum|dinleyelim/.test(n));
@@ -200,11 +227,18 @@ K.LAST = async (q, n, local) => {
   if (m && !/(sekme|grafik|grafigi|grafigini|ayar|tema|menu|panel|portfoy|pozisyon|alarm|bot|terminal|islem|emir|cuzdan|haber|bulten|brifing|isik|bildirim|mod|stop|\btp\b|\bsl\b|uyari|plan|not\b|nobet|hedef|kaldirac|long|short)/.test(m[1]) && /[a-z]{3}/.test(m[1])) return handle(q);
   return prevLast ? prevLast(q, n, local) : false; };
 
+K.EXTRA.push(() => `<h3 class="mt">Müzik</h3>
+  <label class="cyrow"><input type="radio" name="cyytout" data-cyyt="music"${OUT() === "music" ? " checked" : ""}> YouTube Music uygulamasında aç (Premium: reklamsız, arka planda çalar)</label>
+  <label class="cyrow"><input type="radio" name="cyytout" data-cyyt="yt"${OUT() === "yt" ? " checked" : ""}> YouTube uygulamasında aç (Premium: reklamsız, arka planda çalar)</label>
+  <label class="cyrow"><input type="radio" name="cyytout" data-cyyt="in"${OUT() === "in" ? " checked" : ""}> Cybernetic'in içinde çal (reklam çıkabilir, ekran kapanınca durur)</label>
+  <p class="sub">Premium avantajları yalnızca YouTube'un kendi uygulamasında geçerlidir; uygulama içi oynatıcıda YouTube hesabına giriş yapılmış olmaz. Telefonundaki müzik dosyaların her zaman Cybernetic'in içinde çalar.</p>`);
+document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cyyt]"); if (!c || !c.checked) return; st.ytOut = c.dataset.cyyt; K.save(); });
+
 /* Claude aracı */
-if (K.XT) { K.XT.tools.push({ name: "play_music", description: "Kullanıcının istediği şarkıyı/müziği YouTube'da bulur ve uygulamanın içindeki küçük oynatıcıda (yalnızca ses) açar. Kullanıcı şarkı, müzik, klip açmanı ya da çalmanı isterse kullan.", input_schema: { type: "object", properties: { query: { type: "string", description: "Sanatçı ve şarkı adı (ör. 'Candan Erçetin Gamsız Hayat')" } }, required: ["query"] } },
+if (K.XT) { K.XT.tools.push({ name: "play_music", description: "Kullanıcının istediği şarkıyı/müziği YouTube'da bulur ve kullanıcının ayarına göre YouTube Music / YouTube uygulamasında (varsayılan; Premium: reklamsız, arka planda) ya da uygulama içi oynatıcıda açar. Kullanıcı şarkı, müzik, klip açmanı ya da çalmanı isterse kullan.", input_schema: { type: "object", properties: { query: { type: "string", description: "Sanatçı ve şarkı adı (ör. 'Candan Erçetin Gamsız Hayat')" } }, required: ["query"] } },
     { name: "stop_music", description: "Çalan müziği durdurur.", input_schema: { type: "object", properties: {} } },
     { name: "playlist", description: "Kullanıcının oynatma listesi: listeler, şarkı ekler (YouTube'da arayıp), listeyi sırayla ya da karışık çalar. İndirme yapılamaz (YouTube kuralları).", input_schema: { type: "object", properties: { action: { type: "string", enum: ["list", "add", "play", "shuffle"] }, query: { type: "string" } }, required: ["action"] } });
-  K.XT.run.play_music = async a => { const r = await open(a?.query); return r?.ok ? { acildi: true, baslik: r.title } : { acildi: false, not: "arama servislerine ulaşılamadı; kullanıcıya 'şarkı aç <ad>' yazmasını önerebilirsin" }; };
+  K.XT.run.play_music = async a => { const r = await open(a?.query); return r?.ok ? { acildi: true, baslik: r.title, nerede: ext() ? appName() + " uygulaması (açılmazsa sohbetteki düğme)" : "uygulama içi oynatıcı" } : { acildi: false, not: "arama servislerine ulaşılamadı; kullanıcıya 'şarkı aç <ad>' yazmasını önerebilirsin" }; };
   K.XT.run.stop_music = async () => { stop(); return { durdu: true }; };
   K.XT.run.playlist = async a => { const act0 = a?.action;
     if (act0 === "add") { const l = await search(String(a.query || "")); if (!l.length) return { eklendi: false }; return { eklendi: plAdd({ k: "yt", id: l[0].id, t: l[0].title || a.query }), baslik: l[0].title, toplam: st.pl.length }; }

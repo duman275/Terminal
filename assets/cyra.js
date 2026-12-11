@@ -15,20 +15,7 @@ st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-40).filter(m => !/cyra-[abc]\.
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.slice(-40) })); } catch { } };
 let AV = avUrl(st.av);
 /* v356: kilit ekranı/bildirimdeki medya kapağı = seçili Cyra görseli (logo yerine) */
-let ART = null; /* v358: Cyra görseli + sağ ortada uygulamanın sonsuzluk simgesi (yazıya logo konamadığı için kapağa) */
-async function buildArt() { try { const ld = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
-    const hl = document.getElementById("appLogo"), lsrc = hl?.currentSrc || hl?.src || "icons/cyb.png", lfil = hl?.style.filter || "";
-    const [a, l] = await Promise.all([ld(AV), ld(lsrc).catch(() => ld("icons/cyb.png"))]);
-    const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(a, 0, 0, 512, 512);
-    const s = 120, px = 512 - s - 24, py = 256 - s / 2; x.fillStyle = "rgba(14,22,38,.72)"; x.beginPath(); x.roundRect ? x.roundRect(px - 8, py - 8, s + 16, s + 16, 24) : x.rect(px - 8, py - 8, s + 16, s + 16); x.fill();
-    /* başlıktaki logo: aynı resim + aynı renk ayarı (logoFx filtresi) + ışık bandı yalnızca şeklin içinde (başlıktaki kayan ışığın bir anı) */
-    const o = document.createElement("canvas"); o.width = o.height = s; const ox = o.getContext("2d"); if (lfil) ox.filter = lfil; ox.drawImage(l, 0, 0, s, s); ox.filter = "none";
-    ox.globalCompositeOperation = "source-atop"; const g = ox.createLinearGradient(0, 0, s, s * .37);
-    [[0, "rgba(255,255,255,0)"], [.40, "rgba(255,255,255,0)"], [.46, "rgba(255,255,255,.12)"], [.5, "rgba(255,255,255,.85)"], [.54, "rgba(255,255,255,.12)"], [.60, "rgba(255,255,255,0)"], [1, "rgba(255,255,255,0)"]].forEach(([k, v]) => g.addColorStop(k, v));
-    ox.fillStyle = g; ox.fillRect(0, 0, s, s); x.drawImage(o, px, py);
-    ART = c.toDataURL("image/png"); const md = navigator.mediaSession?.metadata; if (md) md.artwork = PA.cyraArt(); } catch { ART = null; } }
-PA.cyraArt = () => ART ? [{ src: ART, sizes: "512x512", type: "image/png" }, { src: new URL(AV, location.href).href, sizes: "192x192", type: "image/jpeg" }] : [{ src: new URL(AV, location.href).href, sizes: "192x192", type: "image/jpeg" }];
-setTimeout(buildArt, 1500); PA.cyraArtBuild = buildArt;
+PA.cyraArt = () => [{ src: new URL(AV, location.href).href, sizes: "192x192", type: "image/jpeg" }];
 
 /* sekme rehberi: ne işe yarar + arama kelimeleri */
 const TABS = {
@@ -276,7 +263,7 @@ ACTS.copy = v => { const m = st.msgs[+v]; if (!m) return; const d = document.cre
   const t = (d.innerText || d.textContent || "").trim(); (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => PA.toast?.("Kopyalandı"), () => PA.toast?.("Kopyalanamadı")); };
 ACTS.clre = () => { CLD.until = 0; CLD.told = 0; add("a", "Tamam, bir sonraki soruda Claude'u yeniden deneyeceğim."); };
 /* ---------- Ayarlar → Cyra (açılır bölüm) ---------- */
-const setAv = k => { st.av = +k; AV = avUrl(st.av); save(); buildArt(); document.querySelectorAll("#cyra .cyavi, #cyNow img").forEach(i => { i.src = AV; }); drawSet(); };
+const setAv = k => { st.av = +k; AV = avUrl(st.av); save(); document.querySelectorAll("#cyra .cyavi, #cyNow img").forEach(i => { i.src = AV; }); drawSet(); };
 const applyHide = () => { root.classList.toggle("cyoff", !!st.hide); if (st.hide && !pan.hidden) open(false); };
 const drawSet = () => { const box = $("#cyraBox"), now = $("#cyNow"); if (now) now.innerHTML = `<img class="cyavi" src="${AV}" alt="" width="22" height="22" style="vertical-align:middle"> <span class="sub">${esc(AVS[st.av] || AVS[3])}${st.hide ? " · balon gizli" : ""}</span>`;
   if (!box) return;

@@ -199,18 +199,23 @@ const vClean = t => { let x = String(t || "").replace(/<br\s*\/?>/g, ". ").repla
   try { x = K.sayNorm ? K.sayNorm(x) : x.replace(/%/g, "yüzde ").replace(/\$/g, " dolar"); } catch { }
   return x.replace(/\s+/g, " ").trim(); };
 V.voice = V.voice || {}; const VV = V.voice; if (!VV.name) VV.name = "Liam"; if (VV.mode == null) VV.mode = "oto";
+/* v403: Vega'nın sesi Cyra'dan ayrı: derin ve sakin (baykuş) ton, biraz yavaş; cihazda Cyra'nınkinden farklı (tercihen erkek) Türkçe ses. Bir kez eski "genç" tonu çevrilir. */
+if (!VV.v2) { VV.v2 = 1; if (VV.pitch == null || VV.pitch >= 1.1) VV.pitch = 0.8; if (VV.rate == null) VV.rate = 0.94; }
 const elCfg = () => { try { return JSON.parse(localStorage.getItem("pa-eleven") || "{}") || {}; } catch { return {}; } };
 const vPriv = x => st.privSay !== false && (/pozisyon|likidasyon|kâr|zarar|portföy|bakiye|puan|cüzdan|\bnot/i.test(x) || (st.name && x.includes(st.name)));
 let vq = [], vAu = null, vGen = 0, vUrl = "";
 function vStop() { vGen++; vq = []; try { speechSynthesis.cancel(); } catch { } if (vAu) { try { vAu.pause(); } catch { } } if (vUrl) { try { URL.revokeObjectURL(vUrl); } catch { } vUrl = ""; } }
 function vBest() { const vs = speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang)); if (VV.dev) { const f = vs.find(v => v.name === VV.dev); if (f) return f; }
-  const sc = v => (/natural|neural|online|enhanced|premium|geliştirilmiş|gelistirilmis/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 3 : 0) + (v.localService === false ? 1 : 0);
+  const cy = PA.cyraVoiceName?.() || "";
+  const sc = v => (/natural|neural|online|enhanced|premium|geliştirilmiş|gelistirilmis/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 3 : 0) + (v.localService === false ? 1 : 0)
+    + (/\bmale\b|erkek|ahmet|cem|tolga|kerem|emre/i.test(v.name) && !/female/i.test(v.name) ? 5 : 0) + (v.name === cy ? -20 : 0);
   return vs.sort((a, b) => sc(b) - sc(a))[0] || null; }
 function vDevice(parts, g) { const vo = vBest(); const next = () => { if (g !== vGen) return; const sn = parts.shift(); if (!sn) return; const u = new SpeechSynthesisUtterance(sn); u.lang = "tr-TR"; if (vo) u.voice = vo;
     const q = /\?\s*$/.test(sn), ex = /!\s*$/.test(sn), bad = /(düş|zarar|likidasyon|dikkat|uyarı|risk)/i.test(sn);
-    u.pitch = Math.min(1.3, (VV.pitch || 1.12) + (q ? 0.06 : 0) + (ex ? 0.04 : 0) - (bad ? 0.05 : 0)); u.rate = (VV.rate || 1) * (bad ? 0.95 : ex ? 1.04 : 1);
+    u.pitch = Math.min(1.3, (VV.pitch || 0.8) + (q ? 0.06 : 0) + (ex ? 0.04 : 0) - (bad ? 0.05 : 0)); u.rate = (VV.rate || 0.94) * (bad ? 0.95 : ex ? 1.04 : 1);
     u.onend = () => setTimeout(next, q || ex ? 220 : 140); u.onerror = () => { }; try { speechSynthesis.resume(); } catch { } speechSynthesis.speak(u); }; next(); }
-async function vElId(c) { if (VV.vid) return VV.vid; if (VV.fid && VV.fname === VV.name) return VV.fid; const n = VV.name.toLowerCase();
+async function vElId(c) { try { const cyn = String(JSON.parse(localStorage.getItem("pa-eleven") || "{}").name || "Arabella").toLowerCase(); if (String(VV.name).toLowerCase() === cyn) { VV.name = "Liam"; VV.fid = null; K.save(); } } catch { }   /* Cyra'yla aynı ElevenLabs sesi olmasın */
+  if (VV.vid) return VV.vid; if (VV.fid && VV.fname === VV.name) return VV.fid; const n = VV.name.toLowerCase();
   for (const u of [`/v2/voices?search=${encodeURIComponent(VV.name)}&page_size=50`, "/v1/voices"]) { try { const r = await fetch("https://api.elevenlabs.io" + u, { headers: { "xi-api-key": c.key }, referrerPolicy: "no-referrer" }); if (!r.ok) continue;
       const vs = (await r.json())?.voices || []; const v = vs.find(x => String(x.name || "").toLowerCase() === n) || vs.find(x => String(x.name || "").toLowerCase().startsWith(n)); if (v?.voice_id) { VV.fid = v.voice_id; VV.fname = VV.name; K.save(); return v.voice_id; } } catch { } }
   throw new Error(`“${VV.name}” sesi hesabında bulunamadı`); }

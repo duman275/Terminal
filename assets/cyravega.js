@@ -204,13 +204,14 @@ if (!VV.v2) { VV.v2 = 1; if (VV.pitch == null || VV.pitch >= 1.1) VV.pitch = 0.8
 const elCfg = () => { try { return JSON.parse(localStorage.getItem("pa-eleven") || "{}") || {}; } catch { return {}; } };
 const vPriv = x => st.privSay !== false && (/pozisyon|likidasyon|kâr|zarar|portföy|bakiye|puan|cüzdan|\bnot/i.test(x) || (st.name && x.includes(st.name)));
 let vq = [], vAu = null, vGen = 0, vUrl = "";
-function vStop() { vGen++; vq = []; try { speechSynthesis.cancel(); } catch { } if (vAu) { try { vAu.pause(); } catch { } } if (vUrl) { try { URL.revokeObjectURL(vUrl); } catch { } vUrl = ""; } }
+const VS = { cur: "", rest: [], paused: false, el: 0 };   /* v406: Vega'nın mini oynatıcısı için o an okunan cümle */
+function vStop() { vGen++; vq = []; VS.cur = ""; VS.rest = []; VS.paused = false; VS.el = 0; setTimeout(() => vmUi(), 0); try { speechSynthesis.cancel(); } catch { } if (vAu) { try { vAu.pause(); } catch { } } if (vUrl) { try { URL.revokeObjectURL(vUrl); } catch { } vUrl = ""; } }
 function vBest() { const vs = speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang)); if (VV.dev) { const f = vs.find(v => v.name === VV.dev); if (f) return f; }
   const cy = PA.cyraVoiceName?.() || "";
   const sc = v => (/natural|neural|online|enhanced|premium|geliştirilmiş|gelistirilmis/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 3 : 0) + (v.localService === false ? 1 : 0)
     + (/\bmale\b|erkek|ahmet|cem|tolga|kerem|emre/i.test(v.name) && !/female/i.test(v.name) ? 5 : 0) + (v.name === cy ? -20 : 0);
   return vs.sort((a, b) => sc(b) - sc(a))[0] || null; }
-function vDevice(parts, g) { const vo = vBest(); const next = () => { if (g !== vGen) return; const sn = parts.shift(); if (!sn) return; const u = new SpeechSynthesisUtterance(sn); u.lang = "tr-TR"; if (vo) u.voice = vo;
+function vDevice(parts, g) { const vo = vBest(); const next = () => { if (g !== vGen) return; const sn = parts.shift(); VS.rest = parts; if (!sn) { VS.cur = ""; vmUi(); return; } VS.cur = sn; vmUi(); const u = new SpeechSynthesisUtterance(sn); u.lang = "tr-TR"; if (vo) u.voice = vo;
     const q = /\?\s*$/.test(sn), ex = /!\s*$/.test(sn), bad = /(düş|zarar|likidasyon|dikkat|uyarı|risk)/i.test(sn);
     u.pitch = Math.min(1.3, (VV.pitch || 0.8) + (q ? 0.06 : 0) + (ex ? 0.04 : 0) - (bad ? 0.05 : 0)); u.rate = (VV.rate || 0.94) * (bad ? 0.95 : ex ? 1.04 : 1);
     u.onend = () => setTimeout(next, q || ex ? 220 : 140); u.onerror = () => { }; try { speechSynthesis.resume(); } catch { } speechSynthesis.speak(u); }; next(); }
@@ -220,7 +221,7 @@ async function vElId(c) { try { const cyn = String(JSON.parse(localStorage.getIt
       const vs = (await r.json())?.voices || []; const v = vs.find(x => String(x.name || "").toLowerCase() === n) || vs.find(x => String(x.name || "").toLowerCase().startsWith(n)); if (v?.voice_id) { VV.fid = v.voice_id; VV.fname = VV.name; K.save(); return v.voice_id; } } catch { } }
   throw new Error(`“${VV.name}” sesi hesabında bulunamadı`); }
 async function vEleven(parts, g, c) { const id = await vElId(c); if (!vAu) { vAu = new Audio(); vAu.preload = "auto"; }
-  for (const t of parts) { if (g !== vGen) return;
+  for (let i = 0; i < parts.length; i++) { const t = parts[i]; if (g !== vGen) return; VS.cur = t; VS.rest = parts.slice(i + 1); VS.el = 1; vmUi();
     if (vPriv(t)) { await new Promise(res => { vDevice([t], g); const iv = setInterval(() => { if (!speechSynthesis.speaking || g !== vGen) { clearInterval(iv); res(); } }, 250); }); continue; }
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(id)}?output_format=mp3_44100_128`, { method: "POST", headers: { "xi-api-key": c.key, "content-type": "application/json", accept: "audio/mpeg" }, referrerPolicy: "no-referrer",
       body: JSON.stringify({ text: t, model_id: c.model || "eleven_multilingual_v2", voice_settings: { stability: 0.38, similarity_boost: 0.8, style: 0.45, use_speaker_boost: true, speed: Math.min(1.15, Math.max(0.8, VV.rate || 1)) } }) });
@@ -233,7 +234,22 @@ function vegaSay(text) { try { if (st.voice === "kapali" && !vegaSay.force) retu
     if (useEl) { const parts = []; let cur = ""; for (const s of sents) { if (vPriv(s) !== vPriv(cur) && cur) { parts.push(cur); cur = s; } else if ((cur + " " + s).length > 600 && cur) { parts.push(cur); cur = s; } else cur = cur ? cur + " " + s : s; } if (cur) parts.push(cur);
       vEleven(parts, g, c).catch(e => { V.voiceErr = String(e.message || e); if (g === vGen && "speechSynthesis" in window) vDevice(sents.slice(), g); }); }
     else if ("speechSynthesis" in window) vDevice(sents, g); } catch { } vegaSay.force = 0; }
-vegaSay.stop = vStop; vegaSay.busy = () => !!(vAu && !vAu.paused && !vAu.ended) || ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending));
+vegaSay.stop = vStop;
+/* v406: Vega konuşurken alt köşede Cyra'nınki gibi mini oynatıcı: Vega'nın resmi, "Vega anlatıyor", o an okunan cümle, ⏸/▶, ⏹ */
+const vm = document.createElement("div"); vm.className = "cymini vgmini"; vm.hidden = true;
+vm.innerHTML = `<button type="button" class="cymx" data-vgm="up" aria-label="Vega"><img class="cyavi" src="icons/brand/vega-s.jpg" alt="" width="30" height="30" style="border-radius:9px"><span class="cymt"><b>Vega anlatıyor</b><span class="cymc"></span></span></button><button type="button" class="btn sm" data-vgm="pp" aria-label="Duraklat">⏸</button><button type="button" class="btn sm" data-vgm="st" aria-label="Durdur">⏹</button>`;
+try { K.root.insertBefore(vm, K.root.querySelector(".cyfab")); } catch { }
+const vBusy = () => !!(vAu && !vAu.paused && !vAu.ended) || ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending));
+let vmT = 0;
+function vmUi() { const on = !!(VS.cur && (VS.paused || vBusy() || VS.rest.length)) && !PA.cyraSpeaking?.();
+  vm.hidden = !on || K.isOpen?.(); if (!on) return; vm.querySelector(".cymc").textContent = VS.cur; const pp = vm.querySelector('[data-vgm="pp"]'); pp.textContent = VS.paused ? "▶" : "⏸"; pp.setAttribute("aria-label", VS.paused ? "Devam et" : "Duraklat");
+  clearTimeout(vmT); vmT = setTimeout(vmUi, 1200); }
+vm.addEventListener("click", e => { const k = e.target.closest("[data-vgm]")?.dataset.vgm; if (!k) return;
+  if (k === "st") { vStop(); vm.hidden = true; return; }
+  if (k === "up") { if (document.getElementById("t-cyra") && PA.go) PA.go("cyra"); else K.open?.(true); return; }
+  if (k === "pp") { if (!VS.paused) { VS.paused = true; if (VS.el && vAu) { try { vAu.pause(); } catch { } } else { const left = [VS.cur, ...VS.rest].filter(Boolean); vGen++; try { speechSynthesis.cancel(); } catch { } VS.cur = left[0] || ""; VS.rest = left.slice(1); VS.paused = true; } }
+    else { VS.paused = false; if (VS.el && vAu) { vAu.play().catch(() => { }); } else { const g = vGen; vDevice([VS.cur, ...VS.rest].filter(Boolean), g); } }
+    vmUi(); } }); vegaSay.busy = () => !!(vAu && !vAu.paused && !vAu.ended) || ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending));
 K.ACTS.vgvoice = v => { const [k2, x] = String(v).split("="); if (k2 === "mode") VV.mode = x; else if (k2 === "pitch") VV.pitch = +x; else if (k2 === "rate") VV.rate = +x; K.save(); vegaSay.force = 1; vegaSay("Hu-hu, ben Vega. Sesim böyle; Cyra'nın gözcüsüyüm, gece gündüz piyasayı izliyorum."); const g = document.querySelector("#cytVg"), o = document.querySelector("#cytVgVo")?.open; if (g && PA.cyraVega?.paneHtml) { g.innerHTML = PA.cyraVega.paneHtml(); const d = document.querySelector("#cytVgVo"); if (d && o) d.open = true; } };
 K.ACTS.vgsay = v => { vegaSay.force = 1; vegaSay(v); };
 /* ---- Vega'nın karakteri ve hikâyesi (kurgu) ---- */

@@ -263,7 +263,8 @@ function parseFund(o, T) { const t = o.title + " " + (o.desc || "").slice(0, 300
 const FX = { at: 0, items: [] };
 /* X radar hesapları: yeni projeleri/turları erken paylaşan hesaplar (liste yalnızca cihazda). Tarayıcıdan X'in herkese açık profil
    sayfası aracılarla okunur (X sık sık engeller; o zaman profil bağlantısı kalır). Her döngüde tek hesap, hesap başına 30 dk'da bir. */
-if (!Array.isArray(O.xr)) O.xr = ["ICODrops", "CryptoRank_io", "RootDataCrypto"];
+if (!Array.isArray(O.xr)) O.xr = ["frontrunvc", "ICODrops", "CryptoRank_io", "RootDataCrypto"];
+if (!O.xrv) { if (!O.xr.some(h => h.toLowerCase() === "frontrunvc")) O.xr.unshift("frontrunvc"); O.xrv = 1; }
 O.xok = O.xok || {}; let xri = 0;
 const SYN = h => "https://syndication.twitter.com/srv/timeline-profile/screen-name/" + encodeURIComponent(h);
 const XVIA = [u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u), u => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u), u => "https://corsproxy.io/?url=" + encodeURIComponent(u)];

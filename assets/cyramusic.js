@@ -78,7 +78,8 @@ async function playItem(it) {
   M.playing = Date.now(); M.duck = false;
   if (it.k === "f") {
     b.querySelector(".cymv").innerHTML = ""; b.querySelector(".cyml").innerHTML = ""; view(st.musView === "mini" ? "mini" : "bar");
-    const blob = await idb("get", it.fk).catch(() => null); if (!blob) { PA.toast?.("Dosya bu cihazda bulunamadı"); return ended(); }
+    const blob = await idb("get", it.fk).catch(() => null); if (!blob) { PA.toast?.("Dosya bu cihazda bulunamadı"); M.miss = (M.miss || 0) + 1; if (M.mode !== "liste" || M.miss >= (M.order?.length || 1)) { M.miss = 0; stop(); return; } return ended(); }
+    M.miss = 0;
     const a = audio(); if (M.url) URL.revokeObjectURL(M.url); M.url = URL.createObjectURL(blob); a.src = M.url; a.play().catch(() => { M.paused = true; setPP(); });
   } else {
     if (M.au && !M.au.paused) M.au.pause();
@@ -109,7 +110,8 @@ function plPlay(start = 0, shuffle = false) { if (!st.pl.length) return false; c
   M.order = idx; M.pi = 0; M.mode = "liste"; M.shuffle = shuffle; K.quietAt = Date.now(); playItem(st.pl[idx[0]]); return true; }
 function plNext(auto) { if (!M.order?.length) return false; M.pi++; if (M.pi >= M.order.length) { if (auto && !st.plLoop) return false; M.pi = 0; }
   const it = st.pl[M.order[M.pi]]; if (!it) return false; playItem(it); return true; }
-async function plRemove(i) { const it = st.pl[i]; if (!it) return false; st.pl.splice(i, 1); K.save(); if (it.k === "f" && !st.pl.some(x => x.fk === it.fk)) idb("del", it.fk).catch(() => { }); return it; }
+async function plRemove(i) { const it = st.pl[i]; if (!it) return false; st.pl.splice(i, 1); K.save();
+  if (M.order?.length) { const cur = M.order[M.pi]; M.order = M.order.filter(x => x !== i).map(x => x > i ? x - 1 : x); M.pi = cur === i ? M.pi - 1 : M.order.indexOf(cur > i ? cur - 1 : cur); } if (it.k === "f" && !st.pl.some(x => x.fk === it.fk)) idb("del", it.fk).catch(() => { }); return it; }
 function plHtml() {
   if (!st.pl.length) return `Oynatma listen boş${nm()}. Çalan şarkıyı çubuktaki <b>＋</b> ile ekleyebilir, “<i>tarkan kuzu kuzu listeye ekle</i>” yazabilir ya da telefonundaki müzik dosyalarını ekleyebilirsin. ${act("📁 Dosyalarımdan ekle", "mfile:1")}`;
   return `🎶 <b>Oynatma listen</b> (${st.pl.length} şarkı)${nm()}:<div class="cypl">${st.pl.map((x, i) => `<div class="cyplr"><span class="n">${i + 1}.</span><span class="t">${x.k === "f" ? "📁 " : ""}${esc(x.t || "şarkı")}</span>${act("▶", "mplay:" + i)}${act("✕", "mrm:" + i)}</div>`).join("")}</div>` +
@@ -161,17 +163,18 @@ async function handle(q) {
   K.add("a", `🎵 Açtım${nm()}: <b>${esc(r.title || s)}</b>. Yalnızca sesi çalıyorum; altta küçük müzik çubuğu var (⏸ duraklat, ⏭ sonraki, ＋ listeye ekle, 🎬 klip, ▾ alta al). Ses gelmezse 🎬 ile klibi açıp ▶'ye dokun.${r.others.length ? `<br><span class="sub">Yanlış şarkıysa ⏭ ile sıradaki sonuca geç: ${r.others.map(esc).join(" · ")}</span>` : ""}`);
   return true; }
 const DL = /(indir|kaydet|cevrimdisi|internetsiz|offline)/;
+const looksAsset = q => { const w = String(q).replace(/\s*(listeme|listeye)\s+ekle.*$/i, "").replace(/['’](y?[ıiuü]|n[ıiuü]n)$/i, "").trim(); return /^[A-Z0-9:]{2,12}$/.test(w) || /^(btc|eth|sol|hype|xrp|doge|bnb|sui|avax|link|ada|ton|pepe|lit|spx|ena|aave|bitcoin|ethereum|solana|altın|altin)$/i.test(w); };
 K.HOOKS.unshift(async (q, n) => {
   /* oynatma listesi */
   const LST = /(oynatma listesi|oynatma listem|calma listesi|calma listem|listemi|listem\b|listeme|listeye|listeyi|listeden|sarki listesi|sarki listem)/;
   if (/^(karisik|rastgele|shuffle)( (cal|calsana|ac|oynat|baslat))?$/.test(n)) { if (!st.pl.length) { K.add("a", plHtml()); return true; } K.ACTS.mshuf(); return true; }
-  if (LST.test(n) && !/(izleme|takip|alarm|izlenen|watch)/.test(n)) {
+  if (LST.test(n) && !/(izleme|takip|alarm|izlenen|watch)/.test(n) && !(/(listeme|listeye) ekle/.test(n) && !/(sarki|muzik|parca|oynatma|calma)/.test(n) && looksAsset(q))) {
     if (DL.test(n) && /(sarki|muzik|youtube|liste)/.test(n) && !/dosya/.test(n)) { K.add("a", `YouTube'dan şarkı indirmek YouTube'un kurallarına ve telif hakkına aykırı, onu yapamam${nm()}. İki yasal yol var: telefonundaki kendi müzik dosyalarını (MP3, M4A…) listene ekle; cihazda saklanır, internetsiz ve arka planda da çalar. Ya da YouTube Music Premium / Spotify'ın kendi çevrimdışı indirmesini kullan. ${act("📁 Dosyalarımdan ekle", "mfile:1")}`); return true; }
     if (/(temizle|bosalt|hepsini sil|tamamen sil)/.test(n)) { K.ACTS.mclr(); return true; }
     const rm = n.match(/listeden (.+?) (cikar|sil|kaldir)/); if (rm) { const w = rm[1]; const i = /^\d+$/.test(w) ? +w - 1 : st.pl.findIndex(x => norm(x.t).includes(w)); const it = i >= 0 ? await plRemove(i) : null; K.add("a", it ? `“${esc(it.t)}” listeden çıktı.` : `Listede “${esc(w)}” bulamadım.`); return true; }
     if (/(dosya|mp3|telefonumdaki|kendi (muzik|sarki))/.test(n)) { K.add("a", `Telefonundaki müzik dosyalarını seç${nm()}; yalnızca bu cihazda saklanır. ${act("📁 Dosyalarımdan ekle", "mfile:1")}`); return true; }
-    if (/(ekle)/.test(n)) { const s = query(q.replace(/\b(bu|şu|su|çalan|calan)\s+(şarkıyı|sarkiyi|şarkı|sarki)\b/i, "")); 
-      if (!s || /^(bunu|bunu da|calani|çalanı)$/i.test(s)) { if (!M.cur) { K.add("a", "Şu an çalan bir şarkı yok; eklemek istediğin şarkının adını yaz (ör. “tarkan kuzu kuzu listeye ekle”)."); return true; } K.add("a", plAdd(M.cur) ? `＋ “${esc(M.cur.t)}” listene eklendi (${st.pl.length} şarkı).` : "Bu şarkı zaten listende."); return true; }
+    if (/(ekle)/.test(n)) { const curWant = /^(bu|su|calan|simdi calan|su an calan) (sarki|sarkiyi|parca|parcayi)\b|^(bunu|bunu da|calani|bu sarkiyi|su sarkiyi)\b/.test(n); const s = curWant ? "" : query(q);
+      if (!s || curWant) { if (!M.cur) { K.add("a", "Şu an çalan bir şarkı yok; eklemek istediğin şarkının adını yaz (ör. “tarkan kuzu kuzu listeye ekle”)."); return true; } K.add("a", plAdd(M.cur) ? `＋ “${esc(M.cur.t)}” listene eklendi (${st.pl.length} şarkı).` : "Bu şarkı zaten listende."); return true; }
       K.add("a", `🎵 “${esc(s)}” arıyorum…`); const l = await search(s); if (!l.length) { K.add("a", `Bulamadım (arama servislerine ulaşamadım). Şarkıyı açıp çubuktaki ＋ ile de ekleyebilirsin.`); return true; }
       K.add("a", plAdd({ k: "yt", id: l[0].id, t: l[0].title || s }) ? `＋ <b>${esc(l[0].title || s)}</b> listene eklendi (${st.pl.length} şarkı). ${act("▶ Listeyi çal", "mplay:0")}` : "Bu şarkı zaten listende."); return true; }
     if (/(karisik|rastgele|shuffle)/.test(n)) { if (!st.pl.length) { K.add("a", plHtml()); return true; } K.ACTS.mshuf(); return true; }
@@ -182,6 +185,7 @@ K.HOOKS.unshift(async (q, n) => {
   if (/^(muzigi|sarkiyi)?\s*(duraklat|beklet)|^(muzigi|sarkiyi) (devam ettir|surdur)|^(muzige|sarkiya) devam/.test(n)) { if (!M.playing) return false; const want = /(duraklat|beklet)/.test(n); if (want !== !!M.paused) toggle(); K.add("a", want ? "Duraklattım." : "Devam ediyor."); return true; }
   if (/^(klibi|videoyu) (goster|ac)|^(klibi|videoyu) (gizle|kapat)|^(muzik calari|muzigi|oynaticiyi) (alta al|kucult|gizle)/.test(n)) { if (!M.playing) return false; if (/alta al|kucult|gizle$/.test(n) && /oynatici|muzik|muzigi/.test(n)) view("mini"); else view(/goster|ac/.test(n) ? "video" : "bar"); K.add("a", "Tamam."); return true; }
   if (/^(sonraki|baska|diger|siradaki) (sarki|sonuc|video|parca)|^(yanlis sarki|bu degil)|^(sonraki|gec|atla)$/.test(n)) { if (!M.playing) { K.add("a", `Şu an çalan bir şarkı yok${nm()}. “şarkı aç …” diye iste.`); return true; } if (next()) K.add("a", `Sıradakini açtım: <b>${esc(M.cur?.t || M.q)}</b>.`); else K.add("a", "Başka sonuç yok; şarkı adını biraz farklı yazabilir misin?"); return true; }
+  if (M.wait && Date.now() - M.wait < 120e3 && /^(bosver|vazgec|iptal|gerek yok|hayir|yok|tesekkur|sagol|iyi geceler|tamam)/.test(n)) { M.wait = 0; K.add("a", "Tamam, açmıyorum."); return true; }
   if (M.wait && Date.now() - M.wait < 120e3 && n.split(" ").length <= 9 && !/(fiyat|grafik|haber|portfoy|pozisyon|alarm|nasil|neden|nedir|kac )/.test(n)) { M.wait = 0; return handle(q + " aç"); }
   const music = MUSW.test(n) && (VERB.test(n) || /(sarki|muzik|parca) (ac|cal|oynat|baslat|koy)/.test(n) || /dinlemek istiyorum|dinleyelim/.test(n));
   const playVerb = /\s(cal|calar misin|calsana|oynat|dinlet)$/.test(n) && !/(alarm|bot|islem|emir)/.test(n);
@@ -193,7 +197,7 @@ K.HOOKS.unshift(async (q, n) => {
 const prevLast = K.LAST;
 K.LAST = async (q, n, local) => {
   const m = n.match(/^(.{3,80}?)\s+(ac|acar misin|acsana|acabilir misin|cal|calar misin|calsana|oynat|dinlet|koy|koysana|koyar misin)$/);
-  if (m && !/(sekme|grafik|grafigi|grafigini|ayar|tema|menu|panel|portfoy|pozisyon|alarm|bot|terminal|islem|emir|cuzdan|haber|bulten|brifing|isik|bildirim|mod)/.test(m[1]) && /[a-z]{3}/.test(m[1])) return handle(q);
+  if (m && !/(sekme|grafik|grafigi|grafigini|ayar|tema|menu|panel|portfoy|pozisyon|alarm|bot|terminal|islem|emir|cuzdan|haber|bulten|brifing|isik|bildirim|mod|stop|\btp\b|\bsl\b|uyari|plan|not\b|nobet|hedef|kaldirac|long|short)/.test(m[1]) && /[a-z]{3}/.test(m[1])) return handle(q);
   return prevLast ? prevLast(q, n, local) : false; };
 
 /* Claude aracı */

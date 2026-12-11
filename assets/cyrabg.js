@@ -57,7 +57,8 @@ K.ACTS.bgperm = async () => { try { const r = await Notification.requestPermissi
 K.HOOKS.unshift(async (q, n) => {
   if (/(arka ?plan(da)? (calis|calisma|durum|ac|kapat|izle|devam)|arka planda (da )?(calis|devam et|calismaya devam)|kapatinca (da )?calis|cikinca (da )?calis|uygulamadan cikinca|uyanik tut)/.test(n)) {
     if (/(kapat|calisma(sin|)$|durdur|istemiyorum)/.test(n) && !/(kapatinca|kapattigimda)/.test(n)) { st.bg = false; K.save(); stop(true); K.add("a", `Tamam${nm()}, arka planda çalışmayı kapattım; uygulamadan çıkınca kontrolleri durduracağım.`); return true; }
-    if (st.bg === false || st.bgKeep === false) { st.bg = true; st.bgKeep = true; K.save(); prime(); }
+    const ask0 = /(durum|mi\b|mu\b|mi$|mu$|musun|misin|geliyor mu|nasil)/.test(n) && !/(ac\b|calis(sin|)$|devam et|izle$|tut$)/.test(n);
+    if (!ask0 && (st.bg === false || st.bgKeep === false)) { st.bg = true; st.bgKeep = true; K.save(); prime(); }
     K.add("a", `👍 Tamam${nm()}. ${status()}`); return true; }
   return false; });
 

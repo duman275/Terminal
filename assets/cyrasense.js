@@ -13,7 +13,7 @@ const K = PA.cyra?.k; if (!K) return;
 const { esc, S } = PA, st = K.st, norm = K.norm, M = PA.M;
 const nm = () => st.name ? ", " + esc(st.name) : "";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const withT = (p, ms) => Promise.race([p, sleep(ms).then(() => null)]);
+const withT = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), sleep(ms).then(() => null)]);
 const D1 = 864e5;
 const usd = x => x == null || !isFinite(x) ? "—" : (x < 0 ? "−" : "") + PA.num(Math.abs(x), Math.abs(x) >= 100 ? 0 : 2) + " $";
 const sg = x => x == null || !isFinite(x) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + usd(Math.abs(x));
@@ -37,8 +37,9 @@ const pctIn = s => { const m = String(s).match(/(?:%|yuzde\s*)(\d+(?:[.,]\d+)?)|
 
 /* ---------- coin çözme ---------- */
 const NAMES = { bitcoin: "BTC", btc: "BTC", ethereum: "ETH", eth: "ETH", ether: "ETH", solana: "SOL", sol: "SOL", hyperliquid: "HYPE", hype: "HYPE", xrp: "XRP", ripple: "XRP", doge: "DOGE", dogecoin: "DOGE", bnb: "BNB", sui: "SUI", avax: "AVAX", link: "LINK", ada: "ADA", ton: "TON", pepe: "PEPE", lit: "LIT", lighter: "LIT", altin: "xyz:GOLD", gold: "xyz:GOLD", gumus: "xyz:SILVER", spx: "SPX", ena: "ENA", aave: "AAVE", trx: "TRX", ltc: "LTC", near: "NEAR", apt: "APT", arb: "ARB", op: "OP", tia: "TIA", wif: "WIF", bonk: "BONK", fartcoin: "FARTCOIN", pump: "PUMP", var: "para:VAR" };
+const AMB = new Set(["var", "sol", "ada", "ton", "op", "link", "near", "lit", "pump", "spx", "altin", "gold"].filter(w => !/^(altin|gold)$/.test(w)));
 async function coinsOf(q, n) { const out = [];
-  for (const w of n.split(/[\s,.'’?!]+/)) { const c = NAMES[w] || NAMES[w.replace(/(nin|nın|in|ın|un|ün|yi|yı|i|ı|e|a|ye|ya|de|da|den|dan|le|la|ile|m|im|ım)$/, "")]; if (c && !out.includes(c)) out.push(c); }
+  for (const w of n.split(/[\s,.'’?!]+/)) { if (AMB.has(w) && !new RegExp("\\b" + w.toUpperCase() + "\\b").test(q) && !/(coin|token)/.test(n)) continue; const c = NAMES[w] || NAMES[w.replace(/(nin|nın|in|ın|un|ün|yi|yı|i|ı|e|a|ye|ya|de|da|den|dan|le|la|ile|m|im|ım)$/, "")]; if (c && !out.includes(c)) out.push(c); }
   for (const u of String(q).match(/\b[A-Z][A-Z0-9]{1,9}\b/g) || []) { if (/^(USD|UTC|ABD|TL|BIST|TGE|DCA|ETF)$/.test(u)) continue; if (!out.some(c => baseOf(c) === u)) out.push(u); }
   return out; }
 async function hlName(c) { if (c.includes(":")) return c; try { const r = await PA.cyraFind?.find?.(c, { cg: false }); if (r?.kind === "hl") return r.e.name; } catch { } return c; }
@@ -63,7 +64,7 @@ function cardsOf(tab) { const sec = document.getElementById("t-" + tab); if (!se
   return [...sec.querySelectorAll(".card")].filter(c => !c.closest("[hidden]") && !c.parentElement?.closest(".card")).map(c => { const h = c.querySelector("h2,h3,summary"); const title = (h?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 48);
     return { el: c, title, lines: linesOf(c).filter(l => l !== title) }; }).filter(c => c.title || c.lines.length); }
 const secLen = tab => (document.getElementById("t-" + tab)?.textContent || "").replace(/\s+/g, " ").length;
-async function ensure(tab) { if (K.cur() !== tab) PA.go(tab); for (let i = 0; i < 18; i++) { await sleep(350); if (i > 3 && secLen(tab) > 500) break; } await sleep(500); }
+async function ensure(tab) { try { if (K.cur() !== tab) PA.go(tab); } catch { } for (let i = 0; i < 18; i++) { await sleep(350); if (i > 3 && secLen(tab) > 500) break; } await sleep(500); }
 async function summarize(tab) {
   if (PA.tabHidden?.(tab) && !PA.isOwner?.()) return null;
   await ensure(tab); const C = cardsOf(tab).slice(0, 14); if (!C.length) return `“${esc(K.tabName(tab))}” sekmesinde okunacak bir şey bulamadım (veri henüz yükleniyor olabilir).`;
@@ -72,7 +73,7 @@ async function summarize(tab) {
   return `📖 <b>${esc(K.tabName(tab))}</b> sekmesini okudum${nm()} (${C.length} kart):<br>${rows.join("<br>")}`; }
 
 /* uygulama verisinde arama */
-const STOP = new Set("ne kac kaca nedir neydi su an simdi bu su o ve ile icin mi mu ki da de bana soyle soyler misin goster ne kadar durum durumu degeri degerleri bugun guncel son hangi var mi nasil acaba lutfen cyra hey peki oldu olmus".split(" "));
+const STOP = new Set("saat nasil nasilsin liste listem listemi goster benim senin ne kac kaca nedir neydi su an simdi bu su o ve ile icin mi mu ki da de bana soyle soyler misin goster ne kadar durum durumu degeri degerleri bugun guncel son hangi var mi nasil acaba lutfen cyra hey peki oldu olmus".split(" "));
 const toks = n => n.split(/[^a-z0-9%]+/).filter(w => w && w.length >= 2 && !STOP.has(w));
 const stem = w => w.length > 5 ? w.slice(0, 5) : w;
 let CORP = null, CORPAT = 0;
@@ -115,19 +116,19 @@ function pfAnswer(q, n) { const h = HOLD(); if (!h?.rows?.length) return `Portf�
 /* ================= 4) ne olurdu ================= */
 async function whatIf(q, n) {
   const h = HOLD(), P = POS(); if (!h?.rows?.length && !P.length) return `Hesaplamak için portföyünde varlık ya da açık pozisyon olmalı${nm()}.`;
-  const down = /(dus|cok|azal|kayb|eks|geri)/.test(n), all = /(piyasa|her ?sey|kripto|tum (coin|varlik)|butun|altcoin)/.test(n);
+  const down = /(dus|coker|cokus|azal|kayb|eksi|geri gel|geriler|inerse|iner)/.test(n), all = /(piyasa|her ?sey|kripto|tum (coin|varlik)|butun|altcoin)/.test(n);
   const pct0 = pctIn(q) ?? (all && !/\d{4,}/.test(n) ? numIn(n) : null); const cs = await coinsOf(q, n); const coin = cs[0] && baseOf(cs[0]);
   let price = null; if (coin && !pct0) { const v = numIn(String(q).replace(/%\s*\d+([.,]\d+)?|\d+([.,]\d+)?\s*%/g, "").toLowerCase()); if (v) price = v; }
   if (!coin && !all) return `Hangi coin için hesaplayayım? Örnek: “btc 100 bin olursa portföyüm ne olur” ya da “piyasa %20 düşerse ne olur”.`;
   if (!price && pct0 == null) return `Fiyat ya da yüzde söyler misin? Örnek: “${coin || "btc"} 100 bin olursa”, “${coin || "piyasa"} %20 düşerse”.`;
   const rows = (h?.rows || []).filter(r => r.value > 0); let cur = null;
-  if (coin) { const r = rows.find(x => symOf(x) === coin); cur = r?.price || null; if (!cur) { try { cur = (await K.price(coin))?.px; } catch { } } if (!cur) { const p = P.find(x => baseOf(x.coin) === coin); cur = p?.mark || null; } }
+  if (coin) { const r = rows.find(x => symOf(x) === coin); cur = r?.price || null; if (!cur) { try { cur = (await K.price(coin))?.px; } catch { } } if (!cur) { const p = P.find(x => baseOf(x.coin) === coin); cur = p?.mark ? p.mark * mult(p.coin) : null; } }
   const f = coin && price && cur ? price / cur : 1 + (down ? -1 : 1) * (pct0 || 0) / 100;
   if (!(f > 0)) return "Bu senaryoyu hesaplayamadım.";
   const hit = r => r.cat !== "stable" && (coin && !all ? symOf(r) === coin : (r.kind === "crypto" || !r.kind) && !(/altcoin/.test(n) && symOf(r) === "BTC"));
   let dv = 0; const aff = []; for (const r of rows) if (hit(r)) { const d = r.value * (f - 1); dv += d; aff.push([symOf(r), d]); }
   const tot = rows.reduce((s, r) => s + r.value, 0);
-  const pl = []; let dp = 0; for (const p of P) { const b = baseOf(p.coin); if (coin && !all ? b !== coin : /:/.test(p.coin)) continue; const np = coin && !all && price ? price : p.mark * f, d = p.szi * (np - p.mark); dp += d;
+  const pl = []; let dp = 0; for (const p of P) { const b = baseOf(p.coin); if (coin && !all ? b !== coin : /:/.test(p.coin)) continue; const np = coin && !all && price ? price / mult(p.coin) : p.mark * f, d = p.szi * (np - p.mark); dp += d;
     const liq = p.liq && (p.szi > 0 ? np <= p.liq : np >= p.liq); pl.push(`• ${esc(b)} ${p.szi > 0 ? "long" : "short"}: <span class="${cl(d)}">${sg(d)}</span>${liq ? ` <b class="dn">⚠ bu fiyatta likidasyon olur (likidasyon ${fP(p.liq)})</b>` : p.liq ? ` · likidasyon ${fP(p.liq)}` : ""}`); }
   const lbl = coin && !all ? `${coin} ${price ? fP(price) + " $" : pc((f - 1) * 100, 0)}${cur ? ` (şu an ${fP(cur)} $, ${pc((f - 1) * 100)})` : ""}` : `${/altcoin/.test(n) ? "Altcoinler" : "Kripto piyasası"} ${pc((f - 1) * 100, 0)}`;
   const L = [`🧮 <b>Senaryo: ${esc(lbl)}</b>${nm()}`];
@@ -140,7 +141,8 @@ async function whatIf(q, n) {
 /* ================= 5) geçmiş hesap (düzenli alım / tek seferlik) ================= */
 async function dca(q, n) {
   const cs = await coinsOf(q, n); const coin0 = cs[0] || "BTC"; const name = await hlName(coin0); const base = baseOf(coin0);
-  const amt = numIn(n.replace(/(\d+)\s*(yil|ay|hafta|gun)\b/g, "")) || 100;
+  const ql = String(q).toLocaleLowerCase("tr"), dm = ql.match(/(\d+(?:[.,]\d+)*\s*(?:bin|k\b)?)\s*(?:dolar|\$|usd)|\$\s*(\d+(?:[.,]\d+)*)/);
+  const amt = (dm ? numIn(dm[1] || dm[2]) : numIn(ql.replace(/(\d+)\s*(yıl|yil|ay|hafta|gün|gun)\S*/g, ""))) || 100;
   const yr = n.match(/(\d+)\s*yil/), mo = n.match(/(\d+)\s*ay\b(?! once)/), per = /(haftada|haftalik|her hafta)/.test(n) ? "w" : /(gunde|gunluk|her gun)/.test(n) ? "d" : "m";
   const lump = !/(ayda|aylik|her ay|haftada|haftalik|her hafta|gunde|gunluk|her gun|duzenli)/.test(n);
   const back = n.match(/(\d+)\s*(yil|ay|hafta|gun) once/); let span = 365 * D1;
@@ -180,14 +182,16 @@ async function scan() {
   const row = (x, k) => `${esc(x.s.replace(/^k(?=[A-Z])/, ""))} <span class="${cl(x[k] ?? 0)}">${k === "f" ? pc(x.f, 0) + "/yıl" : k === "vol" ? usd(x.vol).replace(" $", "") + " $" : pc(x.ch)}</span>`;
   const g = by("ch", 1), l = by("ch", -1), fp = by("f", 1), fn = by("f", -1), v = by("vol", 1), heat = [...L].sort((a, b) => b.vol / (b.oi || 1) - a.vol / (a.oi || 1)).slice(0, 4);
   const up = L.filter(x => x.ch > 0).length;
-  return `📡 <b>Piyasa taraması</b> · Hyperliquid, hacmi ≥ 5 Mn $ olan ${L.length} kontrat${nm()}:<br>• Yükselen/düşen: ${up}/${L.length - up} (${PA.num(up / L.length * 100, 0)}% yükselişte)<br>• En çok yükselen: ${g.map(x => row(x, "ch")).join(", ")}<br>• En çok düşen: ${l.map(x => row(x, "ch")).join(", ")}<br>• Long'ların en çok ödediği (aşırı iyimserlik): ${fp.map(x => row(x, "f")).join(", ")}<br>• Short'ların ödediği (aşırı kötümserlik): ${fn.map(x => row(x, "f")).join(", ")}<br>• En hacimli: ${v.map(x => row(x, "vol")).join(", ")}<br>• Hacmi pozisyon büyüklüğüne göre en hareketli: ${heat.map(x => esc(x.s.replace(/^k(?=[A-Z])/, ""))).join(", ")}<br><span class="sub">Uç fonlama çoğu zaman kalabalık tarafı gösterir; tek başına sinyal değildir. Yatırım tavsiyesi değildir.</span> ${g[0] ? chip(g[0].s.replace(/^k(?=[A-Z])/, "") + " grafiği", g[0].s.replace(/^k(?=[A-Z])/, "") + " grafiğini aç") : ""}`; }
+  return `📡 <b>Piyasa taraması</b> · Hyperliquid, hacmi ≥ 5 Mn $ olan ${L.length} kontrat${nm()}:<br>• Yükselen/düşen: ${up}/${L.length - up} (%${PA.num(up / L.length * 100, 0)} yükselişte)<br>• En çok yükselen: ${g.map(x => row(x, "ch")).join(", ")}<br>• En çok düşen: ${l.map(x => row(x, "ch")).join(", ")}<br>• Long'ların en çok ödediği (aşırı iyimserlik): ${fp.map(x => row(x, "f")).join(", ")}<br>• Short'ların ödediği (aşırı kötümserlik): ${fn.map(x => row(x, "f")).join(", ")}<br>• En hacimli: ${v.map(x => row(x, "vol")).join(", ")}<br>• Hacmi pozisyon büyüklüğüne göre en hareketli: ${heat.map(x => esc(x.s.replace(/^k(?=[A-Z])/, ""))).join(", ")}<br><span class="sub">Uç fonlama çoğu zaman kalabalık tarafı gösterir; tek başına sinyal değildir. Yatırım tavsiyesi değildir.</span> ${g[0] ? chip(g[0].s.replace(/^k(?=[A-Z])/, "") + " grafiği", g[0].s.replace(/^k(?=[A-Z])/, "") + " grafiğini aç") : ""}`; }
 
 /* ================= 8) pozisyon büyüklüğü ================= */
 function size(q, n) {
-  const acctM = n.match(/(hesap|sermaye|bakiye|kasa)\w*\s*(\d[\d.,]*\s*(bin|k)?)/), riskM = n.match(/risk\w*\s*(?:%|yuzde\s*)?(\d+(?:[.,]\d+)?)/), stopM = n.match(/stop\w*\s*(?:%|yuzde\s*)?(\d+(?:[.,]\d+)?)/);
+  n = String(q || n).toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o");
+  const acctM = n.match(/(hesap|sermaye|bakiye|kasa)\w*\s*(\d[\d.,]*\s*(bin|k\b)?)/), riskM = n.match(/risk\w*\s*(?:%|yuzde\s*)?(\d+(?:[.,]\d+)?)/), stopM = n.match(/stop\w*\s*(?:%|yuzde\s*)?(\d+(?:[.,]\d+)?)/);
   let acct = acctM ? numIn(acctM[2]) : null; if (!acct) { const e = PA.hlAcct?.st?.eq; if (e > 0) acct = +e; }
   const risk = riskM ? parseFloat(riskM[1].replace(",", ".")) : 1, stop = stopM ? parseFloat(stopM[1].replace(",", ".")) : null;
-  if (!acct || !stop) return `Hesap büyüklüğü ve stop mesafesini söyle${nm()}: “hesap 1000 risk %1 stop %3”. (Risk yazmazsan %1 alırım; hesap yazmazsan Hyperliquid hesabını kullanırım.)`;
+  if (!(risk > 0) || risk > 50) return "Risk yüzdesi 0 ile 50 arasında olmalı (çoğu zaman %0,5–2).";
+  if (!acct || !(stop > 0)) return `Hesap büyüklüğü ve stop mesafesini söyle${nm()}: “hesap 1000 risk %1 stop %3”. (Risk yazmazsan %1 alırım; hesap yazmazsan Hyperliquid hesabını kullanırım.)`;
   const loss = acct * risk / 100, sz = loss / (stop / 100), lev = sz / acct;
   return `📐 Hesap <b>${usd(acct)}</b>, risk %${PA.num(risk, 1)} (${usd(loss)}), stop %${PA.num(stop, 1)}:<br>• Pozisyon büyüklüğü <b>${usd(sz)}</b>${lev > 1 ? ` (en az ${PA.num(Math.ceil(lev * 10) / 10, 1)}x kaldıraç gerekir)` : ""}<br>• Stop olursa kayıp ≈ ${usd(loss)} (+ ~%0,09 ücret ≈ ${usd(sz * 0.0009)})<br>• Hedef 1:3 → fiyat %${PA.num(stop * 3, 1)} lehine gidince kâr ≈ ${usd(loss * 3)}<br><span class="sub">Formül: büyüklük = hesap × risk% ÷ stop%. Kaldıraç kaybı değil, teminatı belirler.</span>`; }
 
@@ -206,7 +210,8 @@ async function surprise() {
 
 /* ================= komutlar ================= */
 const out = (h, voice, priv) => { K.add("a", h); if (voice) say(plain(h), priv); return true; };
-K.HOOKS.unshift(async (q, n) => {
+K.HOOKS.unshift(async (q, n) => { try { return await senseHook(q, n); } catch (e) { K.add("a", `Bunu hesaplarken bir sorun çıktı${nm()} (${esc(String(e?.message || e).slice(0, 80))}). Biraz sonra tekrar dener misin?`); return true; } });
+async function senseHook(q, n) {
   const voice = /\boku\b|sesli/.test(n);
   /* 1) sekme okuma */
   if (/(sekmesini|sekmeyi|sayfasini|sayfayi|ekrani|burayi) (oku|ozetle|anlat|incele|tara|acikla)|(bu sekmede|burada|ekranda|bu sayfada) (ne var|neler var|ne yaziyor|neler yaziyor)|^(ekrani oku|bunu ozetle|sekmeyi ozetle|ozetle)$/.test(n)) {
@@ -227,7 +232,7 @@ K.HOOKS.unshift(async (q, n) => {
   if (/(olursa|olsa|cikarsa|duserse|dusse|yukselirse|cokerse|gelirse|inerse|artarsa)/.test(n) && /(portfoy|pozisyon|hesab|ne olur|ne olurdu|kazanir|kaybeder|etkiler|durumum)/.test(n) && !/(haber ver|uyar|bildir|alarm|alacagim|satacagim)/.test(n)) return out(await whatIf(q, n), voice, true);
   /* 3) portföy soruları */
   if (/(portfoyumde|portfoyumdeki|varliklarimda|en buyuk varlig|en cok hangi (coin|varlik)|zarardaki|zararda olan|kardaki|karda olan|stabil param|nakit param|kac tane .* var|en kucuk varlig)/.test(n) || /\b[A-Za-zÇĞİÖŞÜçğıöşü0-9]{2,10}['’](?:m|ım|im|um|üm)\b\s*(ne kadar|kac|var mi|nasil|ne durumda)/i.test(q)) { const h = pfAnswer(q, n); if (h) return out(h, voice, true); }
-  return false; });
+  return false; }
 /* 2) veri sorusu: "mvrv kaç", "korku endeksi ne", "hazine ne kadar": diğer tüm komutlar denendikten sonra, sekmeye gitmeden hemen önce */
 K.PRETAB = async (q, n) => { if ((QRX.test(n) || /\?/.test(q)) && !/\s(ac|cal|oynat)$/.test(n) && !/(sekmesine git|sekmesini ac|^git )/.test(n) && toks(n).length) { const h = await ask(q, n); if (h) return out(h, /\boku\b/.test(n)); } return false; };
 const QRX = /(kac|ne kadar|nedir|ne durumda|degeri|orani|seviyesi|kacta|kac oldu|\?|goster)/;
@@ -249,7 +254,7 @@ if (K.XT) { const O = (p, r = []) => ({ type: "object", properties: p, required:
   Object.assign(K.XT.run, {
     what_if: async a => ({ sonuc: plain(await whatIf(a.text, norm(a.text))) }), dca_backtest: async a => ({ sonuc: plain(await dca(a.text, norm(a.text))) }),
     correlation: async a => ({ sonuc: plain(await corr(`${a.a} ${a.b || ""}`, norm(`${a.a} ${a.b || ""}`))) }), market_scan: async () => ({ sonuc: plain(await scan()) }),
-    position_size: async a => ({ sonuc: plain(size("", norm(`hesap ${a.account || ""} risk %${a.risk_pct || 1} stop %${a.stop_pct}`))) }),
+    position_size: async a => ({ sonuc: plain(size(`hesap ${a.account || ""} risk %${a.risk_pct || 1} stop %${a.stop_pct}`, "")) }),
     search_app: async a => { const h = await ask(a.query, norm(a.query)); return { sonuc: h ? plain(h) : "bulunamadı" }; } });
   Object.assign(K.XT.stat, { what_if: "senaryoyu hesaplıyorum", dca_backtest: "geçmiş fiyatlarla hesaplıyorum", correlation: "ilişkiyi hesaplıyorum", market_scan: "piyasayı tarıyorum", position_size: "pozisyon büyüklüğünü hesaplıyorum", search_app: "uygulamada arıyorum" }); }
 
@@ -311,11 +316,13 @@ async function nobet() {
     if (Math.abs(d) >= lim) { const id = `nb:${c}:${d > 0 ? "u" : "d"}:${Math.floor(now / 72e5)}`; if (!st.seen?.[id]) emit(id, "ani", moveComment(c, d, X, br)); NP[c] = [[now, x.px]]; } }
   try { const N = (PA.sdTop?.() || []).filter(i => (i.imp || 0) >= 7 && now / 1000 - (i.t || 0) < 90 * 60).slice(0, 2);
     for (const i of N) { const id = "nbn:" + (i.id || i.title); if (!st.seen?.[id]) emit(id, "haber", await newsComment(i, X)); } } catch { } }
-setTimeout(() => { nobet(); setInterval(() => { NB++; nobet().catch(() => { }); }, 60e3); }, 20e3);
+setTimeout(() => { nobet().catch(() => { }); setInterval(() => { NB++; nobet().catch(() => { }); }, 60e3); }, 20e3);
 K.HOOKS.unshift(async (q, n) => {
-  if (/(nobet|7 ?24|7\/24|surekli izle|piyasayi izle|izlemeyi)/.test(n) && /(ac|kapat|durum|baslat|durdur|nasil|calis|izle)/.test(n)) {
-    if (/(kapat|durdur)/.test(n)) { st.nobet = false; K.save(); return out("Nöbeti kapattım. “nöbeti aç” dersen yeniden izlerim."); }
-    st.nobet = true; K.save(); const coins = ["BTC", "ETH", "SOL", "HYPE"]; try { (PA.watch?.list("crypto") || []).forEach(c => !coins.includes(c) && coins.push(String(c).toUpperCase())); } catch { }
+  if (/(nobet|^7 ?24\b|7 24 izle|surekli izle|piyasayi izle|izlemeyi)/.test(n) && /(ac\b|kapat|durum|baslat|durdur|nasil|calis|izle|birak|bitir)/.test(n)) {
+    if (/(kapat|durdur|birak|bitir|istemiyorum)/.test(n)) { st.nobet = false; K.save(); return out("Nöbeti kapattım. “nöbeti aç” dersen yeniden izlerim."); }
+    const ask0 = /(durum|nasil|mi\b|mu\b|musun|misin)/.test(n) && !/(ac\b|baslat)/.test(n);
+    if (!ask0) { st.nobet = true; K.save(); }
+    if (!st.nobet) return out(`Nöbet şu an <b>kapalı</b>${nm()}. “nöbeti aç” dersen dakikada bir piyasayı ve haberleri tarar, önemli bir şey olunca haber verip yorum yaparım.`); const coins = ["BTC", "ETH", "SOL", "HYPE"]; try { (PA.watch?.list("crypto") || []).forEach(c => !coins.includes(c) && coins.push(String(c).toUpperCase())); } catch { }
     return out(`🛡 <b>Nöbetteyim${nm()}.</b> Dakikada bir ${coins.slice(0, 8).map(esc).join(", ")}${coins.length > 8 ? "…" : ""}, pozisyon coinlerini ve son dakika haberlerini tarıyorum. 15 dakikada BTC/ETH %1,5, diğerleri %3 oynarsa ya da önemli bir haber düşerse sana bildirim atıp yorumumu yazarım.<br><span class="sub">Uygulama açıkken ve (Android'de) arka planda çalışırım; ${st.bg === false ? "<b>arka plan izni şu an kapalı</b> (“arka planda da çalış”)" : "arka plan açık"}. Uygulama tamamen kapalıyken telefon beni durdurur; o zaman sunucudaki saatlik bildirimler (ntfy) devrede.</span>`); }
   return false; });
 EXTRA_SET();

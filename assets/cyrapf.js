@@ -55,7 +55,7 @@ async function perf(rk = "hafta") {
     if (pts && pts[0][0] <= t0 + len * 0.25) ch = (pts[pts.length - 1][1] / pts[0][1] - 1) * 100;
     else if (rk === "gun" && r.chg != null && isFinite(r.chg)) ch = +r.chg;
     if (r.cat === "stable") ch = 0;
-    if (ch == null) continue; const d = r.value - r.value / (1 + ch / 100); price += d; covered += r.value;
+    if (ch == null || !isFinite(ch)) continue; const d = ch <= -99.9 ? r.value : r.value - r.value / (1 + ch / 100); price += d; covered += r.value;
     if (r.cat !== "stable") con.push({ sym: String(r.sym || "").toUpperCase().replace(/\.IS$/, ""), ch, d, v: r.value }); }
   con.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
   const miss = rows.filter(r => r.cat !== "stable" && !con.some(c => c.sym === String(r.sym || "").toUpperCase().replace(/\.IS$/, ""))).map(r => String(r.sym).toUpperCase());
@@ -67,7 +67,7 @@ async function perf(rk = "hafta") {
   let curve = recOk ? rec : null, sim = false;
   if (!curve) { const ok = ser.filter(s => s.pts && s.pts[0][0] <= t0 + len * 0.25); if (ok.length) { sim = true;
       const step = len <= D1 ? H1 : len <= 7 * D1 ? 4 * H1 : D1, flat = h.total - ok.reduce((s, x) => s + x.r.value, 0); curve = [];
-      for (let t = Math.ceil(t0 / step) * step; t < now; t += step) { let v = flat; for (const s of ok) { let p = s.pts[0][1]; for (const q of s.pts) { if (q[0] > t) break; p = q[1]; } v += p * s.r.amt; } curve.push([t, v]); }
+      for (let t = Math.ceil(t0 / step) * step; t < now; t += step) { let v = flat; for (const s of ok) { let p = s.pts[0][1]; for (const q of s.pts) { if (q[0] > t) break; p = q[1]; } v += p * (s.r.amt || (s.r.price ? s.r.value / s.r.price : 0)); } curve.push([t, v]); }
       curve.push([now, h.total]); } }
   const v0 = recOk ? rec[0][1] : curve ? curve[0][1] : h.total - price, v1 = h.total, real = v1 - v0, realP = v0 > 0 ? real / v0 * 100 : null;
   /* en iyi / en kötü gün, en derin düşüş (gerçek kayıttan) */

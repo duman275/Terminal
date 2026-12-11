@@ -66,23 +66,40 @@ async function device() {
   const d = (await api("/me/player/devices")).devices || [], s = rd(), ok = x => !x.is_restricted;
   return d.find(x => x.is_active && ok(x)) || d.find(x => x.id === s.dev && ok(x)) || d.find(x => x.type === "Smartphone" && ok(x)) || d.find(ok) || null; }
 async function playBody(body) {
-  const d = await device(); if (!d) return { ok: false, why: "nodev" };
-  try { await api(`/me/player/play?device_id=${enc(d.id)}`, { method: "PUT", body }); }
-  catch (e) { if (e.reason === "PREMIUM_REQUIRED" || (e.status === 403 && /premium/i.test(e.message))) return { ok: false, why: "premium" }; if (e.status === 404) return { ok: false, why: "nodev" }; throw e; }
-  const s = rd(); s.dev = d.id; s.devName = d.name; wr(s); S.at = Date.now();
+  let d = await device();
+  if (!d) { /* cihaz listesi boş: son bilinen cihaza ya da (varsa) etkin cihaza doğrudan dene; Spotify bazen listede göstermeden kabul eder */
+    const s0 = rd();
+    for (const q of [s0.dev ? `?device_id=${enc(s0.dev)}` : null, ""].filter(x => x != null)) {
+      try { await api(`/me/player/play${q}`, { method: "PUT", body }); d = { id: s0.dev || "", name: s0.devName || "Spotify" }; break; }
+      catch (e) { if (e.reason === "PREMIUM_REQUIRED" || (e.status === 403 && /premium/i.test(e.message))) return { ok: false, why: "premium" }; } }
+    if (!d) return { ok: false, why: "nodev" };
+  } else {
+    try { await api(`/me/player/play?device_id=${enc(d.id)}`, { method: "PUT", body }); }
+    catch (e) { if (e.reason === "PREMIUM_REQUIRED" || (e.status === 403 && /premium/i.test(e.message))) return { ok: false, why: "premium" }; if (e.status === 404) return { ok: false, why: "nodev" }; throw e; } }
+  const s = rd(); if (d.id) { s.dev = d.id; s.devName = d.name; } wr(s); S.at = Date.now(); stopWait();
   if (M.playing) M.stop(); /* uygulama içi çalan (radyo/dosya) kapanır, sesler çakışmaz */
   K.quietAt = Date.now(); return { ok: true, dev: d }; }
+/* Spotify kapalıysa: çalınacak şeyin Spotify bağlantısı (dokununca Spotify uygulaması o şarkıda açılır) ve geri dönünce kendiliğinden çalma */
+const webUrl = b => { const u = (b?.uris?.[0] || b?.context_uri || ""); const m = u.match(/^spotify:(track|album|artist|playlist|episode|show):([A-Za-z0-9]+)$/); return m ? `https://open.spotify.com/${m[1]}/${m[2]}` : "https://open.spotify.com/"; };
+let waitT = 0, waitUntil = 0, waitBusy = false;
+function stopWait() { clearInterval(waitT); waitT = 0; waitUntil = 0; }
+async function waitTick() {
+  if (!S.pend || Date.now() > waitUntil) return stopWait(); if (document.hidden || waitBusy) return; waitBusy = true;
+  try { const d = await device(); if (d) { const p = S.pend; stopWait(); const r = await playBody(p.body); if (r.ok) { S.pend = null; K.add("a", "✅ Spotify açıldı" + nm() + "; " + p.okMsg(r.dev).replace(/^[^ ]+ /, "")); } } } catch { } finally { waitBusy = false; } }
+function startWait() { waitUntil = Date.now() + 3 * 60e3; if (!waitT) waitT = setInterval(waitTick, 3000); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && waitT) setTimeout(waitTick, 800); });
 const clean = t => String(t || "").replace(/[([](?:[^)\]]*?)(official|resmi|lyric|lyrics|audio|video|clip|klip|hd|4k|remaster|visualizer|sözleri|sozleri)[^)\]]*[)\]]/gi, " ")
   .replace(/\b(official (music )?video|music video|lyrics?|sözleri|klip|official audio)\b/gi, " ").replace(/\|.*$/, " ").replace(/\s+/g, " ").trim();
 const arts = t => (t.artists || []).map(a => a.name).join(", ");
 async function find(q, type = "track,artist") { const j = await api(`/search?${new URLSearchParams({ q: clean(q), type, limit: "5", market: "from_token" })}`); return { tr: j.tracks?.items || [], ar: j.artists?.items || [], al: j.albums?.items || [], pl: j.playlists?.items?.filter(Boolean) || [] }; }
 function fail(e, what = "çalamadım") {
-  if (e?.why === "nodev") return `Spotify'ı telefonunda göremiyorum${nm()}: Spotify kapalıyken uzaktan çalınamıyor. Spotify'ı bir kez aç (açık kalsın, arka plana alabilirsin), sonra “Tekrar dene”ye dokun. <a class="btn sm cyact" href="spotify:" rel="noopener">Spotify'ı aç</a> ${act("↻ Tekrar dene", "spre:1")}`;
+  if (e?.why === "nodev") return `Spotify şu an telefonunda kapalı görünüyor${nm()}; kapalıyken uzaktan başlatamıyorum. Aşağıdaki düğmeye dokun: Spotify bu şarkıda açılır. Sonra Cybernetic'e dönmen yeterli, açıldığını görünce kendiliğinden çalarım (3 dakika boyunca bekliyorum).<br><a class="btn sm" href="${esc(webUrl(S.pend?.body))}" target="_blank" rel="noopener">▶ Spotify'da aç</a> ${act("↻ Tekrar dene", "spre:1")}`;
   if (e?.why === "premium") return `Spotify uzaktan çalmaya yalnızca Premium hesapta izin veriyor${nm()}. Bağlı hesabın Premium değil görünüyor.`;
   if (e?.auth) return `Spotify bağlantım düşmüş${nm()}. Ayarlar → Cyra → Müzik'ten “Spotify'a bağlan”a bir kez daha dokunur musun? ${act("⚙ Ayarları aç", "spset:1")}`;
   if (e?.status === 429) return "Spotify biraz yavaşla dedi (çok istek); bir dakika sonra tekrar dene.";
   return `Spotify'da ${what}${nm()}: ${esc(e?.message || "bilinmeyen hata")}.`; }
-async function run(body, okMsg) { S.pend = { body, okMsg }; const r = await playBody(body); if (!r.ok) { K.add("a", fail(r)); return false; } S.pend = null; K.add("a", okMsg(r.dev)); return true; }
+async function run(body, okMsg, retry) { S.pend = { body, okMsg }; const r = await playBody(body);
+  if (!r.ok) { if (r.why === "nodev") { startWait(); if (retry) { K.add("a", `Spotify'ı hâlâ göremiyorum${nm()}. Spotify uygulaması açık mı? Açıksa içinde bir şarkıya bir kez dokunup durdur, sonra buraya dön; gerisini ben hallederim. <a class="btn sm" href="${esc(webUrl(body))}" target="_blank" rel="noopener">▶ Spotify'da aç</a>`); return false; } } K.add("a", fail(r)); return false; } S.pend = null; K.add("a", okMsg(r.dev)); return true; }
 const where = d => `telefonundaki Spotify'da (${esc(d?.name || "cihaz")})`;
 async function handle(s, n = norm(s)) {
   K.add("a", `🎵 Spotify'da “${esc(s)}” arıyorum…`);
@@ -119,7 +136,7 @@ async function mine() {
   try { const pl = (await api("/me/playlists?limit=30")).items?.filter(Boolean) || []; S.pls = pl;
     K.add("a", `🎧 <b>Spotify'daki listelerin</b>${nm()}:<div class="cypl">${act("❤ Beğenilen şarkılarım", "slike:1")} ${act("⭐ En çok dinlediklerim", "stopt:1")}${pl.map((x, i) => `<div class="cyplr"><span class="t">${esc(x.name)}</span>${act("▶", "spl:" + i)}</div>`).join("")}</div><span class="sub">Spotify'ın sana özel hazırladığı Daily Mix ve Haftalık Keşif listelerini Spotify, dış uygulamalara göstermiyor (2024'ten beri kapalı). Onlar için Spotify'ı aç; ya da beğendiklerin / en çok dinlediklerin üstteki düğmelerde.</span>`); }
   catch (e) { K.add("a", fail(e, "listelerine ulaşamadım")); } }
-K.ACTS.spre = () => { if (S.pend) run(S.pend.body, S.pend.okMsg).catch(e => K.add("a", fail(e))); else K.add("a", "Tekrar çalınacak bir şey yok; şarkı adını söyle."); };
+K.ACTS.spre = () => { if (S.pend) run(S.pend.body, S.pend.okMsg, true).catch(e => K.add("a", fail(e))); else K.add("a", "Tekrar çalınacak bir şey yok; şarkı adını söyle."); };
 K.ACTS.spl = v => { const x = S.pls?.[+v]; if (x) run({ context_uri: x.uri }, d => `▶ <b>${esc(x.name)}</b> listesini ${where(d)} çalıyorum.`).catch(e => K.add("a", fail(e))); };
 K.ACTS.slike = async () => { try { const u = sh(((await api("/me/tracks?limit=50&market=from_token")).items || []).map(x => x.track?.uri).filter(Boolean)); if (!u.length) return K.add("a", "Beğenilen şarkın görünmüyor."); await run({ uris: u }, d => `❤ Beğendiğin ${u.length} şarkıyı ${where(d)} karışık çalıyorum.`); } catch (e) { K.add("a", fail(e)); } };
 K.ACTS.stopt = async () => { try { const u = sh(((await api("/me/top/tracks?limit=50&time_range=short_term")).items || []).map(x => x.uri)); if (!u.length) return K.add("a", "Henüz yeterli dinleme geçmişin görünmüyor."); await run({ uris: u }, d => `⭐ Son haftalarda en çok dinlediğin ${u.length} şarkıyı ${where(d)} karışık çalıyorum.`); } catch (e) { K.add("a", fail(e)); } };

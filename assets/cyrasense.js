@@ -227,9 +227,9 @@ K.HOOKS.unshift(async (q, n) => {
   if (/(olursa|olsa|cikarsa|duserse|dusse|yukselirse|cokerse|gelirse|inerse|artarsa)/.test(n) && /(portfoy|pozisyon|hesab|ne olur|ne olurdu|kazanir|kaybeder|etkiler|durumum)/.test(n) && !/(haber ver|uyar|bildir|alarm|alacagim|satacagim)/.test(n)) return out(await whatIf(q, n), voice, true);
   /* 3) portföy soruları */
   if (/(portfoyumde|portfoyumdeki|varliklarimda|en buyuk varlig|en cok hangi (coin|varlik)|zarardaki|zararda olan|kardaki|karda olan|stabil param|nakit param|kac tane .* var|en kucuk varlig)/.test(n) || /\b[A-Za-zÇĞİÖŞÜçğıöşü0-9]{2,10}['’](?:m|ım|im|um|üm)\b\s*(ne kadar|kac|var mi|nasil|ne durumda)/i.test(q)) { const h = pfAnswer(q, n); if (h) return out(h, voice, true); }
-  /* 2) veri sorusu: "mvrv kaç", "korku endeksi ne", "hazine ne kadar" (fiyat sorusu değilse) */
-  if ((QRX.test(n) || /\?/.test(q)) && !/\s(ac|cal|oynat)$/.test(n) && !K.coinOf(n, q) && toks(n).length) { const h = await ask(q, n); if (h) return out(h, voice); }
   return false; });
+/* 2) veri sorusu: "mvrv kaç", "korku endeksi ne", "hazine ne kadar": diğer tüm komutlar denendikten sonra, sekmeye gitmeden hemen önce */
+K.PRETAB = async (q, n) => { if ((QRX.test(n) || /\?/.test(q)) && !/\s(ac|cal|oynat)$/.test(n) && !/(sekmesine git|sekmesini ac|^git )/.test(n) && toks(n).length) { const h = await ask(q, n); if (h) return out(h, /\boku\b/.test(n)); } return false; };
 const QRX = /(kac|ne kadar|nedir|ne durumda|degeri|orani|seviyesi|kacta|kac oldu|\?|goster)/;
 /* son çare: soru gibi görünen ama hiçbir komuta uymayan mesajı uygulama verisinde ara (müzik ve yazım düzeltmesinden önce) */
 const prevLast = K.LAST;

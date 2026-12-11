@@ -189,6 +189,7 @@ async function answer(q, local) {
     if (p) return add("a", `<b>${esc(coin)}</b> şu an <b>$${fmtP(p.px)}</b>${p.ch == null ? "" : ` · 24 sa <span class="${p.ch >= 0 ? "up" : "dn"}">${PA.pct(p.ch, 2)}</span>`} <span class="sub">(Hyperliquid)</span><br>${act("Grafiği aç", "asset:" + coin)} ${act("Karşılaştır'a ekle", "go:kars")}`);
     return add("a", `${esc(coin)} için Hyperliquid'de fiyat bulamadım. ${act("Aramada bak", "search:" + coin)}`); }
   if (/(altin|gram|ceyrek)/.test(n) && tabOk("altin")) { goTab("altin"); return add("a", `${okGo()} <b>Altın & Emtia</b>: Kapalıçarşı fiyatları anlık güncellenir, en altta hesaplayıcı var.`); }
+  if (PA.cyra.k.PRETAB && await PA.cyra.k.PRETAB(q, n, local)) return;
   const t = findTab(n);
   if (t) { goTab(t); return add("a", `${okGo()} <b>${esc(tabName(t))}</b>. <span class="sub">${esc(TABS[t][0])}</span>`); }
   if (coin) { PA.openAsset?.({ k: "crypto", s: coin, hl: coin }); return add("a", `${esc(coin)} penceresini açtım.`); }

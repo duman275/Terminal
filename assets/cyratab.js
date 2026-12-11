@@ -5,7 +5,18 @@
 (() => {
 const { $, esc } = PA;
 const K = () => PA.cyra?.k;
-const T = { sig: "", open: {} };
+const T = { sig: "", open: {}, vAt: 0, typed: false };
+const SRok = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+const VT = () => ({ inp: $("#cytIn"), form: $("#cytForm") });
+/* v371 sesli konuşma: sesle sorulan sorunun yanıtı (ses ayarı kapalı olsa da) sesli okunur */
+function sayLast(from) { const k = K(); if (!k) return; const L = k.st.msgs; for (let i = L.length - 1; i >= from; i--) { const m = L[i];
+  if (m.r === "a" && !/^<span class="sub">[^<]*…<\/span>$/.test(m.h || "")) { if (!PA.cyraSpeaking?.()) try { k.ACTS.say?.(String(i)); } catch { } return; } } }
+function micUi() { const k = K(), m = $("[data-cytmic]"), h = $("[data-cythf]"), vs = $("#cytVs"); if (!m) return;
+  const hf = !!k?.HF?.on?.() && !!k?.vt, on = !!k?.micOn?.() && !!k?.vt, sp = !!PA.cyraSpeaking?.();
+  const mt = on && !hf ? "■" : "🎤", ht = hf ? "■" : "🎧"; if (m.textContent !== mt) m.textContent = mt; if (h.textContent !== ht) h.textContent = ht;
+  m.classList.toggle("pri", on && !hf); h.classList.toggle("pri", hf);
+  const t = hf ? (on ? "🎧 Sesli sohbet açık · dinliyorum, konuş…" : sp ? "🎧 Sesli sohbet açık · Cyra konuşuyor…" : "🎧 Sesli sohbet açık · düşünüyorum…") : on ? "🎤 Dinliyorum… konuş" : "";
+  if (t) { if (vs.textContent !== t) { vs.dataset.def = vs.dataset.def || vs.innerHTML; vs.textContent = t; } } else if (vs.dataset.def && vs.textContent !== vs.dataset.def) { vs.innerHTML = vs.dataset.def; delete vs.dataset.def; } }
 const yes = v => v ? `<span style="color:#16a34a">açık</span>` : `<span class="sub">kapalı</span>`;
 const n = a => Array.isArray(a) ? a.length : (a && typeof a === "object" ? Object.keys(a).length : 0);
 /* yetenekler: başlık, açıklama, örnek komutlar (dokununca sohbette çalışır) */
@@ -90,13 +101,16 @@ function draw() { const el = $("#cyraTab"); if (!el) return; const k = K();
   </div>
   <div class="card" id="cytChatCard" style="margin-top:12px"><div class="flex"><h3 style="margin:0">Cyra ile konuş</h3><span class="sub">balonla aynı konuşma</span></div>
    <div id="cytChat" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;min-height:220px;overflow-y:auto;padding:8px 2px;margin-top:6px;overscroll-behavior:contain"></div>
-   <form id="cytForm" class="flex" style="gap:6px;margin-top:8px"><input id="cytIn" autocomplete="off" placeholder="Cyra'ya yaz… (ör. btc fiyatı, neler yapabilirsin)" style="flex:1;font-size:16px;border-radius:20px;padding:9px 14px"><button class="btn pri" type="submit" aria-label="Gönder">➤</button></form>
+   <form id="cytForm" class="flex" style="gap:6px;margin-top:8px"><input id="cytIn" autocomplete="off" placeholder="Cyra'ya yaz ya da 🎤 ile konuş…" style="flex:1;min-width:0;font-size:16px;border-radius:20px;padding:9px 14px">${SRok ? `<button class="btn" type="button" data-cytmic title="Sesli konuş: dokun, söyle; Cyra yanıtı sesli okur" aria-label="Sesli konuş">🎤</button><button class="btn" type="button" data-cythf title="Sesli sohbet (eller serbest): Cyra yanıtlayınca yeniden dinler; bitirmek için “tamam Cyra” de" aria-label="Sesli sohbet">🎧</button>` : ""}<button class="btn pri" type="submit" aria-label="Gönder">➤</button></form>
+   <div class="sub" id="cytVs" style="margin-top:6px">${SRok ? "🎤 tek soru sor, 🎧 sesli sohbeti başlat: sen konuşursun, Cyra yanıtı sesli okur ve yeniden dinler. Bitirmek için “tamam Cyra” de ya da ■'ye dokun. Mikrofon yalnızca sen dokununca açılır." : "Bu tarayıcı konuşma tanımayı desteklemiyor (Android'de Chrome önerilir); yazarak konuşabilirsin, yanıtları 🔊 ile dinleyebilirsin."}</div>
   </div>`;
   T.sig = ""; drawChat(true); }
-function send(q) { const k = K(); if (!k || !q) return; k.prime?.(q); k.add("u", q); const from = k.st.msgs.length, t0 = Date.now(); drawChat(true);
+function send(q, voice) { const k = K(); if (!k || !q) return; k.prime?.(q); k.add("u", q); const from = k.st.msgs.length, t0 = Date.now(); drawChat(true);
   const ph = setTimeout(() => { if (k.st.msgs.length === from) { k.st.msgs.push({ r: "a", h: `<span class="sub">bakıyorum…</span>`, ph: 1 }); drawChat(true); } }, 300);
-  Promise.resolve(k.answer(q)).finally(() => { clearTimeout(ph); const i = k.st.msgs.findIndex(m => m.ph); if (i >= 0) k.st.msgs.splice(i, 1); k.after?.(from, t0); drawChat(true); }); }
-document.addEventListener("submit", e => { if (e.target.id !== "cytForm") return; e.preventDefault(); const i = $("#cytIn"); const q = i.value.trim(); i.value = ""; send(q); });
+  Promise.resolve(k.answer(q)).finally(() => { clearTimeout(ph); const i = k.st.msgs.findIndex(m => m.ph); if (i >= 0) k.st.msgs.splice(i, 1); Promise.resolve(k.after?.(from, t0)).catch(() => { }).finally(() => { if (voice) sayLast(from); }); drawChat(true); }); }
+document.addEventListener("submit", e => { if (e.target.id !== "cytForm") return; e.preventDefault(); const i = $("#cytIn"); const q = i.value.trim(); i.value = "";
+  const k = K(); const voice = !!k?.vt && (k.HF?.on?.() || (Date.now() - T.vAt < 60e3 && !T.typed)); T.typed = false; send(q, voice); });
+document.addEventListener("input", e => { if (e.target.id === "cytIn" && e.isTrusted) T.typed = true; });
 document.addEventListener("toggle", e => { const d = e.target; if (d.dataset?.cyti != null) T.open[d.dataset.cyti] = d.open; }, true);
 document.addEventListener("click", e => { const box = $("#cyraTab"); if (!box || !box.contains(e.target)) return; const k = K();
   const q = e.target.closest("[data-cytq]"); if (q) { e.preventDefault(); send(q.dataset.cytq); $("#cytChatCard")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
@@ -105,11 +119,13 @@ document.addEventListener("click", e => { const box = $("#cyraTab"); if (!box ||
   /* sohbetteki düğmeler (🔊 Dinle, Kopyala, 👍/👎, eylem ve kısayollar): balondakiyle aynı işler */
   const a = e.target.closest("[data-cya]"); if (a && k) { e.preventDefault(); const [kk, v] = a.dataset.cya.split(/:(.*)/s);
     if (kk === "go") k.goTab(v); else if (kk === "asset") PA.openAsset?.({ k: "crypto", s: v, hl: v }); else if (kk === "search") PA.openSearch?.(v); else k.ACTS[kk]?.(v, a); setTimeout(() => drawChat(true), 300); return; }
+  if (e.target.closest("[data-cytmic]")) { e.preventDefault(); if (!k?.listenTo) return; T.vAt = Date.now(); T.typed = false; k.listenTo(VT()); setTimeout(micUi, 50); return; }
+  if (e.target.closest("[data-cythf]")) { e.preventDefault(); if (!k?.HF?.toggle) return; T.vAt = Date.now(); T.typed = false; k.HF.toggle(VT()); setTimeout(micUi, 50); return; }
   const c = e.target.closest("[data-cyq]"); if (c) { e.preventDefault(); send(c.dataset.cyq); return; }
   const g = e.target.closest("[data-cygo]"); if (g && k) { e.preventDefault(); k.goTab(g.dataset.cygo); } });
 /* sohbet balondan da sürebilir: sekme açıkken değişiklikleri 400 ms'de bir yansıt (yalnızca değişince çizer) */
 let stT = 0;
-setInterval(() => { if (document.hidden || PA.curTab?.() !== "cyra") return; drawChat(false);
+setInterval(() => { if (document.hidden || PA.curTab?.() !== "cyra") { const k = K(); if (k?.vt && k.HF?.on?.() && PA.curTab?.() !== "cyra") k.HF.toggle?.(k.vt); return; } drawChat(false); micUi();
   if (Date.now() - stT > 5000) { stT = Date.now(); const b = $("#cytSt"); if (b) { const h = status(); if (b._h !== h) { b._h = h; b.innerHTML = h; } } } }, 400);
 PA.views.cyra = draw;
 })();

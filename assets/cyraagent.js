@@ -188,10 +188,12 @@ K.HOOKS.push(async (q, n, local) => {
 
 /* ---------- sesli komut (mikrofon) ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const form = K.root.querySelector(".cyin"); let rec = null, listening = false;
+/* v371: sesli konuşma hedefi: balon (varsayılan) ya da Cyra sekmesindeki sohbet (K.vt = {inp, form}) */
+const VI = () => K.vt?.inp || K.inp, VF = () => K.vt?.form || form;
 if (form && SR) {
   const b = document.createElement("button"); b.type = "button"; b.className = "btn cymic"; b.title = "Sesli komut: dokun ve konuş"; b.setAttribute("aria-label", "Sesli komut"); b.textContent = "🎤";
   form.insertBefore(b, form.querySelector("button[type=submit]"));
-  const setOn = v => { listening = v; b.classList.toggle("on", v); b.textContent = v ? "■" : "🎤"; if (K.inp) K.inp.placeholder = v ? "Dinliyorum… konuş" : "Sor ya da söyle: btc ile eth karşılaştır…"; };
+  const setOn = v => { listening = v; b.classList.toggle("on", v); b.textContent = v ? "■" : "🎤"; const pi = VI(); if (pi) pi.placeholder = v ? "Dinliyorum… konuş" : (pi === K.inp ? "Sor ya da söyle: btc ile eth karşılaştır…" : "Cyra'ya yaz ya da 🎤 ile konuş…"); };
   /* eller serbest sohbet: Cyra yanıtını bitirince mikrofon kendiliğinden yeniden açılır */
   let HF = false, ansAt = 0, empty = 0, hfTok = 0;
   const h = document.createElement("button"); h.type = "button"; h.className = "btn cymic cyhf"; h.title = "Eller serbest sohbet: Cyra yanıtlayınca yeniden dinler. Bitirmek için \"tamam Cyra\" de ya da düğmeye dokun."; h.setAttribute("aria-label", "Eller serbest sohbet"); h.textContent = "🎧";
@@ -209,17 +211,20 @@ if (form && SR) {
     try { K.wakeStop?.(); } catch { }
     try { if (!HF) PA.cyraStop?.(); K.prime?.(""); } catch { }
     try { rec = new SR(); rec.lang = "tr-TR"; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false; let fin = "";
-      rec.onresult = e => { let t = ""; for (const r of e.results) t += r[0].transcript; if (K.inp) K.inp.value = t; if (e.results[e.results.length - 1].isFinal) fin = t; };
+      rec.onresult = e => { let t = ""; for (const r of e.results) t += r[0].transcript; const vi = VI(); if (vi) vi.value = t; if (e.results[e.results.length - 1].isFinal) fin = t; };
       rec.onerror = e => { setOn(false); const er = e.error; if (HF && (er === "not-allowed" || er === "service-not-allowed" || er === "network")) hfSet(false); if (er === "no-speech" || er === "aborted") return;
         K.add("a", `<span class="sub">${er === "not-allowed" || er === "service-not-allowed" ? "Mikrofon izni verilmedi: tarayıcının adres çubuğundaki kilit simgesinden bu site için mikrofona izin ver." : er === "network" ? "Konuşma tanıma için internet gerekiyor; bağlantıyı kontrol et." : "Sesi anlayamadım (" + esc(er) + "); tekrar dener misin?"}</span>`); };
-      rec.onend = () => { setOn(false); const t = (fin || K.inp?.value || "").trim();
+      rec.onend = () => { setOn(false); const vi = VI(), vf = VF(); const t = (fin || vi?.value || "").trim();
         if (HF) { if (!t) { if (++empty >= 2) hfSet(false, "Bir süredir ses duymadım; eller serbest sohbeti kapattım. Yeniden başlatmak için 🎧 düğmesine dokun."); else hfNext(0); return; }
-          empty = 0; if (STOPW.test(K.norm(t).replace(/[.,!?]/g, "").trim())) { if (K.inp) K.inp.value = ""; hfSet(false, "Tamam, sohbeti kapattım. Ne zaman istersen buradayım."); return; } }
-        if (t && K.inp) { const t0 = Date.now(); K.inp.value = t; form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); if (HF) hfNext(t0); } };
+          empty = 0; if (STOPW.test(K.norm(t).replace(/[.,!?]/g, "").trim())) { if (vi) vi.value = ""; hfSet(false, "Tamam, sohbeti kapattım. Ne zaman istersen buradayım."); return; } }
+        if (t && vi) { const t0 = Date.now(); vi.value = t; vf.requestSubmit ? vf.requestSubmit() : vf.dispatchEvent(new Event("submit", { cancelable: true })); if (HF) hfNext(t0); } };
       rec.start(); setOn(true); try { navigator.vibrate?.(10); } catch { }
     } catch (e) { setOn(false); if (HF) hfSet(false); K.add("a", `<span class="sub">Bu tarayıcıda sesli komut başlatılamadı.</span>`); }
   };
-  b.addEventListener("click", listen);
+  let tabCall = false;
+  b.addEventListener("click", () => { K.vt = null; listen(); }); h.addEventListener("click", () => { if (!tabCall) K.vt = null; }, true);
+  K.HF.toggle = vt => { tabCall = true; K.vt = vt || null; try { h.click(); } finally { tabCall = false; } };
+  K.listenTo = vt => { K.vt = vt || null; listen(); }; K.micOn = () => listening;
   K.listen = listen; K.listening = () => listening || HF;
 }
 

@@ -76,6 +76,7 @@ async function health() {
   /* depolama */
   try { const e = await navigator.storage?.estimate?.(); const kb = Math.round((lsSize("pa-cyra") + lsSize("pa-cyra-arc") + lsSize("pa-cyra-mind")) * 2 / 1024);
     R.push(kb > 3500 ? warn("Cyra'nın kayıtları", `~${kb} KB (tarayıcı sınırına yakın)`, "Ayarlar → Cyra → konuşmayı temizle") : ok("Cyra'nın kayıtları", `~${kb} KB${e?.usage ? ` · site toplam ${Math.round(e.usage / 1048576)} MB` : ""}`)); } catch { }
+  try { const vh = PA.cyraVega?.vHealth?.(); if (vh) for (const r of vh) if (r.s !== "ok" || /Sunucu nöbeti|Sesim/.test(r.n)) R.push((r.s === "ok" ? ok : r.s === "warn" ? warn : bad)("Vega · " + r.n, r.d, r.f ? esc(r.f) : undefined)); } catch { }
   R.push(ok("Rutinler", P.rt.length ? `${P.rt.length} rutin` : "yok (“rutin ekle: açılışta btc fiyatı”)"));
   return R;
 }

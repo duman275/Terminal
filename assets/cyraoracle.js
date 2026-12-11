@@ -374,7 +374,7 @@ K.HOOKS.unshift(async (q, n) => { try {
     if (/(durum|acik mi|nasil)/.test(n) && !/(ac\b|baslat)/.test(n)) return out(`📻 Radyo ${R.on ? `açık, ${R.min} dakikada bir; son yayın ${R.last ? utc(R.last) : "—"}` : "kapalı"}.`);
     if (/(simdi|yayin yap|tek yayin|bir yayin)/.test(n) && !/(ac\b|baslat)/.test(n)) { await segment(true); return true; }
     if (!/\b(ac|acar misin|baslat|calistir|dinle|dinlet|yayina basla)\b/.test(n) || /(cal\b|fm\b|nedir|ne demek)/.test(n)) return false;
-    R.on = true; save(); K.add("a", `📻 <b>Cyra Radyo açıldı${nm()}.</b> ${R.min} dakikada bir kısa sesli yayın yapacağım: fiyatlar, hareket edenler, yeni haberler, sinyaller, tahminim ve pozisyonların. Müzik çalıyorsa yayında kısılır. Kapatmak için “radyoyu kapat”.${st.bg === false ? "<br><span class=\"sub\">Arka plan izni kapalı: uygulama arka plandayken yayın durur (“arka planda da çalış”).</span>" : ""}`); await segment(true); return true; }
+    R.on = true; save(); try { PA.cyraBg?.prime?.(); } catch { } K.add("a", `📻 <b>Cyra Radyo açıldı${nm()}.</b> ${R.min} dakikada bir kısa sesli yayın yapacağım: fiyatlar, hareket edenler, yeni haberler, sinyaller, tahminim ve pozisyonların. Müzik çalıyorsa yayında kısılır. Kapatmak için “radyoyu kapat”.${st.bg === false ? "<br><span class=\"sub\">Arka plan izni kapalı: uygulama arka plandayken yayın durur (“arka planda da çalış”).</span>" : ""}`); await segment(true); return true; }
   /* Claude'suz teknik analiz: "btc 4 saatlik analiz", "eth grafiğini yorumla", "sol teknik analiz" */
   if (/(teknik analiz|analiz et|analizi|analiz\b|grafigini yorumla|grafigi yorumla|destek direnc|destek ve direnc)/.test(n) && !/(foto|resim|ekran goruntu|haber|portfoy|sekme|ekran)/.test(n)) { const c = taCoin(q, n); if (c) { const tryC = (await ctx())[c] ? c : (await ctx())["k" + c] ? "k" + c : c; return out(await localTA(tryC, n)); } }
   /* grafik fotoğrafı */
@@ -420,7 +420,7 @@ try { K.EXTRA.push(() => `<div class="cyrow"><b>Kâhin</b></div>
   <label class="cyrow"><input type="checkbox" data-cyorc="sig" ${O.sigNtf ? "checked" : ""}> Güçlü Cyra akışı sinyalinde bildirim</label>
   <div class="cyrow sub">Tahmin defteri: ${stats(O.pr).com ? `%${num(stats(O.pr).acc, 0)} isabet (${stats(O.pr).com} tahmin)` : "henüz puanlanan yok"} · yön eşiği %${O.thr}</div>`);
   document.addEventListener("change", e => { const t = e.target, k = t?.getAttribute?.("data-cyorc"); if (!k) return;
-    if (k === "radio") { O.radio.on = t.checked; if (t.checked) O.radio.last = 0; } if (k === "rmin") O.radio.min = +t.value || 15; if (k === "fund") O.fundNtf = t.checked; if (k === "sig") O.sigNtf = t.checked; save(); }); } catch { }
+    if (k === "radio") { O.radio.on = t.checked; if (t.checked) { O.radio.last = 0; try { PA.cyraBg?.prime?.(); } catch { } } } if (k === "rmin") O.radio.min = +t.value || 15; if (k === "fund") O.fundNtf = t.checked; if (k === "sig") O.sigNtf = t.checked; save(); }); } catch { }
 
 /* ================= Claude araçları ================= */
 if (K.XT) { const OB = (p, r = []) => ({ type: "object", properties: p, required: r }); const txt = h => plain(h).slice(0, 6000);

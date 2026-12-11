@@ -69,14 +69,14 @@ const ui = () => { K.root.classList.toggle("cyspeak", V.on); const b = K.root.qu
   const im = mini.querySelector(".cyavi"), fa = K.root.querySelector(".cyfab .cyavi"); if (im && fa && im.src !== fa.src) im.src = fa.src;
   mini.querySelector(".cymc").textContent = V.cur || ""; const pp = mini.querySelector('[data-cym="pp"]'); pp.textContent = V.paused ? "▶" : "⏸"; pp.setAttribute("aria-label", V.paused ? "Devam et" : "Duraklat"); };
 const pause = v => { V.paused = v;
-  try { if ((st.voice === "arka" || V.elOn) && V.au?.src) { v ? V.au.pause() : V.au.play().catch(() => { }); }
+  try { if ((st.voice === "arka" || V.bgA || V.elOn) && V.au?.src) { v ? V.au.pause() : V.au.play().catch(() => { }); }
     else if (V.sq) { if (v) { V.gen++; V.ss?.cancel(); if (V.cur) V.sq.unshift(V.cur); } else { const g = ++V.gen; nextCihaz(g); } } } catch { }
   try { navigator.mediaSession.playbackState = v ? "paused" : "playing"; } catch { } ui(); };
 mini.addEventListener("click", e => { const k = e.target.closest("[data-cym]")?.dataset.cym; if (k === "up") K.open(true); else if (k === "pp") pause(!V.paused); else if (k === "st") stop(); });
 K.root.addEventListener("cytoggle", ui); setInterval(() => { if (V.on) ui(); }, 1500);
 /* panel açıkken sekme gezinmesine dokunulursa Cyra alta iner (konuşma sürer) */
 document.addEventListener("click", e => { if (!K.isOpen() || K.root.contains(e.target)) return; if (e.target.closest("#botNav, #tabs, #tabSheet, nav, .side")) { K.open(false); ui(); } }, true);
-const media = on => { try { if (!("mediaSession" in navigator)) return; if (!on) { navigator.mediaSession.playbackState = "none"; return; }
+const media = on => { try { if (!("mediaSession" in navigator)) return; if (!on) { navigator.mediaSession.playbackState = "none"; PA.cyraMusic?.remedia?.(); PA.cyraBg?.remedia?.(); return; }
   navigator.mediaSession.metadata = new MediaMetadata({ title: "Cyra · brifing", artist: "Cybernetic", artwork: [{ src: K.root.querySelector(".cyavi")?.src || "icons/brand/cyra-3.jpg", sizes: "192x192", type: "image/jpeg" }] });
   navigator.mediaSession.playbackState = "playing";
   navigator.mediaSession.setActionHandler("pause", () => pause(true));
@@ -88,7 +88,7 @@ const GH = ["https://translate.google.com/translate_tts?ie=UTF-8&tl=tr&client=tw
 const ttsUrl = t => GH[V.gh || 0] + encodeURIComponent(t);
 const refPol = on => { try { let m = document.querySelector('meta[name="referrer"]'); if (!m) { if (!on) return; m = document.createElement("meta"); m.name = "referrer"; document.head.appendChild(m); } m.content = on ? "no-referrer" : "strict-origin-when-cross-origin"; } catch { } };
 const gTry = id => { if (id !== V.tid || V.fdone === id || !V.on) return; V.fdone = id; const rest = [V.cur, ...V.q].filter(Boolean); V.q = []; try { V.au.pause(); } catch { } gFail(rest); };
-function mkAudio() { V.au = new Audio(); V.au.preload = "auto"; V.au.addEventListener("ended", () => V.on && (st.voice === "arka" || V.viaG) && !/^blob:/.test(V.au.src) && nextArka());
+function mkAudio() { V.au = new Audio(); V.au.preload = "auto"; V.au.addEventListener("ended", () => V.on && (st.voice === "arka" || V.viaG || V.bgA) && !/^blob:/.test(V.au.src) && nextArka());
   V.au.addEventListener("ended", () => { if (V.on && V.elOn && V.elUrl && V.au.src === V.elUrl) nextEl(V.gen); });
   V.au.addEventListener("playing", () => { if (!/^blob:/.test(V.au.src)) { V.gOk = 1; V.gErr = ""; } });
   V.au.addEventListener("error", () => { if (/^blob:/.test(V.au.src || "") || !V.au.getAttribute("src")) return; V.gErr = "ses dosyası alınamadı" + (V.au.error?.code ? ", kod " + V.au.error.code : ""); gTry(V.tid); }); return V.au; }
@@ -201,8 +201,9 @@ function speak(parts) {
   if ((K.muteTill || 0) > Date.now()) return;   /* rutin sırasında kendiliğinden konuşma yok (v351) */
   if (st.voice === "kapali" && !V.force) return;
   if (typeof parts === "string") parts = [{ t: parts, p: false }];
-  stop(); V.viaG = 0; V.noG = 0; const eleven = st.voice === "eleven" && !!el().key, arka = st.voice === "arka";
+  stop(); V.viaG = 0; V.noG = 0; const eleven = st.voice === "eleven" && !!el().key, arka = st.voice === "arka" || (st.voice === "cihaz" && document.hidden && navigator.onLine !== false);   /* v352: Android arka plandaki sayfada cihaz sesini susturur → ses dosyası (Google) */
   const text = parts.filter(x => !((arka || eleven) && st.privSay && x.p)).map(x => x.t).join(" ").replace(/\s+/g, " ").trim(); if (!text) return;
+  V.bgA = arka && st.voice !== "arka";
   if (eleven) return sayEl(text);
   if (!arka) return sayCihaz(text);
   V.q = chunks(text, 190); V.on = true; ui(); media(true); nextArka();

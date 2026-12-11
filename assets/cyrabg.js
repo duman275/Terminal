@@ -26,7 +26,9 @@ function el() { if (B.au) return B.au; const a = new Audio(); a.loop = true; a.p
   return (B.au = a); }
 /* v349: "Uyanık tut" varsayılan KAPALI ve yalnızca açıkça istenince: sessiz ses döngüsü telefonun ses odağını alıp YouTube/Spotify gibi başka uygulamalardaki müziği durduruyordu */
 if (st.bgKeepV !== 1) { st.bgKeep = false; st.bgKeepV = 1; try { K.save(); } catch { } }
-const want = () => st.bg !== false && st.bgKeep === true && !IOS;
+/* v352: piyasa radyosu açıkken de (kullanıcı açtı): yoksa telefon sayfayı uyutur ve sıradaki yayın hiç başlamaz */
+const radioOn = () => !!st.orc?.radio?.on;
+const want = () => !IOS && ((st.bg !== false && st.bgKeep === true) || radioOn());
 /* ilk dokunuşta hazırla (çal + hemen duraklat): sonra arka planda dokunuşsuz başlayabilir */
 function prime() { if (B.primed || !want()) return; const a = el(); B.primed = true; a.play().then(() => { if (!document.hidden && !B.on) a.pause(); setTimeout(() => { if (!document.hidden && !B.on && !a.paused) a.pause(); }, 800); }).catch(e => { B.primed = false; B.err = e?.name || "hata"; }); }
 document.addEventListener("pointerdown", prime, true);
@@ -40,6 +42,8 @@ function start() { if (!want() || B.on || B.stopped || busyAudio()) return; cons
   a.play().then(() => { B.on = true; B.since = Date.now(); B.err = ""; media(true); }).catch(e => { B.err = e?.name === "NotAllowedError" ? "tarayıcı dokunuşsuz sesi engelledi" : (e?.name || "hata"); }); }
 function stop(user) { if (B.au && !B.au.paused) try { B.au.pause(); } catch { } B.on = false; if (user) B.stopped = true; media(false); }
 document.addEventListener("visibilitychange", () => { if (document.hidden) setTimeout(() => { if (document.hidden) start(); }, 1500); else { stop(); B.stopped = false; } });
+/* arka plandayken Cyra konuşması/müzik bitince döngüyü yeniden başlat (eskiden yalnızca arka plana geçerken bir kez deneniyordu) */
+setInterval(() => { if (document.hidden && !B.on) start(); }, 15e3);
 addEventListener("pagehide", () => stop());
 
 /* durum metni */
@@ -75,5 +79,6 @@ if (K.XT) { K.XT.tools.push({ name: "background_status", description: "Cyra'nın
     return { durum: status().replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() }; };
   K.XT.stat.background_status = "arka plan durumuna bakıyorum"; }
 
+B.remedia = () => { if (B.on) media(true); };
 Object.assign(B, { start, stop, prime, status });
 })();

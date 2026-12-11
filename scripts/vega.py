@@ -194,6 +194,7 @@ def main():
                     RJ = load("radar.json", {})
                     src = [("n" + str(it.get("id") or it.get("title", ""))[:40], it.get("title") or "", float(it.get("t") or 0), None) for it in (load("news_live.json", {}).get("items") or [])]
                     src += [("r" + str(it.get("id")), it.get("title") or it.get("name") or "", float(it.get("t") or 0), None) for it in (RJ.get("items") or [])]
+                    src += [("g" + hashlib.sha1(str(it.get("url")).encode()).hexdigest()[:10], it.get("title") or "", float(it.get("t") or 0), None) for L in (RJ.get("pj") or {}).values() for it in L]
                     src += [("x" + hashlib.sha1(str(it.get("text") or it.get("title") or "").encode()).hexdigest()[:10], str(it.get("text") or it.get("title") or ""), NOW, None) for it in (load("xfeed.json", {}).get("posts") or [])[:400] if isinstance(it, dict)]
                     src += [("e" + str(it.get("key")), f"{it.get('name')} DefiLlama'da görünüyor ({it.get('cat', '')})", float(it.get("seen") or NOW), it.get("name")) for it in (RJ.get("early", {}).get("list") or [])]
                     src += [("t" + str(it.get("key")), f"{it.get('name')} token çıkardı" + (f" ${it['sym']}" if it.get("sym") else ""), float(it.get("t") or NOW), it.get("name")) for it in (RJ.get("early", {}).get("tge") or [])]

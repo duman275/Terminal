@@ -25,7 +25,7 @@ function desc(t) { switch (t.k) {
   case "fd": return `${t.c} fonlaması yıllık %${t.v}'i geçerse haber ver`;
   case "fg": return `korku endeksi ${t.op === "<" ? t.v + " altına inerse" : t.v + " üstüne çıkarsa"} haber ver`;
   case "nw": return `“${t.w}” geçen önemli haber çıkınca haber ver`;
-  case "pj": return `⭐ ${t.w} projesini yakından izle: mainnet, TGE/airdrop, puan/sezon, yatırım turu, testnet, hack haberi ya da radarda/DefiLlama'da görünmesi`;
+  case "pj": return `⭐ ${t.w} projesini yakından izle: mainnet, TGE/airdrop, puan/sezon, yatırım turu, testnet, hack haberi, radarda/DefiLlama'da görünmesi; projeye özel Google Haberler araması, günlük özet, haftalık derin araştırma`;
   case "tr": return `“${t.lab || t.id}” anlatısı ısınırsa haber ver`;
   case "rsi": return `${t.c} ${t.tf} RSI ${t.op === "<" ? t.v + " altına (aşırı satım)" : t.v + " üstüne (aşırı alım)"} gelirse haber ver`;
   case "tara": return `piyasa taraması: Hyperliquid'de 24 sa %${t.pct}+ hareket ya da uç fonlama olursa haber ver`;
@@ -80,10 +80,21 @@ async function pjHits(t) { const w = String(t.w || "").trim(); if (w.length < 3)
   const src = [...(PA.sd?.items || []).map(x => ({ id: "s" + (x.id || x.title), title: x.title || "", t: (x.t || 0) * 1e3 })), ...(rd?.items || []).map(x => ({ id: "r" + x.id, title: x.title || x.name || "", t: (x.t || 0) * 1e3 })),
     ...(rd?.early?.list || []).map(x => ({ id: "e" + x.key, title: `${x.name} DefiLlama'da görünüyor (${x.cat || ""}${x.tvl ? ", TVL " + PA.bigN(x.tvl) + " $" : ""})`, nm: x.name, t: (x.seen || 0) * 1e3 })),
     ...(rd?.early?.tge || []).map(x => ({ id: "t" + x.key, title: `${x.name} token çıkardı${x.sym ? " $" + x.sym : ""}: airdrop hakkını kontrol et`, nm: x.name, t: x.t * 1e3 }))];
+  /* v396: projeye özel Google Haberler araması (30 dk'da bir; yalnızca proje adı/anahtar kelimeler gider) */
+  if (PA.fetchRss && Date.now() - (t.rssAt || 0) > 30 * 6e4) { t.rssAt = Date.now();
+    try { const q = "(" + words.slice(0, 4).map(x => `"${x}"`).join(" OR ") + ") (crypto OR blockchain OR web3 OR defi OR token OR airdrop OR exchange) when:7d";
+      const L = await PA.fetchRss("https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&hl=en-US&gl=US&ceid=US:en", "Google Haberler");
+      const CR = /crypto|blockchain|web3|defi|token|airdrop|exchange|mainnet|testnet|onchain|on-chain|tokeniz|perp|dex|solana|ethereum|base|arbitrum|stablecoin|points|raise|seed|funding/i, kwre = (t.kw || []).length ? new RegExp("(^|[^a-z0-9])(" + t.kw.map(x => String(x).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")([^a-z0-9]|$)", "i") : null;
+      t.gn = (L || []).filter(x => (kwre && kwre.test(x.title || "")) || CR.test(x.title || "")).slice(0, 20).map(x => ({ id: "g" + String(x.url || x.title).slice(-60), title: x.title || "", t: (x.t || 0) * 1e3, url: x.url })); } catch { } }
+  src.push(...(t.gn || []));
   for (const x of src) { if (seen.has(x.id) || Date.now() - x.t > 4 * 864e5) continue; const txt = x.nm || x.title; if (!(re.test(txt) || (hx && x.title.toLowerCase().includes(hx)))) continue;
     out.push({ ...x, ev: (PJEV.find(([r]) => r.test(x.title)) || [0, x.id[0] === "e" ? "📈 zincirde göründü" : "📰 haber"])[1] }); }
   return out; }
-async function check() { V.chkAt = Date.now(); if (!V.tasks.length) return; const now = Date.now(); let all = null; const A = async () => all || (all = await ctxAll().catch(() => []));
+/* v396 günlük ⭐ proje özeti (sabah 09:00'dan sonra günde bir; uygulama açıkken): son 24 saatte her projede ne oldu, sessiz olanlar */
+function pjDigest() { const P = V.tasks.filter(t => t.k === "pj"); if (!P.length) return; const d = new Date(), day = d.toISOString().slice(0, 10); if (d.getHours() < 9 || V.pjDay === day) return; V.pjDay = day;
+  const rows = P.map(t => { const L = (t.log || []).filter(x => Date.now() - x.t < 864e5); return L.length ? `<b>${esc(t.w)}</b>: ${L.slice(0, 3).map(x => esc(x.ev + " · " + (PA.trT ? PA.trT(x.title, 120) : x.title))).join(" · ")}` : `<b>${esc(t.w)}</b>: sessiz (yeni haber/kayıt yok)`; });
+  K.add("a", VA(`⭐ Takip ettiğin projelerin günlük özeti:<br>${rows.join("<br>")}<div class="sub">Haber, X, radar ve DefiLlama'yı izliyorum; uygulama kapalıyken sunucuda saatte bir.</div>`, "proje özeti")); save(); }
+async function check() { try { pjDigest(); } catch { } V.chkAt = Date.now(); if (!V.tasks.length) return; const now = Date.now(); let all = null; const A = async () => all || (all = await ctxAll().catch(() => []));
   for (const t of V.tasks.slice()) { try {
     if (t.exp && now > t.exp) { gone(t); V.tasks = V.tasks.filter(x => x !== t); save(); continue; }
     if (t.k === "px") { const px = await pxOf(t.c); if (px && (t.op === ">" ? px >= t.v : px <= t.v)) fire(t, `${t.c} ${fx(px)} $: ${fx(t.v)} $ ${t.op === ">" ? "üstüne çıktı" : "altına indi"}.`, true); }
@@ -91,7 +102,7 @@ async function check() { V.chkAt = Date.now(); if (!V.tasks.length) return; cons
     if (t.k === "fd") { const x = (await A()).find(x => x.c === t.c); if (x && Math.abs(x.f) >= t.v && now - (t.f || 0) > 12 * 36e5) fire(t, `${t.c} fonlaması yıllık %${PA.num(x.f, 0)} (${x.f > 0 ? "longlar ödüyor" : "shortlar ödüyor"}).`); }
     if (t.k === "fg") { const v = +(PA.M?.fng?.[0]?.value) || null; if (v && (t.op === "<" ? v <= t.v : v >= t.v) && now - (t.f || 0) > 24 * 36e5) fire(t, `Korku endeksi ${v}.`); }
     if (t.k === "nw") { const x = (PA.sd?.items || []).find(x => (x.imp || 0) >= 5 && now / 1e3 - (x.t || 0) < 3 * 3600 && K.norm(x.title || "").includes(K.norm(t.w)) && !(t.seen || []).includes(x.id || x.title)); if (x) { t.seen = [...(t.seen || []), x.id || x.title].slice(-30); fire(t, `“${PA.trT ? PA.trT(x.title, 160) : x.title}”`); } }
-    if (t.k === "pj" && now - (t.chk || 0) > 10 * 6e4) { t.chk = now; const hits = await pjHits(t); if (hits.length) { t.seen = [...(t.seen || []), ...hits.map(h => h.id)].slice(-60); fire(t, `⭐ ${t.w}: ` + hits.slice(0, 3).map(h => `${h.ev} · “${PA.trT ? PA.trT(h.title, 150) : h.title}”`).join(" · ")); } }
+    if (t.k === "pj" && now - (t.chk || 0) > 10 * 6e4) { t.chk = now; const hits = await pjHits(t); if (hits.length) { t.seen = [...(t.seen || []), ...hits.map(h => h.id)].slice(-60); t.log = [...hits.map(h => ({ t: Date.now(), ev: h.ev, title: String(h.title).slice(0, 160), url: h.url || "" })), ...(t.log || [])].slice(0, 30); fire(t, `⭐ ${t.w}: ` + hits.slice(0, 3).map(h => `${h.ev} · “${PA.trT ? PA.trT(h.title, 150) : h.title}”`).join(" · ")); } }
     if (t.k === "tr" && PA.cyraTrend) { const d = await PA.cyraTrend.load(); const th = (d?.themes || []).find(x => x.id === t.id || K.norm(x.name).includes(K.norm(t.id))); if (th && th.mom >= 2.5 && th.c24 >= 4 && now - (t.f || 0) > 48 * 36e5) fire(t, `${th.name} ısınıyor: 24 sa ${th.c24} bahis (normalin ~${PA.num(th.mom, 1)} katı).`); }
     if (t.k === "rsi" && now - (t.chk || 0) > 15 * 6e4) { t.chk = now; const r = rsi(await closes(t.c, t.tf)); if (r != null && (t.op === "<" ? r <= t.v : r >= t.v) && now - (t.f || 0) > 12 * 36e5) fire(t, `${t.c} ${t.tf} RSI ${PA.num(r, 0)}: ${t.op === "<" ? "aşırı satım bölgesinde" : "aşırı alım bölgesinde"}.`); }
     if (t.k === "tara") { const L = (await A()).filter(x => x.vol >= 5e6 && x.pv); const hits = L.map(x => ({ ...x, ch: (x.px / x.pv - 1) * 100 })).filter(x => Math.abs(x.ch) >= t.pct && now - (V.seen["tara:" + x.c] || 0) > 24 * 36e5).sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 4);
@@ -338,5 +349,55 @@ function healthHtml() { const R = vHealth(), I = { ok: "✅", warn: "⚠️", ba
 K.HOOKS.unshift(async (q, n) => { if (!/\bvega/.test(n) || !/(saglik|durum|calisiyor mu|sorun|kontrol et|teshis)/.test(n) || /gorev ver|takip et/.test(n)) return false;
   await pull(); K.add("a", VA(`<b>Sağlık durumum</b>${healthHtml()}`, "sağlık")); return true; });
 PA.cyraVega = { vegaHelp, akey, canGive, vHealth, healthHtml, VV, vBest, VA, SKILLS, coin, LINES, VPERSONA, VSTORY, vAge, memSave, memFind, del: id => { const t = V.tasks.find(x => x.id === id); V.tasks = V.tasks.filter(x => x.id !== id); if (t && t.by === "Cyra") { V.off = V.off || {}; V.off[akey(t)] = 1; } save(); }, pack: () => PACK, refreshPack: pack, V, add, parse, desc, check, sync, pull, listHtml, SKILLS, report, vegaSay };
-})();
+// (v396: ana blok dosya sonunda kapanır)
 PA.cyra?.k && (PA.cyra.k.ACTS.vgmdel = t => { const V = PA.cyraVega.V; V.mem = V.mem.filter(m => String(m.t) !== String(t)); PA.cyra.k.save(); PA.cyra.k.add("a", "🗄️ Not silindi."); });
+/* v396 (kullanıcı: "Cyra da bu işler için ek görev verebilir ya da kendi araştırabilir"): takip edilen projeler (pa-radar-my, yalnızca cihazda) için Cyra araçları,
+   yerel komutlar ve önemli gelişmede otomatik araştırma işi. */
+{
+const MK = "pa-radar-my";
+const myGet = () => { try { return JSON.parse(localStorage.getItem(MK)) || []; } catch { return []; } };
+const mySet = L => { try { localStorage.setItem(MK, JSON.stringify(L.slice(0, 60))); } catch { } };
+let PJ = null, PJAT = 0;
+const pjLoad = async () => { if (PJ && Date.now() - PJAT < 30 * 6e4) return PJ; try { PJ = await (await fetch("data/projeler.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" })).json(); PJAT = Date.now(); } catch { PJ = PJ || { list: [] }; } return PJ; };
+const card = (P, n) => (P?.list || []).find(p => p.n.toLowerCase() === String(n).toLowerCase());
+const task = n => V.tasks.find(t => t.k === "pj" && String(t.w).toLowerCase() === String(n).toLowerCase());
+async function track(n, x, note, kw) { n = String(n || "").trim().slice(0, 40); if (n.length < 2) return null; const P = card(await pjLoad(), n);
+  const L = myGet(); if (!L.some(m => m.n.toLowerCase() === n.toLowerCase())) { L.unshift({ n, x: String(x || P?.x || "").replace(/[^A-Za-z0-9_]/g, "").slice(0, 30), u: P?.u || "", st: "waitlist", note: String(note || "").slice(0, 80), t: Date.now() }); mySet(L); }
+  const k2 = [...new Set([...(P?.kw || []), ...(kw || [])])].slice(0, 10); let t = task(n);
+  if (!t) t = add({ k: "pj", w: n, x: x || P?.x || "", kw: k2 }, "Cyra"); else if (k2.length) { t.kw = [...new Set([...(t.kw || []), ...k2])].slice(0, 12); save(); }
+  return t; }
+async function info(n) { const P = card(await pjLoad(), n), t = task(n);
+  return { proje: n, takipte: !!t, arastirma: P ? { tarih: PJ.asOf, ozet: P.ozet, destek: P.destek, zincir: P.zincir, durum: P.durum, token: P.token, yatirim: P.yatirim, program: P.program, ekip: P.ekip, riskler: P.risk, izlenecek: P.izle } : null,
+    son_bulgular: (t?.log || []).slice(0, 8).map(x => ({ tarih: new Date(x.t).toISOString().slice(0, 16), tur: x.ev, baslik: x.title })), anahtar_kelimeler: t?.kw || [] }; }
+PA.cyraProj = { track, info, list: myGet };
+/* önemli gelişmede (mainnet, TGE/airdrop, puan, yatırım, güvenlik) Claude bağlıysa Cyra Vega'ya araştırma işi verir: proje başına günde en çok 1 */
+const ofire = fire;
+fire = function (t, msg, ...r) { const out = ofire.call(this, t, msg, ...r);
+  try { if (t.k === "pj" && /🚀|🪂|🎯|💰|⛔/.test(msg) && Date.now() - (t.autoAt || 0) > 864e5 && PA.cyraVega.addJob && PA.claudeReady?.() && !K.overB?.()) { t.autoAt = Date.now();
+    PA.cyraVega.addJob(`${t.w} projesindeki gelişmeyi araştır: ${String(msg).slice(0, 300)}. Ne anlama geliyor, airdrop/puan için şimdi ne yapmalıyım (yalnızca resmi bağlantılar), riskler; kısa rapor, kaynaklarıyla.`);
+    K.add("a", `✦ Cyra: Vega ${esc(t.w)} için önemli bir gelişme yakaladı; arka planda araştırmasını istedim, bitince sonucu buraya yazacak.`); } } catch { }
+  return out; };
+if (K.XT) {
+  K.XT.tools.push({ name: "track_project", description: "Kullanıcının takip ettiği (waitlist/testnet/airdrop) projeler listesine proje ekle ve Vega'ya ⭐ proje görevi ver (haber, X, radar, DefiLlama, Google Haberler; uygulama kapalıyken sunucuda saatte bir). Ek anahtar kelimeler (kurucu X hesabı, ürün adı, eski adı) verebilirsin; proje zaten takipteyse yalnızca anahtar kelimeleri genişletir.", input_schema: { type: "object", properties: { name: { type: "string" }, x: { type: "string", description: "X kullanıcı adı, @ olmadan" }, keywords: { type: "array", items: { type: "string" } }, note: { type: "string" } }, required: ["name"] } },
+    { name: "project_info", description: "Takip edilen bir projenin araştırma kartı (destekçi, zincir, durum, token, yatırım, ekip, program, riskler) ve Vega'nın son bulguları. Kartta olmayan ya da eski bilgiyi web aramasıyla kendin araştır ya da vega_job ile Vega'ya iş ver.", input_schema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] } },
+    { name: "tracked_projects", description: "Kullanıcının takip ettiği projelerin listesi ve Vega'nın her biri için son bulguları.", input_schema: { type: "object", properties: {} } });
+  K.XT.run.track_project = async a => { const t = await track(a.name, a.x, a.note, a.keywords); return t ? { tamam: true, gorev: desc(t), anahtar_kelimeler: t.kw } : { hata: "proje adı gerekli" }; };
+  K.XT.run.project_info = async a => info(a.name);
+  K.XT.run.tracked_projects = async () => ({ projeler: await Promise.all(myGet().map(m => info(m.n))) });
+  K.XT.stat.track_project = "Vega'ya proje takibi veriyorum"; K.XT.stat.project_info = "proje kartına bakıyorum"; K.XT.stat.tracked_projects = "takip ettiğin projelere bakıyorum";
+}
+K.SYS = K.SYS || []; K.SYS.push(() => { const L = myGet(); return L.length ? `Kullanıcının airdrop için takip ettiği (kasacağı) projeler: ${L.map(m => m.n + (m.x ? " @" + m.x : "") + (m.note ? " (" + m.note + ")" : "")).join(", ")}. Bunlarla ilgili soruda project_info ile kartı ve Vega'nın bulgularını al; eksik/eski bilgiyi web'de kendin araştır ya da vega_job ile Vega'ya iş ver; yeni anahtar kelime (kurucu, ürün, ortak) öğrenirsen track_project ile Vega'nın takibini genişlet; yeni proje söylenirse track_project ile ekle.` : ""; });
+/* yerel komutlar (Claude'suz): "X projesini takibe al / takip listeme ekle", "takip ettiğim projeler", "loaf ne durumda" */
+K.HOOKS.unshift(async (q, n) => {
+  let m = n.match(/^(?:cyra\s+)?([a-z0-9][a-z0-9 .]{1,28}?)\s+(?:projesini\s+)?(?:takibe al|takip listeme ekle|takip listesine ekle|kasacagim|kasacagiz)/);
+  if (m && !/\bvega\b/.test(n)) { const nm = q.match(new RegExp(m[1].split(" ").join("\\s+"), "i"))?.[0] || m[1]; const t = await track(nm.trim()); if (!t) return false;
+    K.add("a", `⭐ <b>${esc(t.w)}</b> takip listende. Vega yakından izliyor: ${esc(desc(t))}${(t.kw || []).length ? ` · anahtar kelimeler: ${esc(t.kw.join(", "))}` : ""}.`); return true; }
+  if (/takip ettigim projeler|takipteki projeler|kasacagim projeler|projelerim ne durumda/.test(n)) { const L = myGet(); if (!L.length) { K.add("a", "Takip listende proje yok. “X projesini takibe al” diyebilirsin."); return true; }
+    const R = await Promise.all(L.map(m => info(m.n)));
+    K.add("a", `⭐ Takip ettiğin projeler:<br>${R.map(r => `<b>${esc(r.proje)}</b>: ${r.arastirma ? esc(r.arastirma.durum) + " · token: " + esc(r.arastirma.token.slice(0, 60)) : "kart yok"}${r.son_bulgular.length ? " · son: " + esc(r.son_bulgular[0].tur + " " + r.son_bulgular[0].baslik.slice(0, 90)) : " · yeni gelişme yok"}`).join("<br>")}`); return true; }
+  m = n.match(/^([a-z0-9][a-z0-9 .]{1,24}?)\s+(?:ne durumda|son durum|neler oluyor|hakkinda ne biliyorsun)/);
+  if (m && !/\bvega\b/.test(n)) { const L = myGet(), p = L.find(x => K.norm(x.n) === m[1].trim()); if (!p) return false; const r = await info(p.n), a = r.arastirma;
+    K.add("a", `⭐ <b>${esc(p.n)}</b>${a ? `<br>${esc(a.ozet)}<br><b>Destek:</b> ${esc(a.destek || "")} · <b>Zincir:</b> ${esc(a.zincir)}<br><b>Durum:</b> ${esc(a.durum)}<br><b>Token:</b> ${esc(a.token)}<br><b>Yatırım:</b> ${esc(a.yatirim)}<br><b>Ekip:</b> ${esc((a.ekip || []).map(e => e.ad + (e.x ? " @" + e.x : "")).join(", "))}<br><b>Program:</b> ${esc(a.program)}` : ""}<br><b>Vega'nın son bulguları:</b> ${r.son_bulgular.length ? r.son_bulgular.slice(0, 4).map(x => esc(x.tur + " · " + x.baslik)).join("<br>") : "henüz yok"}`); return true; }
+  return false; });
+}
+})();

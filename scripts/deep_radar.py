@@ -637,6 +637,29 @@ def stage(f):
     return "erken" if s < 1 else "orta" if s < 2 else "geç"
 
 
+def pjnews(old):
+    """v396: data/projeler.json'daki takip projeleri için Google Haberler araması (herkese açık proje adları); Vega (vega.py) bunu okur."""
+    out = {}
+    for P in (load("projeler.json", {}).get("list") or [])[:12]:
+        words = [P["n"]] + [w for w in (P.get("kw") or []) if len(w) >= 3][:4]
+        q = "(" + " OR ".join(f'"{w}"' for w in words) + ") (crypto OR blockchain OR web3 OR defi OR token OR airdrop OR exchange) when:7d"
+        prev = (old or {}).get(P["n"]) or []
+        try:
+            L = rss("Google Haberler", GN(q))
+        except Exception as e:  # noqa
+            print("radar: proje haberi", type(e).__name__)
+            out[P["n"]] = prev
+            continue
+        rx = re.compile(r"(^|[^a-z0-9])(" + "|".join(re.escape(w.lower()) for w in words) + r")([^a-z0-9]|$)", re.I)
+        seen = {x["url"] for x in prev}
+        rk = re.compile(r"(^|[^a-z0-9])(" + "|".join(re.escape(w.lower()) for w in words[1:]) + r")([^a-z0-9]|$)", re.I) if len(words) > 1 else None
+        ok = lambda ti: (rk and rk.search(ti)) or (rx.search(ti) and CRYPTO.search(ti))  # yalın ad (ör. "loaf") yalnızca kripto bağlamında
+        new = [{"t": o["t"], "title": o["title"][:200], "url": o["url"], "src": o["src"][:40]} for o in L if ok(o["title"]) and o["url"] not in seen]
+        out[P["n"]] = sorted(prev + new, key=lambda x: -x["t"])[:15]
+        out[P["n"]] = [x for x in out[P["n"]] if NOW - x["t"] < 30 * 86400]
+    return out
+
+
 def main():
     st = load("radar.json", {})
     items = st.get("items", [])
@@ -718,7 +741,12 @@ def main():
         e["stg"] = stage({**e, "k": "erken"})
     for i in items:
         i["stg"] = stage(i)
-    out = {"items": items, "early": E, "seen": seen, "pend": pend[-20:], "src": {"rss": ok, "rssAll": len(FEEDS), "x": xok, "xAll": len(XACC)}}
+    try:
+        pj = pjnews(st.get("pj"))
+    except Exception as e:  # noqa
+        print("radar: proje haberleri", type(e).__name__)
+        pj = st.get("pj") or {}
+    out = {"items": items, "early": E, "pj": pj, "seen": seen, "pend": pend[-20:], "src": {"rss": ok, "rssAll": len(FEEDS), "x": xok, "xAll": len(XACC)}}
     old = {k: st.get(k) for k in out}
     if old != out:
         out["asOf"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

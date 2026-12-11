@@ -48,7 +48,10 @@ async function play(q, tag) {
   const l = await search(q, tag);
   if (!l.length) { K.add("a", `“${esc(q)}” için çalabileceğim bir yayın bulamadım${nm()} (istasyon dizinine ulaşamadım ya da güvenli https yayını yok). ${act("📻 Radyo listesi", "rlist:1")}`); return true; }
   tune(l, 0);
-  K.add("a", `📻 <b>${esc(l[0].t)}</b> çalıyor${nm()}. Cybernetic'in içinde çalar; arka plana alsan ya da ekranı kapatsan da sürer. Altta çubuk var (⏸ duraklat, ＋ favorilere ekle, ✕ kapat).${l.length > 1 ? `<br><span class="sub">Başka yayın: ${l.slice(1, 4).map((x, k) => act(x.t, "rpick:" + (k + 1))).join(" ")}</span>` : ""}`);
+  K.add("a", `📻 <b>${esc(l[0].t)}</b> çalıyor${nm()}. Cybernetic'in içinde çalar; arka plana alsan ya da ekranı kapatsan da sürer. Altta çubuk var (⏸ duraklat, ＋ favorilere ekle, ✕ kapat).${(() => { /* v360: aynı adlı adaylar (aynı istasyonun yedek yayın adresleri) gösterilmez; yayın koparsa kendiliğinden onlara geçilir */
+    const nn = x => norm(String(x.t || "").replace(/^📻\s*/, "")).replace(/\b(fm|radyo|radio|canli|live|tr|turkiye)\b/g, "").replace(/\s+/g, " ").trim(), seen = new Set([nn(l[0])]);
+    const o = l.map((x, k) => [x, k]).slice(1).filter(([x]) => { const k2 = nn(x); if (seen.has(k2)) return false; seen.add(k2); return true; }).slice(0, 3);
+    return o.length ? `<br><span class="sub">Başka istasyon: ${o.map(([x, k]) => act(x.t, "rpick:" + k)).join(" ")}</span>` : ""; })()}`);
   return true; }
 function fav(x) { x = x || R.st || st.rlast; if (!x?.url) { PA.toast?.("Çalan radyo yok"); return false; } if (st.rfav.some(f => f.url === x.url)) { PA.toast?.("Zaten favorilerde"); return false; }
   st.rfav.push({ t: String(x.t || "").replace(/^📻\s*/, ""), url: x.url, home: x.home || "", fm: x.fm || "" }); if (st.rfav.length > 30) st.rfav.shift(); K.save(); PA.toast?.("Radyo favorilere eklendi"); return true; }

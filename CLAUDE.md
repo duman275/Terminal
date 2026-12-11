@@ -490,3 +490,5 @@ Panel (cyra.js + index.html "Cyra paneli v341" CSS): başlıkta avatar + ad + ca
 **v358:** medya kartı başlığındaki "∞" yazı işareti kaldırıldı (yazı karakteri logoya benzemiyordu; başlığa resim konamaz). Kapak (`PA.cyraArt`, cyra.js `buildArt`, 512 px PNG data URL): Cyra görseli + sağ ortada başlıktaki logonun kendisi (`#appLogo` resmi, aynı `logoFx` renk filtresi, şeklin içinde ışık bandının bir anı); logo/renk değişince müzik başlarken yeniden çizilir (`PA.cyraArtBuild`). Bildirim kapağı durağan resimdir, kayan ışık animasyonu orada oynatılamaz.
 
 **v359:** kullanıcı isteğiyle medya kartı v357 haline döndü (kapakta yalnızca Cyra görseli, başlık "∞ <ad>", altında "Cybernetic"); v358'in kapaktaki logo kutusu kaldırıldı.
+
+**v360:** radyo açılınca "Başka yayın" düğmelerinde aynı istasyonun yedek yayın adresleri (ör. iki "Kafa Radyo") gösterilmez; yalnızca adı farklı istasyonlar ("Başka istasyon"). Aynı adlı adaylar listede kalır: yayın koparsa `R.alt()` kendiliğinden onlara geçer. FM frekansı internet yayınını etkilemez (yayın adresleri aynı istasyonun kopyaları).

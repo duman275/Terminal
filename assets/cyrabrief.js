@@ -221,10 +221,11 @@ K.prime = q => { try { const n = K.norm(q).replace(/^(?:hey |selam )?cyra[\s,:]*
 K.after = async (from, t0) => { try { if (!st.sayAll || st.voice === "kapali") return;
     for (let k = 0; k < 240 && briefBusy; k++) await new Promise(r => setTimeout(r, 250));
     if ((V.spokeAt || 0) >= t0) return;
+    if ((K.quietAt || 0) >= t0) return;
     const T = st.msgs.slice(from).filter(x => x.r === "a" && !/(düşünüyorum|hazırlıyorum|bakıyorum)…/.test(x.h || "")).map(x => stripH(x.h).replace(/\s*Claude ile yanıtlandı\s*$/, "")).join(" ").trim();
-    if (!T) return; const priv = /pozisyon|likidasyon|kâr|zarar/i.test(T) || (st.name && T.includes(st.name)); speak([{ t: T, p: priv }]); } catch { } };
+    if (!T) return; const priv = /pozisyon|likidasyon|kâr|zarar|portföy/i.test(T) || (st.name && T.includes(st.name)); speak([{ t: T, p: priv }]); } catch { } };
 PA.cyraSay = speak; PA.cyraStop = stop; PA.cyraSpeaking = () => !!V.on;
-K.ACTS.say = v => { const m = st.msgs[+v]; if (!m) return; const priv = /pozisyon|likidasyon|kâr|zarar/i.test(stripH(m.h)) || (st.name && stripH(m.h).includes(st.name));
+K.ACTS.say = v => { const m = st.msgs[+v]; if (!m) return; const priv = /pozisyon|likidasyon|kâr|zarar|portföy/i.test(stripH(m.h)) || (st.name && stripH(m.h).includes(st.name));
   const f = V.force; V.force = true; speak([{ t: stripH(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, ""), p: priv }]); V.force = f; };
 K.ACTS.stop = stop;
 /* başlığa durdur düğmesi */
@@ -236,7 +237,10 @@ const PX = {};   /* coin → [[t, fiyat]] son ~80 dk (yalnızca bellekte) */
 const watchCoins = () => { const s = new Set(["BTC", "ETH"]); try { (PA.watch?.list("crypto") || []).forEach(c => s.add(String(c).toUpperCase())); } catch { }
   try { (PA.hlAcct?.livePositions?.() || []).forEach(p => s.add(String(p.coin).replace(/^k/, "").toUpperCase())); } catch { } return [...s].slice(0, 30); };
 let first = !st.init;
-const pushF = (id, k, txt, go, prio) => { if (st.seen[id]) return 0; st.seen[id] = Date.now(); if (first && k !== "bulten") return 0; st.feed.push({ id, t: Date.now(), k, txt, go, prio: prio || 1, nu: 1 }); return 1; };
+const pushF = (id, k, txt, go, prio) => { if (st.seen[id]) return 0; st.seen[id] = Date.now(); if (first && k !== "bulten") return 0; st.feed.push({ id, t: Date.now(), k, txt, go, prio: prio || 1, nu: 1 });
+  /* arka plandayken önemli gelişme bildirimle gelir (kilit ekranında kişisel tutar görünmesin diye pozisyon bildirimleri sayısız) */
+  if (document.hidden && st.bg !== false && (prio || 1) >= 2 && k !== "bulten") try { PA.notify?.("cyra-" + id, "Cyra" + (k === "ani" ? " · ani hareket" : k === "haber" ? " · önemli haber" : k === "poz" || k === "liq" ? " · pozisyon" : ""), k === "poz" || k === "liq" ? "Pozisyonlarında dikkat etmen gereken bir gelişme var." : String(txt || "").slice(0, 160), 2); } catch { }
+  return 1; };
 async function ctxMap() { const out = {}; try { const [meta, ctxs] = await PA.hlCtx("", 30e3) || []; (meta?.universe || []).forEach((u, i) => { const c = ctxs[i] || {}; const px = +(c.midPx || c.markPx), pv = +c.prevDayPx; const nm0 = u.name.startsWith("k") && /^k[A-Z]/.test(u.name) ? u.name.slice(1) : u.name;
   out[nm0] = { px: u.name !== nm0 ? px / 1000 : px, ch: pv ? (px / pv - 1) * 100 : null, vol: +c.dayNtlVlm || 0 }; }); } catch { } return out; }
 async function scan() {
@@ -383,7 +387,7 @@ K.HOOKS.unshift(async (q, n) => {
   for (let k = 0; k < 60 && briefBusy; k++) await new Promise(r => setTimeout(r, 250));
   if (!V.on) { /* yanıt kendiliğinden okunmadıysa yeni mesajları oku */
     const idx = st.msgs.map((x, j) => [x, j]).filter(([x, j]) => j >= from && x.r === "a" && !/hazırlıyorum/i.test(x.h || "")).map(([, j]) => j);
-    if (idx.length && !V.on) { const T = idx.map(j => stripH(st.msgs[j].h)).join(" "); const priv = /pozisyon|likidasyon|kâr|zarar/i.test(T) || (st.name && T.includes(st.name)); speak([{ t: T, p: priv }]); } }
+    if (idx.length && !V.on) { const T = idx.map(j => stripH(st.msgs[j].h)).join(" "); const priv = /pozisyon|likidasyon|kâr|zarar|portföy/i.test(T) || (st.name && T.includes(st.name)); speak([{ t: T, p: priv }]); } }
   V.force = false; return true;
 });
 K.HOOKS.push(async (q, n) => {
@@ -461,7 +465,7 @@ document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBo
 
 /* ================= ZAMANLAMA ================= */
 PA.cyraScan = scan;
-setTimeout(scan, 6000); setInterval(() => { if (!document.hidden) scan(); }, 120e3);
+setTimeout(scan, 6000); setInterval(() => { if (!document.hidden || st.bg !== false) scan(); }, 120e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(scan, 1500); });
 badge(); K.drawSet();
 })();

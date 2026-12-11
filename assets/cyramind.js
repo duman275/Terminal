@@ -127,7 +127,7 @@ async function conditions(coin) { const o = []; try { const p = await K.price(co
     const sc = +PA.M?.intel?.stance?.score; if (isFinite(sc)) o.push(`günlük görüş ${sc > 0.15 ? "olumlu" : sc < -0.15 ? "olumsuz" : "nötr"}`);
     const nw = (PA.sd?.items || []).filter(x => (x.assets || []).some(a => String(a.s || a.k || "").toUpperCase() === coin)).sort((a, b) => (b.t || 0) - (a.t || 0))[0]; if (nw) o.push(`son haber: “${esc(PA.trT ? PA.trT(nw.title, 90) : String(nw.title).slice(0, 90))}”`); } catch { } return o; }
 let plBusy = false;
-setInterval(async () => { if (plBusy || !st.plans.length || document.hidden) return; plBusy = true;
+setInterval(async () => { if (plBusy || !st.plans.length || (document.hidden && st.bg === false)) return; plBusy = true;
   try { for (const coin of [...new Set(st.plans.map(a => a.coin))]) { const p = await K.price(coin).catch(() => null); if (!p) continue;
       for (const a of st.plans.filter(x => x.coin === coin)) { if (!((a.op === ">" && p.px >= a.px) || (a.op === "<" && p.px <= a.px))) continue;
         st.plans = st.plans.filter(x => x.id !== a.id); K.save(); const cd = await conditions(coin);
@@ -149,11 +149,11 @@ function newsCheck() { if (!st.nalerts.length) return; const now = Date.now(), P
       if (!kw.some(w => hasW(h, w))) continue; const k = "na:" + norm(x.title).slice(0, 50); if (st.evSeen[k]) continue; st.evSeen[k] = now; K.save(); fired++; const tt = PA.trT ? PA.trT(x.title, 160) : x.title;
       tell("na-" + norm(x.title).slice(0, 24), `${a.topic} haberi`, `📰 <b>${esc(a.topic)} haberi çıktı</b>${nm()}: ${esc(tt)}${x.src ? ` <span class="sub">(${esc(String(x.src).slice(0, 30))})</span>` : ""} ${chip("Oku", a.topic + " haberlerini oku")} ${K.act("Bu alarmı sil", "ndel:" + a.id)}`, String(tt).slice(0, 110), 0);
       try { if (st.voice !== "kapali") PA.cyraSay?.([{ t: `${a.topic} haberi çıktı: ${tt}`, p: false }]); } catch { } } } }
-setInterval(() => { if (!document.hidden) try { newsCheck(); } catch { } }, 60e3);
+setInterval(() => { if (!document.hidden || st.bg !== false) try { newsCheck(); } catch { } }, 60e3);
 
 /* ================= 4) OLAY ALARMLARI ================= */
 const myCoins = () => { const s = new Set(); try { (PA.watch?.list?.("crypto") || []).forEach(c => s.add(String(c).toUpperCase())); } catch { } (PA.hlAcct?.st?.positions || []).forEach(p => s.add(p.coin.split(":").pop())); return s; };
-async function evCheck() { if (document.hidden) return; const now = Date.now();
+async function evCheck() { if (document.hidden && st.bg === false) return; const now = Date.now();
   try { const P = PA.hlAcct?.st?.positions || []; if ((st.ev.fund && P.length) || st.falerts.length) { try { await Promise.race([X.loadFund?.([...new Set(P.map(p => p.coin.includes(":") ? p.coin.split(":")[0] : "").concat(""))]), sleep(2500)]); } catch { }
       if (st.ev.fund) for (const p of P) { const r = X.fundRate?.(p.coin); if (r == null || !isFinite(r)) continue; const long = p.szi > 0, yr = Math.abs(r) * 24 * 365 * 100, c0 = p.coin.split(":").pop();
         if ((long ? r > 0 : r < 0) && yr >= 50 && once("f:" + c0, 12)) tell("fon-" + c0, `${c0} fonlaması yükseldi`, `💸 <b>Fonlama uyarısı</b>${nm()}: ${esc(c0)} ${long ? "long" : "short"} pozisyonunda fonlama aleyhine yıllık ~%${n0(yr)} oldu (günde ~${usd(Math.abs(p.szi) * (p.entry || 0) * Math.abs(r) * 24)}).`, "Fonlama aleyhine yükseldi"); }

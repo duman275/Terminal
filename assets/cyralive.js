@@ -171,14 +171,14 @@ PA.cyraWake = { diag: () => ({ ...W, on: wOn, pause: wPause, wake: st.wake, sr: 
 /* ================= 5) CANLANAN AVATAR ================= */
 const AN = { s: "" };
 const wave = () => `<span class="cywave" aria-hidden="true"><i></i><i></i><i></i></span>`;
-function animTick() { const R = K.root; if (!R) return;
+function animTick() { const R = K.root; if (!R || document.hidden) return;
   if (st.anim) { for (const b of R.querySelectorAll(".cyfab, .cyhd")) if (!b.querySelector(".cywave")) { const im = b.querySelector(".cyavi"); im?.insertAdjacentHTML("afterend", wave()); } }
   const s = !st.anim ? "" : PA.cyraSpeaking?.() ? "cyspk" : K.listening?.() ? "cylis" : wOn ? "cywk" : "";
   if (s === AN.s) return; R.classList.remove("cyspk", "cylis", "cywk"); if (s) R.classList.add(s); AN.s = s; }
 setInterval(animTick, 300);
 
 /* ================= döngü + açılış ================= */
-async function loop() { if (document.hidden) return;
+async function loop() { if (document.hidden && st.bg === false) return;
   try { await closeWatch(); } catch { } try { await proCheck(); } catch { }
   if (st.eveOn && new Date().getHours() >= 20 && st.eve !== localDay()) { st.eve = localDay(); st.eveDue = true; K.save();
     tell("eve", "akşam özeti", `🌙 Akşam özetin hazır${nm()}. ${chip("Anlat", "akşam özeti")}`, "", "Akşam özetin hazır", false); } }

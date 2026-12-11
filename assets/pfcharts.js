@@ -118,7 +118,7 @@ function draw() {
     if (rest.length) items.push({ n: `Diğer (${rest.length})`, sub: rest.slice(0, 6).map(r => String(r.sym).toUpperCase()).join(", ") + (rest.length > 6 ? "…" : ""), v: rest.reduce((s, r) => s + r.value, 0), c: oth() }); }
   box.innerHTML = `<div class="card"><div class="flex"><h2 style="margin:0">Performans</h2><div class="seg seg-sm"><button data-pfm="sim" class="${m === "sim" ? "on" : ""}">Simülasyon</button><button data-pfm="rec" class="${m === "rec" ? "on" : ""}">Kaydedilen</button></div></div>
     <div class="seg seg-sm mt pfrng" role="tablist" aria-label="Aralık">${Object.entries(RNG).map(([k, v]) => `<button data-pfr="${k}" class="${rng === k ? "on" : ""}">${v[3]}</button>`).join("")}</div>
-    <div id="pfPerfHead" class="mt"></div><div id="pfPerf" class="mt"></div><p class="sub" id="pfPerfNote"></p></div>
+    ${PA.cyraPf && PA.isOwner?.() ? `<button type="button" class="btn sm mt" data-cypf="${rng}">✦ Cyra anlatsın</button>` : ""}<div id="pfPerfHead" class="mt"></div><div id="pfPerf" class="mt"></div><p class="sub" id="pfPerfNote"></p></div>
     <div class="card mt"><div class="flex"><h2 style="margin:0">Dağılım</h2><div class="seg seg-sm"><button data-pfd="tur" class="${dm === "tur" ? "on" : ""}">Türe göre</button><button data-pfd="varlik" class="${dm === "varlik" ? "on" : ""}">Varlığa göre</button></div></div><div id="pfDonut" class="mt"></div></div>`;
   donut($("#pfDonut"), items, h.total);
   const el = $("#pfPerf"), head = $("#pfPerfHead"), note = $("#pfPerfNote");

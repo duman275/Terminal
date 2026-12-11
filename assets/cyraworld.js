@@ -209,7 +209,7 @@ const pre0 = PA.cyraPre; if (pre0) PA.cyraPre = async o => { const w = await pre
 
 /* ================= 3) HAFTALIK SESLİ DEĞERLENDİRME ================= */
 async function weekVoice() {
-  const before = st.msgs.length; try { await K.answer("haftalık karne", true); } catch { }
+  const before = st.msgs.length; try { await K.answer("haftalık karne", true); } catch { } try { if (PA.cyraPf) { const P = await PA.cyraPf.perf("hafta"); if (P) K.add("a", PA.cyraPf.tell(P).html); } } catch { }
   const made = st.msgs.slice(before).filter(m => m.r === "a").map(m => strip(m.h)).join(" ");
   const o = [], now = Date.now(); const L = (st.lessons || []).filter(x => now - x.t < 7 * 864e5);
   if (L.length) o.push(`Bu haftanın dersleri: ${L.slice(-3).map(x => x.txt).join(" ")}`);

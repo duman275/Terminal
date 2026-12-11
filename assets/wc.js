@@ -14,7 +14,7 @@ function brief(W) {
   const b = B[Math.min(day, B.length - 1)];
   return `<div class="seg seg-sm">${B.map((x, i) => `<button data-wcday="${i}" class="${i === day ? "on" : ""}">${esc(new Date(x.date + "T12:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "short" }))}</button>`).join("")}</div>
     <p class="sub mt">${esc(b.title)} · ${esc(b.label || b.date)} (TSİ) · ${b.arts.length} haber</p>
-    <div class="wcarts">${b.arts.map(a => `<details class="wcart"><summary><b>${esc(a.t)}</b><div class="sub">${esc(a.src || "")}${a.at ? " · " + esc(tm(a.at)) + " UTC" : ""}</div></summary>
+    <div class="wcarts">${b.arts.map(a => `<details class="wcart"><summary><b>${esc(a.t)}</b><div class="sub">${esc(a.src || "")}${a.at ? " · " + esc(tm(a.at)) + " UTC+3" : ""}</div></summary>
       <p>${esc(a.s)}</p>${u(a.u) ? `<a href="${esc(u(a.u))}" target="_blank" rel="noopener">Kaynağa git ↗</a>` : ""}</details>`).join("")}</div>`;
 }
 

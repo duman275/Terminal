@@ -1,7 +1,7 @@
 /* Cyra · hava durumu (v357, yalnızca sahibin cihazında; PA.cyraHava).
    Konumlar yalnızca cihazda (pa-cyra → st.hava.loc: {n, lat, lon}); kodda/depoda varsayılan konum YOK.
    Veri Open-Meteo (anahtarsız, CORS açık): yer arama geocoding-api.open-meteo.com, tahmin api.open-meteo.com.
-   Panel'de "Hava durumu" kartı (konum varsa), 15 dk'da bir (Panel açıkken). Saatler Türkiye saati (TSİ, kullanıcı isteği v361). Cyra: "hava durumu", "yarın hava",
+   Üst çubukta (sağ üst) küçük rozet: ilk yerin simgesi + sıcaklığı, dokununca tüm yerlerin ayrıntısı (v362); 15 dk'da bir. Saatler Türkiye saati (TSİ, kullanıcı isteği v361). Cyra: "hava durumu", "yarın hava",
    "hava durumu <yer> ekle", "<yer> havasını sil". */
 "use strict";
 (() => {
@@ -38,20 +38,37 @@ function block(l, d, full) {
   return `<div class="hvl"><div class="hvtop"><span class="hvic">${ic}</span><div><b>${esc(l.n)}</b><div class="hvbig">${r0(cu.temperature_2m)}°C <span class="sub">${esc(tx)}</span></div>
     <div class="sub">Hissedilen ${r0(cu.apparent_temperature)}° · nem %${r0(cu.relative_humidity_2m)} · rüzgâr ${r0(cu.wind_speed_10m)} km/sa${cu.precipitation > 0 ? ` · yağış ${cu.precipitation} mm` : ""}${dy.sunrise?.[0] ? ` · gün doğumu ${hh(dy.sunrise[0])}, batımı ${hh(dy.sunset[0])} TSİ` : ""}</div></div></div>
     <div class="hvrow">${hrs.join("")}</div><div class="hvrow">${days}</div></div>`; }
-const CSS = `#cyHava .hvl{padding:6px 0;border-top:1px solid var(--line,#8884)}#cyHava .hvl:first-of-type{border-top:0}#cyHava .hvtop{display:flex;gap:10px;align-items:center}#cyHava .hvic{font-size:34px;line-height:1}
-#cyHava .hvbig{font-size:22px;font-weight:700}#cyHava .hvrow{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:thin}#cyHava .hvh{flex:none;min-width:54px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;padding:4px 2px;border-radius:10px;background:var(--bg2,#8881)}
-#cyHava .hvadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}#cyHava .hvadd input{flex:1;min-width:140px}`;
-let css = false;
-async function card(force) {
-  if (H.on === false || !H.loc.length) { document.getElementById("cyHava")?.remove(); return; }
-  const host = document.getElementById("t-panel"); if (!host) return;
+const CSS = `header .row #hvChip,#hvChip{width:auto;min-width:0;padding:0 9px;display:inline-flex;align-items:center;gap:4px;padding:4px 9px;font-size:14px;white-space:nowrap}#hvChip .hvci{font-size:16px;line-height:1}#hvChip b{font-weight:700}
+#hvPop{position:fixed;z-index:62;top:58px;right:10px;width:min(360px,calc(100vw - 20px));max-height:72vh;overflow:auto;padding:10px 12px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line,#8884);box-shadow:0 10px 30px #0005}
+#hvPop .hvhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}#hvPop .hvl{padding:6px 0;border-top:1px solid var(--line,#8884)}#hvPop .hvl:first-of-type{border-top:0}#hvPop .hvtop{display:flex;gap:10px;align-items:center}#hvPop .hvic{font-size:24px;line-height:1}
+#hvPop .hvbig{font-size:17px;font-weight:700}#hvPop .hvrow{display:flex;gap:5px;overflow-x:auto;padding:5px 0 2px;scrollbar-width:thin}#hvPop .hvh{flex:none;min-width:42px;display:flex;flex-direction:column;align-items:center;gap:0;font-size:11.5px;padding:3px 2px;border-radius:8px;background:var(--bg2,#8881)}`;
+let css = false, open = false;
+const tsi = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(11, 16);
+/* v362: Panel kartı yerine üst çubukta küçük rozet (ilk yer: simge + sıcaklık); dokununca ayrıntı penceresi */
+async function chip(force) {
+  document.getElementById("cyHava")?.remove();
+  let el = document.getElementById("hvChip");
+  if (H.on === false || !H.loc.length) { el?.remove(); document.getElementById("hvPop")?.remove(); return; }
   if (!css) { const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); css = true; }
-  let el = document.getElementById("cyHava");
-  if (!el) { el = document.createElement("div"); el.className = "card"; el.id = "cyHava"; const a = document.getElementById("cyPulse") || document.getElementById("ratioBar"); a ? a.after(el) : host.prepend(el); el.innerHTML = `<h3>🌤️ Hava durumu</h3><div class="hvb sub">Yükleniyor…</div>`; }
-  const out = []; for (const l of H.loc) { try { out.push(block(l, await fc(l, force), false)); } catch (e) { out.push(`<div class="hvl"><b>${esc(l.n)}</b> <span class="sub">alınamadı (${esc(e.message || "ağ")})</span></div>`); } }
-  el.querySelector(".hvb").outerHTML = `<div class="hvb">${out.join("")}<div class="sub">Open-Meteo · saatler Türkiye saati (TSİ) · ${new Date(Date.now() + 3 * 3600e3).toISOString().slice(11, 16)} TSİ güncellendi</div></div>`; }
-setInterval(() => { const t = document.getElementById("t-panel"); if (!document.hidden && t && !t.hidden) card(); }, 15 * 60e3); setTimeout(card, 5000);
-window.addEventListener("hashchange", () => { if (/panel/.test(location.hash) && H.loc.length && !document.getElementById("cyHava")) card(); });
+  if (!el) { const at = document.getElementById("searchBtn"); if (!at) return; el = document.createElement("button"); el.type = "button"; el.className = "btn"; el.id = "hvChip";
+    el.setAttribute("aria-label", "Hava durumu"); el.innerHTML = `<span class="hvci">🌡️</span><b>—</b>`; at.before(el); el.addEventListener("click", e => { e.stopPropagation(); toggle(); }); }
+  try { const l = H.loc[0], d = await fc(l, force), cu = d.current || {};
+    el.innerHTML = `<span class="hvci">${wx(cu.weather_code)[0]}</span><b>${r0(cu.temperature_2m)}°</b>`;
+    el.title = `${l.n}: ${r0(cu.temperature_2m)}°C, ${wx(cu.weather_code)[1]} · ${tsi()} TSİ`; } catch { }
+  if (open) pop(); }
+async function pop() {
+  let p = document.getElementById("hvPop");
+  if (!p) { p = document.createElement("div"); p.id = "hvPop"; p.setAttribute("role", "dialog"); p.addEventListener("click", e => e.stopPropagation()); document.body.appendChild(p);
+    p.innerHTML = `<div class="hvhd"><b>🌤️ Hava durumu</b><button type="button" class="btn sm" data-hvx>✕</button></div><div class="hvb sub">yükleniyor…</div>`;
+    p.querySelector("[data-hvx]").addEventListener("click", () => toggle(false)); }
+  const out = []; for (const l of H.loc) { try { out.push(block(l, await fc(l), false)); } catch (e) { out.push(`<div class="hvl"><b>${esc(l.n)}</b> <span class="sub">alınamadı (${esc(e.message || "ağ")})</span></div>`); } }
+  const b = p.querySelector(".hvb"); if (b) b.outerHTML = `<div class="hvb">${out.join("")}<div class="sub">Open-Meteo · saatler Türkiye saati (TSİ) · ${tsi()} TSİ güncellendi</div></div>`; }
+function toggle(v) { open = v ?? !open; if (open) pop(); else document.getElementById("hvPop")?.remove(); }
+document.addEventListener("click", () => { if (open) toggle(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && open) toggle(false); });
+const card = chip;
+setInterval(() => { if (!document.hidden) chip(); }, 15 * 60e3); setTimeout(chip, 4000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && H.loc.length) { const c = C[key(H.loc[0])]; if (!c || Date.now() - c.t > 15 * 60e3) chip(); } });
 
 async function addPlace(q) {
   let r; try { r = await geo(q); } catch (e) { K.add("a", `Yer arayamadım (${esc(e.message || "ağ")}). İnternet bağlantını kontrol edip tekrar dener misin?`); return true; }
@@ -61,7 +78,7 @@ async function addPlace(q) {
   return addLoc(pick); }
 function addLoc(x) { if (H.loc.some(l => key(l) === key(x))) { K.add("a", `${esc(x.n)} zaten listede.`); return true; }
   H.loc.push({ n: x.n, lat: x.lat, lon: x.lon }); if (H.loc.length > 6) H.loc.shift(); H.on = true; save(); card(true);
-  K.add("a", `✅ ${esc(x.n)} eklendi. Panel'in üstünde “Hava durumu” kartında görünecek; “hava durumu” dediğinde de anlatırım.`); return true; }
+  K.add("a", `✅ ${esc(x.n)} eklendi. Sağ üstte küçük hava rozetinde görünecek (dokununca ayrıntı açılır); “hava durumu” dediğinde de anlatırım.`); return true; }
 K.ACTS.hvadd = v => { try { addLoc(JSON.parse(v)); } catch { } };
 K.ACTS.hvrm = v => { const l = H.loc.splice(+v, 1)[0]; save(); card(); K.add("a", l ? `${esc(l.n)} listeden çıktı.` : "Bulamadım."); };
 async function tell(when) {

@@ -126,7 +126,7 @@ async function scan(force) { if (R.busy) return; R.busy = true;
   try { await srv(); } catch { }
   R.busy = false; draw(); }
 
-const fmt = t => new Date(t).toLocaleString("tr-TR", { timeZone: "UTC", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+const fmt = t => new Date(t).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 const ago = t => { const s = (Date.now() - t) / 1000; return s < 90 ? Math.round(s) + " sn" : s < 5400 ? Math.round(s / 60) + " dk" : s < 172800 ? Math.round(s / 3600) + " sa" : Math.round(s / 86400) + " g"; };
 const dot = age => `<span class="livedot${age == null || age > 300 ? " off" : age > 120 ? " warn" : ""}"></span>`;
 function sums(sw) { const n = Date.now(), o = { d1: 0, d7: 0, d30: 0, c1: 0, c7: 0, c30: 0, today: 0, last: 0 };
@@ -171,7 +171,7 @@ function draw() { const box = $("#rialtoBox"); if (!box) return;
       <div class="stat"><div class="k">Bugün (UTC)</div><div class="v sm">${PA.usd(T.today)}</div><div class="d">son 24 sa ${PA.usd(T.d1)} · ${T.c1} swap</div></div>
       <div class="stat"><div class="k">7 gün</div><div class="v sm">${PA.usd(T.d7)}</div><div class="d">${T.c7} swap</div></div>
       <div class="stat"><div class="k">30 gün</div><div class="v sm">${PA.usd(T.d30)}</div><div class="d">${T.c30} swap</div></div>
-      <div class="stat"><div class="k">Son swap</div><div class="v sm">${T.last ? ago(T.last) + " önce" : "—"}</div><div class="d">${T.last ? fmt(T.last) + " UTC" : "30 günde yok"}</div></div></div>
+      <div class="stat"><div class="k">Son swap</div><div class="v sm">${T.last ? ago(T.last) + " önce" : "—"}</div><div class="d">${T.last ? fmt(T.last) + " UTC+3" : "30 günde yok"}</div></div></div>
     <div class="mt"><div class="sub">Referans ücret payı eşiği (10.000 $ hacim): ${PA.usd(T.d30)} / ${PA.usd(REF)} · %${refPct.toFixed(1)} <span class="sub">(son 30 gün; daha eski hacim taranmaz)</span></div>
       <div style="height:8px;border-radius:4px;background:var(--line,#8883);overflow:hidden;margin-top:4px"><div style="height:100%;width:${refPct}%;background:#22c55e"></div></div></div>
     <div class="scroll mt"><table><tr><th>Cüzdan</th><th class="r">24 sa</th><th class="r">7 gün</th><th class="r">30 gün</th><th class="r">Swap (30 g)</th><th class="r">Son swap</th></tr>
@@ -179,7 +179,7 @@ function draw() { const box = $("#rialtoBox"); if (!box) return;
     <h3 class="mt">Gün gün (UTC, son 14 gün)</h3>
     <div style="display:flex;align-items:flex-end;gap:3px;height:70px">${days.map(d => `<div title="${new Date(d.d0).toISOString().slice(5, 10)}: ${PA.usd(d.v)} · ${d.c} swap" style="flex:1;background:${d.v ? "#6366f1" : "var(--line,#8883)"};height:${Math.max(3, d.v / mx * 100)}%;border-radius:2px"></div>`).join("")}</div>
     <div class="flex sub"><span>${new Date(days[0].d0).toISOString().slice(5, 10)}</span><span>bugün</span></div>
-    ${all.length ? `<h3 class="mt">Son swaplar</h3><div class="scroll"><table><tr><th>Zaman (UTC)</th><th>Cüzdan</th><th>Swap</th><th class="r">Tutar</th></tr>
+    ${all.length ? `<h3 class="mt">Son swaplar</h3><div class="scroll"><table><tr><th>Zaman (UTC+3)</th><th>Cüzdan</th><th>Swap</th><th class="r">Tutar</th></tr>
       ${all.sort((x, y) => y.t - x.t).slice(0, 15).map(s => `<tr${Date.now() - s.t < 600e3 ? ' class="hl"' : ""}><td>${fmt(s.t)}</td><td class="mono">${short(s.w)}</td><td>${esc(sym(s.ti))} → ${esc(sym(s.to))}${s.gas ? ' <span class="pill">gasless</span>' : ""}${s.m ? ' <span class="pill">Metric</span>' : ""}</td><td class="r">${PA.usd(val(s))}</td></tr>`).join("")}</table></div>` : ""}
     ${lbHtml(W)}
     ${all.some(s => s.m) ? `<p class="sub mt">Son 30 günde Rialto swaplarının <b>${PA.usd(all.filter(s => s.m).reduce((x, s) => x + val(s), 0))}</b> kadarı (${all.filter(s => s.m).length} swap) Metric havuzlarından geçti (listede "Metric" etiketi).</p>` : ""}

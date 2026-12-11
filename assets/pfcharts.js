@@ -66,8 +66,8 @@ function line(el, pts, base) {
   const X = x => P.l + (x - x0) / (x1 - x0 || 1) * (W - P.l - P.r), Y = y => P.t + (1 - (y - y0) / (y1 - y0)) * (H - P.t - P.b);
   const up = ys[ys.length - 1] >= ys[0], col = up ? "var(--good)" : "var(--bad)";
   const intra = x1 - x0 <= 2 * D1, long = x1 - x0 > 400 * D1;
-  const fx = t => intra ? new Date(t).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) : new Date(t).toLocaleDateString("tr-TR", long ? { month: "short", year: "2-digit", timeZone: "UTC" } : { day: "numeric", month: "short", timeZone: "UTC" });
-  const ft = t => new Date(t).toLocaleString("tr-TR", { day: "numeric", month: "short", year: "numeric", ...(x1 - x0 <= 31 * D1 ? { hour: "2-digit", minute: "2-digit" } : {}), timeZone: "UTC" }) + " UTC";
+  const fx = t => intra ? new Date(t).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }) : new Date(t).toLocaleDateString("tr-TR", long ? { month: "short", year: "2-digit", timeZone: "Europe/Istanbul" } : { day: "numeric", month: "short", timeZone: "Europe/Istanbul" });
+  const ft = t => new Date(t).toLocaleString("tr-TR", { day: "numeric", month: "short", year: "numeric", ...(x1 - x0 <= 31 * D1 ? { hour: "2-digit", minute: "2-digit" } : {}), timeZone: "Europe/Istanbul" }) + " UTC+3";
   let g = ""; for (let i = 0; i <= 3; i++) { const v = y0 + (y1 - y0) * i / 3, yy = Y(v); g += `<line x1="${P.l}" x2="${W - P.r}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${P.l - 6}" y="${yy + 4}" text-anchor="end">${esc(PA.big ? PA.big(v) : PA.money(v))}</text>`; }
   const nT = W < 480 ? 2 : 4;
   for (let i = 0; i <= nT; i++) { const t = x0 + (x1 - x0) * i / nT; g += `<text x="${X(t)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === nT ? "end" : "middle"}">${esc(fx(t))}</text>`; }

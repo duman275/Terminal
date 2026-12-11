@@ -364,7 +364,7 @@ document.addEventListener("click", async e => {
       const L = await X.info({ type: "extraAgents", user: ag.user }).catch(e => { throw new Error("Borsa sorgusu: " + (e.message || e)); });
       const mine = (L || []).find(x => String(x.address).toLowerCase() === String(ag.addr).toLowerCase());
       T.agChk = `Hesap <b class="mono">${short(ag.user)}</b> · bu cihazdaki anahtar <b class="mono">${short(ag.addr)}</b><br>` +
-        (mine ? `<b class="pos">Borsada onaylı</b> (ad: ${esc(mine.name || "—")}${mine.validUntil ? ", geçerlilik: " + new Date(+mine.validUntil).toISOString().slice(0, 16).replace("T", " ") + " UTC" : ""}).`
+        (mine ? `<b class="pos">Borsada onaylı</b> (ad: ${esc(mine.name || "—")}${mine.validUntil ? ", geçerlilik: " + trIso(+mine.validUntil).slice(0, 16).replace("T", " ") + " UTC+3" : ""}).`
               : `<b class="neg">Bu anahtar borsada onaylı DEĞİL.</b> Terminali cüzdan tarayıcısında yeniden kur ("Bu cihazdan sil" → "Terminali kur") ve yeni kodu buraya aktar.`) +
         `<br>Hesaba onaylı anahtarlar (${(L || []).length}): ${(L || []).map(x => `${esc(x.name || "adsız")} ${short(x.address)}`).join(" · ") || "yok"}`;
       renderCard(); return; }

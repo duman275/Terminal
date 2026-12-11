@@ -80,7 +80,7 @@ function spark(s, w = 90, h = 26, n = 24, id = "", fmt = sig) {
   return `<svg class="rtsp" ${id ? `data-sp="${esc(id)}"` : ""} viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${up ? "var(--good,#16a34a)" : "var(--bad,#dc2626)"}" stroke-width="1.6" points="${pts}"/></svg>`;
 }
 const MO = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
-const tm = t => { const d = new Date(t); return `${d.getUTCDate()} ${MO[d.getUTCMonth()]} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} UTC`; };
+const tm = t => { const d = new Date(+new Date(t) + 108e5); return `${d.getUTCDate()} ${MO[d.getUTCMonth()]} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} UTC+3`; };
 function hover() {
   if (!HV) return; const svg = document.querySelector(`svg.rtsp[data-sp="${CSS.escape(HV.id)}"]`), m = SP.get(HV.id); if (!svg || !m) return;
   const n = m.sl.length, i = Math.max(0, Math.min(n - 1, Math.round(HV.f * (n - 1)))), [t, v] = m.sl[i], now = m.sl[n - 1][1];

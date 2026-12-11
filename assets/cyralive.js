@@ -152,7 +152,7 @@ function wakeStart(gesture) {
     r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { const res = e.results[i]; if (!res.isFinal) continue; /* ara sonuçlarla asla uyanmaz */
         const alts = [...res].slice(0, 2).map(a => String(a.transcript || "")); if (alts[0] && /\b(hey|hay|hei|hej)/i.test(norm(alts[0]))) { W.heard.unshift(alts[0].slice(0, 80)); W.heard = W.heard.slice(0, 6); }
         for (let j = 0; j < alts.length; j++) { const m = wakeHit(alts[j], j > 0); if (m) return fire(alts[j], m.cmd); } } };
-    r.onerror = e => { W.err = e.error + " · " + new Date().toISOString().slice(11, 19) + " UTC";
+    r.onerror = e => { W.err = e.error + " · " + trIso().slice(11, 19) + " UTC+3";
       if (e.error === "not-allowed" || e.error === "service-not-allowed") { wOn = false;
         if (W.perm === "denied") { st.wake = false; K.save(); K.add("a", `<span class="sub">“Hey Cyra” için mikrofon izni kapalı; özelliği kapattım. Telefonun ayarlarından tarayıcıya (ya da ana ekrana eklediğin uygulamaya) mikrofon izni verip Ayarlar → Cyra'dan yeniden açabilirsin.</span>`); K.drawSet?.(); }
         else wPause = true; /* izin var ama telefon arka arkaya açmaya izin vermedi: ilk dokunuşta yeniden başlar */ }

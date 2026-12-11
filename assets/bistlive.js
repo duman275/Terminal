@@ -60,8 +60,8 @@ function render() {
   const syms = [...new Set([...SHOW, ...mine()])].filter(s => B.q[s]);
   const newest = Math.max(0, ...Object.values(B.q).map(x => ts(x.upd)));
   const lag = newest ? Math.round((Date.now() - newest) / 60e3) : null;
-  const t = x => new Date(ts(x.upd)).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
-  el.__set = `<div class="flex"><span class="sub">${open() ? '<span class="pill good">borsa açık</span>' : '<span class="pill">borsa kapalı</span>'} son fiyat saati ${newest ? new Date(newest).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) : "—"}${lag != null && open() ? ` (${lag} dk önce; kaynak 15 dk gecikmeli)` : ""}</span>
+  const t = x => new Date(ts(x.upd)).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
+  el.__set = `<div class="flex"><span class="sub">${open() ? '<span class="pill good">borsa açık</span>' : '<span class="pill">borsa kapalı</span>'} son fiyat saati ${newest ? new Date(newest).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }) : "—"}${lag != null && open() ? ` (${lag} dk önce; kaynak 15 dk gecikmeli)` : ""}</span>
       <span class="sub">${B.ok ? "tarayıcıdan, 30 sn'de bir" : B.fileAt ? "sunucudan (5 dk'da bir), " + PA.ago(B.fileAt) : "yükleniyor…"}</span></div>
     <div class="scroll mt"><table class="compact" style="min-width:480px"><tr><th>Sembol</th><th class="r">Son</th><th class="r">Gün</th><th class="r">Düşük / Yüksek</th><th class="r">Hacim (TL)</th><th class="r">Saat</th></tr>
     ${syms.map(s => { const x = B.q[s]; const my = mine().includes(s);

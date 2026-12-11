@@ -32,7 +32,7 @@ const DEF = { on: false, mode: "sinyal", cap: 20, maxOrder: 150, fast: 20, slow:
 const load = () => { try { const v = JSON.parse(localStorage.getItem(K) || "{}"); const cfg = { ...DEF, ...(v.cfg || {}) }; if (cfg.ver !== 4) Object.assign(cfg, structuredClone(REC), { ver: 4 }); return { cfg, st: v.st || { owned: {} }, log: v.log || [] }; } catch { return { cfg: { ...DEF }, st: { owned: {} }, log: [] }; } };
 const B = PA.bot = load(); B.sig = {}; B.busy = false;
 const save = () => { try { localStorage.setItem(K, JSON.stringify({ cfg: B.cfg, st: B.st, log: B.log.slice(0, 200) })); } catch { } };
-const utc = t => new Date(t).toISOString().slice(5, 16).replace("T", " ") + " UTC";
+const utc = t => trIso(t).slice(5, 16).replace("T", " ") + " UTC+3";
 const pn = v => PA.num(v, v < 1 ? 5 : v < 10 ? 4 : v < 1000 ? 2 : 1);
 function say(msg, imp) { B.log.unshift({ t: Date.now(), m: msg }); B.log.length = Math.min(B.log.length, 200); save(); if (imp) { PA.notify?.("bot-" + Date.now(), "Cybernetic bot", msg, 1); PA.toast?.(msg); } render(); }
 

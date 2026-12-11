@@ -23,7 +23,7 @@ const num = (v, d) => PA.num(v, d);
 const pctS = (v, d = 1) => v == null || !isFinite(v) ? "—" : (v >= 0 ? "+" : "−") + "%" + num(Math.abs(v), d);
 const pxS = v => !isFinite(v) ? "—" : num(v, v >= 1000 ? 0 : v >= 10 ? 2 : v >= 1 ? 3 : 5);
 const ago = t => { const m = Math.max(0, (Date.now() - t) / 6e4); return m < 60 ? Math.round(m) + " dk önce" : m < 1440 ? num(m / 60, 0) + " sa önce" : num(m / 1440, 0) + " gün önce"; };
-const utc = t => new Date(t).toISOString().slice(11, 16) + " UTC";
+const utc = t => trIso(t).slice(11, 16) + " UTC+3";
 const plain = h => String(h || "").replace(/<br\s*\/?>/gi, ". ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 const tr = (s, n) => { try { return PA.trT ? PA.trT(s, n) : s; } catch { return s; } };
 const vis = () => !(document.hidden && st.bg === false);
@@ -289,7 +289,7 @@ async function fundHtml(mode) { await withT(xRadar(), 20e3); const fr = await fu
 let radioBusy = false;
 async function segment(manual) { if (radioBusy) return; radioBusy = true; try { const now = Date.now(), m = await ctx(), R = O.radio, parts = [], html = [];
   const add = (t, p, h) => { parts.push({ t, p: !!p }); html.push(h || esc(t)); };
-  add(`Cyra Radyo, saat ${utc(now).replace(" UTC", "")}, UTC.`, false, `<b>📻 Cyra Radyo · ${utc(now)}</b>`);
+  add(`Cyra Radyo, saat ${utc(now).replace(" UTC+3", "")}, Türkiye saatiyle.`, false, `<b>📻 Cyra Radyo · ${utc(now)}</b>`);
   const nmap = { BTC: "Bitkoin", ETH: "İteryum", SOL: "Solana", HYPE: "Hayp" };
   for (const c of ["BTC", "ETH", "SOL", "HYPE"]) { const x = m[c]; if (!x) continue; const prev = R.px[c], d = prev ? (x.px / prev - 1) * 100 : null;
     add(`${nmap[c]} ${pxS(x.px)} dolar${d != null && Math.abs(d) >= 0.05 ? `, son yayından beri ${d >= 0 ? "yüzde " + num(d, 1) + " yukarı" : "yüzde " + num(-d, 1) + " aşağı"}` : ""}${x.ch == null ? "" : `, 24 saatte ${x.ch >= 0 ? "yüzde " + num(x.ch, 1) + " artıda" : "yüzde " + num(-x.ch, 1) + " ekside"}`}.`); R.px[c] = x.px; }

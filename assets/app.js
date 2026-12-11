@@ -65,7 +65,7 @@ $("#refresh").onclick = async () => { const rb = $("#refresh"), rl = () => rb.qu
   await Promise.all([PA.loadDaily(), PA.loadMarket(), PA.scanAllWallets()]); await PA.loadMarket();
   rb.disabled = false; rb.classList.remove("spin"); rl().textContent = "Verileri yenile"; stamp(); render(); };
 $("#ccy").onchange = e => { S.settings.ccy = e.target.value; save(); render(); };
-const stamp = () => { $("#stamp").textContent = `Canlı: ${new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })} UTC · Günlük: ${M.markets ? PA.ago(M.markets.updated) : "—"}`; };
+const stamp = () => { $("#stamp").textContent = `Canlı: ${new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })} UTC+3 · Günlük: ${M.markets ? PA.ago(M.markets.updated) : "—"}`; };
 
 /* ---- Portföy ---- */
 /* Sembolden varlık kaydı bul ya da oluştur (kripto için CoinGecko araması) */

@@ -139,7 +139,7 @@ function draw() {
   const liveOk = now - (A.pxAt.GOLD || 0) < 15e3;
   set('[data-al="st"]', liveOk ? "anlık" : "bekleniyor"); set('[data-al="dot"]', ""); set('[data-al="dot2"]', "");
   for (const d of ["dot", "dot2"]) { const el = A.el[`[data-al="${d}"]`]; if (el) el.classList.toggle("off", !liveOk); }
-  set('[data-al="tgSt"]', A.tgErr ? `<span class="neg">${esc(A.tgErr)}</span>` : T ? `çarşı verisi ${ageS < 90 ? "az önce" : Math.round(ageS / 60) + " dk önce"} · ${esc(new Date(Date.now() - ageS * 1000).toISOString().slice(11, 16))} UTC` : "yükleniyor…");
+  set('[data-al="tgSt"]', A.tgErr ? `<span class="neg">${esc(A.tgErr)}</span>` : T ? `çarşı verisi ${ageS < 90 ? "az önce" : Math.round(ageS / 60) + " dk önce"} · ${esc(trIso(Date.now() - ageS * 1000).slice(11, 16))} UTC+3` : "yükleniyor…");
   for (const [k] of PROD) {
     const b = live(k, "Buying"), s = live(k, "Selling"), c = ch(k);
     set(`[data-alc="${k}:b"]`, b ? tl(b) : "—", b); set(`[data-alc="${k}:s"]`, s ? tl(s) : "—", s);

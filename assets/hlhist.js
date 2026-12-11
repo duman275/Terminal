@@ -1,7 +1,7 @@
 /* Cybernetic – Hyperliquid işlem geçmişi (PA.hlHist)
    "Pozisyonlarım" kartının altında. Dolumlar (userFillsByTime) pozisyon turlarına ayrılır: açılıştan pozisyon sıfırlanana kadar bir işlem.
    Her işlemde: brüt K/Z (borsanın closedPnl'i), ücret (fee; aracı/builder ücreti dahil), fonlama (userFunding, işlem süresince o coin), net.
-   Tıklayınca ayrıntı: her dolum (saat UTC, yön, miktar, fiyat, tutar, yapıcı/alıcı, ücret, K/Z), fonlama ödemeleri, süre, işlem bağlantısı.
+   Tıklayınca ayrıntı: her dolum (saat UTC+3, yön, miktar, fiyat, tutar, yapıcı/alıcı, ücret, K/Z), fonlama ödemeleri, süre, işlem bağlantısı.
    Yalnızca okunur; veri cihazda bellekte tutulur, hiçbir yere yazılmaz. */
 "use strict";
 (() => {
@@ -9,8 +9,8 @@ const { esc } = PA; const X = PA.hlx;
 const H = PA.hlHist = { user: null, days: 30, at: 0, trips: [], fund: [], err: null, open: new Set(), more: false, busy: false };
 const fmtP = p => p == null || isNaN(p) ? "—" : PA.usd(p, p >= 1000 ? 1 : p >= 1 ? 2 : 5);
 const sg = (v, d = 2) => (v >= 0 ? "+" : "−") + PA.usd(Math.abs(v), d);
-const tm = t => new Date(t).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
-const tms = t => new Date(t).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" });
+const tm = t => new Date(t).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
+const tms = t => new Date(t).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Istanbul" });
 const dur = ms => { const m = Math.round(ms / 6e4); return m < 60 ? m + " dk" : m < 1440 ? PA.num(m / 60, 1) + " sa" : PA.num(m / 1440, 1) + " gün"; };
 const DIR = { "Open Long": "Long aç", "Close Long": "Long kapat", "Open Short": "Short aç", "Close Short": "Short kapat", "Long > Short": "Long → Short", "Short > Long": "Short → Long" };
 const EPS = 1e-9;
@@ -68,7 +68,7 @@ function detail(T) {
       <td class="r ${PA.cls(+f.closedPnl)}">${+f.closedPnl ? sg(+f.closedPnl) : "—"}</td>
       <td>${/^0x[0-9a-f]{64}$/i.test(f.hash) && !/^0x0+$/.test(f.hash) ? `<a href="https://app.hyperliquid.xyz/explorer/tx/${esc(f.hash)}" target="_blank" rel="noopener">↗</a>` : ""}</td></tr>`; }).join("");
   const fr = T.fund.length ? `<div class="sub mt">Fonlama: ${T.fund.length} ödeme · ${T.fsum >= 0 ? "alınan" : "ödenen"} <b class="${PA.cls(T.fsum)}">${sg(T.fsum, 4)}</b> · ortalama oran %${PA.num(T.fund.reduce((a, x) => a + x.rate, 0) / T.fund.length * 100, 4)}/sa</div>
-    <details class="mt"><summary class="sub">Fonlama ödemeleri</summary><div class="scroll" style="max-height:220px;overflow:auto"><table class="compact"><tr><th>Saat (UTC)</th><th class="r">Oran/sa</th><th class="r">Pozisyon</th><th class="r">Tutar</th></tr>
+    <details class="mt"><summary class="sub">Fonlama ödemeleri</summary><div class="scroll" style="max-height:220px;overflow:auto"><table class="compact"><tr><th>Saat (UTC+3)</th><th class="r">Oran/sa</th><th class="r">Pozisyon</th><th class="r">Tutar</th></tr>
       ${T.fund.slice().reverse().map(x => `<tr><td class="sub">${tm(x.t)}</td><td class="r">%${PA.num(x.rate * 100, 4)}</td><td class="r mono">${PA.num(x.szi, 4)}</td><td class="r ${PA.cls(x.usdc)}">${sg(x.usdc, 4)}</td></tr>`).join("")}</table></div></details>` : '<div class="sub mt">Bu işlemde fonlama ödemesi yok.</div>';
   const roi = T.entry && T.max ? T.net / (T.entry * T.max) * 100 : null;
   return `<div class="hhdet">
@@ -77,7 +77,7 @@ function detail(T) {
       <div class="stat"><div class="k">Fonlama</div><div class="v sm ${PA.cls(T.fsum)}">${sg(T.fsum)}</div><div class="d">${T.fund.length} saatlik ödeme</div></div>
       <div class="stat"><div class="k">Net</div><div class="v sm ${PA.cls(T.net)}">${sg(T.net)}</div><div class="d">${roi != null ? "en büyük pozisyona göre " + PA.pct(roi, 2) : ""}</div></div></div>
     <div class="sub mt">Giriş ort. <b class="mono">${fmtP(T.entry)}</b> · çıkış ort. <b class="mono">${fmtP(T.exit)}</b> · en büyük pozisyon ${PA.num(T.max, 6)} ${esc(T.coin.split(":").pop())}${T.entry ? " (" + PA.usd(T.max * T.entry, 0) + ")" : ""} · süre ${dur((T.t1 || Date.now()) - T.t0)}${T.part ? " · <b>seçilen aralıktan önce açılmış</b> (giriş ve K/Z yalnızca aralıktaki dolumlar)" : ""}${T.flipIn ? " · önceki işlemden yön değiştirerek açıldı" : ""}</div>
-    <div class="scroll mt"><table class="compact" style="min-width:640px"><tr><th>Saat (UTC)</th><th>İşlem</th><th class="r">Miktar</th><th class="r">Fiyat</th><th class="r">Tutar</th><th class="r">Tür</th><th class="r">Ücret</th><th class="r">K/Z</th><th></th></tr>${rows}</table></div>
+    <div class="scroll mt"><table class="compact" style="min-width:640px"><tr><th>Saat (UTC+3)</th><th>İşlem</th><th class="r">Miktar</th><th class="r">Fiyat</th><th class="r">Tutar</th><th class="r">Tür</th><th class="r">Ücret</th><th class="r">K/Z</th><th></th></tr>${rows}</table></div>
     ${fr}<p class="sub mt">Net = brüt K/Z − ücret + fonlama. Ücrete aracı (builder) ücreti dahildir; eksi ücret = yapıcı iadesi.</p></div>`;
 }
 
@@ -99,7 +99,7 @@ function render() {
       <div class="stat"><div class="k">Fonlama</div><div class="v sm ${PA.cls(sum("fsum"))}">${sg(sum("fsum"))}</div><div class="d">tüm hesap ${H.days} gün: ${sg(H.fundAll || 0)}</div></div></div>
     <div class="hhlist mt">${list.map(x => `<details class="hhrow" data-hhid="${esc(x.id)}" ${H.open.has(x.id) ? "open" : ""}><summary>
       <span class="hhl">${PA.hlIcon ? PA.hlIcon(x.coin, 20) : ""}<b>${esc(x.coin.split(":").pop())}</b> <span class="pill ${x.side > 0 ? "good" : "bad"}">${x.side > 0 ? "LONG" : "SHORT"}</span>${x.t1 ? "" : ' <span class="pill">açık</span>'}${x.liq ? ' <span class="pill bad">likidasyon</span>' : ""}
-        <span class="sub">${tm(x.t0)}${x.t1 ? " → " + tm(x.t1) : ""} UTC</span></span>
+        <span class="sub">${tm(x.t0)}${x.t1 ? " → " + tm(x.t1) : ""} UTC+3</span></span>
       <span class="hhr"><b class="${PA.cls(x.net)}">${sg(x.net)}</b><span class="sub">${x.t1 ? "" : "kapanan kısım · "}K/Z ${sg(x.pnl)} · ücret −${PA.usd(Math.abs(x.fee), 2)}${x.fund.length ? " · fonl. " + sg(x.fsum) : ""}</span></span></summary>${H.open.has(x.id) ? detail(x) : ""}</details>`).join("")}</div>
     ${T.length > 15 ? `<button class="btn sm mt" data-hhm>${H.more ? "Daha az göster" : `Tümünü göster (${T.length})`}</button>` : ""}
     <p class="sub mt">Her satır bir işlem: pozisyon açılışından sıfırlanana kadar. Dokununca dolumlar, ücretler ve fonlama ayrıntısı açılır. ${H.nf >= 10000 ? "En fazla 10.000 dolum gösterilir." : ""}</p>`}`;

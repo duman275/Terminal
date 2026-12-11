@@ -23,7 +23,7 @@ Depo herkese açıktır; GitHub Pages sitesi ve `data/` altındaki her dosya her
 
 ## Diğer
 - Yanıtlar Türkçe.
-- Tüm tarih/saat gösterimleri UTC (`assets/boot.js` varsayılanı UTC yapar; yeni kodda yerel saat dilimi kullanılmaz, gerekirse "UTC" etiketi eklenir).
+- Tüm tarih/saat gösterimleri Türkiye saati UTC+3 (v362, kullanıcı isteği; `assets/boot.js` varsayılanı Europe/Istanbul yapar; elle dilimlenen ISO saatlerde `trIso(t)`; etiket "UTC+3", hava durumunda "TSİ"). Gün sınırına bağlı mantık (bot günlük zarar sınırı, Metric haftası, Rialto "bugün", alışkanlık saat dilimleri) UTC kalır ve "UTC" yazar.
 - `.github/workflows/alerts.yml` kullanıcıya aittir; değiştirme.
 - Claude zamanlanmış görevi oluşturma.
 
@@ -494,3 +494,5 @@ Panel (cyra.js + index.html "Cyra paneli v341" CSS): başlıkta avatar + ad + ca
 **v360:** radyo açılınca "Başka yayın" düğmelerinde aynı istasyonun yedek yayın adresleri (ör. iki "Kafa Radyo") gösterilmez; yalnızca adı farklı istasyonlar ("Başka istasyon"). Aynı adlı adaylar listede kalır: yayın koparsa `R.alt()` kendiliğinden onlara geçer. FM frekansı internet yayınını etkilemez (yayın adresleri aynı istasyonun kopyaları).
 
 **v361:** hava durumu (cyrahava.js) saatleri kullanıcı isteğiyle Türkiye saati (Open-Meteo `timezone=Europe/Istanbul`, "TSİ" etiketi); genel UTC kuralına bu kartta istisna. Uygulamanın geri kalanı UTC.
+
+**v362 (saatler UTC+3 + hava rozeti):** kullanıcı isteğiyle uygulamadaki tüm saat gösterimleri Türkiye saati: `boot.js` varsayılan saat dilimi Europe/Istanbul, açık `timeZone: "UTC"` biçimlendiriciler (bistlive, cyrapf, hlhist, livechart, pfcharts, rialto) Europe/Istanbul, elle ISO dilimleme `trIso(t)` (boot.js, +3 sa; autobot/claudebot, cexflow, cyra*, optlive, perpecon, ratios, strategy, terminal, altin, core grafik imleci), grafik ekseni "UTC+3", tablo başlıkları "Saat/Zaman (UTC+3)". UTC gün sınırları (bot günlük sınırı, Metric dönemi Çarşamba 12:00 UTC, Rialto "Bugün (UTC)", cyramind saat dilimleri, takvim) değişmedi. Hava durumu Panel kartı kaldırıldı (çok yer kaplıyordu): üst çubukta sağ üstte küçük rozet `#hvChip` (ilk yerin simgesi + sıcaklık, Ara düğmesinin solunda), dokununca `#hvPop` açılır pencere (tüm yerler, saatlik + 5 gün; dışarı dokunma/Esc/✕ kapatır), 15 dk'da bir. Cyra piyasa nabzı kartı 9 sn yerine 3,5 sn'de çizilir.

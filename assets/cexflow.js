@@ -19,7 +19,7 @@ const on = () => PA.curTab?.() === "borsa" && !document.hidden;
 const nfmt = (v, c) => PA.num(v, Math.abs(v) >= 1000 ? 0 : DEC[c] ?? 2);
 const sgn = (v, c) => (v > 0 ? "+" : v < 0 ? "−" : "") + nfmt(Math.abs(v), c);
 const usd = (v, c) => F.px[c] ? PA.big(v * F.px[c]) : "";
-const tUTC = t => new Date(t).toISOString().slice(11, 19);
+const tUTC = t => trIso(t).slice(11, 19);
 /* Tron adresi (T…, base58check) → EVM biçimi "0x" + 20 bayt (TronGrid olaylarındaki biçim) */
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz", TRXRX = /^T[1-9A-HJ-NP-Za-km-z]{33}$/, trxC = new Map();
 function trxHex(a) { let h = trxC.get(a); if (h) return h; let n = 0n; for (const ch of a) { const i = B58.indexOf(ch); if (i < 0) return ""; n = n * 58n + BigInt(i); }
@@ -350,7 +350,7 @@ function drawRes(c) {
     <div class="scroll mt"><table class="tbl"><thead><tr><th>Borsa</th><th class="r">Rezerv</th><th class="r">24 sa</th><th class="r">7 gün</th><th class="r">30 gün</th><th class="r" title="Bu sayfayı açtığından beri zincirde görülen net akış (yalnızca adresi bilinen borsalar)">Canlı (oturum)</th><th>30 gün</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td>${PA.exDot(r.n)}<b>${esc(r.n)}</b></td><td class="r">${nfmt(r.now, c)}<div class="sub">${usd(r.now, c)}</div></td>${cell(r.d1, c, r.now)}${cell(r.d7, c, r.now)}${cell(r.d30, c, r.now)}${r.live == null ? '<td class="r sub">—</td>' : cell(r.live, c)}<td>${PA.spark(r.ser, 80, 22)}</td></tr>`).join("")}
     </tbody></table></div>
-    <p class="sub">Rezerv: DefiLlama borsa takibi (borsaların açıkladığı ve etiketlenmiş cüzdanlar) · son ölçüm ${new Date(t).toISOString().slice(0, 16).replace("T", " ")} UTC.${c === "ETH" ? " ETH = yerel ETH + sarılı ETH (tüm zincirler)." : c === "USD" ? " USDT + USDC + USDT0 + FDUSD, tüm zincirler." : ""} ${c === "USD" ? "Yeşil = borsaya stabil para girişi, kırmızı = çıkış." : "Kırmızı = borsaya net giriş, yeşil = borsadan net çıkış."}</p>`);
+    <p class="sub">Rezerv: DefiLlama borsa takibi (borsaların açıkladığı ve etiketlenmiş cüzdanlar) · son ölçüm ${trIso(t).slice(0, 16).replace("T", " ")} UTC+3.${c === "ETH" ? " ETH = yerel ETH + sarılı ETH (tüm zincirler)." : c === "USD" ? " USDT + USDC + USDT0 + FDUSD, tüm zincirler." : ""} ${c === "USD" ? "Yeşil = borsaya stabil para girişi, kırmızı = çıkış." : "Kırmızı = borsaya net giriş, yeşil = borsadan net çıkış."}</p>`);
   const ch = $("#cfChart"); if (ch) { const ser = {}; for (const r of F.res.cex) { const s = r.tok?.[c]; if (!s) continue; for (const [d, v] of s) { const k = d >= (r.tok[c].at(-1)[0]) ? "now" : d; ser[k] = (ser[k] || 0) + v; } }
     const pts = Object.entries(ser).filter(([k]) => k !== "now").map(([k, v]) => [+k * 1000, v]).sort((a, b) => a[0] - b[0]); if (ser.now) pts.push([t, ser.now]);
     if (pts.length > 2) PA.lineChart(ch, [{ name: c + " rezervi", color: "#f97316", w: 2, data: pts }], { fmt: v => PA.bigN(v), hfmt: v => nfmt(v, c) + " " + c, hover: true, h: 180, label: "Toplam borsa rezervi" }); }
@@ -363,7 +363,7 @@ function drawLive(c) {
   const net = S.tin - S.tout; const mins = Math.max(1, Math.round((Date.now() - S.since) / 60e3));
   const blocks = S.blocks.slice(0, 25);
   const exNet = Object.entries(S.ex).map(([k, v]) => [k, v.in - v.out, v]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-  PA.setHTML(el, `<div class="flex"><div class="sub">${how} ${nAddr} adres · ${exs.length} borsa (${esc(exs.join(", "))}).</div><span class="sub">${S.last ? `<span class="livedot"></span> son okuma ${tUTC(S.last)} UTC` : "bağlanıyor…"}</span></div>
+  PA.setHTML(el, `<div class="flex"><div class="sub">${how} ${nAddr} adres · ${exs.length} borsa (${esc(exs.join(", "))}).</div><span class="sub">${S.last ? `<span class="livedot"></span> son okuma ${tUTC(S.last)} UTC+3` : "bağlanıyor…"}</span></div>
     ${S.err ? `<div class="note warn mt">${esc(S.err)}</div>` : ""}
     ${c === "USD" ? trxNote(S) : ""}
     <div class="note mt">${liveVerdict(c, S)}</div>
@@ -376,7 +376,7 @@ function drawLive(c) {
     </div>
     ${exNet.length ? `<div class="mt">${exNet.map(([k, n, v]) => `<span class="pill ${n > 0 ? "bad" : n < 0 ? "good" : ""}" title="giriş ${nfmt(v.in, c)} · çıkış ${nfmt(v.out, c)}">${esc(k)} ${sgn(n, c)}</span>`).join(" ")}</div>` : ""}
     <h3 class="mt">${c === "SOL" || c === "HYPE" ? "Okuma okuma" : "Blok blok"} giriş / çıkış</h3>
-    ${blocks.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>${c === "SOL" ? "Yuva" : c === "HYPE" ? "Saat" : "Blok"}</th><th>Saat (UTC)</th><th class="r">Giriş</th><th class="r">Çıkış</th><th class="r">Net</th><th>Borsalar</th></tr></thead><tbody>
+    ${blocks.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>${c === "SOL" ? "Yuva" : c === "HYPE" ? "Saat" : "Blok"}</th><th>Saat (UTC+3)</th><th class="r">Giriş</th><th class="r">Çıkış</th><th class="r">Net</th><th>Borsalar</th></tr></thead><tbody>
       ${blocks.map(b => { const top = Object.entries(b.ex).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 4);
         return `<tr><td class="mono">${c === "HYPE" ? "—" : esc(PA.num(b.h, 0))}${c === "USD" ? `<div class="sub">${esc(b.src)}</div>` : ""}</td><td class="mono">${tUTC(b.t)}</td><td class="r ${b.in ? "neg" : "sub"}">${b.in ? nfmt(b.in, c) : "0"}</td><td class="r ${b.out ? "pos" : "sub"}">${b.out ? nfmt(b.out, c) : "0"}</td><td class="r ${PA.cls(-(b.in - b.out))}">${sgn(b.in - b.out, c)}<div class="sub">${usd(Math.abs(b.in - b.out), c)}</div></td>
           <td>${top.length ? top.map(([k, v]) => `<span class="sub" style="white-space:nowrap">${PA.exDot(k)}${esc(k)} <span class="${v > 0 ? "neg" : "pos"}">${sgn(v, c)}</span></span>`).join(" · ") : '<span class="sub">borsa hareketi yok</span>'}${b.tx.length ? `<details class="sub"><summary>${b.tx.length} ${b.bal ? "adres" : "işlem"}</summary>${b.tx.slice().sort((x, y) => Math.max(...Object.values(y.ex).map(Math.abs)) - Math.max(...Object.values(x.ex).map(Math.abs))).slice(0, 15).map(x => `<div style="margin:4px 0"><span class="mono">${Object.entries(x.ex).map(([k, v]) => `${esc(k)} <span class="${v > 0 ? "neg" : "pos"}">${sgn(v, c)}</span>`).join(", ")} · ${link(c, x)}</span><div class="sub">→ ${meaning(x, c, b.bal)}</div></div>`).join("")}</details>` : ""}</td></tr>`; }).join("")}
@@ -387,7 +387,7 @@ function trxNote(S) {   // Ethereum ve Tron ayrı ayrı: giriş/çıkış ve son
   for (const b of S.blocks) { const k = b.src === "Tron" ? "Tron" : "Ethereum"; by[k].in += b.in; by[k].out += b.out; by[k].n++; }
   const row = k => { const x = by[k], net = x.in - x.out; return `<span class="pill ${net > 0 ? "bad" : net < 0 ? "good" : ""}">${k}: giriş ${PA.bigN(x.in)} · çıkış ${PA.bigN(x.out)} · net ${net >= 0 ? "+" : "−"}${PA.bigN(Math.abs(net))}</span>`; };
   return `<div class="mt">${row("Ethereum")} ${row("Tron")} <span class="sub">(son ${S.blocks.length} kayıt)</span></div>
-    <div class="sub mt">Tron: ${T.last ? `<span class="livedot"></span> son okuma ${tUTC(T.last)} UTC · ${PA.num(T.n, 0)} USDT aktarımı tarandı` : "bağlanıyor…"}${T.gap ? ` · yoğunlukta ${T.gap} kez olayların bir kısmı atlandı (örneklem)` : ""}${T.err ? ` · <span class="neg">${esc(T.err)}</span>` : ""}</div>`;
+    <div class="sub mt">Tron: ${T.last ? `<span class="livedot"></span> son okuma ${tUTC(T.last)} UTC+3 · ${PA.num(T.n, 0)} USDT aktarımı tarandı` : "bağlanıyor…"}${T.gap ? ` · yoğunlukta ${T.gap} kez olayların bir kısmı atlandı (örneklem)` : ""}${T.err ? ` · <span class="neg">${esc(T.err)}</span>` : ""}</div>`;
 }
 /* bir işlemin anlamı */
 function meaning(x, c, bal) {
@@ -441,7 +441,7 @@ function drawEnt(c) {
   if (c === "BTC" && !sato) { sato = { u: 0 }; PA.getJSON("data/satoshi.json").then(d => { sato = { u: d.unspentBtc, n: d.n, asOf: d.asOf }; F.dirty = true; }).catch(() => { sato = null; }); }
   const rows = E.map(e => { const have = e.a.some(a => bal && a in bal); const v = e.a.reduce((s, a) => s + (bal?.[a] || 0), 0); const d = e.a.reduce((s, a) => s + (base && a in base && bal && a in bal ? bal[a] - base[a] : 0), 0); return { e, v, d, have }; }).sort((a, b) => b.v - a.v);
   if (!E.length && c !== "BTC") { el.innerHTML = `<p class="sub">${c === "SOL" ? "Solana'da kurum cüzdanları için doğrulanmış (resmi kaynakta geçen) adres bulunamadı; tahmini etiketler eklenmedi." : "—"}</p>`; return; }
-  PA.setHTML(el, `<p class="sub">Herkese açık, haberlerde ya da kurumun kendi açıklamasında geçen cüzdanlar. Bakiye zincirden${t ? `, son okuma ${tUTC(t)} UTC` : ""}; "değişim" sayfayı açtığından beri.</p>
+  PA.setHTML(el, `<p class="sub">Herkese açık, haberlerde ya da kurumun kendi açıklamasında geçen cüzdanlar. Bakiye zincirden${t ? `, son okuma ${tUTC(t)} UTC+3` : ""}; "değişim" sayfayı açtığından beri.</p>
     <div class="scroll"><table class="tbl"><thead><tr><th>Kurum / kişi</th><th class="r">Bakiye</th><th class="r">Değişim</th><th>Adres</th></tr></thead><tbody>
     ${rows.map(({ e, v, d, have }) => `<tr><td style="min-width:170px"><b>${esc(e.n)}</b><div class="sub">${esc(e.d || "")}</div></td><td class="r">${have ? `${nfmt(v, c)}<div class="sub">${usd(v, c)}</div>` : '<span class="sub">okunuyor…</span>'}</td><td class="r ${PA.cls(d)}">${Math.abs(d) > 1e-6 ? sgn(d, c) : "0"}</td>
       <td class="sub">${e.a.map(a => `<a href="${esc(exLink(c, a))}" target="_blank" rel="noopener" class="mono">${esc(a.slice(0, 6) + "…" + a.slice(-4))}</a>`).join(" ")}</td></tr>`).join("")}
@@ -468,8 +468,8 @@ function drawBig(c) {
   const nt = ntfTh(); const ntf = `<div class="flex mt" style="gap:6px;flex-wrap:wrap"><span class="sub">Bildirim:</span>${[[0, "kapalı"], [1e6, "≥ 1 Mn $"], [5e6, "≥ 5 Mn $"], [2e7, "≥ 20 Mn $"], [5e7, "≥ 50 Mn $"]].map(([v, t]) => `<button class="btn sm ${nt === v ? "on" : ""}" data-cfntf="${v}">${t}</button>`).join("")}</div>
     <p class="sub">Bildirim, sekme açıkken (ya da 60 sn içinde) görülen transferler için gelir; tüm coinlerde aynı eşik.</p>`;
   PA.setHTML(el, `<p class="sub">${th}. Bu cihazda, sekme açıkken görülenler (son 40). Aynı borsa/kurum içindeki aktarımlar gösterilmez.</p>${ntf}
-    ${l.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Saat (UTC)</th><th class="r">Miktar</th><th>Kimden → kime</th></tr></thead><tbody>
-    ${l.map(e => `<tr><td class="mono">${new Date(e.t).toISOString().slice(5, 16).replace("T", " ")}</td><td class="r"><b>${c === "USD" ? PA.big(e.v) : nfmt(e.v, c) + " " + c}</b><div class="sub">${c === "USD" ? "" : usd(e.v, c)}</div></td>
+    ${l.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Saat (UTC+3)</th><th class="r">Miktar</th><th>Kimden → kime</th></tr></thead><tbody>
+    ${l.map(e => `<tr><td class="mono">${trIso(e.t).slice(5, 16).replace("T", " ")}</td><td class="r"><b>${c === "USD" ? PA.big(e.v) : nfmt(e.v, c) + " " + c}</b><div class="sub">${c === "USD" ? "" : usd(e.v, c)}</div></td>
       <td>${e.a || e.m ? (e.m ? `<span class="${e.m === "mint" ? "pos" : "neg"}">${esc(e.f || e.to)}</span> · ${link(c, { id: e.id })}` : "") : `<span class="${e.fk === "ex" ? "pos" : ""}">${esc(e.f || "bilinmeyen")}</span> → <span class="${e.tk === "ex" ? "neg" : ""}">${esc(e.to || "bilinmeyen")}</span> · `}${e.a || e.m ? "" : link(c, { id: e.id })}<div class="sub">→ ${kindTxt(e, c)}</div></td></tr>`).join("")}
     </tbody></table></div>` : `<p class="sub">${c === "BTC" ? "Yeni blok taranınca büyük transferler burada görünür (~10 dk'da bir blok)." : "Henüz eşiği aşan transfer yok."}</p>`}`);
 }

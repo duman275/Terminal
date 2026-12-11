@@ -180,9 +180,9 @@ function render() {
       <div class="sub" style="font-size:11.5px;margin-top:3px">Call al ${PA.big(cb)} · Put sat ${PA.big(ps)} | Put al ${PA.big(pb)} · Call sat ${PA.big(cs)}</div>
       <div class="olgx ${gx < 0 ? "neg" : "pos"}">Piyasa yapıcı gamma etkisi: <b>${gx < 0 ? "−" : "+"}${PA.big(Math.abs(gx))}</b> / %1 <span class="sub">${gx < 0 ? "(kısa gamma artıyor: hareketi büyütür)" : "(uzun gamma artıyor: hareketi yumuşatır)"}</span></div></div>`; }).join(""));
   const tp = $("#olTape"); if (!tp) return;
-  PA.setHTML(tp, list.length ? `<tr><th>Saat (UTC)</th><th>Kontrat</th><th>İşlem</th><th class="r">Nominal</th><th class="r">Prim</th><th class="r">IV</th><th class="r" title="Piyasa yapıcı tarafındaki gamma değişimi, %1 hareket başına $">Gamma etkisi</th></tr>` + list.map(t => {
+  PA.setHTML(tp, list.length ? `<tr><th>Saat (UTC+3)</th><th>Kontrat</th><th>İşlem</th><th class="r">Nominal</th><th class="r">Prim</th><th class="r">IV</th><th class="r" title="Piyasa yapıcı tarafındaki gamma değişimi, %1 hareket başına $">Gamma etkisi</th></tr>` + list.map(t => {
     const bull = (t.dir === "buy") === (t.cp === "C"); const big = t.ntl >= 1e6;
-    return `<tr class="olr ${bull ? "bu" : "be"}${big ? " big" : ""}"><td class="mono sub">${new Date(t.ts).toISOString().slice(11, 19)}<div><span class="olsrc s-${t.src}">${t.src}</span></div></td>
+    return `<tr class="olr ${bull ? "bu" : "be"}${big ? " big" : ""}"><td class="mono sub">${trIso(t.ts).slice(11, 19)}<div><span class="olsrc s-${t.src}">${t.src}</span></div></td>
       <td><b>${esc(t.a)}</b> <span class="olk ${t.cp === "C" ? "c" : "p"}">${t.cp === "C" ? "CALL" : "PUT"}</span> ${PA.num(t.k, 4)}<div class="sub">${esc(t.exp)}${t.block ? ` · <span class="pill">${t.rfq ? "RFQ" : "blok"}</span>` : ""}</div></td>
       <td><span class="pill ${bull ? "good" : "bad"}">${t.dir === "buy" ? "Alış" : "Satış"}</span><div class="sub">${PA.num(t.amt, 2)} adet</div></td>
       <td class="r">${big ? "<b>" : ""}${PA.big(t.ntl)}${big ? "</b>" : ""}</td><td class="r">${PA.big(t.prem)}</td><td class="r">${t.iv ? "%" + PA.num(t.iv, 0) : "—"}</td>

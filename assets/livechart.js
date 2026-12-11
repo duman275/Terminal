@@ -42,9 +42,9 @@ const sma = (a, n) => a.map((_, i) => i + 1 < n ? null : a.slice(i + 1 - n, i + 
 const ema = (a, n) => { const k = 2 / (n + 1); let e = null; return a.map((x, i) => { if (i + 1 < n) return null; if (e == null) e = a.slice(0, n).reduce((s, v) => s + v, 0) / n; else e = x * k + e * (1 - k); return e; }); };
 const rsiF = (a, n = 14) => { const out = a.map(() => null); let g = 0, l = 0; for (let i = 1; i < a.length; i++) { const d = a[i] - a[i - 1]; const up = Math.max(d, 0), dn = Math.max(-d, 0);
   if (i <= n) { g += up; l += dn; if (i === n) { g /= n; l /= n; out[i] = l ? 100 - 100 / (1 + g / l) : 100; } } else { g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; out[i] = l ? 100 - 100 / (1 + g / l) : 100; } } return out; };
-const DFU = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" });
-const DFW = new Intl.DateTimeFormat("tr-TR", { month: "short", year: "numeric", timeZone: "UTC" });
-const TFU = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+const DFU = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", timeZone: "Europe/Istanbul" });
+const DFW = new Intl.DateTimeFormat("tr-TR", { month: "short", year: "numeric", timeZone: "Europe/Istanbul" });
+const TFU = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
 PA.drawCandles = (cv, all, o = {}) => {
   const U = o.pf || PA.usd;   /* fiyat biçimi (ör. BIST için ₺) */
   if (!cv || !all || all.length < 2) return; cv._last = [all, o];
@@ -109,11 +109,11 @@ PA.drawCandles = (cv, all, o = {}) => {
     C.forEach((_, i) => { const m = MC[i + off]; if (!m || m[2] == null) return; g.fillStyle = m[2] >= 0 ? "rgba(22,163,74,.6)" : "rgba(220,38,38,.6)"; const bw = Math.max(1, cw * 0.6); g.fillRect(X(i) - bw / 2, Math.min(ym(0), ym(m[2])), bw, Math.abs(ym(m[2]) - ym(0))); });
     [[0, "#2563eb"], [1, "#f59e0b"]].forEach(([j, c]) => { g.strokeStyle = c; g.lineWidth = 1.3; g.beginPath(); let st = false; C.forEach((_, i) => { const m = MC[i + off]; if (!m || m[j] == null) return; st ? g.lineTo(X(i), ym(m[j])) : (g.moveTo(X(i), ym(m[j])), st = true); }); g.stroke(); });
     g.lineWidth = 1; const lm = MC[MC.length - 1]; g.fillStyle = tx; g.fillText(`MACD 12/26/9 ${lm ? (lm[2] >= 0 ? "pozitif" : "negatif") + (lm[0] > lm[1] ? " · sinyal üstünde" : " · sinyal altında") : ""}`, P.l + 2, yy + 12); yy += subH; }
-  /* zaman ekseni UTC (Hyperliquid mumları UTC'de başlar: gün 00:00, hafta pazartesi 00:00) */
+  /* zaman ekseni Türkiye saati UTC+3 (Hyperliquid mumları UTC'de başlar: gün 00:00, hafta pazartesi 00:00) */
   g.fillStyle = tx; const day = ["1d", "4h", "1w", "1M", "1y"].includes(o.res);
   const f = t => o.res === "1y" ? String(new Date(t).getUTCFullYear()) : (o.res === "1w" || o.res === "1M" ? DFW : day ? DFU : TFU).format(new Date(t));
   [0, Math.floor(n / 2), n - 1].forEach(i => { const t = f(C[i].t); g.fillText(t, Math.min(W - P.r - g.measureText(t).width - 4, x0 + i * cw), H - 4); });
-  g.fillText("UTC", W - P.r + 4, H - 4);
+  g.fillText("UTC+3", W - P.r + 2, H - 4);
   /* artı imleç için ölçek bilgisi; imleç ayrı katmanda çizilir (canlı güncellemede kaybolmaz) */
   cv._cx = { U, W, H, mainH, P, pw, x0, cw, n, C, lo, hi, pad, ph, dg, day, res: o.res, show, off, total: all.length, base: o.show || 150 };
   /* yakınlaştırma düğmeleri ve fiyat ekseni şeridi grafiğin kendi konumuna göre (grafiğin üstünde düğme/başlık olan kartlarda da doğru yerde) */
@@ -171,8 +171,8 @@ function zoomUI(cv, par) {
 }
 
 /* ---------------- artı imleç: fare ya da parmakla gezinirken kesikli çizgiler, fiyat ve zaman etiketi, mum bilgisi ---------------- */
-const TFX = new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
-const DFX = new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+const TFX = new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
+const DFX = new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "short", year: "numeric", timeZone: "Europe/Istanbul" });
 PA._cross = cv => {
   const S = cv._cx; if (!S) return;
   let ov = cv._ov;
@@ -200,7 +200,7 @@ PA._cross = cv => {
   g.setLineDash([]); g.font = "bold 10.5px system-ui";
   const tag = (txt, x, y, al) => { const w = g.measureText(txt).width + 10, hh = 16; const bx = al === "r" ? x : Math.max(2, Math.min(W - w - 2, x - w / 2)); g.fillStyle = ink; g.fillRect(bx, y - hh / 2, w, hh); g.fillStyle = bg; g.fillText(txt, bx + 5, y + 4); };
   if (inMain) tag((S.U || PA.usd)(price, dg), W - P.r + 1, cy, "r");
-  const day = ["1d", "1w", "1M", "1y"].includes(S.res); tag((day ? DFX : TFX).format(new Date(k.t)) + " UTC", cx, H - 8, "c");
+  const day = ["1d", "1w", "1M", "1y"].includes(S.res); tag((day ? DFX : TFX).format(new Date(k.t)) + " UTC+3", cx, H - 8, "c");
   /* mum bilgisi: açılış / yüksek / düşük / kapanış ve değişim */
   const ch = k.o ? (k.c / k.o - 1) * 100 : 0, up = k.c >= k.o;
   const txt = `A ${(S.U || PA.usd)(k.o, dg)}  Y ${(S.U || PA.usd)(k.h, dg)}  D ${(S.U || PA.usd)(k.l, dg)}  K ${(S.U || PA.usd)(k.c, dg)}  ${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%`;

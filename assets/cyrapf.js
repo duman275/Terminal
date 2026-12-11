@@ -16,7 +16,7 @@ const cl = v => v == null ? "" : v >= 0 ? "up" : "dn";
 const chip = (l, q) => `<button type="button" class="btn sm cyact" data-cyq="${esc(q)}">${esc(l)}</button>`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const withT = (p, ms) => Promise.race([p, sleep(ms).then(() => null)]);
-const fd = t => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" });
+const fd = t => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "short", timeZone: "Europe/Istanbul" });
 const HOLD = () => { try { const h = PA.recommend?.()?.h; if (h?.rows) return h; } catch { } return null; };
 
 /* aralık: [süre, mum aralığı, etiket, "bu …" ifadesi] */
@@ -111,7 +111,7 @@ function tell(P) {
   const my = P.recOk ? P.realP : P.priceP;
   if (P.btc != null && my != null) { const df = my - P.btc; L.push(`Aynı sürede BTC ${pc(P.btc)}; sen BTC'den <b>${PA.num(Math.abs(df), 1)} puan ${df >= 0 ? "iyi" : "kötü"}</b> gittin${P.stab > 25 ? ` (portföyünün %${PA.num(P.stab, 0)}'i stabil parada, bu hem düşüşü hem yükselişi yumuşatır)` : ""}.`);
     V.push(`Bitkoin aynı sürede yüzde ${PA.num(Math.abs(P.btc), 1)} ${P.btc >= 0 ? "yükseldi" : "düştü"}; sen ondan ${PA.num(Math.abs(df), 1)} puan ${df >= 0 ? "iyi" : "kötü"} gittin.`); }
-  if (P.best && P.worst && P.best !== P.worst) L.push(`En iyi gün ${fd(P.best.t)} <span class="up">${sg(P.best.d)}</span>, en kötü gün ${fd(P.worst.t)} <span class="dn">${sg(P.worst.d)}</span> (UTC).`);
+  if (P.best && P.worst && P.best !== P.worst) L.push(`En iyi gün ${fd(P.best.t)} <span class="up">${sg(P.best.d)}</span>, en kötü gün ${fd(P.worst.t)} <span class="dn">${sg(P.worst.d)}</span>.`);
   if (P.dd < -3) { L.push(`Aralıktaki en yüksek değerden en derin düşüş: <span class="dn">%${PA.num(Math.abs(P.dd), 1)}</span>.`); V.push(`En yüksek seviyeden en derin düşüş yüzde ${PA.num(Math.abs(P.dd), 1)}.`); }
   /* yorum */
   let yorum;
@@ -125,7 +125,7 @@ function tell(P) {
   const note = [];
   if (!P.recOk) note.push(P.nRec >= 2 ? "Bu aralık için cihazdaki gerçek kayıt yetersiz, grafik bugünkü varlıklarla yapılan simülasyon." : "Gerçek değer kaydı zamanla birikecek (uygulama açıkken bu cihazda); şimdilik grafik bugünkü varlıklarla simülasyon.");
   if (P.miss.length) note.push(`Fiyat geçmişi bulunamayıp hesaba katılmayanlar: ${P.miss.slice(0, 8).map(esc).join(", ")}${P.miss.length > 8 ? "…" : ""}.`);
-  const html = `📈 <b>Portföy · ${esc(P.lbl)}</b>${nm()}<br>${spark(P.curve)}${P.curve ? `<div class="sub">${P.sim ? "simülasyon" : "gerçek kayıt"} · ${esc(fd(P.curve[0][0]))} → bugün (UTC)</div>` : ""}${L.join("<br>")}${bars(P.con)}` +
+  const html = `📈 <b>Portföy · ${esc(P.lbl)}</b>${nm()}<br>${spark(P.curve)}${P.curve ? `<div class="sub">${P.sim ? "simülasyon" : "gerçek kayıt"} · ${esc(fd(P.curve[0][0]))} → bugün</div>` : ""}${L.join("<br>")}${bars(P.con)}` +
     (note.length ? `<div class="sub">${note.join(" ")}</div>` : "") +
     `<br>${["gun", "hafta", "ay", "yil"].filter(k => k !== P.rk).map(k => chip(RNG[k][2], "portföyüm " + RNG[k][3] + " nasıl")).join(" ")} ${K.act ? K.act("Portföy sekmesi", "go:portfoy") : ""} ${chip("Risk taraması", "risk taraması")}`;
   return { html, voice: `Portföy özetin${who}. ` + V.join(" ") }; }

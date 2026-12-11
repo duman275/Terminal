@@ -23,7 +23,7 @@ const budgetLeft = () => { const x = spendOf(), est = C.last?.cost || 0; return 
 const load = () => { try { const v = JSON.parse(localStorage.getItem(K) || "{}"); return { cfg: { ...DEF, ...(v.cfg || {}) }, st: { owned: {}, ...(v.st || {}) }, log: v.log || [], last: v.last || null }; } catch { return { cfg: { ...DEF }, st: { owned: {} }, log: [], last: null }; } };
 const C = PA.cbot = load(); C.busy = false;
 const save = () => { try { localStorage.setItem(K, JSON.stringify({ cfg: C.cfg, st: C.st, log: C.log.slice(0, 200), last: C.last })); } catch { } };
-const utc = t => new Date(t).toISOString().slice(5, 16).replace("T", " ") + " UTC";
+const utc = t => trIso(t).slice(5, 16).replace("T", " ") + " UTC+3";
 const pn = v => PA.num(v, v < 1 ? 5 : v < 10 ? 4 : v < 1000 ? 2 : 1);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 function say(m, imp) { C.log.unshift({ t: Date.now(), m }); C.log.length = Math.min(C.log.length, 200); save(); if (imp) { PA.notify?.("cbot-" + Date.now(), "Cybernetic · Claude bot", m, 1); PA.toast?.(m); } render(); }

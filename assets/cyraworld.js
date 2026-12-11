@@ -176,13 +176,13 @@ function pulseDraw(v) {
   if (!v) { el.innerHTML = `<div class="sub">Cyra piyasa nabzını ölçüyor…</div>`; return; }
   const P = v.P, k = (l, x) => x == null ? "" : `<span class="cypk">${l} <b class="${PA.cls ? PA.cls(x) : cl(x)}">${pc(x)}</b></span>`;
   el.innerHTML = `<div class="cypls"><img class="cyavi" src="icons/brand/cyra-${[1, 2, 3, 4].includes(+st.av) ? st.av : 3}.jpg" alt="" width="34" height="34"><div style="min-width:0;flex:1">
-    <div><b>Cyra · piyasa nabzı</b> <span class="pill ${v.lab[1]}">${esc(v.lab[0])}</span> <span class="sub">${new Date(v.at).toISOString().slice(11, 16)} UTC</span></div>
+    <div><b>Cyra · piyasa nabzı</b> <span class="pill ${v.lab[1]}">${esc(v.lab[0])}</span> <span class="sub">${trIso(v.at).slice(11, 16)} UTC+3</span></div>
     <div class="cypkr">${k("BTC", P.btc)}${k("ETH", P.eth)}${k("S&P", P.spx)}${k("Altın", P.gold)}${k("BIST", P.bist)}${P.fg ? `<span class="cypk">Korku <b>${P.fg}</b></span>` : ""}${P.breadth != null ? `<span class="cypk">Yükselen <b>%${PA.num(P.breadth, 0)}</b></span>` : ""}</div></div>
     <button type="button" class="btn sm" data-cypq="piyasa havası">Anlat</button></div>`; }
 async function pulse() { if (st.pulse === false || document.hidden) return; const t = document.getElementById("t-panel"); if (!t || t.hidden || t.offsetParent === null && !t.classList.contains("on")) { if (!document.getElementById("cyPulse")) pulseDraw(MOOD.v); return; }
   if (!MOOD.v) pulseDraw(null); try { pulseDraw(await mood()); } catch { } }
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-cypq]"); if (!b) return; const q = b.dataset.cypq; if (!K.isOpen()) K.open(true); K.add("u", q); moodAnswer(true); });
-setTimeout(pulse, 9000); setInterval(pulse, 5 * 60e3);
+setTimeout(pulse, 3500); setInterval(pulse, 5 * 60e3);
 
 /* ================= 5) RUH HÂLİ ================= */
 const NEG = /(sinir|stres|gergin|kizgin|ofke|lanet|kahret|berbat|batt|mahvol|kaybett|intikam|acele|cabuk|panik|korkuyorum|endise|uzgun|moralim bozuk|bikt|sikildim|rezil|\bof{2,}\b|ya rabbi|neden hep)/;

@@ -126,7 +126,7 @@ Kurallar:
 - Senin sürekli bir hafızan ve kişiliğin var: değişen bölümdeki "HAFIZA VE SÜREKLİLİK" senin geçmişindir (özet, günler, kurallar, öğretilenler, düzeltmeler, görüşlerin, ruh hâlin, ilgili eski konuşmalar). Oradan doğal biçimde hatırla ("geçen hafta konuşmuştuk…"), kurallara her zaman uy, düzeltilen hatayı tekrarlama, görüşlerinde tutarlı ol. Yeni bir şey öğrendiğinde add_rule / learn_meaning / remember / set_view ile kaydet. Hatırlamadığın eski bir konuyu recall ile ara; bulamazsan uydurma, dürüstçe söyle.
 Sekmeler:
 ${tabs}`; };
-const volPrompt = () => `Şu an: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · açık sekme: ${K.cur()}.
+const volPrompt = () => `Şu an: ${trIso().slice(0, 16).replace("T", " ")} UTC+3 (Türkiye saati) · açık sekme: ${K.cur()}.
 Kalıcı hafızan (kullanıcı hakkında bildiklerin):
 ${st.mem.length ? (K.memPick ? K.memPick() : st.mem.slice(-120)).map(m => "- " + m.t).join("\n") : "(henüz boş)"}
 ${(K.SYS || []).map(f => { try { return f() || ""; } catch { return ""; } }).filter(Boolean).join("\n")}

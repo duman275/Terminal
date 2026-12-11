@@ -151,8 +151,8 @@ function twapHtml() { const t = E.live.twap; if (!t) return '<p class="sub mt">H
     ${stat("Aktif satış TWAP", `${t.ns} emir`, `kalan ${n(t.sell / 1e3, 1)} Bin HYPE · ${b(t.sell * px)}`, null, "neg")}
     ${stat("Net TWAP baskısı", (net >= 0 ? "+" : "") + n(net / 1e3, 1) + " Bin HYPE", net >= 0 ? "alım ağırlıklı" : "satış ağırlıklı", null, net >= 0 ? "pos" : "neg")}
     ${stat("Son TWAP", t.recent[0] ? PA.ago(new Date(t.recent[0].t).toISOString()) : "—", t.recent[0] ? `${t.recent[0].buy ? "alım" : "satış"} ${n(t.recent[0].sz, 0)} HYPE · ${t.recent[0].min} dk` : "")}</div>
-    <details class="mt"><summary class="sub">Son TWAP emirleri</summary><div class="scroll"><table><tr><th>Zaman (UTC)</th><th>Yön</th><th class="r">Miktar</th><th class="r">Süre</th><th>Piyasa</th><th>Durum</th></tr>
-      ${t.recent.map(o => `<tr><td>${new Date(o.t).toISOString().slice(5, 16).replace("T", " ")}</td><td><span class="pill ${o.buy ? "good" : "bad"}">${o.buy ? "ALIM" : "SATIŞ"}</span></td><td class="r">${n(o.sz, 0)} HYPE<div class="sub">${b(o.sz * px)}</div></td><td class="r">${o.min} dk</td><td>${o.spot ? "spot" : "perp"}</td><td>${o.end > Date.now() ? "aktif" : "bitti"}</td></tr>`).join("")}</table></div></details>`; }
+    <details class="mt"><summary class="sub">Son TWAP emirleri</summary><div class="scroll"><table><tr><th>Zaman (UTC+3)</th><th>Yön</th><th class="r">Miktar</th><th class="r">Süre</th><th>Piyasa</th><th>Durum</th></tr>
+      ${t.recent.map(o => `<tr><td>${trIso(o.t).slice(5, 16).replace("T", " ")}</td><td><span class="pill ${o.buy ? "good" : "bad"}">${o.buy ? "ALIM" : "SATIŞ"}</span></td><td class="r">${n(o.sz, 0)} HYPE<div class="sub">${b(o.sz * px)}</div></td><td class="r">${o.min} dk</td><td>${o.spot ? "spot" : "perp"}</td><td>${o.end > Date.now() ? "aktif" : "bitti"}</td></tr>`).join("")}</table></div></details>`; }
 function compare() { const rows = ["hype", "var", "lit"].map(model).filter(Boolean);
   const f = (m, fn) => { try { return fn(m); } catch { return null; } };
   const cols = [["Fiyat", m => m.px ? u(m.px) : "—"], ["Piyasa değeri", m => m.mcap ? b(m.mcap) : m.pre ? "TGE öncesi" : "—"], ["FDV", m => b(m.fdv)],

@@ -181,8 +181,8 @@ function tradeSvg(T, C) {
   const fp = v => num(v, v >= 1000 ? 0 : v >= 1 ? 2 : 5);
   const far = y => [T.entry, T.exit].every(p => !p || Math.abs(Y(p) - y) > 13); /* giriş/çıkış etiketine binmesin */
   if (far(Tp + 4)) s += `<text x="${W - R + 3}" y="${Tp + 8}" font-size="10" fill="${mut}">${fp(hi)}</text>`; if (far(H - B - 4)) s += `<text x="${W - R + 3}" y="${H - B}" font-size="10" fill="${mut}">${fp(lo)}</text>`;
-  const dt = t => { const d = new Date(t); return `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
-  s += `<text x="${L}" y="${H - 6}" font-size="10" fill="${mut}">${dt(C.c[0].t)} UTC</text><text x="${W - R}" y="${H - 6}" font-size="10" fill="${mut}" text-anchor="end">${dt(C.c[xs - 1].t)}</text></svg>`;
+  const dt = t => { const d = new Date(+new Date(t) + 108e5); return `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
+  s += `<text x="${L}" y="${H - 6}" font-size="10" fill="${mut}">${dt(C.c[0].t)} UTC+3</text><text x="${W - R}" y="${H - 6}" font-size="10" fill="${mut}" text-anchor="end">${dt(C.c[xs - 1].t)}</text></svg>`;
   return s; }
 const dur = ms => ms < 36e5 ? Math.round(ms / 6e4) + " dk" : ms < 864e5 ? num(ms / 36e5, 1) + " sa" : num(ms / 864e5, 1) + " gün";
 async function replay(coinQ, idx = 0) {

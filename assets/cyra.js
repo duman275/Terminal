@@ -170,7 +170,7 @@ function chat(n) {
   if (w("iyi gunler|kolay gelsin")) return `Sana da${nmc()}. Bir şey lazım olursa buradayım.`;
   if (w("hosca kal|gorusuruz|gorusmek uzere|bay bay|bye|hoscakal|kendine iyi bak")) return pick([`Görüşürüz${nmc()}. Ben buradayım.`, `Hoşça kal${nmc()}; gelişme olursa balonda haber veririm.`]);
   if (w("ne yapiyorsun|neler yapiyorsun|napiyorsun|noliyor|ne oluyor")) return `Piyasayı, haberleri ve takip ettiklerini izliyorum${nmc()}. Günlük bülten gelince ya da ani bir hareket olunca haber veririm. Sen ne yapmak istersin?`;
-  if (w("saat kac|saati soyle|bugun gunlerden ne|bugunun tarihi|tarih ne|hangi gundeyiz")) { const d = new Date(); return `Şu an UTC saatiyle <b>${d.toISOString().slice(11, 16)}</b>, tarih ${d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" })}.`; }
+  if (w("saat kac|saati soyle|bugun gunlerden ne|bugunun tarihi|tarih ne|hangi gundeyiz")) { const d = new Date(); return `Şu an Türkiye saatiyle (UTC+3) <b>${trIso(d).slice(11, 16)}</b>, tarih ${d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long" })}.`; }
   if (w("espri|fikra|saka yap|guldur beni|komik bir sey|espri yap|bir fikra anlat")) return pick(JOKES) + " 🙂";
   { const h = story(n); if (h) return h; }
   if (w("insan misin|gercek misin|yapay zeka misin|robot musun|bot musun")) return `Ben Cyra: Cybernetic'in içinde yaşayan dijital bir yardımcıyım${nmc()}. İnsan değilim ama seni dinliyorum, piyasayı izliyorum ve hikayem var; merak edersen <i>hikayeni anlat</i> de.`;

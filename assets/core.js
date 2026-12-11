@@ -417,11 +417,11 @@ function lcHover(el) {
   if (el._hv == null) return; const px = Math.max(m.P.l, Math.min(m.W - m.P.r, el._hv)); const t = m.x0 + (px - m.P.l) / (m.W - m.P.l - m.P.r || 1) * (m.x1 - m.x0);
   const near = d => { let lo = 0, hi = d.length - 1; if (hi < 0) return null; while (lo < hi) { const md = (lo + hi) >> 1; if (d[md][0] < t) lo = md + 1; else hi = md; } const a = d[Math.max(0, lo - 1)], b = d[lo]; return Math.abs(a[0] - t) <= Math.abs(b[0] - t) ? a : b; };
   const pts = m.S.map(s => ({ s, p: near(s.d) })).filter(x => x.p); if (!pts.length) return;
-  const tt = pts[0].p[0], x = m.X(tt); const d = new Date(tt);
+  const tt = pts[0].p[0], x = m.X(tt); const d = new Date(+tt + 108e5);
   svg.insertAdjacentHTML("beforeend", `<g class="lch"><line x1="${x}" x2="${x}" y1="${m.P.t}" y2="${m.H - m.P.b}" stroke="var(--ink)" stroke-opacity=".45" stroke-dasharray="3 3"/>${pts.map(({ s, p }) => `<circle cx="${m.X(p[0])}" cy="${m.Y(p[1])}" r="3.5" fill="${s.c}" stroke="var(--card,#fff)" stroke-width="1.5"/>`).join("")}</g>`);
   const rows = pts.slice().sort((a, b) => b.p[1] - a.p[1]).map(({ s, p }) => `<div><i style="background:${s.c}"></i>${esc(s.n)} <b>${esc(String(m.hfmt(p[1])))}</b></div>`).join("");
   const right = x > m.W / 2;
-  el.insertAdjacentHTML("beforeend", `<div class="lchv" style="${right ? "right" : "left"}:${right ? (100 - x / m.W * 100 + 1.5).toFixed(1) : (x / m.W * 100 + 1.5).toFixed(1)}%"><div class="sub">${d.getUTCDate()} ${LCM[d.getUTCMonth()]} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} UTC</div>${rows}</div>`);
+  el.insertAdjacentHTML("beforeend", `<div class="lchv" style="${right ? "right" : "left"}:${right ? (100 - x / m.W * 100 + 1.5).toFixed(1) : (x / m.W * 100 + 1.5).toFixed(1)}%"><div class="sub">${d.getUTCDate()} ${LCM[d.getUTCMonth()]} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} UTC+3</div>${rows}</div>`);
 }
 PA.lcHover = lcHover;
 { const at = e => { const el = e.target.closest?.(".lchov"); if (!el || !el._lc) return null; const svg = el.querySelector("svg"); if (!svg) return null; const r = svg.getBoundingClientRect();

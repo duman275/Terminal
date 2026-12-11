@@ -43,11 +43,11 @@ const probLines = b => `<table class="compact">
 
 /* ---------- Kart iskeleti ---------- */
 /* verinin güncelliği: fiyat (canlı/5 dk), piyasa verisi (günlük görev), Claude analizi */
-const hm = t => { const d = new Date(t); return isNaN(d) ? "—" : d.toISOString().slice(5, 16).replace("T", " ").replace(/^(\d\d)-(\d\d)/, "$2.$1") + " UTC"; };
+const hm = t => { const d = new Date(t); return isNaN(d) ? "—" : trIso(d).slice(5, 16).replace("T", " ").replace(/^(\d\d)-(\d\d)/, "$2.$1") + " UTC+3"; };
 const fresh = () => { const lv = PA.live?.px?.BTC; const live = lv && Date.now() - (lv.at || 0) < 120e3;
-  return `Veri: fiyat ${live ? "canlı" : "5 dk'da bir"} · piyasa verisi ${hm(M.markets?.updated)} · Claude analizi ${hm(M.intel?.updated)} · hesaplandı ${new Date().toISOString().slice(11, 16)} UTC`; };
+  return `Veri: fiyat ${live ? "canlı" : "5 dk'da bir"} · piyasa verisi ${hm(M.markets?.updated)} · Claude analizi ${hm(M.intel?.updated)} · hesaplandı ${trIso().slice(11, 16)} UTC+3`; };
 function card(tab, cols, note, agent, q) {
-  return `<details class="card strat"><summary><b>Strateji</b> ${cols.map(c => `<span class="pill ${c.pill?.[1] || ""}" style="font-size:11px">${esc(H[c.key].label)}: ${esc(c.pill?.[0] || "—")}</span>`).join(" ")} <span class="sub">· ${new Date().toISOString().slice(11, 16)} UTC · ayrıntı için dokun</span></summary>
+  return `<details class="card strat"><summary><b>Strateji</b> ${cols.map(c => `<span class="pill ${c.pill?.[1] || ""}" style="font-size:11px">${esc(H[c.key].label)}: ${esc(c.pill?.[0] || "—")}</span>`).join(" ")} <span class="sub">· ${trIso().slice(11, 16)} UTC+3 · ayrıntı için dokun</span></summary>
     <div class="sub mt">${esc(fresh())}</div>
     <div class="grid g3 mt">${cols.map(c => `<div class="scol"><div class="flex"><div><b>${esc(H[c.key].label)}</b> <span class="sub">${H[c.key].sub}</span></div>${c.pill ? `<span class="pill ${c.pill[1]}">${esc(c.pill[0])}</span>` : ""}</div>
       ${c.html || ""}${c.items?.length ? `<ul class="slist">${c.items.map(i => `<li>${i}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>

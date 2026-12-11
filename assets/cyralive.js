@@ -20,6 +20,8 @@ const chip = (l, q) => `<button type="button" class="btn sm cyact" data-cyq="${e
 for (const [k, v] of Object.entries({ pro: true, proMax: 6, eveOn: true, revOn: true, revMem: true, wake: false, anim: true })) if (st[k] == null) st[k] = v;
 /* v340: kullanıcı "Hey Cyra"yı istiyor → bir kez açılır (sonra kapatırsa kapalı kalır) */
 if (!st.wakeV) { st.wake = true; st.wakeV = 1; try { K.save(); } catch { } }
+/* v349: Android'de sürekli mikrofon dinlemesi telefonun ses odağını alıp YouTube/Spotify müziğini durduruyor → bir kez kapatılır; kullanıcı isterse yeniden açar (ayarda uyarı var) */
+if (st.wakeV < 2) { st.wake = false; st.wakeV = 2; try { K.save(); } catch { } }
 st.lessons = Array.isArray(st.lessons) ? st.lessons.slice(-50) : []; st.proSeen = st.proSeen && typeof st.proSeen === "object" ? st.proSeen : {};
 const claudeOk = () => !!PA.claudeReady?.() && !K.clOff?.() && !K.overB?.();
 const ring = () => { try { K.root.classList.add("cyring"); setTimeout(() => K.root.classList.remove("cyring"), 9000); } catch { } };
@@ -201,7 +203,7 @@ K.HOOKS.unshift(async (q, n) => {
     if (!T.length) { K.add("a", `Değerlendirecek kapanmış bir işlemin bulamadım${nm()} (terminal kurulu ve Hyperliquid hesabın bağlı olmalı).`); return true; } await review(T[0], false); return true; }
   if (/^(derslerim|derslerimi goster|ogrendiklerimiz|islem derslerim)/.test(n)) { K.add("a", st.lessons.length ? `İşlemlerinden çıkardığımız dersler${nm()}:<br>${st.lessons.slice(-12).reverse().map(x => `• ${esc(x.txt)} <span class="sub">(${esc(x.coin)} ${usd(x.net || 0)}, ${new Date(x.t).toISOString().slice(5, 10)})</span>`).join("<br>")}` : `Henüz ders yok${nm()}. Bir pozisyon kapanınca değerlendirip buraya yazacağım.`); return true; }
   if (/(uyanma testi|uyandirma testi|hey cyra (testi|durumu|calismiyor)|uyanmadi|uyanmiyor|uyanmadin|neden uyanmadin|beni duymadin|duymuyorsun|duymadin)/.test(norm(q))) return wakeDiag();
-  if (/^(hey cyra(yi)? ac|uyandirmayi ac|beni dinle hep)/.test(norm(q)) || /^(uyandirmayi ac)/.test(n)) { st.wake = true; K.save(); wFail = 0; wPause = false; wUntil = 0; wakeStart(true); K.add("a", `Tamam${nm()}: uygulama açıkken “Hey Cyra” dediğinde uyanırım. <span class="sub">Yalnızca “Hey Cyra” ile açılırım. Telefonun mikrofon simgesi ve bip sesi sistemden gelir, gizlenemez; istemezsen “uyandırmayı kapat” de.</span>`); return true; }
+  if (/^(hey cyra(yi)? ac|uyandirmayi ac|beni dinle hep)/.test(norm(q)) || /^(uyandirmayi ac)/.test(n)) { st.wake = true; K.save(); wFail = 0; wPause = false; wUntil = 0; wakeStart(true); K.add("a", `Tamam${nm()}: uygulama açıkken “Hey Cyra” dediğinde uyanırım. <span class="sub">Yalnızca “Hey Cyra” ile açılırım. Telefonun mikrofon simgesi ve bip sesi sistemden gelir, gizlenemez. Dikkat: dinlerken Android, telefonda çalan YouTube/Spotify müziğini durdurur; müzik dinlerken “uyandırmayı kapat” de.</span>`); return true; }
   if (/^(hey cyra(yi)? kapat|uyandirmayi kapat|dinlemeyi birak)/.test(norm(q)) || /^(uyandirmayi kapat|dinlemeyi birak)/.test(n)) { st.wake = false; K.save(); K.wakeStop(); K.add("a", "Uyandırmayı kapattım; artık arka planda dinlemiyorum."); return true; }
   return false;
 });
@@ -224,7 +226,7 @@ K.EXTRA.push(() => `<h3 class="mt">Canlı Cyra</h3>
   <label class="cyrow"><input type="checkbox" data-cylv="eveOn"${st.eveOn ? " checked" : ""}> Akşam özeti (cihaz saatiyle 20:00'den sonra, günde bir)</label>
   <label class="cyrow"><input type="checkbox" data-cylv="revOn"${st.revOn ? " checked" : ""}> Pozisyon kapanınca işlemi değerlendirsin</label>
   <label class="cyrow"><input type="checkbox" data-cylv="revMem"${st.revMem ? " checked" : ""}> Çıkan dersleri hafızaya da yazsın</label>
-  <label class="cyrow"><input type="checkbox" data-cylv="wake"${st.wake ? " checked" : ""}${SR ? "" : " disabled"}> “Hey Cyra” deyince uyansın ${SR ? `<span class="sub">(uygulama açıkken mikrofon dinler, pil harcar; Android'de her yeniden başlamada kısa bir ses çıkabilir)</span>` : `<span class="sub">(bu tarayıcı desteklemiyor)</span>`}</label>
+  <label class="cyrow"><input type="checkbox" data-cylv="wake"${st.wake ? " checked" : ""}${SR ? "" : " disabled"}> “Hey Cyra” deyince uyansın ${SR ? `<span class="sub">(uygulama açıkken mikrofon dinler, pil harcar; Android'de her yeniden başlamada kısa bir ses çıkabilir. Dikkat: açıkken telefonda çalan YouTube/Spotify müziği durur, çünkü Android mikrofon açılınca müziği duraklatır)</span>` : `<span class="sub">(bu tarayıcı desteklemiyor)</span>`}</label>
   <label class="cyrow"><input type="checkbox" data-cylv="anim"${st.anim ? " checked" : ""}> Konuşurken ve dinlerken avatar canlansın</label>
   <p class="sub">${st.lessons.length} ders kayıtlı. ${st.lessons.length ? `<button type="button" class="btn sm" data-cylv="clrles">Dersleri sil</button>` : ""}</p>`);
 document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cylv]"); if (!c) return; const k = c.dataset.cylv;

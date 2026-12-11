@@ -24,7 +24,9 @@ function wav() { if (B.url) return B.url; const sr = 8000, n = sr * 4, buf = new
 function el() { if (B.au) return B.au; const a = new Audio(); a.loop = true; a.preload = "auto"; a.setAttribute("playsinline", ""); a.src = wav(); a.volume = 1;
   a.addEventListener("pause", () => { if (B.on && document.hidden) { B.on = false; B.stopped = true; } });
   return (B.au = a); }
-const want = () => st.bg !== false && st.bgKeep !== false && !IOS;
+/* v349: "Uyanık tut" varsayılan KAPALI ve yalnızca açıkça istenince: sessiz ses döngüsü telefonun ses odağını alıp YouTube/Spotify gibi başka uygulamalardaki müziği durduruyordu */
+if (st.bgKeepV !== 1) { st.bgKeep = false; st.bgKeepV = 1; try { K.save(); } catch { } }
+const want = () => st.bg !== false && st.bgKeep === true && !IOS;
 /* ilk dokunuşta hazırla (çal + hemen duraklat): sonra arka planda dokunuşsuz başlayabilir */
 function prime() { if (B.primed || !want()) return; const a = el(); B.primed = true; a.play().then(() => { if (!document.hidden && !B.on) a.pause(); setTimeout(() => { if (!document.hidden && !B.on && !a.paused) a.pause(); }, 800); }).catch(e => { B.primed = false; B.err = e?.name || "hata"; }); }
 document.addEventListener("pointerdown", prime, true);
@@ -48,7 +50,7 @@ function status() {
   const L = [];
   L.push(st.bg === false ? "Arka planda çalışma <b>kapalı</b>: uygulamadan çıkınca kontrolleri durduruyorum." : `Arka planda çalışma <b>açık</b>: uygulamadan çıksan da ${watch.length ? watch.join(", ") : "ani hareketleri ve önemli haberleri"} izlemeye devam ediyorum; önemli bir şey olunca bildirim gönderirim.`);
   if (IOS) L.push("iPhone'da Safari arka plandaki web uygulamasını kısa süre sonra askıya alıyor; bunu bir web sayfası aşamıyor. Uygulama açıkken her şey çalışır; kapanınca ilk açtığında kaçırdıklarını özetlerim.");
-  else if (st.bg !== false) L.push(st.bgKeep === false ? "“Uyanık tut” kapalı: telefon birkaç dakika sonra beni uyutabilir." : `“Uyanık tut” açık: arka plana geçince duyulmayacak kadar kısık bir ses döngüsüyle uyanık kalıyorum (bildirim çubuğunda “Cyra arka planda izliyor”; oradan durdurabilirsin).${B.primed ? "" : " Hazırlanmam için ekrana bir kez dokunman yeterli."}${B.err ? ` <span class="sub">Son durum: ${esc(B.err)}.</span>` : ""}`);
+  else if (st.bg !== false) L.push(st.bgKeep !== true ? "“Uyanık tut” kapalı (telefonda çalan müziğini durdurmamak için): telefon bir süre sonra beni uyutabilir; açınca arka plandaki YouTube/Spotify müziği durur." : `“Uyanık tut” açık: arka plana geçince duyulmayacak kadar kısık bir ses döngüsüyle uyanık kalıyorum (bildirim çubuğunda “Cyra arka planda izliyor”; oradan durdurabilirsin).${B.primed ? "" : " Hazırlanmam için ekrana bir kez dokunman yeterli."}${B.err ? ` <span class="sub">Son durum: ${esc(B.err)}.</span>` : ""}`);
   L.push(perm === "granted" ? "Bildirim izni var." : perm === "denied" ? "<b>Bildirim izni kapalı</b>: arka planda haber veremem. Tarayıcı/site ayarlarından bildirimlere izin ver." : `Bildirim izni henüz verilmedi. <button type="button" class="btn sm cyact" data-cya="bgperm:1">Bildirim izni ver</button>`);
   L.push('<span class="sub">Telefon pil tasarrufu bu uygulamayı kısıtlıyorsa (Android: Ayarlar → Uygulamalar → Chrome / Cybernetic → Pil → Kısıtlanmamış) arka planda daha güvenilir çalışırım. Uygulamayı “son kullanılanlar”dan kaydırıp kapatırsan ben de kapanırım.</span>');
   return L.join("<br>"); }
@@ -58,18 +60,18 @@ K.HOOKS.unshift(async (q, n) => {
   if (/(arka ?plan(da)? (calis|calisma|durum|ac|kapat|izle|devam)|arka planda (da )?(calis|devam et|calismaya devam)|kapatinca (da )?calis|cikinca (da )?calis|uygulamadan cikinca|uyanik tut)/.test(n)) {
     if (/(kapat|calisma(sin|)$|durdur|istemiyorum)/.test(n) && !/(kapatinca|kapattigimda)/.test(n)) { st.bg = false; K.save(); stop(true); K.add("a", `Tamam${nm()}, arka planda çalışmayı kapattım; uygulamadan çıkınca kontrolleri durduracağım.`); return true; }
     const ask0 = /(durum|mi\b|mu\b|mi$|mu$|musun|misin|geliyor mu|nasil)/.test(n) && !/(ac\b|calis(sin|)$|devam et|izle$|tut$)/.test(n);
-    if (!ask0 && (st.bg === false || st.bgKeep === false)) { st.bg = true; st.bgKeep = true; K.save(); prime(); }
+    if (!ask0 && (st.bg === false || (/uyanik tut/.test(n) && st.bgKeep !== true))) { st.bg = true; if (/uyanik tut/.test(n)) { st.bgKeep = true; prime(); } K.save(); }
     K.add("a", `👍 Tamam${nm()}. ${status()}`); return true; }
   return false; });
 
 K.EXTRA.push(() => `<h3 class="mt">Arka planda çalışma</h3>
   <label class="cyrow"><input type="checkbox" data-cybg="bg"${st.bg !== false ? " checked" : ""}> Uygulama arka plandayken de izle ve bildirim gönder</label>
-  <label class="cyrow"><input type="checkbox" data-cybg="bgKeep"${st.bgKeep !== false ? " checked" : ""}${IOS ? " disabled" : ""}> Uyanık tut (Android; kısık ses döngüsüyle telefonun beni uyutmasını engeller)</label>
+  <label class="cyrow"><input type="checkbox" data-cybg="bgKeep"${st.bgKeep === true ? " checked" : ""}${IOS ? " disabled" : ""}> Uyanık tut (Android; kısık ses döngüsüyle telefonun beni uyutmasını engeller) <span class="sub">— dikkat: açıkken YouTube, Spotify gibi uygulamalarda çalan müzik durur</span></label>
   <p class="sub">${IOS ? "iPhone'da Safari arka plandaki web uygulamasını askıya alır; Cyra yalnızca uygulama açıkken çalışır." : "Bildirim çubuğunda “Cyra arka planda izliyor” görünür; oradan durdurabilirsin. Pil kullanımı biraz artar."} “arka plan durumu” yazarak kontrol edebilirsin.</p>`);
 document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cybg]"); if (!c) return; st[c.dataset.cybg] = c.checked; K.save(); if (!c.checked) stop(true); else prime(); });
 
 if (K.XT) { K.XT.tools.push({ name: "background_status", description: "Cyra'nın uygulama arka plandayken çalışma durumu (açık/kapalı, uyanık tut, bildirim izni, izlenenler). Kullanıcı arka planda çalışmayı sorarsa ya da açmanı isterse kullan.", input_schema: { type: "object", properties: { enable: { type: "boolean" } } } });
-  K.XT.run.background_status = async a => { if (a?.enable === true) { st.bg = true; st.bgKeep = true; K.save(); } else if (a?.enable === false) { st.bg = false; K.save(); stop(true); }
+  K.XT.run.background_status = async a => { if (a?.enable === true) { st.bg = true; K.save(); } else if (a?.enable === false) { st.bg = false; K.save(); stop(true); }
     return { durum: status().replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() }; };
   K.XT.stat.background_status = "arka plan durumuna bakıyorum"; }
 

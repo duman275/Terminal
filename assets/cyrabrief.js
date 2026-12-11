@@ -206,7 +206,8 @@ function speak(parts) {
   if (!arka) return sayCihaz(text);
   V.q = chunks(text, 190); V.on = true; ui(); media(true); nextArka();
 }
-const unlock = () => { document.removeEventListener("pointerdown", unlock, true);
+/* v349: yalnızca Cyra paneline dokununca (eskiden uygulamadaki ilk dokunuşta sessiz konuşma çalıp telefonda çalan müziği durduruyordu) */
+const unlock = e => { if (!e?.target?.closest?.("#cyra") || st.voice === "kapali") return; document.removeEventListener("pointerdown", unlock, true);
   try { if (V.ss && !V.on) { const u = new SpeechSynthesisUtterance("."); u.volume = 0; u.lang = "tr-TR"; V.ss.speak(u); } } catch { } };
 const diag = () => { const vs = V.ss?.getVoices?.() || [], tr = vs.filter(v => /^tr/i.test(v.lang)); const ua = navigator.userAgent;
   return `motor ${V.ss ? "var" : "yok"} · ses ${vs.length}, Türkçe ${tr.length} · ${/iPhone|iPad/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : "masaüstü"}${matchMedia("(display-mode: standalone)").matches ? " · ana ekran uygulaması" : ""}${V.err ? " · hata: " + esc(V.err) : ""}`; };
@@ -214,6 +215,7 @@ document.addEventListener("pointerdown", unlock, true);
 /* kullanıcı mesaj gönderirken (dokunuş anında) ses motorlarını aç: telefonlar dokunuştan saniyeler sonra başlayan sesi engelleyebiliyor */
 K.prime = q => { try { const n = K.norm(q).replace(/^(?:hey |selam )?cyra[\s,:]*/, "");
     const want = READ.test(n) || /^(dinle|sesli oku|ses testi|sesi dene)/.test(n);
+    if (!want && (st.voice === "kapali" || !st.sayAll)) return; /* v349: Cyra konuşmayacaksa ses odağını alma (telefonda çalan müzik durmasın) */
     if (V.ss && (want || !V.primed || (st.sayAll && !V.on))) { if (!V.on) try { V.ss.cancel(); } catch { } const u = new SpeechSynthesisUtterance(want ? "Tamam." : " "); u.lang = "tr-TR"; if (!want) u.volume = 0; const vo = V.voice || pickVoice(); if (vo) u.voice = vo; u.rate = st.rate || 1; V.ss.speak(u); V.primed = 1; }
     if (!V.auPrimed && !V.on) { const a = V.au || mkAudio(); a.src = silentUrl(); a.play().catch(() => { }); V.auPrimed = 1; }
   } catch { } };

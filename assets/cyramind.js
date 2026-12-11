@@ -132,7 +132,7 @@ setInterval(async () => { if (plBusy || !st.plans.length || (document.hidden && 
       for (const a of st.plans.filter(x => x.coin === coin)) { if (!((a.op === ">" && p.px >= a.px) || (a.op === "<" && p.px <= a.px))) continue;
         st.plans = st.plans.filter(x => x.id !== a.id); K.save(); const cd = await conditions(coin);
         tell("plan-" + a.id, `${coin} plan seviyene geldi`, `📌 <b>Planın vardı</b>${nm()}: <i>${esc(a.note || coin + " $" + fP(a.px))}</i><br>${esc(coin)} şimdi <b>$${fP(p.px)}</b> (${Math.max(1, Math.round((Date.now() - a.at) / 864e5))} gün önce not almıştım). Şu anki koşullar: ${cd.join(" · ") || "ek veri yok"}.<br><span class="sub">Karar senin; ben emir vermem. İstersen önce kontrol edeyim:</span> ${chip(coin + " kontrol", coin.toLowerCase() + " long kontrol")} ${K.act("Grafiği aç", "asset:" + coin)}`, `${coin} $${fP(p.px)}: plan seviyesi`, 0);
-        try { if (st.voice !== "kapali") PA.cyraSay?.([{ t: `${coin} plan seviyene geldi. Şu an ${fP(p.px)} dolar.`, p: false }]); } catch { } } } } catch { } plBusy = false; }, 30e3);
+        try { if (st.voice !== "kapali" && !document.hidden) PA.cyraSay?.([{ t: `${coin} plan seviyene geldi. Şu an ${fP(p.px)} dolar.`, p: false }]); } catch { } } } } catch { } plBusy = false; }, 30e3);
 
 /* ================= HABER ALARMI (konuya göre, kalıcı: silinene kadar her yeni haberde öter) ================= */
 const NAL = { hyperliquid: ["hyperliquid", "hype"], hype: ["hyperliquid", "hype"], variational: ["variational"], var: ["variational"], metric: ["metric"], lighter: ["lighter"], bitcoin: ["bitcoin", "btc"], btc: ["bitcoin", "btc"], ethereum: ["ethereum", "eth", "ether"], eth: ["ethereum", "eth", "ether"],
@@ -148,7 +148,7 @@ function newsCheck() { if (!st.nalerts.length) return; const now = Date.now(), P
   for (const a of st.nalerts) { const kw = kwOf(a.topic); for (const x of P) { if (fired >= 2) return; if (x.tm < a.at - 5 * 60e3 || now - x.tm > 6 * 36e5) continue; const h = norm(x.title + " " + String(x.desc || "").replace(/<[^>]+>/g, " ").slice(0, 300) + (x.mt ? " metric" : ""));
       if (!kw.some(w => hasW(h, w))) continue; const k = "na:" + norm(x.title).slice(0, 50); if (st.evSeen[k]) continue; st.evSeen[k] = now; K.save(); fired++; const tt = PA.trT ? PA.trT(x.title, 160) : x.title;
       tell("na-" + norm(x.title).slice(0, 24), `${a.topic} haberi`, `📰 <b>${esc(a.topic)} haberi çıktı</b>${nm()}: ${esc(tt)}${x.src ? ` <span class="sub">(${esc(String(x.src).slice(0, 30))})</span>` : ""} ${chip("Oku", a.topic + " haberlerini oku")} ${K.act("Bu alarmı sil", "ndel:" + a.id)}`, String(tt).slice(0, 110), 0);
-      try { if (st.voice !== "kapali") PA.cyraSay?.([{ t: `${a.topic} haberi çıktı: ${tt}`, p: false }]); } catch { } } } }
+      try { if (st.voice !== "kapali" && !document.hidden) PA.cyraSay?.([{ t: `${a.topic} haberi çıktı: ${tt}`, p: false }]); } catch { } } } }
 setInterval(() => { if (!document.hidden || st.bg !== false) try { newsCheck(); } catch { } }, 60e3);
 
 /* ================= 4) OLAY ALARMLARI ================= */

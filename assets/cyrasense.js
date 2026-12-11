@@ -26,7 +26,7 @@ const HOLD = () => { try { const h = PA.recommend?.()?.h; if (h?.rows) return h;
 const symOf = r => String(r.sym || "").toUpperCase().replace(/\.IS$/, "");
 const POS = () => { try { return PA.hlAcct?.livePositions?.() || []; } catch { return []; } };
 const baseOf = c => String(c || "").split(":").pop().replace(/^k(?=[A-Z])/, "").toUpperCase();
-const say = (t, priv) => { try { if (st.voice !== "kapali") PA.cyraSay?.([{ t, p: !!priv }]); } catch { } };
+const say = (t, priv) => { try { if (st.voice !== "kapali" && !document.hidden) PA.cyraSay?.([{ t, p: !!priv }]); } catch { } };
 const plain = h => String(h || "").replace(/<button[\s\S]*?<\/button>/g, "").replace(/<br\s*\/?>/g, ". ").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/g, " ").replace(/\s+/g, " ").trim();
 
 /* ---------- sayı ayrıştırma ---------- */

@@ -102,7 +102,7 @@ setInterval(async () => { if (alBusy || !st.alerts.length) return; alBusy = true
         const t = `${coin} ${a.op === ">" ? "yükseldi" : "düştü"}: $${fP(p.px)}`, b = `Kurduğun alarm tetiklendi: ${coin} $${fP(a.px)} ${a.op === ">" ? "üstüne çıktı" : "altına indi"}. Şu an $${fP(p.px)}.`;
         K.add("a", `🔔 <b>Alarm</b>${nm()}: ${esc(b)} ${K.act("Grafiği aç", "asset:" + coin)}`); K.root.classList.add("cyring"); setTimeout(() => K.root.classList.remove("cyring"), 9000);
         try { PA.notify?.("cyra-al-" + a.id, "Cyra · " + t, b, 0); } catch { } try { navigator.vibrate?.([120, 60, 120]); } catch { }
-        try { if (st.voice !== "kapali") PA.cyraSay?.([{ t: b, p: false }]); } catch { } } } } catch { }
+        try { if (st.voice !== "kapali" && !document.hidden) PA.cyraSay?.([{ t: b, p: false }]); } catch { } } } } catch { }
   alBusy = false; }, 30e3);
 async function alertHook(q, n) {
   if (/^(alarmlar|alarmlarim|alarm listesi|kurulu alarm|hangi alarm|alarmlarimi goster)/.test(n)) { K.add("a", alList()); return true; }

@@ -92,7 +92,7 @@ async function tell(when) {
     catch (e) { parts.push(`<b>${esc(l.n)}</b>: alınamadı (${esc(e.message || "ağ")}).`); } }
   K.add("a", parts.join("<br>") + `<br><span class="sub">Open-Meteo tahmini.</span>`); return true; }
 K.HOOKS.unshift(async (q, n) => {
-  if (!/\b(hava|havasi|havalar|weather|yagmur yagacak|kar yagacak|sicaklik kac|kac derece)\b/.test(n) || /hava ?(sahasi|yolu|kuvvet|limani)|piyasa havasi|havasi nasil (btc|eth|piyasa)/.test(n)) return false;
+  if (!/\b(hava|havasi|havalar|weather|yagmur yagacak|kar yagacak|sicaklik kac|kac derece)\b/.test(n) || /hava ?(sahasi|yolu|yollari|yollarinin|yollarini|kuvvet|limani|kirliligi)|piyasa havasi|havasi nasil (btc|eth|piyasa)/.test(n)) return false;
   const rm = n.match(/^(.+?) hava(?:si|sini)? (?:durumunu )?(?:sil|kaldir|cikar)$/) || n.match(/hava durumu(?:ndan)? (.+?) (?:sil|kaldir|cikar)$/);
   if (rm) { const i = H.loc.findIndex(l => norm(l.n).includes(rm[1].trim())); if (i < 0) { K.add("a", "O yer listende yok."); return true; } return K.ACTS.hvrm(i), true; }
   const ad = n.match(/hava(?: durumu)?(?:na|ya)? (.+?) (?:ekle|kaydet)$/) || n.match(/^(.+?) (?:icin )?hava durumu(?:nu)? (?:ekle|kaydet)$/);

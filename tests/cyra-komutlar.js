@@ -70,6 +70,14 @@ const CASES = [
   ["gram altın fiyatı", /altın/i],
   ["anthropic hissesi", /ANT|Anthropic/i],
   ["thyao fiyatı", /THYAO/],
+  ["yeo teknoloji", /YEOTK/],
+  ["yeotk nasıl gidiyor", /YEOTK/],
+  ["yo tk fiyatı", /YEOTK/],
+  ["ye e o te ke fiyatı", /YEOTK/],
+  ["peki grafiğini aç", /YEOTK/],
+  ["türk hava yolları fiyatı", /THYAO/, /Hava durumu/],
+  ["thy hissesi", /THYAO/],
+  ["aselsan", /ASELS/],
 ];
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext({ ...devices["Pixel 7"] });

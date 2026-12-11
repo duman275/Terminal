@@ -25,7 +25,7 @@ const withT = (p, ms) => Promise.race([p, sleep(ms).then(() => null)]);
 const DEXN = { "": "Hyperliquid", xyz: "trade.xyz", io: "EntropyIO", para: "Paragon", km: "Kinetiq Markets", mkts: "Kinetiq Markets", flx: "Felix", vntl: "Ventuals", hyna: "HyENA", cash: "dreamcash", abcd: "ABCDEx" };
 const DEXW = { xyz: /(trade ?xyz|tradexyz|\bxyz\b)/, io: /(entrop|\bio\b)/, para: /(paragon|\bpara\b)/, km: /kinetiq/, mkts: /kinetiq/ };
 /* ad → sembol (Hyperliquid'de geçen); halka arz öncesi şirketler not ile */
-const ALIAS = { anthropic: ["ANT", "ANTH"], openai: ["OAI", "OPENAI"], spacex: ["SPCX", "SPACEX"], samsung: ["SMSN"], tencent: ["TENCENT", "TCNT"], xiaomi: ["XIAOMI"], altin: ["GOLD"], gold: ["GOLD"], gumus: ["SILVER"], silver: ["SILVER"], petrol: ["CL", "BRENTOIL"], brent: ["BRENTOIL"], wti: ["CL"], nasdaq: ["XYZ100"], sp500: ["SP500"], "s&p": ["SP500"], dxy: ["DXY"], "dolar endeksi": ["DXY"], yen: ["JPY"], euro: ["EUR"], sterlin: ["GBP"], bakir: ["COPPER"], dogalgaz: ["NATGAS"], uranyum: ["URANIUM"], platin: ["PLATINUM"], paladyum: ["PALLADIUM"], nikkei: ["JP225"], kospi: ["KR200"], nifty: ["NIFTY"], ibovespa: ["IBOV"], bugday: ["WHEAT"], misir: ["CORN"], vix: ["VIX"], nvidia: ["NVDA"], tesla: ["TSLA"], apple: ["AAPL"], microsoft: ["MSFT"], google: ["GOOGL"], alphabet: ["GOOGL"], amazon: ["AMZN"], netflix: ["NFLX"], broadcom: ["AVGO"], robinhood: ["HOOD"], coinbase: ["COIN"], microstrategy: ["MSTR"], circle: ["CRCL"], palantir: ["PLTR"], intel: ["INTC"], micron: ["MU"], tsmc: ["TSM"], hynix: ["SKHX"], softbank: ["SOFTBANK"], oracle: ["ORCL"], alibaba: ["BABA"], extended: ["XTEN"], lighter: ["LIT"], variational: ["VAR"], hyperliquid: ["HYPE"], bitcoin: ["BTC"], ethereum: ["ETH"], solana: ["SOL"] };
+const ALIAS = { thy: ["THYAO"], "turk hava yollari": ["THYAO"], anthropic: ["ANT", "ANTH"], openai: ["OAI", "OPENAI"], spacex: ["SPCX", "SPACEX"], samsung: ["SMSN"], tencent: ["TENCENT", "TCNT"], xiaomi: ["XIAOMI"], altin: ["GOLD"], gold: ["GOLD"], gumus: ["SILVER"], silver: ["SILVER"], petrol: ["CL", "BRENTOIL"], brent: ["BRENTOIL"], wti: ["CL"], nasdaq: ["XYZ100"], sp500: ["SP500"], "s&p": ["SP500"], dxy: ["DXY"], "dolar endeksi": ["DXY"], yen: ["JPY"], euro: ["EUR"], sterlin: ["GBP"], bakir: ["COPPER"], dogalgaz: ["NATGAS"], uranyum: ["URANIUM"], platin: ["PLATINUM"], paladyum: ["PALLADIUM"], nikkei: ["JP225"], kospi: ["KR200"], nifty: ["NIFTY"], ibovespa: ["IBOV"], bugday: ["WHEAT"], misir: ["CORN"], vix: ["VIX"], nvidia: ["NVDA"], tesla: ["TSLA"], apple: ["AAPL"], microsoft: ["MSFT"], google: ["GOOGL"], alphabet: ["GOOGL"], amazon: ["AMZN"], netflix: ["NFLX"], broadcom: ["AVGO"], robinhood: ["HOOD"], coinbase: ["COIN"], microstrategy: ["MSTR"], circle: ["CRCL"], palantir: ["PLTR"], intel: ["INTC"], micron: ["MU"], tsmc: ["TSM"], hynix: ["SKHX"], softbank: ["SOFTBANK"], oracle: ["ORCL"], alibaba: ["BABA"], extended: ["XTEN"], lighter: ["LIT"], variational: ["VAR"], hyperliquid: ["HYPE"], bitcoin: ["BTC"], ethereum: ["ETH"], solana: ["SOL"] };
 const PREIPO = { ANT: "Anthropic", ANTH: "Anthropic", OAI: "OpenAI", OPENAI: "OpenAI", SPCX: "SpaceX", SPACEX: "SpaceX" };
 const STOPW = new Set(("ne nedir neydi kac kaca nasil ve ile icin gibi bu su o bir iki ben bana sen beni bende mi mu mı mü var yok mu acaba simdi su an bugun dun yarin son hangi neden niye cyra hey lutfen sekme " +
   "fiyat fiyati fiyatini fiyatlari fiyatina grafik grafigi grafigini grafiginde chart ac acar acsana goster gosterir getir bak bakar durum durumu hisse hissesi hissesini hissesinin hisseleri hisselerini kontrat kontrati perp borsa borsada borsasi " +
@@ -54,6 +54,24 @@ function tokens(q) {
     out.push({ n, up, raw: head }); if (!up && n.length >= 5 && !ALIAS[n]) { const s = n.replace(SUF, ""); if (s !== n && s.length >= 3 && !STOPW.has(s)) out.push({ n: s, up: false, raw: s, sfx: true }); } }
   return out; }
 /* sorgudan en iyi varlığı bulur: {kind: hl|bist|us|cg, sym, ...} */
+/* BIST ad dizini + sesli harf okunuşu + yazım hatası (v364) */
+const GEN = new Set("turk turkiye anadolu sanayi ticaret holding yatirim yatirimlari grup grubu enerji gida insaat uretim hizmetleri anonim sirketi as a.s ve teknoloji teknolojileri gayrimenkul gyo finansal kiralama sigorta banka bankasi elektrik madencilik tekstil kimya cam celik demir".split(" "));
+let BIDX = null;
+function bistIdx(B) { if (BIDX && BIDX.B === B) return BIDX; const L = [], first = new Map();
+  for (const [sym, c] of Object.entries(B)) { const w = norm(c.name || "").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean); if (!w.length) continue; L.push({ sym, c, w }); first.set(w[0], (first.get(w[0]) || 0) + 1); }
+  return BIDX = { B, L, first }; }
+/* şirket adının ilk sözcüğü olan sıradan sözcükler: tek başına hisse sayılmaz ("saat kaç", "yeni haber") */
+const COMMON = new Set("saat yeni dunya bak bati bayrak beyaz big birlik bizim deniz denge destek dogu emek gelecek hareket kent kuzey mavi park saray say ufuk trend smart quick best info link hub gate flap platform dinamik formul kristal marka merit onur servet yukselen ulusal indeks do z t. ic iz sun sur tab tat lila gen ekim efor edip akin can can2 duran sok bor ray elite alfa beta atlas arena galata bulls turkiye avrupa akdeniz marmara bursa kayseri usak nigde afyon trabzon anatolia dogan halk ziraat ofis lokman prizma rainbow viking penguen vera mia golda casa ceo cem best mercan kron koza horoz armada artemis atlantis cosmos fade forte frigo lila odine orma papilon segmen sekuro silverline suwen tek-art ucay visne yaprak yigit zeray hat-san sa-ra san-el f-m e-data coca-cola".split(" "));
+const wEq = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a)) && Math.abs(a.length - b.length) <= 3);
+function nameHits(qw, B, strong) { const X = bistIdx(B), out = [];
+  for (const it of X.L) { const w = it.w; for (let i = 0; i < qw.length; i++) { if (!wEq(qw[i], w[0])) continue; let k = 1; while (k < w.length && i + k < qw.length && wEq(qw[i + k], w[k])) k++;
+      const uniq = X.first.get(w[0]) === 1, gen = GEN.has(w[0]);
+      let sc = 0; if (k >= 3 || (k === 2 && !(gen && GEN.has(w[1])))) sc = 146 + k; else if (k === 1 && !gen && uniq && w[0].length >= 3 && (strong === 2 || (strong && !COMMON.has(w[0])))) sc = w.length === 1 ? 140 : 118;
+      if (sc) out.push({ sc, sym: it.sym, co: it.c }); break; } }
+  return out; }
+const LET = { a: "a", be: "b", ce: "c", ci: "c", de: "d", e: "e", fe: "f", ge: "g", he: "h", i: "i", je: "j", ke: "k", ka: "k", le: "l", me: "m", ne: "n", o: "o", pe: "p", re: "r", se: "s", te: "t", u: "u", ve: "v", ye: "y", ze: "z", ha: "h" };
+function lev(a, b) { if (Math.abs(a.length - b.length) > 1) return 9; const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; }
 async function find(q, opt = {}) {
   const n = norm(q), wantStock = /(hisse|stock|bist|borsa istanbul|\bthy|\btl\b|lira)/.test(n), wantBist = /(bist|borsa istanbul|\btl\b|lira|turk hisse)/.test(n);
   const dexPref = Object.keys(DEXW).find(d => DEXW[d].test(n));
@@ -70,6 +88,22 @@ async function find(q, opt = {}) {
     const pp = PERPS.find(p => p.symbol && p.symbol.toUpperCase() === U); if (pp) add(70, { kind: "perp", p: pp });
     if (t.n.length >= 4 && !t.up) { const pn = PERPS.find(p => norm(p.name) === t.n); if (pn) add(pn.symbol ? 60 : 88, { kind: "perp", p: pn });
       if (wantStock || wantBist || t.n.length >= 5) { const hit = Object.entries(B).find(([, c]) => norm(c.name).split(/\s+/)[0] === t.n); if (hit) add(wantBist ? 140 : 75, { kind: "bist", sym: hit[0], co: hit[1] }); } } }
+  /* şirket adıyla ("yeo teknoloji", "türk hava yolları") */
+  const qw = n.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean), qws = qw.filter(w => !STOPW.has(w));
+  for (const h of nameHits(qw, B, wantStock || wantBist ? 2 : qws.length === 1 ? 1 : 0)) add(h.sc + (wantBist ? 6 : 0), { kind: "bist", sym: h.sym, co: h.co });
+  /* sesle harf harf ("ye o te ke") ya da bölünmüş ("yeo tk") sembol */
+  const SPK = [];
+  if (!C.some(x => x.sc >= 140)) { const parts = qw.filter(w => !STOPW.has(w) || LET[w]);
+    for (let i = 0; i < parts.length; i++) for (let j = i + 2; j <= Math.min(parts.length, i + 6); j++) { const seg = parts.slice(i, j);
+      let vs = [seg.join("")]; if (seg.every(w => LET[w])) { let o = [""]; for (const w of seg) o = o.flatMap(x => w.length === 2 && LET[w] !== w ? [x + LET[w], x + w] : [x + LET[w]]); vs = vs.concat(o); }
+      for (const s of new Set(vs)) { if (s.length < 3 || s.length > 6) continue; const U = s.toUpperCase();
+        if (B[U]) add(wantBist || wantStock ? 145 : 120, { kind: "bist", sym: U, co: B[U] }); for (const e of IDX.hl.get(U) || []) add(e.dex ? 108 : 118, { kind: "hl", e });
+        if (U.length >= 4) SPK.push(U); } }
+    if (!C.length) for (const U of new Set(SPK)) { const bc = Object.keys(B).filter(x => lev(x, U) === 1); if (bc.length === 1) add(114, { kind: "bist", sym: bc[0], co: B[bc[0]], guess: U.toLowerCase() }); } }
+  /* yazım hatası: 4–6 harfli sözcük, BIST sembolüne ya da Hyperliquid coinine 1 harf uzak (tek aday) */
+  if (!C.length) { for (const w of qws) { if (w.length < 4 || w.length > 6) continue; const U = w.toUpperCase();
+      const bc = Object.keys(B).filter(x => lev(x, U) === 1), hc = [...IDX.hl.keys()].filter(x => x.length >= 4 && lev(x, U) === 1);
+      if (bc.length + hc.length === 1) { if (bc[0]) add(112, { kind: "bist", sym: bc[0], co: B[bc[0]], guess: w }); else for (const e of IDX.hl.get(hc[0]) || []) add(e.dex ? 100 : 110, { kind: "hl", e, guess: w }); } } }
   C.sort((a, b) => b.sc - a.sc);
   let best = C[0] || null;
   if (best?.kind === "perp") { const s = best.p.symbol?.toUpperCase(); const h = s && (IDX.hl.get(s) || [])[0]; if (h) best = { sc: best.sc, kind: "hl", e: h, perp: best.p }; }
@@ -108,6 +142,7 @@ async function answerAsset(q, n, r) {
   const wantChart = /(grafi|chart|\bac\b|acar mi|ac bakalim|goster|open|show)/.test(n), wantInfo = /(nedir|ne demek|hakkinda|anlat|what is|kimdir|bilgi)/.test(n);
   if (wantChart && openR(r)) K.add("a", `${pick(["Tabii", "Hemen", "Açıyorum"])}${nm()}: <b>${esc(label(r))}</b> ${r.kind === "hl" ? "grafiği ve işlem penceresi" : r.kind === "bist" || r.kind === "us" ? "hisse sayfası ve grafiği" : "arama sayfası"} açıldı.`);
   const d = await describe(r); if (!d) return true; const o = [];
+  if (r.guess) o.push(`<span class="sub">“${esc(r.guess)}” dediğini <b>${esc(label(r))}</b> olarak anladım; yanlışsa adını ya da sembolünü yeniden söyle.</span>`);
   if (r.kind === "hl") { o.push(`<b>${esc(d.ad ? d.ad + " (" + d.sembol + ")" : d.sembol)}</b> şu an <b>$${fP(d.fiyat)}</b> · 24 sa <span class="${cl(d.degisim24s)}">${pc(d.degisim24s)}</span>`);
     o.push(`<span class="sub">${esc(d.borsa)}${r.e.dex ? ` (kontrat <code>${esc(d.kontrat)}</code>)` : ""} · hacim ${PA.bigN(d.hacim24s)} $ · açık pozisyon ${PA.bigN(d.acikPozisyonUsd)} $ · fonlama %${PA.num(d.fonlamaSaatlik * 100, 4)}/sa · en çok ${d.maksKaldirac}x</span>`);
     if (d.not) o.push(esc(d.not));
@@ -126,6 +161,16 @@ K.ACTS.cwopen = v => { const [a, b] = v.split("|"); if (b == null) { const e = [
 /* fiyat yardımcısı her borsayı görsün ("xyz:GOLD", "ANT" vb.) */
 const price0 = K.price; K.price = async sym => { const s = String(sym || ""); try { if (s.includes(":")) { await withT(hlIndex(), 8000); const e = (IDX.hl.get(s.split(":")[1].toUpperCase()) || []).find(x => x.name.toLowerCase() === s.toLowerCase()); if (e) { const v = hlNum(e, await ctxOf(e)); return { px: v.px, ch: v.ch, hl: e.name }; } } } catch { }
   const p = await price0(s); if (p) return p; try { await withT(hlIndex(), 8000); const e = (IDX.hl.get(s.toUpperCase()) || []).sort((a, b) => (+b.c?.dayNtlVlm || 0) - (+a.c?.dayNtlVlm || 0))[0]; if (e) { const v = hlNum(e, await ctxOf(e)); return { px: v.px, ch: v.ch, hl: e.name }; } } catch { } return null; };
+/* anlaşılamayan mesajda en yakın tahminler (v364): hisse/coin sembolü, şirket adı, sekme */
+K.SUGGEST = async (q, n) => { const out = new Map(); try { await withT(hlIndex(), 6000); await withT(PA.loadBist?.(), 4000); } catch { }
+  const B = M.bist?.companies || {}, X = bistIdx(B), ws = n.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length >= 3 && !STOPW.has(w));
+  for (const w of ws.slice(0, 5)) { const U = w.toUpperCase();
+    for (const x of Object.keys(B)) if (x.length >= 4 && lev(x, U) <= (U.length >= 5 ? 2 : 1)) out.set(x + " fiyatı", `${x} · ${B[x].name}`);
+    for (const it of X.L) if (it.w[0].length >= 3 && (it.w[0].startsWith(w) || (w.length >= 5 && lev(it.w[0], w) <= 1))) out.set(it.sym + " fiyatı", `${it.sym} · ${it.c.name}`);
+    for (const k of IDX.hl.keys()) if (k.length >= 3 && (k === U || (U.length >= 4 && lev(k, U) <= 1))) out.set(k + " fiyatı", k + " · kripto");
+    for (const t of Object.keys(K.TABS || {})) { const tn = norm(K.tabName(t)).split(/\s+/)[0]; if (tn.length >= 4 && (tn.startsWith(w) || lev(tn, w) <= 1) && K.tabOk?.(t) !== false) out.set(K.tabName(t), "Sekme: " + K.tabName(t)); }
+    if (out.size >= 8) break; }
+  return [...out].slice(0, 5).map(([c, l]) => chip(l, c)).join(" "); };
 PA.cyraFind = { find, describe, open: openR, index: hlIndex,
   openTool: async c => { const r = await find(String(c)); if (!r) return { hata: "bulunamadı: " + c }; openR(r); return { tamam: true, acilan: label(r) }; } };
 
@@ -254,9 +299,11 @@ K.HOOKS.unshift(async (q, n, local) => {
   /* varlık: fiyat / grafik / ne olduğu / TGE durumu */
   if (/(gram|ceyrek|kapalicarsi|bilezik|cumhuriyet altini)/.test(n)) return false;
   if (/(gelirse|olursa|ustune|altina|alarm|haber ver|uyar|neden|niye|karsilastir| ile |kontrol|puan|hatirla|unut|plan|haber|sekme)/.test(n)) return false;
-  const intent = /(fiyat|kac|ne kadar|grafi|chart|\bac\b|goster|nedir|ne demek|hakkinda|anlat|hisse|kontrat|listel|tge|premarket|on piyasa|price|open|show|what is|stock|durum)/.test(n);
-  const words = n.split(/\s+/).filter(Boolean); if (!intent && words.length > 2) return false;
+  const intent = /(fiyat|kac|ne kadar|grafi|chart|\bac\b|goster|nedir|ne demek|hakkinda|anlat|hisse|kontrat|listel|tge|premarket|on piyasa|price|open|show|what is|stock|durum|nasil gidiyor|ne alemde|ne yapiyor|ne oldu|ne durumda|nasil|bilgi|degerlendir|yorumla|analiz|oynadi|yukseldi|dustu)/.test(n);
+  const words = n.split(/\s+/).filter(Boolean);
   let r = await find(q, { cg: intent });
+  /* niyet sözcüğü yoksa yalnızca güçlü eşleşme (sohbet cümlelerini varlık sanmasın) */
+  if (r && !intent && words.length > 2 && !(r.sc >= 140)) r = null;
   /* bağlam: "grafiğini aç", "peki fiyatı", "o ne kadar" → son konuşulan varlık (tekrar yazdırmaz) */
   const follow = !r && !tokens(q).length && st.lastA && Date.now() - st.lastA.t < 30 * 60e3 && (words.length <= 5 || /(onun|bunun|sunun|\bo\b|\bbu\b|ayni|peki|ya )/.test(n)) && /(fiyat|kac|ne kadar|grafi|chart|\bac\b|goster|nedir|hakkinda|anlat|oynadi|degis|durum|kontrat)/.test(n);
   if (follow) r = await find(st.lastA.q, { cg: true });

@@ -73,7 +73,8 @@ async function ctxAll() { const [meta, cx] = (await PA.hlCtx("", 60e3)) || []; r
 /* v394 ⭐ takip edilen proje (radar → "Takip ettiğim projeler"): ad tam kelime olarak (ör. "formation" "information"ı yakalamaz) ya da @X hesabı geçen haber/radar kaydı */
 const PJEV = [[/mainnet|launch(es|ed)? |goes live|is live|now live|açıl/i, "🚀 lansman/mainnet"], [/\btge\b|token generation|airdrop|token launch|\$[A-Z]{2,8}\b/i, "🪂 TGE/airdrop"], [/points?|season|xp\b|leaderboard|campaign/i, "🎯 puan/sezon"],
   [/raise[sd]?|funding|seed|series [a-d]|backed by|led by|investment/i, "💰 yatırım"], [/testnet|beta|waitlist/i, "🧪 testnet/beta"], [/hack|exploit|drain|rug|scam/i, "⛔ güvenlik"]];
-async function pjHits(t) { const w = String(t.w || "").trim(); if (w.length < 3) return []; const re = new RegExp("(^|[^a-z0-9])" + w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)", "i");
+async function pjHits(t) { const w = String(t.w || "").trim(); if (w.length < 3) return []; const words = [w, ...(t.kw || [])].filter(x => String(x).length >= 3);
+  const re = new RegExp("(^|[^a-z0-9])(" + words.map(x => String(x).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")([^a-z0-9]|$)", "i");
   const hx = t.x ? "@" + String(t.x).toLowerCase() : null, seen = new Set(t.seen || []), out = [];
   let rd = null; try { rd = await (await fetch("data/radar.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" })).json(); } catch { }
   const src = [...(PA.sd?.items || []).map(x => ({ id: "s" + (x.id || x.title), title: x.title || "", t: (x.t || 0) * 1e3 })), ...(rd?.items || []).map(x => ({ id: "r" + x.id, title: x.title || x.name || "", t: (x.t || 0) * 1e3 })),

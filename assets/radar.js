@@ -13,6 +13,8 @@ const safe = u => /^https?:\/\//i.test(u || "") ? u : "";
 async function load(force) {
   if (R.busy || (!force && Date.now() - R.at < 10 * 6e4)) return; R.busy = true;
   try { const r = await fetch("data/radar.json?t=" + Math.floor(Date.now() / 6e4), { cache: "no-cache" }); R.d = r.ok ? await r.json() : { items: [] }; }
+  catch { R.d = R.d || { items: [] }; }
+  try { const r = await fetch("data/projeler.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" }); if (r.ok) { R.pj = await r.json(); vSync(); } }
   catch { R.d = R.d || { items: [] }; } R.at = Date.now(); R.busy = false; draw(); }
 const pname = n => String(n || "").replace(/\s+(funding rounds|token sale review|tokenomics)\b.*$/i, "").replace(/[’']s\b.*$/, "").replace(/^(ai |solana[- ]based |prediction market |agent (blockchain|platform) )+/i, "").trim() || String(n || "");
 function items() {
@@ -127,7 +129,8 @@ async function research(i) {
     out.push(`<div class="sub">Denetim: ${+d.audits ? d.audits + " denetim kaydı" : "kayıt yok (risk)"}${(d.hacks || []).length ? " · ⚠️ hack geçmişi var" : ""}${(d.github || []).length ? " · GitHub: " + d.github.slice(0, 2).map(g => `<a href="https://github.com/${esc(g)}" target="_blank" rel="noopener">${esc(g)}</a>`).join(", ") : ""}</div>`);
   } catch { out.push(`<div class="sub">DefiLlama ayrıntısı alınamadı.</div>`); }
   else if (i.title) out.push(`<div class="sub">${esc(i.title)}</div>`);
-  if (i.k === "my") out.push(`<div class="sub mt"><b>Yatırım:</b> otomatik kayıt yok (henüz DefiLlama'da değil). Aşağıdaki “Ekip, yatırım ve güven kontrolü” ile turları, yatırımcıları ve dolandırıcılık işaretlerini web'de doğrulat; hibe (grant) yatırım sayılmaz.</div>`);
+  if (i.k === "my" && pjOf(i.name)) out.push(pjHtml(pjOf(i.name)));
+  else if (i.k === "my") out.push(`<div class="sub mt"><b>Yatırım:</b> otomatik kayıt yok (henüz DefiLlama'da değil). Aşağıdaki “Ekip, yatırım ve güven kontrolü” ile turları, yatırımcıları ve dolandırıcılık işaretlerini web'de doğrulat; hibe (grant) yatırım sayılmaz.</div>`);
   else { const g = stage(i); out.push(`<div class="sub mt"><b>Dönem:</b> <span style="color:${g.col}">${g.k}</span> · ${esc(g.tip)}</div>`); }
   out.push(trustHtml(i));
   out.push(RS.team === i.id ? `<div class="sub mt">👥 Ekibi, yatırımı ve güveni araştırıyorum (web)…</div>` : teamHtml(i));
@@ -158,12 +161,24 @@ const myGet = () => { try { return JSON.parse(localStorage.getItem(MK)) || []; }
 const mySet = L => { try { localStorage.setItem(MK, JSON.stringify(L.slice(0, 60))); } catch { } };
 const myItem = m => ({ id: "my" + String(m.n).toLowerCase().replace(/[^a-z0-9]/g, ""), name: m.n, tw: m.x || "", url: m.u || "", k: "my", cat: m.st ? MST[m.st] : "", title: m.note || "" });
 /* her takip edilen proje için Vega'da ⭐ proje görevi (pj): uygulamada 10 dk, sunucuda saatte bir (şifreli görev listesiyle) */
-function vSync() { try { const V = PA.cyraVega; if (!V?.add) return; for (const m of myGet()) { const t = V.V.tasks.find(t => t.k === "pj" && String(t.w).toLowerCase() === m.n.toLowerCase());
-  if (!t) V.add({ k: "pj", w: m.n, x: m.x || "" }, "sen"); else if (m.x && t.x !== m.x) { t.x = m.x; } } } catch { } }
+const pjOf = n => (R.pj?.list || []).find(p => p.n.toLowerCase() === String(n || "").toLowerCase());
+function vSync() { try { const V = PA.cyraVega; if (!V?.add) return; for (const m of myGet()) { const P = pjOf(m.n), kw = (P?.kw || []).slice(0, 10), t = V.V.tasks.find(t => t.k === "pj" && String(t.w).toLowerCase() === m.n.toLowerCase());
+    if (!t) V.add({ k: "pj", w: m.n, x: m.x || "", kw }, "sen"); else { if (m.x && t.x !== m.x) t.x = m.x; if (kw.length && JSON.stringify(t.kw || []) !== JSON.stringify(kw)) t.kw = kw; } }
+  /* araştırma notlarını Vega'nın hafızasına bir kez (her yeni araştırma tarihinde) yaz: Vega/Cyra sorulunca bunları kullanır */
+  if (R.pj?.asOf && V.memSave) { let k = ""; try { k = localStorage.getItem("pa-radar-pjmem") || ""; } catch { }
+    if (k !== R.pj.asOf) { for (const P of R.pj.list) if (myGet().some(m => m.n.toLowerCase() === P.n.toLowerCase()))
+        V.memSave(`Proje araştırması ${R.pj.asOf} · ${P.n} (@${P.x}): ${P.ozet} Zincir: ${P.zincir}. Durum: ${P.durum}. Token: ${P.token}. Yatırım: ${P.yatirim} Program: ${P.program} Ekip: ${(P.ekip || []).map(e => e.ad + (e.x ? " @" + e.x : "") + " (" + e.rol + ")").join(", ")}. ${P.ekipNot || ""} Riskler: ${P.risk.join("; ")}. İzlenecek: ${P.izle.join(", ")}.`, "Vega");
+      try { localStorage.setItem("pa-radar-pjmem", R.pj.asOf); } catch { } } } } catch { } }
+const pjHtml = P => `<div class="sub mt"><b>Araştırma (${esc(R.pj.asOf)}):</b> ${esc(P.ozet)}</div>
+  <div class="sub"><b>🤝 Destekçi:</b> ${esc(P.destek || "")}</div><div class="sub"><b>Zincir:</b> ${esc(P.zincir)} · <b>Durum:</b> ${esc(P.durum)}</div><div class="sub"><b>Token:</b> ${esc(P.token)}</div>
+  <div class="sub"><b>👥 Ekip:</b> ${(P.ekip || []).map(e => `${esc(e.ad)}${e.x ? ` (<a href="https://x.com/${esc(e.x)}" target="_blank" rel="noopener">@${esc(e.x)}</a>)` : ""} · ${esc(e.rol)}`).join(" · ") || "bulunamadı"}${P.ekipNot ? `<div>${esc(P.ekipNot)}</div>` : ""}</div>
+  <div class="sub"><b>💰 Yatırım:</b> ${esc(P.yatirim)}</div><div class="sub"><b>🎯 Program / kasma:</b> ${esc(P.program)}</div>
+  <div class="sub"><b>⚠️ Riskler:</b><ul style="margin:2px 0;padding-left:18px">${P.risk.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>
+  <div class="sub"><b>Vega izliyor:</b> ${esc(P.izle.join(", "))} · anahtar kelimeler: ${esc((P.kw || []).join(", "))}</div><div class="sub">Kaynaklar: ${esc(P.kaynak.join(", "))}</div>`;
 function myHtml() {
   const L = myGet();
   return `<details class="mt" ${R.myOpen || !L.length ? "open" : ""} data-rdmyd><summary><b>⭐ Takip ettiğim projeler (${L.length})</b> <span class="sub">waitlist / testnet · yalnızca bu cihazda</span></summary>
-  ${L.map((m, ix) => { const i = myItem(m), u = safe(m.u); return `<div class="rdrow" style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(m.n)}</b> <span class="pill">${esc(MST[m.st] || m.st || "")}</span>${m.note ? ` <span class="sub">${esc(m.note)}</span>` : ""}
+  ${L.map((m, ix) => { const i = myItem(m), u = safe(m.u); return `<div class="rdrow" style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(m.n)}</b> <span class="pill">${esc(MST[m.st] || m.st || "")}</span>${(P => P ? (/TOKENSİZ DEĞİL/.test(P.token) ? ` <span class="pill" style="color:#c58a00;border-color:#c58a00" title="${esc(P.token)}">⚠️ tokenı var</span>` : ` <span class="pill" style="color:#16a34a" title="${esc(P.token)}">tokensiz</span>`) + (P.destek ? ` <span class="pill" style="color:#2563eb;border-color:#2563eb">🤝 ${esc(P.destek.replace(/ \(.*$/, ""))}</span>` : "") + (/bulunamadı/.test(P.yatirim) ? ` <span class="pill" style="color:#c58a00;border-color:#c58a00" title="${esc(P.yatirim)}">💰 yatırım doğrulanmadı</span>` : ` <span class="pill" style="color:#16a34a" title="${esc(P.yatirim)}">💰 yatırım almış</span>`) : "")(pjOf(m.n))}${m.note ? ` <span class="sub">${esc(m.note)}</span>` : ""}
     <div class="sub">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">site</a> · ` : ""}${xLink(i)} · <a href="#" data-rdres="${esc(i.id)}">🔎 ${RS.open[i.id] ? "kapat" : "araştır · yatırım · ekip"}</a> · <a href="#" data-rdmydel="${ix}">sil</a></div>
     ${RS.open[i.id] ? `<div class="rdres" style="margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:10px">${RS.d[i.id] || `<span class="sub">araştırıyorum…</span>`}</div>` : ""}</div>`; }).join("")}
   <div class="flex mt" style="gap:6px;flex-wrap:wrap;justify-content:flex-start"><input id="rdMyN" placeholder="Proje adı" style="width:120px"><input id="rdMyX" placeholder="X (@hesap)" style="width:110px"><input id="rdMyU" placeholder="site (https://…)" style="width:150px">
@@ -197,16 +212,16 @@ document.addEventListener("click", async e => { const b = e.target.closest("[dat
   if (b.dataset.rdteam) { e.preventDefault(); const i = [...early(), ...items(), ...myGet().map(myItem)].find(x => x.id === b.dataset.rdteam); if (i && RS.team !== i.id) team(i); return; }
   if (b.dataset.rdres || b.dataset.rdcy) { e.preventDefault(); const id = b.dataset.rdres || b.dataset.rdcy, i = [...early(), ...items(), ...myGet().map(myItem)].find(x => x.id === id); if (!i) return;
     if (b.dataset.rdcy) { PA.cyra.ask(`${i.name} projesini derinlemesine araştır (web'de ara). Bilinenler: kategori ${i.cat}, zincirler ${(i.chains || []).join(", ")}, ${i.tvl ? "TVL yaklaşık " + money(i.tvl) + ", " : ""}${i.v7 ? "7 günlük hacim " + money(i.v7) + ", " : ""}DefiLlama'da tokenı görünmüyor. Şunları yaz: 1) tokenı var mı ya da token/TGE planı, 2) puan, testnet ya da airdrop programı var mı ve kuralları, 3) yatırımcılar (X hesaplarıyla) ve ekip: kurucuların adı, X hesabı, önceki şirketleri/projeleri, 4) şimdi erken katılmak için adım adım ne yapmalıyım (yalnızca resmi bağlantılar), 5) riskler ve dolandırıcılık uyarıları, 6) benim için 0-10 öncelik puanı ve gerekçesi.`); return; }
-    RS.open[id] = !RS.open[id]; draw(); if (RS.open[id] && !RS.d[id]) research(i); return; }
+    if (id.startsWith("my")) R.myOpen = 1; RS.open[id] = !RS.open[id]; draw(); if (RS.open[id] && !RS.d[id]) research(i); return; }
   if (b.dataset.rdf) { R.f = b.dataset.rdf; try { localStorage.setItem(KF, R.f); } catch { } draw(); return; }
   if (b.hasAttribute("data-rdmore")) { R.more = !R.more; draw(); return; }
   b.disabled = true; b.textContent = "Taranıyor…"; try { await PA.cyraOracle?.funding?.(true); } catch { } await load(true); });
 setInterval(() => { if (PA.curTab?.() !== "airdrop" || document.hidden) return; load(false); }, 30e3);
 /* ilk kurulumda sahibin cihazına örnek ön lansman projeleri (yalnızca cihazda; sonra kullanıcı düzenler) */
-try { if (PA.isOwner?.() && localStorage.getItem(MK) == null) mySet([{ n: "Loaf", x: "Loafmarkets", u: "https://www.loafmarkets.com", st: "waitlist", note: "tokenize gayrimenkul borsası · Base", t: Date.now() },
+try { if (PA.isOwner?.() && localStorage.getItem(MK) == null) mySet([{ n: "Loaf", x: "Loafmarkets", u: "https://www.loafmarkets.com", st: "waitlist", note: "tokenize gayrimenkul borsası · Arbitrum", t: Date.now() },
   { n: "Tribeca", x: "Tribeca_xyz", u: "https://www.tribeca.xyz", st: "waitlist", note: "Base emir defteri borsası (hisse/kripto/emtia)", t: Date.now() },
   { n: "Formation", x: "formation_so", u: "https://formation.so", st: "waitlist", note: "", t: Date.now() }]); } catch { }
-try { const XH = { loaf: "Loafmarkets", formation: "formation_so", tribeca: "Tribeca_xyz" }, L = myGet(); let ch = 0; L.forEach(m => { const h = XH[String(m.n).toLowerCase()]; if (h && !m.x) { m.x = h; ch = 1; } }); if (ch) mySet(L); } catch { }
+try { const XH = { loaf: "Loafmarkets", formation: "formation_so", tribeca: "Tribeca_xyz" }, L = myGet(); let ch = 0; L.forEach(m => { const h = XH[String(m.n).toLowerCase()]; if (h && !m.x) { m.x = h; ch = 1; } if (/^loaf$/i.test(m.n) && /· Base$/.test(m.note || "")) { m.note = m.note.replace(/Base$/, "Arbitrum"); ch = 1; } }); if (PA.isOwner?.() && localStorage.getItem("pa-radar-proto") == null) { if (!L.some(m => /^proto$/i.test(m.n))) { L.push({ n: "Proto", x: "", u: "", st: "beta", note: "Solana kaldıraçlı tahmin piyasası · Multicoin", t: Date.now() }); ch = 1; } localStorage.setItem("pa-radar-proto", "1"); } if (ch) mySet(L); } catch { }
 setTimeout(vSync, 9e3);
 PA.radar = { load, draw };
 load(true);

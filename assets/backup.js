@@ -6,7 +6,7 @@
 "use strict";
 (() => {
 const { $ } = PA;
-const SECRET = new Set(["pa-hl-agent", "portfoy-asistani-apikey", "pa-var-api", "pa-mt-bnbrpc", "pa-rh-rpc", "pa-eleven"]);
+const SECRET = new Set(["pa-hl-agent", "portfoy-asistani-apikey", "pa-var-api", "pa-mt-bnbrpc", "pa-rh-rpc", "pa-eleven", "pa-spotify"]);
 const CACHE = /^(pa-coinimg|pa-tr$|pa-logo-miss|pa-i18n|pa-mt-hist|pa-rialto-lb|pa-transfers|pa-sd-seen|portfoy-asistani-live|portfoy-asistani-primed|portfoy-asistani-v1$)/;
 const te = new TextEncoder(), td = new TextDecoder();
 const b64 = u => { const a = new Uint8Array(u); let s = ""; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); };

@@ -51,7 +51,7 @@ function box() { let b = document.getElementById("cymus"); if (b) return b;
     <div class="cymv"></div><div class="cyml"></div>`;
   document.body.appendChild(b);
   b.addEventListener("click", e => { const x = e.target.closest("[data-cym]"); if (!x) return; const a = x.dataset.cym;
-    if (a === "close") stop(); else if (a === "next") next(); else if (a === "pp") toggle(); else if (a === "add") { const r = plAdd(M.cur); PA.toast?.(r ? "Oynatma listesine eklendi" : "Zaten listede"); }
+    if (a === "close") stop(); else if (a === "next") next(); else if (a === "pp") toggle(); else if (a === "add") { if (M.cur?.k === "r") { M.radioFav?.(M.cur); return; } const r = plAdd(M.cur); PA.toast?.(r ? "Oynatma listesine eklendi" : "Zaten listede"); }
     else if (a === "vid") view(st.musView === "video" ? "bar" : "video"); else if (a === "min") view("mini"); else if (a === "up") view(M.lastView || "bar"); });
   return b; }
 function view(v) { const b = box(); if (v === "video") v = "bar"; /* v347: klip gösterilmez (kullanıcı isteği) */ b.classList.remove("cymv-bar", "cymv-video", "cymv-mini"); b.classList.add("cymv-" + v);
@@ -65,16 +65,16 @@ addEventListener("message", e => { if (e.origin !== YTO || !M.playing || M.cur?.
   if (M.duck && ps !== 0) return;
   if (ps === 0) ended(); else if (ps === 1 && M.paused) { M.paused = false; setPP(); } else if (ps === 2 && !M.paused) { M.paused = true; setPP(); } });
 function setPP() { const b = document.querySelector('#cymus [data-cym="pp"]'); if (b) b.textContent = M.paused ? ICON_R : ICON_P; document.getElementById("cymus")?.classList.toggle("cympaused", !!M.paused); }
-function toggle() { M.paused = !M.paused; if (M.cur?.k === "f") { if (M.paused) M.au?.pause(); else M.au?.play().catch(() => { }); } else cmd(M.paused ? "pauseVideo" : "playVideo"); setPP(); }
+function toggle() { M.paused = !M.paused; if (M.cur?.k !== "yt") { if (M.paused) M.au?.pause(); else M.au?.play().catch(() => { }); } else cmd(M.paused ? "pauseVideo" : "playVideo"); setPP(); }
 const audio = () => { if (M.au) return M.au; const a = M.au = new Audio(); a.preload = "auto"; a.setAttribute("playsinline", "");
-  a.addEventListener("ended", () => ended()); a.addEventListener("pause", () => { if (M.cur?.k === "f" && !a.ended && !M.paused && !M.duck) { M.paused = true; setPP(); } });
+  a.addEventListener("ended", () => ended()); a.addEventListener("pause", () => { if (M.cur?.k !== "yt" && !a.ended && !M.paused && !M.duck) { M.paused = true; setPP(); } });
   a.addEventListener("play", () => { if (M.paused) { M.paused = false; setPP(); } }); return a; };
 function media(t) { try { const ms = navigator.mediaSession; if (!ms) return; ms.metadata = new MediaMetadata({ title: t, artist: "Cyra", album: "Cybernetic" });
     ms.setActionHandler("play", () => { if (M.paused) toggle(); }); ms.setActionHandler("pause", () => { if (!M.paused) toggle(); }); ms.setActionHandler("nexttrack", () => next()); ms.setActionHandler("stop", () => stop()); } catch { } }
 /* v346: YouTube Premium'da reklamsız ve arka planda çalma yalnızca YouTube'un kendi uygulamasında olur (gömülü oynatıcı oturum açmaz).
    st.ytOut: "music" (YouTube Music uygulaması, varsayılan) | "yt" (YouTube uygulaması) | "in" (uygulama içi oynatıcı). */
 const UA = navigator.userAgent || "", AND = /Android/i.test(UA);
-const OUT = () => st.ytOut || "music";
+const OUT = () => { const o = st.ytOut || "music"; return o === "spotify" ? "music" : o; };   /* v348: "spotify" → cyraspot.js (bağlı değilse YouTube Music) */
 const ext = () => OUT() !== "in";
 function extUrl(ids, tgt = OUT()) {
   ids = ids.filter(x => /^[\w-]{11}$/.test(x)).slice(0, 50); if (!ids.length) return null;
@@ -92,12 +92,16 @@ function openExt(ids, t) {
   return x; }
 async function playItem(it) {
   if (!it) return false;
-  if (it.k !== "f" && ext()) return !!openExt([it.id], it.t);
+  if (it.k === "yt" && ext()) return !!openExt([it.id], it.t);
+  if (it.k === "yt") M.alt?.pause?.();
   const b = box(); b.hidden = false; M.cur = it; M.paused = false;
   b.querySelector(".cymt").textContent = it.t || M.q || "Müzik";
   M.playing = Date.now(); M.duck = false;
-  if (it.k === "f") {
-    b.querySelector(".cymv").innerHTML = ""; b.querySelector(".cyml").innerHTML = ""; view(st.musView === "mini" ? "mini" : "bar");
+  if (it.k === "r") { /* v348 radyo: canlı yayın <audio> ile (arka planda / ekran kapalıyken çalar) */
+    M.alt?.pause?.(); b.querySelector(".cymv").innerHTML = ""; b.querySelector(".cyml").innerHTML = it.home ? `<a class="btn sm" target="_blank" rel="noopener" href="${esc(it.home)}">Radyonun sitesi</a>` : ""; view(st.musView === "mini" ? "mini" : "bar");
+    const a = audio(); if (M.url) { URL.revokeObjectURL(M.url); M.url = null; } M.rtry = 0; a.src = it.url; a.play().catch(() => { M.paused = true; setPP(); });
+  } else if (it.k === "f") {
+    M.alt?.pause?.(); b.querySelector(".cymv").innerHTML = ""; b.querySelector(".cyml").innerHTML = ""; view(st.musView === "mini" ? "mini" : "bar");
     const blob = await idb("get", it.fk).catch(() => null); if (!blob) { PA.toast?.("Dosya bu cihazda bulunamadı"); M.miss = (M.miss || 0) + 1; if (M.mode !== "liste" || M.miss >= (M.order?.length || 1)) { M.miss = 0; stop(); return; } return ended(); }
     M.miss = 0;
     const a = audio(); if (M.url) URL.revokeObjectURL(M.url); M.url = URL.createObjectURL(blob); a.src = M.url; a.play().catch(() => { M.paused = true; setPP(); });
@@ -113,14 +117,15 @@ function play(i) { const it = M.list[i]; if (!it) return false; M.i = i; M.mode 
 function stop() { const b = document.getElementById("cymus"); if (b) { b.querySelector(".cymv").innerHTML = ""; b.hidden = true; } if (M.au) { M.au.pause(); M.au.removeAttribute("src"); } if (M.url) { URL.revokeObjectURL(M.url); M.url = null; }
   M.playing = 0; M.paused = false; M.mode = null; try { if (navigator.mediaSession) navigator.mediaSession.metadata = null; } catch { } }
 /* Cyra konuşurken müzik duraklar, susunca kaldığı yerden sürer (sesler çakışmaz); elle duraklatılmışsa dokunulmaz */
-const rawPause = () => { if (M.cur?.k === "f") M.au?.pause(); else cmd("pauseVideo"); };
-const rawPlay = () => { if (M.cur?.k === "f") M.au?.play().catch(() => { }); else cmd("playVideo"); };
+const rawPause = () => { if (M.cur?.k !== "yt") M.au?.pause(); else cmd("pauseVideo"); };
+const rawPlay = () => { if (M.cur?.k !== "yt") M.au?.play().catch(() => { }); else cmd("playVideo"); };
 setInterval(() => { if (!M.playing) { M.duck = false; return; } const sp = !!PA.cyraSpeaking?.();
   if (sp && !M.duck && !M.paused) { M.duck = true; rawPause(); document.getElementById("cymus")?.classList.add("cymduck"); }
   else if (!sp && M.duck) { M.duck = false; document.getElementById("cymus")?.classList.remove("cymduck"); if (!M.paused) setTimeout(() => { if (!M.duck && !M.paused && !PA.cyraSpeaking?.()) rawPlay(); }, 400); } }, 300);
 function next() { if (ext() && M.ext && M.list.length > 1) { M.i = (M.i + 1) % M.list.length; const it = M.list[M.i]; return !!openExt([it.id], it.title); }
   if (M.mode === "liste") return plNext(); if (M.list.length < 2) return false; return play((M.i + 1) % M.list.length); }
-function ended() { if (M.mode === "liste") { if (!plNext(true)) { M.paused = true; setPP(); } } else { M.paused = true; setPP(); } return false; }
+function ended() { if (M.cur?.k === "r" && M.playing && (M.rtry = (M.rtry || 0) + 1) <= 3) { const a = audio(), u = M.cur.url; setTimeout(() => { if (M.cur?.k === "r" && M.cur.url === u) { a.src = u; a.play().catch(() => { }); } }, 1500 * M.rtry); return false; } /* yayın koptu: yeniden bağlan */
+  if (M.mode === "liste") { if (!plNext(true)) { M.paused = true; setPP(); } } else { M.paused = true; setPP(); } return false; }
 
 /* ---------- oynatma listesi ---------- */
 const same = (a, b) => a && b && a.k === b.k && (a.k === "yt" ? a.id === b.id : a.fk === b.fk);
@@ -178,6 +183,7 @@ function query(q) {
   return s.replace(/[,.!?"“”]+/g, " ").replace(/\s+/g, " ").trim(); }
 async function handle(q) {
   const s = query(q);
+  if (s && M.alt?.on?.()) return M.alt.handle(s, norm(q));
   if (!s) { M.wait = Date.now(); K.add("a", `Hangi şarkıyı açayım${nm()}? Sanatçı ve şarkı adını yaz ya da söyle (ör. <i>Candan Erçetin Gamsız Hayat</i>).${st.music?.last ? " " + `<button type="button" class="btn sm cyact" data-cyq="${esc(st.music.last + " aç")}">${esc(st.music.last)}</button>` : ""}${st.pl.length ? " " + act("▶ Listemi çal", "mplay:0") : ""}`); return true; }
   K.add("a", `🎵 “${esc(s)}” arıyorum…`);
   const r = await open(s);
@@ -230,7 +236,8 @@ K.LAST = async (q, n, local) => {
   return prevLast ? prevLast(q, n, local) : false; };
 
 K.EXTRA.push(() => `<h3 class="mt">Müzik</h3>
-  <label class="cyrow"><input type="radio" name="cyytout" data-cyyt="music"${OUT() === "music" ? " checked" : ""}> YouTube Music uygulamasında aç (Premium: reklamsız, arka planda çalar)</label>
+  <label class="cyrow"><input type="radio" name="cyytout" data-cyyt="spotify"${st.ytOut === "spotify" ? " checked" : ""}> Spotify uygulamasında çal (Premium: reklamsız, arka planda; Cybernetic öne kalır, aşağıdan bağlan)</label>
+  <label class="cyrow"><input type="radio" name="cyytout" data-cyyt="music"${(st.ytOut || "music") === "music" ? " checked" : ""}> YouTube Music uygulamasında aç (Premium: reklamsız, arka planda çalar)</label>
   <label class="cyrow"><input type="radio" name="cyytout" data-cyyt="yt"${OUT() === "yt" ? " checked" : ""}> YouTube uygulamasında aç (Premium: reklamsız, arka planda çalar)</label>
   <label class="cyrow"><input type="radio" name="cyytout" data-cyyt="in"${OUT() === "in" ? " checked" : ""}> Cybernetic'in içinde çal (reklam çıkabilir, ekran kapanınca durur)</label>
   <p class="sub">Premium avantajları yalnızca YouTube'un kendi uygulamasında geçerlidir; uygulama içi oynatıcıda YouTube hesabına giriş yapılmış olmaz. Telefonundaki müzik dosyaların her zaman Cybernetic'in içinde çalar.</p>`);
@@ -248,5 +255,5 @@ if (K.XT) { K.XT.tools.push({ name: "play_music", description: "Kullanıcının 
     return { liste: st.pl.map(x => x.t), toplam: st.pl.length }; };
   Object.assign(K.XT.stat, { play_music: "şarkıyı arıyorum", stop_music: "müziği durduruyorum", playlist: "oynatma listene bakıyorum" }); }
 
-Object.assign(M, { search, open, play, playItem, stop, next, toggle, view, query, ytParse, plAdd, plPlay, plNext, plRemove, plHtml, idb });
+Object.assign(M, { handle, search, open, play, playItem, stop, next, toggle, view, query, ytParse, plAdd, plPlay, plNext, plRemove, plHtml, idb });
 })();

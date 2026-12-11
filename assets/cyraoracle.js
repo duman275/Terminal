@@ -367,7 +367,8 @@ const COINW = { bitcoin: "BTC", btc: "BTC", eth: "ETH", ethereum: "ETH", ether: 
 const coinIn = n => { for (const w of n.split(" ")) if (COINW[w]) return COINW[w]; return null; };
 K.HOOKS.unshift(async (q, n) => { try {
   /* radyo */
-  if (/\bradyo/.test(n)) { const R = O.radio, mm = n.match(/(\d+) ?(dakika|dk)/);
+  /* v348: düz "radyo aç / kral fm aç" müzik radyosudur (cyraradio.js); buraya yalnızca piyasa radyosu */
+  if (/\bradyo/.test(n) && (/(piyasa|cyra|borsa|kripto) radyo/.test(n) || /(\d+) ?(dakika|dk)/.test(n) || /(yayin yap|tek yayin|bir yayin)/.test(n) || (O.radio.on && /(kapat|durdur|sus\b|bitir|istemiyorum|durum|acik mi)/.test(n) && !PA.cyraRadio?.playing?.()))) { const R = O.radio, mm = n.match(/(\d+) ?(dakika|dk)/);
     if (mm) { R.min = Math.max(5, Math.min(120, +mm[1])); save(); if (!/\b(ac|baslat|calistir)\b/.test(n)) return out(`📻 Radyo artık ${R.min} dakikada bir yayın yapacak.`); }
     if (/(kapat|durdur|sus|bitir|istemiyorum)/.test(n)) { R.on = false; save(); try { PA.cyraStop?.(); } catch { } return out("📻 Radyoyu kapattım."); }
     if (/(durum|acik mi|nasil)/.test(n) && !/(ac\b|baslat)/.test(n)) return out(`📻 Radyo ${R.on ? `açık, ${R.min} dakikada bir; son yayın ${R.last ? utc(R.last) : "—"}` : "kapalı"}.`);

@@ -13,7 +13,7 @@ const esc = PA.esc, st = K.st, V = G.V;
 st.duo = st.duo || { auto: true, at: 0, n0: 0, last: null };
 const D = st.duo;
 const strip = h => String(h || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
-const nm = () => (PA.cyraHitap ? PA.cyraHitap() : st.name || "");
+const nm = () => String(PA.cyraHitap ? PA.cyraHitap() : st.name || "").replace(/^,\s*/, "");   /* cyraHitap ", ad" biçiminde döner */
 const fx = (v, d) => PA.num ? PA.num(v, d) : (+v).toFixed(d);
 const pct = v => (v >= 0 ? "+" : "−") + "%" + fx(Math.abs(v), 1);
 const claudeOk = () => !!(PA.claudeReady?.() && st.agent !== false && !K.overB?.() && !K.clOff?.());

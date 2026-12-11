@@ -12,7 +12,7 @@ const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı",
 const avUrl = k => `icons/brand/cyra-${AVS[k] ? k : 3}.jpg`;
 const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
 st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-80).filter(m => !/cyra-[abc]\.svg/.test(m.h || "")) : [];
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.slice(-80) })); } catch { } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.filter(m => !m.ph).slice(-80) })); } catch { } };
 let AV = avUrl(st.av);
 /* v356: kilit ekranı/bildirimdeki medya kapağı = seçili Cyra görseli (logo yerine) */
 PA.cyraArt = () => [{ src: new URL(AV, location.href).href, sizes: "192x192", type: "image/jpeg" }];
@@ -88,7 +88,7 @@ const draw = () => { const items = st.msgs.length ? st.msgs.map((m, i) => [m, bu
   else down.hidden = false; };
 list.addEventListener("scroll", () => { if (!down.hidden && nearBottom()) down.hidden = true; }, { passive: true });
 down.addEventListener("click", () => { list.scrollTo({ top: list.scrollHeight, behavior: "smooth" }); down.hidden = true; });
-const add = (r, x) => { st.msgs.push(r === "u" ? { r, t: x, at: Date.now() } : { r, h: x }); save(); draw(); drawSet(); };
+const add = (r, x) => { const l = st.msgs[st.msgs.length - 1]; if (l && l.ph) st.msgs.pop(); st.msgs.push(r === "u" ? { r, t: x, at: Date.now() } : { r, h: x }); save(); draw(); drawSet(); };
 const hello = () => `<img class="cyav cyavi" src="${AV}" alt="" width="64" height="64">Merhaba${st.name ? " " + esc(st.name) : ""}, ben <b>Cyra</b>: Cybernetic'in yardımcısıyım. Hikayemi merak edersen <i>hikayeni anlat</i> de. Sekmeler arasında dolaşırken hep buradayım; sana yol gösteririm.<br> Bir sekmeye götürürüm, coin fiyatı söylerim, grafik açarım, ayarları bulurum.<br>Aşağıdaki kısayollara dokun ya da yaz (ör. <i>eth fiyatı</i>, <i>altın</i>, <i>önbelleği temizle</i>, <i>rehber</i>).<div class="sub cysm">Görünümümü ve ayarlarımı <b>Ayarlar → Cyra</b> bölümünden değiştirebilirsin.</div>`;
 const act = (lbl, a) => `<button type="button" class="btn sm cyact" data-cya="${esc(a)}">${esc(lbl)}</button>`;
 const CTX = { panel: [["Pozisyonlarım", "pozisyonlarım"], ["Portföyüm bu hafta", "portföyüm bu hafta nasıl"]], portfoy: [["Portföyümü anlat", "portföyümü anlat"], ["Risk taraması", "risk analizi"]],
@@ -311,7 +311,10 @@ fab.addEventListener("pointerup", dEnd); fab.addEventListener("pointercancel", d
 addEventListener("resize", () => { if (st.pos) place(); }); place();
 PA.cyraPlace = place;
 fab.addEventListener("click", e => { if (Date.now() - dragged < 600) { e.preventDefault(); return; } open(pan.hidden); }); /* klavye (Enter/Boşluk) */
-root.querySelector(".cyin").addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (!q) return; PA.cyra?.k?.prime?.(q); inp.value = ""; add("u", q); const from = st.msgs.length, t0 = Date.now(); Promise.resolve(answer(q)).finally(() => PA.cyra?.k?.after?.(from, t0)); });
+root.querySelector(".cyin").addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (!q) return; PA.cyra?.k?.prime?.(q); inp.value = ""; add("u", q); const from = st.msgs.length, t0 = Date.now();
+  /* v367: yanıt 300 ms içinde gelmezse hemen "bakıyorum…" göster (bekleme hissi olmasın); ilk gerçek mesajda kendiliğinden kalkar */
+  const ph = setTimeout(() => { if (st.msgs.length === from) { st.msgs.push({ r: "a", h: `<span class="sub">bakıyorum…</span>`, ph: 1 }); draw(); } }, 300);
+  Promise.resolve(answer(q)).finally(() => { clearTimeout(ph); const i = st.msgs.findIndex(m => m.ph); if (i >= 0) { st.msgs.splice(i, 1); draw(); } PA.cyra?.k?.after?.(from, t0); }); });
 root.addEventListener("click", e => {
   const c = e.target.closest("[data-cy]"); if (c) { const k = c.dataset.cy; if (k === "close") open(false); else if (k === "cl") setCl(!st.cl); else if (k === "set") { if (matchMedia("(max-width:760px)").matches) open(false); goTab("ayar", "#cyraSet"); const d = $("#cyraSet"); if (d) d.open = true; } else if (k === "clear") { if (st.msgs.length && confirm("Cyra ile konuşma temizlensin mi?")) { st.msgs = []; save(); draw(); drawSet(); } } return; }
   const q = e.target.closest("[data-cyq]"); if (q) { const t = q.textContent.replace(/^[^\p{L}\p{N}]+/u, ""); PA.cyra?.k?.prime?.(t); add("u", t); const from = st.msgs.length, t0 = Date.now(); Promise.resolve(answer(q.dataset.cyq, true)).finally(() => PA.cyra?.k?.after?.(from, t0)); return; }

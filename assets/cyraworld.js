@@ -33,17 +33,24 @@ const STOPW = new Set(("ne nedir neydi kac kaca nasil ve ile icin gibi bu su o b
   "price chart open show what is the of how much stock about tell me info peki onun bunun sunun ayni oynadi oynamis degisti degisim kadar soyle soyler misin bakalim lazim istiyorum merak ediyorum").split(" "));
 const SUF = /(nin|nın|nun|nün|in|ın|un|ün|ini|ını|unu|ünü|yi|yı|yu|yü|i|ı|u|ü|e|a|ye|ya|de|da|te|ta|den|dan|ten|tan|nden|ndan|si|sı|su|sü|sini|sını|ye|le|la)$/;
 const IDX = { at: 0, p: null, hl: new Map(), dexes: [] };
+/* v367: eski dizin varsa hemen onu döndür, yenisini arkada kur (her 10 dk'da soruyu borsa listesini indirmek için bekletmesin) */
 async function hlIndex(force) {
   if (IDX.p && !force && Date.now() - IDX.at < 10 * 60e3) return IDX.p;
-  IDX.at = Date.now(); IDX.p = (async () => { const map = new Map(); let dx = [];
+  if (IDX.hl.size && !force && !IDX.bg) { IDX.bg = 1; IDX.at = Date.now(); build().finally(() => { IDX.bg = 0; }); return IDX.hl; }
+  IDX.at = Date.now(); return build(); }
+function build() { const P = (async () => { const map = new Map(); let dx = [];
     try { dx = (await post({ type: "perpDexs" }) || []).filter(Boolean).map(d => d.name).slice(0, 20); } catch { }
     const all = await Promise.all(["", ...dx].map(d => withT(PA.hlCtx(d, 60e3).catch(() => null), 9000).then(r => [d, r])));
     for (const [d, r] of all) { const [meta, ctx] = r || []; (meta?.universe || []).forEach((u, i) => { if (u.isDelisted) return;
         let base = u.name.includes(":") ? u.name.split(":")[1] : u.name, mult = 1; if (!d && /^k[A-Z]/.test(base)) { base = base.slice(1); mult = 1000; }
         const key = base.toUpperCase(), c = ctx?.[i] || {}; const e = { dex: d, name: u.name, base: key, mult, maxLev: u.maxLeverage, c };
         (map.get(key) || map.set(key, []).get(key)).push(e); }); }
-    IDX.hl = map; IDX.dexes = dx; return map; })();
-  return IDX.p; }
+    if (map.size) { IDX.hl = map; IDX.dexes = dx; } return IDX.hl; })();
+  if (!IDX.hl.size || !IDX.p) IDX.p = P; P.then(() => { IDX.p = Promise.resolve(IDX.hl); }); return P; }
+/* BIST listesi: başarısızsa 5 dk tekrar bekletme */
+let bistFail = 0; const bistLoad = async ms => { if (M.bist) return; if (Date.now() - bistFail < 5 * 60e3) return; try { await withT(PA.loadBist?.(), ms); } catch { } if (!M.bist) bistFail = Date.now(); };
+/* Cyra açılınca dizinleri önceden ısıt */
+setTimeout(() => { hlIndex().catch(() => { }); bistLoad(15000); }, 1000);
 const ctxOf = async e => { try { const [meta, ctx] = await PA.hlCtx(e.dex, 15e3); const i = (meta?.universe || []).findIndex(u => u.name === e.name); if (i >= 0) return ctx[i]; } catch { } return e.c; };
 const hlNum = (e, c) => { const px = +(c.midPx || c.markPx) / e.mult, pv = +c.prevDayPx / e.mult; return { px, ch: pv ? (px / pv - 1) * 100 : null, vol: +c.dayNtlVlm || 0, oi: (+c.openInterest || 0) * px * e.mult, fund: +c.funding || 0 }; };
 function tokens(q) {
@@ -75,7 +82,7 @@ function lev(a, b) { if (Math.abs(a.length - b.length) > 1) return 9; const d = 
 async function find(q, opt = {}) {
   const n = norm(q), wantStock = /(hisse|stock|bist|borsa istanbul|\bthy|\btl\b|lira)/.test(n), wantBist = /(bist|borsa istanbul|\btl\b|lira|turk hisse)/.test(n);
   const dexPref = Object.keys(DEXW).find(d => DEXW[d].test(n));
-  await withT(hlIndex(), 10000); try { await withT(PA.loadBist?.(), 6000); } catch { }
+  const wt = IDX.hl.size ? 1500 : opt.cg ? 8000 : 1500; await withT(hlIndex(), wt); await bistLoad(M.bist ? 0 : wt);
   const B = M.bist?.companies || {}, US = (M.markets?.stocks?.us || []), PERPS = M.markets?.perps || [];
   const C = []; const add = (sc, o) => C.push({ sc, ...o });
   const toks = tokens(q); const al = Object.keys(ALIAS).filter(a => (" " + n).includes(" " + a));
@@ -162,7 +169,7 @@ K.ACTS.cwopen = v => { const [a, b] = v.split("|"); if (b == null) { const e = [
 const price0 = K.price; K.price = async sym => { const s = String(sym || ""); try { if (s.includes(":")) { await withT(hlIndex(), 8000); const e = (IDX.hl.get(s.split(":")[1].toUpperCase()) || []).find(x => x.name.toLowerCase() === s.toLowerCase()); if (e) { const v = hlNum(e, await ctxOf(e)); return { px: v.px, ch: v.ch, hl: e.name }; } } } catch { }
   const p = await price0(s); if (p) return p; try { await withT(hlIndex(), 8000); const e = (IDX.hl.get(s.toUpperCase()) || []).sort((a, b) => (+b.c?.dayNtlVlm || 0) - (+a.c?.dayNtlVlm || 0))[0]; if (e) { const v = hlNum(e, await ctxOf(e)); return { px: v.px, ch: v.ch, hl: e.name }; } } catch { } return null; };
 /* anlaşılamayan mesajda en yakın tahminler (v364): hisse/coin sembolü, şirket adı, sekme */
-K.SUGGEST = async (q, n) => { const out = new Map(); try { await withT(hlIndex(), 6000); await withT(PA.loadBist?.(), 4000); } catch { }
+K.SUGGEST = async (q, n) => { const out = new Map(); try { await withT(hlIndex(), 4000); await bistLoad(3000); } catch { }
   const B = M.bist?.companies || {}, X = bistIdx(B), ws = n.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length >= 3 && !STOPW.has(w));
   for (const w of ws.slice(0, 5)) { const U = w.toUpperCase();
     for (const x of Object.keys(B)) if (x.length >= 4 && lev(x, U) <= (U.length >= 5 ? 2 : 1)) out.set(x + " fiyatı", `${x} · ${B[x].name}`);

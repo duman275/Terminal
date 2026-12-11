@@ -154,6 +154,13 @@ const rtList = () => P.rt.length ? P.rt.map((r, i) => `${i + 1}. <b>${r.when ===
 K.ACTS.rtdel = i => { const r = P.rt.splice(+i, 1)[0]; save(); K.add("a", r ? "Rutini sildim." : "Bulamadım."); };
 K.ACTS.rtrun = i => { const r = P.rt[+i]; if (r) runRt(r, "elle"); };
 const today = () => new Date().toISOString().slice(0, 10);
+/* v367: hazır rutinler (Cyra'nın günlük işleri; kullanıcı sonra ekler/çıkarır). Sabah brifingi ve akşam özeti zaten kendiliğinden geldiği için burada yok. */
+const DEFRT = () => [{ when: "open", cmds: ["piyasa havası", "pozisyonlarım"] }, { when: "09:15", cmds: ["haberleri yorumla", "sinyaller"] },
+  { when: "16:15", cmds: ["piyasa havası", "fonlama oranları"] }, { when: "22:00", cmds: ["risk taraması", "tahminlerin"] }];
+const rtDefault = replace => { const add = DEFRT().filter(d => replace || !P.rt.some(r => r.when === d.when && r.cmds.join() === d.cmds.join()));
+  if (replace) P.rt = []; P.rt.push(...add); P.rt = P.rt.slice(-12); const now = new Date(), d = today(), t = hm(now);
+  P.rt.forEach((r, i) => { if (r.when !== "open" && r.when <= t) P.rtRun[i + "|" + r.when + "|" + r.cmds.join(",")] = d; }); P.rtDef = 1; save(); return add.length; };
+if (!P.rtDef) { if (!P.rt.length) { rtDefault(false); P.rtNew = 1; } else { P.rtDef = 1; } save(); }
 function rtTick() { const now = new Date(), d = today(), t = hm(now);
   P.rt.forEach((r, i) => { if (r.when === "open" || r.when > t) return; const k = i + "|" + r.when + "|" + r.cmds.join(","); if (P.rtRun[k] === d) return;
     /* 2 saatten fazla geçtiyse kaçırılmış sayılır, çalıştırılmaz */ const [h, mi] = r.when.split(":").map(Number); const due = new Date(now); due.setHours(h, mi, 0, 0);
@@ -299,6 +306,7 @@ K.HOOKS.unshift(async (q, n) => {
     else if (/(ac|kur|baslat|istiyorum)/.test(n)) { P.quiet.on = true; save(); }
     K.add("a", P.quiet.on ? `🌙 Sessiz saatler açık: <b>${P.quiet.from}:00–${P.quiet.to}:00</b> (cihaz saati). Bu arada gelen bildirimleri bekletip sonra özetlerim; fiyat alarmı, likidasyon/stop yakınlığı ve bot uyarıları yine gelir. Değiştirmek için: “sessiz saatler 0 ile 7”.` : `Sessiz saatler kapalı. Açmak için: “sessiz saatler 23 ile 8”.`); return true; }
   if (/^(rutin|rutinler|rutinlerim)( listesi| neler| goster)?$/.test(n)) { K.add("a", `⏰ <b>Rutinlerin</b><br>${rtList()}<br><span class="sub">Eklemek için: “rutin ekle: açılışta btc fiyatı, metric puanım” ya da “rutin ekle: 09:00'da brifing”. Rutinler yalnızca uygulama açıkken çalışır ve kendiliğinden sesli okumaz.</span>`); return true; }
+  if (/^(varsayilan|hazir|onerilen|otomatik) rutin|rutin(leri)?(mi)? (otomatik )?(doldur|hazirla|yukle|sifirla)/.test(n)) { const k = rtDefault(/sifirla/.test(n)); K.add("a", `⏰ Hazır rutinleri ${/sifirla/.test(n) ? "baştan kurdum" : k ? k + " rutin ekleyerek doldurdum" : "zaten kurulu buldum"}${nm()}.<br>${rtList()}<br><span class="sub">Eklemek: “rutin ekle: 12:00'de btc fiyatı”. Çıkarmak: “rutin sil 2” ya da yanındaki Sil.</span>`); return true; }
   if (/^rutin(leri)? (temizle|sil hepsini|hepsini sil)/.test(n)) { P.rt = []; save(); K.add("a", "Tüm rutinleri sildim."); return true; }
   if (/^rutin sil\s*(\d+)/.test(n)) { K.ACTS.rtdel(+n.match(/(\d+)/)[1] - 1); return true; }
   if (/^(cyra )?rutin (ekle|kur|olustur)/.test(n) || /^(her (gun|sabah|aksam) )?(saat )?\d{1,2}[:.]\d{2}\s*['’]?\s*(da|de|ta|te)\b.*(soyle|goster|anlat|oku|ver|ac)/.test(n) || /^her acilista\b/.test(n)) {
@@ -368,4 +376,6 @@ setInterval(() => { try { rtTick(); } catch { } try { posTick(); } catch { } }, 
 setTimeout(() => { try { posTick(); quietDigest(); } catch { } }, 6000);
 setInterval(() => { liveTick().catch(() => { }); }, 2000);
 PA.cyraPro = { health, healthMsg, replay, paper, moodCard, posCards, parseRt, runRt, inQuiet, typ, summarizeShared, P };
+/* v367: hazır rutinler kurulduysa panel ilk açıldığında bir kez söyle */
+K.OPENF.push(() => { if (!P.rtNew) return; P.rtNew = 0; save(); setTimeout(() => K.add("a", `⏰ Günlük işlerimi rutin olarak kurdum${nm()}; istediğini çıkarır ya da eklersin:<br>${rtList()}<br><span class="sub">Rutinler uygulama açıkken çalışır, kendiliğinden sesli okumaz. Sabah brifingi ve akşam özeti zaten ayrıca geliyor. Ekle: “rutin ekle: 12:00'de btc fiyatı” · Hepsini sil: “rutinleri temizle”.</span>`), 600); });
 })();

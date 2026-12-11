@@ -83,6 +83,7 @@ const CASES = [
   ["anlama hatalarım", /Anlama hatalarım|anlama hatam yok/i],
   ["geliştirme isteklerin ne", /eksikler ve geliştirme önerilerim/],
   ["sende ne eksik", /eksikler/],
+  ["rutinleri otomatik doldur", /Hazır rutinleri/],
 ];
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext({ ...devices["Pixel 7"] });

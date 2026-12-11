@@ -126,7 +126,13 @@ Kurallar:
 - Senin sürekli bir hafızan ve kişiliğin var: değişen bölümdeki "HAFIZA VE SÜREKLİLİK" senin geçmişindir (özet, günler, kurallar, öğretilenler, düzeltmeler, görüşlerin, ruh hâlin, ilgili eski konuşmalar). Oradan doğal biçimde hatırla ("geçen hafta konuşmuştuk…"), kurallara her zaman uy, düzeltilen hatayı tekrarlama, görüşlerinde tutarlı ol. Yeni bir şey öğrendiğinde add_rule / learn_meaning / remember / set_view ile kaydet. Hatırlamadığın eski bir konuyu recall ile ara; bulamazsan uydurma, dürüstçe söyle.
 Sekmeler:
 ${tabs}`; };
+/* v367: anlık piyasa özeti (önbellekten, ≤0,8 sn): basit sorularda ayrıca veri aracı turu gerekmesin */
+let SNAP = "";
+const snapshot = async () => { try { const r = await Promise.race([PA.hlCtx("", 120e3), new Promise(x => setTimeout(x, 800))]); if (!r) return; const [meta, ctx] = r;
+    SNAP = ["BTC", "ETH", "SOL", "HYPE"].map(c => { const i = (meta?.universe || []).findIndex(u => u.name === c); if (i < 0) return ""; const x = ctx[i], px = +(x.midPx || x.markPx), pv = +x.prevDayPx;
+      return `${c} ${px >= 100 ? Math.round(px) : px.toFixed(3)} $` + (pv ? ` (24 sa ${((px / pv - 1) * 100).toFixed(2)}%, fonlama/sa ${(+x.funding * 100).toFixed(4)}%)` : ""); }).filter(Boolean).join(" · "); } catch { } };
 const volPrompt = () => `Şu an: ${trIso().slice(0, 16).replace("T", " ")} UTC+3 (Türkiye saati) · açık sekme: ${K.cur()}.
+${SNAP ? "Anlık fiyatlar (Hyperliquid): " + SNAP + "\nBu soruyu yanıtlamaya yetiyorsa araç çağırmadan doğrudan yanıtla (daha hızlı)." : ""}
 Kalıcı hafızan (kullanıcı hakkında bildiklerin):
 ${st.mem.length ? (K.memPick ? K.memPick() : st.mem.slice(-120)).map(m => "- " + m.t).join("\n") : "(henüz boş)"}
 ${(K.SYS || []).map(f => { try { return f() || ""; } catch { return ""; } }).filter(Boolean).join("\n")}
@@ -152,14 +158,17 @@ K.addSpend = addSpend; K.usd2 = usd2;
 async function ask(q) {
   if (K.overB()) { K.add("a", `<span class="sub">Bu ay Cyra için koyduğun Claude sınırına (${st.budget} $) ulaştım${nm()}; ay sonuna kadar kendi bildiklerimle yanıtlıyorum. Sınırı Ayarlar → Cyra → "Harcama"dan değiştirebilirsin.</span>`); try { await K.answer(q, true); } catch { } return; }
   if (busy) { K.add("a", `<span class="sub">Bir önceki soruyu yanıtlıyorum, hemen geliyorum…</span>`); return; }
-  busy = true; done.length = 0; K.add("a", `<span class="sub">düşünüyorum…</span>`);
-  const status = s => { const l = st.msgs[st.msgs.length - 1]; if (l && /class="sub">[^<]*…<\/span>$/.test(l.h || "")) { l.h = `<span class="sub">${esc(STAT[s] || K.XT?.stat[s] || (s === "web_search" ? "web'de arıyorum" : s.includes(" ") ? s : "bakıyorum"))}…</span>`; K.draw(); } };
+  busy = true; done.length = 0; K.add("a", `<span class="sub">düşünüyorum…</span>`); const bub = st.msgs[st.msgs.length - 1];
+  /* v367: yanıt yazılırken parça parça görünür (sonunu beklemez); araç çağrısında durum satırı */
+  let part = "", pTurn = -1, dT = 0; const paint = () => { dT = 0; if (st.msgs.includes(bub)) K.draw(); };
+  const status = s => { part = ""; bub.h = `<span class="sub">${esc(STAT[s] || K.XT?.stat[s] || (s === "web_search" ? "web'de arıyorum" : s.includes(" ") ? s : "bakıyorum"))}…</span>`; paint(); };
+  const onText = (d, t) => { if (t !== pTurn) { pTurn = t; part = ""; } part += d; bub.h = fmt(part) + ` <span class="sub">…</span>`; if (!dT) dT = setTimeout(paint, 150); };
   const u0 = PA.usage?.usd || 0;
-  try { const h = history(); const last = h[h.length - 1]; const msgs = last && last.role === "user" ? h : [...h, { role: "user", content: q }];
-    const { text } = await PA.claudeTools({ system: sysBlocks(), messages: msgs, tools: [...TOOLS, ...(K.XT?.tools || [])], run, std: STD, web: true, effort: st.deep ? "medium" : "low", onStatus: status });
+  try { await snapshot(); const h = history(); const last = h[h.length - 1]; const msgs = last && last.role === "user" ? h : [...h, { role: "user", content: q }];
+    const { text } = await PA.claudeTools({ system: sysBlocks(), messages: msgs, tools: [...TOOLS, ...(K.XT?.tools || [])], run, std: STD, web: true, effort: st.deep ? "medium" : "low", onStatus: status, onText });
     const c = Math.max(0, (PA.usage?.usd || 0) - u0); addSpend(c);
-    st.msgs.pop(); K.add("a", fmt(text || "Tamam.") + (done.includes("undo") ? ` ${K.act("Geri al", "undo:1")}` : "") + `<div class="sub cysm">Claude ile yanıtlandı · ${usd2(c)}</div>`);
-  } catch (e) { const c = Math.max(0, (PA.usage?.usd || 0) - u0); if (c) addSpend(c); st.msgs.pop(); busy = false; if (K.clFail) await K.clFail(e, q); else K.add("a", `Claude'a şu an ulaşamadım${nm()}.`); }
+    clearTimeout(dT); { const i = st.msgs.indexOf(bub); if (i >= 0) st.msgs.splice(i, 1); } K.add("a", fmt(text || "Tamam.") + (done.includes("undo") ? ` ${K.act("Geri al", "undo:1")}` : "") + `<div class="sub cysm">Claude ile yanıtlandı · ${usd2(c)}</div>`);
+  } catch (e) { const c = Math.max(0, (PA.usage?.usd || 0) - u0); if (c) addSpend(c); clearTimeout(dT); { const i = st.msgs.indexOf(bub); if (i >= 0) st.msgs.splice(i, 1); } busy = false; if (K.clFail) await K.clFail(e, q); else K.add("a", `Claude'a şu an ulaşamadım${nm()}.`); }
   busy = false;
 }
 

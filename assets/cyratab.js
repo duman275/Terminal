@@ -16,6 +16,7 @@ function micUi() { const k = K(), m = $("[data-cytmic]"), h = $("[data-cythf]"),
   const mt = on && !hf ? "■" : "🎤", ht = hf ? "■" : "🎧"; if (m.textContent !== mt) m.textContent = mt; if (h.textContent !== ht) h.textContent = ht;
   m.classList.toggle("pri", on && !hf); h.classList.toggle("pri", hf);
   const t = hf ? (on ? "🎧 Sesli sohbet açık · dinliyorum, konuş…" : sp ? "🎧 Sesli sohbet açık · Cyra konuşuyor…" : "🎧 Sesli sohbet açık · düşünüyorum…") : on ? "🎤 Dinliyorum… konuş" : "";
+  vs.classList.toggle("act", !!t);
   if (t) { if (vs.textContent !== t) { vs.dataset.def = vs.dataset.def || vs.innerHTML; vs.textContent = t; } } else if (vs.dataset.def && vs.textContent !== vs.dataset.def) { vs.innerHTML = vs.dataset.def; delete vs.dataset.def; } }
 const yes = v => v ? `<span style="color:#16a34a">açık</span>` : `<span class="sub">kapalı</span>`;
 const n = a => Array.isArray(a) ? a.length : (a && typeof a === "object" ? Object.keys(a).length : 0);
@@ -109,6 +110,7 @@ function draw() { const el = $("#cyraTab"); if (!el) return; const k = K();
   if (!k) { el.innerHTML = `<div class="card"><p class="sub">Cyra bu cihazda kurulu değil.</p></div>`; return; }
   const w = wide(); if (w && T.v === "sohbet") T.v = "oneri";
   const segs = [...(w ? [] : [["sohbet", "💬 Sohbet"]]), ["oneri", "💡 Öneriler"], ["strateji", "🧭 Strateji"], ["plan", "📋 Planlar"], ["yetenek", "✨ Yetenekler"], ["hakkimda", "🙂 Hakkımda"], ["durum", "📊 Durum"]];
+  el.classList.toggle("cytchatmode", !w && T.v === "sohbet");
   el.innerHTML = `<div class="cythead"><img src="${esc(k.av())}" alt="Cyra" width="48" height="48">
       <div style="min-width:0;flex:1"><div class="flex" style="justify-content:flex-start;gap:6px"><b style="font-size:17px">Cyra</b><span class="sub">${k.ageY()} yaşında</span></div>
         <div class="cytchips" id="cytChips">${chips()}</div></div>
@@ -122,10 +124,10 @@ async function fillAsync() { const v = T.v, box = $("#cytAsync"); if (!box) retu
 /* sohbet kutusu ekrana sığsın: giriş satırı ilk bakışta görünür (yalnızca çizimde ve boyut değişince ölçülür) */
 function fit() { const c = $(".cytchat"); if (!c) return; const nav = $("#botNav"), nh = nav && nav.getClientRects().length && getComputedStyle(nav).display !== "none" ? nav.offsetHeight : 0;
   const r = c.getBoundingClientRect(), top = r.top + scrollY; let h = Math.max(340, Math.min(900, innerHeight - top - nh - 14));
-  /* balon (yerinden oynatılmaz) sohbetin sağ altındaysa giriş satırı balonun üstünde biter */
-  const f = $("#cyra .cyfab"); if (f && f.getClientRects().length && !$("#cyra")?.classList.contains("cyoff")) { const fr = f.getBoundingClientRect(), bot = top + h;
-    if (fr.left < r.right && fr.right > r.left && fr.top + scrollY < bot && fr.bottom + scrollY > bot - 60) h = Math.max(300, fr.top + scrollY - top - 8); }
-  c.style.height = h + "px"; const pn = $(".cytgrid.w .cytpane"); if (pn) { pn.style.maxHeight = h + "px"; pn.style.overflowY = "auto"; } }
+  /* balon (yerinden oynatılmaz) giriş satırının üstüne denk gelirse kutu kısalmaz; yalnızca giriş satırı balonun solunda biter (mesaj alanı büyük kalır) */
+  c.style.height = h + "px"; const fm = $("#cytForm"); if (fm) { fm.style.paddingRight = ""; const f = $("#cyra .cyfab");
+    if (f && f.getClientRects().length && !$("#cyra")?.classList.contains("cyoff")) { const fr = f.getBoundingClientRect(), mr = fm.getBoundingClientRect();
+      if (fr.left < mr.right && fr.right > mr.left && fr.top < mr.bottom + 4 && fr.bottom > mr.top - 4) fm.style.paddingRight = Math.ceil(mr.right - fr.left + 6) + "px"; } } const pn = $(".cytgrid.w .cytpane"); if (pn) { pn.style.maxHeight = h + "px"; pn.style.overflowY = "auto"; } }
 setInterval(() => { if (PA.curTab?.() === "cyra" && !document.hidden && !$("#cytCapQ:focus")) { const p = JSON.stringify(K()?.st?.pos || 0); if (p !== T.pos) { T.pos = p; fit(); } } }, 1000);
 addEventListener("resize", () => { if (PA.curTab?.() !== "cyra") return; const w = wide(); if (w !== T.w) { T.w = w; draw(); } else fit(); });
 document.addEventListener("submit", e => { if (e.target.id !== "cytScF") return; e.preventDefault(); const v = ($("#cytScI")?.value || "").trim().toUpperCase().replace(/[^A-Z0-9:]/g, ""); if (!v) return; T.sc = v; try { localStorage.setItem(SK, T.sc); } catch { } draw(); });

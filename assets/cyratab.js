@@ -262,7 +262,7 @@ async function sugHtml() { const k = K(), s = k.st, o = [], add = (ic, t, btn) =
   if (dow === 0) add("📒", "<b>Haftalık karne</b>: haftanın işlemleri ve dersleri.", q("Haftalık karne", "haftalık karne"));
   const ps = PA.hlAcct?.st?.assetPositions || []; if (ps.length) add("🛡️", `<b>${ps.length} açık pozisyonun var.</b> Stop ve likidasyon uzaklığını kontrol edelim.`, q("Risk taraması", "risk taraması"));
   try { if (!radarD || Date.now() - radarAt > 10 * 6e4) { radarAt = Date.now(); radarD = await (await fetch("data/radar.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" })).json(); } } catch { }
-  const er = (radarD?.early?.list || []).filter(e => e.sc >= 7).slice(0, 2); er.forEach(e => add("🪂", `<b>Radar: ${esc(e.name)}</b> (${esc(e.cat)}, puan ${e.sc}) tokensiz ve büyüyor: ${esc((e.why || []).slice(1, 3).join(", "))}.`, go("Radara bak", "airdrop")));
+  const er = (radarD?.early?.list || []).filter(e => e.sc >= 6).slice(0, 2); er.forEach(e => add("🪂", `<b>Radar: ${esc(e.name)}</b> (${esc(e.cat)}, puan ${e.sc}) tokensiz ve büyüyor: ${esc((e.why || []).slice(1, 3).join(", "))}.`, go("Radara bak", "airdrop")));
   if (!(s.alerts || []).length) add("🔔", "<b>Fiyat alarmın yok.</b> Önemli bir seviyeye alarm kurarsan kaçırmazsın.", q("Örnek alarm", "btc %5 düşerse uyar"));
   if (!(s.plans || []).length) add("📋", "<b>Planın yok.</b> Strateji bölmesinden bir giriş planı kaydedebilirsin.", `<button class="btn sm" data-cytv="strateji">Strateji</button>`);
   if (!PA.claudeReady?.()) add("✦", "<b>Claude bağlı değil.</b> Serbest sorular ve derin araştırma için Ajanlar sekmesinde anahtar gir.", go("Ajanlar", "ajan"));

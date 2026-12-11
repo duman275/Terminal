@@ -212,17 +212,17 @@ def main():
                     S["known"] = names
             elif kk == "radar":
                 RJ = load("radar.json", {})
-                L = [x for x in (RJ.get("early", {}).get("list") or []) if x.get("sc", 0) >= float(t.get("sc") or 7)]
+                L = [x for x in (RJ.get("early", {}).get("list") or []) if x.get("sc", 0) >= float(t.get("sc") or 6)]
                 new = [x for x in L if "rd:" + x["key"] not in S["seen"]]
                 # v392: tokensiz haber adayları (tur/testnet/puan) ve radardaki projenin TGE'si
-                N = [x for x in (RJ.get("items") or []) if not x.get("tok") and x.get("sc", 0) >= (5 if x.get("k") == "firsat" else min(float(t.get("sc") or 7), 6))
+                N = [x for x in (RJ.get("items") or []) if not x.get("tok") and x.get("sc", 0) >= (5 if x.get("k") == "firsat" else min(float(t.get("sc") or 6), 6))
                      and NOW - x.get("t", 0) < 3 * 86400 and "rn:" + x["id"] not in S["seen"]]
                 T = [x for x in (RJ.get("early", {}).get("tge") or []) if "rt:" + x["key"] not in S["seen"]]
                 msg = []
                 if new:
-                    msg.append("Yeni erken sinyal (tokensiz): " + ", ".join(f"{x['name']} (puan {x['sc']})" for x in new[:3]))
+                    msg.append("Yeni erken sinyal (tokensiz): " + ", ".join(f"{x['name']} ({x.get('stg', '?')} dönem, puan {x['sc']})" for x in new[:3]))
                 if N:
-                    msg.append("Tokensiz airdrop adayı: " + ", ".join(f"{x['name']} (puan {x['sc']})" for x in N[:3]))
+                    msg.append("Tokensiz airdrop adayı: " + ", ".join(f"{x['name']} ({x.get('stg', '?')} dönem, puan {x['sc']})" for x in N[:3]))
                 if T:
                     msg.append("TGE yaptı: " + ", ".join(x["name"] + (f" (${x['sym']})" if x.get("sym") else "") for x in T[:3]) + " · airdrop hakkını kontrol et")
                 if S.get("radarInit") and S.get("radarInit2") and msg:

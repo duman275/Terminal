@@ -37,13 +37,36 @@ function invLinks(str) {
   return [...new Set(names)].map(n => { const h = (VC.find(([r]) => r.test(n)) || [])[1];
     return `<a href="${esc(h ? "https://x.com/" + h : xs(n))}" target="_blank" rel="noopener" title="${h ? "@" + esc(h) : "X'te ara"}">${esc(n)}${h ? "" : " ↗"}</a>`; }).join(", ") || esc(str); }
 const xLink = i => i.tw ? `<a href="https://x.com/${esc(i.tw)}" target="_blank" rel="noopener">𝕏 @${esc(i.tw)}</a>` : `<a href="${esc(xs(i.name || ""))}" target="_blank" rel="noopener">𝕏 X'te ara</a>`;
-const cand = i => i.k === "erken" ? i.sc >= 7 : i.sc >= 6 || (i.k === "firsat" && i.sc >= 5);
+const cand = i => i.k === "erken" ? i.sc >= 6 : i.sc >= 6 || (i.k === "firsat" && i.sc >= 5);
 /* v369 erken sinyal: DefiLlama'da tokensiz ama büyüyen projeler (sunucu 6 saatte bir) */
 function early() { return (R.d?.early?.list || []).map(e => ({ ...e, k: "erken", t: (e.seen || R.d.early.at || 0) * 1000, src: "DefiLlama" })); }
 const pct = v => (v > 0 ? "+" : "") + "%" + num(v, 0);
+/* v393 dönem: erken / orta / geç (kullanıcı isteği; ör. Variational 6 ay önce orta, şimdi geç). Kural tabanlı:
+   erken sinyalde yaş + büyüklük (TVL ya da haftalık hacim ÷ 10) + büyük tur + haberlerde geçme; haber kaydında tur aşaması / fırsat türü + tutar */
+function stage(i) {
+  let s, why = [];
+  if (i.k === "erken") {
+    const a = i.age ?? 400, ap = a < 60 ? 0 : a < 180 ? 1 : a < 365 ? 2 : 3;
+    const sz = Math.max(i.tvl || 0, (i.v7 || 0) / 10), sp = sz < 1e7 ? 0 : sz < 1e8 ? 1 : sz < 3e8 ? 2 : 3;
+    const rz = (i.raises || []).reduce((t, r) => t + (r.amt || 0), 0), news = (i.why || []).some(w => /haberlerde/.test(w));
+    s = (ap + sp) / 2 + (rz >= 2e7 ? 0.5 : 0) + (news ? 0.5 : 0);
+    why.push(i.age != null ? (a < 365 ? a + " günlük" : num(a / 365, 1) + " yıllık") : "yaşı bilinmiyor", sz >= 1e6 ? "büyüklük " + money(sz) : "henüz küçük");
+    if (rz >= 2e7) why.push("büyük tur almış"); if (news) why.push("haberlerde konuşuluyor");
+  } else {
+    const t = ((i.round || "") + " " + (i.title || "")).toLowerCase();
+    s = i.k === "firsat" ? (/tge|token generation|mainnet launch|airdrop (checker|snapshot|eligib|confirmed|claim)|season (2|two|3)/.test(t) ? 2.2 : /points?|season|xp\b/.test(t) ? 1.2 : 0.3)
+      : (/pre-seed|\bseed\b/.test(t) ? 0.3 : /series a|strategic|private/.test(t) ? 1.2 : /series [b-d]|growth/.test(t) ? 2.2 : 1);
+    if (i.amt >= 1e8) s += 0.8; else if (i.amt >= 3e7) s += 0.4;
+    why.push(i.k === "firsat" ? "fırsat türü" : "tur aşaması " + (i.round || "?")); if (i.amt) why.push(money(i.amt));
+  }
+  const k = ["erken", "orta", "geç"].includes(i.stg) ? i.stg : s < 1 ? "erken" : s < 2 ? "orta" : "geç";
+  return { k, why, col: k === "erken" ? "#16a34a" : k === "orta" ? "#c58a00" : "#dc2626",
+    tip: (k === "erken" ? "Erken dönem: az kişi biliyor, airdrop payı en yüksek olabilir ama risk de yüksek." : k === "orta" ? "Orta dönem: ürün çalışıyor, katılım artıyor; hâlâ anlamlı pay alınabilir." : "Geç dönem: büyük ve bilinen proje; kalabalık, kişi başı airdrop düşük olabilir.") + " Neden: " + why.join(", ") };
+}
+const stPill = i => { const g = stage(i); return `<span class="pill" style="color:${g.col};border-color:${g.col}" title="${esc(g.tip)}">${g.k === "erken" ? "🟢 erken dönem" : g.k === "orta" ? "🟡 orta dönem" : "🔴 geç dönem"}</span>`; };
 const RS = { open: {}, d: {} };
 function erow(i) {
-  const col = i.sc >= 7 ? "#16a34a" : i.sc >= 5 ? "#c58a00" : "#8a94a6";
+  const col = i.sc >= 6.5 ? "#16a34a" : i.sc >= 5 ? "#c58a00" : "#8a94a6";
   const u = safe(i.url), dl = i.slug ? "https://defillama.com/protocol/" + encodeURIComponent(i.slug) : "";
   const m = [i.tvl >= 1e5 ? `TVL ${money(i.tvl)}${Math.abs(i.gt) >= 5 ? ` (${pct(i.gt)} 7g)` : ""}` : "", i.v7 >= 1e5 ? `hacim 7g ${money(i.v7)}${Math.abs(i.gv) >= 5 ? ` (${pct(i.gv)})` : ""}` : "",
     i.f30 >= 1e4 ? `ücret 30g ${money(i.f30)}` : "", i.age != null ? `${i.age} gün önce listelendi` : ""].filter(Boolean).join(" · ");
@@ -52,7 +75,7 @@ function erow(i) {
     <div class="flex" style="gap:8px;align-items:flex-start;justify-content:flex-start">
       <span class="mono" style="min-width:38px;text-align:center;font-weight:700;border-radius:8px;padding:2px 4px;border:1px solid ${col};color:${col}" title="Erken airdrop adayı puanı">${num(i.sc, 1)}</span>
       <div style="flex:1;min-width:0">
-        <b>${esc(i.name)}</b> <span class="pill">erken sinyal</span> · ${esc(i.cat || "")}${isNew ? ` <span class="pill" style="color:#16a34a">yeni</span>` : ""}
+        <b>${esc(i.name)}</b> ${stPill(i)} <span class="pill">erken sinyal</span> · ${esc(i.cat || "")}${isNew ? ` <span class="pill" style="color:#16a34a">yeni</span>` : ""}
         <div class="sub" style="margin-top:2px">${esc(m)}</div>
         ${(i.chains || []).length ? `<div class="sub">Zincir: ${i.chains.map(esc).join(", ")}</div>` : ""}
         ${(i.raises || []).length ? `<div class="sub">Tur: ${i.raises.map(r => [esc([r.round, r.amt ? money(r.amt) : ""].filter(Boolean).join(" · ")), r.lead ? "lider " + invLinks(r.lead) : "", r.inv ? invLinks(r.inv) : ""].filter(Boolean).join(" · ")).join(" | ")}</div>` : ""}
@@ -97,6 +120,7 @@ async function research(i) {
     out.push(`<div class="sub">Denetim: ${+d.audits ? d.audits + " denetim kaydı" : "kayıt yok (risk)"}${(d.hacks || []).length ? " · ⚠️ hack geçmişi var" : ""}${(d.github || []).length ? " · GitHub: " + d.github.slice(0, 2).map(g => `<a href="https://github.com/${esc(g)}" target="_blank" rel="noopener">${esc(g)}</a>`).join(", ") : ""}</div>`);
   } catch { out.push(`<div class="sub">DefiLlama ayrıntısı alınamadı.</div>`); }
   else if (i.title) out.push(`<div class="sub">${esc(i.title)}</div>`);
+  { const g = stage(i); out.push(`<div class="sub mt"><b>Dönem:</b> <span style="color:${g.col}">${g.k}</span> · ${esc(g.tip)}</div>`); }
   out.push(RS.team === i.id ? `<div class="sub mt">👥 Ekibi araştırıyorum (web)…</div>` : teamHtml(i));
   const nk = String(i.name || "").toLowerCase(), news = items().filter(x => x.id !== i.id && nk.length >= 4 && (String(x.name || "").toLowerCase().includes(nk) || String(x.title || "").toLowerCase().includes(nk))).slice(0, 4);
   out.push(news.length ? `<div class="sub"><b>Haberlerde:</b> ${news.map(x => `${esc(x.title)}${safe(x.url) ? ` (<a href="${esc(x.url)}" target="_blank" rel="noopener">kaynak</a>)` : ""}`).join(" · ")}</div>` : `<div class="sub">Haber/duyuru akışında henüz geçmiyor: bu, erken olduğunun işareti olabilir.</div>`);
@@ -104,13 +128,13 @@ async function research(i) {
   if (PA.cyra?.ask && i.k === "erken") out.push(`<button class="btn sm mt" data-rdcy="${esc(i.id)}">✦ Cyra ile derin araştır (web)</button>`);
   RS.d[i.id] = out.join(""); draw(); }
 function row(i) {
-  const col = i.sc >= 7 ? "#16a34a" : i.sc >= 5 ? "#c58a00" : "#8a94a6";
+  const col = i.sc >= 6.5 ? "#16a34a" : i.sc >= 5 ? "#c58a00" : "#8a94a6";
   const u = safe(i.url);
   return `<div class="rdrow" style="padding:9px 0;border-bottom:1px solid var(--line)">
     <div class="flex" style="gap:8px;align-items:flex-start;justify-content:flex-start">
       <span class="mono" style="min-width:38px;text-align:center;font-weight:700;border-radius:8px;padding:2px 4px;border:1px solid ${col};color:${col}" title="Airdrop adayı puanı">${num(i.sc, 1)}</span>
       <div style="flex:1;min-width:0">
-        <b>${esc(i.name || "")}</b> <span class="pill">${i.k === "firsat" ? "fırsat" : "yatırım turu"}</span>
+        <b>${esc(i.name || "")}</b> ${stPill(i)} <span class="pill">${i.k === "firsat" ? "fırsat" : "yatırım turu"}</span>
         ${i.amt ? ` · ${money(i.amt)}` : ""}${i.round ? ` · ${esc(i.round)}` : ""}${(i.cat || []).length ? ` · ${i.cat.map(esc).join("/")}` : ""}
         <div class="sub" style="margin-top:2px">${esc(i.title || "")}</div>
         ${i.lead ? `<div class="sub">Lider: ${invLinks(i.lead)}</div>` : ""}${i.inv ? `<div class="sub">Diğer: ${invLinks(i.inv)}</div>` : ""}
@@ -133,7 +157,7 @@ function draw() {
     ${L.length ? L.map(i => i.k === "erken" ? erow(i) : row(i)).join("") : `<p class="sub">Bu filtrede kayıt yok. ${R.f === "aday" ? "“Tümü”ne bakabilirsin." : ""}</p>`}
     ${(F[R.f] || []).length > 12 ? `<button class="btn sm mt" data-rdmore>${R.more ? "Daha az" : "Daha fazla"}</button>` : ""}
     ${(R.d?.early?.tge || []).length ? `<details class="mt"><summary class="sub">Radardan çıkanlar · TGE yaptı (${R.d.early.tge.length})</summary>${R.d.early.tge.slice().reverse().map(x => `<div class="sub">${esc(x.name)}${x.sym ? " · $" + esc(x.sym) : ""} · ${ago(x.t * 1000)}${x.tw ? ` · <a href="https://x.com/${esc(x.tw)}" target="_blank" rel="noopener">@${esc(x.tw)}</a>` : ""} · airdrop hakkını kontrol et</div>`).join("")}</details>` : ""}
-    <p class="sub mt">Erken sinyal puanı ≥ 7 olan yeni bir proje listeye girince de bildirim gelir. Puan kural tabanlı tahmindir (erken aşama + üst düzey yatırımcı + airdrop yapan kategori + testnet/puan; tokenı varsa düşer). Projeyi kendin doğrula; sahte airdrop sitelerine ve cüzdan bağlatan bağlantılara dikkat.</p>`; }
+    <p class="sub mt">Erken sinyal puanı ≥ 6 olan yeni bir proje listeye girince de bildirim gelir. Puan kural tabanlı tahmindir (erken aşama + üst düzey yatırımcı + airdrop yapan kategori + testnet/puan; tokenı varsa düşer). Dönem etiketi (🟢 erken / 🟡 orta / 🔴 geç) projenin yaşına, büyüklüğüne, tur aşamasına ve haberlerde konuşulmasına göre; erken dönem daha büyük pay ama daha çok risk demek. Projeyi kendin doğrula; sahte airdrop sitelerine ve cüzdan bağlatan bağlantılara dikkat.</p>`; }
 document.addEventListener("click", async e => { const b = e.target.closest("[data-rdf],[data-rdre],[data-rdmore],[data-rdres],[data-rdcy],[data-rdteam]"); if (!b || !$("#radarBox")?.contains(b)) return;
   if (b.dataset.rdteam) { e.preventDefault(); const i = [...early(), ...items()].find(x => x.id === b.dataset.rdteam); if (i && RS.team !== i.id) team(i); return; }
   if (b.dataset.rdres || b.dataset.rdcy) { e.preventDefault(); const id = b.dataset.rdres || b.dataset.rdcy, i = [...early(), ...items()].find(x => x.id === id); if (!i) return;

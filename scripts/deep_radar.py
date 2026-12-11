@@ -324,7 +324,11 @@ def early(st, news):
         elif age < 180:
             sc += 0.5
         elif age > 720:
-            sc -= 1.0
+            sc -= 2.0  # v393: eski projeler artık "erken" değil
+            why.append(f"{age / 365:.1f} yıllık proje")
+        elif age > 365:
+            sc -= 1.5
+            why.append(f"{age / 365:.1f} yıllık proje")
         if cat in HOTL:
             sc += 1.5 if cat != "Liquid Staking" else 0.5
         nc = sorted(set(g["chains"]) & NEWCH)
@@ -414,7 +418,7 @@ def early(st, news):
     for e in out[:80]:
         if e["key"] not in first:
             first[e["key"]] = NOW
-            if E.get("at") and e["sc"] >= 7:
+            if E.get("at") and e["sc"] >= 6:
                 newk.append(e["id"])
         e["seen"] = first[e["key"]]
     first = {k: v for k, v in first.items() if k in keep or NOW - v < 60 * 86400}
@@ -498,6 +502,25 @@ def mark(items, db):
             i["tw"] = h
 
 
+def stage(f):
+    """v393 dönem (radar.js stage ile aynı kural): erken / orta / geç."""
+    if f.get("k") == "erken":
+        a = f.get("age") if f.get("age") is not None else 400
+        ap = 0 if a < 60 else 1 if a < 180 else 2 if a < 365 else 3
+        sz = max(f.get("tvl") or 0, (f.get("v7") or 0) / 10)
+        sp = 0 if sz < 1e7 else 1 if sz < 1e8 else 2 if sz < 3e8 else 3
+        rz = sum((r.get("amt") or 0) for r in f.get("raises") or [])
+        s = (ap + sp) / 2 + (0.5 if rz >= 2e7 else 0) + (0.5 if any("haberlerde" in w for w in f.get("why") or []) else 0)
+    else:
+        t = ((f.get("round") or "") + " " + (f.get("title") or "")).lower()
+        if f.get("k") == "firsat":
+            s = 2.2 if re.search(r"tge|token generation|mainnet launch|airdrop (checker|snapshot|eligib|confirmed|claim)|season (2|two|3)", t) else 1.2 if re.search(r"points?|season|xp\b", t) else 0.3
+        else:
+            s = 0.3 if re.search(r"pre-seed|\bseed\b", t) else 1.2 if re.search(r"series a|strategic|private", t) else 2.2 if re.search(r"series [b-d]|growth", t) else 1
+        s += 0.8 if (f.get("amt") or 0) >= 1e8 else 0.4 if (f.get("amt") or 0) >= 3e7 else 0
+    return "erken" if s < 1 else "orta" if s < 2 else "geç"
+
+
 def main():
     st = load("radar.json", {})
     items = st.get("items", [])
@@ -561,7 +584,7 @@ def main():
         for f in L[:3]:
             a = f" · {f['amt'] / 1e6:.0f} Mn $" if f.get("amt") else ""
             what = {"tur": "Yeni yatırım turu", "erken": "Erken sinyal (tokensiz, büyüyor)", "tge": "Radardaki proje TGE yaptı"}.get(f["k"], "Airdrop fırsatı")
-            body = f"{f['name']}{' · ' + f['cat'] if f['k'] == 'erken' else ''}{a}{' · ' + f['round'] if f['round'] else ''} · airdrop adayı puanı {f['sc']}/10" + (f" · {', '.join(f['why'][:3])}" if f["why"] else "")
+            body = f"{f['name']}{' · ' + stage(f) + ' dönem' if f['k'] != 'tge' else ''}{' · ' + f['cat'] if f['k'] == 'erken' else ''}{a}{' · ' + f['round'] if f['round'] else ''} · airdrop adayı puanı {f['sc']}/10" + (f" · {', '.join(f['why'][:3])}" if f["why"] else "")
             if not topic or os.environ.get("CYRA_DRY"):
                 print("radar: (kuru) bildirim atlandı")
                 continue
@@ -573,6 +596,10 @@ def main():
             except Exception as e:  # noqa
                 print("radar: bildirim hatası", type(e).__name__)
         pend = []
+    for e in E.get("list", []):
+        e["stg"] = stage({**e, "k": "erken"})
+    for i in items:
+        i["stg"] = stage(i)
     out = {"items": items, "early": E, "seen": seen, "pend": pend[-20:], "src": {"rss": ok, "rssAll": len(FEEDS), "x": xok, "xAll": len(XACC)}}
     old = {k: st.get(k) for k in out}
     if old != out:

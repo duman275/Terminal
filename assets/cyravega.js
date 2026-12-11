@@ -49,7 +49,7 @@ function parse(q, n) { const c = coin(n); n = n + " " + String(q || "").toLocale
   if (/gece nobet|gece izle|geceleri izle|gece bekle|gece gozcu/.test(n)) return { k: "gece" };
   if (/(sabah|gunluk) rapor|her sabah/.test(n)) { const h = /(\d{1,2})[:.]?(\d{2})?/.test(n) ? +n.match(/(\d{1,2})[:.]?(\d{2})?/)[1] : 9; return { k: "rapor", h: Math.min(23, Math.max(0, h)) }; }
   if (/listele|yeni coin|yeni hisse|listing/.test(n)) return { k: "liste" };
-  if (/radar|airdrop aday|erken sinyal|yeni proje|tokensiz|tge yapmam/.test(n)) return { k: "radar", sc: +(n.match(/(\d+)\s*puan/)?.[1] || 7) };
+  if (/radar|airdrop aday|erken sinyal|yeni proje|tokensiz|tge yapmam/.test(n)) return { k: "radar", sc: +(n.match(/(\d+)\s*puan/)?.[1] || 6) };
   if (/takvim|makro olay|fed toplanti|veri aciklama|ekonomik takvim/.test(n)) return { k: "takvim" };
   if (/pozisyon|stopum|likidasyon/.test(n) && /(izle|gozcu|takip|gozet)/.test(n)) return { k: "poz" };
   if (/(piyasayi|piyasa) (tara|izle)|tarama|buyuk hareket|ne ucarsa|pump/.test(n)) return { k: "tara", pct: pctOf(n) || 12 };
@@ -86,7 +86,7 @@ async function check() { V.chkAt = Date.now(); if (!V.tasks.length) return; cons
       /* v392: tokensiz (TGE yapmamış) haber adayları ve radardaki projenin TGE'si de */
       const N = (r?.items || []).filter(x => !x.tok && (x.k === "firsat" ? x.sc >= 5 : x.sc >= Math.min(t.sc, 6)) && now / 1e3 - x.t < 3 * 86400 && !V.seen["rn:" + x.id]);
       const T = (r?.early?.tge || []).filter(x => !V.seen["rt:" + x.key]);
-      if (V.radarInit && V.radarInit2) { const m = [L.length ? "Yeni erken sinyal (tokensiz): " + L.slice(0, 3).map(x => `${x.name} (puan ${x.sc})`).join(", ") : "", N.length ? "Tokensiz airdrop adayı: " + N.slice(0, 3).map(x => `${x.name} (${x.k === "firsat" ? "testnet/puan" : "yatırım turu"}, puan ${x.sc})`).join(", ") : "", T.length ? "TGE yaptı: " + T.slice(0, 3).map(x => `${x.name}${x.sym ? " ($" + x.sym + ")" : ""}`).join(", ") + " · airdrop hakkını kontrol et" : ""].filter(Boolean); if (m.length) fire(t, m.join(" · ") + "."); }
+      if (V.radarInit && V.radarInit2) { const m = [L.length ? "Yeni erken sinyal (tokensiz): " + L.slice(0, 3).map(x => `${x.name} (${x.stg || "?"} dönem, puan ${x.sc})`).join(", ") : "", N.length ? "Tokensiz airdrop adayı: " + N.slice(0, 3).map(x => `${x.name} (${x.k === "firsat" ? "testnet/puan" : "yatırım turu"}, ${x.stg || "?"} dönem, puan ${x.sc})`).join(", ") : "", T.length ? "TGE yaptı: " + T.slice(0, 3).map(x => `${x.name}${x.sym ? " ($" + x.sym + ")" : ""}`).join(", ") + " · airdrop hakkını kontrol et" : ""].filter(Boolean); if (m.length) fire(t, m.join(" · ") + "."); }
       L.forEach(x => V.seen["rd:" + x.key] = now); N.forEach(x => V.seen["rn:" + x.id] = now); T.forEach(x => V.seen["rt:" + x.key] = now); V.radarInit = V.radarInit2 = 1; K.save(); }
     if (t.k === "takvim") { const E = (PA.M?.intel?.events || []).filter(e => e.date); const td = window.trIso().slice(0, 10), tm = window.trIso(now + 864e5).slice(0, 10); const up = E.filter(e => (e.date === td || e.date === tm) && !V.seen["ev:" + e.date + e.title]); if (up.length) { up.forEach(e => V.seen["ev:" + e.date + e.title] = now); fire(t, up.slice(0, 3).map(e => `${e.date === td ? "Bugün" : "Yarın"}: ${e.title}`).join(" · ")); } }
     if (t.k === "rapor") { const d = window.trIso().slice(0, 10), h = +window.trIso().slice(11, 13); if (h >= t.h && V.rep !== d) { V.rep = d; K.save(); fire(t, await report(), false, "rapor"); } }
@@ -130,7 +130,7 @@ const akey = t => t.k === "tr" ? "tr:" + t.id : t.k === "mv" || t.k === "fd" || 
 const gone = t => { if (t.by === "Cyra") { V.gone = V.gone || {}; V.gone[akey(t)] = Date.now(); for (const [k2, v] of Object.entries(V.gone)) if (Date.now() - v > 3 * 864e5) delete V.gone[k2]; } };
 const canGive = t => !(V.off || {})[akey(t)] && !(V.off || {})[/^(tr|mv|fd|rsi|nw)$/.test(t.k) ? "_" : t.k] && Date.now() - ((V.gone || {})[akey(t)] || 0) > 864e5;
 async function cyraAssigns() { const now = Date.now(); if (now - (V.auto || 0) < 6 * 36e5) return; V.auto = now; const off = V.off || {};
-  const def = [{ k: "gece" }, { k: "fg", op: "<", v: 20 }, { k: "liste" }, { k: "radar", sc: 7 }, { k: "takvim" }, { k: "rapor", h: 9 }, { k: "tara", pct: 12 }, { k: "poz" }];
+  const def = [{ k: "gece" }, { k: "fg", op: "<", v: 20 }, { k: "liste" }, { k: "radar", sc: 6 }, { k: "takvim" }, { k: "rapor", h: 9 }, { k: "tara", pct: 12 }, { k: "poz" }];
   let given = 0; const give = t => { if (canGive(t) && add(t, "Cyra")) given++; };
   for (const t of def) if (!V.tasks.some(x => x.k === t.k)) give(t);
   try { const d = await PA.cyraTrend?.load?.(); for (const th of (d?.themes || []).filter(x => x.mom >= 2 && x.c24 >= 3).sort((a, b) => b.mom - a.mom).slice(0, 2)) if (!V.tasks.some(t => t.k === "tr" && t.id === th.id)) give({ k: "tr", id: th.id, lab: th.name, exp: now + 3 * 864e5 }); } catch { }

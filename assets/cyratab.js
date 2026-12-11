@@ -69,42 +69,57 @@ function drawChat(force) { const box = $("#cytChat"); const k = K(); if (!box ||
   const l = k.st.msgs.at(-1); const sig = k.st.msgs.length + "|" + (l?.h || l?.t || "").length + "|" + (l?.fb || "");
   if (!force && sig === T.sig) return; T.sig = sig; const bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   box.innerHTML = chatHtml(); if (bottom || force) box.scrollTop = box.scrollHeight; }
+/* v372 düzen: sohbet öncelikli. Üstte küçük başlık + durum çipleri, altında bölmeler: Sohbet (varsayılan) · Yetenekler (aranabilir) · Hakkımda · Durum.
+   Geniş ekranda solda sohbet, sağda diğer bölme. Seçili bölme yalnızca cihazda (pa-cyt-v). */
+const QUICK = [["☀ Brifing", "brifing"], ["🌡 Piyasa havası", "piyasa havası"], ["💼 Pozisyonlarım", "pozisyonlarım"], ["₿ BTC", "btc fiyatı"], ["📰 Haberleri yorumla", "haberleri yorumla"],
+  ["🛡 Risk taraması", "risk taraması"], ["🔮 Tahminlerin", "tahminlerin"], ["🔔 Alarmlarım", "alarmlarım"], ["🪂 Airdrop adayları", "airdrop adayı projeler"], ["🌙 Akşam özeti", "akşam özeti"]];
+const VK = "pa-cyt-v"; T.v = (() => { try { return localStorage.getItem(VK) || "sohbet"; } catch { return "sohbet"; } })(); T.q = "";
+const wide = () => matchMedia("(min-width:900px)").matches;
+function chips() { const k = K(), s = k.st, cl = PA.claudeReady?.();
+  const c = (on, t, tip) => `<span class="cytchip${on ? " on" : ""}" title="${esc(tip)}">${t}</span>`;
+  return c(cl, cl ? "✦ Claude bağlı" : "✦ Claude yok", cl ? "Serbest sorular Claude'a gider" : "Ajanlar sekmesinde anahtar gir") + c(s.voice !== "kapali", s.voice === "kapali" ? "🔇 ses kapalı" : "🔊 ses açık", "Ayarlar → Cyra → Ses")
+    + c(s.nobet !== false, "🛡 nöbet", "Ani hareket ve önemli haber izleme") + c(!!s.wake, "👂 Hey Cyra", "Uyandırma sözü"); }
+function capsHtml() { const q = k2n(T.q);
+  const L = CAPS.map(([ic, t, d, ex], i) => [ic, t, d, ex, i]).filter(([, t, d, ex]) => !q || k2n(t + " " + d + " " + ex.join(" ")).includes(q));
+  return `<input id="cytCapQ" type="search" placeholder="Yetenek ara (ör. alarm, haber, ses)…" value="${esc(T.q)}" style="width:100%;font-size:16px;border-radius:12px;padding:8px 12px;margin-bottom:8px">
+    <div class="cytcaps">${L.length ? L.map(([ic, t, d, ex, i]) => `<div class="cytcap"><b>${ic} ${esc(t)}</b><div class="sub" style="margin:3px 0 6px">${esc(d)}</div>
+      <div class="cytex">${ex.map(x => `<button class="btn sm" data-cytq="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`).join("") : `<p class="sub">Eşleşen yetenek yok. Sohbete doğrudan yazabilirsin.</p>`}</div>
+    <p class="sub" style="margin:8px 0 0">Örneğe dokununca sohbette hemen çalışır. Tam liste için sohbette “neler yapabilirsin” de.</p>`; }
+const k2n = t => String(t || "").toLocaleLowerCase("tr").replace(/[ıi̇]/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function aboutHtml() { const k = K();
+  return `<div class="cytsec"><h3>Karakterim</h3><p style="margin:0 0 6px">Sıcakkanlı, esprili ve analitik bir arkadaş gibi konuşurum: verilere dayanırım ama kendi görüşümü de söylerim. Moralin bozuksa önce seni dinlerim. Dengeyi severim (terazi burcuyum, risk ile ödül arasında da).</p>
+    <ul style="margin:4px 0"><li>Adınla hitap ederim, ara sıra “canım”, “dostum” derim (istemezsen “bana canım deme”).</li><li>Sevdiğim renk turkuaz, sayım 1,618; sevmediğim şey likidasyon kırmızısı ve stopsuz pozisyon.</li><li>Hayalim: bir sabah brifinge “bugün her şey yeşil” diye başlamak.</li></ul>
+    <button class="btn sm" data-cytq="hikayeni anlat">Hikâyemi anlat</button></div>
+   <div class="cytsec"><h3>Neleri yapamam?</h3>${CANT.map(([a, b]) => `<details><summary><b>${esc(a)}</b></summary><div class="sub" style="margin:2px 0 6px">${esc(b)}</div></details>`).join("")}</div>
+   <div class="cytsec"><h3>Bilgilerin nerede duruyor?</h3><ul style="margin:4px 0"><li>Konuşmalar, hafıza, alarmlar, rutinler yalnızca <b>bu cihazda</b>; depoya, siteye ya da başkasına gitmez.</li>
+    <li>Ben ve bu sekme yalnızca senin cihazında görünürüz; uygulamayı yeni kuran biri görmez.</li><li>Claude'a soru yalnızca <b>senin anahtarınla</b> Anthropic'e gider.</li>
+    <li>Sesli okumada “Gizli kalsın” açıkken adın ve pozisyon cümlelerin dış ses servislerine gitmez.</li><li>Şifreli tam yedek (Ayarlar → Veri) beni de taşır; API anahtarları yedeğe girmez.</li></ul></div>`; }
+function paneHtml(v) { return v === "yetenek" ? capsHtml() : v === "hakkimda" ? aboutHtml() : v === "durum" ? `<div id="cytSt">${status()}</div><p class="sub" style="margin:8px 0 0"><a href="#" data-cytset>Ayarlar → Cyra</a>'dan değiştirebilirsin.</p>` : ""; }
+function chatCard() { return `<div class="card cytchat"><div id="cytChat"></div>
+    <div class="cytquick">${QUICK.map(([l, q]) => `<button class="btn sm" data-cytq="${esc(q)}">${esc(l)}</button>`).join("")}</div>
+    <form id="cytForm" class="cytform"><input id="cytIn" autocomplete="off" enterkeyhint="send" placeholder="Cyra'ya yaz ya da 🎤 ile konuş…">${SRok ? `<button class="btn" type="button" data-cytmic title="Sesli sor: dokun, söyle; yanıt sesli okunur" aria-label="Sesli sor">🎤</button><button class="btn" type="button" data-cythf title="Sesli sohbet (eller serbest): yanıtlayınca yeniden dinler; bitirmek için “tamam Cyra”" aria-label="Sesli sohbet">🎧</button>` : ""}<button class="btn pri" type="submit" aria-label="Gönder">➤</button></form>
+    <div class="sub" id="cytVs">${SRok ? "🎤 tek soru · 🎧 sesli sohbet (bitirmek için “tamam Cyra”). Mikrofon yalnızca dokununca açılır." : "Bu tarayıcı konuşma tanımayı desteklemiyor; yazarak konuşabilir, yanıtları 🔊 ile dinleyebilirsin."}</div></div>`; }
 function draw() { const el = $("#cyraTab"); if (!el) return; const k = K();
   if (!k) { el.innerHTML = `<div class="card"><p class="sub">Cyra bu cihazda kurulu değil.</p></div>`; return; }
-  const s = k.st, nm = s.name ? esc(s.name) : "";
-  el.innerHTML = `
-  <div class="card cythero" style="margin-bottom:12px"><div class="flex" style="gap:14px;align-items:center;justify-content:flex-start">
-    <img src="${esc(k.av())}" alt="Cyra" width="88" height="88" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid #22d3ee;flex:none">
-    <div style="min-width:0"><h2 style="margin:0">Cyra</h2>
-      <div class="sub">${k.ageY()} yaşında · terazi · İstanbul'da, Boğaz'a bakan bir veri merkezinde uyandı · Cybernetic'in Möbius şeridinde yaşayan ışık</div>
-      <div class="sub" style="margin-top:4px">${nm ? `${nm}, ` : ""}senin kişisel piyasa yardımcın ve yol arkadaşın. Sağ alttaki balon da burada da aynı Cyra, aynı konuşma.</div>
-      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-cytq="hikayeni anlat">Hikâyemi anlat</button><button class="btn sm" data-cytq="brifing">Brifing</button><button class="btn sm" data-cytgo="chat">Sohbete in ↓</button><button class="btn sm" data-cytset>⚙ Ayarlarım</button></div>
-    </div></div></div>
-  <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
-   <div class="card"><h3 style="margin-top:0">Karakterim</h3>
-    <p style="margin:0 0 6px">Sıcakkanlı, esprili ve analitik bir arkadaş gibi konuşurum: verilere dayanırım ama kendi görüşümü de söylerim. Moralin bozuksa önce seni dinlerim; sevindiğinde ben de sevinirim. Dengeyi severim (terazi burcuyum, risk ile ödül arasında da).</p>
-    <ul style="margin:4px 0"><li>Adınla hitap ederim, ara sıra “canım”, “dostum” derim (istemezsen “bana canım deme”).</li><li>Sevdiğim renk turkuaz, sayım 1,618; en sevmediğim şey likidasyon kırmızısı ve stopsuz pozisyon.</li>
-    <li>Boş zamanımda Kapalıçarşı'da altın fiyatlarına bakar, gece borsa akışlarını sayarım.</li><li>Hayalim: bir sabah brifinge “bugün her şey yeşil” diye başlamak.</li>
-    <li>Sabah brifingi, akşam özeti ve haftalık karneyle günün ritmini tutarım; konuştuklarımızı hatırlar, zamanla seni tanırım.</li></ul></div>
-   <div class="card"><h3 style="margin-top:0">Şu anki durumum</h3><div id="cytSt">${status()}</div><p class="sub" style="margin:6px 0 0">Hepsini <a href="#" data-cytset>Ayarlar → Cyra</a>'dan değiştirebilirsin.</p></div>
-  </div>
-  <div class="card" style="margin-top:12px"><h3 style="margin-top:0">Neler yapabilirim?</h3><p class="sub" style="margin:0 0 6px">Bir örneğe dokun, aşağıdaki sohbette hemen yapayım.</p>
-   ${CAPS.map(([ic, t, d, ex], i) => `<details class="cytcap"${T.open[i] ? " open" : ""} data-cyti="${i}" style="border-bottom:1px solid var(--line);padding:7px 0"><summary style="cursor:pointer"><b>${ic} ${esc(t)}</b></summary>
-     <div class="sub" style="margin:4px 0 6px">${esc(d)}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${ex.map(q => `<button class="btn sm" data-cytq="${esc(q)}">${esc(q)}</button>`).join("")}</div></details>`).join("")}</div>
-  <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px">
-   <div class="card"><h3 style="margin-top:0">Neleri yapamam?</h3>${CANT.map(([a, b]) => `<div style="padding:5px 0;border-bottom:1px dashed var(--line)"><b>${esc(a)}</b><div class="sub">${esc(b)}</div></div>`).join("")}</div>
-   <div class="card"><h3 style="margin-top:0">Bilgilerin nerede duruyor?</h3>
-    <ul style="margin:4px 0"><li>Konuşmalar, hafıza, alarmlar, rutinler, ses ayarları yalnızca <b>bu cihazda</b> (tarayıcının yerel kaydı). Depoya, siteye ya da başkasına gitmez.</li>
-    <li>Ben yalnızca senin cihazında görünürüm; uygulamayı yeni kuran biri beni ve bu sekmeyi görmez.</li>
-    <li>Claude'a soru gittiğinde yalnızca <b>senin kendi anahtarınla</b> Anthropic'e gider.</li><li>Sesli okumada “Gizli kalsın” açıkken adın ve pozisyon cümlelerin dış ses servislerine gönderilmez.</li>
-    <li>Şifreli tam yedek (Ayarlar → Veri) beni de taşır; API anahtarları yedeğe girmez.</li><li>Sunucu nöbeti yalnızca herkese açık piyasa verisi kullanır.</li></ul></div>
-  </div>
-  <div class="card" id="cytChatCard" style="margin-top:12px"><div class="flex"><h3 style="margin:0">Cyra ile konuş</h3><span class="sub">balonla aynı konuşma</span></div>
-   <div id="cytChat" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;min-height:220px;overflow-y:auto;padding:8px 2px;margin-top:6px;overscroll-behavior:contain"></div>
-   <form id="cytForm" class="flex" style="gap:6px;margin-top:8px"><input id="cytIn" autocomplete="off" placeholder="Cyra'ya yaz ya da 🎤 ile konuş…" style="flex:1;min-width:0;font-size:16px;border-radius:20px;padding:9px 14px">${SRok ? `<button class="btn" type="button" data-cytmic title="Sesli konuş: dokun, söyle; Cyra yanıtı sesli okur" aria-label="Sesli konuş">🎤</button><button class="btn" type="button" data-cythf title="Sesli sohbet (eller serbest): Cyra yanıtlayınca yeniden dinler; bitirmek için “tamam Cyra” de" aria-label="Sesli sohbet">🎧</button>` : ""}<button class="btn pri" type="submit" aria-label="Gönder">➤</button></form>
-   <div class="sub" id="cytVs" style="margin-top:6px">${SRok ? "🎤 tek soru sor, 🎧 sesli sohbeti başlat: sen konuşursun, Cyra yanıtı sesli okur ve yeniden dinler. Bitirmek için “tamam Cyra” de ya da ■'ye dokun. Mikrofon yalnızca sen dokununca açılır." : "Bu tarayıcı konuşma tanımayı desteklemiyor (Android'de Chrome önerilir); yazarak konuşabilirsin, yanıtları 🔊 ile dinleyebilirsin."}</div>
-  </div>`;
-  T.sig = ""; drawChat(true); }
+  const w = wide(); if (w && T.v === "sohbet") T.v = "yetenek";
+  const segs = [...(w ? [] : [["sohbet", "💬 Sohbet"]]), ["yetenek", "✨ Yetenekler"], ["hakkimda", "🙂 Hakkımda"], ["durum", "📊 Durum"]];
+  el.innerHTML = `<div class="cythead"><img src="${esc(k.av())}" alt="Cyra" width="48" height="48">
+      <div style="min-width:0;flex:1"><div class="flex" style="justify-content:flex-start;gap:6px"><b style="font-size:17px">Cyra</b><span class="sub">${k.ageY()} yaşında · terazi</span></div>
+        <div class="cytchips" id="cytChips">${chips()}</div></div>
+      <button class="btn sm" data-cytset title="Cyra ayarları" aria-label="Cyra ayarları">⚙</button></div>
+    <div class="seg cytseg">${segs.map(([v, l]) => `<button class="btn sm${T.v === v ? " pri" : ""}" data-cytv="${v}">${l}</button>`).join("")}</div>
+    <div class="cytgrid${w ? " w" : ""}">${w || T.v === "sohbet" ? chatCard() : ""}${T.v !== "sohbet" ? `<div class="card cytpane" id="cytPane">${paneHtml(T.v)}</div>` : ""}</div>`;
+  T.sig = ""; drawChat(true); micUi(); fit(); }
+/* sohbet kutusu ekrana sığsın: giriş satırı ilk bakışta görünür (yalnızca çizimde ve boyut değişince ölçülür) */
+function fit() { const c = $(".cytchat"); if (!c) return; const nav = $("#botNav"), nh = nav && nav.getClientRects().length && getComputedStyle(nav).display !== "none" ? nav.offsetHeight : 0;
+  const r = c.getBoundingClientRect(), top = r.top + scrollY; let h = Math.max(340, Math.min(900, innerHeight - top - nh - 14));
+  /* balon (yerinden oynatılmaz) sohbetin sağ altındaysa giriş satırı balonun üstünde biter */
+  const f = $("#cyra .cyfab"); if (f && f.getClientRects().length && !$("#cyra")?.classList.contains("cyoff")) { const fr = f.getBoundingClientRect(), bot = top + h;
+    if (fr.left < r.right && fr.right > r.left && fr.top + scrollY < bot && fr.bottom + scrollY > bot - 60) h = Math.max(300, fr.top + scrollY - top - 8); }
+  c.style.height = h + "px"; const pn = $(".cytgrid.w .cytpane"); if (pn) { pn.style.maxHeight = h + "px"; pn.style.overflowY = "auto"; } }
+setInterval(() => { if (PA.curTab?.() === "cyra" && !document.hidden && !$("#cytCapQ:focus")) { const p = JSON.stringify(K()?.st?.pos || 0); if (p !== T.pos) { T.pos = p; fit(); } } }, 1000);
+addEventListener("resize", () => { if (PA.curTab?.() !== "cyra") return; const w = wide(); if (w !== T.w) { T.w = w; draw(); } else fit(); });
+document.addEventListener("input", e => { if (e.target.id !== "cytCapQ") return; T.q = e.target.value; const box = $(".cytcaps"), tmp = document.createElement("div"); tmp.innerHTML = capsHtml(); const nb = tmp.querySelector(".cytcaps"); if (box && nb) box.replaceWith(nb); });
 function send(q, voice) { const k = K(); if (!k || !q) return; k.prime?.(q); k.add("u", q); const from = k.st.msgs.length, t0 = Date.now(); drawChat(true);
   const ph = setTimeout(() => { if (k.st.msgs.length === from) { k.st.msgs.push({ r: "a", h: `<span class="sub">bakıyorum…</span>`, ph: 1 }); drawChat(true); } }, 300);
   Promise.resolve(k.answer(q)).finally(() => { clearTimeout(ph); const i = k.st.msgs.findIndex(m => m.ph); if (i >= 0) k.st.msgs.splice(i, 1); Promise.resolve(k.after?.(from, t0)).catch(() => { }).finally(() => { if (voice) sayLast(from); }); drawChat(true); }); }
@@ -113,8 +128,8 @@ document.addEventListener("submit", e => { if (e.target.id !== "cytForm") return
 document.addEventListener("input", e => { if (e.target.id === "cytIn" && e.isTrusted) T.typed = true; });
 document.addEventListener("toggle", e => { const d = e.target; if (d.dataset?.cyti != null) T.open[d.dataset.cyti] = d.open; }, true);
 document.addEventListener("click", e => { const box = $("#cyraTab"); if (!box || !box.contains(e.target)) return; const k = K();
-  const q = e.target.closest("[data-cytq]"); if (q) { e.preventDefault(); send(q.dataset.cytq); $("#cytChatCard")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-  if (e.target.closest("[data-cytgo]")) { e.preventDefault(); $("#cytChatCard")?.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("#cytIn")?.focus(), 400); return; }
+  const sv = e.target.closest("[data-cytv]"); if (sv) { T.v = sv.dataset.cytv; try { localStorage.setItem(VK, T.v); } catch { } draw(); return; }
+  const q = e.target.closest("[data-cytq]"); if (q) { e.preventDefault(); if (!wide() && T.v !== "sohbet") { T.v = "sohbet"; try { localStorage.setItem(VK, T.v); } catch { } draw(); } send(q.dataset.cytq); return; }
   if (e.target.closest("[data-cytset]")) { e.preventDefault(); k?.goTab?.("ayar", "#cyraSet"); setTimeout(() => { const d = $("#cyraSet"); if (d) d.open = true; }, 500); return; }
   /* sohbetteki düğmeler (🔊 Dinle, Kopyala, 👍/👎, eylem ve kısayollar): balondakiyle aynı işler */
   const a = e.target.closest("[data-cya]"); if (a && k) { e.preventDefault(); const [kk, v] = a.dataset.cya.split(/:(.*)/s);
@@ -126,6 +141,6 @@ document.addEventListener("click", e => { const box = $("#cyraTab"); if (!box ||
 /* sohbet balondan da sürebilir: sekme açıkken değişiklikleri 400 ms'de bir yansıt (yalnızca değişince çizer) */
 let stT = 0;
 setInterval(() => { if (document.hidden || PA.curTab?.() !== "cyra") { const k = K(); if (k?.vt && k.HF?.on?.() && PA.curTab?.() !== "cyra") k.HF.toggle?.(k.vt); return; } drawChat(false); micUi();
-  if (Date.now() - stT > 5000) { stT = Date.now(); const b = $("#cytSt"); if (b) { const h = status(); if (b._h !== h) { b._h = h; b.innerHTML = h; } } } }, 400);
+  if (Date.now() - stT > 5000) { stT = Date.now(); const ch = $("#cytChips"); if (ch) { const h = chips(); if (ch._h !== h) { ch._h = h; ch.innerHTML = h; } } const b = $("#cytSt"); if (b) { const h = status(); if (b._h !== h) { b._h = h; b.innerHTML = h; } } } }, 400);
 PA.views.cyra = draw;
 })();

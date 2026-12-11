@@ -364,7 +364,7 @@ async function brief(force) {
   K.add("a", html + `<div class="cyrow">${K.act("Haberler", "go:haber")} ${K.act("Panel", "go:panel")}</div>`);
   briefBusy = false; if (st.autoSay || force) { const f = V.force; V.force = !!force || f; speak(parts); V.force = f; }
 }
-K.ACTS.brief = () => brief(); K.brief = brief;
+K.ACTS.brief = () => brief(); K.brief = brief; K.pushF = pushF; K.badge = badge;
 /* panel açılınca yeni gelişmeleri söyle */
 function showNew() { const U = unseen(); if (!U.length) return;
   if (U.some(f => f.k === "bulten")) return brief();

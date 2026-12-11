@@ -29,19 +29,21 @@ async function fc(l, force) { const k = key(l), c = C[k]; if (c && !force && Dat
   const d = await getJ(u); C[k] = { t: Date.now(), d }; return d; }
 const r0 = x => x == null || !isFinite(x) ? "—" : Math.round(x);
 const hh = s => String(s).slice(11, 16);
-function block(l, d, full) {
+/* v363: küçük pencere: yer başına tek başlık satırı + 6 saatlik dilim (3 sa arayla) + 5 gün tek satır */
+function block(l, d) {
   const cu = d.current || {}, [ic, tx] = wx(cu.weather_code), dy = d.daily || {}, hr = d.hourly || {};
   const now = Date.now(); let i0 = (hr.time || []).findIndex(t => Date.parse(t + ":00+03:00") >= now - 30 * 60e3); if (i0 < 0) i0 = 0;
-  const hrs = []; for (let i = i0; i < Math.min(i0 + 24, (hr.time || []).length); i += 3) hrs.push(`<div class="hvh"><span class="sub">${hh(hr.time[i])}</span><span>${wx(hr.weather_code[i])[0]}</span><b>${r0(hr.temperature_2m[i])}°</b><span class="sub">${hr.precipitation_probability?.[i] != null ? "%" + hr.precipitation_probability[i] : ""}</span></div>`);
-  const days = (dy.time || []).slice(0, full ? 7 : 5).map((t, i) => { const g = new Date(t + "T00:00:00Z").getUTCDay();
-    return `<div class="hvh"><span class="sub">${i === 0 ? "Bugün" : GUN[g]}</span><span>${wx(dy.weather_code[i])[0]}</span><b>${r0(dy.temperature_2m_max[i])}°</b><span class="sub">${r0(dy.temperature_2m_min[i])}° · %${r0(dy.precipitation_probability_max?.[i])}</span></div>`; }).join("");
-  return `<div class="hvl"><div class="hvtop"><span class="hvic">${ic}</span><div><b>${esc(l.n)}</b><div class="hvbig">${r0(cu.temperature_2m)}°C <span class="sub">${esc(tx)}</span></div>
-    <div class="sub">Hissedilen ${r0(cu.apparent_temperature)}° · nem %${r0(cu.relative_humidity_2m)} · rüzgâr ${r0(cu.wind_speed_10m)} km/sa${cu.precipitation > 0 ? ` · yağış ${cu.precipitation} mm` : ""}${dy.sunrise?.[0] ? ` · gün doğumu ${hh(dy.sunrise[0])}, batımı ${hh(dy.sunset[0])} TSİ` : ""}</div></div></div>
+  const hrs = []; for (let i = i0 + 3; i < Math.min(i0 + 19, (hr.time || []).length); i += 3) hrs.push(`<span class="hvh"><i>${hh(hr.time[i])}</i>${wx(hr.weather_code[i])[0]}<b>${r0(hr.temperature_2m[i])}°</b></span>`);
+  const days = (dy.time || []).slice(1, 6).map((t, k) => { const i = k + 1, g = new Date(t + "T00:00:00Z").getUTCDay();
+    return `<span class="hvh"><i>${GUN[g]}</i>${wx(dy.weather_code[i])[0]}<b>${r0(dy.temperature_2m_max[i])}°</b><i>${r0(dy.temperature_2m_min[i])}°</i></span>`; }).join("");
+  const pp = dy.precipitation_probability_max?.[0];
+  return `<div class="hvl"><div class="hvtop"><span class="hvic">${ic}</span><b class="hvbig">${r0(cu.temperature_2m)}°</b><div class="hvn"><b>${esc(l.n.split(",")[0])}</b><div class="sub">${esc(tx)} · ${r0(dy.temperature_2m_min?.[0])}/${r0(dy.temperature_2m_max?.[0])}°${pp != null ? ` · yağış %${r0(pp)}` : ""}</div></div></div>
     <div class="hvrow">${hrs.join("")}</div><div class="hvrow">${days}</div></div>`; }
 const CSS = `header .row #hvChip,#hvChip{width:auto;min-width:0;padding:0 9px;display:inline-flex;align-items:center;gap:4px;padding:4px 9px;font-size:14px;white-space:nowrap}#hvChip .hvci{font-size:16px;line-height:1}#hvChip b{font-weight:700}
-#hvPop{position:fixed;z-index:62;top:58px;right:10px;width:min(360px,calc(100vw - 20px));max-height:72vh;overflow:auto;padding:10px 12px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line,#8884);box-shadow:0 10px 30px #0005}
-#hvPop .hvhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}#hvPop .hvl{padding:6px 0;border-top:1px solid var(--line,#8884)}#hvPop .hvl:first-of-type{border-top:0}#hvPop .hvtop{display:flex;gap:10px;align-items:center}#hvPop .hvic{font-size:24px;line-height:1}
-#hvPop .hvbig{font-size:17px;font-weight:700}#hvPop .hvrow{display:flex;gap:5px;overflow-x:auto;padding:5px 0 2px;scrollbar-width:thin}#hvPop .hvh{flex:none;min-width:42px;display:flex;flex-direction:column;align-items:center;gap:0;font-size:11.5px;padding:3px 2px;border-radius:8px;background:var(--bg2,#8881)}`;
+#hvPop{position:fixed;z-index:62;top:54px;right:8px;width:min(290px,calc(100vw - 16px));max-height:60vh;overflow:auto;padding:8px 10px;border-radius:12px;background:var(--card,#fff);border:1px solid var(--line,#8884);box-shadow:0 8px 24px #0005;font-size:13px}
+#hvPop .hvhd{display:flex;justify-content:space-between;align-items:center;font-size:13px}#hvPop .hvhd .btn{padding:2px 8px;min-height:0}#hvPop .hvl{padding:5px 0;border-top:1px solid var(--line,#8884)}#hvPop .hvl:first-of-type{border-top:0}
+#hvPop .hvtop{display:flex;gap:7px;align-items:center}#hvPop .hvic{font-size:20px;line-height:1}#hvPop .hvbig{font-size:18px}#hvPop .hvn{min-width:0;line-height:1.25}#hvPop .hvn .sub{font-size:11.5px}
+#hvPop .hvrow{display:flex;gap:3px;padding-top:4px}#hvPop .hvh{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1.25;padding:2px 0;border-radius:6px;background:var(--bg2,#8881)}#hvPop .hvh i{font-style:normal;opacity:.7;font-size:10.5px}#hvPop .foot{font-size:10.5px;margin-top:3px}`;
 let css = false, open = false;
 const tsi = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(11, 16);
 /* v362: Panel kartı yerine üst çubukta küçük rozet (ilk yer: simge + sıcaklık); dokununca ayrıntı penceresi */
@@ -59,10 +61,10 @@ async function chip(force) {
 async function pop() {
   let p = document.getElementById("hvPop");
   if (!p) { p = document.createElement("div"); p.id = "hvPop"; p.setAttribute("role", "dialog"); p.addEventListener("click", e => e.stopPropagation()); document.body.appendChild(p);
-    p.innerHTML = `<div class="hvhd"><b>🌤️ Hava durumu</b><button type="button" class="btn sm" data-hvx>✕</button></div><div class="hvb sub">yükleniyor…</div>`;
+    p.innerHTML = `<div class="hvhd"><b>🌤️ Hava</b><button type="button" class="btn sm" data-hvx aria-label="Kapat">✕</button></div><div class="hvb sub">yükleniyor…</div>`;
     p.querySelector("[data-hvx]").addEventListener("click", () => toggle(false)); }
-  const out = []; for (const l of H.loc) { try { out.push(block(l, await fc(l), false)); } catch (e) { out.push(`<div class="hvl"><b>${esc(l.n)}</b> <span class="sub">alınamadı (${esc(e.message || "ağ")})</span></div>`); } }
-  const b = p.querySelector(".hvb"); if (b) b.outerHTML = `<div class="hvb">${out.join("")}<div class="sub">Open-Meteo · saatler Türkiye saati (TSİ) · ${tsi()} TSİ güncellendi</div></div>`; }
+  const out = []; for (const l of H.loc) { try { out.push(block(l, await fc(l))); } catch (e) { out.push(`<div class="hvl"><b>${esc(l.n)}</b> <span class="sub">alınamadı (${esc(e.message || "ağ")})</span></div>`); } }
+  const b = p.querySelector(".hvb"); if (b) b.outerHTML = `<div class="hvb">${out.join("")}<div class="sub foot">Open-Meteo · TSİ · ${tsi()}</div></div>`; }
 function toggle(v) { open = v ?? !open; if (open) pop(); else document.getElementById("hvPop")?.remove(); }
 document.addEventListener("click", () => { if (open) toggle(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && open) toggle(false); });

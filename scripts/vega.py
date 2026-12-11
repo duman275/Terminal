@@ -18,6 +18,11 @@ TR = timezone(timedelta(hours=3))
 UA = {"User-Agent": "Mozilla/5.0 (cybernetic-vega)"}
 
 
+PUBK = ("tara", "liste", "radar", "takvim", "fg", "gece", "rapor")   # herkese açık piyasa bilgisi: bildirimde ayrıntı olabilir
+PRIVMSG = {"px": "Fiyat seviyesi görevin tetiklendi.", "mv": "Sert hareket görevin tetiklendi.", "fd": "Fonlama görevin tetiklendi.",
+           "rsi": "Teknik (RSI) görevin tetiklendi.", "nw": "Haber görevin tetiklendi.", "tr": "Anlatı görevin tetiklendi."}
+
+
 def key():
     k = os.environ.get("OZEL_ANAHTAR", "").strip()
     return hashlib.sha256(b"quantico-ozel|" + k.encode()).digest() if k else None
@@ -265,7 +270,10 @@ def main():
         if not topic or os.environ.get("CYRA_DRY"):
             continue
         try:
-            payload = {"topic": topic, "title": "Vega (Cyra'nın gözcüsü)", "message": f["m"][:300], "tags": ["owl"], "priority": 4 if f["k"] in ("px", "mv") else 3, "click": (app + "#cyra") if app else ""}
+            # gizlilik: ntfy konusu herkese açık dosyada (data/notify.json) duruyor; kişisel görevlerin (seviye, coin,
+            # anahtar kelime) ayrıntısı bildirime yazılmaz, yalnızca şifreli data/vega.json günlüğünde kalır
+            msg = f["m"][:300] if f["k"] in PUBK else PRIVMSG.get(f["k"], "Görevlerinden biri tetiklendi.") + " Ayrıntı uygulamada (Cyra → Vega)."
+            payload = {"topic": topic, "title": "Vega (Cyra'nın gözcüsü)", "message": msg, "tags": ["owl"], "priority": 4 if f["k"] in ("px", "mv") else 3, "click": (app + "#cyra") if app else ""}
             get("https://ntfy.sh/", payload)
             sent += 1
         except Exception as e:  # noqa

@@ -57,6 +57,7 @@ const sayNorm = t => pronFix(String(t))
   .replace(/\$\s*(\d[\d.,]*\d|\d)/g, "$1 dolar").replace(/(\d[\d.,]*\s*(?:bin|milyon|milyar)?)\s*\$/g, "$1 dolar").replace(/\$/g, " dolar")
   .replace(/(^|[\s(])-(\d)/g, "$1eksi $2").replace(/\bbp\b/g, "baz puan").replace(/−/g, "eksi ").replace(/\bUTC\b/g, "UTC saatiyle").replace(/\bvs\.?\b/g, "ve benzeri")
   .replace(/\s*[·•|]\s*/g, ", ").replace(/\bF&G\b/g, "korku endeksi").replace(/&/g, " ve ").replace(/[()"]/g, ", ").replace(/\s+/g, " ").replace(/\s+([,.;])/g, "$1").replace(/,+/g, ",").replace(/,\s*([.;!?])/g, "$1").replace(/,\s*$/, "").trim();
+K.sayNorm = t => sayNorm(t);   /* v383: Vega da aynı telaffuzu kullanır */
 const chunks = (t, max) => { const out = []; for (const sen of sayNorm(t).split(/(?<=[.!?…])\s+/)) { let s = sen.trim(); if (!s) continue;
   while (s.length > max) { let i = s.lastIndexOf(", ", max); if (i < 40) i = s.lastIndexOf(" ", max); if (i < 20) i = max; out.push(s.slice(0, i + 1).trim()); s = s.slice(i + 1).trim(); }
   if (s) out.push(s); } return out; };

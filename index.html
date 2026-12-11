@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="382">
+<meta name="app-version" content="383">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -445,7 +445,12 @@ img.tlogo[src*="cyra-"]{border-radius:50%;object-fit:cover}
 #cytVs{flex:none;margin-top:5px;font-size:12px;min-height:16px}
 .cytpane h3{margin:0 0 6px}.cytsec{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}.cytsec:last-child{border:0;margin:0}
 .cytsec details{padding:3px 0}.cytsec summary{cursor:pointer}
-body.cytab-on #cyra .cypeek{display:none!important}.cytpimg.cytvega{float:right;margin:2px 0 8px 14px;width:min(150px,36vw)}.cytabout::after{content:"";display:block;clear:both}.cytpimg{float:left;width:min(190px,42vw);height:auto;aspect-ratio:1;border-radius:18px;object-fit:cover;margin:2px 14px 8px 0;box-shadow:0 0 0 3px color-mix(in srgb,#22d3ee 55%,transparent),0 8px 24px color-mix(in srgb,#22d3ee 25%,transparent)}.cytabout .cytid{grid-template-columns:repeat(2,minmax(0,1fr))}.cytabout .cytid>div{padding:4px 8px}.cytid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}.cytid>div{padding:6px 9px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:1px}
+body.cytab-on #cyra .cypeek{display:none!important}
+.cytsegi{width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:-4px;margin-right:4px}.cytvgh{display:flex;gap:10px;align-items:center}.cytvgh>img{width:56px;height:56px;border-radius:14px;flex:none;object-fit:cover;box-shadow:0 0 0 2px color-mix(in srgb,#22d3ee 55%,transparent)}
+.cytvst{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.cytvst span{font-size:11.5px;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--fg,#888) 8%,transparent);white-space:nowrap}
+.cytvgm{padding:6px 8px;margin:4px 0;border-radius:10px;background:color-mix(in srgb,#22d3ee 8%,transparent);font-size:13.5px;overflow-wrap:anywhere}.cytvgm img{max-width:100%}
+.cytvgu{padding:4px 8px;margin:4px 0 4px 18%;border-radius:10px;background:color-mix(in srgb,var(--fg,#888) 9%,transparent);font-size:13px;text-align:right}
+@media(max-width:760px){#cytVg{padding-bottom:76px}}.cytpimg.cytvega{float:right;margin:2px 0 8px 14px;width:min(150px,36vw)}.cytabout::after{content:"";display:block;clear:both}.cytpimg{float:left;width:min(190px,42vw);height:auto;aspect-ratio:1;border-radius:18px;object-fit:cover;margin:2px 14px 8px 0;box-shadow:0 0 0 3px color-mix(in srgb,#22d3ee 55%,transparent),0 8px 24px color-mix(in srgb,#22d3ee 25%,transparent)}.cytabout .cytid{grid-template-columns:repeat(2,minmax(0,1fr))}.cytabout .cytid>div{padding:4px 8px}.cytid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}.cytid>div{padding:6px 9px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:1px}
 .cytlv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:4px}.cytlv>div{padding:6px 9px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:1px}
 .cytcoins{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.cytsug{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}.cytsug>span{font-size:18px;flex:none}.cytsug .btn{flex:none}
 @media (max-width:760px){#t-cyra .tabhd{display:none}
@@ -810,7 +815,7 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 @media (prefers-reduced-motion:reduce){#cymus .cymeq i,#cymus .cymfab{animation:none!important}}
 @media (min-width:761px){#cymus{bottom:16px;left:auto;right:96px}}
 </style>
-<script src="assets/boot.js?v=382"></script>
+<script src="assets/boot.js?v=383"></script>
 </head>
 <body>
 <div class="wrap">
@@ -1496,70 +1501,70 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 </div>
 <div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
 <div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
-<script src="assets/core.js?v=382"></script>
-<script src="assets/translate.js?v=382"></script>
-<script src="assets/i18n.js?v=382"></script>
-<script src="assets/mode.js?v=382"></script>
-<script src="assets/ui.js?v=382"></script>
-<script src="assets/titlecase.js?v=382"></script>
-<script src="assets/coinicon.js?v=382"></script>
-<script src="assets/pfcharts.js?v=382"></script>
-<script src="assets/logic.js?v=382"></script>
-<script src="assets/views1.js?v=382"></script>
-<script src="assets/views2.js?v=382"></script>
-<script src="assets/live.js?v=382"></script>
-<script src="assets/flows.js?v=382"></script>
-<script src="assets/strategy.js?v=382"></script>
-<script src="assets/optlive.js?v=382"></script>
-<script src="assets/search.js?v=382"></script>
-<script src="assets/risex.js?v=382"></script>
-<script src="assets/aggtape.js?v=382"></script>
-<script src="assets/livemkt.js?v=382"></script>
-<script src="assets/livechart.js?v=382"></script>
-<script src="assets/social.js?v=382"></script>
-<script src="assets/agents.js?v=382"></script>
-<script src="assets/newsfeed.js?v=382"></script>
-<script src="assets/localagent.js?v=382"></script>
-<script src="assets/hltrade.js?v=382"></script>
-<script src="assets/hlaccount.js?v=382"></script>
-<script src="assets/hlhist.js?v=382"></script>
-<script src="assets/terminal.js?v=382"></script>
-<script src="assets/autobot.js?v=382"></script>
-<script src="assets/claudebot.js?v=382"></script>
-<script src="assets/quick.js?v=382"></script>
-<script src="assets/levels.js?v=382"></script>
-<script src="assets/asset.js?v=382"></script>
-<script src="assets/sondakika.js?v=382"></script>
-<script src="assets/bistlive.js?v=382"></script>
-<script src="assets/watch.js?v=382"></script>
-<script src="assets/ozel.js?v=382"></script>
-<script src="assets/livedata.js?v=382"></script>
-<script src="assets/ratios.js?v=382"></script>
-<script src="assets/app.js?v=382"></script>
-<script src="assets/backup.js?v=382"></script>
-<script src="assets/cyra.js?v=382"></script>
-<script src="assets/cyrabrief.js?v=382"></script>
-<script src="assets/cyraplus.js?v=382"></script>
-<script src="assets/cyramind.js?v=382"></script>
-<script src="assets/cyraagent.js?v=382"></script>
-<script src="assets/cyralive.js?v=382"></script>
-<script src="assets/cyraworld.js?v=382"></script>
-<script src="assets/cyrahava.js?v=382"></script>
-<script src="assets/cyracoin.js?v=382"></script>
-<script src="assets/cyratrend.js?v=382"></script>
-<script src="assets/cyrapf.js?v=382"></script>
-<script src="assets/cyramusic.js?v=382"></script>
-<script src="assets/cyraspot.js?v=382"></script>
-<script src="assets/cyraradio.js?v=382"></script>
-<script src="assets/cyrakafa.js?v=382"></script>
-<script src="assets/cyrabg.js?v=382"></script>
-<script src="assets/cyrasense.js?v=382"></script>
-<script src="assets/cyraoracle.js?v=382"></script>
-<script src="assets/cyramem.js?v=382"></script>
-<script src="assets/cyrapro.js?v=382"></script>
-<script src="assets/cyraplan.js?v=382"></script>
-<script src="assets/cyrasafe.js?v=382"></script>
-<script src="assets/cyravega.js?v=382"></script>
-<script src="assets/vegaagent.js?v=382"></script>
+<script src="assets/core.js?v=383"></script>
+<script src="assets/translate.js?v=383"></script>
+<script src="assets/i18n.js?v=383"></script>
+<script src="assets/mode.js?v=383"></script>
+<script src="assets/ui.js?v=383"></script>
+<script src="assets/titlecase.js?v=383"></script>
+<script src="assets/coinicon.js?v=383"></script>
+<script src="assets/pfcharts.js?v=383"></script>
+<script src="assets/logic.js?v=383"></script>
+<script src="assets/views1.js?v=383"></script>
+<script src="assets/views2.js?v=383"></script>
+<script src="assets/live.js?v=383"></script>
+<script src="assets/flows.js?v=383"></script>
+<script src="assets/strategy.js?v=383"></script>
+<script src="assets/optlive.js?v=383"></script>
+<script src="assets/search.js?v=383"></script>
+<script src="assets/risex.js?v=383"></script>
+<script src="assets/aggtape.js?v=383"></script>
+<script src="assets/livemkt.js?v=383"></script>
+<script src="assets/livechart.js?v=383"></script>
+<script src="assets/social.js?v=383"></script>
+<script src="assets/agents.js?v=383"></script>
+<script src="assets/newsfeed.js?v=383"></script>
+<script src="assets/localagent.js?v=383"></script>
+<script src="assets/hltrade.js?v=383"></script>
+<script src="assets/hlaccount.js?v=383"></script>
+<script src="assets/hlhist.js?v=383"></script>
+<script src="assets/terminal.js?v=383"></script>
+<script src="assets/autobot.js?v=383"></script>
+<script src="assets/claudebot.js?v=383"></script>
+<script src="assets/quick.js?v=383"></script>
+<script src="assets/levels.js?v=383"></script>
+<script src="assets/asset.js?v=383"></script>
+<script src="assets/sondakika.js?v=383"></script>
+<script src="assets/bistlive.js?v=383"></script>
+<script src="assets/watch.js?v=383"></script>
+<script src="assets/ozel.js?v=383"></script>
+<script src="assets/livedata.js?v=383"></script>
+<script src="assets/ratios.js?v=383"></script>
+<script src="assets/app.js?v=383"></script>
+<script src="assets/backup.js?v=383"></script>
+<script src="assets/cyra.js?v=383"></script>
+<script src="assets/cyrabrief.js?v=383"></script>
+<script src="assets/cyraplus.js?v=383"></script>
+<script src="assets/cyramind.js?v=383"></script>
+<script src="assets/cyraagent.js?v=383"></script>
+<script src="assets/cyralive.js?v=383"></script>
+<script src="assets/cyraworld.js?v=383"></script>
+<script src="assets/cyrahava.js?v=383"></script>
+<script src="assets/cyracoin.js?v=383"></script>
+<script src="assets/cyratrend.js?v=383"></script>
+<script src="assets/cyrapf.js?v=383"></script>
+<script src="assets/cyramusic.js?v=383"></script>
+<script src="assets/cyraspot.js?v=383"></script>
+<script src="assets/cyraradio.js?v=383"></script>
+<script src="assets/cyrakafa.js?v=383"></script>
+<script src="assets/cyrabg.js?v=383"></script>
+<script src="assets/cyrasense.js?v=383"></script>
+<script src="assets/cyraoracle.js?v=383"></script>
+<script src="assets/cyramem.js?v=383"></script>
+<script src="assets/cyrapro.js?v=383"></script>
+<script src="assets/cyraplan.js?v=383"></script>
+<script src="assets/cyrasafe.js?v=383"></script>
+<script src="assets/cyravega.js?v=383"></script>
+<script src="assets/vegaagent.js?v=383"></script>
 </body>
 </html>

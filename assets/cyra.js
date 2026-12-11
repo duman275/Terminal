@@ -20,6 +20,7 @@ PA.cyraArt = () => [{ src: new URL(AV, location.href).href, sizes: "192x192", ty
 /* sekme rehberi: ne işe yarar + arama kelimeleri */
 const TABS = {
   panel: ["Genel özet: oranlar (BTC.D, TOTAL), pozisyonların, tek tuşla işlem kartı, son dakika haberleri ve piyasa skoru.", "ana sayfa anasayfa ozet özet giris"],
+  cyra: ["Cyra sekmesi: karakterim, yeteneklerim (örnek komutlarla), yapamadıklarım, bilgilerinin nerede durduğu ve burada sohbet.", "cyra sekmesi yeteneklerin karakterin sinirlarin"],
   canli: ["Canlı fiyat şeridi, büyük işlem akışı (balina alım/satımları) ve izleme listen.", "canli akis piyasa izleme watchlist balina tape"],
   kars: ["En fazla 10 coini aynı grafikte yüzde değişimle karşılaştırır (1 gün…1 yıl).", "karsilastir kiyas karsilastirma"],
   sektor: ["Sektörler (yapay zekâ, RWA, L1, meme…), gelir/geri alım liderleri, ucuz değerleme listeleri.", "sektor sektorler kategori ai rwa meme gelir geri alim"],
@@ -185,7 +186,7 @@ async function answer(q, local) {
   let n = norm(q);
   /* "Cyra, …" / "hey Cyra …" diye seslenince adı at (Cyra kim, Cyra ayarları hariç) */
   const cz = n.match(/^(?:hey |selam )?cyra(?:\s*[:,]?\s+|$)(.*)$/);
-  if (cz && cz[1] && !/^(kim|kimsin|nedir|ayar|gorunum|balon)/.test(cz[1])) { n = cz[1]; q = q.replace(/^\s*(?:hey |selam )?cyra\s*[:,]?\s*/i, ""); }
+  if (cz && cz[1] && !/^(kim|kimsin|nedir|ayar|gorunum|balon|sekme)/.test(cz[1])) { n = cz[1]; q = q.replace(/^\s*(?:hey |selam )?cyra\s*[:,]?\s*/i, ""); }
   if (!n) return;
   for (const f of HOOKS) if (await f(q, n, local)) return;
   if (n === "cyipucu") return PA.claudeReady?.() ? add("a", `Sorunu <b>claude</b> ile başlatarak yaz (ör. <i>claude likidasyon nedir</i>) ya da üstteki <b>✦ Claude</b> düğmesini aç: o zaman her sorun doğrudan Claude'a gider.`) : noKey();
@@ -339,5 +340,5 @@ PA.cyraHitap = (e = x => x) => { const n = st.name ? e(st.name) : "";
   const opt = n ? [n, n, n, "sevgili " + n, "canım", "canım " + n, "dostum", n + " " + "canım"] : ["", "", "canım", "dostum", ""];
   let h = opt[Math.floor(Math.random() * opt.length)]; if (h && h === lastHit) h = n; lastHit = h; return h ? ", " + h : ""; };
 PA.cyra = { open: () => open(true), ask: q => { open(true); add("u", q); answer(q); },
-  k: { clOff, clFail, st, save, add, answer, open, root, pan, inp, TABS, cur, STORY, ageY, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr, findTab, coinOf, LAST: null } };
+  k: { clOff, clFail, st, save, add, answer, bubble, hello, av: () => AV, open, root, pan, inp, TABS, cur, STORY, ageY, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr, findTab, coinOf, LAST: null } };
 })();

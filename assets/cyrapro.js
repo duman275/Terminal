@@ -147,7 +147,9 @@ function parseRt(q) {
 async function runRt(r, why) {
   K.muteTill = Date.now() + 25e3;   /* rutin kendiliğinden konuşmaz (müziği kesmesin); okumak istersen 🔊 */
   K.add("a", `⏰ <b>Rutin</b> (${why}): ${r.cmds.map(esc).join(" → ")}`);
-  for (const c of r.cmds) { try { await withT(Promise.resolve(K.answer(c)), 20000); } catch { } await sleep(400); }
+  /* v370: rutin kullanıcının açık sekmesini değiştirmez ("pozisyonlarım" Panel'e atıyordu; uygulama hangi sekmede açılırsa açılsın Panel'e geçiliyordu) */
+  const go0 = PA.go; PA.go = () => { };
+  try { for (const c of r.cmds) { try { await withT(Promise.resolve(K.answer(c)), 20000); } catch { } await sleep(400); } } finally { if (PA.go !== go0) PA.go = go0; }
   K.muteTill = Date.now() + 1500;
   if (!K.isOpen()) try { K.root.classList.add("cyring"); setTimeout(() => K.root.classList.remove("cyring"), 9000); } catch { } }
 const rtList = () => P.rt.length ? P.rt.map((r, i) => `${i + 1}. <b>${r.when === "open" ? "Açılışta" : "Her gün " + r.when}</b>: ${r.cmds.map(esc).join(" → ")} ${act("Sil", "rtdel:" + i)} ${act("Şimdi çalıştır", "rtrun:" + i)}`).join("<br>") : "Henüz rutinin yok.";

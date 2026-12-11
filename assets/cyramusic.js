@@ -46,7 +46,6 @@ function box() { let b = document.getElementById("cymus"); if (b) return b;
     <button type="button" class="btn sm" data-cym="pp" title="Duraklat / devam" aria-label="Duraklat / devam">${ICON_P}</button>
     <button type="button" class="btn sm" data-cym="next" title="Sonraki" aria-label="Sonraki">⏭</button>
     <button type="button" class="btn sm" data-cym="add" title="Oynatma listesine ekle" aria-label="Oynatma listesine ekle">＋</button>
-    <button type="button" class="btn sm" data-cym="vid" title="Klibi göster / gizle" aria-label="Klibi göster / gizle">🎬</button>
     <button type="button" class="btn sm" data-cym="min" title="Alta al" aria-label="Alta al">▾</button>
     <button type="button" class="btn sm" data-cym="close" title="Kapat" aria-label="Müziği kapat">✕</button></div>
     <div class="cymv"></div><div class="cyml"></div>`;
@@ -55,7 +54,7 @@ function box() { let b = document.getElementById("cymus"); if (b) return b;
     if (a === "close") stop(); else if (a === "next") next(); else if (a === "pp") toggle(); else if (a === "add") { const r = plAdd(M.cur); PA.toast?.(r ? "Oynatma listesine eklendi" : "Zaten listede"); }
     else if (a === "vid") view(st.musView === "video" ? "bar" : "video"); else if (a === "min") view("mini"); else if (a === "up") view(M.lastView || "bar"); });
   return b; }
-function view(v) { const b = box(); if (v === "video" && M.cur?.k === "f") v = "bar"; b.classList.remove("cymv-bar", "cymv-video", "cymv-mini"); b.classList.add("cymv-" + v);
+function view(v) { const b = box(); if (v === "video") v = "bar"; /* v347: klip gösterilmez (kullanıcı isteği) */ b.classList.remove("cymv-bar", "cymv-video", "cymv-mini"); b.classList.add("cymv-" + v);
   if (v !== "mini") { M.lastView = v; st.musView = v; K.save(); } else M.lastView = st.musView || "bar"; }
 /* YouTube çerçevesine komut ve olay dinleme (enablejsapi=1; ayrı betik yüklenmez) */
 const YTO = "https://www.youtube-nocookie.com";
@@ -81,16 +80,15 @@ function extUrl(ids, tgt = OUT()) {
   ids = ids.filter(x => /^[\w-]{11}$/.test(x)).slice(0, 50); if (!ids.length) return null;
   const one = ids.length === 1, mus = tgt === "music" && one;
   const web = mus ? `https://music.youtube.com/watch?v=${ids[0]}` : one ? `https://www.youtube.com/watch?v=${ids[0]}` : `https://www.youtube.com/watch_videos?video_ids=${ids.join(",")}`;
-  if (!AND) return { web, href: web };
-  const u = new URL(web), pkg = mus ? "com.google.android.apps.youtube.music" : "com.google.android.youtube";
-  return { web, href: `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${enc(web)};end` }; }
+  return { web, href: web }; }
 const appName = (n = 1) => OUT() === "music" && n === 1 ? "YouTube Music" : "YouTube";
-const extBtn = (x, n = 1) => x ? `<a class="btn sm cyact" href="${esc(x.href)}" target="${AND ? "_self" : "_blank"}" rel="noopener">▶ ${appName(n)} uygulamasında çal</a>` : "";
+const extBtn = (x, n = 1) => x ? `<a class="btn sm cyact" href="${esc(x.href)}" target="_blank" rel="noopener">▶ ${appName(n)} uygulamasında çal</a>` : "";
 function openExt(ids, t) {
   const x = extUrl(ids); if (!x) return null; M.ext = { x, n: ids.length, t }; K.quietAt = Date.now();
   if (M.playing) stop();
-  /* dokunuştan hemen sonra açılabilir; tarayıcı engellerse mesajdaki düğme açar */
-  try { if (AND) location.href = x.href; else window.open(x.href, "_blank", "noopener"); } catch { }
+  /* v347: Cybernetic'in kendi penceresi asla YouTube'a gitmez (eskiden uygulama açılamayınca YouTube Music sitesi pencereyi kaplıyordu).
+     Yalnızca yeni pencere/uygulama: dokunuş süresi geçmişse tarayıcı engeller, o zaman mesajdaki düğme açar. */
+  try { if (navigator.userActivation?.isActive !== false) window.open(x.href, "_blank", "noopener"); } catch { }
   return x; }
 async function playItem(it) {
   if (!it) return false;
@@ -105,7 +103,7 @@ async function playItem(it) {
     const a = audio(); if (M.url) URL.revokeObjectURL(M.url); M.url = URL.createObjectURL(blob); a.src = M.url; a.play().catch(() => { M.paused = true; setPP(); });
   } else {
     if (M.au && !M.au.paused) M.au.pause();
-    view(st.musView === "video" ? "video" : "bar");
+    view(st.musView === "mini" ? "mini" : "bar");
     b.querySelector(".cymv").innerHTML = `<iframe src="${YTO}/embed/${it.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${enc(location.origin)}" title="${esc(it.t || M.q)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="eager"></iframe>`;
     /* olayları dinlemek için çerçeveye kayıt mesajı (biten şarkıdan sonra listede sıradakine geçmek için) */
     const f = ifr(); f?.addEventListener("load", () => { for (const ms of [300, 1500, 4000]) setTimeout(() => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), YTO); } catch { } }, ms); }, { once: true });
@@ -185,12 +183,16 @@ async function handle(q) {
   const r = await open(s);
   if (!r) return true;
   if (!r.ok) { K.add("a", `Şarkıyı uygulamanın içinden bulamadım${nm()} (arama servislerine şu an ulaşamadım). Buradan tek dokunuşla açabilirsin:<br>${links(s)}`); return true; }
-  if (ext()) { K.add("a", `🎵 Buldum${nm()}: <b>${esc(r.title || s)}</b>. ${appName()} uygulamasında açıyorum; Premium üyeliğinle reklamsız ve ekran kapalıyken de çalar. Açılmadıysa: ${extBtn(M.ext?.x)}${r.others.length ? `<br><span class="sub">Yanlış şarkıysa “sonraki şarkı” de: ${r.others.map(esc).join(" · ")}</span>` : ""}`); return true; }
-  K.add("a", `🎵 Açtım${nm()}: <b>${esc(r.title || s)}</b>. Yalnızca sesi çalıyorum; altta küçük müzik çubuğu var (⏸ duraklat, ⏭ sonraki, ＋ listeye ekle, 🎬 klip, ▾ alta al). Ses gelmezse 🎬 ile klibi açıp ▶'ye dokun.${r.others.length ? `<br><span class="sub">Yanlış şarkıysa ⏭ ile sıradaki sonuca geç: ${r.others.map(esc).join(" · ")}</span>` : ""}`);
+  if (ext()) { K.add("a", `🎵 Buldum${nm()}: <b>${esc(r.title || s)}</b>. ${appName()} uygulamasında açıyorum; Premium üyeliğinle reklamsız ve ekran kapalıyken de çalar. Açılınca geri tuşuyla Cybernetic'e dön; müzik arkada çalmaya devam eder (YouTube Music'te üstteki “Şarkı” seçiliyse klip değil yalnızca ses). Açılmadıysa: ${extBtn(M.ext?.x)}${r.others.length ? `<br><span class="sub">Yanlış şarkıysa “sonraki şarkı” de: ${r.others.map(esc).join(" · ")}</span>` : ""}`); return true; }
+  K.add("a", `🎵 Açtım${nm()}: <b>${esc(r.title || s)}</b>. Yalnızca sesi çalıyorum; altta küçük müzik çubuğu var (⏸ duraklat, ⏭ sonraki, ＋ listeye ekle, ▾ alta al).${r.others.length ? `<br><span class="sub">Yanlış şarkıysa ⏭ ile sıradaki sonuca geç: ${r.others.map(esc).join(" · ")}</span>` : ""}`);
   return true; }
 const DL = /(indir|kaydet|cevrimdisi|internetsiz|offline)/;
 const looksAsset = q => { const w = String(q).replace(/\s*(listeme|listeye)\s+ekle.*$/i, "").replace(/['’](y?[ıiuü]|n[ıiuü]n)$/i, "").trim(); return /^[A-Z0-9:]{2,12}$/.test(w) || /^(btc|eth|sol|hype|xrp|doge|bnb|sui|avax|link|ada|ton|pepe|lit|spx|ena|aave|bitcoin|ethereum|solana|altın|altin)$/i.test(w); };
 K.HOOKS.unshift(async (q, n) => {
+  /* YouTube Music'in sana özel mixleri (dinleme geçmişinden): Cyra okuyamaz (YouTube bunlar için herkese açık API vermez), YouTube Music'te açar */
+  if (/\b(mix|mixler|mixlerim|mixlerimi|mixleri|miks|miksler|supermix|super mix)\b/.test(n) || /(bana ozel|benim icin) (muzik|sarki|liste)/.test(n)) {
+    const x = { href: "https://music.youtube.com/" }; try { if (navigator.userActivation?.isActive !== false) window.open(x.href, "_blank", "noopener"); } catch { }
+    K.add("a", `🎧 Sana özel mixlerin (“Senin için karıştırılanlar”, Supermix, Keşif mixi…) YouTube Music ana sayfasında${nm()}; dinleme geçmişinden YouTube hazırlıyor. Onları ben okuyamıyorum (YouTube bu listeler için dışarıya erişim vermiyor), ama YouTube Music'i açıyorum: istediğin mixe dokun, sonra geri tuşuyla Cybernetic'e dön; Premium'la reklamsız ve arkada çalar. Açılmadıysa: <a class="btn sm cyact" href="${x.href}" target="_blank" rel="noopener">▶ YouTube Music'i aç</a>`); return true; }
   /* oynatma listesi */
   const LST = /(oynatma listesi|oynatma listem|calma listesi|calma listem|listemi|listem\b|listeme|listeye|listeyi|listeden|sarki listesi|sarki listem)/;
   if (/^(karisik|rastgele|shuffle)( (cal|calsana|ac|oynat|baslat))?$/.test(n)) { if (!st.pl.length) { K.add("a", plHtml()); return true; } K.ACTS.mshuf(); return true; }
@@ -209,7 +211,7 @@ K.HOOKS.unshift(async (q, n) => {
   if (DL.test(n) && /(sarki|muzik|youtube|mp3)/.test(n)) { K.add("a", `YouTube'dan şarkı indirmek YouTube'un kurallarına ve telif hakkına aykırı, onu yapamam${nm()}. Yasal yol: telefonundaki kendi müzik dosyalarını oynatma listene ekle (cihazda kalır, internetsiz ve arka planda çalar) ya da YouTube Music Premium / Spotify'ın çevrimdışı indirmesi. ${act("📁 Dosyalarımdan ekle", "mfile:1")}`); return true; }
   if (/^(muzigi|sarkiyi|muzik|sarki|videoyu)\s*(durdur|kapat|sustur|bitir|kes)|^(muzigi |sarkiyi )?(durdur|kapat) (muzigi|sarkiyi)$|^(sus muzik|muzik yeter)/.test(n)) { if (!M.playing) { K.add("a", "Şu an çalan bir müzik yok."); return true; } stop(); K.add("a", "Müziği kapattım."); return true; }
   if (/^(muzigi|sarkiyi)?\s*(duraklat|beklet)|^(muzigi|sarkiyi) (devam ettir|surdur)|^(muzige|sarkiya) devam/.test(n)) { if (!M.playing) return false; const want = /(duraklat|beklet)/.test(n); if (want !== !!M.paused) toggle(); K.add("a", want ? "Duraklattım." : "Devam ediyor."); return true; }
-  if (/^(klibi|videoyu) (goster|ac)|^(klibi|videoyu) (gizle|kapat)|^(muzik calari|muzigi|oynaticiyi) (alta al|kucult|gizle)/.test(n)) { if (!M.playing) return false; if (/alta al|kucult|gizle$/.test(n) && /oynatici|muzik|muzigi/.test(n)) view("mini"); else view(/goster|ac/.test(n) ? "video" : "bar"); K.add("a", "Tamam."); return true; }
+  if (/^(klibi|videoyu) (goster|ac)|^(klibi|videoyu) (gizle|kapat)|^(muzik calari|muzigi|oynaticiyi) (alta al|kucult|gizle)/.test(n)) { if (!M.playing) return false; if (/alta al|kucult|gizle$/.test(n) && /oynatici|muzik|muzigi/.test(n)) view("mini"); else view("bar"); K.add("a", /goster|ac/.test(n) ? "Klip göstermiyorum, yalnızca sesi çalıyorum." : "Tamam."); return true; }
   if (/^(sonraki|baska|diger|siradaki) (sarki|sonuc|video|parca)|^(yanlis sarki|bu degil)|^(sonraki|gec|atla)$/.test(n)) { if (ext() && M.ext && M.list.length > 1) { next(); K.add("a", `Sıradaki sonucu ${appName()} uygulamasında açıyorum: <b>${esc(M.list[M.i]?.title || M.q)}</b>. Açılmadıysa: ${extBtn(M.ext?.x)}`); return true; }
     if (!M.playing) { K.add("a", `Şu an çalan bir şarkı yok${nm()}. “şarkı aç …” diye iste.`); return true; } if (next()) K.add("a", `Sıradakini açtım: <b>${esc(M.cur?.t || M.q)}</b>.`); else K.add("a", "Başka sonuç yok; şarkı adını biraz farklı yazabilir misin?"); return true; }
   if (M.wait && Date.now() - M.wait < 120e3 && /^(bosver|vazgec|iptal|gerek yok|hayir|yok|tesekkur|sagol|iyi geceler|tamam)/.test(n)) { M.wait = 0; K.add("a", "Tamam, açmıyorum."); return true; }

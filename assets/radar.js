@@ -171,7 +171,7 @@ function vSync() { try { const V = PA.cyraVega; if (!V?.add) return; for (const 
       try { localStorage.setItem("pa-radar-pjmem", R.pj.asOf); } catch { } } } } catch { } }
 const pjHtml = P => `<div class="sub mt"><b>Araştırma (${esc(R.pj.asOf)}):</b> ${esc(P.ozet)}</div>
   <div class="sub"><b>🤝 Destekçi:</b> ${esc(P.destek || "")}</div><div class="sub"><b>Zincir:</b> ${esc(P.zincir)} · <b>Durum:</b> ${esc(P.durum)}</div><div class="sub"><b>Token:</b> ${esc(P.token)}</div>
-  <div class="sub"><b>👥 Ekip:</b> ${(P.ekip || []).map(e => `${esc(e.ad)}${e.x ? ` (<a href="https://x.com/${esc(e.x)}" target="_blank" rel="noopener">@${esc(e.x)}</a>)` : ""} · ${esc(e.rol)}`).join(" · ") || "bulunamadı"}${P.ekipNot ? `<div>${esc(P.ekipNot)}</div>` : ""}</div>
+  <div class="sub"><b>👥 Ekip:</b> ${(P.ekip || []).map(e => `${esc(e.ad)}${e.x ? ` (<a href="https://x.com/${esc(e.x)}" target="_blank" rel="noopener">@${esc(e.x)}</a>)` : ` (<a href="https://x.com/search?q=${encodeURIComponent(e.ad + " " + P.n)}&f=user" target="_blank" rel="noopener">X'te ara</a>)`}${e.li ? ` · <a href="https://www.linkedin.com/in/${esc(e.li)}/" target="_blank" rel="noopener">LinkedIn</a>` : ""} · ${esc(e.rol)}`).join(" · ") || "bulunamadı"}${P.ekipNot ? `<div>${esc(P.ekipNot)}</div>` : ""}</div>
   <div class="sub"><b>💰 Yatırım:</b> ${esc(P.yatirim)}</div><div class="sub"><b>🎯 Program / kasma:</b> ${esc(P.program)}</div>
   <div class="sub"><b>⚠️ Riskler:</b><ul style="margin:2px 0;padding-left:18px">${P.risk.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>
   <div class="sub"><b>Vega izliyor:</b> ${esc(P.izle.join(", "))} · anahtar kelimeler: ${esc((P.kw || []).join(", "))}</div><div class="sub">Kaynaklar: ${esc(P.kaynak.join(", "))}</div>`;

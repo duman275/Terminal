@@ -196,14 +196,15 @@ setTimeout(pull, 25e3); setInterval(pull, 30 * 6e4);
    Gizlilik: "Dış ses servisine adımı ve pozisyonlarımı gönderme" (privSay) açıkken kişisel cümleler ElevenLabs'e gitmez, cihaz sesiyle okunur. */
 /* ekranda gösterilecek asıl yazılış: HTML ve emoji temizlenir, telaffuz değişikliği yapılmaz */
 const vDisp = t => String(t || "").replace(/<br\s*\/?>/g, ". ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"')
-  .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, " ").replace(/\s+/g, " ").replace(/\s+([.,!?…:;])/g, "$1").trim();
+  .replace(/[\p{Extended_Pictographic}\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0E}\u{FE0F}\u{200D}\u{20E3}]/gu, " ").replace(/\s+/g, " ").replace(/\s+([.,!?…:;])/g, "$1").trim();
 const vClean = t => { let x = String(t || "").replace(/<br\s*\/?>/g, ". ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
-  x = x.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, " ").replace(/\bhu-hu\b/gi, "hu hu");
+  x = x.replace(/[\p{Extended_Pictographic}\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0E}\u{FE0F}\u{200D}\u{20E3}]/gu, " ").replace(/\bhu-hu\b/gi, "hu hu");
   try { x = K.sayNorm ? K.sayNorm(x) : x.replace(/%/g, "yüzde ").replace(/\$/g, " dolar"); } catch { }
   return x.replace(/\s+/g, " ").trim(); };
 V.voice = V.voice || {}; const VV = V.voice; if (!VV.name) VV.name = "Liam"; if (VV.mode == null) VV.mode = "oto";
 /* v403: Vega'nın sesi Cyra'dan ayrı: derin ve sakin (baykuş) ton, biraz yavaş; cihazda Cyra'nınkinden farklı (tercihen erkek) Türkçe ses. Bir kez eski "genç" tonu çevrilir. */
 if (!VV.v2) { VV.v2 = 1; if (VV.pitch == null || VV.pitch >= 1.1) VV.pitch = 0.8; if (VV.rate == null) VV.rate = 0.94; }
+if (!VV.v3) { VV.v3 = 1; if (VV.pitch == null || VV.pitch === 0.8) VV.pitch = 0.62; if (VV.rate == null || VV.rate === 0.94) VV.rate = 0.9; }   /* v409: tek Türkçe sesli telefonda daha kalın, erkeksi */
 const elCfg = () => { try { return JSON.parse(localStorage.getItem("pa-eleven") || "{}") || {}; } catch { return {}; } };
 const vPriv = x => st.privSay !== false && (/pozisyon|likidasyon|kâr|zarar|portföy|bakiye|puan|cüzdan|\bnot/i.test(x) || (st.name && x.includes(st.name)));
 let vq = [], vAu = null, vGen = 0, vUrl = "";
@@ -216,7 +217,7 @@ function vBest() { const vs = speechSynthesis.getVoices().filter(v => /^tr/i.tes
   return vs.sort((a, b) => sc(b) - sc(a))[0] || null; }
 function vDevice(parts, g) { const vo = vBest(); const next = () => { if (g !== vGen) return; const sn = parts.shift(); VS.rest = parts; if (!sn) { VS.cur = ""; vmUi(); return; } VS.cur = sn; vmUi(); const u = new SpeechSynthesisUtterance(sn); u.lang = "tr-TR"; if (vo) u.voice = vo;
     const q = /\?\s*$/.test(sn), ex = /!\s*$/.test(sn), bad = /(düş|zarar|likidasyon|dikkat|uyarı|risk)/i.test(sn);
-    u.pitch = Math.min(1.3, (VV.pitch || 0.8) + (q ? 0.06 : 0) + (ex ? 0.04 : 0) - (bad ? 0.05 : 0)); u.rate = (VV.rate || 0.94) * (bad ? 0.95 : ex ? 1.04 : 1);
+    u.pitch = Math.min(1.3, (VV.pitch || 0.62) + (q ? 0.06 : 0) + (ex ? 0.04 : 0) - (bad ? 0.05 : 0)); u.rate = (VV.rate || 0.9) * (bad ? 0.95 : ex ? 1.04 : 1);
     u.onend = () => setTimeout(next, q || ex ? 220 : 140); u.onerror = () => { }; try { speechSynthesis.resume(); } catch { } speechSynthesis.speak(u); }; next(); }
 async function vElId(c) { try { const cyn = String(JSON.parse(localStorage.getItem("pa-eleven") || "{}").name || "Arabella").toLowerCase(); if (String(VV.name).toLowerCase() === cyn) { VV.name = "Liam"; VV.fid = null; K.save(); } } catch { }   /* Cyra'yla aynı ElevenLabs sesi olmasın */
   if (VV.vid) return VV.vid; if (VV.fid && VV.fname === VV.name) return VV.fid; const n = VV.name.toLowerCase();

@@ -45,7 +45,8 @@ const pronFix = t => { const up = st.pron && typeof st.pron === "object" ? st.pr
     .replace(PRX[1], (m, k) => up[k.toLocaleLowerCase("tr")] || up[k.toLowerCase()] || PRONCS[k])
     .replace(PRX[0], (m, k) => { const l = k.toLowerCase(), l2 = k.toLocaleLowerCase("tr"); return up[l2] || up[l] || PRON[l] || PRON[l2] || m; }); };
 /* sesli okuma için sembolleri Türkçe söyleyişe çevir */
-const sayNorm = t => pronFix(String(t))
+const EMO = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u{FE0E}\u{FE0F}\u{200D}\u{20E3}]/gu;   /* v409: emoji okunmaz */
+const sayNorm = t => pronFix(String(t).replace(EMO, " "))
   .replace(/\s*Kaynağı aç\s*/g, " ").replace(/\s+—\s+/g, ", ").replace(/(^|\s)(\d{1,2})\.\s+(?=\p{L})/gu, "$1$2, ")
   .replace(/([+−-]?)(\d[\d.,]*)\s*%/g, (m, sg, n) => (sg === "+" ? "artı " : sg ? "eksi " : "") + "yüzde " + n)
   .replace(/(\d)\s*sa\b/g, "$1 saat").replace(/(\d)\s*dk\b/g, "$1 dakika").replace(/(\d)\s*sn\b/g, "$1 saniye").replace(/\b24 sa\b/g, "24 saat")

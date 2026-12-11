@@ -222,7 +222,8 @@ async function answer(q, local) {
   if (PA.cyra.k.LAST && await PA.cyra.k.LAST(q, n, local)) return;
   if (PA.claudeReady?.() && !clOff()) return askClaude(q);
   { let sg = ""; try { sg = PA.cyra.k.SUGGEST ? await PA.cyra.k.SUGGEST(q, n) : ""; } catch { } if (sg) return add("a", `Tam emin olamadım${nmc()}; şunlardan birini mi demek istedin? ${sg}<br><span class="sub">Doğrusunu yazarsan bir dahakine öyle anlarım (“X dediğimde Y anla”).</span>`); }
-  add("a", `Bunu tam anlayamadım${nmc()}. Sohbet edebiliriz ya da şunları deneyebilirsin: <i>rehber</i>, <i>sol fiyatı</i>, <i>eth grafiği</i>, <i>borsa akışları</i>, <i>yedek</i>.<br>Ajanlar sekmesinde Claude anahtarı girersen serbest soruları da yanıtlarım. ${act("Aramada bak", "search:" + q)}`);
+  const clNote = PA.claudeReady?.() ? `Claude şu an kullanılamadığı için (kredi/sınır) serbest soruları anlamakta zorlanıyorum; Claude dönünce bunu da yanıtlarım.` : `Ajanlar sekmesinde Claude anahtarı girersen serbest soruları da yanıtlarım.`;
+  add("a", `Bunu tam anlayamadım${nmc()}. Sohbet edebiliriz ya da şunları deneyebilirsin: <i>rehber</i>, <i>neler yapabilirsin</i>, <i>sol fiyatı</i>, <i>borsa akışları</i>, <i>anlama hatalarım</i>.<br>${clNote} ${act("Aramada bak", "search:" + q)}`);
 }
 
 /* Claude'u doğrudan çağır: "claude …" ile başlayan soru ya da "Claude modu" açıkken her soru */

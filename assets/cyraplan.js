@@ -141,6 +141,26 @@ K.ACTS.optfix = v => {
   try { const m = st.mem = Array.isArray(st.mem) ? st.mem : []; m.push({ t: "Uygulama ayarı (Cyra yaptı): " + ({ junk: "önbellek temizlendi", anim: "canlı avatar kapatıldı", pro: "kendiliğinden yorum sınırı 3", sade: "Sade moda geçildi" }[v] || v), at: Date.now(), auto: 1 }); save(); } catch { } };
 K.ACTS.away = async () => { const r = await awayHtml(prevSeen && Date.now() - prevSeen > 36e5 ? prevSeen : Date.now() - 12 * 36e5); K.add("a", r ? r.html : "Son saatlerde sunucu günlüğünde kayda değer bir şey yok (ya da günlük henüz oluşmadı)."); };
 K.ACTS.did = () => didReport(); K.ACTS.opt = () => optimize(); K.ACTS.plan = () => showPlan();
+/* Cyra'nın kendi geliştirme önerileri (v366): gerçek durumdan çıkarılır */
+function ideas() { const o = []; let MD = {}; try { MD = JSON.parse(localStorage.getItem("pa-cyra-mind") || "{}"); } catch { }
+  const miss = (MD.miss || []).filter(m => Date.now() - m.t < 30 * 864e5);
+  if (miss.length) o.push(`Son 30 günde ${miss.length} cümleni anlayamadım ya da tahmin ettim (ör. ${miss.slice(-3).map(m => "“" + m.q.slice(0, 40) + "”").join(", ")}). Bu cümleleri kalıcı olarak öğrenmem gerekiyor.`);
+  if (PA.claudeReady?.() && K.clOff?.()) o.push("Claude kredim bitti ya da sınırda; serbest soruları anlamam için kredi gerekiyor.");
+  else if (!PA.claudeReady?.()) o.push("Claude anahtarı yok; karmaşık soruları anlamam için Ajanlar sekmesinden anahtar girilmeli.");
+  if ("Notification" in window && Notification.permission !== "granted") o.push("Bildirim izni yok; uygulama arka plandayken sana haber veremiyorum.");
+  if (!(st.hava?.loc || []).length) o.push("Hava durumu için kayıtlı yerin yok (“hava durumu <yer> ekle”).");
+  if (!(st.alerts || []).length) o.push("Kurulu fiyat alarmın yok; önemli seviyeleri söylersen izlerim.");
+  if (!(st.rt || st.pro?.rt || []).length) o.push("Rutin yok; örn. “rutin ekle: açılışta brifing” dersen her açılışta kendim yaparım.");
+  o.push("Uygulama kapalıyken yalnızca saatlik sunucu nöbetim çalışıyor; daha sık izleme telefonda uygulama açıkken mümkün.");
+  o.push("Sesli komutta telefonun yazıya dökmesi hisse kodlarını bozabiliyor; sık kullandığın kodları “X dediğimde Y anla” ile öğretebilirsin.");
+  return o; }
+function ownIdeas() { const I = ideas();
+  return `🛠️ <b>Kendimde gördüğüm eksikler ve geliştirme önerilerim</b>${nm()}:<br>${I.map((x, i) => `${i + 1}. ${esc(x)}`).join("<br>")}` +
+    (st.devq.length ? `<br><br>📝 <b>Senin not ettiğin istekler</b> (${st.devq.length}):<br>${st.devq.map((x, i) => `${i + 1}. ${esc(x.x)}`).join("<br>")}` : `<br><br><span class="sub">Yeni bir istek için “geliştirme isteği: …” yaz.</span>`) +
+    `<br><span class="sub">Kendi kodumu değiştiremem; “Kopyala” ile hepsini alıp Claude Code'a verirsen geliştirilir.</span><br>${act("Hepsini kopyala", "devall:1")} <button type="button" class="btn sm cyact" data-cyq="anlama hatalarım">Anlama hatalarım</button>`; }
+K.ACTS.devall = async () => { let MD = {}; try { MD = JSON.parse(localStorage.getItem("pa-cyra-mind") || "{}"); } catch { }
+  const t = "Cyra geliştirme notları:\n" + ideas().map((x, i) => `${i + 1}. ${x}`).join("\n") + (st.devq.length ? "\n\nKullanıcı istekleri:\n" + st.devq.map((x, i) => `${i + 1}. ${x.x}`).join("\n") : "") + ((MD.miss || []).length ? "\n\nAnlama hataları:\n" + MD.miss.slice(-40).map(m => `- "${m.q}" → ${m.k}`).join("\n") : "");
+  try { await navigator.clipboard.writeText(t); PA.toast?.("Kopyalandı"); } catch { K.add("a", `<pre class="sub" style="white-space:pre-wrap">${esc(t)}</pre>`); } };
 K.ACTS.devcp = async () => { const t = st.devq.map((x, i) => `${i + 1}. ${x.x}`).join("\n"); try { await navigator.clipboard.writeText(t); K.add("a", "Geliştirme isteklerini kopyaladım; Claude Code'a yapıştırabilirsin."); } catch { K.add("a", "Kopyalayamadım; listeyi elle seçebilirsin."); } };
 K.ACTS.devclr = () => { st.devq = []; save(); K.add("a", "Geliştirme istekleri listesini temizledim."); };
 
@@ -153,7 +173,8 @@ K.HOOKS.unshift(async (q, n) => {
   const dv = String(q).match(/^\s*(?:geliştirme|gelistirme|özellik|ozellik)\s+(?:isteği|istegi|önerisi|onerisi)\s*[:\-]\s*(.{4,500})$/i);
   if (dv) { st.devq.push({ t: Date.now(), x: dv[1].trim() }); save(); log("Geliştirme isteği not aldım");
     K.add("a", `📝 Not aldım (${st.devq.length}. istek). Uygulamanın kodunu ben değiştiremem; “geliştirme isteklerim” deyince listeyi kopyalayıp Claude Code'a verebilirsin.`); return true; }
-  if (/^(gelistirme isteklerim|ozellik isteklerim|gelistirme listesi)/.test(n)) { K.add("a", st.devq.length ? `📝 <b>Geliştirme isteklerin</b><br>${st.devq.map((x, i) => `${i + 1}. ${esc(x.x)} <span class="sub">${esc(trIso(x.t).slice(5, 10))}</span>`).join("<br>")}<br>${act("Kopyala", "devcp:1")} ${act("Listeyi temizle", "devclr:1")}` : "Henüz geliştirme isteği yok. “geliştirme isteği: …” diye yaz."); return true; }
+  if (/(gelistirme|ozellik|iyilestirme|yenilik) (isteklerin|istegin|onerilerin|onerin|fikirlerin|planin)|kendini nasil gelistir|neyi gelistirelim|ne(ler)? eksik|sende ne eksik|nasil daha iyi olursun|eksiklerin ne/.test(n)) { K.add("a", ownIdeas()); return true; }
+  if (/^(gelistirme isteklerim|ozellik isteklerim|gelistirme listesi|gelistirme istekleri\b)/.test(n)) { K.add("a", st.devq.length ? `📝 <b>Geliştirme isteklerin</b><br>${st.devq.map((x, i) => `${i + 1}. ${esc(x.x)} <span class="sub">${esc(trIso(x.t).slice(5, 10))}</span>`).join("<br>")}<br>${act("Kopyala", "devcp:1")} ${act("Listeyi temizle", "devclr:1")}` : "Henüz geliştirme isteği yok. “geliştirme isteği: …” diye yaz."); return true; }
   if (/(7 ?\/ ?24|uygulama kapaliyken|ben uyurken|kapaliyken de) .*(calis|takip|izle)|nobet(in)? nasil calisiyor/.test(n)) {
     const g = await gece(); K.add("a", `🌙 Uygulama açıkken her şeyi canlı izlerim. Uygulama kapalıyken telefon sayfayı durdurur; o zaman sunucudaki nöbetim devrede: <b>saatte bir</b> fiyatları, haberleri, korku endeksini tarıyor, sert hareketleri ve önemli haberleri günlüğe yazıyor, kendi tahminlerimi yapıp puanlıyor ve sabah/akşam özetini <b>ntfy</b> bildirimiyle gönderiyorum. Uygulamayı açınca “sen yokken” raporunu anlatırım.${g ? ` Son tur ${PA.ago(g.asOf)}.` : " (İlk tur bir sonraki saatlik çalışmada.)"}<br><span class="sub">Saniyelik izleme sunucuda yapılamaz (GitHub kuralları: en sık saatte bir). Kişisel verilerin (pozisyon, portföy) sunucuya gitmez; onları yalnızca uygulama açıkken izlerim.</span><br>${act("Çalışma planım", "plan:1")}`); return true; }
   return false; });

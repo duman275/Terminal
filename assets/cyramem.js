@@ -166,7 +166,7 @@ function selfTalk() { const last = (st.self || []).slice(-1)[0];
 const A0 = K.after; K.after = async (from, t0) => { try { post(from); } catch { } return A0?.(from, t0); };
 function post(from) { const u = st.msgs[from - 1]; if (!u || u.r !== "u") return; const n = norm(u.t || ""), R = st.msgs.slice(from).filter(m => m.r === "a" && !PROG.test(m.h || ""));
   const fail = R.some(r => /Bunu tam anlayamadım|Tam emin olamadım/.test(r.h || ""));
-  const guess = R.map(r => (r.h || "").match(/“([^”]{1,40})” (?:dediğini|diye anladım)/)).find(Boolean);
+  const guess = R.map(r => (r.h || "").match(/^<span class="sub">“([^”]{1,40})” dediğini/)).find(Boolean);
   if (fail || guess) { MD.miss.push({ q: String(u.t || "").slice(0, 200), k: fail ? "anlamadı" : "tahmin: " + strip(R[0].h).slice(0, 90), t: Date.now() }); MD.miss = MD.miss.slice(-200); saveMD(); }
   if (fail) { MD.lastFail = { q: u.t, t: Date.now() }; saveMD(); return; }
   if (MD.lastFail && Date.now() - MD.lastFail.t < 3 * 60e3 && norm(MD.lastFail.q) !== n && R.length && !/(ogren|dedigimde|deyince)/.test(n)) {

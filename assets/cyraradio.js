@@ -14,7 +14,9 @@ const act = (l, v) => `<button type="button" class="btn sm cyact" data-cya="${es
 const HOSTS = ["https://de1.api.radio-browser.info", "https://fi1.api.radio-browser.info", "https://de2.api.radio-browser.info"];
 const PRE = ["Kral FM", "Kral Pop", "Power FM", "Power Türk", "Virgin Radio", "Joy Türk", "Süper FM", "Metro FM", "Best FM", "Radyo Fenomen", "Number One", "Show Radyo", "Slow Türk", "TRT FM", "TRT Radyo 3", "TRT Türkü", "Radyo Eksen", "Açık Radyo", "Pal Station", "Radyo Seymen", "Alem FM", "Radyo D", "Kafa Radyo"];
 /* dizinde https yayını olmazsa yedek adres (istasyonun kendi yayın sunucusu; HLS) */
-const DIRECT = { "kafa radyo": [{ t: "Kafa Radyo", url: "https://moondigitaledge.radyotvonline.net/kafaradyo/playlist.m3u8", home: "https://www.kafaradyo.com", hls: true }] };
+const DIRECT = { "kafa radyo": [{ t: "Kafa Radyo", url: "https://moondigitaledge.radyotvonline.net/kafaradyo/playlist.m3u8", home: "https://www.kafaradyo.com", hls: true, fm: "Gaziantep FM 102.7" }] };
+/* v355: kullanıcı isteğiyle Kafa Radyo (Gaziantep 102.7 FM; Kafa Radyo'nun kendi duyurusu) favorilere bir kez eklenir */
+if (!st.rfavKafa) { st.rfavKafa = 1; const k = DIRECT["kafa radyo"][0]; if (!st.rfav.some(f => /kafa/i.test(f.t))) st.rfav.unshift({ t: k.t, url: k.url, home: k.home, fm: k.fm, hls: true }); K.save(); }
 const GEN = { pop: "pop", rock: "rock", caz: "jazz", jazz: "jazz", klasik: "classical", "klasik muzik": "classical", turku: "turkish folk", "halk muzigi": "turkish folk", arabesk: "arabesk", rap: "hip hop", "hip hop": "hip hop", hiphop: "hip hop", lounge: "lounge", chill: "chillout", slow: "slow", haber: "news", elektronik: "electronic", dans: "dance", "turk sanat": "turkish classical", "sanat muzigi": "turkish classical", "90lar": "90s", "80ler": "80s" };
 const canHls = (() => { try { return !!document.createElement("audio").canPlayType("application/vnd.apple.mpegurl"); } catch { return false; } })();
 const getJ = async (u, ms = 8000) => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
@@ -49,10 +51,10 @@ async function play(q, tag) {
   K.add("a", `📻 <b>${esc(l[0].t)}</b> çalıyor${nm()}. Cybernetic'in içinde çalar; arka plana alsan ya da ekranı kapatsan da sürer. Altta çubuk var (⏸ duraklat, ＋ favorilere ekle, ✕ kapat).${l.length > 1 ? `<br><span class="sub">Başka yayın: ${l.slice(1, 4).map((x, k) => act(x.t, "rpick:" + (k + 1))).join(" ")}</span>` : ""}`);
   return true; }
 function fav(x) { x = x || R.st || st.rlast; if (!x?.url) { PA.toast?.("Çalan radyo yok"); return false; } if (st.rfav.some(f => f.url === x.url)) { PA.toast?.("Zaten favorilerde"); return false; }
-  st.rfav.push({ t: String(x.t || "").replace(/^📻\s*/, ""), url: x.url, home: x.home || "" }); if (st.rfav.length > 30) st.rfav.shift(); K.save(); PA.toast?.("Radyo favorilere eklendi"); return true; }
+  st.rfav.push({ t: String(x.t || "").replace(/^📻\s*/, ""), url: x.url, home: x.home || "", fm: x.fm || "" }); if (st.rfav.length > 30) st.rfav.shift(); K.save(); PA.toast?.("Radyo favorilere eklendi"); return true; }
 M.radioFav = fav;
 const listHtml = () => `📻 <b>Radyolar</b>${nm()} (Cybernetic'in içinde, arka planda da çalar):` +
-  (st.rfav.length ? `<div class="sub mt">Favorilerin</div><div class="cypl">${st.rfav.map((x, i) => `<div class="cyplr"><span class="t">${esc(x.t)}</span>${act("▶", "rfav:" + i)}${act("✕", "rfrm:" + i)}</div>`).join("")}</div>` : "") +
+  (st.rfav.length ? `<div class="sub mt">Favorilerin</div><div class="cypl">${st.rfav.map((x, i) => `<div class="cyplr"><span class="t">${esc(x.t)}${x.fm ? ` <span class="sub">· ${esc(x.fm)}</span>` : ""}</span>${act("▶", "rfav:" + i)}${act("✕", "rfrm:" + i)}</div>`).join("")}</div>` : "") +
   `<div class="sub mt">Popüler</div><div>${PRE.map(x => act(x, "rq:" + x)).join(" ")}</div>` +
   `<div class="sub mt">Türe göre</div><div>${["pop", "rock", "caz", "klasik", "türkü", "arabesk", "rap", "lounge", "slow", "haber"].map(g => act(g, "rg:" + g)).join(" ")}</div>` +
   `<span class="sub">İstediğin istasyonu adıyla da söyleyebilirsin: “<i>metro fm aç</i>”.</span>`;
@@ -91,5 +93,8 @@ if (K.XT) { K.XT.tools.push({ name: "radio_station", description: "Müzik radyos
   K.XT.run.radio_station = async a => { if (a?.action === "stop") { if (playing()) M.stop(); return { durdu: true }; } if (a?.action === "list") { K.add("a", listHtml()); return { gosterildi: true }; }
     const g = a?.genre && (GEN[norm(a.genre)] || norm(a.genre)); await play(String(a?.query || a?.genre || "radyo"), g || undefined); return { caliyor: playing(), istasyon: R.st?.t || null }; };
   Object.assign(K.XT.stat, { radio_station: "radyoyu ayarlıyorum" }); }
+/* v355: aynı istasyonun başka yayın adresine geç (yeniden bağlanma 3 kez tutmazsa cyramusic çağırır) */
+R.alt = () => { const l = R.list, i = R.i; if (!l || l.length < 2 || !playing()) return false; const base = norm(R.st?.t || "").split(" ").slice(0, 2).join(" ");
+  for (let k = 1; k < l.length; k++) { const j = (i + k) % l.length; if (!base || norm(l[j].t).includes(base) || l[j].t === R.st?.t) { PA.toast?.("Yayın takıldı, aynı radyonun başka yayınına geçiyorum"); tune(l, j); return true; } } return false; };
 Object.assign(R, { search, play, tune, fav, playing, PRE });
 })();

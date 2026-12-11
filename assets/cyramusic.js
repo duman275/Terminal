@@ -65,9 +65,15 @@ addEventListener("message", e => { if (e.origin !== YTO || !M.playing || M.cur?.
   if (M.duck && ps !== 0) return;
   if (ps === 0) ended(); else if (ps === 1 && M.paused) { M.paused = false; setPP(); } else if (ps === 2 && !M.paused) { M.paused = true; setPP(); } });
 function setPP() { const b = document.querySelector('#cymus [data-cym="pp"]'); if (b) b.textContent = M.paused ? ICON_R : ICON_P; document.getElementById("cymus")?.classList.toggle("cympaused", !!M.paused); }
-function toggle() { M.paused = !M.paused; if (M.cur?.k !== "yt") { if (M.paused) M.au?.pause(); else M.au?.play().catch(() => { }); } else cmd(M.paused ? "pauseVideo" : "playVideo"); setPP(); }
+function toggle() { M.paused = !M.paused; M.userPause = M.paused ? Date.now() : 0; if (M.cur?.k !== "yt") { if (M.paused) M.au?.pause(); else M.au?.play().catch(() => { }); } else cmd(M.paused ? "pauseVideo" : "playVideo"); setPP(); }
 const audio = () => { if (M.au) return M.au; const a = M.au = new Audio(); a.preload = "auto"; a.setAttribute("playsinline", "");
-  a.addEventListener("ended", () => ended()); a.addEventListener("pause", () => { if (M.cur?.k !== "yt" && !a.ended && !M.paused && !M.duck) { M.paused = true; setPP(); } });
+  a.addEventListener("ended", () => ended()); a.addEventListener("pause", () => { if (M.cur?.k !== "yt" && !a.ended && !M.paused && !M.duck) {
+    /* v355: canlı yayında veri bitince (çekim zayıf, ağ değişti) tarayıcı kendisi duraklatır → duraklatılmış sayma, bekçi yeniden bağlar.
+       Veri varken gelen duraklatma (kulaklık çıkarıldı, telefon araması) gerçek duraklatmadır: hoparlörden kendiliğinden çalmayız. */
+    if (M.cur?.k === "r" && a.readyState < 3) { M.netPause = Date.now(); return; }
+    M.paused = true; setPP(); } });
+  a.addEventListener("playing", () => { M.netPause = 0; M.live = Date.now(); });
+  a.addEventListener("waiting", () => { if (M.cur?.k === "r") M.waitAt = Date.now(); });
   a.addEventListener("play", () => { if (M.paused) { M.paused = false; setPP(); } });
   a.addEventListener("error", () => { if (M.cur?.k === "r" && M.playing && !M.paused && Date.now() - (M.playing || 0) > 15e3) ended(); });   /* v352: yayın hatası → yeniden bağlan */
   return a; };
@@ -130,12 +136,24 @@ setInterval(() => { if (!M.playing) { if (M.duck) lowVol(false); M.duck = false;
   else if (!sp && !M.duck) M.duckAt = 0; }, 300);
 /* v352: canlı yayın bekçisi: akış kopar/takılırsa (wifi-mobil geçişi, ekran kapanınca ağ uykusu) kendiliğinden yeniden bağlanır; arka planda da çalışır */
 let wdT = 0, wdP = -1;
+function reconnect(why) { const a = M.au, u = M.cur?.url; if (!a || !u || M.cur?.k !== "r") return; M.recon = (M.recon || 0) + 1; M.lastRecon = Date.now();
+  /* aynı adres 3 kez tutmazsa istasyonun başka yayınına geç (cyraradio) */
+  if (M.recon > 3 && PA.cyraRadio?.alt?.()) { M.recon = 0; return; }
+  try { a.pause(); a.removeAttribute("src"); a.load(); a.src = u; a.load(); a.play().catch(() => { }); } catch { } }
+M.reconnect = reconnect;
 setInterval(() => { const a = M.au; if (!a || M.cur?.k !== "r" || !M.playing || M.paused) { wdT = 0; wdP = -1; return; }
-  const t = a.currentTime; if (t !== wdP) { wdP = t; wdT = Date.now(); if (t > 30) M.rtry = 0; return; }
-  if (Date.now() - wdT > 20e3) { wdT = Date.now(); const u = M.cur.url; try { a.src = u; a.play().catch(() => { }); } catch { } } }, 5e3);
+  if (M.duck && PA.cyraSpeaking?.()) { wdT = Date.now(); return; }
+  const t = a.currentTime; if (t !== wdP && !a.paused) { wdP = t; wdT = Date.now(); if (t > 30) { M.rtry = 0; M.recon = 0; } return; }
+  if (!wdT) wdT = Date.now();
+  if (Date.now() - wdT > 12e3) { wdT = Date.now(); reconnect("takıldı"); } }, 4e3);
+/* ağ geri gelince / wifi-mobil değişince hemen yeniden bağlan */
+const netKick = () => { if (M.cur?.k === "r" && M.playing && !M.paused && (M.au?.paused || M.netPause || Date.now() - (M.waitAt || 0) < 15e3)) setTimeout(() => reconnect("ağ"), 800); };
+addEventListener("online", netKick);
+try { navigator.connection?.addEventListener?.("change", netKick); } catch { }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && M.cur?.k === "r" && M.playing && !M.paused && M.au?.paused) reconnect("dönüş"); });
 function next() { if (ext() && M.ext && M.list.length > 1) { M.i = (M.i + 1) % M.list.length; const it = M.list[M.i]; return !!openExt([it.id], it.title); }
   if (M.mode === "liste") return plNext(); if (M.list.length < 2) return false; return play((M.i + 1) % M.list.length); }
-function ended() { if (M.cur?.k === "r" && M.playing && (M.rtry = (M.rtry || 0) + 1) <= 8) { const a = audio(), u = M.cur.url; setTimeout(() => { if (M.cur?.k === "r" && M.cur.url === u && M.playing) { a.src = u; a.play().catch(() => { }); } }, Math.min(15e3, 1500 * M.rtry)); return false; } /* yayın koptu: yeniden bağlan */
+function ended() { if (M.cur?.k === "r" && M.playing && (M.rtry = (M.rtry || 0) + 1) <= 12) { const u = M.cur.url; setTimeout(() => { if (M.cur?.k === "r" && M.cur.url === u && M.playing && !M.paused) reconnect("koptu"); }, Math.min(15e3, 1000 * M.rtry)); return false; } /* yayın koptu: yeniden bağlan */
   if (M.mode === "liste") { if (!plNext(true)) { M.paused = true; setPP(); } } else { M.paused = true; setPP(); } return false; }
 
 /* ---------- oynatma listesi ---------- */

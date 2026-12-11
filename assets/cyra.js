@@ -94,7 +94,7 @@ const CTX = { panel: [["Pozisyonlarım", "pozisyonlarım"], ["Portföyüm bu haf
   haber: [["Haberleri oku", "son dakika haberlerini oku"], ["Haberleri yorumla", "haberleri yorumla"]], canli: [["Piyasa taraması", "piyasa taraması"], ["Sinyaller", "sinyaller"]],
   metric: [["Metric puanım", "metrikteki puan kaç"]], airdrop: [["Yatırım turları", "yeni yatırım turları"]], altin: [["Gram altın", "gram altın fiyatı"]], kars: [["BTC ile ETH", "btc ile eth karşılaştır"]] };
 const drawChips = () => { const t = cur(), seen = new Set();
-  const c = [["☀ Brifing", "brifing"], ["Piyasa havası", "piyasa havası"], ...(CTX[t] || []), ["Bu sekmede ne var?", "bu sekmede ne var"], ["BTC fiyatı", "btc fiyatı"], ["Pozisyonlarım", "pozisyonlarım"], ["Tek tuşla işlem", "işlem aç"], ["Rehber", "rehber"], ["Claude'a sor", "cyipucu"]]
+  const c = [["☀ Brifing", "brifing"], ["Piyasa havası", "piyasa havası"], ...(CTX[t] || []), ["Bu sekmede ne var?", "bu sekmede ne var"], ["BTC fiyatı", "btc fiyatı"], ["Pozisyonlarım", "pozisyonlarım"], ...(PA.cyra?.k?.chipX?.() || []), ["Tek tuşla işlem", "işlem aç"], ["Rehber", "rehber"], ["Claude'a sor", "cyipucu"]]
     .filter(([, q]) => !seen.has(q) && seen.add(q));
   chips.innerHTML = c.map(([l, q]) => `<button type="button" class="cychip" data-cyq="${esc(q)}">${esc(l)}</button>`).join(""); chips.scrollLeft = 0; };
 const open = v => { st.open = v; pan.hidden = !v; root.classList.toggle("on", v); save(); root.dispatchEvent(new Event("cytoggle")); if (v) { draw(); drawChips(); OPENF.forEach(f => f()); if (!matchMedia("(pointer:coarse)").matches) setTimeout(() => inp.focus({ preventScroll: true }), 50); } };

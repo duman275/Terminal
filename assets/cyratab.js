@@ -87,29 +87,38 @@ function capsHtml() { const q = k2n(T.q);
     <p class="sub" style="margin:8px 0 0">Örneğe dokununca sohbette hemen çalışır. Tam liste için sohbette “neler yapabilirsin” de.</p>`; }
 const k2n = t => String(t || "").toLocaleLowerCase("tr").replace(/[ıi̇]/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function aboutHtml() { const k = K();
-  return `<div class="cytsec"><h3>Karakterim</h3><p style="margin:0 0 6px">Sıcakkanlı, esprili ve analitik bir arkadaş gibi konuşurum: verilere dayanırım ama kendi görüşümü de söylerim. Moralin bozuksa önce seni dinlerim. Dengeyi severim (terazi burcuyum, risk ile ödül arasında da).</p>
+  return `<div class="cytsec"><h3>Kimliğim</h3><div class="cytid">
+      <div><span class="sub">Burç</span><b>♎ Terazi</b></div><div><span class="sub">Doğum günü</span><b>14 Ekim</b></div><div><span class="sub">Yaş</span><b>${k.ageY()}</b></div><div><span class="sub">Doğduğu yer</span><b>İstanbul</b></div></div>
+      <p class="sub" style="margin:6px 0 0">Terazi burcuyum: dengeyi severim, risk ile ödül arasında da.</p></div>
+   <div class="cytsec"><h3>Karakterim</h3><p style="margin:0 0 6px">Sıcakkanlı, esprili ve analitik bir arkadaş gibi konuşurum: verilere dayanırım ama kendi görüşümü de söylerim. Moralin bozuksa önce seni dinlerim.</p>
     <ul style="margin:4px 0"><li>Adınla hitap ederim, ara sıra “canım”, “dostum” derim (istemezsen “bana canım deme”).</li><li>Sevdiğim renk turkuaz, sayım 1,618; sevmediğim şey likidasyon kırmızısı ve stopsuz pozisyon.</li><li>Hayalim: bir sabah brifinge “bugün her şey yeşil” diye başlamak.</li></ul>
     <button class="btn sm" data-cytq="hikayeni anlat">Hikâyemi anlat</button></div>
    <div class="cytsec"><h3>Neleri yapamam?</h3>${CANT.map(([a, b]) => `<details><summary><b>${esc(a)}</b></summary><div class="sub" style="margin:2px 0 6px">${esc(b)}</div></details>`).join("")}</div>
    <div class="cytsec"><h3>Bilgilerin nerede duruyor?</h3><ul style="margin:4px 0"><li>Konuşmalar, hafıza, alarmlar, rutinler yalnızca <b>bu cihazda</b>; depoya, siteye ya da başkasına gitmez.</li>
     <li>Ben ve bu sekme yalnızca senin cihazında görünürüz; uygulamayı yeni kuran biri görmez.</li><li>Claude'a soru yalnızca <b>senin anahtarınla</b> Anthropic'e gider.</li>
     <li>Sesli okumada “Gizli kalsın” açıkken adın ve pozisyon cümlelerin dış ses servislerine gitmez.</li><li>Şifreli tam yedek (Ayarlar → Veri) beni de taşır; API anahtarları yedeğe girmez.</li></ul></div>`; }
-function paneHtml(v) { return v === "yetenek" ? capsHtml() : v === "hakkimda" ? aboutHtml() : v === "durum" ? `<div id="cytSt">${status()}</div><p class="sub" style="margin:8px 0 0"><a href="#" data-cytset>Ayarlar → Cyra</a>'dan değiştirebilirsin.</p>` : ""; }
+const STC = ["BTC", "ETH", "SOL", "HYPE"];
+function paneHtml(v) { if (v === "strateji") return `<div class="cytcoins">${[...new Set([...STC, T.sc])].map(c => `<button class="btn sm${c === T.sc ? " pri" : ""}" data-cytsc="${esc(c)}">${esc(c)}</button>`).join("")}<form id="cytScF" style="display:inline-flex;gap:4px"><input id="cytScI" placeholder="Başka coin (ör. LIT)" autocomplete="off" style="width:150px;font-size:16px;padding:5px 10px;border-radius:10px"><button class="btn sm" type="submit">Hesapla</button></form></div><div id="cytAsync"><p class="sub">Hesaplıyorum…</p></div>`;
+  if (v === "oneri" || v === "plan") return `<div id="cytAsync">${v === "plan" ? planHtml() : `<p class="sub">Hazırlıyorum…</p>`}</div>`;
+  return v === "yetenek" ? capsHtml() : v === "hakkimda" ? aboutHtml() : v === "durum" ? `<div id="cytSt">${status()}</div><p class="sub" style="margin:8px 0 0"><a href="#" data-cytset>Ayarlar → Cyra</a>'dan değiştirebilirsin.</p>` : ""; }
 function chatCard() { return `<div class="card cytchat"><div id="cytChat"></div>
     <div class="cytquick">${QUICK.map(([l, q]) => `<button class="btn sm" data-cytq="${esc(q)}">${esc(l)}</button>`).join("")}</div>
-    <form id="cytForm" class="cytform"><input id="cytIn" autocomplete="off" enterkeyhint="send" placeholder="Cyra'ya yaz ya da 🎤 ile konuş…">${SRok ? `<button class="btn" type="button" data-cytmic title="Sesli sor: dokun, söyle; yanıt sesli okunur" aria-label="Sesli sor">🎤</button><button class="btn" type="button" data-cythf title="Sesli sohbet (eller serbest): yanıtlayınca yeniden dinler; bitirmek için “tamam Cyra”" aria-label="Sesli sohbet">🎧</button>` : ""}<button class="btn pri" type="submit" aria-label="Gönder">➤</button></form>
-    <div class="sub" id="cytVs">${SRok ? "🎤 tek soru · 🎧 sesli sohbet (bitirmek için “tamam Cyra”). Mikrofon yalnızca dokununca açılır." : "Bu tarayıcı konuşma tanımayı desteklemiyor; yazarak konuşabilir, yanıtları 🔊 ile dinleyebilirsin."}</div></div>`; }
+    <form id="cytForm" class="cytform"><input id="cytIn" autocomplete="off" enterkeyhint="send" placeholder="Cyra'ya yaz ya da 🎤 ile konuş…"><button class="btn" type="button" data-cytimg title="Grafik fotoğrafı gönder: Cyra yorumlasın (yazdığın not da gider)" aria-label="Grafik fotoğrafı">📷</button>${SRok ? `<button class="btn" type="button" data-cytmic title="Sesli sor: dokun, söyle; yanıt sesli okunur" aria-label="Sesli sor">🎤</button><button class="btn" type="button" data-cythf title="Sesli sohbet (eller serbest): yanıtlayınca yeniden dinler; bitirmek için “tamam Cyra”" aria-label="Sesli sohbet">🎧</button>` : ""}<button class="btn pri" type="submit" aria-label="Gönder">➤</button></form>
+    <div class="sub" id="cytVs">${SRok ? "📷 grafik fotoğrafı · 🎤 tek soru · 🎧 sesli sohbet (bitirmek için “tamam Cyra”). Mikrofon yalnızca dokununca açılır." : "Bu tarayıcı konuşma tanımayı desteklemiyor; yazarak konuşabilir, yanıtları 🔊 ile dinleyebilirsin."}</div></div>`; }
 function draw() { const el = $("#cyraTab"); if (!el) return; const k = K();
   if (!k) { el.innerHTML = `<div class="card"><p class="sub">Cyra bu cihazda kurulu değil.</p></div>`; return; }
-  const w = wide(); if (w && T.v === "sohbet") T.v = "yetenek";
-  const segs = [...(w ? [] : [["sohbet", "💬 Sohbet"]]), ["yetenek", "✨ Yetenekler"], ["hakkimda", "🙂 Hakkımda"], ["durum", "📊 Durum"]];
+  const w = wide(); if (w && T.v === "sohbet") T.v = "oneri";
+  const segs = [...(w ? [] : [["sohbet", "💬 Sohbet"]]), ["oneri", "💡 Öneriler"], ["strateji", "🧭 Strateji"], ["plan", "📋 Planlar"], ["yetenek", "✨ Yetenekler"], ["hakkimda", "🙂 Hakkımda"], ["durum", "📊 Durum"]];
   el.innerHTML = `<div class="cythead"><img src="${esc(k.av())}" alt="Cyra" width="48" height="48">
-      <div style="min-width:0;flex:1"><div class="flex" style="justify-content:flex-start;gap:6px"><b style="font-size:17px">Cyra</b><span class="sub">${k.ageY()} yaşında · terazi</span></div>
+      <div style="min-width:0;flex:1"><div class="flex" style="justify-content:flex-start;gap:6px"><b style="font-size:17px">Cyra</b><span class="sub">${k.ageY()} yaşında</span></div>
         <div class="cytchips" id="cytChips">${chips()}</div></div>
       <button class="btn sm" data-cytset title="Cyra ayarları" aria-label="Cyra ayarları">⚙</button></div>
     <div class="seg cytseg">${segs.map(([v, l]) => `<button class="btn sm${T.v === v ? " pri" : ""}" data-cytv="${v}">${l}</button>`).join("")}</div>
     <div class="cytgrid${w ? " w" : ""}">${w || T.v === "sohbet" ? chatCard() : ""}${T.v !== "sohbet" ? `<div class="card cytpane" id="cytPane">${paneHtml(T.v)}</div>` : ""}</div>`;
-  T.sig = ""; drawChat(true); micUi(); fit(); }
+  T.sig = ""; drawChat(true); micUi(); fit(); fillAsync(); }
+async function fillAsync() { const v = T.v, box = $("#cytAsync"); if (!box) return; const tok = (T.tok = (T.tok || 0) + 1);
+  let h = ""; try { h = v === "strateji" ? await stratHtml() : v === "oneri" ? await sugHtml() : v === "plan" ? planHtml() : ""; } catch (e) { h = `<p class="sub">Hazırlanamadı: ${esc(e.message)}</p>`; }
+  if (tok !== T.tok || T.v !== v) return; const b = $("#cytAsync"); if (b) b.innerHTML = h; if (v === "plan") planDist(); }
 /* sohbet kutusu ekrana sığsın: giriş satırı ilk bakışta görünür (yalnızca çizimde ve boyut değişince ölçülür) */
 function fit() { const c = $(".cytchat"); if (!c) return; const nav = $("#botNav"), nh = nav && nav.getClientRects().length && getComputedStyle(nav).display !== "none" ? nav.offsetHeight : 0;
   const r = c.getBoundingClientRect(), top = r.top + scrollY; let h = Math.max(340, Math.min(900, innerHeight - top - nh - 14));
@@ -119,21 +128,116 @@ function fit() { const c = $(".cytchat"); if (!c) return; const nav = $("#botNav
   c.style.height = h + "px"; const pn = $(".cytgrid.w .cytpane"); if (pn) { pn.style.maxHeight = h + "px"; pn.style.overflowY = "auto"; } }
 setInterval(() => { if (PA.curTab?.() === "cyra" && !document.hidden && !$("#cytCapQ:focus")) { const p = JSON.stringify(K()?.st?.pos || 0); if (p !== T.pos) { T.pos = p; fit(); } } }, 1000);
 addEventListener("resize", () => { if (PA.curTab?.() !== "cyra") return; const w = wide(); if (w !== T.w) { T.w = w; draw(); } else fit(); });
+document.addEventListener("submit", e => { if (e.target.id !== "cytScF") return; e.preventDefault(); const v = ($("#cytScI")?.value || "").trim().toUpperCase().replace(/[^A-Z0-9:]/g, ""); if (!v) return; T.sc = v; try { localStorage.setItem(SK, T.sc); } catch { } draw(); });
 document.addEventListener("input", e => { if (e.target.id !== "cytCapQ") return; T.q = e.target.value; const box = $(".cytcaps"), tmp = document.createElement("div"); tmp.innerHTML = capsHtml(); const nb = tmp.querySelector(".cytcaps"); if (box && nb) box.replaceWith(nb); });
+/* ---------- v373: Strateji (kısa / orta / uzun vade), Planlar, Öneriler ---------- */
+/* Hyperliquid mumlarından: trend (EMA), RSI, ATR, destek/direnç; her vade için yön, giriş bölgesi, stop, 1R/2R/3R hedef (kullanıcı tercihi R:R 1:3).
+   Yalnızca yerel hesap (Claude gerekmez); "Claude ile derinleştir" sohbete ayrıntılı soru gönderir. Yatırım tavsiyesi değildir. */
+const SK = "pa-cyt-s"; T.sc = (() => { try { return localStorage.getItem(SK) || "BTC"; } catch { return "BTC"; } })();
+const HZ = [["kisa", "Kısa vade", "1–3 gün", "1h", 300, 20, 50], ["orta", "Orta vade", "1–4 hafta", "4h", 300, 20, 50], ["uzun", "Uzun vade", "1–6 ay", "1d", 400, 50, 200]];
+const CC = {};
+async function candles(coin, iv, n) { const key = coin + iv, c = CC[key]; if (c && Date.now() - c.at < 5 * 6e4) return c.d;
+  const ms = { "1h": 36e5, "4h": 144e5, "1d": 864e5 }[iv]; const now = Date.now();
+  const r = await fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "candleSnapshot", req: { coin, interval: iv, startTime: Math.floor(now - n * ms), endTime: Math.floor(now) } }) });
+  if (!r.ok) throw new Error("mum verisi alınamadı"); const d = (await r.json()).map(x => ({ t: x.t, o: +x.o, h: +x.h, l: +x.l, c: +x.c })); CC[key] = { at: Date.now(), d }; return d; }
+const ema = (a, p) => { const k = 2 / (p + 1); let e = a[0]; return a.map(v => (e = v * k + e * (1 - k))); };
+function rsi(c, p = 14) { let g = 0, l = 0; for (let i = 1; i <= p; i++) { const d = c[i] - c[i - 1]; d > 0 ? (g += d) : (l -= d); } g /= p; l /= p;
+  for (let i = p + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * (p - 1) + Math.max(d, 0)) / p; l = (l * (p - 1) + Math.max(-d, 0)) / p; } return l ? 100 - 100 / (1 + g / l) : 100; }
+function atr(d, p = 14) { let a = 0; const tr = d.map((x, i) => i ? Math.max(x.h - x.l, Math.abs(x.h - d[i - 1].c), Math.abs(x.l - d[i - 1].c)) : x.h - x.l);
+  a = tr.slice(0, p).reduce((s, v) => s + v, 0) / p; for (let i = p; i < tr.length; i++) a = (a * (p - 1) + tr[i]) / p; return a; }
+const fx = v => { const a = Math.abs(v); return "$" + Number(v).toLocaleString("tr-TR", { maximumFractionDigits: a >= 1000 ? 0 : a >= 10 ? 2 : a >= 1 ? 3 : 5 }); };
+const pc = v => (v >= 0 ? "+" : "−") + "%" + Math.abs(v).toLocaleString("tr-TR", { maximumFractionDigits: 1 });
+async function horizon(coin, h) { const [k, name, span, iv, n, f, s] = h; const d = await candles(coin, iv, n); if (d.length < s + 5) return { k, name, span, err: "yeterli geçmiş yok" };
+  const c = d.map(x => x.c), px = c.at(-1), ef = ema(c, f), es = ema(c, s), R = rsi(c), A = atr(d), lb = k === "uzun" ? 120 : 40;
+  const win = d.slice(-lb), lo = Math.min(...win.map(x => x.l)), hi = Math.max(...win.map(x => x.h)), pos = hi > lo ? (px - lo) / (hi - lo) : 0.5;
+  let sc = 0; sc += px > ef.at(-1) ? 1 : -1; sc += ef.at(-1) > es.at(-1) ? 1 : -1; sc += es.at(-1) > es.at(-11) ? 1 : -1; sc += R > 55 ? 1 : R < 45 ? -1 : 0;
+  const bias = sc >= 2 ? "up" : sc <= -2 ? "down" : "range"; const m = { kisa: 1.5, orta: 2, uzun: 2.5 }[k];
+  let side, e1, e2, sl, why;
+  if (k === "uzun" && bias === "down") { side = "long"; e1 = Math.max(lo - 0.3 * A, px - 1.5 * A); e2 = px; if (e2 - e1 < 0.3 * A) e1 = e2 - 0.5 * A; sl = Math.min(e1, lo) - 1.0 * A;
+    why = `Uzun vadede trend aşağı (fiyat ${f} ve ${s} günlük ortalamanın altında). Spot yatırımcı için short yerine: bekle ya da çok küçük kademeli birikim; ana stop son dibin (${fx(lo)}) altında.`; }
+  else if (bias === "up") { side = "long"; e1 = Math.max(ef.at(-1) - 0.3 * A, lo, px - 1.5 * A); e2 = px; if (e2 - e1 < 0.2 * A) e1 = e2 - 0.3 * A; sl = Math.min(e1 - m * A, Math.min(...d.slice(-12).map(x => x.l)) - 0.2 * A);
+    why = `Fiyat ${f} ve ${s} ortalamanın üstünde, eğim yukarı. Geri çekilmede kademeli alım; yükselişin peşinden koşma.`; }
+  else if (bias === "down") { side = "short"; e1 = px; e2 = Math.min(ef.at(-1) + 0.3 * A, hi, px + 1.5 * A); if (e2 - e1 < 0.2 * A) e2 = e1 + 0.3 * A; sl = Math.max(e2 + m * A, Math.max(...d.slice(-12).map(x => x.h)) + 0.2 * A);
+    why = `Fiyat ortalamaların altında, eğim aşağı. Yeni long açma; tepkide azalt ya da (deneyimliysen) küçük short.`; }
+  else { const nearLo = pos < 0.5; side = nearLo ? "long" : "short"; const band = (hi - lo) * 0.15;
+    if (nearLo) { e1 = lo; e2 = lo + band; sl = lo - m * 0.6 * A; } else { e1 = hi - band; e2 = hi; sl = hi + m * 0.6 * A; }
+    why = `Belirgin trend yok; ${fx(lo)}–${fx(hi)} aralığında. Alt bantta al, üst bantta sat; aralık kırılırsa planı bırak.`; }
+  const en = (e1 + e2) / 2, risk = Math.abs(en - sl), dir = side === "long" ? 1 : -1, tps = [1, 2, 3].map(r => en + dir * r * risk), slp = risk / en * 100;
+  return { k, name, span, iv, px, bias, side, e1, e2, en, sl, slp, tps, R, A, lo, hi, pos, ef: ef.at(-1), es: es.at(-1), f, s, why }; }
+function longCtx() { const M = PA.M || {}; const o = []; const fg = +M.fng?.[0]?.value; if (isFinite(fg)) o.push(`korku endeksi ${fg} (${fg < 25 ? "aşırı korku: uzun vadede tarihsel olarak iyi birikim bölgesi" : fg > 75 ? "aşırı açgözlülük: yeni alımda temkin" : "nötr bölge"})`);
+  const st = +M.intel?.stance?.score; if (isFinite(st)) o.push(`günlük analiz görüşü ${st > 0.2 ? "olumlu" : st < -0.2 ? "olumsuz" : "nötr"}`); return o.join(" · "); }
+function hzHtml(r, coin) { if (r.err) return `<div class="cytsec"><h3>${r.name} <span class="sub">${r.span}</span></h3><p class="sub">${esc(r.err)}</p></div>`;
+  const col = r.bias === "up" ? "#16a34a" : r.bias === "down" ? "#dc2626" : "#c58a00", bl = { up: "▲ yükseliş", down: "▼ düşüş", range: "◆ yatay" }[r.bias];
+  const lt = r.k === "uzun" ? (r.bias === "up" ? `<b>Uzun vadeli yatırımcı için:</b> kademeli birikim (DCA). Fiyat ${r.s} günlük ortalamanın üstünde; %10–20 düşüşler ek alım fırsatı. Ana stop yerine ${fx(r.es)} (${r.s}G ort.) altında haftalık kapanışı izle.` : r.bias === "down" ? `<b>Uzun vadeli yatırımcı için:</b> acele etme; ${r.s} günlük ortalamanın (${fx(r.es)}) altında. Küçük kademeli alımlar ya da nakitte bekleyip ortalamanın geri alınmasını gör.` : `<b>Uzun vadeli yatırımcı için:</b> aralığın alt yarısında küçük kademeli alım, üst yarısında bekle.`) + (longCtx() ? `<div class="sub">Bağlam: ${esc(longCtx())}</div>` : "") : "";
+  const lev = r.k === "kisa" ? "kaldıraç ≤ 3x" : r.k === "orta" ? "kaldıraç ≤ 2x" : "kaldıraçsız (spot)";
+  return `<div class="cytsec cyths"><div class="flex"><h3 style="margin:0">${r.name} <span class="sub">${r.span} · ${r.iv} mum</span></h3><span class="pill" style="color:${col};border-color:${col}">${bl}</span></div>
+    <p style="margin:4px 0">${esc(r.why)}</p>
+    <div class="cytlv"><div><span class="sub">Yön</span><b style="color:${r.side === "long" ? "#16a34a" : "#dc2626"}">${r.k === "uzun" ? (r.bias === "down" ? "BEKLE · küçük birikim" : r.side === "long" ? "BİRİKİM" : "KÂR AL / BEKLE") : r.side.toUpperCase()}</b></div><div><span class="sub">Giriş bölgesi</span><b>${fx(r.e1)} – ${fx(r.e2)}</b></div>
+      <div><span class="sub">Stop</span><b>${fx(r.sl)} <small>(−%${r.slp.toLocaleString("tr-TR", { maximumFractionDigits: 1 })})</small></b></div><div><span class="sub">Hedef 1R · 2R · 3R</span><b>${r.tps.map(fx).join(" · ")}</b></div></div>
+    <div class="sub" style="margin-top:4px">Şimdi ${fx(r.px)} · RSI ${r.R.toFixed(0)} · ATR ${fx(r.A)} · ${r.f}/${r.s} ort. ${fx(r.ef)} / ${fx(r.es)} · ${lev}. Büyüklük: 1.000 $ hesapta %1 risk → ≈ ${fx(10 / (r.slp / 100))} pozisyon.</div>
+    ${lt ? `<p style="margin:6px 0 0">${lt}</p>` : ""}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-cytplan="${esc(coin)}|${r.k}">📋 Planı kaydet (giriş ${fx(r.en)})</button><button class="btn sm" data-cytq="${esc(coin.toLowerCase())} ${r.k === "kisa" ? "1 saatlik" : r.k === "orta" ? "4 saatlik" : "günlük"} analiz">📈 Teknik analiz</button></div></div>`; }
+async function stratHtml() { const coin = T.sc; let rs;
+  try { rs = await Promise.all(HZ.map(h => horizon(coin, h).catch(e => ({ k: h[0], name: h[1], span: h[2], err: e.message })))); } catch (e) { return `<p class="sub">Hesaplanamadı: ${esc(e.message)}</p>`; }
+  T.lastS = { coin, rs }; const ok = rs.filter(r => !r.err), agree = ok.length === 3 && ok.every(r => r.bias === ok[0].bias);
+  const sum = !ok.length ? "" : agree ? `Üç vade de aynı yönde (${{ up: "yükseliş", down: "düşüş", range: "yatay" }[ok[0].bias]}): sinyal güçlü, ama girişte acele etme.` : `Vadeler ayrışıyor: ${ok.map(r => r.name.toLowerCase() + " " + { up: "yukarı", down: "aşağı", range: "yatay" }[r.bias]).join(", ")}. Hangi vadede işlem yaptığına karar ver; kısa vadeli işlemi uzun vadeli görüşle karıştırma.`;
+  return `<div class="cytsec"><b>🧭 Cyra'nın ${esc(coin)} stratejisi</b><p style="margin:4px 0">${esc(sum)}</p></div>${rs.map(r => hzHtml(r, coin)).join("")}
+    <div class="cytsec"><button class="btn sm pri" data-cytdeep>✦ Claude ile derinleştir</button> <span class="sub">Haber, fonlama, zincir verisi ve portföyünle birlikte yorumlar (Claude anahtarı gerekir).</span>
+    <p class="sub" style="margin:6px 0 0">Kurallı hesap: ${HZ.map(h => h[3]).join(" / ")} mumları, EMA, RSI, ATR, son aralık. Hedefler 1R/2R/3R (R:R 1:3). Yatırım tavsiyesi değildir; stopu emirle birlikte koy.</p></div>`; }
+function planHtml() { const k = K(), P = k?.st?.plans || [];
+  return `<div class="cytsec"><h3>📋 Planların (${P.length})</h3>${P.length ? P.map(a => `<div class="flex" style="padding:5px 0;border-bottom:1px dashed var(--line)"><span><b>${esc(a.coin)}</b> ${fx(a.px)} ${a.op === ">" ? "üstüne çıkınca" : "altına inince"}<div class="sub">${esc(a.note || "")}</div></span><span class="flex" style="gap:6px"><span class="sub mono" data-cytpd="${esc(a.coin)}|${a.px}"></span><button class="btn sm" data-cytpdel="${esc(a.id)}" title="Sil">✕</button></span></div>`).join("") : `<p class="sub">Henüz plan yok. Strateji bölmesinde “Planı kaydet”e dokun ya da sohbette “btc 85 bine gelirse alacağım” de.</p>`}
+    <p class="sub" style="margin:6px 0 0">Fiyat plana gelince o anki koşullarla hatırlatırım (uygulama açıkken; arka plan izni varsa arka planda da). Emir vermem.</p></div>
+    <div class="cytsec"><h3>🗓 Bugünkü çalışma planım</h3><button class="btn sm" data-cytq="çalışma planın">Planımı göster</button> <button class="btn sm" data-cytq="rutinlerim">Rutinlerim</button> <button class="btn sm" data-cytq="neler yaptın">Neler yaptın?</button></div>`; }
+async function planDist() { const els = [...document.querySelectorAll("[data-cytpd]")]; for (const e of els) { const [c, p] = e.dataset.cytpd.split("|"); try { const q = await K().price(c); if (q?.px) e.textContent = "şimdi " + fx(q.px) + " · " + pc((+p / q.px - 1) * 100); } catch { } } }
+let radarD = null, radarAt = 0;
+async function sugHtml() { const k = K(), s = k.st, o = [], add = (ic, t, btn) => o.push(`<div class="cytsug"><span>${ic}</span><div style="flex:1;min-width:0">${t}</div>${btn || ""}</div>`);
+  const q = (l, c) => `<button class="btn sm" data-cytq="${esc(c)}">${esc(l)}</button>`, go = (l, t) => `<button class="btn sm" data-cygo="${esc(t)}">${esc(l)}</button>`;
+  const h = new Date().getHours(), dow = new Date().getDay();
+  if (s.mornDue || (h >= 5 && h < 12)) add("☀️", "<b>Günün brifingi</b>: piyasa, takvim, haberler ve pozisyonların tek özette.", q("Brifing", "brifing"));
+  if (h >= 19) add("🌙", "<b>Akşam özeti</b>: bugün ne oldu, işlemlerin, yarının takvimi.", q("Akşam özeti", "akşam özeti"));
+  if (dow === 0) add("📒", "<b>Haftalık karne</b>: haftanın işlemleri ve dersleri.", q("Haftalık karne", "haftalık karne"));
+  const ps = PA.hlAcct?.st?.assetPositions || []; if (ps.length) add("🛡️", `<b>${ps.length} açık pozisyonun var.</b> Stop ve likidasyon uzaklığını kontrol edelim.`, q("Risk taraması", "risk taraması"));
+  try { if (!radarD || Date.now() - radarAt > 10 * 6e4) { radarAt = Date.now(); radarD = await (await fetch("data/radar.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" })).json(); } } catch { }
+  const er = (radarD?.early?.list || []).filter(e => e.sc >= 7).slice(0, 2); er.forEach(e => add("🪂", `<b>Radar: ${esc(e.name)}</b> (${esc(e.cat)}, puan ${e.sc}) tokensiz ve büyüyor: ${esc((e.why || []).slice(1, 3).join(", "))}.`, go("Radara bak", "airdrop")));
+  if (!(s.alerts || []).length) add("🔔", "<b>Fiyat alarmın yok.</b> Önemli bir seviyeye alarm kurarsan kaçırmazsın.", q("Örnek alarm", "btc %5 düşerse uyar"));
+  if (!(s.plans || []).length) add("📋", "<b>Planın yok.</b> Strateji bölmesinden bir giriş planı kaydedebilirsin.", `<button class="btn sm" data-cytv="strateji">Strateji</button>`);
+  if (!PA.claudeReady?.()) add("✦", "<b>Claude bağlı değil.</b> Serbest sorular ve derin araştırma için Ajanlar sekmesinde anahtar gir.", go("Ajanlar", "ajan"));
+  if (!(s.pro?.rt || []).length) add("⏰", "<b>Rutin yok.</b> Hazır rutinlerle sabah ve akşam işlerini ben yaparım.", q("Hazır rutinler", "rutinleri otomatik doldur"));
+  if (typeof Notification !== "undefined" && Notification.permission === "default") add("🔔", "<b>Bildirim izni verilmemiş.</b> Alarm ve planlar için gerekli.", `<button class="btn sm" data-cya="bgperm">İzin ver</button>`);
+  if (!(s.hava?.loc || []).length) add("🌤", "<b>Hava durumu yeri ekli değil.</b> “hava durumu &lt;şehir&gt; ekle” de.", "");
+  add("📰", "<b>Haberlerin piyasaya etkisi</b>: son haberleri olay türüne göre yorumlarım.", q("Yorumla", "haberleri yorumla"));
+  add("🔮", "<b>Tahmin defterim</b>: 24 saatlik yön tahminlerim ve isabetim.", q("Tahminlerin", "tahminlerin"));
+  add("🛠️", "<b>Kendimde gördüğüm eksikler</b> ve geliştirme önerilerim.", q("Göster", "sende ne eksik"));
+  return `<div class="cytsec"><h3>💡 Cyra'nın önerileri</h3>${o.join("")}</div>`; }
+
 function send(q, voice) { const k = K(); if (!k || !q) return; k.prime?.(q); k.add("u", q); const from = k.st.msgs.length, t0 = Date.now(); drawChat(true);
   const ph = setTimeout(() => { if (k.st.msgs.length === from) { k.st.msgs.push({ r: "a", h: `<span class="sub">bakıyorum…</span>`, ph: 1 }); drawChat(true); } }, 300);
   Promise.resolve(k.answer(q)).finally(() => { clearTimeout(ph); const i = k.st.msgs.findIndex(m => m.ph); if (i >= 0) k.st.msgs.splice(i, 1); Promise.resolve(k.after?.(from, t0)).catch(() => { }).finally(() => { if (voice) sayLast(from); }); drawChat(true); }); }
 document.addEventListener("submit", e => { if (e.target.id !== "cytForm") return; e.preventDefault(); const i = $("#cytIn"); const q = i.value.trim(); i.value = "";
   const k = K(); const voice = !!k?.vt && (k.HF?.on?.() || (Date.now() - T.vAt < 60e3 && !T.typed)); T.typed = false; send(q, voice); });
 document.addEventListener("input", e => { if (e.target.id === "cytIn" && e.isTrusted) T.typed = true; });
+document.addEventListener("paste", e => { if (e.target.id !== "cytIn") return; const it = [...(e.clipboardData?.items || [])].find(i => /^image\//.test(i.type)); if (!it) return; e.preventDefault(); const note = e.target.value.trim(); e.target.value = ""; Promise.resolve(PA.cyraOracle?.chartImage?.(it.getAsFile(), note)).finally(() => drawChat(true)); });
 document.addEventListener("toggle", e => { const d = e.target; if (d.dataset?.cyti != null) T.open[d.dataset.cyti] = d.open; }, true);
-document.addEventListener("click", e => { const box = $("#cyraTab"); if (!box || !box.contains(e.target)) return; const k = K();
+document.addEventListener("click", async e => { const box = $("#cyraTab"); if (!box || !box.contains(e.target)) return; const k = K();
+  const scb = e.target.closest("[data-cytsc]"); if (scb) { T.sc = scb.dataset.cytsc; try { localStorage.setItem(SK, T.sc); } catch { } draw(); return; }
+  const pl = e.target.closest("[data-cytplan]"); if (pl) { e.preventDefault(); const [coin, hk] = pl.dataset.cytplan.split("|"); const r = T.lastS?.coin === coin && T.lastS.rs.find(x => x.k === hk); if (!r || r.err) return;
+    const px = r.en, note = `${r.name} ${r.side.toUpperCase()} planı: giriş ${fx(r.e1)}–${fx(r.e2)}, stop ${fx(r.sl)}, hedefler ${r.tps.map(fx).join(" / ")}`;
+    pl.disabled = true; const res = await PA.cyraMind?.addPlan?.(coin, px, note).catch(e => ({ hata: e.message }));
+    pl.textContent = res?.tamam ? "✓ Kaydedildi: fiyat " + fx(px) + (res.kosul ? " " + res.kosul : "") + " hatırlatırım" : "Kaydedilemedi: " + (res?.hata || "bilinmeyen hata"); return; }
+  const pdl = e.target.closest("[data-cytpdel]"); if (pdl && k) { k.st.plans = (k.st.plans || []).filter(a => a.id !== pdl.dataset.cytpdel); k.save(); fillAsync(); return; }
+  if (e.target.closest("[data-cytdeep]")) { const L = T.lastS; if (!L) return; const sm = L.rs.filter(r => !r.err).map(r => `${r.name}: ${{ up: "yükseliş", down: "düşüş", range: "yatay" }[r.bias]}, ${r.side} giriş ${fx(r.e1)}-${fx(r.e2)}, stop ${fx(r.sl)}, hedef ${r.tps.map(fx).join("/")}, RSI ${r.R.toFixed(0)}`).join("; ");
+    if (!wide()) { T.v = "sohbet"; try { localStorage.setItem(VK, T.v); } catch { } draw(); }
+    send(`${L.coin} için kısa, orta ve uzun vadeli strateji kur. Kurallı hesabım: ${sm}. Güncel haberleri, fonlamayı, piyasa havasını, zincir verisini ve portföyümdeki/pozisyonlarımdaki ${L.coin} durumunu da dikkate al. Her vade için yön, giriş, stop, hedef, pozisyon büyüklüğü ve planı bozacak koşulu yaz; sonunda hangi vadeyi önerdiğini söyle.`); return; }
   const sv = e.target.closest("[data-cytv]"); if (sv) { T.v = sv.dataset.cytv; try { localStorage.setItem(VK, T.v); } catch { } draw(); return; }
   const q = e.target.closest("[data-cytq]"); if (q) { e.preventDefault(); if (!wide() && T.v !== "sohbet") { T.v = "sohbet"; try { localStorage.setItem(VK, T.v); } catch { } draw(); } send(q.dataset.cytq); return; }
   if (e.target.closest("[data-cytset]")) { e.preventDefault(); k?.goTab?.("ayar", "#cyraSet"); setTimeout(() => { const d = $("#cyraSet"); if (d) d.open = true; }, 500); return; }
   /* sohbetteki düğmeler (🔊 Dinle, Kopyala, 👍/👎, eylem ve kısayollar): balondakiyle aynı işler */
   const a = e.target.closest("[data-cya]"); if (a && k) { e.preventDefault(); const [kk, v] = a.dataset.cya.split(/:(.*)/s);
     if (kk === "go") k.goTab(v); else if (kk === "asset") PA.openAsset?.({ k: "crypto", s: v, hl: v }); else if (kk === "search") PA.openSearch?.(v); else k.ACTS[kk]?.(v, a); setTimeout(() => drawChat(true), 300); return; }
+  if (e.target.closest("[data-cytimg]")) { e.preventDefault(); let fi = $("#cytFile"); if (!fi) { fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*"; fi.id = "cytFile"; fi.hidden = true; document.body.appendChild(fi);
+      fi.addEventListener("change", () => { const f = fi.files?.[0]; fi.value = ""; if (!f) return; const i = $("#cytIn"), note = (i?.value || "").trim(); if (i) i.value = "";
+        if (!wide() && T.v !== "sohbet") { T.v = "sohbet"; draw(); } Promise.resolve(PA.cyraOracle?.chartImage?.(f, note)).finally(() => drawChat(true)); setTimeout(() => drawChat(true), 300); }); }
+    fi.click(); return; }
   if (e.target.closest("[data-cytmic]")) { e.preventDefault(); if (!k?.listenTo) return; T.vAt = Date.now(); T.typed = false; k.listenTo(VT()); setTimeout(micUi, 50); return; }
   if (e.target.closest("[data-cythf]")) { e.preventDefault(); if (!k?.HF?.toggle) return; T.vAt = Date.now(); T.typed = false; k.HF.toggle(VT()); setTimeout(micUi, 50); return; }
   const c = e.target.closest("[data-cyq]"); if (c) { e.preventDefault(); send(c.dataset.cyq); return; }

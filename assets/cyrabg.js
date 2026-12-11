@@ -33,7 +33,7 @@ const want = () => !IOS && ((st.bg !== false && st.bgKeep === true) || radioOn()
 function prime() { if (B.primed || !want()) return; const a = el(); B.primed = true; a.play().then(() => { if (!document.hidden && !B.on) a.pause(); setTimeout(() => { if (!document.hidden && !B.on && !a.paused) a.pause(); }, 800); }).catch(e => { B.primed = false; B.err = e?.name || "hata"; }); }
 document.addEventListener("pointerdown", prime, true);
 function media(on) { try { const ms = navigator.mediaSession; if (!ms) return;
-    if (on) { ms.metadata = new MediaMetadata({ title: "Cyra arka planda izliyor", artist: "Cybernetic", album: "Alarmlar, pozisyonlar ve önemli gelişmeler", artwork: [{ src: "icons/brand/cyra-3.jpg", sizes: "192x192", type: "image/jpeg" }] });
+    if (on) { ms.metadata = new MediaMetadata({ title: "Cyra arka planda izliyor", artist: "Cybernetic", album: "Alarmlar, pozisyonlar ve önemli gelişmeler", artwork: PA.cyraArt?.() || [{ src: "icons/brand/cyra-3.jpg", sizes: "192x192", type: "image/jpeg" }] });
       ms.setActionHandler("pause", () => { stop(true); }); ms.setActionHandler("stop", () => { stop(true); }); ms.playbackState = "playing"; }
     else if (ms.metadata?.title === "Cyra arka planda izliyor") { ms.metadata = null; ms.playbackState = "none"; } } catch { } }
 /* müzik ya da Cyra'nın sesi çalıyorsa zaten uyanık: ayrıca çalma */

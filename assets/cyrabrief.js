@@ -77,7 +77,7 @@ K.root.addEventListener("cytoggle", ui); setInterval(() => { if (V.on) ui(); }, 
 /* panel açıkken sekme gezinmesine dokunulursa Cyra alta iner (konuşma sürer) */
 document.addEventListener("click", e => { if (!K.isOpen() || K.root.contains(e.target)) return; if (e.target.closest("#botNav, #tabs, #tabSheet, nav, .side")) { K.open(false); ui(); } }, true);
 const media = on => { try { if (!("mediaSession" in navigator)) return; if (!on) { navigator.mediaSession.playbackState = "none"; PA.cyraMusic?.remedia?.(); PA.cyraBg?.remedia?.(); return; }
-  navigator.mediaSession.metadata = new MediaMetadata({ title: "Cyra · brifing", artist: "Cybernetic", artwork: [{ src: K.root.querySelector(".cyavi")?.src || "icons/brand/cyra-3.jpg", sizes: "192x192", type: "image/jpeg" }] });
+  navigator.mediaSession.metadata = new MediaMetadata({ title: "Cyra · brifing", artist: "Cybernetic", artwork: PA.cyraArt?.() || [{ src: "icons/brand/cyra-3.jpg", sizes: "192x192", type: "image/jpeg" }] });
   navigator.mediaSession.playbackState = "playing";
   navigator.mediaSession.setActionHandler("pause", () => pause(true));
   navigator.mediaSession.setActionHandler("play", () => pause(false));

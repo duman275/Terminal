@@ -14,6 +14,8 @@ const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } 
 st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-40).filter(m => !/cyra-[abc]\.svg/.test(m.h || "")) : [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.slice(-40) })); } catch { } };
 let AV = avUrl(st.av);
+/* v356: kilit ekranı/bildirimdeki medya kapağı = seçili Cyra görseli (logo yerine) */
+PA.cyraArt = () => [{ src: new URL(AV, location.href).href, sizes: "192x192", type: "image/jpeg" }];
 
 /* sekme rehberi: ne işe yarar + arama kelimeleri */
 const TABS = {

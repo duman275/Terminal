@@ -237,5 +237,49 @@ if (K.XT) { K.XT.tools.push({ name: "ask_vega", description: "Vega'dan yardım i
 /* v396: takip edilen projeler için haftada bir otomatik derin araştırma (Claude bağlıysa ve harcama sınırı dolmadıysa; tur başına 1 proje) */
 setInterval(() => { try { if (!canAI() || document.hidden) return; const t = V.tasks.find(t => t.k === "pj" && Date.now() - (t.rsAt || 0) > 7 * 864e5); if (!t) return; t.rsAt = Date.now();
   addJob(`${t.w} projesini araştır (${[t.x ? "@" + t.x : "", ...(t.kw || []).slice(0, 4)].filter(Boolean).join(", ")}): son 7 günde mainnet/TGE/airdrop/puan-sezon duyurusu, yeni yatırım turu ve yatırımcılar, ekip/kurucu değişiklikleri, ortaklıklar, güvenlik sorunları; katılım için şimdi ne yapmalıyım${(t.izle || []).length ? "; özellikle şu izlenen konularda yeni bir şey var mı: " + t.izle.join(", ") : ""}; kısa rapor, kaynaklarıyla`); } catch { } }, 60 * 6e4);
-Object.assign(PA.cyraVega, { agenda, record, maint, agentTalk, addJob, runJobs, jobsHtml, vhist });
+/* ---- v405: Vega kendi kendine görev oluşturur (gözcü inisiyatifi; Cyra'nın verdiklerinden ayrı, kimden "Vega") ----
+   1) Kilit seviyeler: BTC/ETH/SOL/HYPE + açık pozisyon coinleri için 30 günlük zirve/dip (HL günlük mum); fiyat seviyeye %4'ten yakınsa
+      kırılımı izler (3 gün). 2) Takip: kendi yakaladığı fiyat/hareket olayından sonra o coini 12 saat yakından izler (saatlik %2);
+      takip ettiğin projede mainnet/TGE/puan/yatırım haberi çıkınca o proje adıyla haber görevi (3 gün). 3) Gece sessizliği: hiç görevi
+      tetiklenmeden 2 gün geçerse en hacimli 3 coinde 4 saatlik %5 hareket görevi. Aynı anda en çok 6 kendi görevi; 3 saatte bir bakar;
+      sildiğin bir kendi görevini 7 gün tekrar kurmaz (V.voff); "vega kendi görevlerini kapat/aç" (V.selfOff). Uygulama kapalıyken bu
+      görevler de sunucuya gider (fiyat/hareket/fonlama/haber), oluşturma yalnızca uygulama açıkken. */
+const selfLive = () => V.tasks.filter(t => t.by === "Vega" && t.vk);
+const selfOk = vk => !selfLive().some(t => t.vk === vk) && Date.now() - ((V.voff || {})[vk] || 0) > 7 * 864e5;
+async function dayCandles(c) { try { const end = Date.now(), r = await Promise.race([PA.hlx?.info ? PA.hlx.info({ type: "candleSnapshot", req: { coin: c, interval: "1d", startTime: end - 32 * 864e5, endTime: end } }) : fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "candleSnapshot", req: { coin: c, interval: "1d", startTime: end - 32 * 864e5, endTime: end } }) }).then(x => x.json()), new Promise((_, j) => setTimeout(() => j(new Error("zaman aşımı")), 12e3))]);
+  return Array.isArray(r) ? r.map(k => ({ h: +k.h, l: +k.l, c: +k.c })) : []; } catch { return []; } }
+const rnd = v => { const d = v >= 1e4 ? 100 : v >= 1e3 ? 10 : v >= 100 ? 1 : v >= 10 ? 0.1 : v >= 1 ? 0.01 : 0.0001; return Math.round(v / d) * d; };
+async function selfTasks(manual) { const now = Date.now(); if (V.selfOff && !manual) return []; if (!manual && (now - (V.selfAt || 0) < 3 * 36e5 || document.hidden && st.bg === false)) return []; V.selfAt = now;
+  const room = () => 6 - selfLive().length, P = [];
+  /* 2) takip: son 6 saatte kendi yakaladıkları */
+  for (const l of (V.log || []).filter(l => now - l.t < 6 * 36e5 && l.t > (V.selfLog || 0))) {
+    if (/^(px|mv|fd|rsi)$/.test(l.k)) { const c = G.coin(K.norm ? K.norm(l.m) : String(l.m).toLowerCase()); if (c) P.push({ t: { k: "mv", c, pct: 2, h: 1, exp: now + 12 * 36e5 }, vk: "tk:" + c, why: `${c}'de az önce bir şey yakaladım, devamını kaçırmayayım` }); }
+    if (l.k === "pj" && /🚀|🪂|🎯|💰/.test(l.m)) { const w = String(l.m).match(/⭐\s*([^:]{2,30}):/)?.[1]?.trim(); if (w) P.push({ t: { k: "nw", w, exp: now + 3 * 864e5 }, vk: "pjn:" + w.toLowerCase(), why: `${w} projesinde önemli gelişme var; haberlerini 3 gün daha sıkı izleyeyim` }); } }
+  V.selfLog = now;
+  /* 1) kilit seviyeler */
+  let pos = []; try { pos = (PA.hlAcct?.st?.positions || []).map(p => String(p.coin || "")).filter(c => c && !c.includes(":")); } catch { }
+  const coins = [...new Set(["BTC", "ETH", "SOL", "HYPE", ...pos])].slice(0, 7);
+  for (const c of coins) { if (room() - P.length <= 0) break; const K2 = await dayCandles(c); if (K2.length < 15) continue; const last = K2[K2.length - 1].c, past = K2.slice(0, -1);
+    const hi = Math.max(...past.map(k => k.h)), lo = Math.min(...past.map(k => k.l));
+    if (hi > last && (hi / last - 1) < 0.04) P.push({ t: { k: "px", c, op: ">", v: rnd(hi), exp: now + 3 * 864e5 }, vk: "lvl:" + c + ":>", why: `${c} 30 günlük zirvesine (${PA.num(rnd(hi), 0)}) %${PA.num((hi / last - 1) * 100, 1)} uzakta; kırılırsa önemli` });
+    if (lo < last && (1 - lo / last) < 0.04) P.push({ t: { k: "px", c, op: "<", v: rnd(lo), exp: now + 3 * 864e5 }, vk: "lvl:" + c + ":<", why: `${c} 30 günlük dibine (${PA.num(rnd(lo), 0)}) %${PA.num((1 - lo / last) * 100, 1)} uzakta; kırılırsa önemli` }); }
+  /* 3) uzun sessizlik */
+  const lastFire = Math.max(0, ...(V.log || []).map(l => l.t));
+  if (now - lastFire > 2 * 864e5) { try { const [meta, cx] = (await PA.hlCtx("", 60e3)) || []; const top = (meta?.universe || []).map((u, i) => ({ c: u.name, v: +cx[i]?.dayNtlVlm, dl: u.isDelisted })).filter(x => !x.dl && x.v).sort((a, b) => b.v - a.v).slice(0, 3);
+    for (const x of top) P.push({ t: { k: "mv", c: x.c, pct: 5, h: 4, exp: now + 2 * 864e5 }, vk: "sus:" + x.c, why: "iki gündür hiçbir görevim tetiklenmedi; piyasa uyanırsa ilk ben göreyim" }); } catch { } }
+  const made = [];
+  for (const p of P) { if (room() <= 0) break; if (!selfOk(p.vk)) continue; const t = { ...p.t, vk: p.vk, why: p.why };
+    if (V.tasks.some(x => x.k === t.k && x.c === t.c && (t.k !== "px" || x.op === t.op) && x.by !== "Vega" && t.k !== "nw")) continue;   /* Cyra/sen zaten benzerini verdiyse */
+    if (G.add?.(t, "Vega")) made.push(t); }
+  if (made.length) { K.add("a", VA(`🦉 Kendi kendime ${made.length} görev aldım:<br>${made.map(t => `• ${esc(G.desc(t))} <span class="sub">— ${esc(t.why)}</span>`).join("<br>")}<div class="sub" style="margin-top:3px">İstemediğini Vega bölmesinden sil, 7 gün tekrar kurmam. “vega kendi görevlerini kapat” dersen hiç kurmam.</div>`, "kendi görevlerim"));
+    G.memSave(`[kendi görevlerim ${window.trIso().slice(0, 16).replace("T", " ")}] ${made.map(t => G.desc(t) + " (" + t.why + ")").join("; ")}`, "Vega"); }
+  save(); return made; }
+setTimeout(() => selfTasks().catch(() => { }), 3 * 6e4); setInterval(() => selfTasks().catch(() => { }), 15 * 6e4);
+K.HOOKS.unshift(async (q, n) => { if (!/\bvega/.test(n) || !/kendi (kendine )?(gorev|gorevlerin|gorevini)/.test(n)) return false;
+  if (/kapat|durdur|olusturma|kurma|istemiyorum/.test(n)) { V.selfOff = true; save(); K.add("a", VA("Tamam, kendi kendime görev kurmayacağım; yalnızca sen ve Cyra ne verirse onu izlerim. “vega kendi görevlerini aç” dersen yeniden başlarım.", "kendi görevlerim")); return true; }
+  if (/\bac\b|baslat|olustur|kur\b|ekle/.test(n)) { V.selfOff = false; save(); const m = await selfTasks(true); if (!m.length) K.add("a", VA(`Açtım. Şu an yeni bir görev gerektiren durum görmedim; ${selfLive().length} kendi görevim var. 3 saatte bir yeniden bakarım.`, "kendi görevlerim")); return true; }
+  const L = selfLive(); K.add("a", VA(L.length ? `Kendi kurduğum ${L.length} görev:<br>${L.map(t => `• ${esc(G.desc(t))} <span class="sub">— ${esc(t.why || "")}</span>`).join("<br>")}` : `Şu an kendi kurduğum görev yok${V.selfOff ? " (kendi görev kurmam kapalı)" : ""}.`, "kendi görevlerim")); return true; });
+if (K.XT) { K.XT.tools.push({ name: "vega_self_tasks", description: "Vega'nın kendi inisiyatifiyle kurduğu izleme görevlerini listeler; run=true ise Vega şimdi yeniden bakıp gerekirse yeni görev kurar.", input_schema: { type: "object", properties: { run: { type: "boolean" } } } });
+  K.XT.run.vega_self_tasks = async a => { const m = a.run ? await selfTasks(true) : []; return { yeni: m.map(t => G.desc(t)), hepsi: selfLive().map(t => ({ gorev: G.desc(t), neden: t.why })), kapali: !!V.selfOff }; }; K.XT.stat.vega_self_tasks = "Vega'nın kendi görevlerine bakıyorum"; }
+Object.assign(PA.cyraVega, { agenda, record, maint, agentTalk, addJob, runJobs, jobsHtml, vhist, selfTasks });
 })();

@@ -194,6 +194,9 @@ setTimeout(pull, 25e3); setInterval(pull, 30 * 6e4);
    1) ElevenLabs anahtarı bu cihazda kayıtlıysa (Cyra ile aynı anahtar, pa-eleven) Vega'nın KENDİ ElevenLabs sesi (vars. "Liam", hazır ses; ayardan değişir)
    2) yoksa cihazdaki en doğal Türkçe ses (doğal/çevrimiçi/Google önce), ton 1,12 (hafif genç), hız 1,0, cümleye göre küçük duygu vurgusu.
    Gizlilik: "Dış ses servisine adımı ve pozisyonlarımı gönderme" (privSay) açıkken kişisel cümleler ElevenLabs'e gitmez, cihaz sesiyle okunur. */
+/* ekranda gösterilecek asıl yazılış: HTML ve emoji temizlenir, telaffuz değişikliği yapılmaz */
+const vDisp = t => String(t || "").replace(/<br\s*\/?>/g, ". ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"')
+  .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, " ").replace(/\s+/g, " ").replace(/\s+([.,!?…:;])/g, "$1").trim();
 const vClean = t => { let x = String(t || "").replace(/<br\s*\/?>/g, ". ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
   x = x.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, " ").replace(/\bhu-hu\b/gi, "hu hu");
   try { x = K.sayNorm ? K.sayNorm(x) : x.replace(/%/g, "yüzde ").replace(/\$/g, " dolar"); } catch { }
@@ -204,7 +207,7 @@ if (!VV.v2) { VV.v2 = 1; if (VV.pitch == null || VV.pitch >= 1.1) VV.pitch = 0.8
 const elCfg = () => { try { return JSON.parse(localStorage.getItem("pa-eleven") || "{}") || {}; } catch { return {}; } };
 const vPriv = x => st.privSay !== false && (/pozisyon|likidasyon|kâr|zarar|portföy|bakiye|puan|cüzdan|\bnot/i.test(x) || (st.name && x.includes(st.name)));
 let vq = [], vAu = null, vGen = 0, vUrl = "";
-const VS = { cur: "", rest: [], paused: false, el: 0 };   /* v406: Vega'nın mini oynatıcısı için o an okunan cümle */
+const VS = { cur: "", rest: [], paused: false, el: 0, map: new Map() };   /* v406: Vega'nın mini oynatıcısı için o an okunan cümle */
 function vStop() { vGen++; vq = []; VS.cur = ""; VS.rest = []; VS.paused = false; VS.el = 0; setTimeout(() => vmUi(), 0); try { speechSynthesis.cancel(); } catch { } if (vAu) { try { vAu.pause(); } catch { } } if (vUrl) { try { URL.revokeObjectURL(vUrl); } catch { } vUrl = ""; } }
 function vBest() { const vs = speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang)); if (VV.dev) { const f = vs.find(v => v.name === VV.dev); if (f) return f; }
   const cy = PA.cyraVoiceName?.() || "";
@@ -229,9 +232,12 @@ async function vEleven(parts, g, c) { const id = await vElId(c); if (!vAu) { vAu
     if (vUrl) try { URL.revokeObjectURL(vUrl); } catch { } vUrl = URL.createObjectURL(await r.blob()); const my = vUrl; vAu.src = my;
     await new Promise((res, rej) => { vAu.onended = res; vAu.onerror = () => { if (vAu.src === my) rej(new Error("ses çalınamadı")); }; vAu.play().catch(rej); }); } }
 function vegaSay(text) { try { if (st.voice === "kapali" && !vegaSay.force) return; PA.cyraStop?.(); vStop(); const g = vGen;
-    const all = vClean(text).slice(0, 1400); if (!all) return; const sents = all.split(/(?<=[.!?…])\s+/).filter(Boolean);
+    /* v408: cümle cümle: okunan (telaffuzlu) metin ve ekranda gösterilecek asıl yazılış ayrı (VS.map: okunan → asıl) */
+    const raw = vDisp(text).slice(0, 1400); if (!raw) return; VS.map = new Map(); const sents = [];
+    for (const d of raw.split(/(?<=[.!?…])\s+/)) { const sp = vClean(d); if (!sp) continue; sents.push(sp); VS.map.set(sp, d.trim()); }
+    if (!sents.length) return;
     const c = elCfg(); const useEl = c.key && VV.mode !== "cihaz";
-    if (useEl) { const parts = []; let cur = ""; for (const s of sents) { if (vPriv(s) !== vPriv(cur) && cur) { parts.push(cur); cur = s; } else if ((cur + " " + s).length > 600 && cur) { parts.push(cur); cur = s; } else cur = cur ? cur + " " + s : s; } if (cur) parts.push(cur);
+    if (useEl) { const parts = []; let cur = "", curD = ""; for (const s of sents) { const d = VS.map.get(s) || s; if ((vPriv(s) !== vPriv(cur) || (cur + " " + s).length > 600) && cur) { parts.push(cur); VS.map.set(cur, curD); cur = s; curD = d; } else { cur = cur ? cur + " " + s : s; curD = curD ? curD + " " + d : d; } } if (cur) { parts.push(cur); VS.map.set(cur, curD); }
       vEleven(parts, g, c).catch(e => { V.voiceErr = String(e.message || e); if (g === vGen && "speechSynthesis" in window) vDevice(sents.slice(), g); }); }
     else if ("speechSynthesis" in window) vDevice(sents, g); } catch { } vegaSay.force = 0; }
 vegaSay.stop = vStop;
@@ -242,7 +248,7 @@ try { K.root.insertBefore(vm, K.root.querySelector(".cyfab")); } catch { }
 const vBusy = () => !!(vAu && !vAu.paused && !vAu.ended) || ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending));
 let vmT = 0;
 function vmUi() { const on = !!(VS.cur && (VS.paused || vBusy() || VS.rest.length)) && !PA.cyraSpeaking?.();
-  vm.hidden = !on || K.isOpen?.(); if (!on) return; vm.querySelector(".cymc").textContent = VS.cur; const pp = vm.querySelector('[data-vgm="pp"]'); pp.textContent = VS.paused ? "▶" : "⏸"; pp.setAttribute("aria-label", VS.paused ? "Devam et" : "Duraklat");
+  vm.hidden = !on || K.isOpen?.(); if (!on) return; vm.querySelector(".cymc").textContent = VS.map?.get(VS.cur) || VS.cur; const pp = vm.querySelector('[data-vgm="pp"]'); pp.textContent = VS.paused ? "▶" : "⏸"; pp.setAttribute("aria-label", VS.paused ? "Devam et" : "Duraklat");
   clearTimeout(vmT); vmT = setTimeout(vmUi, 1200); }
 vm.addEventListener("click", e => { const k = e.target.closest("[data-vgm]")?.dataset.vgm; if (!k) return;
   if (k === "st") { vStop(); vm.hidden = true; return; }

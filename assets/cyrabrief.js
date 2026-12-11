@@ -58,9 +58,13 @@ const sayNorm = t => pronFix(String(t))
   .replace(/(^|[\s(])-(\d)/g, "$1eksi $2").replace(/\bbp\b/g, "baz puan").replace(/−/g, "eksi ").replace(/\bUTC\b/g, "UTC saatiyle").replace(/\bvs\.?\b/g, "ve benzeri")
   .replace(/\s*[·•|]\s*/g, ", ").replace(/\bF&G\b/g, "korku endeksi").replace(/&/g, " ve ").replace(/[()"]/g, ", ").replace(/\s+/g, " ").replace(/\s+([,.;])/g, "$1").replace(/,+/g, ",").replace(/,\s*([.;!?])/g, "$1").replace(/,\s*$/, "").trim();
 K.sayNorm = t => sayNorm(t);   /* v383: Vega da aynı telaffuzu kullanır */
-const chunks = (t, max) => { const out = []; for (const sen of sayNorm(t).split(/(?<=[.!?…])\s+/)) { let s = sen.trim(); if (!s) continue;
-  while (s.length > max) { let i = s.lastIndexOf(", ", max); if (i < 40) i = s.lastIndexOf(" ", max); if (i < 20) i = max; out.push(s.slice(0, i + 1).trim()); s = s.slice(i + 1).trim(); }
-  if (s) out.push(s); } return out; };
+/* v408: okunan parça → ekranda gösterilecek asıl cümle (mini oynatıcı "BTC"yi "Bitkoin" diye yazmasın) */
+const DM = new Map(), dispOf = x => DM.get(x) || x;
+const chunks = (t, max) => { const out = []; if (DM.size > 400) DM.clear();
+  for (const o of String(t || "").split(/(?<=[.!?…])\s+/)) { const od = o.replace(/\s+/g, " ").trim(); if (!od) continue;
+    for (const sen of sayNorm(od).split(/(?<=[.!?…])\s+/)) { let s = sen.trim(); if (!s) continue;
+      while (s.length > max) { let i = s.lastIndexOf(", ", max); if (i < 40) i = s.lastIndexOf(" ", max); if (i < 20) i = max; const pc = s.slice(0, i + 1).trim(); DM.set(pc, od); out.push(pc); s = s.slice(i + 1).trim(); }
+      if (s) { DM.set(s, od); out.push(s); } } } return out; };
 /* alttaki mini oynatıcı: panel küçültülünce Cyra konuşmaya devam eder, sekmeler gezilebilir */
 const mini = document.createElement("div"); mini.className = "cymini"; mini.hidden = true;
 mini.innerHTML = `<button type="button" class="cymx" data-cym="up" aria-label="Cyra'yı büyüt"><img class="cyavi" src="${esc(K.root.querySelector(".cyavi")?.src || "icons/brand/cyra-3.jpg")}" alt="" width="30" height="30"><span class="cymt"><b>Cyra anlatıyor</b><span class="cymc"></span></span></button><button type="button" class="btn sm" data-cym="pp" aria-label="Duraklat">⏸</button><button type="button" class="btn sm" data-cym="st" aria-label="Sesi durdur">⏹</button>`;
@@ -68,7 +72,7 @@ K.root.insertBefore(mini, K.root.querySelector(".cyfab"));
 const ui = () => { K.root.classList.toggle("cyspeak", V.on); const b = K.root.querySelector("[data-cy=\"stop\"]"); if (b) b.hidden = !V.on;
   mini.hidden = !V.on || K.isOpen(); if (!V.on) V.paused = false;
   const im = mini.querySelector(".cyavi"), fa = K.root.querySelector(".cyfab .cyavi"); if (im && fa && im.src !== fa.src) im.src = fa.src;
-  mini.querySelector(".cymc").textContent = V.cur || ""; const pp = mini.querySelector('[data-cym="pp"]'); pp.textContent = V.paused ? "▶" : "⏸"; pp.setAttribute("aria-label", V.paused ? "Devam et" : "Duraklat"); };
+  mini.querySelector(".cymc").textContent = dispOf(V.cur || ""); const pp = mini.querySelector('[data-cym="pp"]'); pp.textContent = V.paused ? "▶" : "⏸"; pp.setAttribute("aria-label", V.paused ? "Devam et" : "Duraklat"); };
 const pause = v => { V.paused = v;
   try { if ((st.voice === "arka" || V.bgA || V.elOn) && V.au?.src) { v ? V.au.pause() : V.au.play().catch(() => { }); }
     else if (V.sq) { if (v) { V.gen++; V.ss?.cancel(); if (V.cur) V.sq.unshift(V.cur); } else { const g = ++V.gen; nextCihaz(g); } } } catch { }
@@ -190,7 +194,8 @@ async function elTts(t) { const c = el(), vid = await elVoice(), model = c.model
   V.elChars = (V.elChars || 0) + t.length; return URL.createObjectURL(await r.blob()); }
 const elGet = (t, g) => elTts(t).then(u => { if (g !== V.gen) { try { URL.revokeObjectURL(u); } catch { } return { x: 1 }; } return { u }; }, e => ({ e: e?.name === "AbortError" ? "" : String(e?.message || e || "hata").replace(/^TypeError.*|Failed to fetch.*/i, "ElevenLabs'e ulaşılamadı") }));
 /* ilk parça kısa (çabuk başlasın), sonrakiler ~700 karakter (doğal vurgu, az istek) */
-const elChunks = text => { const out = []; let cur = ""; for (const s of chunks(text, 400)) { const max = out.length ? 700 : 220; if (cur && (cur + " " + s).length > max) { out.push(cur); cur = s; } else cur = cur ? cur + " " + s : s; } if (cur) out.push(cur); return out; };
+const elChunks = text => { const out = []; let cur = "", cd = []; const fin = () => { out.push(cur); DM.set(cur, [...new Set(cd)].join(" ")); };
+  for (const s of chunks(text, 400)) { const max = out.length ? 700 : 220; if (cur && (cur + " " + s).length > max) { fin(); cur = s; cd = [dispOf(s)]; } else { cur = cur ? cur + " " + s : s; cd.push(dispOf(s)); } } if (cur) fin(); return out; };
 function elFail(msg, rest) { const txt = (rest || []).filter(Boolean).join(" "); V.elErr = msg; stop();
   if (msg && V.elNote !== msg) { V.elNote = msg; K.add("a", `<span class="sub">ElevenLabs sesi çalışmadı (${esc(msg)}); cihazın sesiyle devam ediyorum. Ayarlar → Cyra → Ses bölümünden kontrol edebilirsin.</span>`); PA.toast?.("ElevenLabs: " + msg); }
   if (msg && txt) sayCihaz(txt); K.drawSet?.(); }

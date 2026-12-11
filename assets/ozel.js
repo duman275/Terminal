@@ -35,12 +35,15 @@ function merge() {
 }
 function ui() {
   const box = $("#ozelBox"); if (!box || box.dataset.done) { if (box) $("#ozelSt").textContent = status; return; } box.dataset.done = 1;
-  box.innerHTML = `<div class="row" style="flex-wrap:nowrap"><input id="ozelKey" type="password" autocomplete="off" placeholder="Özel anahtar" value="${getKey() ? "••••••••" : ""}"><button class="btn" id="ozelSave">Kaydet</button>${getKey() ? '<button class="btn" id="ozelDel">Kaldır</button>' : ""}</div>
+  box.innerHTML = `<div class="row" style="flex-wrap:wrap;gap:6px"><input id="ozelKey" style="flex:1;min-width:150px" type="password" autocomplete="off" placeholder="Özel anahtar" value="${getKey() ? "••••••••" : ""}"><button class="btn" id="ozelSave">Kaydet</button>${getKey() ? '<button class="btn" id="ozelShow">Göster</button><button class="btn" id="ozelCopy">Kopyala</button><button class="btn" id="ozelDel">Kaldır</button>' : ""}</div>
     <p class="sub" id="ozelSt">${status}</p>`;
 }
 document.addEventListener("click", async e => {
   if (e.target.closest("#ozelSave")) { const v = $("#ozelKey").value.trim(); if (!v || v.startsWith("•")) return; try { localStorage.setItem(LK, v); } catch { }
     await load(); merge(); if (P) { PA.S.settings.owner = true; PA.save(); } const b = $("#ozelBox"); if (b) delete b.dataset.done; ui(); PA.applyMode?.(); PA.renderModeBox?.(); PA.toast?.(P ? "Özel analistler ve kişisel sekmeler açıldı" : "Anahtar çözmedi"); PA.renderSoon?.(); }
+  /* v386: anahtarı yalnızca bu cihazda göster/kopyala (GitHub OZEL_ANAHTAR'a aynısını koymak için); 30 sn sonra yeniden gizlenir */
+  if (e.target.closest("#ozelShow")) { const i = $("#ozelKey"), k = getKey(); if (!i || !k) return; if (i.type === "password") { i.type = "text"; i.value = k; e.target.textContent = "Gizle"; clearTimeout(PA._ozT); PA._ozT = setTimeout(() => { i.type = "password"; i.value = "••••••••"; const b = $("#ozelShow"); if (b) b.textContent = "Göster"; }, 30e3); } else { i.type = "password"; i.value = "••••••••"; e.target.textContent = "Göster"; } return; }
+  if (e.target.closest("#ozelCopy")) { const k = getKey(); if (!k) return; try { await navigator.clipboard.writeText(k); PA.toast?.("Özel anahtar kopyalandı"); } catch { PA.toast?.("Kopyalanamadı; Göster'e basıp elle seç"); } return; }
   if (e.target.closest("#ozelDel")) { try { localStorage.removeItem(LK); } catch { } P = null; status = ""; PA.applyMode?.(); const b = $("#ozelBox"); if (b) delete b.dataset.done; ui(); PA.toast?.("Özel anahtar kaldırıldı"); }
 });
 let last = 0;

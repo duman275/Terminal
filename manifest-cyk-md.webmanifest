@@ -29,17 +29,35 @@
   ],
   "shortcuts": [
     {
+      "name": "Cyra'ya sor",
+      "short_name": "Cyra",
+      "url": "./?cyra=sor#panel"
+    },
+    {
+      "name": "Brifing",
+      "url": "./?cyra=brifing#panel"
+    },
+    {
+      "name": "Radyo",
+      "url": "./?cyra=radyo#panel"
+    },
+    {
+      "name": "Piyasa nabzı",
+      "url": "./?cyra=nabiz#panel"
+    },
+    {
       "name": "İşlem ekle",
       "url": "./#portfoy"
-    },
-    {
-      "name": "Airdroplar",
-      "url": "./#airdrop"
-    },
-    {
-      "name": "Döngü & Opsiyon",
-      "url": "./#opsiyon"
     }
   ],
-  "id": "./"
+  "id": "./",
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "cyt",
+      "text": "cyx",
+      "url": "cyu"
+    }
+  }
 }

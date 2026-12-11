@@ -188,8 +188,11 @@ async function scan() {
 function size(q, n) {
   n = String(q || n).toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o");
   const acctM = n.match(/(hesap|sermaye|bakiye|kasa)\w*\s*(\d[\d.,]*\s*(bin|k\b)?)/), riskM = n.match(/risk\w*\s*(?:%|yuzde\s*)?(\d+(?:[.,]\d+)?)/), stopM = n.match(/stop\w*\s*(?:%|yuzde\s*)?(\d+(?:[.,]\d+)?)/);
-  let acct = acctM ? numIn(acctM[2]) : null; if (!acct) { const e = PA.hlAcct?.st?.eq; if (e > 0) acct = +e; }
-  const risk = riskM ? parseFloat(riskM[1].replace(",", ".")) : 1, stop = stopM ? parseFloat(stopM[1].replace(",", ".")) : null;
+  let acct = acctM ? numIn(acctM[2]) : null; if (!acct) { const b = n.match(/(\d[\d.,]*\s*(?:bin|k\b)?)\s*(?:dolar|\$|usd|usdc)?\s*(?:lik\s*)?(?:hesap|sermaye|bakiye|kasa)/); if (b) acct = numIn(b[1]); } if (!acct) { const e = PA.hlAcct?.st?.eq; if (e > 0) acct = +e; }
+  const rev = w => { const m = n.match(new RegExp("(?:%|yuzde\\s*)(\\d+(?:[.,]\\d+)?)\\s*(?:lik\\s*|luk\\s*)?" + w)); return m ? m[1] : null; };
+  const pi = n.search(/(%|yuzde)\s*\d/), ki = n.search(/(risk|stop)/), back = pi >= 0 && ki >= 0 && pi < ki; /* “%1 risk %3 stop” mu, “risk %1 stop %3” mü */
+  const rv = back ? rev("risk") || riskM?.[1] : riskM?.[1] || rev("risk"), sv = back ? rev("stop") || stopM?.[1] : stopM?.[1] || rev("stop");
+  const risk = rv ? parseFloat(rv.replace(",", ".")) : 1, stop = sv ? parseFloat(sv.replace(",", ".")) : null;
   if (!(risk > 0) || risk > 50) return "Risk yüzdesi 0 ile 50 arasında olmalı (çoğu zaman %0,5–2).";
   if (!acct || !(stop > 0)) return `Hesap büyüklüğü ve stop mesafesini söyle${nm()}: “hesap 1000 risk %1 stop %3”. (Risk yazmazsan %1 alırım; hesap yazmazsan Hyperliquid hesabını kullanırım.)`;
   const loss = acct * risk / 100, sz = loss / (stop / 100), lev = sz / acct;

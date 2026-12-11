@@ -70,7 +70,7 @@ K.HOOKS.unshift(async (q, n) => {
   if (/(piyasa|cyra|borsa|kripto) radyo/.test(n)) return false;
   const hasR = /\bradyo/.test(n), hasFm = /\bfm\b/.test(n), pre = PRN.find(([k]) => n.includes(k));
   if (!hasR && !hasFm && !pre) return false;
-  if (/(kapat|durdur|sustur|bitir|kes)\b/.test(n) && (hasR || hasFm || pre)) { if (!playing()) return false; /* piyasa radyosu olabilir → cyraoracle */ M.stop(); K.add("a", "📻 Radyoyu kapattım."); return true; }
+  if (/(kapat|durdur|sustur|bitir|kes)\b/.test(n) && (hasR || hasFm || pre)) { if (!playing()) { if (K.st?.orc?.radio?.on) return false; /* piyasa radyosu → cyraoracle */ K.add("a", "📻 Şu an çalan bir radyo yok."); return true; } M.stop(); K.add("a", "📻 Radyoyu kapattım."); return true; }
   if (/(duraklat|beklet)/.test(n) && playing()) { if (!M.paused) M.toggle(); K.add("a", "⏸ Duraklattım."); return true; }
   if (/favori/.test(n)) { if (/(ekle|kaydet)/.test(n)) { K.add("a", fav() ? `⭐ “${esc((R.st || st.rlast)?.t)}” radyo favorilerine eklendi.` : "Çalan bir radyo yok ya da zaten favorilerde."); return true; } K.add("a", listHtml()); return true; }
   if (/(nedir|ne demek|nasil calis)/.test(n)) return false;

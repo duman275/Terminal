@@ -63,10 +63,14 @@ PA.alertLog = [];
 async function notify(key, title, body, cooldownH = 12) {
   const f = fired[key]; if (f && Date.now() - f.t < cooldownH * 36e5) return;
   fired[key] = { t: Date.now() }; saveFired();
+  /* Cyra (yalnızca sahibin cihazında): sessiz saatler / sessize alınan tür → telefon bildirimi yok, uygulama içi uyarı sürer */
+  let gate = "ok"; try { gate = PA.notifyGate?.(key, title, body) || "ok"; } catch { }
+  if (gate === "drop") return;
   PA.alertLog.unshift({ t: Date.now(), title, body }); PA.alertLog = PA.alertLog.slice(0, 30);
   PA.toast(`🔔 ${title}`);
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
-  const opts = { body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: key, data: { url: location.href.split("#")[0] + "#canli" } };
+  if (gate === "quiet" || !("Notification" in window) || Notification.permission !== "granted") return;
+  const nu = new URL(location.href.split("#")[0]); nu.searchParams.set("n", String(key).slice(0, 40)); nu.hash = "canli";
+  const opts = { body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: key, data: { url: nu.href } };
   try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await reg.showNotification(title, opts); else new Notification(title, opts); } catch { try { new Notification(title, opts); } catch { } }
 }
 PA.notify = notify;

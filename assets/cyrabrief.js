@@ -198,6 +198,7 @@ const elUsage = async () => { try { const r = await fetch(ELAPI + "/v1/user/subs
 /* parts: [{t, p}] (p = kişisel); ya da düz metin */
 function speak(parts) {
   V.spokeAt = Date.now();
+  if ((K.muteTill || 0) > Date.now()) return;   /* rutin sırasında kendiliğinden konuşma yok (v351) */
   if (st.voice === "kapali" && !V.force) return;
   if (typeof parts === "string") parts = [{ t: parts, p: false }];
   stop(); V.viaG = 0; V.noG = 0; const eleven = st.voice === "eleven" && !!el().key, arka = st.voice === "arka";

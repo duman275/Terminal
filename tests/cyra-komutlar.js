@@ -84,6 +84,8 @@ const CASES = [
   ["geliştirme isteklerin ne", /eksikler ve geliştirme önerilerim/],
   ["sende ne eksik", /eksikler/],
   ["rutinleri otomatik doldur", /Hazır rutinleri/],
+  ["hype hakkında her şey", /HYPE\) raporu[\s\S]*Tokenomics/],
+  ["ethena tokenomics", /Ethena \(ENA\) raporu/],
 ];
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext({ ...devices["Pixel 7"] });

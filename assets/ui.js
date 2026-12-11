@@ -111,7 +111,7 @@ function heads() {
   for (const tb of tabs()) { const k = tb.dataset.t; const sec = document.getElementById("t-" + k);
     if (!sec || sec.querySelector(":scope > .tabhd")) continue;
     const ic = BRAND[k] ? bico(k, 22) : `<span class="tabic" style="--c:${COL[k] || "#6366f1"}">${ico(k, 18)}</span>`;
-    sec.insertAdjacentHTML("afterbegin", `<div class="tabhd">${ic}<b>${PA.esc(label(tb))}</b></div>`); }
+    sec.insertAdjacentHTML("afterbegin", `<div class="tabhd" style="--c:${COL[k] || "var(--accent)"}">${ic}<b>${PA.esc(label(tb))}</b></div>`); }
 }
 /* koyu zeminli logolar (.nobg): zemin açık mı koyu mu → kökte lt-bg sınıfı (siyah kare zemin görünmesin) */
 function lum() { const c = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || [0, 0, 0];

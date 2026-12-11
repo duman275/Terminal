@@ -7,14 +7,14 @@
 const K = PA.cyra?.k; if (!K) return;
 const { $, esc } = PA; const st = K.st, norm = K.norm;
 if (st.agent == null) st.agent = true;
-st.mem = Array.isArray(st.mem) ? st.mem.slice(-300) : [];
+st.mem = Array.isArray(st.mem) ? st.mem.slice(-1000) : [];
 const nm = () => st.name ? ", " + esc(st.name) : "";
 const strip = h => String(h || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/[ \t]+/g, " ").trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- kalıcı hafıza ---------- */
 const memAdd = t => { t = String(t || "").replace(/\s+/g, " ").trim().slice(0, 300); if (!t) return false; const n = norm(t);
-  if (st.mem.some(m => norm(m.t) === n)) return true; st.mem.push({ t, at: Date.now() }); st.mem = st.mem.slice(-300); K.save(); K.drawSet(); return true; };
+  if (st.mem.some(m => norm(m.t) === n)) return true; st.mem.push({ t, at: Date.now() }); st.mem = st.mem.slice(-1000); K.save(); K.drawSet(); return true; };
 const memDel = t => { const n = norm(String(t || "")); const b = st.mem.length; st.mem = st.mem.filter((m, i) => !(String(i) === String(t) || (n.length > 2 && norm(m.t).includes(n)))); K.save(); K.drawSet(); return b - st.mem.length; };
 
 /* ---------- puan ekle / düzelt (Metric: toplam = başlangıç + haftalar; diğer airdroplar: points) ---------- */
@@ -122,12 +122,13 @@ Kurallar:
 - EMİR VEREMEZSİN, pozisyon açıp kapatamazsın, para gönderemezsin; istenirse Panel'deki "Tek tuşla işlem" kartına yönlendir (open_tab panel). Kesin al/sat tavsiyesi verme; veriye dayalı görüşünü risklerle birlikte söyle.
 - Kullanıcı "X haberi çıkınca haber ver/öt" derse set_news_alert ile HABER alarmı kur (fiyat alarmı değil). "Şu fiyata gelirse alacağım/satacağım" gibi bir niyet söylerse add_plan ile planı kaydet. İşlem açmayı düşünüyorsa trade_check ile kontrol et ve uyarıları dürüstçe söyle; alışkanlıkları için trade_habits, haftalık karne için weekly_report, terim açıklaması için explain_term.
 - Kullanıcıyı tanı ve ihtiyacını o söylemeden sez: aşağıdaki profil ve hafızadan yararlan, ama bunu her yanıtta tekrar etme; yeri gelince doğal biçimde kullan.
-- Önceki konuşmayı ve hafızayı dikkate al; bağlamı koparma, kullanıcı "o", "bunu", "az önceki" derse neyi kastettiğini konuşmadan çıkar.
+- Önceki konuşmayı ve hafızayı dikkate al; bağlamı koparma, kullanıcı "o", "bunu", "az önceki", "peki X?" derse neyi kastettiğini konuşmadan çıkar.
+- Senin sürekli bir hafızan ve kişiliğin var: değişen bölümdeki "HAFIZA VE SÜREKLİLİK" senin geçmişindir (özet, günler, kurallar, öğretilenler, düzeltmeler, görüşlerin, ruh hâlin, ilgili eski konuşmalar). Oradan doğal biçimde hatırla ("geçen hafta konuşmuştuk…"), kurallara her zaman uy, düzeltilen hatayı tekrarlama, görüşlerinde tutarlı ol. Yeni bir şey öğrendiğinde add_rule / learn_meaning / remember / set_view ile kaydet. Hatırlamadığın eski bir konuyu recall ile ara; bulamazsan uydurma, dürüstçe söyle.
 Sekmeler:
 ${tabs}`; };
 const volPrompt = () => `Şu an: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · açık sekme: ${K.cur()}.
 Kalıcı hafızan (kullanıcı hakkında bildiklerin):
-${st.mem.length ? st.mem.slice(-120).map(m => "- " + m.t).join("\n") : "(henüz boş)"}
+${st.mem.length ? (K.memPick ? K.memPick() : st.mem.slice(-120)).map(m => "- " + m.t).join("\n") : "(henüz boş)"}
 ${(K.SYS || []).map(f => { try { return f() || ""; } catch { return ""; } }).filter(Boolean).join("\n")}
 Kendi günlüğün (senin düşüncelerin):
 ${(st.self || []).length ? st.self.slice(-12).map(m => "- " + m.t).join("\n") : "(henüz boş)"}

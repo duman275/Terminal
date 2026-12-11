@@ -26,6 +26,8 @@ const CAPS = [
     ["btc fiyatı", "thyao nasıl gidiyor", "altın fiyatı", "btc ile eth karşılaştır", "piyasa havası", "hype grafiğini aç"]],
   ["📰", "Haber ve yorum", "Son dakika ve konu haberlerini Türkçe okur, olay türüne göre beklenen etkiyi ve geçmişte gerçekleşen fiyat tepkisini söyler, anlatıları (trendleri) çıkarır.",
     ["son dakika haberlerini oku", "haberleri yorumla", "btc neden düştü", "anlatılar"]],
+  ["🔥", "Anlatı ve trend radarı", "Kripto, ABD hisseleri, BIST ve emtiada hangi temanın (gizlilik, yapay zekâ, savunma, petrol…) ısındığını haber başlıkları ve X paylaşımlarından ölçer, fiyatla teyit eder (erken/ivmede/kalabalık) ve öngörüde bulunur; petrol, altın, dolar, faiz değişince kime yarar kime zarar anlatır.",
+    ["yükselen trendler", "bist trendleri", "gizlilik anlatısı", "petrol yükselirse kime yarar", "faiz inerse kime yarar", "abd trendleri"]],
   ["🔮", "Kâhin katmanı", "Kendi tahmin defteri (24 sa yön, isabeti ölçülür), sinyal akışı, yerel teknik analiz, grafik fotoğrafı analizi (📷), yatırım turu radarı.",
     ["tahminlerin", "akışın", "btc 4 saatlik analiz", "yeni yatırım turları"]],
   ["💼", "Portföy ve pozisyonlar", "Portföyün nasıl gittiğini ve nedenini anlatır, senaryo hesaplar (BTC 100 bin olursa), düzenli alım geçmiş testi, korelasyon, pozisyon büyüklüğü.",
@@ -72,7 +74,7 @@ function drawChat(force) { const box = $("#cytChat"); const k = K(); if (!box ||
   box.innerHTML = chatHtml(); if (bottom || force) box.scrollTop = box.scrollHeight; }
 /* v372 düzen: sohbet öncelikli. Üstte küçük başlık + durum çipleri, altında bölmeler: Sohbet (varsayılan) · Yetenekler (aranabilir) · Hakkımda · Durum.
    Geniş ekranda solda sohbet, sağda diğer bölme. Seçili bölme yalnızca cihazda (pa-cyt-v). */
-const QUICK = [["☀ Brifing", "brifing"], ["🌡 Piyasa havası", "piyasa havası"], ["💼 Pozisyonlarım", "pozisyonlarım"], ["₿ BTC", "btc fiyatı"], ["📰 Haberleri yorumla", "haberleri yorumla"],
+const QUICK = [["☀ Brifing", "brifing"], ["🌡 Piyasa havası", "piyasa havası"], ["💼 Pozisyonlarım", "pozisyonlarım"], ["₿ BTC", "btc fiyatı"], ["📰 Haberleri yorumla", "haberleri yorumla"], ["🔥 Trendler", "yükselen trendler"],
   ["🛡 Risk taraması", "risk taraması"], ["🔮 Tahminlerin", "tahminlerin"], ["🔔 Alarmlarım", "alarmlarım"], ["🪂 Airdrop adayları", "airdrop adayı projeler"], ["🌙 Akşam özeti", "akşam özeti"]];
 const VK = "pa-cyt-v"; T.v = (() => { try { return localStorage.getItem(VK) || "sohbet"; } catch { return "sohbet"; } })(); T.q = "";
 const wide = () => matchMedia("(min-width:900px)").matches;
@@ -100,7 +102,7 @@ function aboutHtml() { const k = K();
     <li>Sesli okumada “Gizli kalsın” açıkken adın ve pozisyon cümlelerin dış ses servislerine gitmez.</li><li>Şifreli tam yedek (Ayarlar → Veri) beni de taşır; API anahtarları yedeğe girmez.</li></ul></div>`; }
 const STC = ["BTC", "ETH", "SOL", "HYPE"];
 function paneHtml(v) { if (v === "strateji") return `<div class="cytcoins">${[...new Set([...STC, T.sc])].map(c => `<button class="btn sm${c === T.sc ? " pri" : ""}" data-cytsc="${esc(c)}">${esc(c)}</button>`).join("")}<form id="cytScF" style="display:inline-flex;gap:4px"><input id="cytScI" placeholder="Başka coin (ör. LIT)" autocomplete="off" style="width:150px;font-size:16px;padding:5px 10px;border-radius:10px"><button class="btn sm" type="submit">Hesapla</button></form></div><div id="cytAsync"><p class="sub">Hesaplıyorum…</p></div>`;
-  if (v === "oneri" || v === "plan") return `<div id="cytAsync">${v === "plan" ? planHtml() : `<p class="sub">Hazırlıyorum…</p>`}</div>`;
+  if (v === "oneri" || v === "plan" || v === "trend") return `<div id="cytAsync">${v === "plan" ? planHtml() : `<p class="sub">Hazırlıyorum…</p>`}</div>`;
   return v === "yetenek" ? capsHtml() : v === "hakkimda" ? aboutHtml() : v === "durum" ? `<div id="cytSt">${status()}</div><p class="sub" style="margin:8px 0 0"><a href="#" data-cytset>Ayarlar → Cyra</a>'dan değiştirebilirsin.</p>` : ""; }
 function chatCard() { return `<div class="card cytchat"><div id="cytChat"></div>
     <div class="cytquick">${QUICK.map(([l, q]) => `<button class="btn sm" data-cytq="${esc(q)}">${esc(l)}</button>`).join("")}</div>
@@ -109,17 +111,17 @@ function chatCard() { return `<div class="card cytchat"><div id="cytChat"></div>
 function draw() { const el = $("#cyraTab"); if (!el) return; const k = K();
   if (!k) { el.innerHTML = `<div class="card"><p class="sub">Cyra bu cihazda kurulu değil.</p></div>`; return; }
   const w = wide(); if (w && T.v === "sohbet") T.v = "oneri";
-  const segs = [...(w ? [] : [["sohbet", "💬 Sohbet"]]), ["oneri", "💡 Öneriler"], ["strateji", "🧭 Strateji"], ["plan", "📋 Planlar"], ["yetenek", "✨ Yetenekler"], ["hakkimda", "🙂 Hakkımda"], ["durum", "📊 Durum"]];
+  const segs = [...(w ? [] : [["sohbet", "💬 Sohbet"]]), ["oneri", "💡 Öneriler"], ["trend", "🔥 Trendler"], ["strateji", "🧭 Strateji"], ["plan", "📋 Planlar"], ["yetenek", "✨ Yetenekler"], ["hakkimda", "🙂 Hakkımda"], ["durum", "📊 Durum"]];
   el.classList.toggle("cytchatmode", !w && T.v === "sohbet");
   el.innerHTML = `<div class="cythead"><img src="${esc(k.av())}" alt="Cyra" width="48" height="48">
       <div style="min-width:0;flex:1"><div class="flex" style="justify-content:flex-start;gap:6px"><b style="font-size:17px">Cyra</b><span class="sub">${k.ageY()} yaşında</span></div>
         <div class="cytchips" id="cytChips">${chips()}</div></div>
-      <button class="btn sm" data-cytset title="Cyra ayarları" aria-label="Cyra ayarları">⚙</button></div>
+      <button class="btn sm" data-cytclr title="Sohbeti sil" aria-label="Sohbeti sil">🗑</button><button class="btn sm" data-cytset title="Cyra ayarları" aria-label="Cyra ayarları">⚙</button></div>
     <div class="seg cytseg">${segs.map(([v, l]) => `<button class="btn sm${T.v === v ? " pri" : ""}" data-cytv="${v}">${l}</button>`).join("")}</div>
     <div class="cytgrid${w ? " w" : ""}">${w || T.v === "sohbet" ? chatCard() : ""}${T.v !== "sohbet" ? `<div class="card cytpane" id="cytPane">${paneHtml(T.v)}</div>` : ""}</div>`;
   T.sig = ""; drawChat(true); micUi(); fit(); fillAsync(); }
 async function fillAsync() { const v = T.v, box = $("#cytAsync"); if (!box) return; const tok = (T.tok = (T.tok || 0) + 1);
-  let h = ""; try { h = v === "strateji" ? await stratHtml() : v === "oneri" ? await sugHtml() : v === "plan" ? planHtml() : ""; } catch (e) { h = `<p class="sub">Hazırlanamadı: ${esc(e.message)}</p>`; }
+  let h = ""; try { h = v === "trend" ? (PA.cyraTrend ? await PA.cyraTrend.paneHtml(T.tm || "") : "<p class=\"sub\">Trend modülü yüklenmedi.</p>") : v === "strateji" ? await stratHtml() : v === "oneri" ? await sugHtml() : v === "plan" ? planHtml() : ""; } catch (e) { h = `<p class="sub">Hazırlanamadı: ${esc(e.message)}</p>`; }
   if (tok !== T.tok || T.v !== v) return; const b = $("#cytAsync"); if (b) b.innerHTML = h; if (v === "plan") planDist(); }
 /* sohbet kutusu ekrana sığsın: giriş satırı ilk bakışta görünür (yalnızca çizimde ve boyut değişince ölçülür) */
 function fit() { const c = $(".cytchat"); if (!c) return; const nav = $("#botNav"), nh = nav && nav.getClientRects().length && getComputedStyle(nav).display !== "none" ? nav.offsetHeight : 0;
@@ -221,6 +223,8 @@ document.addEventListener("input", e => { if (e.target.id === "cytIn" && e.isTru
 document.addEventListener("paste", e => { if (e.target.id !== "cytIn") return; const it = [...(e.clipboardData?.items || [])].find(i => /^image\//.test(i.type)); if (!it) return; e.preventDefault(); const note = e.target.value.trim(); e.target.value = ""; Promise.resolve(PA.cyraOracle?.chartImage?.(it.getAsFile(), note)).finally(() => drawChat(true)); });
 document.addEventListener("toggle", e => { const d = e.target; if (d.dataset?.cyti != null) T.open[d.dataset.cyti] = d.open; }, true);
 document.addEventListener("click", async e => { const box = $("#cyraTab"); if (!box || !box.contains(e.target)) return; const k = K();
+  if (e.target.closest("[data-cytclr]")) { const k = K(); if (k && k.st.msgs.length && confirm("Cyra ile konuşma silinsin mi? (balondaki konuşma da aynı, o da silinir)")) { k.st.msgs = []; k.save(); try { PA.cyra.k.draw?.(); } catch { } T.sig = ""; drawChat(true); PA.toast?.("Sohbet silindi"); } return; }
+  const tmb = e.target.closest("[data-cyttm]"); if (tmb) { T.tm = tmb.dataset.cyttm; draw(); return; }
   const scb = e.target.closest("[data-cytsc]"); if (scb) { T.sc = scb.dataset.cytsc; try { localStorage.setItem(SK, T.sc); } catch { } draw(); return; }
   const pl = e.target.closest("[data-cytplan]"); if (pl) { e.preventDefault(); const [coin, hk] = pl.dataset.cytplan.split("|"); const r = T.lastS?.coin === coin && T.lastS.rs.find(x => x.k === hk); if (!r || r.err) return;
     const px = r.en, note = `${r.name} ${r.side.toUpperCase()} planı: giriş ${fx(r.e1)}–${fx(r.e2)}, stop ${fx(r.sl)}, hedefler ${r.tps.map(fx).join(" / ")}`;

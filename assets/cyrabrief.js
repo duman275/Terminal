@@ -90,9 +90,10 @@ const media = on => { try { if (!("mediaSession" in navigator)) return; if (!on)
   navigator.mediaSession.setActionHandler("stop", stop); } catch { } };
 function stop() { refPol(false); V.q = []; V.sq = []; V.elOn = 0; V.eq = []; V.elNext = null; try { V.elAb?.abort(); } catch { } if (V.elUrl) { try { URL.revokeObjectURL(V.elUrl); } catch { } V.elUrl = ""; } V.gen = (V.gen || 0) + 1; V.on = false; V.paused = false; V.cur = ""; try { V.ss?.cancel(); } catch { } if (V.au) { V.au.pause(); V.au.removeAttribute("src"); } media(false); ui(); }
 /* Google sesi: iki sunucu sırayla denenir; istek "yönlendiren" (Referer) başlığı olmadan gider (Google, başka siteden gelen isteği geri çevirebiliyor) */
-const GH = ["https://translate.google.com/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&q=", "https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=tr&client=gtx&q="];
+/* v410: Google, istekte site adresi (Referer) varsa 404 döndürüyor → sayfa genelinde no-referrer (index.html), sunucular sırayla */
+const GH = ["https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=tr&client=gtx&q=", "https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&q=", "https://translate.google.com/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&q="];
 const ttsUrl = t => GH[V.gh || 0] + encodeURIComponent(t);
-const refPol = on => { try { let m = document.querySelector('meta[name="referrer"]'); if (!m) { if (!on) return; m = document.createElement("meta"); m.name = "referrer"; document.head.appendChild(m); } m.content = on ? "no-referrer" : "strict-origin-when-cross-origin"; } catch { } };
+const refPol = on => { try { let m = document.querySelector('meta[name="referrer"]'); if (!m) { if (!on) return; m = document.createElement("meta"); m.name = "referrer"; document.head.appendChild(m); } m.content = "no-referrer"; } catch { } };   /* v410: hep kapalı (geri açılınca Google 404 veriyordu) */
 const gTry = id => { if (id !== V.tid || V.fdone === id || !V.on) return; V.fdone = id; const rest = [V.cur, ...V.q].filter(Boolean); V.q = []; try { V.au.pause(); } catch { } gFail(rest); };
 function mkAudio() { V.au = new Audio(); V.au.preload = "auto"; V.au.addEventListener("ended", () => V.on && (st.voice === "arka" || V.viaG || V.bgA) && !/^blob:/.test(V.au.src) && nextArka());
   V.au.addEventListener("ended", () => { if (V.on && V.elOn && V.elUrl && V.au.src === V.elUrl) nextEl(V.gen); });
@@ -109,7 +110,7 @@ function nextArka() {
   const t = V.q.shift(); if (!t) { stop(); return; }
   if (!V.au) mkAudio();
   V.cur = t; ui(); clearTimeout(V.aw); const sg = V.gen, id = V.tid = (V.tid || 0) + 1;
-  V.aw = setTimeout(() => { if (V.on && sg === V.gen && !V.paused && V.cur === t && (V.au.paused || V.au.currentTime === 0)) { V.gErr = V.gErr || "5 saniyede başlamadı"; gTry(id); } }, 5000);
+  V.aw = setTimeout(() => { if (V.on && sg === V.gen && !V.paused && V.cur === t && (V.au.paused || V.au.currentTime === 0)) { V.gErr = V.gErr || "8 saniyede başlamadı"; gTry(id); } }, 8000);
   refPol(true); V.au.src = ttsUrl(t); V.au.playbackRate = st.rate || 1; V.au.play().catch(e => { if (e?.name === "AbortError") return; V.gErr = e?.name === "NotAllowedError" ? "tarayıcı izin vermedi; bir kez 🔊 düğmesine dokun" : V.gErr || String(e?.name || "hata"); gTry(id); });
 }
 function sayCihaz(text) {

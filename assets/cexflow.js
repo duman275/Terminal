@@ -1,4 +1,4 @@
-/* Cybernetic – Borsa Akışları (#t-borsa, PA.views.borsa)
+/* Cybernetic – Borsa akışları (#t-borsa, PA.views.borsa)
    BTC / ETH / SOL / HYPE (VAR: TGE sonrası) için borsa rezervleri + canlı blok blok giriş/çıkış.
    - Rezerv: data/cexflow.json (DefiLlama borsa takibi; sunucu en çok 2 saatte bir) + bu oturumda görülen canlı akış.
    - Canlı akış: data/cexbook.json'daki herkese açık borsa adresleriyle tarayıcıda zincir okunur:

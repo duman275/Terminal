@@ -11,7 +11,7 @@ const ok = u => typeof u === "string" && /^https:\/\/[^\s"'<>]+$/.test(u);
 /* sembol → CoinGecko kimliği: cüzdanlardan kimliksiz gelen stabil/sarmalanmış tokenlar için */
 const STATIC = { USDC: "usd-coin", USDT: "tether", DAI: "dai", USDE: "ethena-usde", SUSDE: "ethena-staked-usde", FDUSD: "first-digital-usd", PYUSD: "paypal-usd", USDS: "usds", TUSD: "true-usd", FRAX: "frax", RLUSD: "ripple-usd", USD0: "usual-usd",
   WETH: "weth", WBTC: "wrapped-bitcoin", CBBTC: "coinbase-wrapped-btc", STETH: "staked-ether", WSTETH: "wrapped-steth", WSOL: "wrapped-solana", BTC: "bitcoin", ETH: "ethereum", SOL: "solana", BNB: "binancecoin", POL: "polygon-ecosystem-token", HYPE: "hyperliquid" };
-const small = u => u; /* Canlı Akış ile birebir aynı adres */
+const small = u => u; /* Canlı akış ile birebir aynı adres */
 const put = (id, sym, url) => { if (!ok(url)) return; url = small(url); const S = sym ? sym.toUpperCase() : "";
   if (id) C["i:" + id] = url; if (S && !C["s:" + S]) C["s:" + S] = url; if (S && id && !C["d:" + S]) C["d:" + S] = id; };
 let dirty = false;

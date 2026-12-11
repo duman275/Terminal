@@ -253,7 +253,7 @@ const $$tabs = () => { PA.$$("[data-lvtab]").forEach(b => b.classList.toggle("on
 /* Üst şerit: tüm sekmelerde görünen canlı fiyatlar */
 const STRIP = ["BTC", "ETH", "SOL", "HYPE", "BNB", "XRP", "DOGE", "PEPE"];
 
-/* HIP-3 (trade[XYZ] / Entropi) anlık: şeritteki altın, S&P 500, Nasdaq her zaman; Canlı Akış açıkken görünen ilk 30 satır.
+/* HIP-3 (trade[XYZ] / Entropi) anlık: şeritteki altın, S&P 500, Nasdaq her zaman; Canlı akış açıkken görünen ilk 30 satır.
    Hyperliquid işlem akışı (her işlemde fiyat); sorgu yükü eklemez. */
 const HW = { ws: null, subs: new Set() };
 const STRIP_US = ["xyz:GOLD", "xyz:SP500", "xyz:XYZ100"];
@@ -323,7 +323,7 @@ function start() {
   stop();
   connectWS();
   pollHLcrypto(); pollUS();
-  /* Hyperliquid istek sınırı: tam hızda (4-5 sn) yalnızca Canlı Akış sekmesi açıkken; diğer sekmelerde 30 sn'de bir */
+  /* Hyperliquid istek sınırı: tam hızda (4-5 sn) yalnızca Canlı akış sekmesi açıkken; diğer sekmelerde 30 sn'de bir */
   const gate = (fn, key) => () => { const on = PA.curTab?.() === "canli"; const now = Date.now(); if (!on && now - (L[key] || 0) < 30e3) return; if (PA.hlx?.busy?.()) return; L[key] = now; fn(); };
   timers.push(setInterval(gate(pollHLcrypto, "_hlcAt"), 5000), setInterval(gate(pollUS, "_usAt"), 4000), setInterval(loadCatsFile, 180000), setInterval(pollCG, 120000), setInterval(refreshVisible, 25000));
   loadCatsFile().then(ok => { if (!ok) pollCG(); });

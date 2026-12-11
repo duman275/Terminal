@@ -1,4 +1,4 @@
-/* Cybernetic – Altın & Emtia sekmesi (#t-altin)
+/* Cybernetic – Altın & emtia sekmesi (#t-altin)
    Kapalıçarşı: finans.truncgil.com v4 (herkese açık, CORS *, birkaç dakikada bir güncellenir).
    Anlık: Hyperliquid xyz yan borsası (GOLD/SILVER/PLATINUM/PALLADIUM/COPPER/CL/BRENTOIL/NATGAS) bbo WebSocket'i
    + OKX USDT-TRY (3 sn). Çarşı fiyatı, son çarşı verisinden bu yana ons × dolar/TL'deki değişimle anlık güncellenir:

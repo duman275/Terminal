@@ -1,6 +1,6 @@
 /* Quantico – izleme listesi (Kripto / ABD / BIST)
    Liste yalnızca bu cihazda: PA.S.watch (localStorage "portfoy-asistani-v2"); depoya, sunucuya gitmez, yedekle birlikte dışa aktarılır.
-   Fiyatlar: kripto Canlı Akış verisi (Binance/Hyperliquid/CoinGecko), listede olmayan kripto için Binance 24 sa; ABD Hyperliquid
+   Fiyatlar: kripto Canlı akış verisi (Binance/Hyperliquid/CoinGecko), listede olmayan kripto için Binance 24 sa; ABD Hyperliquid
    hisse kontratları (trade[XYZ]/Entropi); BIST İş Yatırım (bistlive.js, ~15 dk gecikmeli). Her tablodaki ☆ ile eklenir/çıkarılır. */
 "use strict";
 (() => {
@@ -24,7 +24,7 @@ window.addEventListener("click", e => { const b = e.target.closest?.("[data-wsta
 
 /* ---- fiyatlar ---- */
 const BX = {}; let bxAt = 0;
-async function binance() {   /* Canlı Akış listelerinde olmayan kripto: Binance 24 sa (15 sn'de bir, yalnızca Canlı Akış açıkken) */
+async function binance() {   /* Canlı akış listelerinde olmayan kripto: Binance 24 sa (15 sn'de bir, yalnızca Canlı akış açıkken) */
   const need = W().crypto.filter(s => !cryptoLocal(s)); if (!need.length || Date.now() - bxAt < 15e3) return; bxAt = Date.now();
   await Promise.all(need.map(async s => { try { const d = await PA.getJSON(`https://api.binance.com/api/v3/ticker/24hr?symbol=${s}USDT`); BX[s] = { p: +d.lastPrice, c24: +d.priceChangePercent, src: "Binance" }; } catch { BX[s] = BX[s] || { miss: true }; } }));
   render(true);

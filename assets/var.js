@@ -56,7 +56,7 @@ function render() {
     <tr class="hl"><td><b>Variational</b></td><td class="r">${listed ? b(T.fdv) : "TGE öncesi"}</td><td class="r">${b(vol)}</td><td class="r">${b(oi)}</td><td class="r">${listed && T.fdv ? n(T.fdv / oi, 1) : "—"}</td><td class="r">${listed && T.fdv ? n(T.fdv / vol, 2) : "—"}</td></tr>
     ${peers.map(x => `<tr><td>${esc(x.name)}</td><td class="r">${b(x.fdv)}</td><td class="r">${b(x.vol24h)}</td><td class="r">${b(x.oi)}</td><td class="r">${n(x.fdvOi, 1)}</td><td class="r">${n(x.fdvVol, 2)}</td></tr>`).join("")}</table></div></div>`;
   /* ---- gelir, hazine, geri alım ---- */
-  if (I) h += `<div class="card mt"><h2>Gelir, hazine ve geri alım</h2><div class="grid g4">
+  if (I) h += `<div class="card mt"><h2>Dönem özeti · gelir, hazine ve geri alım</h2><div class="grid g4">
     ${stat("Brüt spread geliri", b(I.grossSpread), `${esc(I.period)} · yıllık ≈ ${b(I.grossSpread * 365 / I.periodDays)}`)}
     ${stat("Hazineye giden", b(I.treasuryIn), `spread'in %20'si · yıllık ≈ ${b(annBB)}`, null, "pos")}
     ${stat("Hazine bakiyesi", b(I.treasuryBal), I.treasuryBalPrev ? `${PA.fmtDate(I.treasuryBalPrev.date)}: ${b(I.treasuryBalPrev.value)}` : "")}
@@ -167,7 +167,7 @@ function ltlWs() {
   } catch { LL.ws = "fail"; }
 }
 async function ltlRest() { try { const [d, tr] = await Promise.all([PA.getJSON(`${LTA}/orderBookDetails?market_id=${LM}`), PA.getJSON(`${LTA}/recentTrades?market_id=${LM}&limit=40`)]); LL.stats = { ...(LL.stats || {}), ...(d.order_book_details?.[0] || {}) }; ltAdd(tr.trades || []); LL.at = Date.now(); } catch { } }
-/* Canlı Akış tarzı birleşik işlem akışı: rozet (HL/LT), fiyat, tutar, yaş; yeşil alış, kırmızı satış, büyüdükçe koyu ve kalın */
+/* Canlı akış tarzı birleşik işlem akışı: rozet (HL/LT), fiyat, tutar, yaş; yeşil alış, kırmızı satış, büyüdükçe koyu ve kalın */
 const VEX = { HL: ["HL", "#97fce4", "Hyperliquid para:VAR"], LT: ["LT", "#4f46e5", "Lighter"] };
 function tapeHtml() { const now = Date.now(), MIN = 10, BIG = 5000;
   const TR = SRC() === "both" ? LS.trades : LS.trades.filter(t => t.ex === "HL");

@@ -109,7 +109,7 @@ async function alertHook(q, n) {
   let m = n.match(/^(?:(tum|butun|hepsi)\s+)?(?:(\d+)\s*\.?\s*)?(?:([a-z0-9]{2,10})\s+)?alarm(?:i|ini|lari|larini|larimi)?\s+(?:sil|kaldir|iptal et|iptal|temizle)$/);
   if (m) { const k = delAlerts(m[1] ? "hepsi" : m[2] || m[3] || "hepsi"); K.add("a", k ? `${k} alarmı sildim${nm()}.` : `Buna uyan alarm bulamadım${nm()}.`); return true; }
   if (!/(haber ver|uyar|alarm|bildir|bana soyle|haberim olsun|haberdar et|seslen)/.test(n) || !/\d/.test(n)) {
-    if (/(balina|transfer)/.test(n) && /(alarm|haber ver|bildir|uyar)/.test(n)) { K.goTab("borsa"); K.add("a", `Büyük transfer bildirimi <b>Borsa Akışları</b> sekmesinde${nm()}: “Önemli transferler” kartındaki bildirim eşiğini (1 / 5 / 20 / 50 Mn $) seç. Sekme açıkken büyük transferde bildirim gelir; açtım.`); return true; }
+    if (/(balina|transfer)/.test(n) && /(alarm|haber ver|bildir|uyar)/.test(n)) { K.goTab("borsa"); K.add("a", `Büyük transfer bildirimi <b>Borsa akışları</b> sekmesinde${nm()}: “Önemli transferler” kartındaki bildirim eşiğini (1 / 5 / 20 / 50 Mn $) seç. Sekme açıkken büyük transferde bildirim gelir; açtım.`); return true; }
     return false; }
   const coin = coinIn(n.replace(/haber ver.*|uyar.*|alarm.*|bildir.*/, " "), q); if (!coin) return false;
   const pm = n.match(/(?:%\s*|yuzde\s+)(\d[\d.,]*)/) || q.match(/%\s*(\d[\d.,]*)/); const up = /(ustu|uzeri|gec|asar|asin|asti|cik|yuksel|ulas|art|firla)/.test(n), dn = /(alti|dus|iner|insin|inince|geril|kir)/.test(n);

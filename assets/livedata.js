@@ -2,7 +2,7 @@
    - Zincir üstü: MVRV, fiyat/gerçekleşmiş, Mayer, 200 haftalık orana, zirveden düşüş canlı BTC/ETH fiyatıyla yeniden hesaplanır
      (gerçekleşmiş fiyat, 200 günlük/200 haftalık ortalama günlük değişir; fiyat değiştikçe oran değişir).
    - Hisseler: ABD hisseleri ve endeksler Hyperliquid trade[XYZ]/Entropi kontratlarından (7/24), BIST İş Yatırım'dan (bistlive.js).
-   - Perp DEX: token fiyatı, piyasa değeri ve FDV Canlı Akış'taki canlı fiyatla ölçeklenir (FDV/ücret oranları da).
+   - Perp DEX: token fiyatı, piyasa değeri ve FDV Canlı akış'taki canlı fiyatla ölçeklenir (FDV/ücret oranları da).
    Değerlerin ilk (dosyadaki) hali saklanır; her seferinde ondan hesaplanır, birikme olmaz. Uygulandığı alanlara `live: true` yazılır. */
 "use strict";
 (() => {

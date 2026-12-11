@@ -93,7 +93,9 @@ let depth = 0;
 const COINW = s => { const up = s.toUpperCase().replace(/[^A-Z0-9]/g, ""); return /^[A-Z0-9]{2,10}$/.test(up) ? (K.coinOf(norm(s), up) || null) : null; };
 function followUp(q, n) { const C = MD.ctx; if (!C || Date.now() - C.t > 20 * 60e3) return null;
   let m = n.match(/^(?:peki|ya|bir de|bi de|ayni sey|aynisi|ayni soru|ayni)\s+(\S+)(?:\s+(?:icin|için))?(?:\s+(?:de|da))?$/) || n.match(/^(\S+)\s+(?:icin de|icin da|de|da)$/) || n.match(/^(?:peki|ya)\s+(\S+)\s+(?:nasil|ne durumda|kac|ne alemde)$/);
-  if (m && C.coin) { const c = COINW(m[1]); if (c && c !== C.coin) return C.q.replace(new RegExp(C.coin, "i"), c); }
+  if (m && C.coin) { const c = COINW(m[1]); if (c && c !== C.coin) { let hit = false;
+      const out = String(C.q).split(/\s+/).map(w => { const base = w.replace(/['’].*$/, ""); if (!hit && K.coinOf(norm(base), base) === C.coin) { hit = true; return c + w.slice(base.length); } return w; }).join(" ");
+      return hit ? out : `${c} fiyatı`; } }
   if (/^(neden|niye|nicin|neden peki|niye peki|sebebi ne|nedeni ne)$/.test(n) && C.coin) return `${C.coin} neden ${C.dn ? "düştü" : "yükseldi"}`;
   if (/^(grafigini ac|grafigi ac|grafigini goster|onun grafigi|ac onu|onu ac)$/.test(n) && C.coin) return `${C.coin} grafiği`;
   return null; }
@@ -109,7 +111,8 @@ K.HOOKS.unshift(async (q, n, local) => {
     if (mm && A.q) { const v = rawPart(q, n, mm[1]); addTeach(A.q, v); K.add("a", `Anladım${nm()}: “${esc(A.q)}” dediğinde “${esc(v)}” kastediyorsun. Öğrendim, bundan sonra öyle anlayacağım. Hemen yapıyorum:`); depth++; try { await K.answer(v, local); } finally { depth--; } return true; }
     K.add("a", `Teşekkür ederim${nm()}, not aldım: <i>${esc(q.slice(0, 200))}</i>. Bir dahakine buna göre davranacağım; Claude bağlıyken bu düzeltme her yanıtımda aklımda.`); return true; }
   /* öğretme */
-  const t1 = n.match(TEACH) || (!/\b(ne|nedir)\b/.test(n) && n.match(TEACH2));
+  const isQ = /\?/.test(q) || /\b(mi|mu|misin|musun|midir|mudur|miydi|ne|nedir|neden|nasil)$/.test(n);
+  const t1 = !isQ && (n.match(TEACH) || (!/\b(ne|nedir)\b/.test(n) && n.match(TEACH2)));
   if (t1 && !/(fiyat|alarm|haber ver|olursa|gelirse|duserse|cikarsa)/.test(t1[1])) { const k = t1[1], v = rawPart(q, n, t1[2]);
     if (addTeach(k, v)) { K.add("a", `Öğrendim${nm()}: bundan sonra “${esc(k)}” dediğinde “${esc(v)}” anlayacağım. ${K.act("Dene", "teachtry:" + norm(k))} ${K.act("Öğrettiklerin", "mmlist:1")}`); return true; } }
   if (/^(ogrettiklerim|ogrettiklerimi goster|ne ogrendin|neler ogrendin|benden ne ogrendin|kendini gelistirdin mi|nasil gelisiyorsun|ogrendiklerin|kurallarim|kurallarin)\b/.test(n)) { K.add("a", learnReport()); return true; }

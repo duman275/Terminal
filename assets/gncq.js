@@ -1,4 +1,4 @@
-/* Cybernetic – "Glassnode & CryptoQuant" sekmesi (#t-gn): Zincir Üstü sekmesinde olmayan, bu iki sitede bulunan metrikler.
+/* Cybernetic – "Glassnode & CryptoQuant" sekmesi (#t-gn): Zincir üstü sekmesinde olmayan, bu iki sitede bulunan metrikler.
    Canlı (tarayıcıdan, yalnızca sekme açıkken): Coinbase primi (Coinbase BTC-USD ↔ Binance/OKX BTC-USDT, 5 sn), Kore primi (Upbit, 5 sn),
    vadeli açık pozisyon BTC cinsinden (Hyperliquid + OKX + Binance + Bybit, 20 sn), tahmini kaldıraç oranı (OI ÷ borsa rezervi),
    stabil para arz oranı (SSR), 1 haftalık gerçekleşen volatilite, canlı fiyata göre MVRV / STH-MVRV / LTH-MVRV ve maliyet tabanları, dip sinyalleri.
@@ -122,7 +122,7 @@ function drawFresh() {
     ["Volatilite, SSR, Korku & Açgözlülük", "Hyperliquid mumları, DefiLlama, alternative.me", G.at.slow ? "canlı · 2 dk" : "bekleniyor", "", "good"],
     ["Alıcı/satıcı hacmi, long/short (OKX)", "data/gncq.json · saatlik", F?.okx?.BTC?.taker ? PA.fmtDate(F.okx.BTC.taker.at(-1)[0]) : "—", age(F?.okx?.BTC?.taker?.at(-1)?.[0]), "good"],
     ["Borsa giriş/çıkış, gerçekleşmiş fiyat", "Coin Metrics · günlük kapanış", lastCm()?.[0] || "—", age(lastCm()?.[0] && lastCm()[0] + "T23:59:59Z"), ""],
-    ["Zincir Üstü sekmesi (MVRV, Mayer, rezerv…)", "Coin Metrics · günlük", C?.assets?.BTC?.series?.at(-1)?.[0] || "—", age(C?.asOf), ""],
+    ["Zincir üstü sekmesi (MVRV, Mayer, rezerv…)", "Coin Metrics · günlük", C?.assets?.BTC?.series?.at(-1)?.[0] || "—", age(C?.asOf), ""],
     ["STH/LTH maliyeti, gerçek piyasa ort.", "BGeometrics · ücretsiz plan", bgD || "—", age(bgD && bgD + "T23:59:59Z"), "warn"],
     ["SOPR, NUPL, MVRV-Z, Puell", "BGeometrics · ücretsiz plan", D.sopr?.d || "—", age(D.sopr?.d && D.sopr.d + "T23:59:59Z"), "warn"],
     ["Kârdaki arz %, NVT sinyali", "BGeometrics · ücretsiz plan", D.spPct?.d || "—", age(D.spPct?.d && D.spPct.d + "T23:59:59Z"), "bad"]];
@@ -212,7 +212,7 @@ function drawFlow() {
     ${stat("Net akış · 7 gün", (sum(7) > 0 ? "+" : "") + n(sum(7), 0) + " BTC", "", sum(7) > 0 ? "neg" : "pos")}
     ${stat("Borsa rezervi · 30 gün", e30 != null ? (e30 > 0 ? "+" : "") + n(e30, 0) + " BTC" : "—", ex.length ? PA.bigN(ex.at(-1)[5]) + " BTC borsalarda" : "", e30 > 0 ? "neg" : "pos")}
     </div><div id="gnFlowCh" class="mt"></div>
-    <p class="sub">Coin Metrics günlük borsa giriş/çıkışı (etiketli borsa adresleri; dünkü kapanış). 30 günün en büyük hareketi: ${big[0]} ${big[1] > 0 ? "+" : ""}${n(big[1], 0)} BTC. Canlı blok blok akış Borsa Akışları sekmesinde.</p>`;
+    <p class="sub">Coin Metrics günlük borsa giriş/çıkışı (etiketli borsa adresleri; dünkü kapanış). 30 günün en büyük hareketi: ${big[0]} ${big[1] > 0 ? "+" : ""}${n(big[1], 0)} BTC. Canlı blok blok akış Borsa akışları sekmesinde.</p>`;
   PA.lineChart($("#gnFlowCh"), [{ name: "Net akış", data: nf.slice(-90), color: "#f97316", w: 1.4 }, { name: "0", data: [[nf.at(-90)?.[0] || nf[0][0], 0], [nf.at(-1)[0], 0]], color: "#94a3b8", w: 1, dash: true }], { h: 180, fmt: v => PA.bigN(v), hover: true });
 }
 
@@ -245,7 +245,7 @@ function drawMiner() {
     ${stat("Sonraki zorluk ayarı", D ? pp(D.difficultyChange, 2) : "—", D ? `%${n(D.progressPercent, 0)} tamam · ${D.remainingBlocks} blok · önceki ${pp(D.previousRetarget, 2)}` : "", D?.difficultyChange < 0 ? "neg" : "pos", "Bloklar 10 dakikadan yavaş geliyorsa zorluk düşer: madenciler ağdan çekiliyor demektir.")}
     ${stat("Madenci geliri · 24 sa", revUsd ? PA.big(revUsd) : "—", R ? `${n(R.tot, 1)} BTC · ücret payı %${n(R.fee / R.tot * 100, 2)}` : "", "", "Son 144 bloğun ödülü + işlem ücretleri. Ücret payının düşük olması zincir üstü talebin zayıf olduğunu gösterir.")}
     ${stat("Hashprice", hp ? "$" + n(hp, 1) : "—", "PH/s başına günlük gelir" + (G.fee ? ` · ücret ${G.fee.fastestFee} sat/vB` : ""), "", "Madencinin 1 PH/s gücünden günde kazandığı $. Düşük hashprice verimsiz madencileri satışa ya da kapanmaya zorlar.")}
-    </div><div id="gnHash" class="mt"></div><p class="sub">Kaynak mempool.space (canlı, 2 dk'da bir). Glassnode/CryptoQuant'taki madenci rezervi ve madenci çıkışı ücretsiz kaynakta yok; Zincir Üstü sekmesinde Puell çarpanı ve hash ribbons var.</p>`;
+    </div><div id="gnHash" class="mt"></div><p class="sub">Kaynak mempool.space (canlı, 2 dk'da bir). Glassnode/CryptoQuant'taki madenci rezervi ve madenci çıkışı ücretsiz kaynakta yok; Zincir üstü sekmesinde Puell çarpanı ve hash ribbons var.</p>`;
   if (H.length) PA.lineChart($("#gnHash"), [{ name: "Hash", data: H, color: "#eab308", w: 1.4 }], { h: 170, fmt: v => PA.num(v, 0) + " EH", hover: true });
 }
 

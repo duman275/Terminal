@@ -1,4 +1,4 @@
-/* Quantico – BTC ve ETH gerçekleşmiş fiyat metrikleri (Zincir Üstü sekmesi; data/pro.json → realized) */
+/* Quantico – BTC ve ETH gerçekleşmiş fiyat metrikleri (Zincir üstü sekmesi; data/pro.json → realized) */
 "use strict";
 (() => {
 const { $, esc, M } = PA;

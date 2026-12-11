@@ -76,7 +76,7 @@ function body() {
   <div class="card mt"><div class="flex"><h2 style="margin:0">Kazanan balinaların genel piyasa yönü</h2><span class="sub" id="hyWMktAt"></span></div><div id="hyWMkt" class="mt"></div></div>
   <div class="card mt"><h2>Hedefe gelme olasılıkları</h2><div id="hyTarget"></div></div>
   <div class="card mt"><h2>Destek ve direnç</h2><div id="hySR"></div></div>
-  <p class="sub mt">Kaynak: Hyperliquid API, DefiLlama, CoinGecko · ${PA.ago(D.asOf)}. Daha fazla zincir üstü metrik için Zincir Üstü sekmesinde HYPE'ı seç.</p>`;
+  <p class="sub mt">Kaynak: Hyperliquid API, DefiLlama, CoinGecko · ${PA.ago(D.asOf)}. Daha fazla zincir üstü metrik için Zincir üstü sekmesinde HYPE'ı seç.</p>`;
   const bb = (BB.daily || []).slice(-180);
   if (bb.length) PA.lineChart($("#hyBbChart"), [{ data: bb.map(x => [x[0], x[1]]), color: "var(--c2)", w: 1.5 }], { fmt: v => PA.big(v), label: "Günlük geri alım ($)", h: 180 });
   targets(px); sr(px);

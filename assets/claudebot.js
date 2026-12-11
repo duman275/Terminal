@@ -1,4 +1,4 @@
-/* Quantico – Claude otomatik işlem modu (Otomatik Bot sekmesi, üstteki kart)
+/* Quantico – Claude otomatik işlem modu (Otomatik bot sekmesi, üstteki kart)
    "Çalıştır" denince: saatte bir Hyperliquid'in en hacimli perp'lerini (15 dk / 1 sa / 4 sa göstergeler, fonlama, OI) ve
    bot hesabının durumunu Claude'a gönderir; Claude vadeyi (scalp / swing / pozisyon / işlem yok) seçip yapılandırılmış JSON
    karar döndürür. Uygulama kararı SABİT SINIRLARDAN geçirir ve uygular:

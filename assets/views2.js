@@ -1,4 +1,4 @@
-/* Quantico – görünümler 2: Döngü & Opsiyon, Perp DEX & CEX, Airdrop, Haberler & Analistler, Öneri, Ayarlar */
+/* Quantico – görünümler 2: Döngü & Opsiyon, Perp DEX & CEX, Airdrop, Haberler & analistler, Öneri, Ayarlar */
 "use strict";
 (() => {
 const { $, esc, S, M } = PA; const V = PA.views; const card = PA.card;
@@ -456,7 +456,7 @@ PA.narrative = (r, cur, h) => {
   const bm = s("bmsb"); if (bm) out.push(`<b>Trend:</b> BTC boğa piyasası destek bandının ${bm.val.toLowerCase().replace("bandın ", "")}. ${bm.score < 0 ? "Bant geri kazanılana kadar trend aşağı; kaldıraçtan kaçın." : bm.score > 0 ? "Bant üzerinde trend yapısı korunuyor." : "Haftalık kapanış yönü belirleyecek."}`);
   const dom = s("dom"); if (dom) out.push(`<b>Altcoin rotasyonu:</b> ${esc(dom.note)}.`);
   const c = r.c;
-  if (c.all == null) out.push(`<b>Analistler:</b> Senin işaretlemen yok; Haberler & Analistler sekmesinden Claude taramasını benimseyebilir veya kendi görüşünü girebilirsin.`);
+  if (c.all == null) out.push(`<b>Analistler:</b> Senin işaretlemen yok; Haberler & analistler sekmesinden Claude taramasını benimseyebilir veya kendi görüşünü girebilirsin.`);
   else { const parts = [["Makro", c.makro], ["Döngü", c.dongu], ["Mikro", c.mikro]].filter(x => x[1] != null).map(([l, v]) => `${l} ${(v * 100).toFixed(0)}`);
     let t = `<b>Analistler:</b> ${parts.join(" · ")}.`; if (c.makro != null && c.mikro != null && Math.sign(c.makro) !== Math.sign(c.mikro) && Math.abs(c.makro - c.mikro) > 0.5) t += " Makro ve mikro ayrışıyor: çekirdek pozisyonu makroya, işlem payını teknik görüşlere göre yönet."; out.push(t); }
   if (h.total) {

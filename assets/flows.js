@@ -153,7 +153,7 @@ PA.sentiment = () => {
 PA.sentLabel = s => s == null ? "—" : s < 25 ? "Aşırı korku" : s < 47 ? "Korku" : s < 55 ? "Nötr" : s < 76 ? "Açgözlülük" : "Aşırı açgözlülük";
 PA.sentClass = s => s == null ? "" : s < 47 ? "bad" : s >= 55 ? "good" : "";
 
-/* ---------- Görünüm: Duygu & Balinalar sekmesi ---------- */
+/* ---------- Görünüm: Duygu & balinalar sekmesi ---------- */
 const SNAMES = { kripto: "Kripto", memecoin: "Memecoin", abd: "ABD hisseleri", bist: "BIST", airdrop: "Airdrop & Perp DEX" };
 function renderDuygu() {
   const S = PA.sentiment();

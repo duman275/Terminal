@@ -590,3 +590,5 @@ Panel (cyra.js + index.html "Cyra paneli v341" CSS): başlıkta avatar + ad + ca
 **v398+:** Loaf kurucusu Gavin Lee X: @gavinloaf (kullanıcı verdi); Vega anahtar kelimesi.
 
 **v399:** Proto X @proto_xyz (haberdeki gömülü paylaşım + CryptoRank proto-xyz kaydı), Kevin Kim kurucu ortak/CEO; ABD/Kanada erişime kapalı; takip listesindeki Proto satırına X bir kez eklenir.
+
+**v400:** takip listesine ve projeler.json'a RISEx (@risextrade, rise.trade; RISE Labs ~7,2 Mn $: seed 3,2 Mn $ 2024 + Galaxy 4 Mn $ 2025, Vitalik, Finality, Stani; Ignite S1 200 bin puan/hafta; token onaysız, %1,5 BSX sahiplerine; vault olayı sonrası sahte bağlantı uyarısı), Rialto (@rialto_xyz; 5 Mn $ seed Robinhood + Tandem/Offchain, hisse + token warrant; kurucular Can, Riley; puan yok), Metric (@Metricxyz; yatırım açıklanmadı, anonim ekip/Panama, 1 Mn puan/hafta). Sahibin listesine bir kez eklenir (`pa-radar-add3`). Kart alanı `nn`: yalın ad sıradan kelime (Metric, Formation) → Vega/sunucu yalnızca anahtar kelimelerle eşler (ör. "formation of task force", "key metric" yakalanmaz).

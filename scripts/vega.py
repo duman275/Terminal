@@ -188,7 +188,7 @@ def main():
             elif kk == "pj":  # v394 takip edilen proje: ad tam kelime ya da @X hesabı; haber, radar, X paylaşımları, DefiLlama'da görünme, TGE
                 w = str(t.get("w") or "").strip()
                 if len(w) >= 3:
-                    words = [x for x in [w] + list(t.get("kw") or [])[:18] if len(str(x)) >= 3]
+                    words = [x for x in ([] if t.get("nn") and t.get("kw") else [w]) + list(t.get("kw") or [])[:18] if len(str(x)) >= 3]
                     rx = re.compile(r"(^|[^a-z0-9])(" + "|".join(re.escape(str(x).lower()) for x in words) + r")([^a-z0-9]|$)", re.I)
                     hx = ("@" + str(t["x"]).lower()) if t.get("x") else None
                     RJ = load("radar.json", {})

@@ -641,7 +641,7 @@ def pjnews(old):
     """v396: data/projeler.json'daki takip projeleri için Google Haberler araması (herkese açık proje adları); Vega (vega.py) bunu okur."""
     out = {}
     for P in (load("projeler.json", {}).get("list") or [])[:12]:
-        words = [P["n"]] + [w for w in (P.get("kw") or []) if len(w) >= 3][:4]
+        words = ([] if P.get("nn") else [P["n"]]) + [w for w in (P.get("kw") or []) if len(w) >= 3][:5]
         q = "(" + " OR ".join(f'"{w}"' for w in words) + ") (crypto OR blockchain OR web3 OR defi OR token OR airdrop OR exchange) when:7d"
         prev = (old or {}).get(P["n"]) or []
         try:
@@ -652,7 +652,7 @@ def pjnews(old):
             continue
         rx = re.compile(r"(^|[^a-z0-9])(" + "|".join(re.escape(w.lower()) for w in words) + r")([^a-z0-9]|$)", re.I)
         seen = {x["url"] for x in prev}
-        rk = re.compile(r"(^|[^a-z0-9])(" + "|".join(re.escape(w.lower()) for w in words[1:]) + r")([^a-z0-9]|$)", re.I) if len(words) > 1 else None
+        rk = re.compile(r"(^|[^a-z0-9])(" + "|".join(re.escape(w.lower()) for w in words[(0 if P.get("nn") else 1):]) + r")([^a-z0-9]|$)", re.I) if len(words) > 1 else None
         ok = lambda ti: (rk and rk.search(ti)) or (rx.search(ti) and CRYPTO.search(ti))  # yalın ad (ör. "loaf") yalnızca kripto bağlamında
         new = [{"t": o["t"], "title": o["title"][:200], "url": o["url"], "src": o["src"][:40]} for o in L if ok(o["title"]) and o["url"] not in seen]
         out[P["n"]] = sorted(prev + new, key=lambda x: -x["t"])[:15]

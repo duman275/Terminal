@@ -116,7 +116,6 @@
    "x": "formation_so",
    "u": "https://formation.so",
    "kw": [
-    "Formation",
     "formation_so",
     "formation.so",
     "Loopscale",
@@ -128,7 +127,9 @@
     "Formation Securities",
     "Formation token",
     "Formation airdrop",
-    "FORMATION token"
+    "FORMATION token",
+    "Formation DeFi",
+    "Formation platform"
    ],
    "ozet": "Orca (Solana'nın büyük DEX'i) ile Loopscale'in (sabit faizli kredi) 2026-10-07'de birleşmesiyle kuruldu; tek platformda işlem, kredi, kasa (vault) ve likidite. CEO Luke Truitt (Loopscale kurucu ortağı), merkez New York. Formation Securities SEC'e Solana'da tokenize hisse işlem yeri bildirdi (2027 başı; Galaxy, Forward, Exodus hisseleri; Orca teknolojisi).",
    "zincir": "Solana",
@@ -179,7 +180,8 @@
     }
    ],
    "ekipNot": "Ekip açık kimlikli; Loopscale 150 Mn $+ mevduat, 2-2,5 Mr $ kredi işlemiş (kaynaklara göre).",
-   "destek": "Orca + Loopscale (Coinbase Ventures, Jump, CoinFund)"
+   "destek": "Orca + Loopscale (Coinbase Ventures, Jump, CoinFund)",
+   "nn": true
   },
   {
    "n": "Proto",
@@ -224,6 +226,134 @@
     "crypto.news",
     "cryptobriefing.com",
     "bitbase.com"
+   ]
+  },
+  {
+   "n": "Metric",
+   "x": "Metricxyz",
+   "u": "https://www.metric.xyz",
+   "destek": "Yatırım açıklanmadı (ekip kendi sermayesiyle 2,5 Mn $ havuz açtı)",
+   "kw": [
+    "Metricxyz",
+    "metric.xyz",
+    "Metric DEX",
+    "Metric points",
+    "Metric airdrop",
+    "Metric protocol"
+   ],
+   "ozet": "Sıfır ücretli DEX (Ethereum, BNB Chain, Robinhood Chain); kendi havuzları + yönlendirici; 7 ay gizli çalıştı.",
+   "zincir": "Ethereum, BNB Chain, Robinhood Chain",
+   "durum": "Canlı; puan programı haftalık dönemlerle (Çarşamba 12:00 UTC biter)",
+   "token": "Token ya da airdrop duyurusu yok",
+   "yatirim": "Açıklanmış yatırım turu bulunamadı (DefiLlama'da da yok). Castle Labs'e göre ekip havuzları kendi 2,5 Mn $'ıyla başlattı.",
+   "program": "Haftada 1.000.000 puan (15 Ekim 2026'dan beri): işlem, likidite (LP), havuz kuratörlüğü, referans. Puanlar 'organik' kullanıma göre; Uygulamada Metric sekmesi puan/hacim/LP takibi yapıyor.",
+   "ekip": [],
+   "ekipNot": "Kurucular ve yatırımcılar açıklanmamış; şirket Panama'da, GitHub organizasyonunda açık üye yok (anonim ekip).",
+   "risk": [
+    "anonim ekip",
+    "yatırımcı yok/açıklanmamış",
+    "puan formülü açık değil, geçmiş dağıtım değişebilir",
+    "güçlü eleme: haftalık puan alan cüzdan sayısı düşük"
+   ],
+   "izle": [
+    "token / TGE duyurusu",
+    "puan kurallarında değişiklik",
+    "yatırım turu",
+    "yeni zincir"
+   ],
+   "kaynak": [
+    "usethebitcoin.com (Metric airdrop rehberi)",
+    "coinlaunch.space",
+    "metric.xyz belgeleri",
+    "DefiLlama"
+   ],
+   "nn": true
+  },
+  {
+   "n": "Rialto",
+   "x": "rialto_xyz",
+   "u": "https://rialto.xyz",
+   "destek": "Robinhood + Tandem (Offchain Labs) — 5 Mn $ seed",
+   "kw": [
+    "Rialto",
+    "rialto_xyz",
+    "rialto.xyz",
+    "Rialto exchange"
+   ],
+   "ozet": "Robinhood Chain'de spot işlem uygulaması ve Swap API (Arbitrum'da da); çekirdeği teklif üzerine fiyat veren özel AMM (PropAMM) + piyasa yapıcı yönlendirmesi. Temmuz'dan beri 600 Mn $+ spot hacim (kurucunun beyanı).",
+   "zincir": "Robinhood Chain (öncelik), Arbitrum",
+   "durum": "Canlı (Temmuz 2026'dan beri)",
+   "token": "Token duyurusu yok; yatırım hisse + token warrant ile yapıldı (ileride token olasılığı)",
+   "yatirim": "5 Mn $ seed (2026-11-24 duyuru): eş liderler Robinhood ve Tandem (Offchain Labs'in girişim kolu); tek yatırımcılar bunlar, değerleme açıklanmadı.",
+   "program": "Puan programı yok; swap hacmi önemli (10.000 $ hacimden sonra referans ücret payı). Uygulamada Airdroplar → Rialto kartı zincirden hacim ve sıralama tahmini yapıyor. Not: Metric yönlendiricisinden yapılan swaplar Rialto hacmine girmez.",
+   "ekip": [
+    {
+     "ad": "Can",
+     "rol": "kurucu ortak (The Block)",
+     "x": ""
+    },
+    {
+     "ad": "Riley",
+     "rol": "kurucu ortak / geliştirici (RootData)",
+     "x": ""
+    }
+   ],
+   "ekipNot": "10 kişiden az, çoğu yüksek frekanslı işlem (HFT) geçmişli mühendis; Avrupa ve Asya'da.",
+   "risk": [
+    "hacim rakamı kurucu beyanı, bağımsız doğrulanmadı",
+    "puan programı yok: airdrop kriteri belirsiz"
+   ],
+   "izle": [
+    "puan/ödül programı",
+    "token",
+    "Robinhood Chain gelişmeleri",
+    "sıralama"
+   ],
+   "kaynak": [
+    "x.com/rialto_xyz",
+    "cryptorank.io/insights/deals (The Block)",
+    "defiprime.com",
+    "rootdata.com"
+   ]
+  },
+  {
+   "n": "RISEx",
+   "x": "risextrade",
+   "u": "https://rise.trade",
+   "destek": "RISE Labs: Galaxy Digital, Vitalik Buterin, Finality Capital, Stani Kulechov",
+   "kw": [
+    "RISEx",
+    "risextrade",
+    "rise.trade",
+    "RISE Chain",
+    "rise_chain",
+    "Ignite Season"
+   ],
+   "ozet": "RISE Chain (Ethereum L2) üzerinde zincir üstü emir defterli perp borsası; emirler, teminat ve diğer RISE protokolleri aynı blokta takas. RISE Labs, BSX Labs'in (Base'deki BSX perp DEX) mühendis ekibini devraldı.",
+   "zincir": "RISE Chain (Ethereum L2)",
+   "durum": "Canlı; Ignite Season 1 puan programı (erken erişimde 3 Mr $ hacim sonrası başladı)",
+   "token": "Token onaylanmadı; belgede 'RISE airdrop payı' bölümü var ama söz yok; tek kesin pay: RISE arzının %1,5'i BSX sahiplerine",
+   "yatirim": "~7,2 Mn $: 3,2 Mn $ seed (Eylül 2024) + Galaxy Digital 4 Mn $ (Haziran 2025); Vitalik Buterin, Finality Capital, Stani Kulechov (Aave). Bir kaynağa göre değerleme 200 Mn $.",
+   "program": "Ignite Season 1: haftada 200.000 puan, en geç 2027 2. çeyreğe kadar; işlem hacmi ve açık pozisyon.",
+   "ekip": [],
+   "ekipNot": "RISE Labs ekibi (BSX Labs'ten gelen mühendisler); kurucu adları bu aramada doğrulanmadı.",
+   "risk": [
+    "kasa (vault) olayı yaşandı; sonrasında sahte bağlantılar ve 'kurtarma formları' dolaştı: yalnızca rise.trade",
+    "token onaylı değil",
+    "rehber sitelerin çoğu reklam/ortaklık amaçlı"
+   ],
+   "izle": [
+    "RISE token / TGE",
+    "Ignite sezon kuralları",
+    "vault olayı gelişmeleri",
+    "yeni yatırım"
+   ],
+   "kaynak": [
+    "docs.risechain.com",
+    "financefeeds.com",
+    "peoplelikecrypto.com",
+    "theblockverse.co",
+    "bravenewcoin.com (basın bülteni)"
    ]
   }
  ]

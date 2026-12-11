@@ -73,7 +73,7 @@ async function ctxAll() { const [meta, cx] = (await PA.hlCtx("", 60e3)) || []; r
 /* v394 ⭐ takip edilen proje (radar → "Takip ettiğim projeler"): ad tam kelime olarak (ör. "formation" "information"ı yakalamaz) ya da @X hesabı geçen haber/radar kaydı */
 const PJEV = [[/mainnet|launch(es|ed)? |goes live|is live|now live|açıl/i, "🚀 lansman/mainnet"], [/\btge\b|token generation|airdrop|token launch|\$[A-Z]{2,8}\b/i, "🪂 TGE/airdrop"], [/points?|season|xp\b|leaderboard|campaign/i, "🎯 puan/sezon"],
   [/raise[sd]?|funding|seed|series [a-d]|backed by|led by|investment/i, "💰 yatırım"], [/testnet|beta|waitlist/i, "🧪 testnet/beta"], [/hack|exploit|drain|rug|scam/i, "⛔ güvenlik"]];
-async function pjHits(t) { const w = String(t.w || "").trim(); if (w.length < 3) return []; const words = [w, ...(t.kw || [])].filter(x => String(x).length >= 3);
+async function pjHits(t) { const w = String(t.w || "").trim(); if (w.length < 3) return []; const words = [...(t.nn && (t.kw || []).length ? [] : [w]), ...(t.kw || [])].filter(x => String(x).length >= 3); /* nn: yalın ad sıradan kelime (Metric, Formation) → yalnızca anahtar kelimeler */
   const re = new RegExp("(^|[^a-z0-9])(" + words.map(x => String(x).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")([^a-z0-9]|$)", "i");
   const hx = t.x ? "@" + String(t.x).toLowerCase() : null, seen = new Set(t.seen || []), out = [];
   let rd = null; try { rd = await (await fetch("data/radar.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" })).json(); } catch { }
@@ -364,7 +364,7 @@ const task = n => V.tasks.find(t => t.k === "pj" && String(t.w).toLowerCase() ==
 async function track(n, x, note, kw) { n = String(n || "").trim().slice(0, 40); if (n.length < 2) return null; const P = card(await pjLoad(), n);
   const L = myGet(); if (!L.some(m => m.n.toLowerCase() === n.toLowerCase())) { L.unshift({ n, x: String(x || P?.x || "").replace(/[^A-Za-z0-9_]/g, "").slice(0, 30), u: P?.u || "", st: "waitlist", note: String(note || "").slice(0, 80), t: Date.now() }); mySet(L); }
   const k2 = [...new Set([...(P?.kw || []), ...(kw || [])])].slice(0, 16); let t = task(n);
-  if (!t) t = add({ k: "pj", w: n, x: x || P?.x || "", kw: k2 }, "Cyra"); else if (k2.length) { t.kw = [...new Set([...(t.kw || []), ...k2])].slice(0, 18); save(); }
+  if (!t) t = add({ k: "pj", w: n, x: x || P?.x || "", kw: k2, ...(P?.nn ? { nn: 1 } : {}) }, "Cyra"); else if (k2.length) { t.kw = [...new Set([...(t.kw || []), ...k2])].slice(0, 18); save(); }
   return t; }
 async function info(n) { const P = card(await pjLoad(), n), t = task(n);
   return { proje: n, takipte: !!t, arastirma: P ? { tarih: PJ.asOf, ozet: P.ozet, destek: P.destek, zincir: P.zincir, durum: P.durum, token: P.token, yatirim: P.yatirim, program: P.program, ekip: P.ekip, riskler: P.risk, izlenecek: P.izle } : null,

@@ -325,6 +325,12 @@ setInterval(() => { if (pan.hidden || document.hidden) return; const l = st.msgs
   const t = PA.cyraSpeaking?.() ? "konuşuyor…" : PA.cyra?.k?.listening?.() ? "seni dinliyor…" : (l && l.r === "a" && /^<span class="sub">[^<]*…<\/span>$/.test(l.h || "")) ? "düşünüyor…" : st.cl ? "Claude modu açık" : (PA.claudeReady?.() ? "çevrimiçi · Claude bağlı" : "çevrimiçi") + (PA.cyraMoodTxt ? " · " + PA.cyraMoodTxt() : "");
   if (t !== stTxt) { stTxt = t; stEl.textContent = t; stEl.classList.toggle("cybz", /…$/.test(t)); } }, 500);
 applyHide(); drawSet(); root.querySelector(".cyclb")?.classList.toggle("on", !!st.cl); if (st.open && !st.hide) open(true);
+/* sıcakkanlı hitap: çoğunlukla adıyla, ara sıra "canım", "sevgili X", "dostum"; aynı hitap art arda gelmez; "bana canım deme" → yalnızca ad (st.warm=false) */
+let lastHit = "";
+PA.cyraHitap = (e = x => x) => { const n = st.name ? e(st.name) : "";
+  if (st.warm === false) return n ? ", " + n : "";
+  const opt = n ? [n, n, n, "sevgili " + n, "canım", "canım " + n, "dostum", n + " " + "canım"] : ["", "", "canım", "dostum", ""];
+  let h = opt[Math.floor(Math.random() * opt.length)]; if (h && h === lastHit) h = n; lastHit = h; return h ? ", " + h : ""; };
 PA.cyra = { open: () => open(true), ask: q => { open(true); add("u", q); answer(q); },
   k: { clOff, clFail, st, save, add, answer, open, root, pan, inp, TABS, cur, STORY, ageY, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr, findTab, coinOf, LAST: null } };
 })();

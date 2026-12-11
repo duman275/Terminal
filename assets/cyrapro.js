@@ -10,7 +10,7 @@
 (() => {
 const K = PA.cyra?.k; if (!K) return;
 const { esc } = PA, st = K.st, norm = K.norm;
-const nm = () => st.name ? ", " + esc(st.name) : "";
+const nm = () => PA.cyraHitap ? PA.cyraHitap(esc) : (st.name ? ", " + esc(st.name) : "");
 const act = (l, v) => `<button type="button" class="btn sm cyact" data-cya="${esc(v)}">${esc(l)}</button>`;
 const num = (v, d = 2) => PA.num ? PA.num(v, d) : (+v).toFixed(d);
 const usd = v => (v < 0 ? "−" : "") + "$" + num(Math.abs(v), Math.abs(v) >= 100 ? 0 : 2);
@@ -30,7 +30,7 @@ async function health() {
   R.push(ok("Sürüm", "v" + (document.querySelector('meta[name="app-version"]')?.content || "?") + (PA.isOwner?.() ? " · sahip modu" : "")));
   /* bildirim */
   const np = "Notification" in window ? Notification.permission : "yok";
-  R.push(np === "granted" ? ok("Bildirim izni", "verildi") : np === "denied" ? bad("Bildirim izni", "reddedilmiş", "Telefon ayarları → Uygulamalar → Cybernetic (ya da Chrome) → Bildirimler → aç") : np === "yok" ? bad("Bildirim", "bu tarayıcı desteklemiyor") : warn("Bildirim izni", "henüz sorulmadı", act("İzin iste", "pro:perm")));
+  R.push(np === "granted" ? ok("Bildirim izni", "verildi") : np === "denied" ? bad("Bildirim izni", "reddedilmiş", "Telefon ayarları → Uygulamalar → Cybernetic (ya da Chrome) → Bildirimler → aç") : np === "yok" ? bad("Bildirim", "bu tarayıcı desteklemiyor") : warn("Bildirim izni", "henüz sorulmadı", act("🔔 İzin ver", "pro:perm")));
   try { const reg = await navigator.serviceWorker?.getRegistration(); R.push(reg ? ok("Arka plan bileşeni (service worker)", "kurulu") : warn("Arka plan bileşeni", "kurulu değil; sayfayı yenile")); } catch { }
   if (P.quiet.on) R.push(ok("Sessiz saatler", `${P.quiet.from}:00–${P.quiet.to}:00 (cihaz saati)`));
   const mut = Object.entries(P.ntf).filter(([, v]) => v.mute).map(([k]) => lbl(k)); if (mut.length) R.push(warn("Sessize alınan bildirimler", mut.join(", "), act("Bildirim ayarları", "pro:ntf")));
@@ -53,15 +53,18 @@ async function health() {
   R.push(!key ? warn("Claude", "anahtar yok: serbest sorular yerel yeteneklerle yanıtlanır", act("Ajanlar sekmesi", "go:ajan")) : off ? warn("Claude", K.overB?.() ? "aylık harcama sınırı doldu" : "geçici olarak kullanılamıyor (kredi/anahtar/ağ); birazdan yeniden denenir") : ok("Claude", "anahtar kayıtlı" + (st.spend?.usd ? ` · bu ay ≈${num(st.spend.usd, 2)} $` : "")));
   /* Spotify */
   const sp = PA.cyraSpot;
-  if (sp?.linked?.()) { try { const me = await withT(sp.api("/me"), 8000); R.push(me?.product === "premium" ? ok("Spotify", "bağlı · Premium") : warn("Spotify", `bağlı ama hesap ${esc(me?.product || "?")}: çalma komutları Premium ister`)); } catch (e) { R.push(bad("Spotify", "bağlı ama yanıt yok: " + esc(e.message || e), act("Yeniden bağlan", "spset:1"))); } }
+  if (sp?.linked?.()) { try { const me = await withT(sp.api("/me"), 8000); R.push(me?.product === "premium" ? ok("Spotify", "bağlı · Premium") : !me?.product ? ok("Spotify", "bağlı (hesap türü okunamadı; Premium bilgisi için bir kez yeniden bağlan)", act("Yeniden bağlan", "spset:1")) : warn("Spotify", `bağlı ama hesap ${esc(me.product)}: çalma komutları Premium ister`)); } catch (e) { R.push(bad("Spotify", "bağlı ama yanıt yok: " + esc(e.message || e), act("Yeniden bağlan", "spset:1"))); } }
   else R.push(warn("Spotify", "bağlı değil (isteğe bağlı)", act("Ayarlar → Müzik", "spset:1")));
   /* radyo */
   try { await withT(Promise.any(["de1", "fi1", "de2"].map(h => fetch(`https://${h}.api.radio-browser.info/json/stats`, { credentials: "omit" }).then(r => { if (!r.ok) throw 0; return r.json(); }))), 8000); R.push(ok("Radyo dizini", "erişilebilir")); }
   catch { R.push(bad("Radyo dizini", "ulaşılamadı (ağ ya da reklam engelleyici)", "Wi-Fi/mobil veri değiştir; DNS reklam engelleyicide radio-browser.info'ya izin ver")); }
   /* Hyperliquid + veri */
-  try { const t0 = Date.now(); const r = await withT(fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: '{"type":"allMids"}' }), 8000); if (!r.ok) throw 0; await r.json(); R.push(ok("Hyperliquid (fiyatlar)", `${Date.now() - t0} ms`)); }
-  catch { R.push(bad("Hyperliquid (fiyatlar)", "ulaşılamadı", "İnternet bağlantını kontrol et")); }
-  const sdAge = PA.sd?.items?.length ? Math.max(...PA.sd.items.map(x => +x.t || 0)) : 0;
+  { const t0 = Date.now(); let ok1 = false, er = "";
+    for (const f of [() => PA.hlx?.info ? PA.hlx.info({ type: "allMids" }) : Promise.reject(new Error("yok")), () => fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"type":"allMids"}', cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })]) {
+      try { const d = await withT(f(), 12000); if (d && typeof d === "object") { ok1 = true; break; } } catch (e) { er = String(e?.message || e).slice(0, 60); } }
+    if (!ok1 && PA.hlAcct?.st?.t && Date.now() - PA.hlAcct.st.t < 120e3) ok1 = true;
+    R.push(ok1 ? ok("Hyperliquid (fiyatlar)", `${Date.now() - t0} ms`) : bad("Hyperliquid (fiyatlar)", "ulaşılamadı" + (er ? " · " + esc(er) : ""), "İnternet bağlantını kontrol et; birkaç saniye sonra yeniden dene")); }
+  const sdAge = PA.sd?.items?.length ? Math.max(...PA.sd.items.map(x => { const t = +x.t || 0; return t && t < 1e12 ? t * 1000 : t; })) : 0;
   R.push(sdAge ? (Date.now() - sdAge < 6 * 36e5 ? ok("Haber akışı", `${PA.sd.items.length} haber, en yenisi ${Math.round((Date.now() - sdAge) / 6e4)} dk önce`) : warn("Haber akışı", "son haber 6 saatten eski")) : warn("Haber akışı", "henüz haber gelmedi (Panel açıkken dolar)"));
   const intelT = Date.parse(PA.M?.intel?.updated || "") || 0;
   R.push(intelT ? (Date.now() - intelT < 30 * 36e5 ? ok("Günlük bülten", "güncel") : warn("Günlük bülten", `${Math.round((Date.now() - intelT) / 36e5)} saat önce güncellendi`, "Günlük Claude görevi çalışmamış olabilir")) : warn("Günlük bülten", "yüklenmedi"));
@@ -353,6 +356,14 @@ document.addEventListener("pointerdown", e => { if (e.target.closest?.('#cyra [d
 const booted = boot();
 /* açılış rutinleri: paylaşım/kısayolla açılmadıysa, 8 sn sonra bir kez */
 setTimeout(() => { if (booted) return; const L = P.rt.filter(r => r.when === "open"); (async () => { for (const r of L) await runRt(r, "açılış"); })(); }, 8000);
+/* hitap tercihi */
+K.HOOKS.unshift(q => { const n = K.norm(q);
+  if (/^(bana )?(canim|dostum|sevgili) (deme|demeyi birak)|sadece adimla (hitap|seslen)|resmi konus/.test(n)) { st.warm = false; save(); K.add("a", `Tamam, bundan sonra sana yalnızca adınla seslenirim${st.name ? ", " + esc(st.name) : ""}.`); return true; }
+  if (/^(bana )?(canim|dostum) de|sicak(kanli)? (hitap|konus)|samimi konus/.test(n)) { st.warm = true; save(); K.add("a", `Seve seve canım${st.name ? " " + esc(st.name) : ""} 💙 Bundan sonra daha içten konuşacağım.`); return true; }
+});
+/* bildirim izni sorulmamışsa panel açılınca bir kez (3 günde bir) düğmeyle iste: izin penceresi yalnızca kullanıcı dokununca açılır */
+K.OPENF.push(() => setTimeout(() => { try { if (!("Notification" in window) || Notification.permission !== "default") return; if (Date.now() - (P.permAt || 0) < 3 * 864e5) return; P.permAt = Date.now(); save();
+  K.add("a", `🔔 Fiyat alarmları, nöbet uyarıları ve brifing bildirimi telefonuna gelebilsin diye bildirim izni gerekiyor${nm()}. Dokununca telefon soracak, “İzin ver” demen yeterli.<br>${act("🔔 Bildirimlere izin ver", "pro:perm")}`); } catch { } }, 1500));
 setInterval(() => { try { rtTick(); } catch { } try { posTick(); } catch { } }, 30e3);
 setTimeout(() => { try { posTick(); quietDigest(); } catch { } }, 6000);
 setInterval(() => { liveTick().catch(() => { }); }, 2000);

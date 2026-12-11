@@ -7,7 +7,7 @@
 if (!PA.isOwner?.()) return;
 const K = PA.cyra?.k; if (!K) return;
 const { esc } = PA; const st = K.st, norm = K.norm;
-const nm = () => st.name ? ", " + esc(st.name) : "";
+const nm = () => PA.cyraHitap ? PA.cyraHitap(esc) : (st.name ? ", " + esc(st.name) : "");
 const AK = "pa-cyra-arc", MK = "pa-cyra-mind", DAY = 864e5;
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? d; } catch { return d; } };
 let ARC = load(AK, []); if (!Array.isArray(ARC)) ARC = [];

@@ -11,7 +11,7 @@
 (() => {
 const K = PA.cyra?.k; if (!K) return;
 const { esc, S } = PA, st = K.st, norm = K.norm, M = PA.M;
-const nm = () => st.name ? ", " + esc(st.name) : "";
+const nm = () => PA.cyraHitap ? PA.cyraHitap(esc) : (st.name ? ", " + esc(st.name) : "");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const withT = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), sleep(ms).then(() => null)]);
 const D1 = 864e5;

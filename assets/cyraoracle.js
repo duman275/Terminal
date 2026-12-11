@@ -15,7 +15,7 @@ const K = PA.cyra?.k; if (!K) return;
 const { esc } = PA, st = K.st, norm = K.norm;
 const O = st.orc = Object.assign({ pr: [], fs: {}, bt: null, ev: [], rx: {}, posts: [], seenP: {}, radio: { on: false, min: 15, last: 0, px: {}, news: [] }, fund: [], fundSeen: {}, fundNtf: true, sigNtf: false, thr: 20 }, st.orc || {});
 O.radio = Object.assign({ on: false, min: 15, last: 0, px: {}, news: [] }, O.radio || {});
-const nm = () => st.name ? ", " + esc(st.name) : "";
+const nm = () => PA.cyraHitap ? PA.cyraHitap(esc) : (st.name ? ", " + esc(st.name) : "");
 const out = h => { K.add("a", h); return true; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const withT = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), sleep(ms).then(() => null)]);

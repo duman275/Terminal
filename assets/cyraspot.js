@@ -8,12 +8,12 @@
 (() => {
 const K = PA.cyra?.k, M = PA.cyraMusic; if (!K || !M) return;
 const { esc } = PA, st = K.st, norm = K.norm, enc = encodeURIComponent;
-const nm = () => st.name ? ", " + esc(st.name) : "";
+const nm = () => PA.cyraHitap ? PA.cyraHitap(esc) : (st.name ? ", " + esc(st.name) : "");
 const LS = "pa-spotify";
 const rd = () => { try { return JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch { return {}; } };
 const wr = o => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch { } };
 const RED = () => location.origin + location.pathname;
-const SCOPES = "user-modify-playback-state user-read-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-library-read user-top-read";
+const SCOPES = "user-read-private user-modify-playback-state user-read-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-library-read user-top-read";
 const b64u = buf => { let s = ""; for (const x of new Uint8Array(buf)) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const rnd = n => b64u(crypto.getRandomValues(new Uint8Array(n)));
 const CID = /^[0-9a-f]{32}$/i;

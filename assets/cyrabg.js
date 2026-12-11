@@ -10,7 +10,7 @@
 (() => {
 const K = PA.cyra?.k; if (!K) return;
 const { esc } = PA, st = K.st;
-const nm = () => st.name ? ", " + esc(st.name) : "";
+const nm = () => PA.cyraHitap ? PA.cyraHitap(esc) : (st.name ? ", " + esc(st.name) : "");
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const B = PA.cyraBg = PA.cyraBg || { au: null, url: null, on: false, primed: false, stopped: false, since: 0, err: "" };
 

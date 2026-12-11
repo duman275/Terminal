@@ -10,7 +10,7 @@ const C = PA.cyra; if (!C?.k) return;
 const K = C.k, st = K.st, { esc } = PA;
 st.feed = Array.isArray(st.feed) ? st.feed.slice(-60) : []; st.seen = st.seen && typeof st.seen === "object" ? st.seen : {};
 if (!st.voice) st.voice = "cihaz"; if (st.autoSay == null) st.autoSay = true; if (st.privSay == null) st.privSay = true; if (st.sayAll == null) st.sayAll = true; if (st.peek == null) st.peek = true;
-const nm = () => st.name ? ", " + st.name : "";
+const nm = () => PA.cyraHitap ? PA.cyraHitap() : (st.name ? ", " + st.name : "");
 const stripH = h => String(h || "").replace(/<button[\s\S]*?<\/button>/g, " ").replace(/<br\s*\/?>/g, ". ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
 const tr = (t, n) => (PA.trT ? PA.trT(t, n || 220) : t);
 const f2 = (x, d = 2) => (x == null || !isFinite(x) ? "—" : x.toLocaleString("tr-TR", { maximumFractionDigits: d, minimumFractionDigits: 0 }));
@@ -115,15 +115,31 @@ function sayCihaz(text) {
   V.on = true; V.paused = false; V.sq = parts; V.retry = 0; V.txtAll = text; const g = V.gen = (V.gen || 0) + 1; ui(); media(true);
   if (busy) setTimeout(() => nextCihaz(g), 150); else nextCihaz(g);
 }
+/* cümle duygusu: kelimelere ve noktalamaya göre ton (dp), hız çarpanı (rr) ve sonrasındaki sessizlik (gap, ms) */
+const MOOD_POS = /(yüksel|artt|art[ıi]ş|kâr|kar ett|kazan|harika|süper|güzel|mükemmel|tebrik|olumlu|yeşil|rekor|zirve|başar|sevin|müjde|iyi haber|keyif|bravo|helal)/i;
+const MOOD_NEG = /(düş|geriled|zarar|kayb|likidasyon|olumsuz|kırmızı|maalesef|ne yazık|korku|endişe|panik|çök|sert satış|hack|kötü haber|üzgün|üzül)/i;
+const MOOD_WARN = /(dikkat|uyarı|acil|risk|stop|tehlike|önemli|sakın|unutma)/i;
+function moodOf(p) { const q = /\?\s*$/.test(p), ex = /!\s*$/.test(p), pos = MOOD_POS.test(p), neg = MOOD_NEG.test(p), wr = MOOD_WARN.test(p);
+  let dp = 0, rr = 1, gap = 220;
+  if (pos && !neg) { dp += 0.1; rr *= 1.06; }
+  else if (neg && !pos) { dp -= 0.08; rr *= 0.93; gap = 320; }
+  if (wr) { dp += 0.04; rr *= 0.94; gap = Math.max(gap, 340); }
+  if (q) { dp += 0.12; gap = 380; }
+  if (ex) { dp += 0.08; rr *= 1.05; gap = Math.max(gap, 300); }
+  if (/:\s*$/.test(p)) gap = 420;
+  if (p.length > 140) { dp -= 0.03; rr *= 0.97; }
+  if (/,\s*$/.test(p)) gap = 90;
+  return { dp, rr, gap, pos: pos && !neg, neg: neg && !pos, wr }; }
 /* cümleleri tek tek oku: Android Chrome uzun kuyrukları düşürüyor; başlamazsa bir kez yeniden dener, onend gelmezse süre bekçisi ilerletir */
 function nextCihaz(g) {
   if (g !== V.gen || !V.on || V.paused) return;
   const p = V.sq.shift(); if (p == null) { V.on = false; V.cur = ""; media(false); ui(); return; }
   const u = new SpeechSynthesisUtterance(p); u.lang = "tr-TR"; const vo = V.voice || pickVoice(); if (vo) try { u.voice = vo; } catch { } u.rate = st.rate || 1; u.pitch = st.pitch || 1.08;
-  /* duygulu okuma: soruda ton yükselir, ünlemde canlanır, parantez/ara cümlede hafif alçalır */
-  if (st.expr !== false) { const q = /\?\s*$/.test(p), ex = /!\s*$/.test(p); u.pitch = Math.min(2, Math.max(0.5, u.pitch + (q ? 0.1 : ex ? 0.06 : p.length > 120 ? -0.03 : 0))); u.rate = Math.min(2, u.rate * (ex ? 1.04 : p.length > 140 ? 0.97 : 1)); }
+  /* duygulu okuma: cümlenin duygusuna göre ton, hız ve ardındaki duraklama (sevinç canlı, endişe yavaş ve alçak, uyarı vurgulu, soru yükselen) */
+  let gap = 60;
+  if (st.expr !== false) { const m = moodOf(p), lv = st.exprLv === 1 ? 0.6 : 1; u.pitch = Math.min(2, Math.max(0.5, u.pitch + m.dp * lv)); u.rate = Math.min(2, Math.max(0.5, u.rate * (1 + (m.rr - 1) * lv))); gap = m.gap; }
   let started = false, done = false, wd = 0;
-  const end = next => { if (done) return; done = true; clearTimeout(wd); if (next && g === V.gen && V.on && !V.paused) setTimeout(() => nextCihaz(g), 60); };
+  const end = next => { if (done) return; done = true; clearTimeout(wd); if (next && g === V.gen && V.on && !V.paused) setTimeout(() => nextCihaz(g), gap); };
   const guard = () => { wd = setTimeout(() => { if (done || g !== V.gen) return; if (V.paused) return guard();
     if (!started) { done = true; try { V.ss.cancel(); } catch { }
       if (V.retry++ < 1) { V.sq.unshift(p); setTimeout(() => nextCihaz(g), 250); }
@@ -165,7 +181,7 @@ async function elVoice() { const c = el(); if (c.vid) return c.vid; const name =
   if (!v?.voice_id) throw new Error(/geçersiz/.test(last) ? last : last && !/^HTTP 404/.test(last) ? `ses listesi okunamadı (${last}); ses kimliğini elle gir` : `"${name}" adlı ses bulunamadı; ElevenLabs'te Voice Library'den "Add to My Voices" yap ya da ses kimliğini gir`);
   const c2 = el(); c2.fid = v.voice_id; c2.fname = name; c2.flabel = String(v.name || name).slice(0, 60); c2.lib = lib; elSave(c2); setTimeout(() => K.drawSet?.(), 50); return v.voice_id; }
 async function elTts(t) { const c = el(), vid = await elVoice(), model = c.model || ELM[0][0], sp = Math.min(1.2, Math.max(0.7, st.rate || 1)); V.elPr = (st.rate || 1) / sp;
-  const body = { text: t, model_id: model, voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.25, use_speaker_boost: true, speed: sp } }; if (/v2_5/.test(model)) body.language_code = "tr";
+  const body = { text: t, model_id: model, voice_settings: { stability: st.expr === false ? 0.45 : 0.32, similarity_boost: 0.8, style: st.expr === false ? 0.25 : ((m => m.pos || m.neg || m.wr ? 0.55 : 0.42)(moodOf(t))), use_speaker_boost: true, speed: sp } }; if (/v2_5/.test(model)) body.language_code = "tr";
   const go = b => fetch(`${ELAPI}/v1/text-to-speech/${encodeURIComponent(vid)}?output_format=mp3_44100_128`, { method: "POST", headers: { "xi-api-key": c.key, "content-type": "application/json", accept: "audio/mpeg" }, body: JSON.stringify(b), referrerPolicy: "no-referrer", signal: V.elAb?.signal });
   let r = await go(body);
   if (r.status === 400 || r.status === 422) { const r2 = await go({ text: t, model_id: model }); if (r2.ok) r = r2; }   /* ayar alanı kabul edilmediyse sade istekle bir kez daha */
@@ -441,7 +457,7 @@ K.EXTRA.push(() => `<h3 class="mt">Tanışma</h3>
   <label class="cyrow">Konuşma hızı <select data-cyset="rate" style="width:auto">${[0.9, 1, 1.1, 1.25, 1.5].map(r => `<option value="${r}"${(st.rate || 1) === r ? " selected" : ""}>${String(r).replace(".", ",")}x</option>`).join("")}</select> <button type="button" class="btn sm" data-cyset="test">Sesi dene</button></label>
   ${(() => { const vs = trVoices(), cur = (V.voice || pickVoice())?.name; return `<label class="cyrow">Cyra'nın sesi <select data-cyset="vname" style="width:auto;max-width:60%"><option value="">Otomatik (en doğal)</option>${vs.map(v => `<option value="${esc(v.name)}"${st.vname === v.name ? " selected" : ""}>${esc(v.name.replace(/Microsoft |Google /, "").slice(0, 34))}${v.localService === false ? " · çevrimiçi" : ""}</option>`).join("")}</select></label>
   <label class="cyrow">Ses tonu <select data-cyset="pitch" style="width:auto">${[[0.9, "Kalın"], [1, "Doğal"], [1.08, "Canlı"], [1.2, "İnce"]].map(([v, l]) => `<option value="${v}"${(st.pitch || 1.08) === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
-  <label class="cyrow"><input type="checkbox" data-cyset="expr"${st.expr !== false ? " checked" : ""}> Duygulu okuma (soruda ve ünlemde ton değişir)</label>
+  <label class="cyrow"><input type="checkbox" data-cyset="expr"${st.expr !== false ? " checked" : ""}> Duygulu okuma (sevinçte canlı, kötü haberde yavaş ve alçak, uyarıda vurgulu, soruda yükselen ton; cümle aralarında doğal duraklama)</label> <select data-cyset="exprLv"><option value="2"${st.exprLv === 1 ? "" : " selected"}>Güçlü</option><option value="1"${st.exprLv === 1 ? " selected" : ""}>Hafif</option></select>
   <p class="sub">Cihazda ${vs.length} Türkçe ses var${cur ? " · şu an: " + esc(cur) : ""}. Daha doğal ses için: <b>Android</b> Ayarlar → Erişilebilirlik → Metin okuma → Google Konuşma Hizmetleri → Ses verisi yükle → Türkçe (kadın seslerinden birini seç). <b>iPhone</b> Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Türkçe → “Yelda (Geliştirilmiş)” indir. Sonra burada seç.</p>`; })()}
   <p class="sub">Arka plan sesi: okunan metin Google'ın ses servisine gider ve uygulama arka plana alınsa ya da ekran kilitlense de çalmaya devam eder (kilit ekranında durdur/devam). Cihaz sesi telefonun kendi Türkçe sesini kullanır.</p>
   <label class="cyrow"><input type="checkbox" data-cyset="cbrief"${st.cbrief ? " checked" : ""}> Brifingi Claude kendi üslubuyla anlatsın (anahtar gerekir; özet bilgiler, pozisyon özeti dahil, Claude'a gider)</label>`);
@@ -464,6 +480,7 @@ document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBo
   else if (k === "vname") { st.vname = c.value; V.voice = null; pickVoice(); }
   else if (k === "pitch") st.pitch = +c.value || 1.08;
   else if (k === "expr") st.expr = c.checked;
+  else if (k === "exprLv") st.exprLv = +c.value;
   else if (k === "name") { setName(c.value); }
   else return; K.save(); });
 

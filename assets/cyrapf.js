@@ -7,7 +7,7 @@
 (() => {
 const K = PA.cyra?.k; if (!K) return;
 const { esc, S } = PA, st = K.st, norm = K.norm;
-const nm = () => st.name ? ", " + esc(st.name) : "";
+const nm = () => PA.cyraHitap ? PA.cyraHitap(esc) : (st.name ? ", " + esc(st.name) : "");
 const D1 = 864e5, H1 = 36e5;
 const usd = x => x == null || !isFinite(x) ? "—" : (x < 0 ? "−" : "") + PA.num(Math.abs(x), Math.abs(x) >= 100 ? 0 : 2) + " $";
 const sg = x => x == null || !isFinite(x) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + usd(Math.abs(x));

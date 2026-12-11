@@ -7,7 +7,7 @@
 (() => {
 const K = PA.cyra?.k, M = PA.cyraMusic; if (!K || !M) return;
 const { esc } = PA, st = K.st, norm = K.norm, enc = encodeURIComponent;
-const nm = () => st.name ? ", " + esc(st.name) : "";
+const nm = () => PA.cyraHitap ? PA.cyraHitap(esc) : (st.name ? ", " + esc(st.name) : "");
 const R = PA.cyraRadio = { cache: new Map() };
 st.rfav = Array.isArray(st.rfav) ? st.rfav : [];
 const act = (l, v) => `<button type="button" class="btn sm cyact" data-cya="${esc(v)}">${esc(l)}</button>`;

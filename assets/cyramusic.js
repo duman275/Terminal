@@ -7,7 +7,7 @@
 (() => {
 const K = PA.cyra?.k; if (!K) return;
 const { esc } = PA, st = K.st, norm = K.norm;
-const nm = () => st.name ? ", " + esc(st.name) : "";
+const nm = () => PA.cyraHitap ? PA.cyraHitap(esc) : (st.name ? ", " + esc(st.name) : "");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const enc = encodeURIComponent;
 const M = PA.cyraMusic = PA.cyraMusic || { q: "", list: [], i: 0, wait: 0, cache: new Map() };

@@ -18,6 +18,8 @@ const dur = ms => { const m = Math.round(ms / 60e3); return m < 60 ? m + " dk" :
 const localDay = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
 const chip = (l, q) => `<button type="button" class="btn sm cyact" data-cyq="${esc(q)}">${esc(l)}</button>`;
 for (const [k, v] of Object.entries({ pro: true, proMax: 6, eveOn: true, revOn: true, revMem: true, wake: false, anim: true })) if (st[k] == null) st[k] = v;
+/* v340: kullanıcı "Hey Cyra"yı istiyor → bir kez açılır (sonra kapatırsa kapalı kalır) */
+if (!st.wakeV) { st.wake = true; st.wakeV = 1; try { K.save(); } catch { } }
 st.lessons = Array.isArray(st.lessons) ? st.lessons.slice(-50) : []; st.proSeen = st.proSeen && typeof st.proSeen === "object" ? st.proSeen : {};
 const claudeOk = () => !!PA.claudeReady?.() && !K.clOff?.() && !K.overB?.();
 const ring = () => { try { K.root.classList.add("cyring"); setTimeout(() => K.root.classList.remove("cyring"), 9000); } catch { } };
@@ -126,11 +128,19 @@ const W = { heard: [], err: "", starts: 0, last: 0, perm: "?" };
 const STRONG = "cyra|sayra|saira|sayira|seyra|syra|saera|seira|zeyra|zayra|cayra|cira|ciyra|sayrah|saiyra";
 const WEAK = "sera|sara|kayra|siri|sira|saray|seyre|sayre|kira|tsira|sire";
 const WAKE = new RegExp(`(?:^|\\s)(?:(?:hey|hay|hi|ey|hei|hej|he)\\s*(?:${STRONG}|${WEAK})|(?:${STRONG}))\\b[\\s,.!?]*(.*)$`);
+/* yakın yazımlar: "hey" + adın 1-2 harf farklı hali (Ceyra, Kyra, Sahra, Shira, Tayra, Sayara…) ya da bitişik "heysayra/eycra" */
+const ROOTS = ["cyra", "sayra", "seyra", "saira", "sira", "kyra"], HEYS = new Set(["hey", "hay", "hi", "ey", "hei", "hej", "he", "ay", "hayde"]);
+const lev = (a, b) => { const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
+const near = (w, k) => w.length >= 3 && w.length <= 7 && ROOTS.some(r => lev(w, r) <= Math.min(k, w.length <= 4 || r.length <= 4 ? 1 : 2));
+function wakeHit(t) { const n = norm(t), m = n.match(WAKE); if (m) return { cmd: (m[1] || "").trim() }; const w = n.split(" ");
+  for (let i = 0; i < w.length; i++) { if (HEYS.has(w[i]) && w[i + 1] && near(w[i + 1], 2)) return { cmd: w.slice(i + 2).join(" ") };
+    const g = w[i].match(/^(hey|hay|ey)(.{3,7})$/); if (g && near(g[2], 1)) return { cmd: w.slice(i + 1).join(" ") }; }
+  return null; }
 const NAMES = new RegExp(`^.*?(?:${STRONG}|${WEAK})[\\s,.!?]*`, "i");
 navigator.permissions?.query?.({ name: "microphone" }).then(p => { W.perm = p.state; p.onchange = () => { W.perm = p.state; }; }).catch(() => { });
 K.wakeStop = () => { if (wr) { try { wr.onend = null; wr.onresult = null; wr.abort(); } catch { } } wr = null; wOn = false; };
 function fire(raw, cmd) { K.wakeStop(); wFail = 0; try { navigator.vibrate?.([20, 40, 20]); } catch { } if (!K.isOpen()) K.open(true);
-  if (cmd && cmd.length > 2) { const tail = String(raw).replace(NAMES, "") || cmd; if (K.inp) { K.inp.value = tail; const f = K.root.querySelector(".cyin"); f?.requestSubmit ? f.requestSubmit() : f?.dispatchEvent(new Event("submit", { cancelable: true })); } }
+  if (cmd && cmd.length > 2) { const tail = NAMES.test(String(raw)) ? (String(raw).replace(NAMES, "") || cmd) : cmd; if (K.inp) { K.inp.value = tail; const f = K.root.querySelector(".cyin"); f?.requestSubmit ? f.requestSubmit() : f?.dispatchEvent(new Event("submit", { cancelable: true })); } }
   else { K.add("a", `Buradayım${nm()}, dinliyorum…`); setTimeout(() => K.listen?.(), 300); } }
 function wakeStart(gesture) {
   if (!SR || !st.wake || wOn || document.hidden || PA.cyraSpeaking?.() || K.listening?.() || (wPause && !gesture) || Date.now() < wUntil) return;
@@ -138,7 +148,7 @@ function wakeStart(gesture) {
     let pend = null;
     r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { const res = e.results[i], alts = [...res].map(a => String(a.transcript || ""));
         if (res.isFinal && alts[0]) { W.heard.unshift(alts[0].slice(0, 80)); W.heard = W.heard.slice(0, 6); }
-        for (const t of alts) { const m = norm(t).match(WAKE); if (!m) continue; const cmd = (m[1] || "").trim();
+        for (const t of alts) { const m = wakeHit(t); if (!m) continue; const cmd = m.cmd;
           if (res.isFinal) { clearTimeout(pend); return fire(t, cmd); }
           if (!pend) pend = setTimeout(() => fire(t, ""), 1800); return; } } };
     r.onerror = e => { W.err = e.error + " · " + new Date().toISOString().slice(11, 19) + " UTC";

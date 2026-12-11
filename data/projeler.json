@@ -183,29 +183,30 @@
   },
   {
    "n": "Proto",
-   "x": "",
+   "x": "proto_xyz",
    "u": "",
    "destek": "Multicoin liderliğinde, Coinbase Ventures",
    "kw": [
     "Proto",
+    "proto_xyz",
     "Proto prediction",
     "Kevinkim",
     "scalar market"
    ],
    "ozet": "Solana'da kaldıraçlı skaler tahmin piyasası: evet/hayır yerine sayısal metrikler (ör. şirket geliri) üzerine işlem; fiyat teklifi (RFQ) sistemiyle piyasa yapıcılar doldurur.",
    "zincir": "Solana",
-   "durum": "Özel beta 2026-12-08'de açıldı (7.000+ kişilik bekleme listesi); herkese açık lansman Şubat 2027 hedefi (kaynaklar çelişkili)",
+   "durum": "Özel beta 2026-12-08'de açıldı (7.000+ kişilik bekleme listesi); herkese açık lansman Şubat 2027 hedefi (kaynaklar çelişkili) · ABD ve Kanada'dan erişime kapalı",
    "token": "Token planı şimdilik yok, ama yatırım SAFE + token warrant ile yapıldı (ileride token olasılığı)",
    "yatirim": "5 Mn $ seed (2026-12-08): lider Multicoin Capital, Coinbase Ventures, Reverie; melekler Anatoly Yakovenko, Raj Gokal (Solana), Chris Kalani (Phantom), Lucas Bruder (Jito).",
    "program": "Bekleme listesi → özel beta; erken kullanıcı ve işlem hacmi muhtemel puan kriteri (doğrulanmadı). Kaldıraç şu an en çok 5x.",
    "ekip": [
     {
      "ad": "Kevin Kim",
-     "rol": "kurucu (kullanıcı; haberlerde 'Kim' konuşmacı)",
+     "rol": "kurucu ortak ve CEO (The Block)",
      "x": "Kevinkim"
     }
    ],
-   "ekipNot": "Kurucu açık kimlikli; değerleme açıklanmadı, yatırımcılara yönetim koltuğu verilmedi.",
+   "ekipNot": "Kurucu açık kimlikli; değerleme açıklanmadı, yatırımcılara yönetim koltuğu verilmedi. Resmi X @proto_xyz (haberdeki gömülü paylaşımdan; CryptoRank kaydı da proto-xyz).",
    "risk": [
     "denetimler henüz tamamlanmadı (fon bunun için)",
     "kaldıraçlı ürün: likidasyon riski",

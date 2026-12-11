@@ -588,3 +588,5 @@ Panel (cyra.js + index.html "Cyra paneli v341" CSS): başlıkta avatar + ad + ca
 **v398:** Formation token durumu: resmi açıklama şimdilik $ORCA (Loopscale ayrı token çıkarmayacak), ama kendi tokenı / ORCA geçişi olası (kullanıcı beklentisi, duyuru yok) → rozet "şimdilik ORCA · kendi tokenı olası"; Vega anahtar kelimelerine "Formation token", "Formation airdrop"; pj anahtar kelime sınırı 16–18.
 
 **v398+:** Loaf kurucusu Gavin Lee X: @gavinloaf (kullanıcı verdi); Vega anahtar kelimesi.
+
+**v399:** Proto X @proto_xyz (haberdeki gömülü paylaşım + CryptoRank proto-xyz kaydı), Kevin Kim kurucu ortak/CEO; ABD/Kanada erişime kapalı; takip listesindeki Proto satırına X bir kez eklenir.

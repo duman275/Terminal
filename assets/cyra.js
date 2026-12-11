@@ -57,22 +57,46 @@ const goTab = (t, sel) => { PA.go(t); if (sel) setTimeout(() => { const el = $(s
 const root = document.createElement("div"); root.id = "cyra";
 root.innerHTML = `<button type="button" class="cyfab" aria-label="Cyra yardımcıyı aç" title="Cyra · yardımcı (kısayol: ?)"><img class="cyavi" src="${AV}" alt="" width="32" height="32"><span class="cyfn">Cyra</span></button>
 <div class="cypan" role="dialog" aria-label="Cyra yardımcı" hidden>
-  <div class="cyhd"><img class="cyavi" src="${AV}" alt="" width="28" height="28"><b>Cyra</b><span class="sub">yardımcın</span><span style="flex:1"></span><button type="button" class="btn sm cyclb" data-cy="cl" title="Açıkken her soru doğrudan Claude'a gider">✦ Claude</button><button type="button" class="btn sm" data-cy="clear" title="Konuşmayı temizle">Temizle</button><button type="button" class="btn sm" data-cy="close" aria-label="Alta al" title="Alta al: konuşma sürer, sekmeleri gezebilirsin">▾</button></div>
+  <div class="cyhd"><img class="cyavi" src="${AV}" alt="" width="32" height="32"><span class="cyttl"><b>Cyra</b><span class="cyst">hazır</span></span><span class="cysp"></span><button type="button" class="cyib cyclb" data-cy="cl" title="Açıkken her soru doğrudan Claude'a gider" aria-label="Claude modu">✦<span class="cyibl"> Claude</span></button><button type="button" class="cyib" data-cy="set" title="Cyra ayarları" aria-label="Cyra ayarları">⚙</button><button type="button" class="cyib" data-cy="clear" title="Konuşmayı temizle" aria-label="Konuşmayı temizle">🗑</button><button type="button" class="cyib cyx" data-cy="close" aria-label="Alta al" title="Alta al: konuşma sürer, sekmeleri gezebilirsin">▾</button></div>
   <div class="cymsg" aria-live="polite"></div>
+  <button type="button" class="cydown" hidden aria-label="En yeni mesaja in">↓ yeni</button>
   <div class="cychips"></div>
-  <form class="cyin"><input type="text" autocomplete="off" placeholder="Sor ya da yaz: btc fiyatı, altın, pozisyonlarım…" aria-label="Cyra'ya yaz"><button class="btn" type="submit">Gönder</button></form>
+  <form class="cyin"><input type="text" autocomplete="off" enterkeyhint="send" placeholder="Bir şey sor ya da yaz…" aria-label="Cyra'ya yaz"><button class="cysend" type="submit" aria-label="Gönder" title="Gönder">➤</button></form>
 </div>`;
 document.body.appendChild(root);
 const pan = root.querySelector(".cypan"), list = root.querySelector(".cymsg"), inp = root.querySelector(".cyin input"), chips = root.querySelector(".cychips");
 
-const bubble = (m, i) => `<div class="cyb ${m.r === "u" ? "me" : ""}">${m.r === "u" ? (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.img || "") ? `<img src="${m.img}" alt="grafik" style="max-width:100%;border-radius:8px;display:block">` : "") + esc(m.t) : m.h + (i >= 0 ? `<button type="button" class="cysay" data-cya="say:${i}" title="Sesli dinle" aria-label="Sesli dinle">🔊</button>` : "")}</div>`;
-const draw = () => { list.innerHTML = st.msgs.length ? st.msgs.map(bubble).join("") : bubble({ r: "a", h: hello() }, -1); list.querySelectorAll(".cyavi").forEach(i => { i.src = AV; }); list.scrollTop = list.scrollHeight; };
+const IMGRX = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+const tools = i => i >= 0 ? `<div class="cytl"><button type="button" class="cysay" data-cya="say:${i}" title="Sesli dinle" aria-label="Sesli dinle">🔊 Dinle</button><button type="button" class="cysay" data-cya="copy:${i}" title="Metni kopyala" aria-label="Metni kopyala">⧉ Kopyala</button></div>` : "";
+const bubble = (m, i) => m.r === "u" ? `<div class="cyb me">${IMGRX.test(m.img || "") ? `<img src="${m.img}" alt="grafik" class="cyuimg">` : ""}${esc(m.t)}</div>`
+  : `<div class="cyb cya${/^<span class="sub">[^<]*…<\/span>$/.test(m.h || "") ? " cywait" : ""}">${m.h}${/^<span class="sub">[^<]*…<\/span>$/.test(m.h || "") ? "" : tools(i)}</div>`;
+/* yalnızca değişen mesajları yeniden kurar; okurken yukarıdaysan zıplatmaz, uzun yanıtta başından gösterir */
+let drawn = [];
+const nearBottom = () => list.scrollHeight - list.scrollTop - list.clientHeight < 60;
+const down = root.querySelector(".cydown");
+const draw = () => { const items = st.msgs.length ? st.msgs.map((m, i) => [m, bubble(m, i)]) : [[null, bubble({ r: "a", h: hello() }, -1)]];
+  const wasBottom = nearBottom() || !drawn.length; let firstNew = -1;
+  for (let i = 0; i < items.length; i++) { const [m, h] = items[i], d = drawn[i]; if (d && d.m === m && d.h === h && list.children[i]) continue;
+    const t = document.createElement("template"); t.innerHTML = h; const el = t.content.firstElementChild;
+    if (list.children[i]) list.replaceChild(el, list.children[i]); else list.appendChild(el); if (firstNew < 0) firstNew = i; }
+  while (list.children.length > items.length) list.lastElementChild.remove();
+  drawn = items.map(([m, h]) => ({ m, h })); list.querySelectorAll(".cyavi").forEach(i => { if (i.getAttribute("src") !== AV) i.src = AV; });
+  if (firstNew < 0) return; const last = list.lastElementChild, lm = items[items.length - 1][0];
+  if (wasBottom || (lm && lm.r === "u")) { if (lm && lm.r === "a" && last && last.offsetHeight > list.clientHeight * 0.8) list.scrollTop = last.offsetTop - list.offsetTop - 6; else list.scrollTop = list.scrollHeight; down.hidden = true; }
+  else down.hidden = false; };
+list.addEventListener("scroll", () => { if (!down.hidden && nearBottom()) down.hidden = true; }, { passive: true });
+down.addEventListener("click", () => { list.scrollTo({ top: list.scrollHeight, behavior: "smooth" }); down.hidden = true; });
 const add = (r, x) => { st.msgs.push(r === "u" ? { r, t: x } : { r, h: x }); save(); draw(); drawSet(); };
 const hello = () => `<img class="cyav cyavi" src="${AV}" alt="" width="64" height="64">Merhaba${st.name ? " " + esc(st.name) : ""}, ben <b>Cyra</b>: Cybernetic'in yardımcısıyım. Hikayemi merak edersen <i>hikayeni anlat</i> de. Sekmeler arasında dolaşırken hep buradayım; sana yol gösteririm.<br> Bir sekmeye götürürüm, coin fiyatı söylerim, grafik açarım, ayarları bulurum.<br>Aşağıdaki kısayollara dokun ya da yaz (ör. <i>eth fiyatı</i>, <i>altın</i>, <i>önbelleği temizle</i>, <i>rehber</i>).<div class="sub cysm">Görünümümü ve ayarlarımı <b>Ayarlar → Cyra</b> bölümünden değiştirebilirsin.</div>`;
 const act = (lbl, a) => `<button type="button" class="btn sm cyact" data-cya="${esc(a)}">${esc(lbl)}</button>`;
-const drawChips = () => { const t = cur();
-  const c = [["Bu sekme ne?", "bu sekme"], ["Rehber", "rehber"], ["Kısayollar", "kısayollar"], ["BTC fiyatı", "btc fiyatı"], ["Pozisyonlarım", "pozisyonlarım"], ["Tek tuşla işlem", "işlem aç"], ["Altın", "altın"], ["Ara", "ara"], ["Claude'a sor", "cyipucu"], ["Önbelleği temizle", "önbelleği temizle"], ["Yedek al", "yedek"]];
-  chips.innerHTML = c.map(([l, q]) => `<button type="button" class="cychip" data-cyq="${esc(q)}">${esc(l)}</button>`).join("") + `<span class="sub cycur">şu an: ${esc(tabName(t))}</span>`; };
+const CTX = { panel: [["Pozisyonlarım", "pozisyonlarım"], ["Portföyüm bu hafta", "portföyüm bu hafta nasıl"]], portfoy: [["Portföyümü anlat", "portföyümü anlat"], ["Risk taraması", "risk analizi"]],
+  cuzdan: [["Pozisyonlarım", "pozisyonlarım"], ["Son işlemim", "son işlemimi değerlendir"]], bot: [["Pozisyonlarım", "pozisyonlarım"], ["Alışkanlıklarım", "alışkanlıklarım"]],
+  haber: [["Haberleri oku", "son dakika haberlerini oku"], ["Haberleri yorumla", "haberleri yorumla"]], canli: [["Piyasa taraması", "piyasa taraması"], ["Sinyaller", "sinyaller"]],
+  metric: [["Metric puanım", "metrikteki puan kaç"]], airdrop: [["Yatırım turları", "yeni yatırım turları"]], altin: [["Gram altın", "gram altın fiyatı"]], kars: [["BTC ile ETH", "btc ile eth karşılaştır"]] };
+const drawChips = () => { const t = cur(), seen = new Set();
+  const c = [["☀ Brifing", "brifing"], ["Piyasa havası", "piyasa havası"], ...(CTX[t] || []), ["Bu sekmede ne var?", "bu sekmede ne var"], ["BTC fiyatı", "btc fiyatı"], ["Pozisyonlarım", "pozisyonlarım"], ["Tek tuşla işlem", "işlem aç"], ["Rehber", "rehber"], ["Claude'a sor", "cyipucu"]]
+    .filter(([, q]) => !seen.has(q) && seen.add(q));
+  chips.innerHTML = c.map(([l, q]) => `<button type="button" class="cychip" data-cyq="${esc(q)}">${esc(l)}</button>`).join(""); chips.scrollLeft = 0; };
 const open = v => { st.open = v; pan.hidden = !v; root.classList.toggle("on", v); save(); root.dispatchEvent(new Event("cytoggle")); if (v) { draw(); drawChips(); OPENF.forEach(f => f()); if (!matchMedia("(pointer:coarse)").matches) setTimeout(() => inp.focus({ preventScroll: true }), 50); } };
 
 /* ---------- yerel komutlar ---------- */
@@ -233,6 +257,8 @@ async function askClaude(q) {
 }
 
 const HOOKS = [], ACTS = {}, EXTRA = [], OPENF = [];
+ACTS.copy = v => { const m = st.msgs[+v]; if (!m) return; const d = document.createElement("div"); d.innerHTML = m.h; d.querySelectorAll(".cytl,button").forEach(x => x.remove());
+  const t = (d.innerText || d.textContent || "").trim(); (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => PA.toast?.("Kopyalandı"), () => PA.toast?.("Kopyalanamadı")); };
 ACTS.clre = () => { CLD.until = 0; CLD.told = 0; add("a", "Tamam, bir sonraki soruda Claude'u yeniden deneyeceğim."); };
 /* ---------- Ayarlar → Cyra (açılır bölüm) ---------- */
 const setAv = k => { st.av = +k; AV = avUrl(st.av); save(); document.querySelectorAll("#cyra .cyavi, #cyNow img").forEach(i => { i.src = AV; }); drawSet(); };
@@ -283,8 +309,8 @@ PA.cyraPlace = place;
 fab.addEventListener("click", e => { if (Date.now() - dragged < 600) { e.preventDefault(); return; } open(pan.hidden); }); /* klavye (Enter/Boşluk) */
 root.querySelector(".cyin").addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (!q) return; PA.cyra?.k?.prime?.(q); inp.value = ""; add("u", q); const from = st.msgs.length, t0 = Date.now(); Promise.resolve(answer(q)).finally(() => PA.cyra?.k?.after?.(from, t0)); });
 root.addEventListener("click", e => {
-  const c = e.target.closest("[data-cy]"); if (c) { if (c.dataset.cy === "close") open(false); else if (c.dataset.cy === "cl") setCl(!st.cl); else { st.msgs = []; save(); draw(); drawSet(); } return; }
-  const q = e.target.closest("[data-cyq]"); if (q) { const t = q.textContent; PA.cyra?.k?.prime?.(t); add("u", t); const from = st.msgs.length, t0 = Date.now(); Promise.resolve(answer(q.dataset.cyq, true)).finally(() => PA.cyra?.k?.after?.(from, t0)); return; }
+  const c = e.target.closest("[data-cy]"); if (c) { const k = c.dataset.cy; if (k === "close") open(false); else if (k === "cl") setCl(!st.cl); else if (k === "set") { if (matchMedia("(max-width:760px)").matches) open(false); goTab("ayar", "#cyraSet"); const d = $("#cyraSet"); if (d) d.open = true; } else if (k === "clear") { if (st.msgs.length && confirm("Cyra ile konuşma temizlensin mi?")) { st.msgs = []; save(); draw(); drawSet(); } } return; }
+  const q = e.target.closest("[data-cyq]"); if (q) { const t = q.textContent.replace(/^[^\p{L}\p{N}]+/u, ""); PA.cyra?.k?.prime?.(t); add("u", t); const from = st.msgs.length, t0 = Date.now(); Promise.resolve(answer(q.dataset.cyq, true)).finally(() => PA.cyra?.k?.after?.(from, t0)); return; }
   const g = e.target.closest("[data-cygo]"); if (g) { goTab(g.dataset.cygo); return; }
   const a = e.target.closest("[data-cya]"); if (a) { const [k, v] = a.dataset.cya.split(/:(.*)/s);
     if (k === "go") goTab(v); else if (k === "asset") PA.openAsset?.({ k: "crypto", s: v, hl: v }); else if (k === "search") PA.openSearch?.(v); else ACTS[k]?.(v, a); }
@@ -294,6 +320,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "?" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !document.activeElement?.isContentEditable) { e.preventDefault(); open(pan.hidden); }
 });
 window.addEventListener("hashchange", () => { if (!pan.hidden) drawChips(); });
+const stEl = root.querySelector(".cyst"); let stTxt = "";
+setInterval(() => { if (pan.hidden || document.hidden) return; const l = st.msgs[st.msgs.length - 1];
+  const t = PA.cyraSpeaking?.() ? "konuşuyor…" : PA.cyra?.k?.listening?.() ? "seni dinliyor…" : (l && l.r === "a" && /^<span class="sub">[^<]*…<\/span>$/.test(l.h || "")) ? "düşünüyor…" : st.cl ? "Claude modu açık" : PA.claudeReady?.() ? "çevrimiçi · Claude bağlı" : "çevrimiçi";
+  if (t !== stTxt) { stTxt = t; stEl.textContent = t; stEl.classList.toggle("cybz", /…$/.test(t)); } }, 500);
 applyHide(); drawSet(); root.querySelector(".cyclb")?.classList.toggle("on", !!st.cl); if (st.open && !st.hide) open(true);
 PA.cyra = { open: () => open(true), ask: q => { open(true); add("u", q); answer(q); },
   k: { clOff, clFail, st, save, add, answer, open, root, pan, inp, TABS, cur, STORY, ageY, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr, findTab, coinOf, LAST: null } };

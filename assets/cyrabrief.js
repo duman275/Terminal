@@ -229,7 +229,7 @@ K.ACTS.say = v => { const m = st.msgs[+v]; if (!m) return; const priv = /pozisyo
   const f = V.force; V.force = true; speak([{ t: stripH(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, ""), p: priv }]); V.force = f; };
 K.ACTS.stop = stop;
 /* başlığa durdur düğmesi */
-const hd = K.root.querySelector(".cyhd"); if (hd && !hd.querySelector('[data-cy="stop"]')) { const b = document.createElement("button"); b.type = "button"; b.className = "btn sm"; b.dataset.cy = "stop"; b.hidden = true; b.title = "Sesi durdur"; b.textContent = "⏹"; b.setAttribute("aria-label", "Sesi durdur"); hd.insertBefore(b, hd.querySelector('[data-cy="cl"]')); }
+const hd = K.root.querySelector(".cyhd"); if (hd && !hd.querySelector('[data-cy="stop"]')) { const b = document.createElement("button"); b.type = "button"; b.className = "cyib"; b.dataset.cy = "stop"; b.hidden = true; b.title = "Sesi durdur"; b.textContent = "⏹"; b.setAttribute("aria-label", "Sesi durdur"); hd.insertBefore(b, hd.querySelector('[data-cy="cl"]')); }
 K.root.addEventListener("click", e => { if (e.target.closest('[data-cy="stop"]')) { e.stopPropagation(); stop(); } }, true);
 
 /* ================= GELİŞME TOPLAMA ================= */

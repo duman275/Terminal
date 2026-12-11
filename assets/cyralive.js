@@ -125,18 +125,20 @@ async function evening(speak) {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let wr = null, wOn = false, wFail = 0, wPause = false, wUntil = 0;
 const W = { heard: [], err: "", starts: 0, last: 0, perm: "?" };
 /* telefonun yazıya döktüğü olası biçimler: güçlü adlar tek başına, belirsizler yalnızca "hey" ile */
-const STRONG = "cyra|sayra|saira|sayira|seyra|syra|saera|seira|zeyra|zayra|cayra|cira|ciyra|sayrah|saiyra";
-const WEAK = "sera|sara|kayra|siri|sira|saray|seyre|sayre|kira|tsira|sire";
-const WAKE = new RegExp(`(?:^|\\s)(?:(?:hey|hay|hi|ey|hei|hej|he)\\s*(?:${STRONG}|${WEAK})|(?:${STRONG}))\\b[\\s,.!?]*(.*)$`);
-/* yakın yazımlar: "hey" + adın 1-2 harf farklı hali (Ceyra, Kyra, Sahra, Shira, Tayra, Sayara…) ya da bitişik "heysayra/eycra" */
-const ROOTS = ["cyra", "sayra", "seyra", "saira", "sira", "kyra"], HEYS = new Set(["hey", "hay", "hi", "ey", "hei", "hej", "he", "ay", "hayde"]);
+/* v341: yalnızca açık "Hey Cyra" ile uyanır. Önde mutlaka "hey/hay/hei/hej" olmalı (tek başına ad, "ey/ay/he" ya da sıradan kelimeler uyandırmaz),
+   yalnızca kesinleşmiş (son) sonuçta, yalnızca en olası 1-2 yazımda. Yakın yazım: yalnızca "hey" + adın 1 harf farklı hali (Ceyra, Kyra, Sahra…). */
+const STRONG = "cyra|sayra|saira|sayira|seyra|saera|seira|cayra|ceyra|ciyra|saiyra";
+const WAKE = new RegExp(`(?:^|\\s)(?:hey|hay|hei|hej)\\s*(?:${STRONG})\\b[\\s,.!?]*(.*)$`);
+const ROOTS = ["cyra", "sayra", "seyra", "saira"], HEYS = new Set(["hey", "hay", "hei", "hej"]);
+/* gerçek ad ya da sık kelime olan yakın yazımlar asla uyandırmaz */
+const DENY = new Set(["sara", "sera", "sira", "kira", "kayra", "zara", "zehra", "saray", "seyri", "sayi", "sayin", "saygi", "cira", "dayi", "para", "kara"]);
 const lev = (a, b) => { const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
-const near = (w, k) => w.length >= 3 && w.length <= 7 && ROOTS.some(r => lev(w, r) <= Math.min(k, w.length <= 4 || r.length <= 4 ? 1 : 2));
-function wakeHit(t) { const n = norm(t), m = n.match(WAKE); if (m) return { cmd: (m[1] || "").trim() }; const w = n.split(" ");
-  for (let i = 0; i < w.length; i++) { if (HEYS.has(w[i]) && w[i + 1] && near(w[i + 1], 2)) return { cmd: w.slice(i + 2).join(" ") };
-    const g = w[i].match(/^(hey|hay|ey)(.{3,7})$/); if (g && near(g[2], 1)) return { cmd: w.slice(i + 1).join(" ") }; }
+const near = w => w.length >= 4 && w.length <= 6 && !DENY.has(w) && ROOTS.some(r => lev(w, r) <= 1);
+function wakeHit(t, strict) { const n = norm(t), m = n.match(WAKE); if (m) return { cmd: (m[1] || "").trim() }; if (strict) return null; const w = n.split(" ");
+  for (let i = 0; i < w.length; i++) { if (HEYS.has(w[i]) && w[i + 1] && near(w[i + 1])) return { cmd: w.slice(i + 2).join(" ") };
+    const g = w[i].match(/^(hey|hay)(.{4,6})$/); if (g && near(g[2])) return { cmd: w.slice(i + 1).join(" ") }; }
   return null; }
-const NAMES = new RegExp(`^.*?(?:${STRONG}|${WEAK})[\\s,.!?]*`, "i");
+const NAMES = new RegExp(`^.*?(?:hey|hay|hei|hej)\\s*(?:${STRONG})[\\s,.!?]*`, "i");
 navigator.permissions?.query?.({ name: "microphone" }).then(p => { W.perm = p.state; p.onchange = () => { W.perm = p.state; }; }).catch(() => { });
 K.wakeStop = () => { if (wr) { try { wr.onend = null; wr.onresult = null; wr.abort(); } catch { } } wr = null; wOn = false; };
 function fire(raw, cmd) { K.wakeStop(); wFail = 0; try { navigator.vibrate?.([20, 40, 20]); } catch { } if (!K.isOpen()) K.open(true);
@@ -144,13 +146,10 @@ function fire(raw, cmd) { K.wakeStop(); wFail = 0; try { navigator.vibrate?.([20
   else { K.add("a", `Buradayım${nm()}, dinliyorum…`); setTimeout(() => K.listen?.(), 300); } }
 function wakeStart(gesture) {
   if (!SR || !st.wake || wOn || document.hidden || PA.cyraSpeaking?.() || K.listening?.() || (wPause && !gesture) || Date.now() < wUntil) return;
-  try { const r = new SR(); wr = r; r.lang = "tr-TR"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 4; wOn = true; W.starts++; W.last = Date.now();
-    let pend = null;
-    r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { const res = e.results[i], alts = [...res].map(a => String(a.transcript || ""));
-        if (res.isFinal && alts[0]) { W.heard.unshift(alts[0].slice(0, 80)); W.heard = W.heard.slice(0, 6); }
-        for (const t of alts) { const m = wakeHit(t); if (!m) continue; const cmd = m.cmd;
-          if (res.isFinal) { clearTimeout(pend); return fire(t, cmd); }
-          if (!pend) pend = setTimeout(() => fire(t, ""), 1800); return; } } };
+  try { const r = new SR(); wr = r; r.lang = "tr-TR"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 2; wOn = true; W.starts++; W.last = Date.now();
+    r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { const res = e.results[i]; if (!res.isFinal) continue; /* ara sonuçlarla asla uyanmaz */
+        const alts = [...res].slice(0, 2).map(a => String(a.transcript || "")); if (alts[0] && /\b(hey|hay|hei|hej)/i.test(norm(alts[0]))) { W.heard.unshift(alts[0].slice(0, 80)); W.heard = W.heard.slice(0, 6); }
+        for (let j = 0; j < alts.length; j++) { const m = wakeHit(alts[j], j > 0); if (m) return fire(alts[j], m.cmd); } } };
     r.onerror = e => { W.err = e.error + " · " + new Date().toISOString().slice(11, 19) + " UTC";
       if (e.error === "not-allowed" || e.error === "service-not-allowed") { wOn = false;
         if (W.perm === "denied") { st.wake = false; K.save(); K.add("a", `<span class="sub">“Hey Cyra” için mikrofon izni kapalı; özelliği kapattım. Telefonun ayarlarından tarayıcıya (ya da ana ekrana eklediğin uygulamaya) mikrofon izni verip Ayarlar → Cyra'dan yeniden açabilirsin.</span>`); K.drawSet?.(); }
@@ -171,11 +170,11 @@ function wakeDiag() {
   o.push(`• Mikrofon izni: ${{ granted: "verilmiş", denied: "<b class='bad'>reddedilmiş</b>", prompt: "henüz sorulmadı" }[W.perm] || "bilinmiyor"}`);
   o.push(`• Şu an dinliyor mu: ${wOn ? "<b>evet</b>" : wPause ? "duraklatıldı (ekrana bir kez dokun, yeniden başlar)" : "hayır"} · ${W.starts} kez başlatıldı`);
   if (W.err) o.push(`• Son hata: ${esc(W.err)}`);
-  o.push(W.heard.length ? `• Son duyduklarım: ${W.heard.map(x => "“" + esc(x) + "”").join(", ")}` : "• Henüz bir şey duymadım.");
+  o.push(W.heard.length ? `• “Hey” ile başlayan son duyduklarım (yalnızca bellekte, hiçbir yere kaydedilmez): ${W.heard.map(x => "“" + esc(x) + "”").join(", ")}` : "• Henüz “hey” ile başlayan bir şey duymadım. Başka konuşmaları hiç tutmam.");
   o.push(`<span class="sub">İpucu: “Hey Cyra” dedikten sonra yarım saniye durup komutu söyle ya da tek cümlede “Hey Cyra, BTC fiyatı” de. Duyduklarım listesinde adım farklı yazılıyorsa (ör. “Sayra”, “Kayra”) bana yaz, onu da ekleyeyim. Uygulama açık ve ekran açıkken dinlerim; telefon kilitliyken ya da başka uygulamadayken dinleyemem.</span>`);
   K.add("a", o.join("<br>")); return true; }
 const act0 = (l, v) => `<button type="button" class="btn sm cyact" data-cya="${v}:1">${esc(l)}</button>`;
-K.ACTS.wakeon = () => { st.wake = true; wPause = false; wUntil = 0; wFail = 0; K.save(); K.drawSet?.(); wakeStart(true); K.add("a", `Açtım${nm()}: şimdi “Hey Cyra” diyebilirsin. Balonun köşesinde kırmızı nokta yanıp sönüyorsa dinliyorum.`); };
+K.ACTS.wakeon = () => { st.wake = true; wPause = false; wUntil = 0; wFail = 0; K.save(); K.drawSet?.(); wakeStart(true); K.add("a", `Açtım${nm()}: şimdi “Hey Cyra” diyebilirsin. Yalnızca “Hey Cyra” ile uyanırım; başka hiçbir şeye tepki vermem, duyduklarımı kaydetmem.`); };
 PA.cyraWake = { diag: () => ({ ...W, on: wOn, pause: wPause, wake: st.wake, sr: !!SR }), WAKE };
 
 /* ================= 5) CANLANAN AVATAR ================= */
@@ -202,7 +201,7 @@ K.HOOKS.unshift(async (q, n) => {
     if (!T.length) { K.add("a", `Değerlendirecek kapanmış bir işlemin bulamadım${nm()} (terminal kurulu ve Hyperliquid hesabın bağlı olmalı).`); return true; } await review(T[0], false); return true; }
   if (/^(derslerim|derslerimi goster|ogrendiklerimiz|islem derslerim)/.test(n)) { K.add("a", st.lessons.length ? `İşlemlerinden çıkardığımız dersler${nm()}:<br>${st.lessons.slice(-12).reverse().map(x => `• ${esc(x.txt)} <span class="sub">(${esc(x.coin)} ${usd(x.net || 0)}, ${new Date(x.t).toISOString().slice(5, 10)})</span>`).join("<br>")}` : `Henüz ders yok${nm()}. Bir pozisyon kapanınca değerlendirip buraya yazacağım.`); return true; }
   if (/(uyanma testi|uyandirma testi|hey cyra (testi|durumu|calismiyor)|uyanmadi|uyanmiyor|uyanmadin|neden uyanmadin|beni duymadin|duymuyorsun|duymadin)/.test(norm(q))) return wakeDiag();
-  if (/^(hey cyra(yi)? ac|uyandirmayi ac|beni dinle hep)/.test(norm(q)) || /^(uyandirmayi ac)/.test(n)) { st.wake = true; K.save(); wFail = 0; wPause = false; wUntil = 0; wakeStart(true); K.add("a", `Tamam${nm()}: uygulama açıkken “Hey Cyra” dediğinde uyanırım. <span class="sub">Mikrofon dinlemede kalır ve pil harcar; kapatmak için “uyandırmayı kapat”.</span>`); return true; }
+  if (/^(hey cyra(yi)? ac|uyandirmayi ac|beni dinle hep)/.test(norm(q)) || /^(uyandirmayi ac)/.test(n)) { st.wake = true; K.save(); wFail = 0; wPause = false; wUntil = 0; wakeStart(true); K.add("a", `Tamam${nm()}: uygulama açıkken “Hey Cyra” dediğinde uyanırım. <span class="sub">Yalnızca “Hey Cyra” ile açılırım. Telefonun mikrofon simgesi ve bip sesi sistemden gelir, gizlenemez; istemezsen “uyandırmayı kapat” de.</span>`); return true; }
   if (/^(hey cyra(yi)? kapat|uyandirmayi kapat|dinlemeyi birak)/.test(norm(q)) || /^(uyandirmayi kapat|dinlemeyi birak)/.test(n)) { st.wake = false; K.save(); K.wakeStop(); K.add("a", "Uyandırmayı kapattım; artık arka planda dinlemiyorum."); return true; }
   return false;
 });

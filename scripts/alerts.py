@@ -56,7 +56,7 @@ SENT = []
 def push(title, body, tags="chart_with_upwards_trend", click=None, priority=3):
     SENT.append(title)
     if not TOPIC:
-        print("NTFY yok:", title, "|", body)
+        print("NTFY_TOPIC yok, bildirim atlandı")
         return
     try:
         # JSON yayınlama: UTF-8 başlık ve tıklama bağlantısı sorunsuz taşınır

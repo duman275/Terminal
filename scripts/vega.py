@@ -270,7 +270,7 @@ def main():
         if not topic or os.environ.get("CYRA_DRY"):
             continue
         try:
-            # gizlilik: ntfy konusu herkese açık dosyada (data/notify.json) duruyor; kişisel görevlerin (seviye, coin,
+            # gizlilik (konu v385 ten beri gizli ayarda, yine de): kişisel görevlerin (seviye, coin,
             # anahtar kelime) ayrıntısı bildirime yazılmaz, yalnızca şifreli data/vega.json günlüğünde kalır
             msg = f["m"][:300] if f["k"] in PUBK else PRIVMSG.get(f["k"], "Görevlerinden biri tetiklendi.") + " Ayrıntı uygulamada (Cyra → Vega)."
             payload = {"topic": topic, "title": "Vega (Cyra'nın gözcüsü)", "message": msg, "tags": ["owl"], "priority": 4 if f["k"] in ("px", "mv") else 3, "click": (app + "#cyra") if app else ""}

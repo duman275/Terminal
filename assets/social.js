@@ -124,16 +124,29 @@ function renderAlerts() {
   $("#alLog").innerHTML = PA.alertLog.length ? PA.alertLog.slice(0, 8).map(l => `<div class="sub">${new Date(l.t).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })} · <b>${esc(l.title)}</b> ${esc(l.body)}</div>`).join("") : '<div class="sub">Henüz bildirim yok.</div>';
 }
 PA.renderAlerts = () => { renderAlerts(); renderNtfy(); };
+/* v385: bildirim konusu GİZLİ. Depoda (herkese açık data/notify.json) durmaz; yalnızca bu cihazda (localStorage "pa-ntfy", şifreli yedeğe girer)
+   ve GitHub'da NTFY_TOPIC gizli ayarında. Konuyu bilen herkes bildirimlerini okuyabilir: kimseyle paylaşma. */
+const NK = "pa-ntfy";
+PA.ntfyTopic = () => { try { return localStorage.getItem(NK) || ""; } catch { return ""; } };
+const newTopic = () => "cyb-" + [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
 function renderNtfy() {
-  const t = M.notify?.topic; const el = $("#ntfyBox"); if (!el) return;
-  const st = M.alerts_state;
-  el.innerHTML = t ? `<ol class="slist">
-      <li>Telefonuna ücretsiz <b>ntfy</b> uygulamasını kur (Google Play / App Store'da "ntfy").</li>
-      <li>Uygulamada <b>+</b> (Abone ol) düğmesine bas, sunucu <b>ntfy.sh</b> kalsın, konu adı olarak şunu yaz:<div class="row" style="margin-top:6px;align-items:center"><code class="mono" id="ntfyTopic">${esc(t)}</code><button class="btn sm" id="ntfyCopy">Kopyala</button></div></li>
-      <li>Bitti. Uygulama kapalıyken de bildirim gelir: sert fiyat hareketleri, kazanan balina yön değişimi, büyük opsiyon işlemleri ve otomatik çekilebilen X paylaşımları (15 dakikada bir kontrol).</li></ol>
-    <div class="sub">Son kontrol: ${st?.lastRun ? PA.ago(st.lastRun) : "henüz yok"}${st?.lastSent?.length ? " · son bildirimler: " + st.lastSent.slice(-3).map(esc).join(" · ") : ""}. <a href="https://ntfy.sh/${esc(t)}" target="_blank" rel="noopener">Tarayıcıda aç ↗</a></div>`
-    : '<div class="sub">Bildirim konusu henüz yüklenmedi.</div>';
+  const t = PA.ntfyTopic(), el = $("#ntfyBox"); if (!el) return;
+  const st = M.alerts_state, repo = PA.GH_REPO || "duman275/Terminal", sec = `https://github.com/${repo}/settings/secrets/actions`;
+  el.innerHTML = t ? `<div class="sub" style="margin-bottom:6px">🔒 Gizli bildirim konun bu cihazda kayıtlı. Konuyu bilen herkes bildirimlerini okuyabilir: kimseyle paylaşma, ekran görüntüsüne koyma.</div>
+    <ol class="slist">
+      <li><b>GitHub'a koy (bir kez):</b> <a href="${sec}/new" target="_blank" rel="noopener">Gizli ayar ekle ↗</a> → Name: <code>NTFY_TOPIC</code>, Secret: aşağıdaki konu. Zaten varsa <a href="${sec}" target="_blank" rel="noopener">listeden</a> NTFY_TOPIC → güncelle.</li>
+      <li><b>Telefona abone ol:</b> ücretsiz <b>ntfy</b> uygulamasında <b>+</b> → sunucu ntfy.sh → konu adı:
+        <div class="row" style="margin-top:6px;align-items:center;gap:6px"><code class="mono" id="ntfyTopic">${esc(t)}</code><button class="btn sm" id="ntfyCopy">Kopyala</button></div>
+        Eski konuya (portfoy-asistani-…) aboneysen ondan çık; o konu herkese açıktı.</li>
+      <li>Bitti. Uygulama kapalıyken de bildirim gelir (saatte bir kontrol).</li></ol>
+    <div class="sub">Son kontrol: ${st?.lastRun ? PA.ago(st.lastRun) : "henüz yok"}${st?.lastSent?.length ? ` · son ${st.lastSent.length} bildirim` : ""}.</div>
+    <details style="margin-top:6px"><summary class="sub">Konuyu değiştir</summary><div class="row" style="gap:6px;margin-top:6px"><input id="ntfyIn" placeholder="başka cihazdaki konuyu yapıştır" style="flex:1;min-width:160px"><button class="btn sm" id="ntfySave">Kaydet</button><button class="btn sm" id="ntfyNew">Yeni konu üret</button></div><div class="sub">Yeni konu üretirsen GitHub'daki NTFY_TOPIC'i ve ntfy aboneliğini de değiştirmen gerekir.</div></details>`
+    : `<div class="sub" style="margin-bottom:6px">🔒 Bildirimler gizli bir konu adıyla gelir. Konu yalnızca bu cihazda ve GitHub'daki gizli ayarda durur, depoda yazmaz.</div>
+    <div class="row" style="gap:6px"><button class="btn pri" id="ntfyNew">Gizli bildirim konusu oluştur</button></div>
+    <div class="row" style="gap:6px;margin-top:6px"><input id="ntfyIn" placeholder="ya da başka cihazdaki konuyu yapıştır" style="flex:1;min-width:160px"><button class="btn sm" id="ntfySave">Kaydet</button></div>`;
   $("#ntfyCopy")?.addEventListener("click", () => { try { navigator.clipboard.writeText(t).then(() => PA.toast("Konu adı kopyalandı")); } catch { const r = document.createRange(); r.selectNode($("#ntfyTopic")); getSelection().removeAllRanges(); getSelection().addRange(r); } });
+  $("#ntfyNew")?.addEventListener("click", () => { if (t && !confirm("Yeni konu üretilsin mi? GitHub'daki NTFY_TOPIC ve ntfy aboneliğini de yenisiyle değiştirmen gerekecek.")) return; try { localStorage.setItem(NK, newTopic()); } catch { } renderNtfy(); try { PA.cyraVega?.sync?.(); } catch { } PA.toast?.("Gizli konu oluşturuldu"); });
+  $("#ntfySave")?.addEventListener("click", () => { const v = ($("#ntfyIn")?.value || "").trim(); if (!/^[A-Za-z0-9_-]{12,64}$/.test(v)) { PA.toast?.("Konu 12–64 harf/rakam/-/_ olmalı"); return; } try { localStorage.setItem(NK, v); } catch { } renderNtfy(); try { PA.cyraVega?.sync?.(); } catch { } PA.toast?.("Konu kaydedildi"); });
 }
 $("#alToggle").onclick = async () => { const a = A();
   if (!a.enabled) { if ("Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch { } } a.enabled = true; primeSeen(); }

@@ -32,6 +32,7 @@ jobs:
       - name: Ek derin veri betikleri (varsa)
         env:
           COINALYZE_KEY: ${{ secrets.COINALYZE_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: for s in scripts/deep_*.py; do if [ -f "$s" ]; then python3 "$s" || true; fi; done
       - name: RISEx cüzdanları (şifreli; adresler RISEX_WALLETS gizli ayarından)
         env:

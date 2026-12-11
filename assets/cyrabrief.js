@@ -177,8 +177,16 @@ const elMsg = async r => { let s = "", m = ""; try { const j = await r.json(), d
   const t = /quota/.test(k) ? "karakter kotan doldu" : /voice_not_found|voice.*not.*found/.test(k) ? "ses kimliği bulunamadı" : /missing_permissions|permission/.test(k) ? "anahtarın bu işe izni yok (Text to Speech ve Voices izni gerekir)"
     : r.status === 401 ? "anahtar geçersiz" : r.status === 402 || /payment|free_users|subscription|paid/.test(k) ? "bu ses, planında API'den kullanılamıyor (kitaplık sesleri ücretli plan ister)" : r.status === 429 ? "çok fazla istek, biraz bekle" : "HTTP " + r.status;
   return t + (m && !/^HTTP/.test(t) ? "" : m ? ": " + m.slice(0, 120) : ""); };
-/* ses kimliği: elle girilen → önceki arama → hesabındaki sesler → ses kitaplığı (ada göre) */
-async function elVoice() { const c = el(); if (c.vid) return c.vid; const name = elName(c); if (c.fid && c.fname === name) return c.fid;
+/* v411: ElevenLabs'in her hesapta (ücretsiz planda da) bulunan hazır sesleri: kimlik araması gerekmez */
+const ELPRE = { sarah: "EXAVITQu4vr4xnSDxMaL", rachel: "21m00Tcm4TlvDq8ikWAM", liam: "TX3LPaxmHKxFdv7VOQHJ" };
+PA.elPre = ELPRE;
+/* ses kimliği: elle girilen → önceki arama → hazır ses → hesabındaki sesler → ses kitaplığı (ada göre); bulunamazsa hazır Sarah */
+async function elVoice() { try { return await elVoice0(); } catch (e) { if (/geçersiz|ulaşılamadı/.test(String(e?.message || "")) || e?.name === "AbortError") throw e;
+  const c = el(); c.fid = ELPRE.sarah; c.fname = elName(c); c.flabel = "Sarah (hazır ses)"; c.lib = 0; elSave(c);
+  if (!V.elNote) { V.elNote = 1; K.add("a", `<span class="sub">“${esc(elName(c))}” sesine hesabından ulaşamadım (${esc(String(e?.message || e).slice(0, 120))}); ElevenLabs'in hazır sesi <b>Sarah</b> ile okuyorum. Ayarlar → Cyra → Ses → ElevenLabs'ten ses adını değiştirebilirsin.</span>`); }
+  setTimeout(() => K.drawSet?.(), 50); return ELPRE.sarah; } }
+async function elVoice0() { const c = el(); if (c.vid) return c.vid; const name = elName(c); if (c.fid && c.fname === name) return c.fid;
+  if (ELPRE[name.toLowerCase()]) return ELPRE[name.toLowerCase()];
   const h = { "xi-api-key": c.key }, n = name.toLowerCase(), q = encodeURIComponent(name);
   const pick = vs => vs.find(v => String(v.name || "").toLowerCase() === n) || vs.find(v => String(v.name || "").toLowerCase().startsWith(n)) || vs.find(v => String(v.name || "").toLowerCase().includes(n));
   let v = null, lib = 0, last = "";
@@ -191,6 +199,10 @@ async function elTts(t) { const c = el(), vid = await elVoice(), model = c.model
   const body = { text: t, model_id: model, voice_settings: { stability: st.expr === false ? 0.45 : 0.32, similarity_boost: 0.8, style: st.expr === false ? 0.25 : ((m => m.pos || m.neg || m.wr ? 0.55 : 0.42)(moodOf(t))), use_speaker_boost: true, speed: sp } }; if (/v2_5/.test(model)) body.language_code = "tr";
   const go = b => fetch(`${ELAPI}/v1/text-to-speech/${encodeURIComponent(vid)}?output_format=mp3_44100_128`, { method: "POST", headers: { "xi-api-key": c.key, "content-type": "application/json", accept: "audio/mpeg" }, body: JSON.stringify(b), referrerPolicy: "no-referrer", signal: V.elAb?.signal });
   let r = await go(body);
+  if (!r.ok && [401, 402, 403, 404].includes(r.status) && vid !== ELPRE.sarah && !c.vid) { const m = await elMsg(r.clone());   /* kitaplık sesi ücretli plan ister / bulunamadı → hazır Sarah */
+    if (!/geçersiz/.test(m)) { const c2 = el(); c2.fid = ELPRE.sarah; c2.fname = elName(c2); c2.flabel = "Sarah (hazır ses)"; elSave(c2);
+      if (!V.elNote) { V.elNote = 1; K.add("a", `<span class="sub">“${esc(elName(c2))}” sesi planında kullanılamıyor (${esc(m.slice(0, 100))}); hazır ses <b>Sarah</b> ile okuyorum.</span>`); }
+      return elTts(t); } }
   if (r.status === 400 || r.status === 422) { const r2 = await go({ text: t, model_id: model }); if (r2.ok) r = r2; }   /* ayar alanı kabul edilmediyse sade istekle bir kez daha */
   if (!r.ok) { if (r.status === 404 || r.status === 400) { const c2 = el(); if (!c2.vid && c2.fid) { delete c2.fid; elSave(c2); } } throw new Error(await elMsg(r)); }
   V.elChars = (V.elChars || 0) + t.length; return URL.createObjectURL(await r.blob()); }

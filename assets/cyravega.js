@@ -221,9 +221,10 @@ function vDevice(parts, g) { const vo = vBest(); const next = () => { if (g !== 
     u.onend = () => setTimeout(next, q || ex ? 220 : 140); u.onerror = () => { }; try { speechSynthesis.resume(); } catch { } speechSynthesis.speak(u); }; next(); }
 async function vElId(c) { try { const cyn = String(JSON.parse(localStorage.getItem("pa-eleven") || "{}").name || "Arabella").toLowerCase(); if (String(VV.name).toLowerCase() === cyn) { VV.name = "Liam"; VV.fid = null; K.save(); } } catch { }   /* Cyra'yla aynı ElevenLabs sesi olmasın */
   if (VV.vid) return VV.vid; if (VV.fid && VV.fname === VV.name) return VV.fid; const n = VV.name.toLowerCase();
+  const pre = PA.elPre || { liam: "TX3LPaxmHKxFdv7VOQHJ" }; if (pre[n]) return pre[n];   /* v411: hazır ses, kimlik araması yok */
   for (const u of [`/v2/voices?search=${encodeURIComponent(VV.name)}&page_size=50`, "/v1/voices"]) { try { const r = await fetch("https://api.elevenlabs.io" + u, { headers: { "xi-api-key": c.key }, referrerPolicy: "no-referrer" }); if (!r.ok) continue;
       const vs = (await r.json())?.voices || []; const v = vs.find(x => String(x.name || "").toLowerCase() === n) || vs.find(x => String(x.name || "").toLowerCase().startsWith(n)); if (v?.voice_id) { VV.fid = v.voice_id; VV.fname = VV.name; K.save(); return v.voice_id; } } catch { } }
-  throw new Error(`“${VV.name}” sesi hesabında bulunamadı`); }
+  VV.fid = pre.liam || "TX3LPaxmHKxFdv7VOQHJ"; VV.fname = VV.name; K.save(); return VV.fid; }   /* bulunamazsa hazır erkek ses Liam */
 async function vEleven(parts, g, c) { const id = await vElId(c); if (!vAu) { vAu = new Audio(); vAu.preload = "auto"; }
   for (let i = 0; i < parts.length; i++) { const t = parts[i]; if (g !== vGen) return; VS.cur = t; VS.rest = parts.slice(i + 1); VS.el = 1; vmUi();
     if (vPriv(t)) { await new Promise(res => { vDevice([t], g); const iv = setInterval(() => { if (!speechSynthesis.speaking || g !== vGen) { clearInterval(iv); res(); } }, 250); }); continue; }

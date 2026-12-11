@@ -567,3 +567,5 @@ Panel (cyra.js + index.html "Cyra paneli v341" CSS): başlıkta avatar + ad + ca
 **v388:** Cyra sekme simgesi (portre) Menü sayfasında 24 → 34 px (yüz küçük görünüyordu), kenar çubuğunda 26 px, sekme başlığında 30 px; turkuaz ince halka; düğme yüksekliği ve yazı hizası değişmedi.
 
 **v389:** Menü sayfasında Cyra portresi ile "Cyra" yazısı arası açıldı (portre üst boşluğa kaydırıldı, `margin:-10px 0 0`); yazı diğer sekmelerle aynı hizada.
+
+**v390:** Menü sayfasında Cyra portresi v389'da düğmenin üst kenarına değiyordu (−10 px): 30 px, `margin:-6px 0 0`, 1,5 px halka → üstte ~6 px, yazıyla 6 px boşluk, hiza diğer sekmelerle aynı.

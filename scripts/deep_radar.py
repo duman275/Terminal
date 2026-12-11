@@ -128,6 +128,7 @@ def name_of(title, x=False):
     n = m.group(1)
     n = re.sub(r"^(crypto|web3|blockchain|defi|exclusive:?|startup|stablecoin|ai|bitcoin|ethereum|solana|perp dex|dex|layer[- ]?[12]|l[12]|restaking|rwa)\s+(firm|startup|platform|protocol|project|company|developer|exchange|issuer)?\s*", "", n, flags=re.I)
     n = re.sub(r"['’]s$", "", n)
+    n = re.sub(r"\s+(funding rounds|token sale review|tokenomics)\b.*$", "", n, flags=re.I)
     return re.sub(r"^[^A-Za-z0-9]+", "", n).strip() or None
 
 
@@ -179,7 +180,7 @@ def parse(o):
     lead = re.split(r"\s(?:to|for|with|as|and will|in a|at a|amid)\s", lead, flags=re.I)[0].strip()[:80]
     inv = ((re.search(r"(participation from|backed by|investors include|with participation of)\s+([^.;]{3,140})", t, re.I) or [None, None, ""])[2] or "").strip()[:120]
     tier = bool(TIER1.search(lead + " " + inv + " " + t))
-    name = name_of(o["title"], o.get("x"))
+    name = name_of(o["title"], o.get("x")) or (re.match(r"^(.{2,40}?)\s+(Funding Rounds|Token Sale)", o["title"]) or [None, None])[1]
     kind = None
     if fund and (amt or rnd) and (o.get("x") or name or re.search(r"(seed|series [a-d]|strategic|funding|private|pre-seed) (round|raise)", o["title"], re.I)):
         kind = "tur"
@@ -191,7 +192,7 @@ def parse(o):
     if kind == "firsat":
         sc = max(0.0, min(10.0, round(sc + 2, 1)))  # doğrudan katılınabilecek fırsat (testnet/puan/airdrop)
     tid = "r" + hashlib.sha1(re.sub(r"[^a-z0-9]", "", o["title"].lower())[:80].encode()).hexdigest()[:14]
-    return {"id": tid, "k": kind, "t": o["t"], "name": (name or o["title"][:50])[:60], "amt": amt, "round": rnd, "lead": lead, "inv": inv, "cat": cat,
+    return {"id": tid, "k": kind, "cr": bool(STRONG.search(t)), "t": o["t"], "name": (name or o["title"][:50])[:60], "amt": amt, "round": rnd, "lead": lead, "inv": inv, "cat": cat,
             "tier": tier, "sc": sc, "why": why, "title": o["title"][:240], "src": o["src"][:40], "url": o["url"]}
 
 
@@ -207,7 +208,10 @@ HOTL = {"Derivatives", "Dexs", "Lending", "Prediction Market", "Restaking", "Liq
 NEWCH = {"Monad", "MegaETH", "Robinhood Chain", "Plasma", "Hyperliquid L1", "HyperEVM", "Berachain", "Sonic", "Unichain", "Abstract", "Ink", "Arc", "Stable", "Tempo",
          "Aleo", "Movement", "Sei", "Story", "Hemi", "Katana", "Botanix", "Somnia", "0G", "Converge", "Citrea", "Pharos", "Rise", "Bittensor", "Morph"}
 LL = "https://api.llama.fi"
-CORP = re.compile(r"coinbase|binance|\bokx\b|bybit|kraken|robinhood|circle|tether|paypal|blackrock|fidelity|franklin|\busdd\b|tenet|world liberty|grayscale|bitwise|21shares|wisdomtree|vaneck|jpmorgan|goldman", re.I)
+CORP = re.compile(r"coinbase|binance|bitrue|bitget|kucoin|\bmexc\b|\bhtx\b|upbit|gate\.io|\bokx\b|bybit|kraken|robinhood|circle|tether|paypal|blackrock|fidelity|franklin|\busdd\b|tenet|world liberty|grayscale|bitwise|21shares|wisdomtree|vaneck|jpmorgan|goldman", re.I)
+
+
+STRONG = re.compile(r"crypto|web3|blockchain|defi|on-?chain|stablecoin|token|\bdex\b|\bperps?\b|rollup|testnet|mainnet|airdrop|\bnfts?\b|\bdao\b|solana|ethereum|bitcoin|\bbtc\b|\beth\b|\bl[12]\b|layer[- ]?[12]|\bzk\b|zero[- ]knowledge|restak|prediction market|wallet|\btge\b|points (program|campaign)|validator|hyperliquid|polymarket|kalshi|protocol|\bevm\b|\brwa\b|depin", re.I)
 
 
 def jget(url, timeout=60):
@@ -414,7 +418,84 @@ def early(st, news):
                 newk.append(e["id"])
         e["seen"] = first[e["key"]]
     first = {k: v for k, v in first.items() if k in keep or NOW - v < 60 * 86400}
-    return {"at": NOW, "since": E.get("since") or NOW, "list": out[:80], "first": first, "cg": cgc, "rz": rz, "n": len(out)}, newk
+    # TGE izi (v392): önceki listede tokensiz olan proje artık tokenlıysa (DefiLlama ya da CoinGecko) "TGE yaptı" kaydı
+    tge = [x for x in (E.get("tge") or []) if NOW - x["t"] < 30 * 86400]
+    tokk = {k for k, g in G.items() if g["tok"]} | {k for k, c in cgc.items() if c[1]}
+    for e in (E.get("list") or []):
+        if e["key"] in tokk and not any(x["key"] == e["key"] for x in tge):
+            sym = (cgc.get(e["key"]) or [0, ""])[1]
+            tge.append({"key": e["key"], "id": e["id"], "name": e["name"], "sym": sym, "t": NOW, "sc": e["sc"], "tw": e.get("tw", ""), "slug": e.get("slug", "")})
+            if E.get("at"):
+                newk.append("tge:" + e["id"])
+    return {"at": NOW, "since": E.get("since") or NOW, "list": out[:80], "first": first, "cg": cgc, "rz": rz, "n": len(out), "tge": tge[-40:]}, newk
+
+
+# ---------- v392: tokenı olan projeleri ayıkla + proje X hesabı ----------
+def nn(x):
+    return re.sub(r"[^a-z0-9]", "", nkey(x or "").lower())
+
+
+def tokdb():
+    """DefiLlama (gecko_id/symbol) + CoinGecko ilk 1000 coin adı -> tokenlı ad kümesi; DefiLlama twitter eşlemesi."""
+    tok, tw = {}, {}
+    try:
+        protos = jget(LL + "/protocols")
+        lite = jget(LL + "/lite/protocols2")
+        par = {p["id"]: p for p in lite.get("parentProtocols", [])}
+        for p in list(par.values()) + protos:
+            k = nn(p.get("name"))
+            if len(k) < 3:
+                continue
+            sym = p.get("symbol") if p.get("symbol") not in (None, "", "-") else ""
+            if p.get("gecko_id") or sym:
+                tok.setdefault(k, (sym or "").upper()[:10] or "token")
+            if p.get("twitter") and k not in tw:
+                tw[k] = re.sub(r"[^A-Za-z0-9_]", "", p["twitter"])[:30]
+        for p in protos:  # çocuk protokolün tokenı yoksa üst protokolün tokenı geçerli
+            pk = par.get(p.get("parentProtocol"))
+            if pk and nn(pk.get("name")) in tok:
+                tok.setdefault(nn(p.get("name")), tok[nn(pk.get("name"))])
+    except Exception as e:  # noqa
+        print("radar: DefiLlama token listesi", type(e).__name__)
+        return None, {}
+    for pg in range(1, 5):
+        try:
+            time.sleep(2)
+            for c in jget(f"https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page={pg}", 30):
+                k = nn(c.get("name"))
+                if len(k) >= 3:
+                    tok.setdefault(k, (c.get("symbol") or "").upper()[:10])
+        except Exception as e:  # noqa
+            print("radar: CoinGecko listesi", type(e).__name__)
+            break
+    return tok, tw
+
+
+def mark(items, db):
+    tok, tw = db
+    for i in items:
+        if "tok" in i and i.get("tw") is not None:
+            continue
+        k = nn(i.get("name"))
+        if tok is not None:
+            sym = tok.get(k) if len(k) >= 3 else None
+            ttl = i.get("title") or ""
+            m = re.search(r"\$([A-Z]{2,8})\b", ttl)
+            fb = (i.get("name") or "") == ttl[:60] or (i.get("name") or "") == ttl[:50]  # ad ayrıştırılamadı: başlığın ilk kelimesine bak
+            w0 = nn((re.findall(r"[A-Za-z0-9.]+", ttl) or [""])[0]) if fb else ""
+            if "cr" not in i:
+                i["cr"] = bool(STRONG.search(ttl))
+            i["tok"] = (sym or (m.group(1) if m else "") or (tok.get(w0) if len(w0) >= 4 else "")
+                        or ("token" if "tokenı zaten var gibi" in (i.get("why") or []) or re.search(r"\b(price|repurchas\w*|buybacks?|token holders|listed on|delist\w*)\b", ttl, re.I) else "")
+                        or ("şirket" if CORP.search(i.get("name") or "") or re.search(r"\b(DAT|digital asset treasury|treasury company)\b", ttl) else "")
+                        or ("hisse" if re.search(r"\b(nasdaq|nyse|otc|shares?|stock|ipo|inc\.?|corp\.?|industries|pharmaceutical\w*|ai cloud|chipmaker)\b|\([A-Z]{2,5}\)", ttl + " " + (i.get("name") or ""), re.I) else "")
+                        or ("kripto dışı" if not i.get("cr") else ""))
+        if i.get("tw") is None:
+            h = tw.get(k, "")
+            if not h and str(i.get("src", "")).startswith("X @"):
+                mm = re.search(r"@([A-Za-z0-9_]{2,30})", i.get("title") or "")
+                h = mm.group(1) if mm and mm.group(1).lower() not in {x.lower() for x in XACC} else ""
+            i["tw"] = h
 
 
 def main():
@@ -450,6 +531,11 @@ def main():
         new.append(f)
     items = sorted(items + new, key=lambda x: x["t"])
     items = [i for i in items if NOW - i["t"] < 30 * 86400][-200:]
+    if any("tok" not in i or i.get("tw") is None for i in items):
+        db = tokdb()
+        if db[0] is not None:
+            mark(items, db)
+    new = [f for f in new if not f.get("tok")]
     seen = {k: v for k, v in seen.items() if NOW - v < 14 * 86400}
     try:
         E, enew = early(st, items)
@@ -467,11 +553,14 @@ def main():
         byid = {i["id"]: i for i in items}
         for e in E.get("list", []):
             byid[e["id"]] = {**e, "k": "erken", "round": "", "amt": None, "url": e.get("url") or f"https://defillama.com/protocol/{e.get('slug', '')}"}
+        for e in E.get("tge", []):
+            byid["tge:" + e["id"]] = {**e, "k": "tge", "cat": "", "round": "", "amt": None, "why": [("$" + e["sym"]) if e.get("sym") else "token çıktı", "airdrop kontrolü yap"],
+                                      "url": f"https://x.com/{e['tw']}" if e.get("tw") else f"https://defillama.com/protocol/{e.get('slug', '')}"}
         L = [byid[p] for p in pend if p in byid]
         L.sort(key=lambda x: -x["sc"])
         for f in L[:3]:
             a = f" · {f['amt'] / 1e6:.0f} Mn $" if f.get("amt") else ""
-            what = {"tur": "Yeni yatırım turu", "erken": "Erken sinyal (tokensiz, büyüyor)"}.get(f["k"], "Airdrop fırsatı")
+            what = {"tur": "Yeni yatırım turu", "erken": "Erken sinyal (tokensiz, büyüyor)", "tge": "Radardaki proje TGE yaptı"}.get(f["k"], "Airdrop fırsatı")
             body = f"{f['name']}{' · ' + f['cat'] if f['k'] == 'erken' else ''}{a}{' · ' + f['round'] if f['round'] else ''} · airdrop adayı puanı {f['sc']}/10" + (f" · {', '.join(f['why'][:3])}" if f["why"] else "")
             if not topic or os.environ.get("CYRA_DRY"):
                 print("radar: (kuru) bildirim atlandı")

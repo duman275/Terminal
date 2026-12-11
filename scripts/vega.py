@@ -211,13 +211,29 @@ def main():
                 if len(names) > 50:
                     S["known"] = names
             elif kk == "radar":
-                L = [x for x in (load("radar.json", {}).get("early", {}).get("list") or []) if x.get("sc", 0) >= float(t.get("sc") or 7)]
+                RJ = load("radar.json", {})
+                L = [x for x in (RJ.get("early", {}).get("list") or []) if x.get("sc", 0) >= float(t.get("sc") or 7)]
                 new = [x for x in L if "rd:" + x["key"] not in S["seen"]]
-                if S.get("radarInit") and new:
-                    fire(t, "Yeni erken sinyal: " + ", ".join(f"{x['name']} (puan {x['sc']})" for x in new[:3]) + ".")
+                # v392: tokensiz haber adayları (tur/testnet/puan) ve radardaki projenin TGE'si
+                N = [x for x in (RJ.get("items") or []) if not x.get("tok") and x.get("sc", 0) >= (5 if x.get("k") == "firsat" else min(float(t.get("sc") or 7), 6))
+                     and NOW - x.get("t", 0) < 3 * 86400 and "rn:" + x["id"] not in S["seen"]]
+                T = [x for x in (RJ.get("early", {}).get("tge") or []) if "rt:" + x["key"] not in S["seen"]]
+                msg = []
+                if new:
+                    msg.append("Yeni erken sinyal (tokensiz): " + ", ".join(f"{x['name']} (puan {x['sc']})" for x in new[:3]))
+                if N:
+                    msg.append("Tokensiz airdrop adayı: " + ", ".join(f"{x['name']} (puan {x['sc']})" for x in N[:3]))
+                if T:
+                    msg.append("TGE yaptı: " + ", ".join(x["name"] + (f" (${x['sym']})" if x.get("sym") else "") for x in T[:3]) + " · airdrop hakkını kontrol et")
+                if S.get("radarInit") and S.get("radarInit2") and msg:
+                    fire(t, " · ".join(msg) + ".")
                 for x in L:
                     S["seen"]["rd:" + x["key"]] = NOW
-                S["radarInit"] = 1
+                for x in N:
+                    S["seen"]["rn:" + x["id"]] = NOW
+                for x in T:
+                    S["seen"]["rt:" + x["key"]] = NOW
+                S["radarInit"] = S["radarInit2"] = 1
             elif kk == "takvim":
                 tm = (now_tr + timedelta(days=1)).strftime("%Y-%m-%d")
                 up = [e for e in (load("intel.json", {}).get("events") or []) if e.get("date") in (td, tm) and "ev:" + e["date"] + e.get("title", "")[:40] not in S["seen"]]

@@ -29,7 +29,7 @@ function desc(t) { switch (t.k) {
   case "rsi": return `${t.c} ${t.tf} RSI ${t.op === "<" ? t.v + " altına (aşırı satım)" : t.v + " üstüne (aşırı alım)"} gelirse haber ver`;
   case "tara": return `piyasa taraması: Hyperliquid'de 24 sa %${t.pct}+ hareket ya da uç fonlama olursa haber ver`;
   case "liste": return "Hyperliquid'e yeni coin/hisse listelenince haber ver";
-  case "radar": return `radarda puanı ${t.sc}+ yeni erken sinyal/airdrop adayı çıkınca haber ver`;
+  case "radar": return `radardaki tokensiz (TGE yapmamış) airdrop adaylarını izle: puanı ${t.sc}+ erken sinyal, yeni tur/testnet ve TGE olunca haber ver`;
   case "takvim": return "yaklaşan önemli makro olaylardan önce hatırlat";
   case "rapor": return `her sabah ${String(t.h).padStart(2, "0")}:00 (TSİ) gözcü raporu hazırla`;
   case "gece": return "gece nöbeti: gece (TSİ 00–07) BTC/ETH sert oynarsa sabah rapor ver";
@@ -49,7 +49,7 @@ function parse(q, n) { const c = coin(n); n = n + " " + String(q || "").toLocale
   if (/gece nobet|gece izle|geceleri izle|gece bekle|gece gozcu/.test(n)) return { k: "gece" };
   if (/(sabah|gunluk) rapor|her sabah/.test(n)) { const h = /(\d{1,2})[:.]?(\d{2})?/.test(n) ? +n.match(/(\d{1,2})[:.]?(\d{2})?/)[1] : 9; return { k: "rapor", h: Math.min(23, Math.max(0, h)) }; }
   if (/listele|yeni coin|yeni hisse|listing/.test(n)) return { k: "liste" };
-  if (/radar|airdrop aday|erken sinyal|yeni proje/.test(n)) return { k: "radar", sc: +(n.match(/(\d+)\s*puan/)?.[1] || 7) };
+  if (/radar|airdrop aday|erken sinyal|yeni proje|tokensiz|tge yapmam/.test(n)) return { k: "radar", sc: +(n.match(/(\d+)\s*puan/)?.[1] || 7) };
   if (/takvim|makro olay|fed toplanti|veri aciklama|ekonomik takvim/.test(n)) return { k: "takvim" };
   if (/pozisyon|stopum|likidasyon/.test(n) && /(izle|gozcu|takip|gozet)/.test(n)) return { k: "poz" };
   if (/(piyasayi|piyasa) (tara|izle)|tarama|buyuk hareket|ne ucarsa|pump/.test(n)) return { k: "tara", pct: pctOf(n) || 12 };
@@ -83,7 +83,11 @@ async function check() { V.chkAt = Date.now(); if (!V.tasks.length) return; cons
       if (hits.length || fh.length) { hits.forEach(x => V.seen["tara:" + x.c] = now); fh.forEach(x => V.seen["taraf:" + x.c] = now); fire(t, [hits.length ? "Büyük hareket: " + hits.map(x => `${x.c} ${x.ch >= 0 ? "+" : "−"}%${PA.num(Math.abs(x.ch), 1)}`).join(", ") : "", fh.length ? "Uç fonlama: " + fh.map(x => `${x.c} yıllık %${PA.num(x.f, 0)}`).join(", ") : ""].filter(Boolean).join(" · ") + "."); } }
     if (t.k === "liste") { const L = (await A()).map(x => x.c); if (L.length > 50) { if (!V.known) { V.known = L; K.save(); } else { const nw = L.filter(c => !V.known.includes(c)); if (nw.length) { V.known = L; fire(t, `Hyperliquid'e yeni listelendi: ${nw.slice(0, 6).join(", ")}.`); } } } }
     if (t.k === "radar" && now - (t.chk || 0) > 30 * 6e4) { t.chk = now; const r = await (await fetch("data/radar.json?t=" + Math.floor(now / 6e5), { cache: "no-cache" })).json(); const L = (r?.early?.list || []).filter(x => x.sc >= t.sc && !V.seen["rd:" + x.key]);
-      if (V.radarInit) { if (L.length) fire(t, "Yeni erken sinyal: " + L.slice(0, 3).map(x => `${x.name} (puan ${x.sc})`).join(", ") + "."); } L.forEach(x => V.seen["rd:" + x.key] = now); V.radarInit = 1; K.save(); }
+      /* v392: tokensiz (TGE yapmamış) haber adayları ve radardaki projenin TGE'si de */
+      const N = (r?.items || []).filter(x => !x.tok && (x.k === "firsat" ? x.sc >= 5 : x.sc >= Math.min(t.sc, 6)) && now / 1e3 - x.t < 3 * 86400 && !V.seen["rn:" + x.id]);
+      const T = (r?.early?.tge || []).filter(x => !V.seen["rt:" + x.key]);
+      if (V.radarInit && V.radarInit2) { const m = [L.length ? "Yeni erken sinyal (tokensiz): " + L.slice(0, 3).map(x => `${x.name} (puan ${x.sc})`).join(", ") : "", N.length ? "Tokensiz airdrop adayı: " + N.slice(0, 3).map(x => `${x.name} (${x.k === "firsat" ? "testnet/puan" : "yatırım turu"}, puan ${x.sc})`).join(", ") : "", T.length ? "TGE yaptı: " + T.slice(0, 3).map(x => `${x.name}${x.sym ? " ($" + x.sym + ")" : ""}`).join(", ") + " · airdrop hakkını kontrol et" : ""].filter(Boolean); if (m.length) fire(t, m.join(" · ") + "."); }
+      L.forEach(x => V.seen["rd:" + x.key] = now); N.forEach(x => V.seen["rn:" + x.id] = now); T.forEach(x => V.seen["rt:" + x.key] = now); V.radarInit = V.radarInit2 = 1; K.save(); }
     if (t.k === "takvim") { const E = (PA.M?.intel?.events || []).filter(e => e.date); const td = window.trIso().slice(0, 10), tm = window.trIso(now + 864e5).slice(0, 10); const up = E.filter(e => (e.date === td || e.date === tm) && !V.seen["ev:" + e.date + e.title]); if (up.length) { up.forEach(e => V.seen["ev:" + e.date + e.title] = now); fire(t, up.slice(0, 3).map(e => `${e.date === td ? "Bugün" : "Yarın"}: ${e.title}`).join(" · ")); } }
     if (t.k === "rapor") { const d = window.trIso().slice(0, 10), h = +window.trIso().slice(11, 13); if (h >= t.h && V.rep !== d) { V.rep = d; K.save(); fire(t, await report(), false, "rapor"); } }
     if (t.k === "poz") { const P = PA.hlAcct?.st?.positions || []; for (const p of P) { const c = p.coin, px = await pxOf(c.includes(":") ? c : c.replace(/^k/, "")), liq = +p.liq || +p.liqPx || +p.liquidationPx; if (!px) continue;
@@ -117,6 +121,9 @@ function fire(t, msg, once, sub) { t.f = Date.now(); V.n++; try { memSave(`[yaka
   try { K.pushF?.("vega:" + t.id + ":" + t.f, "vega", "Vega: " + msg.slice(0, 120), "", 2); } catch { }
   PA.notify?.("cyra-vega", "Vega", msg.slice(0, 160)); }
 setInterval(() => { if (!document.hidden || st.bg !== false) check(); }, 60e3); setTimeout(check, 15e3);
+/* v392 (kullanıcı isteği): radardaki tokensiz airdrop adaylarını 7/24 izle → radar görevi bir kez kurulur (sunucuda saatte bir, uygulama kapalıyken de) */
+setTimeout(() => { if (V.radarV >= 1) return; V.radarV = 1; if (V.off) delete V.off.radar; const r = V.tasks.find(t => t.k === "radar");
+  if (r) { r.sc = Math.min(+r.sc || 7, 6); delete r.exp; save(); } else add({ k: "radar", sc: 6 }, "sen"); }, 8e3);
 /* ---- Cyra'nın kendiliğinden verdiği görevler (yönetici Cyra) ---- */
 /* aynı işi tekrar tekrar vermesin: anahtar türe (tr/mv'de konuya) göre; sen silersen bir daha vermez, biten/süresi dolan görevi 24 sa yeniden vermez */
 const akey = t => t.k === "tr" ? "tr:" + t.id : t.k === "mv" || t.k === "fd" || t.k === "rsi" ? t.k + ":" + t.c : t.k === "nw" ? "nw:" + t.w : t.k;

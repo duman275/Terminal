@@ -136,7 +136,7 @@ ${(st.self || []).length ? st.self.slice(-12).map(m => "- " + m.t).join("\n") : 
 /* sabit kısım (kişilik, kurallar, sekmeler) önbelleğe alınır; değişen kısım (saat, hafıza, profil, günlük) ayrı blokta */
 const sysBlocks = () => [{ type: "text", text: sysPrompt(), cache_control: { type: "ephemeral" } }, { type: "text", text: volPrompt() }];
 /* konuşma bağlamı: ekrandaki son mesajlar (yerel yanıtlar dahil), sırayla kullanıcı/yardımcı */
-const history = () => { const out = []; for (const m of st.msgs.slice(-25, -1)) { const role = m.r === "u" ? "user" : "assistant"; const t = (m.r === "u" ? m.t : strip(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, "")).slice(0, 900); if (!t) continue;
+const history = () => { const out = []; for (const m of st.msgs.slice(-41, -1)) { const role = m.r === "u" ? "user" : "assistant"; const t = (m.r === "u" ? m.t : strip(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, "")).slice(0, 900); if (!t) continue;
     if (out.length && out[out.length - 1].role === role) out[out.length - 1].content += "\n" + t; else out.push({ role, content: t }); }
   while (out.length && out[0].role !== "user") out.shift(); return out; };
 const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#+\s*/gm, "").replace(/\n/g, "<br>");

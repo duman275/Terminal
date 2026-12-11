@@ -11,8 +11,8 @@ const KEY = "pa-cyra";
 const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı", 2: "Gerçekçi", 1: "Anime" };   /* Cyra görselleri, 3 varsayılan */
 const avUrl = k => `icons/brand/cyra-${AVS[k] ? k : 3}.jpg`;
 const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-40).filter(m => !/cyra-[abc]\.svg/.test(m.h || "")) : [];
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.slice(-40) })); } catch { } };
+st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-80).filter(m => !/cyra-[abc]\.svg/.test(m.h || "")) : [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.slice(-80) })); } catch { } };
 let AV = avUrl(st.av);
 /* v356: kilit ekranı/bildirimdeki medya kapağı = seçili Cyra görseli (logo yerine) */
 PA.cyraArt = () => [{ src: new URL(AV, location.href).href, sizes: "192x192", type: "image/jpeg" }];
@@ -88,7 +88,7 @@ const draw = () => { const items = st.msgs.length ? st.msgs.map((m, i) => [m, bu
   else down.hidden = false; };
 list.addEventListener("scroll", () => { if (!down.hidden && nearBottom()) down.hidden = true; }, { passive: true });
 down.addEventListener("click", () => { list.scrollTo({ top: list.scrollHeight, behavior: "smooth" }); down.hidden = true; });
-const add = (r, x) => { st.msgs.push(r === "u" ? { r, t: x } : { r, h: x }); save(); draw(); drawSet(); };
+const add = (r, x) => { st.msgs.push(r === "u" ? { r, t: x, at: Date.now() } : { r, h: x }); save(); draw(); drawSet(); };
 const hello = () => `<img class="cyav cyavi" src="${AV}" alt="" width="64" height="64">Merhaba${st.name ? " " + esc(st.name) : ""}, ben <b>Cyra</b>: Cybernetic'in yardımcısıyım. Hikayemi merak edersen <i>hikayeni anlat</i> de. Sekmeler arasında dolaşırken hep buradayım; sana yol gösteririm.<br> Bir sekmeye götürürüm, coin fiyatı söylerim, grafik açarım, ayarları bulurum.<br>Aşağıdaki kısayollara dokun ya da yaz (ör. <i>eth fiyatı</i>, <i>altın</i>, <i>önbelleği temizle</i>, <i>rehber</i>).<div class="sub cysm">Görünümümü ve ayarlarımı <b>Ayarlar → Cyra</b> bölümünden değiştirebilirsin.</div>`;
 const act = (lbl, a) => `<button type="button" class="btn sm cyact" data-cya="${esc(a)}">${esc(lbl)}</button>`;
 const CTX = { panel: [["Pozisyonlarım", "pozisyonlarım"], ["Portföyüm bu hafta", "portföyüm bu hafta nasıl"]], portfoy: [["Portföyümü anlat", "portföyümü anlat"], ["Risk taraması", "risk analizi"]],

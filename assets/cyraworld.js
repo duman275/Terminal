@@ -166,7 +166,7 @@ K.SUGGEST = async (q, n) => { const out = new Map(); try { await withT(hlIndex()
   const B = M.bist?.companies || {}, X = bistIdx(B), ws = n.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length >= 3 && !STOPW.has(w));
   for (const w of ws.slice(0, 5)) { const U = w.toUpperCase();
     for (const x of Object.keys(B)) if (x.length >= 4 && lev(x, U) <= (U.length >= 5 ? 2 : 1)) out.set(x + " fiyatı", `${x} · ${B[x].name}`);
-    for (const it of X.L) if (it.w[0].length >= 3 && (it.w[0].startsWith(w) || (w.length >= 5 && lev(it.w[0], w) <= 1))) out.set(it.sym + " fiyatı", `${it.sym} · ${it.c.name}`);
+    for (const it of X.L) if (it.w[0].length >= 3 && w.length >= 4 && !COMMON.has(it.w[0]) && (it.w[0].startsWith(w) || (w.length >= 5 && lev(it.w[0], w) <= 1))) out.set(it.sym + " fiyatı", `${it.sym} · ${it.c.name}`);
     for (const k of IDX.hl.keys()) if (k.length >= 3 && (k === U || (U.length >= 4 && lev(k, U) <= 1))) out.set(k + " fiyatı", k + " · kripto");
     for (const t of Object.keys(K.TABS || {})) { const tn = norm(K.tabName(t)).split(/\s+/)[0]; if (tn.length >= 4 && (tn.startsWith(w) || lev(tn, w) <= 1) && K.tabOk?.(t) !== false) out.set(K.tabName(t), "Sekme: " + K.tabName(t)); }
     if (out.size >= 8) break; }
@@ -296,6 +296,12 @@ K.HOOKS.unshift(async (q, n, local) => {
   if (/haber.*turkce/.test(n) && /(oku|cevir|goster)/.test(n) && st.newsOrig) { st.newsOrig = false; K.save(); K.add("a", "Tamam: haberleri yine Türkçeye çevirip okuyacağım."); return true; }
   if (/^(nabiz karti|piyasa nabzi kartini) (gizle|kapat)/.test(n)) { st.pulse = false; K.save(); pulseDraw(); K.add("a", "Panel'deki piyasa nabzı kartını gizledim."); return true; }
   if (/^(nabiz karti|piyasa nabzi kartini) (goster|ac)/.test(n)) { st.pulse = true; K.save(); pulse(); K.add("a", "Piyasa nabzı kartı Panel'de."); return true; }
+  /* bağlam (v365): önceki varlık, son ikisini karşılaştır */
+  { const H = (Array.isArray(st.aHist) ? st.aHist : []).filter(x => Date.now() - x.t < 12 * 36e5);
+    if (H.length >= 2 && /^(bir onceki(ni|ne|ndeki)?|onceki(ni|ne)?|oncekine don|bir oncekine don|geri don|ondan onceki(ni)?)( (hisse|coin|varlik)(yi|yu|ye)?)?( (fiyati|grafigi|goster|ac))?$/.test(n)) { const p = H[H.length - 2]; const r = await find(p.q, { cg: true }); if (r) { st.lastA = { ...p, t: Date.now() }; K.save(); return answerAsset(p.uq || p.q, norm(p.uq || ""), r); } }
+    if (H.length >= 2 && /^(bu |su )?(ikisini|ikisi|bunlari|bu ikisini|son ikisini) (karsilastir|kiyasla)/.test(n)) { const a = H[H.length - 2], b = H[H.length - 1], hlA = /^[A-Za-z0-9:]+$/.test(a.sym || "") && !/bist/.test(a.q), hlB = /^[A-Za-z0-9:]+$/.test(b.sym || "") && !/bist/.test(b.q);
+      if (hlA && hlB) { await K.answer(`${a.sym} ile ${b.sym} karşılaştır`, local); return true; }
+      for (const x of [a, b]) { const r = await find(x.q, { cg: true }); if (r) await answerAsset(x.uq || x.q, "", r); } return true; } }
   /* varlık: fiyat / grafik / ne olduğu / TGE durumu */
   if (/(gram|ceyrek|kapalicarsi|bilezik|cumhuriyet altini)/.test(n)) return false;
   if (/(gelirse|olursa|ustune|altina|alarm|haber ver|uyar|neden|niye|karsilastir| ile |kontrol|puan|hatirla|unut|plan|haber|sekme)/.test(n)) return false;
@@ -305,10 +311,11 @@ K.HOOKS.unshift(async (q, n, local) => {
   /* niyet sözcüğü yoksa yalnızca güçlü eşleşme (sohbet cümlelerini varlık sanmasın) */
   if (r && !intent && words.length > 2 && !(r.sc >= 140)) r = null;
   /* bağlam: "grafiğini aç", "peki fiyatı", "o ne kadar" → son konuşulan varlık (tekrar yazdırmaz) */
-  const follow = !r && !tokens(q).length && st.lastA && Date.now() - st.lastA.t < 30 * 60e3 && (words.length <= 5 || /(onun|bunun|sunun|\bo\b|\bbu\b|ayni|peki|ya )/.test(n)) && /(fiyat|kac|ne kadar|grafi|chart|\bac\b|goster|nedir|hakkinda|anlat|oynadi|degis|durum|kontrat)/.test(n);
+  const follow = !r && !tokens(q).length && st.lastA && Date.now() - st.lastA.t < 12 * 36e5 && (words.length <= 5 || /(onun|bunun|sunun|\bo\b|\bbu\b|ayni|peki|ya )/.test(n)) && /(fiyat|kac|ne kadar|grafi|chart|\bac\b|goster|nedir|hakkinda|anlat|oynadi|degis|durum|kontrat)/.test(n);
   if (follow) r = await find(st.lastA.q, { cg: true });
   if (!r) return false;
-  st.lastA = { q: r.kind === "hl" ? r.e.name : r.kind === "bist" ? r.sym + " bist" : r.sym || r.p?.name || q, t: Date.now() }; K.save();
+  st.lastA = { q: r.kind === "hl" ? r.e.name : r.kind === "bist" ? r.sym + " bist" : r.sym || r.p?.name || q, sym: r.kind === "hl" ? r.e.name : r.sym || r.p?.symbol || null, lab: label(r), uq: q, t: Date.now() };
+  st.aHist = (Array.isArray(st.aHist) ? st.aHist : []).filter(x => x.q !== st.lastA.q).concat([st.lastA]).slice(-10); K.save();
   return answerAsset(q, n, r);
 });
 
@@ -322,7 +329,7 @@ if (K.XT) { const O = (p, r = []) => ({ type: "object", properties: p, required:
     open_asset: async a => PA.cyraFind.openTool(a.query || ""),
     market_mood: async () => { const v = await mood(); return { etiket: v.lab[0], puan: Math.round(v.sc * 10) / 10, ozet: v.S, veri: v.P }; } });
   Object.assign(K.XT.stat, { find_asset: "borsalarda arıyorum", open_asset: "açıyorum", market_mood: "piyasanın havasını okuyorum" }); }
-K.SYS = K.SYS || []; K.SYS.push(() => (st.lastA && Date.now() - st.lastA.t < 30 * 60e3 ? `Son konuşulan varlık: ${st.lastA.q} (kullanıcı "onun grafiği / peki fiyatı" derse bunu kastediyor). ` : "") + "Kullanıcıya daha önce söylediği bir şeyi asla yeniden sordurma; hafızaya ve konuşma geçmişine bak, emin değilsen en olası anlamla ilerle ve kısaca belirt. Kullanıcı Türkçe dışında bir dilde yazarsa o dilde yanıt ver. Bir coin/hisse/RWA/proje hakkında fiyat, listeleme ya da TGE sorusunda önce find_asset aracını kullan; kendi eğitim bilgine dayanarak 'ön piyasada', 'listelenmedi', 'bulunamadı' deme. Hyperliquid'de hisse ve RWA'lar yan borsalarda (trade.xyz 'xyz:', EntropyIO 'io:', Paragon 'para:') işlem görür; grafik için open_asset kullan." + (st.newsOrig ? " Kullanıcı haberleri orijinal dilinde istiyor." : ""));
+K.SYS = K.SYS || []; K.SYS.push(() => (st.lastA && Date.now() - st.lastA.t < 12 * 36e5 ? `Son konuşulan varlık: ${st.lastA.lab || st.lastA.q} (kullanıcı "onun grafiği / peki fiyatı / bunu" derse bunu kastediyor). ` : "") + ((st.aHist || []).length > 1 ? `Son konuşulan varlıklar (eskiden yeniye): ${(st.aHist || []).slice(-6).map(x => x.lab || x.q).join(", ")}; "bir önceki", "ikisini karşılaştır" bunlara göre. ` : "") + "Kullanıcıya daha önce söylediği bir şeyi asla yeniden sordurma; hafızaya ve konuşma geçmişine bak, emin değilsen en olası anlamla ilerle ve kısaca belirt. Kullanıcı Türkçe dışında bir dilde yazarsa o dilde yanıt ver. Bir coin/hisse/RWA/proje hakkında fiyat, listeleme ya da TGE sorusunda önce find_asset aracını kullan; kendi eğitim bilgine dayanarak 'ön piyasada', 'listelenmedi', 'bulunamadı' deme. Hyperliquid'de hisse ve RWA'lar yan borsalarda (trade.xyz 'xyz:', EntropyIO 'io:', Paragon 'para:') işlem görür; grafik için open_asset kullan." + (st.newsOrig ? " Kullanıcı haberleri orijinal dilinde istiyor." : ""));
 /* cyraagent'ın open_chart aracı da her borsayı bulsun */
 if (K.XT) K.XT.run.open_chart = async a => PA.cyraFind.openTool(a.coin || "");
 

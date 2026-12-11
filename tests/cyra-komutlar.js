@@ -78,6 +78,9 @@ const CASES = [
   ["türk hava yolları fiyatı", /THYAO/, /Hava durumu/],
   ["thy hissesi", /THYAO/],
   ["aselsan", /ASELS/],
+  ["bir öncekini göster", /THYAO|YEOTK/],
+  ["aynısını yeotk için", /YEOTK/],
+  ["anlama hatalarım", /Anlama hatalarım|anlama hatam yok/i],
 ];
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext({ ...devices["Pixel 7"] });
@@ -88,8 +91,8 @@ const CASES = [
   await p.goto(BASE + "#panel"); await p.waitForFunction(() => PA.cyra?.k, null, { timeout: 20000 }); await p.waitForTimeout(3000);
   let fail = 0; const out = [];
   for (const [q, want, not] of CASES) {
-    const txt = await p.evaluate(async q => { const K = PA.cyra.k, n0 = K.st.msgs.length; K.st.msgs.push({ r: "u", t: q });
-      await Promise.race([Promise.resolve(K.answer(q)), new Promise(r => setTimeout(r, 15000))]); await new Promise(r => setTimeout(r, 400));
+    const txt = await p.evaluate(async q => { const K = PA.cyra.k, n0 = K.st.msgs.length; K.st.msgs.push({ r: "u", t: q, at: Date.now() });
+      await Promise.race([Promise.resolve(K.answer(q)), new Promise(r => setTimeout(r, 15000))]); try { await K.after?.(n0 + 1, Date.now()); } catch { } await new Promise(r => setTimeout(r, 400));
       return K.st.msgs.slice(n0 + 1).filter(m => m.r === "a").map(m => (m.h || m.t || "").replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).join(" ¦ "); }, q);
     const okW = want.test(txt), okN = !not || !not.test(txt), ok = okW && okN && txt.length > 0; if (!ok) fail++;
     out.push(`${ok ? "✓" : "✗"} ${q} → ${txt.slice(0, DUMP ? 220 : 120)}`);

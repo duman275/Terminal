@@ -11,7 +11,7 @@ const nm = () => PA.cyraHitap ? PA.cyraHitap(esc) : (st.name ? ", " + esc(st.nam
 const AK = "pa-cyra-arc", MK = "pa-cyra-mind", DAY = 864e5;
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? d; } catch { return d; } };
 let ARC = load(AK, []); if (!Array.isArray(ARC)) ARC = [];
-const MD = load(MK, {}); for (const [k, v] of Object.entries({ sum: "", sumUpto: 0, views: [], rules: [], teach: [], fix: [], liked: [], ep: [], aff: 0, affT: Date.now(), refl: [], reflOn: true, born: 0 })) if (MD[k] == null) MD[k] = v;
+const MD = load(MK, {}); for (const [k, v] of Object.entries({ sum: "", sumUpto: 0, views: [], rules: [], teach: [], fix: [], miss: [], liked: [], ep: [], aff: 0, affT: Date.now(), refl: [], reflOn: true, born: 0 })) if (MD[k] == null) MD[k] = v;
 if (!MD.born) MD.born = Math.min(st.prof?.first || Date.now(), ARC[0]?.t || Date.now());
 const saveMD = () => { try { localStorage.setItem(MK, JSON.stringify(MD)); } catch { } };
 const saveArc = () => { for (let i = 0; i < 4; i++) { try { localStorage.setItem(AK, JSON.stringify(ARC)); return; } catch { ARC = ARC.slice(-Math.floor(ARC.length * 0.75)); } } };
@@ -91,7 +91,12 @@ const teachHit = n => { for (const t of MD.teach.slice().sort((a, b) => b.k.leng
 /* ================= 6) BAĞLAM: "peki eth?", "neden?", "tekrar et" ================= */
 let depth = 0;
 const COINW = s => { const up = s.toUpperCase().replace(/[^A-Z0-9]/g, ""); return /^[A-Z0-9]{2,10}$/.test(up) ? (K.coinOf(norm(s), up) || null) : null; };
-function followUp(q, n) { const C = MD.ctx; if (!C || Date.now() - C.t > 20 * 60e3) return null;
+const CTXH = 12 * 36e5; /* bağlam 12 saat (v365) */
+const intentOf = q => { const n = norm(q || ""); return /(grafi|chart)/.test(n) ? "grafiği" : /(neden|niye)/.test(n) ? "neden düştü" : /(analiz|yorumla|teknik)/.test(n) ? "4 saatlik analiz" : /(haber)/.test(n) ? "haberleri" : "fiyatı"; };
+function followUp(q, n) { const C = MD.ctx; if (!C || Date.now() - C.t > CTXH) return null;
+  /* "aynısını aselsan için", "peki yeotk", "bir de thy": önceki sorunun niyetiyle yeni varlık */
+  { const m2 = n.match(/^(?:aynisini|ayni seyi|aynisi|ayni sekilde|bir de|bi de|ayni soruyu)\s+(.{2,40}?)(?:\s+(?:icin|için))?(?:\s+(?:de|da|yap|sor|bak))?$/) || n.match(/^(.{2,40}?)\s+icin de (?:bak|yap|ayni)?$/);
+    if (m2) return `${m2[1]} ${intentOf(C.q)}`; }
   let m = n.match(/^(?:peki|ya|bir de|bi de|ayni sey|aynisi|ayni soru|ayni)\s+(\S+)(?:\s+(?:icin|için))?(?:\s+(?:de|da))?$/) || n.match(/^(\S+)\s+(?:icin de|icin da|de|da)$/) || n.match(/^(?:peki|ya)\s+(\S+)\s+(?:nasil|ne durumda|kac|ne alemde)$/);
   if (m && C.coin) { const c = COINW(m[1]); if (c && c !== C.coin) { let hit = false;
       const out = String(C.q).split(/\s+/).map(w => { const base = w.replace(/['’].*$/, ""); if (!hit && K.coinOf(norm(base), base) === C.coin) { hit = true; return c + w.slice(base.length); } return w; }).join(" ");
@@ -106,10 +111,13 @@ K.HOOKS.unshift(async (q, n, local) => {
   /* 👎 sonrası düzeltmeyi yakala */
   if (MD.await && Date.now() - MD.await.t < 15 * 60e3) { const A = MD.await; MD.await = null; saveMD();
     if (/^(bosver|vazgec|onemli degil|gec|bos ver|iptal)$/.test(n)) { K.add("a", `Peki${nm()}, geçiyorum.`); return true; }
-    MD.fix.push({ q: A.q, bad: A.a.slice(0, 300), fix: q.slice(0, 400), t: Date.now() }); MD.fix = MD.fix.slice(-60); saveMD(); feel(0.3, "düzeltildim ve öğrendim");
+    MD.fix.push({ q: A.q, bad: A.a.slice(0, 300), fix: q.slice(0, 400), t: Date.now() }); MD.fix = MD.fix.slice(-60); MD.miss.push({ q: String(A.q || "").slice(0, 200), k: "👎 düzeltme: " + q.slice(0, 120), t: Date.now() }); MD.miss = MD.miss.slice(-200); saveMD(); feel(0.3, "düzeltildim ve öğrendim");
     const mm = n.match(/^(.{2,80}?) (?:demek istedim|kastettim|demek istiyordum|olacakti|olmaliydi)$/);
     if (mm && A.q) { const v = rawPart(q, n, mm[1]); addTeach(A.q, v); K.add("a", `Anladım${nm()}: “${esc(A.q)}” dediğinde “${esc(v)}” kastediyorsun. Öğrendim, bundan sonra öyle anlayacağım. Hemen yapıyorum:`); depth++; try { await K.answer(v, local); } finally { depth--; } return true; }
     K.add("a", `Teşekkür ederim${nm()}, not aldım: <i>${esc(q.slice(0, 200))}</i>. Bir dahakine buna göre davranacağım; Claude bağlıyken bu düzeltme her yanıtımda aklımda.`); return true; }
+  /* anlama hataları raporu (v365; yalnızca cihazda, kopyalayınca geliştiriciye verilir) */
+  if (/^(anlama hatalarim|anlama hatalarin|hata raporu|hata raporunu goster|anlamadiklarin|yanlis anladiklarin|anlamadigin seyler|hatalarini goster)$/.test(n)) { K.add("a", missReport()); return true; }
+  if (/^(hata raporunu|anlama hatalarini) (temizle|sil|sifirla)$/.test(n)) { MD.miss = []; saveMD(); K.add("a", `Temizledim${nm()}.`); return true; }
   /* öğretme */
   const isQ = /\?/.test(q) || /\b(mi|mu|misin|musun|midir|mudur|miydi|ne|nedir|neden|nasil)$/.test(n);
   const t1 = !isQ && (n.match(TEACH) || (!/\b(ne|nedir)\b/.test(n) && n.match(TEACH2)));
@@ -133,6 +141,12 @@ K.HOOKS.unshift(async (q, n, local) => {
   if (/(hatirliyor musun|hatirladin mi|hatirlar misin|ne konusmustuk|konusmustuk|bahsetmistim|demistim|soylemistim|sormustum|daha once .*(konus|sor|de)|gecen (hafta|ay) .*(konus|sor))/.test(n) && !claudeOk()) { K.add("a", recallMsg(q)); return true; }
   return false; });
 
+function missTxt() { return MD.miss.map(m => `- [${new Date(m.t).toISOString().slice(0, 10)}] "${m.q}" → ${m.k}`).join("\n"); }
+function missReport() { if (!MD.miss.length) return `Kayıtlı anlama hatam yok${nm()}. Bir şeyi yanlış anlarsam yanıtın altındaki 👎'ye dokun ya da “X demek istedim” de; buraya düşer.`;
+  const L = MD.miss.slice(-25).reverse();
+  return `<b>Anlama hatalarım</b> (${MD.miss.length}, son 25):<br>${L.map(m => `• <span class="sub">${ago(m.t)}</span> “${esc(m.q)}” → ${esc(m.k)}`).join("<br>")}<br><span class="sub">Bu liste yalnızca bu cihazda. “Kopyala”ya dokunup geliştirme oturumuna (Claude Code) yapıştırırsan bu cümleleri kalıcı olarak düzeltirim; içinde kişisel bir şey varsa yapıştırmadan önce sil.</span><br>${K.act("Kopyala", "misscp:1")} ${K.act("Temizle", "missclr:1")}`; }
+K.ACTS.misscp = async () => { const t = "Cyra anlama hataları:\n" + missTxt(); try { await navigator.clipboard.writeText(t); PA.toast?.("Kopyalandı"); } catch { K.add("a", `<pre class="sub" style="white-space:pre-wrap">${esc(t)}</pre>`); } };
+K.ACTS.missclr = () => { MD.miss = []; saveMD(); PA.toast?.("Temizlendi"); };
 function recallMsg(q) { const R = search(q.replace(/(hatırlıyor musun|hatırladın mı|konuşmuştuk|bahsetmiştim|demiştim|söylemiştim|sormuştum)/gi, ""), 5);
   const mm = (Array.isArray(st.mem) ? st.mem : []).filter(m => { const n = " " + norm(m.t); return toks(q).some(w => n.includes(" " + w)); }).slice(-3);
   if (!R.length && !mm.length) return `Bununla ilgili bir konuşmamızı bulamadım${nm()}. Arşivimde ${ARC.length} mesaj var; biraz daha ipucu verir misin (hangi coin, ne zaman)?`;
@@ -151,12 +165,15 @@ function selfTalk() { const last = (st.self || []).slice(-1)[0];
 /* ================= 8) YANITTAN SONRA: bağlam, öğrenme önerisi, ruh hâli, görüş sürekliliği ================= */
 const A0 = K.after; K.after = async (from, t0) => { try { post(from); } catch { } return A0?.(from, t0); };
 function post(from) { const u = st.msgs[from - 1]; if (!u || u.r !== "u") return; const n = norm(u.t || ""), R = st.msgs.slice(from).filter(m => m.r === "a" && !PROG.test(m.h || ""));
-  const fail = R.some(r => /Bunu tam anlayamadım/.test(r.h || ""));
+  const fail = R.some(r => /Bunu tam anlayamadım|Tam emin olamadım/.test(r.h || ""));
+  const guess = R.map(r => (r.h || "").match(/“([^”]{1,40})” (?:dediğini|diye anladım)/)).find(Boolean);
+  if (fail || guess) { MD.miss.push({ q: String(u.t || "").slice(0, 200), k: fail ? "anlamadı" : "tahmin: " + strip(R[0].h).slice(0, 90), t: Date.now() }); MD.miss = MD.miss.slice(-200); saveMD(); }
   if (fail) { MD.lastFail = { q: u.t, t: Date.now() }; saveMD(); return; }
   if (MD.lastFail && Date.now() - MD.lastFail.t < 3 * 60e3 && norm(MD.lastFail.q) !== n && R.length && !/(ogren|dedigimde|deyince)/.test(n)) {
     const L = R[R.length - 1]; MD.offer = { k: norm(MD.lastFail.q), v: u.t }; MD.lastFail = null; saveMD();
     L.h += `<div class="sub cysm">Az önce “${esc(MD.offer.k)}” demiştin, anlayamamıştım. ${K.act("Bundan sonra onu da böyle anla", "learnoffer:1")}</div>`; K.draw(); }
-  const coin = K.coinOf(n, u.t || ""); if (coin) { const txt = R.map(r => strip(r.h)).join(" "); MD.ctx = { q: u.t, coin, t: Date.now(), dn: /[−-]\d/.test(txt) }; saveMD(); }
+  if (st.lastA && st.lastA.t >= (u.at || 0) - 1000 && Date.now() - st.lastA.t < 60e3) { MD.ctx = { q: u.t, coin: st.lastA.sym || st.lastA.q, t: Date.now(), dn: /[−-]\d/.test(R.map(r => strip(r.h)).join(" ")) }; saveMD(); }
+  else { const coin = K.coinOf(n, u.t || ""); if (coin) { const txt = R.map(r => strip(r.h)).join(" "); MD.ctx = { q: u.t, coin, t: Date.now(), dn: /[−-]\d/.test(txt) }; saveMD(); } }
   if (/(tesekkur|sagol|sag ol|eyvallah|eline saglik)/.test(n)) feel(0.6, "teşekkür ettin");
   else if (/(aferin|bravo|harikasin|cok iyisin|super|mukemmel|seni seviyorum|tatlisin|zekisin)/.test(n)) feel(1.2, "beni övdün");
   else if (/(aptal|salak|gerizekali|beceriksiz|ise yaramaz|berbatsin|sacma)/.test(n)) feel(-1.5, "bana kırıcı bir şey söyledin");

@@ -137,7 +137,7 @@ function draw() {
   else all.innerHTML = `<p class="sub">${C.coins.length ? "Grafik yükleniyor…" : "Karşılaştırmak için coin ekle."}</p>`;
   /* tablo */
   rows.sort((a, b) => (b.chg ?? -1e9) - (a.chg ?? -1e9));
-  tb.innerHTML = rows.length ? `<div class="tblwrap"><table><thead><tr><th>Coin</th><th class="r">Fiyat</th><th class="r">${esc(tf.n)}</th><th class="r">24 sa</th><th class="r">Aralık düşük / yüksek</th></tr></thead><tbody>${rows.map(x =>
+  tb.innerHTML = rows.length ? `<div class="tblwrap scroll"><table><thead><tr><th>Coin</th><th class="r">Fiyat</th><th class="r">${esc(tf.n)}</th><th class="r">24 sa</th><th class="r">Aralık düşük / yüksek</th></tr></thead><tbody>${rows.map(x =>
     `<tr><td><span class="cmpdot" style="background:${col(x.s)}"></span><a href="#" class="vcoin" style="display:inline-flex" data-asset="crypto|${esc(x.s.split(":").pop())}|${esc(x.r?.id?.includes(":") ? x.r.id : "")}">${PA.hlIcon ? PA.hlIcon(x.r?.id || x.s, 16) : ""}<b>${esc(x.s)}</b></a>${C.err[x.s] && !x.px ? ` <span class="sub bad">${esc(C.err[x.s])}</span>` : ""}</td>
       <td class="r"><span data-cpx="${esc(x.s)}">${x.px ? "$" + sig(disp(x.s, x.px)) : "—"}</span> <span class="livedot${x.age == null || x.age > 30 ? " off" : x.age > 10 ? " warn" : ""}"></span></td><td class="r ${cls(x.chg)}" data-cch="${esc(x.s)}">${pc(x.chg)}</td><td class="r ${cls(x.c24)}" data-c24="${esc(x.s)}">${pc(x.c24)}</td>
       <td class="r sub">${x.lo ? "$" + sig(disp(x.s, x.lo)) + " / $" + sig(disp(x.s, x.hi)) : "—"}</td></tr>`).join("")}</tbody></table></div>` : "";

@@ -11,7 +11,7 @@ Bildirim (ntfy, konu data/notify.json): puanı >= 6 yeni turlar ve >= 5 fırsatl
 Çıktı data/radar.json (herkese açık haber özeti; kişisel veri YOK). Dosya yalnızca kayıtlar değiştiyse yazılır (gereksiz commit olmasın).
 Kayıtlara yalnızca sayılar yazılır.
 """
-import json, os, re, sys, time, html, hashlib, urllib.request, urllib.parse
+import json, os, re, sys, time, html, math, hashlib, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone, timedelta
@@ -33,6 +33,9 @@ FEEDS = [
     ("Google Haberler", GN('(crypto OR web3) ("pre-seed" OR "seed funding" OR "series A" OR "series B") led by when:3d')),
     ("Google Haberler", GN('(crypto OR blockchain OR defi) ("incentivized testnet" OR "points program" OR "points campaign" OR "airdrop" OR "season 1") launch when:2d')),
     ("Google Haberler", GN('(protocol OR blockchain OR exchange) ("public testnet" OR "mainnet launch" OR "token generation event" OR "TGE date") when:2d')),
+    ("Google Haberler", GN('(crypto OR defi OR blockchain) ("stealth" OR "emerges from stealth" OR "early access" OR "waitlist" OR "closed beta" OR "private beta") when:3d')),
+    ("Google Haberler", GN('("points" OR "season 2" OR "XP") ("perp" OR "dex" OR "restaking" OR "L2" OR "wallet") (launch OR live OR begins) crypto when:3d')),
+    ("Google Haberler", GN('(crypto OR web3) "backed by" (Paradigm OR a16z OR Polychain OR "Coinbase Ventures" OR "YZi Labs" OR Pantera OR Dragonfly OR Multicoin) when:3d')),
     ("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"),
     ("The Block", "https://www.theblock.co/rss.xml"),
     ("Decrypt", "https://decrypt.co/feed"),
@@ -192,6 +195,228 @@ def parse(o):
             "tier": tier, "sc": sc, "why": why, "title": o["title"][:240], "src": o["src"][:40], "url": o["url"]}
 
 
+# ---------- Erken sinyal (v369): DefiLlama'da TOKENSİZ ama büyüyen projeler ----------
+# Haberden önce zincir verisi: yeni listelenen, TVL'i/hacmi/ücreti hızla artan ve tokenı olmayan protokoller (airdrop adayı).
+# 6 saatte bir (DefiLlama günlük güncellenir). İsteğe bağlı CoinGecko adı kontrolü (DefiLlama'nın eşlemediği token).
+EXC = {"CEX", "Chain", "Canonical Bridge", "Risk Curators", "Onchain Capital Allocator", "Stablecoin Issuer", "Crypto Card Issuer", "Token Locker",
+       "Block Builders", "Treasury Manager", "Anchor BTC", "Decentralized BTC", "Staking Pool", "Stablecoin Wrapper", "CeDeFi", "Payments", "OTC Marketplace",
+       "MEV", "Wallets", "Telegram Bot", "Trading App", "Bridge Aggregator", "SoFi", "Developer Tools", "Services", "Interface", "Infrastructure"}
+HOTL = {"Derivatives", "Dexs", "Lending", "Prediction Market", "Restaking", "Liquid Restaking", "Yield", "Yield Aggregator", "CDP", "Basis Trading", "Launchpad",
+        "Options", "Bridge", "Cross Chain Bridge", "Privacy", "Synthetics", "Perpetuals", "Leveraged Farming", "Liquidity Manager", "Algo-Stables", "Options Vault",
+        "Uncollateralized Lending", "Collateral Markets", "Dual-Token Stablecoin", "Farm", "Restaked BTC", "Liquid Staking", "Insurance", "Indexes"}
+NEWCH = {"Monad", "MegaETH", "Robinhood Chain", "Plasma", "Hyperliquid L1", "HyperEVM", "Berachain", "Sonic", "Unichain", "Abstract", "Ink", "Arc", "Stable", "Tempo",
+         "Aleo", "Movement", "Sei", "Story", "Hemi", "Katana", "Botanix", "Somnia", "0G", "Converge", "Citrea", "Pharos", "Rise", "Bittensor", "Morph"}
+LL = "https://api.llama.fi"
+CORP = re.compile(r"coinbase|binance|\bokx\b|bybit|kraken|robinhood|circle|tether|paypal|blackrock|fidelity|franklin|\busdd\b|tenet|world liberty|grayscale|bitwise|21shares|wisdomtree|vaneck|jpmorgan|goldman", re.I)
+
+
+def jget(url, timeout=60):
+    return json.loads(get(url, timeout))
+
+
+def nkey(n):
+    return re.sub(r"\s+(v\d+(\.\d+)?|amm|clmm|dlmm|perps?|spot|dex|orderbook|lending|vaults?)$", "", (n or "").strip(), flags=re.I).strip()
+
+
+def early(st, news):
+    E = st.get("early") or {}
+    if E.get("at") and NOW - E["at"] < 6 * 3600 - 300 and not os.environ.get("RADAR_FORCE"):
+        return E, []
+    protos = jget(LL + "/protocols")
+    lite = jget(LL + "/lite/protocols2")
+    par = {p["id"]: p for p in lite.get("parentProtocols", [])}
+    tok_par = {k for k, p in par.items() if p.get("gecko_id") or (p.get("symbol") and p["symbol"] != "-")}
+    G = {}
+    byid = {}
+
+    def grp(p):
+        pk = p.get("parentProtocol")
+        k = pk or ("p" + str(p.get("id")))
+        if k not in G:
+            pp = par.get(pk) or {}
+            G[k] = {"name": nkey(pp.get("name") or p.get("name")), "tok": pk in tok_par, "tvl": 0.0, "tvlW": 0.0, "v7": 0.0, "v7p": 0.0, "v30": 0.0, "v30p": 0.0,
+                    "f30": 0.0, "f30p": 0.0, "listed": 0, "chains": set(), "cat": {}, "url": pp.get("url") or p.get("url") or "",
+                    "tw": pp.get("twitter") or p.get("twitter") or "", "desc": (pp.get("description") or p.get("description") or "")[:220], "slug": p.get("slug") or ""}
+        return G[k]
+    for p in protos:
+        byid[str(p.get("id"))] = p
+        g = grp(p)
+        if p.get("gecko_id") or (p.get("symbol") and p["symbol"] not in ("-", "")):
+            g["tok"] = True
+        c = p.get("category") or "?"
+        tv = float(p.get("tvl") or 0)
+        if c in ("CEX", "Chain"):
+            continue
+        g["tvl"] += tv
+        ch7 = p.get("change_7d")
+        g["tvlW"] += tv / (1 + ch7 / 100) if isinstance(ch7, (int, float)) and ch7 > -99 else tv
+        g["cat"][c] = g["cat"].get(c, 0) + tv + 1
+        g["chains"].update((p.get("chains") or [])[:8])
+        if p.get("listedAt"):
+            g["listed"] = min(g["listed"] or p["listedAt"], p["listedAt"])
+        if not g["tw"] and p.get("twitter"):
+            g["tw"] = p["twitter"]
+    for kind in ("dexs", "fees"):
+        try:
+            ov = jget(LL + f"/overview/{kind}?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true")
+        except Exception as e:  # noqa
+            print("radar: erken", kind, type(e).__name__)
+            continue
+        for o in ov.get("protocols", []):
+            p = byid.get(str(o.get("defillamaId") or o.get("id")))
+            if not p:
+                continue
+            g = grp(p)
+            if kind == "dexs":
+                g["v7"] += float(o.get("total7d") or 0)
+                g["v7p"] += float(o.get("total14dto7d") or 0)
+                g["v30"] += float(o.get("total30d") or 0)
+                g["v30p"] += float(o.get("total60dto30d") or 0)
+            else:
+                g["f30"] += float(o.get("total30d") or 0)
+                g["f30p"] += float(o.get("total60dto30d") or 0)
+    names = [(i.get("name") or "").lower() for i in news]
+    chn = {re.sub(r"[^a-z0-9]", "", str(c).lower()) for c in (lite.get("chains") or [])}
+    cgc = E.get("cg") or {}
+    out = []
+    for k, g in G.items():
+        if g["tok"] or not g["cat"]:
+            continue
+        cat = max(g["cat"], key=g["cat"].get)
+        if cat in EXC or CORP.search(g["name"]) or re.sub(r"[^a-z0-9]", "", g["name"].lower().replace("dtao", "")) in chn:
+            continue
+        tvl, v7, f30 = g["tvl"], g["v7"], g["f30"]
+        if tvl < 3e6 and v7 < 2e7 and f30 < 3e5:
+            continue
+
+        why = []
+        sc = 1.0
+        size = max(math.log10(max(tvl, 1) / 1e6) * 0.9, math.log10(max(v7, 1) / 1e6) * 0.7, math.log10(max(f30, 1) / 1e5) * 0.8, 0)
+        sc += min(3.0, size)
+        gt = (tvl / g["tvlW"] - 1) * 100 if g["tvlW"] > 0 else 0
+        gv = (g["v7"] / g["v7p"] - 1) * 100 if g["v7p"] > 0 else (100 if v7 > 0 else 0)
+        gv30 = (g["v30"] / g["v30p"] - 1) * 100 if g["v30p"] > 0 else (100 if g["v30"] > 0 else 0)
+        gf = (g["f30"] / g["f30p"] - 1) * 100 if g["f30p"] > 0 else 0
+        grow = 0.0
+        if gt > 20:
+            grow += 1.0 if gt < 60 else 1.5
+            why.append(f"TVL 7 günde +%{gt:.0f}")
+        if gv > 30 and v7 > 5e6:
+            grow += 1.0
+            why.append(f"hacim 7 günde +%{gv:.0f}")
+        if gv30 > 50 and g["v30"] > 2e7:
+            grow += 0.5
+        if gf > 50 and f30 > 1e5:
+            grow += 0.5
+            why.append(f"ücret 30 günde +%{gf:.0f}")
+        sc += min(2.5, grow)
+        age = (NOW - g["listed"]) / 86400 if g["listed"] else 9999
+        if age < 30:
+            sc += 2.5
+            why.append(f"{age:.0f} gün önce listelendi")
+        elif age < 90:
+            sc += 1.5
+            why.append(f"{age:.0f} gün önce listelendi")
+        elif age < 180:
+            sc += 0.5
+        elif age > 720:
+            sc -= 1.0
+        if cat in HOTL:
+            sc += 1.5 if cat != "Liquid Staking" else 0.5
+        nc = sorted(set(g["chains"]) & NEWCH)
+        if nc:
+            sc += 0.5
+            why.append("yeni zincir: " + ", ".join(nc[:3]))
+        nm = g["name"].lower()
+        if len(nm) >= 4 and any(nm in x or (len(x) >= 4 and x in nm) for x in names):
+            sc += 1.5
+            why.append("haberlerde de geçti")
+        if tvl > 1e7 and v7 > 1e7:
+            sc += 0.5
+        why.insert(0, "tokenı yok")
+        c = cgc.get(k)
+        if c and c[1]:
+            sc -= 4
+            why.insert(0, f"CoinGecko'da ${c[1]} var (DefiLlama eşlememiş olabilir)")
+        out.append({"id": "e" + hashlib.sha1(k.encode()).hexdigest()[:12], "key": k, "name": g["name"][:60], "cat": cat, "sc": max(0.0, min(10.0, round(sc, 1))),
+                    "why": why[:6], "tvl": round(tvl), "gt": round(gt, 1), "v7": round(v7), "gv": round(gv, 1), "f30": round(f30), "gf": round(gf, 1),
+                    "age": round(age) if age < 9999 else None, "chains": sorted(g["chains"])[:6], "url": g["url"] if str(g["url"]).startswith("http") else "",
+                    "tw": re.sub(r"[^A-Za-z0-9_]", "", g["tw"] or "")[:30], "desc": strip(g["desc"]), "slug": g["slug"]})
+    out.sort(key=lambda x: -x["sc"])
+    # CoinGecko adı kontrolü (en iyi 25; 7 günde bir; hız sınırına takılınca durur)
+    n = 0
+    for e in out[:25]:
+        c = cgc.get(e["key"])
+        if c and NOW - c[0] < 7 * 86400:
+            continue
+        if n >= 12:
+            break
+        try:
+            time.sleep(2.5)
+            r = jget("https://api.coingecko.com/api/v3/search?query=" + urllib.parse.quote(e["name"]), 20)
+            sym = ""
+            nn = re.sub(r"[^a-z0-9]", "", e["name"].lower())
+            for co in (r.get("coins") or [])[:8]:
+                if re.sub(r"[^a-z0-9]", "", (co.get("name") or "").lower()) == nn and co.get("market_cap_rank"):
+                    sym = (co.get("symbol") or "").upper()[:10]
+                    break
+            cgc[e["key"]] = [NOW, sym]
+            n += 1
+            if sym:
+                e["sc"] = max(0.0, round(e["sc"] - 4, 1))
+                e["why"].insert(0, f"CoinGecko'da ${sym} var (DefiLlama eşlememiş olabilir)")
+        except Exception as ex:  # noqa
+            print("radar: CoinGecko", type(ex).__name__)
+            break
+    # derin bakış: en iyi 20 adayın DefiLlama sayfasındaki yatırım turları (lider/yatırımcılar), denetim, GitHub (3 günde bir)
+    rz = E.get("rz") or {}
+    m = 0
+    for e in out[:20]:
+        r = rz.get(e["key"])
+        if not r or NOW - r[0] > 3 * 86400:
+            if m >= 20:
+                continue
+            try:
+                d = jget(f"{LL}/protocol/{e['slug']}", 30)
+                m += 1
+                R = d.get("raises") or []
+                if d.get("parentProtocolSlug"):
+                    try:
+                        dp = jget(f"{LL}/protocol/{d['parentProtocolSlug']}", 30)
+                        m += 1
+                        R = R or dp.get("raises") or []
+                        d.setdefault("github", dp.get("github"))
+                    except Exception:  # noqa
+                        pass
+                ra = [{"t": int(x.get("date") or 0), "amt": (x.get("amount") or 0) * 1e6 if x.get("amount") else None, "round": (x.get("round") or "")[:30],
+                       "lead": ", ".join(x.get("leadInvestors") or [])[:120], "inv": ", ".join(x.get("otherInvestors") or [])[:200]} for x in R[-4:]]
+                r = [NOW, ra, int(d.get("audits") or 0), (d.get("github") or [])[:2]]
+                rz[e["key"]] = r
+            except Exception as ex:  # noqa
+                print("radar: protokol ayrıntısı", type(ex).__name__)
+                continue
+        e["raises"], e["audits"], e["gh"] = r[1], r[2], r[3]
+        if r[1]:
+            txt = " ".join(x["lead"] + " " + x["inv"] for x in r[1])
+            tot = sum(x["amt"] or 0 for x in r[1])
+            e["sc"] = min(10.0, round(e["sc"] + 1.0 + (1.5 if TIER1.search(txt) else 0), 1))
+            e["why"].insert(1, ("üst düzey yatırımcı, " if TIER1.search(txt) else "") + (f"{tot / 1e6:.0f} Mn $ tur" if tot else "yatırım turu var"))
+    rz = {k: v for k, v in rz.items() if NOW - v[0] < 10 * 86400}
+    keep = {e["key"] for e in out}
+    cgc = {k: v for k, v in cgc.items() if k in keep or NOW - v[0] < 30 * 86400}
+    out.sort(key=lambda x: -x["sc"])
+    first = E.get("first") or {}
+    newk = []
+    for e in out[:80]:
+        if e["key"] not in first:
+            first[e["key"]] = NOW
+            if E.get("at") and e["sc"] >= 7:
+                newk.append(e["id"])
+        e["seen"] = first[e["key"]]
+    first = {k: v for k, v in first.items() if k in keep or NOW - v < 60 * 86400}
+    return {"at": NOW, "since": E.get("since") or NOW, "list": out[:80], "first": first, "cg": cgc, "rz": rz, "n": len(out)}, newk
+
+
 def main():
     st = load("radar.json", {})
     items = st.get("items", [])
@@ -226,38 +451,45 @@ def main():
     items = sorted(items + new, key=lambda x: x["t"])
     items = [i for i in items if NOW - i["t"] < 30 * 86400][-200:]
     seen = {k: v for k, v in seen.items() if NOW - v < 14 * 86400}
+    try:
+        E, enew = early(st, items)
+    except Exception as e:  # noqa
+        print("radar: erken sinyal hatası", type(e).__name__)
+        E, enew = st.get("early") or {}, []
     # bildirim: puan >= 6, son 12 saatte yayımlanmış; gece bekletilir
     first = not st.get("items")
-    pend += [f["id"] for f in new if (f["sc"] >= 6 or (f["k"] == "firsat" and f["sc"] >= 5)) and NOW - f["t"] < 12 * 3600 and not first]
+    pend += [f["id"] for f in new if (f["sc"] >= 6 or (f["k"] == "firsat" and f["sc"] >= 5)) and NOW - f["t"] < 12 * 3600 and not first] + enew
     hour = datetime.now(TR).hour
     sent = 0
     topic = os.environ.get("NTFY_TOPIC") or load("notify.json", {}).get("topic")
     app = load("notify.json", {}).get("appUrl")
     if pend and not (0 <= hour < 7):
         byid = {i["id"]: i for i in items}
+        for e in E.get("list", []):
+            byid[e["id"]] = {**e, "k": "erken", "round": "", "amt": None, "url": e.get("url") or f"https://defillama.com/protocol/{e.get('slug', '')}"}
         L = [byid[p] for p in pend if p in byid]
         L.sort(key=lambda x: -x["sc"])
         for f in L[:3]:
             a = f" · {f['amt'] / 1e6:.0f} Mn $" if f.get("amt") else ""
-            what = "Yeni yatırım turu" if f["k"] == "tur" else "Airdrop fırsatı"
-            body = f"{f['name']}{a}{' · ' + f['round'] if f['round'] else ''} · airdrop adayı puanı {f['sc']}/10" + (f" · {', '.join(f['why'][:3])}" if f["why"] else "")
+            what = {"tur": "Yeni yatırım turu", "erken": "Erken sinyal (tokensiz, büyüyor)"}.get(f["k"], "Airdrop fırsatı")
+            body = f"{f['name']}{' · ' + f['cat'] if f['k'] == 'erken' else ''}{a}{' · ' + f['round'] if f['round'] else ''} · airdrop adayı puanı {f['sc']}/10" + (f" · {', '.join(f['why'][:3])}" if f["why"] else "")
             if not topic or os.environ.get("CYRA_DRY"):
                 print("radar: (kuru) bildirim atlandı")
                 continue
             try:
                 payload = json.dumps({"topic": topic, "title": f"Cyra radar · {what}", "message": body, "tags": ["seedling"], "click": (app + "#airdrop") if app else f["url"], "priority": 3,
-                                      "actions": [{"action": "view", "label": "Haber", "url": f["url"]}]}).encode()
+                                      "actions": [{"action": "view", "label": "Proje" if f["k"] == "erken" else "Haber", "url": f["url"]}]}).encode()
                 urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/", data=payload, headers={**UA, "Content-Type": "application/json"}), timeout=20).read()
                 sent += 1
             except Exception as e:  # noqa
                 print("radar: bildirim hatası", type(e).__name__)
         pend = []
-    out = {"items": items, "seen": seen, "pend": pend[-20:], "src": {"rss": ok, "rssAll": len(FEEDS), "x": xok, "xAll": len(XACC)}}
+    out = {"items": items, "early": E, "seen": seen, "pend": pend[-20:], "src": {"rss": ok, "rssAll": len(FEEDS), "x": xok, "xAll": len(XACC)}}
     old = {k: st.get(k) for k in out}
     if old != out:
         out["asOf"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         json.dump(out, open(P("radar.json"), "w"), ensure_ascii=False, separators=(",", ":"))
-    print(f"radar: kaynak {ok}/{len(FEEDS)}, X {xok}/{len(XACC)}, {len(raw)} haber, {len(new)} yeni, toplam {len(items)}, bildirim {sent}")
+    print(f"radar: kaynak {ok}/{len(FEEDS)}, X {xok}/{len(XACC)}, {len(raw)} haber, {len(new)} yeni, toplam {len(items)}, erken {len(E.get('list', []))}/{E.get('n', 0)} (yeni {len(enew)}), bildirim {sent}")
 
 
 if __name__ == "__main__":

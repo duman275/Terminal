@@ -194,6 +194,30 @@ async function handle(q) {
   return true; }
 const DL = /(indir|kaydet|cevrimdisi|internetsiz|offline)/;
 const looksAsset = q => { const w = String(q).replace(/\s*(listeme|listeye)\s+ekle.*$/i, "").replace(/['’](y?[ıiuü]|n[ıiuü]n)$/i, "").trim(); return /^[A-Z0-9:]{2,12}$/.test(w) || /^(btc|eth|sol|hype|xrp|doge|bnb|sui|avax|link|ada|ton|pepe|lit|spx|ena|aave|bitcoin|ethereum|solana|altın|altin)$/i.test(w); };
+/* Winning Circle: Erken Uyarı ve eğitim videoları → YouTube Music (Premium'la reklamsız, arka planda). Spotify'da bu yayınlar yok. */
+K.HOOKS.unshift(async (q, n) => {
+  const isEU = /erken uyari/.test(n), isWC = /(winning ?circle|\bwc\b|winc|efe gencelli|efe bulduk)/.test(n) && /(egitim|video|podcast|yayin|bolum|program|dinle|ac|cal|izle)/.test(n);
+  const isEd = /egitim (serisi|videosu|videolari|bolum)/.test(n) || /(teknik|temel) analiz egitimi/.test(n);
+  if (!isEU && !isWC && !isEd) return false;
+  if (!/(ac|cal|dinle|izle|oynat|baslat|son|bolum|#|\d)/.test(n)) return false;
+  try { await PA.needData(["wc"]); } catch { }
+  const W = PA.M?.wc || {}, num = (n.match(/(?:#|bolum|no)\s*(\d{1,3})/) || n.match(/\b(\d{1,3})\b/) || [])[1];
+  const open = href => { try { if (navigator.userActivation?.isActive !== false) window.open(href, "_blank", "noopener"); } catch { } };
+  const btn = (href, l) => `<a class="btn sm cyact" href="${href}" target="_blank" rel="noopener">${l}</a>`;
+  const ym = id => `https://music.youtube.com/watch?v=${encodeURIComponent(id)}`;
+  const tail = `YouTube Music'te açılıyor${nm()}: Premium'la reklamsız ve ekran kapalıyken de çalar; geri tuşuyla Cybernetic'e dönersin. (Winning Circle yayınları Spotify'da yok, o yüzden YouTube Music.)`;
+  const pick = (L, re) => num ? L.find(x => new RegExp(re.replace("N", num)).test(x.t)) : L[0];
+  let x, all;
+  if (isEU) { x = pick(W.eu || [], "#N\\b"); all = "https://music.youtube.com/playlist?list=PLb1zRcfEhPW8";
+    if (/(tum|hepsi|butun|sirayla|liste)/.test(n) || !x) { open(all); K.add("a", `🎧 ${num && !x ? `Erken Uyarı #${esc(num)} listede bulunamadı; ` : ""}Erken Uyarı oynatma listesini açıyorum. ${tail} ${btn(all, "▶ Erken Uyarı listesi")}`); return true; } }
+  else { x = pick(W.yt || [], "B[öo]l[üu]m 0*N\\b"); all = "https://music.youtube.com/channel/UC_1JvKdZlMvfCurbnUHVIHQ";
+    if (/(gencelli|podcast)/.test(n) && !num) { x = (W.yt || []).find(v => /gen[cç]elli|podcast/i.test(v.t));
+      if (!x) { const u = "https://music.youtube.com/search?q=" + encodeURIComponent(/gencelli/.test(n) ? "Efe Gençelli podcast" : "Winning Circle podcast"); open(u); K.add("a", `🎧 Son videolar arasında podcast yok; YouTube Music'te arıyorum. ${tail} ${btn(u, "▶ YouTube Music'te ara")}`); return true; } }
+    if (!x) { open(all); K.add("a", `🎧 ${num ? `Bölüm ${esc(num)} son videolarda yok; ` : ""}Winning Circle kanalını açıyorum. ${tail} ${btn(all, "▶ Kanalı aç")}`); return true; } }
+  open(ym(x.id));
+  K.add("a", `🎧 <b>${esc(x.t)}</b> — ${tail} ${btn(ym(x.id), "▶ YouTube Music'te dinle")} ${btn(all, isEU ? "Tüm bölümler" : "Kanal")}`);
+  return true;
+});
 K.HOOKS.unshift(async (q, n) => {
   /* YouTube Music'in sana özel mixleri (dinleme geçmişinden): Cyra okuyamaz (YouTube bunlar için herkese açık API vermez), YouTube Music'te açar */
   if (/\b(mix|mixler|mixlerim|mixlerimi|mixleri|miks|miksler|supermix|super mix)\b/.test(n) || /(bana ozel|benim icin) (muzik|sarki|liste)/.test(n)) {

@@ -12,7 +12,9 @@ const R = PA.cyraRadio = { cache: new Map() };
 st.rfav = Array.isArray(st.rfav) ? st.rfav : [];
 const act = (l, v) => `<button type="button" class="btn sm cyact" data-cya="${esc(v)}">${esc(l)}</button>`;
 const HOSTS = ["https://de1.api.radio-browser.info", "https://fi1.api.radio-browser.info", "https://de2.api.radio-browser.info"];
-const PRE = ["Kral FM", "Kral Pop", "Power FM", "Power Türk", "Virgin Radio", "Joy Türk", "Süper FM", "Metro FM", "Best FM", "Radyo Fenomen", "Number One", "Show Radyo", "Slow Türk", "TRT FM", "TRT Radyo 3", "TRT Türkü", "Radyo Eksen", "Açık Radyo", "Pal Station", "Radyo Seymen", "Alem FM", "Radyo D"];
+const PRE = ["Kral FM", "Kral Pop", "Power FM", "Power Türk", "Virgin Radio", "Joy Türk", "Süper FM", "Metro FM", "Best FM", "Radyo Fenomen", "Number One", "Show Radyo", "Slow Türk", "TRT FM", "TRT Radyo 3", "TRT Türkü", "Radyo Eksen", "Açık Radyo", "Pal Station", "Radyo Seymen", "Alem FM", "Radyo D", "Kafa Radyo"];
+/* dizinde https yayını olmazsa yedek adres (istasyonun kendi yayın sunucusu; HLS) */
+const DIRECT = { "kafa radyo": [{ t: "Kafa Radyo", url: "https://moondigitaledge.radyotvonline.net/kafaradyo/playlist.m3u8", home: "https://www.kafaradyo.com", hls: true }] };
 const GEN = { pop: "pop", rock: "rock", caz: "jazz", jazz: "jazz", klasik: "classical", "klasik muzik": "classical", turku: "turkish folk", "halk muzigi": "turkish folk", arabesk: "arabesk", rap: "hip hop", "hip hop": "hip hop", hiphop: "hip hop", lounge: "lounge", chill: "chillout", slow: "slow", haber: "news", elektronik: "electronic", dans: "dance", "turk sanat": "turkish classical", "sanat muzigi": "turkish classical", "90lar": "90s", "80ler": "80s" };
 const canHls = (() => { try { return !!document.createElement("audio").canPlayType("application/vnd.apple.mpegurl"); } catch { return false; } })();
 const getJ = async (u, ms = 8000) => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
@@ -28,6 +30,7 @@ async function search(q, tag) {
     .filter(x => x.t && /^https:\/\//.test(x.url) && x.ok && (!x.hls || canHls))
     .map(x => ({ ...x, sc: (tag ? 0 : (norm(x.t) === nq ? 3 : norm(x.t).startsWith(nq) ? 2 : norm(x.t).includes(nq) ? 1 : 0)) * 1e6 + x.clicks }))
     .sort((a, b) => b.sc - a.sc);
+  if (!tag) for (const [k, v] of Object.entries(DIRECT)) if (nq.includes(k) || k.includes(nq) && nq.length > 3) l.push(...v.filter(x => !x.hls || canHls).map(x => ({ ...x, sc: 0, clicks: 0 })));
   const seen = new Set(); l = l.filter(x => !seen.has(x.url) && seen.add(x.url)).slice(0, 8);
   R.cache.set(key, { t: Date.now(), l }); if (R.cache.size > 60) R.cache.delete(R.cache.keys().next().value); return l; }
 const playing = () => !!M.playing && M.cur?.k === "r";
@@ -63,6 +66,7 @@ K.ACTS.rfrm = v => { const x = st.rfav.splice(+v, 1)[0]; K.save(); K.add("a", x 
 const PRN = PRE.map(x => [norm(x), x]).sort((a, b) => b[0].length - a[0].length);
 const VERB = /(^|\s)(ac|acar misin|acsana|cal|calar misin|calsana|dinlet|dinle|oynat|baslat|koy|koysana|ac bakalim)$/;
 K.HOOKS.unshift(async (q, n) => {
+  n = n.replace(/\bkafaradyo(yu|u)?\b/g, "kafa radyo").replace(/\bkafa radyoyu\b/g, "kafa radyo");
   if (/(piyasa|cyra|borsa|kripto) radyo/.test(n)) return false;
   const hasR = /\bradyo/.test(n), hasFm = /\bfm\b/.test(n), pre = PRN.find(([k]) => n.includes(k));
   if (!hasR && !hasFm && !pre) return false;

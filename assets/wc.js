@@ -35,19 +35,27 @@ function ind(W) {
 
 const thumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
 const ytUrl = id => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+const ymUrl = id => `https://music.youtube.com/watch?v=${encodeURIComponent(id)}`;
+const YM_EU = "https://music.youtube.com/playlist?list=PLb1zRcfEhPW8";
+/* arka planda dinleme: YouTube Music uygulaması (Premium'la reklamsız + ekran kapalıyken); gömülü oynatıcı arka planda durur */
+const ymBtn = (href, l = "🎧 Arka planda dinle") => `<a class="btn sm" href="${href}" target="_blank" rel="noopener" title="YouTube Music'te açılır; Premium'la reklamsız ve ekran kapalıyken çalar. Geri tuşuyla Cybernetic'e dönersin.">${l}</a>`;
 const views = v => v == null ? "" : ` · ~${PA.num(v, 0)} izlenme`;
 function eu(W) {
   const E = W.eu || []; if (!E.length) return '<div class="sub">Bölüm verisi bir sonraki güncellemede gelecek.</div>';
   const [a, ...rest] = E;
   return `<button class="wcvid" data-wcplay="${esc(a.id)}" aria-label="Oynat"><img src="${thumb(a.id)}" alt="" loading="lazy"><i>▶</i><span>${esc(a.t)}</span></button>
     <p class="sub mt">${esc(dd(a.at))}${views(a.views)} · <a href="${ytUrl(a.id)}" target="_blank" rel="noopener">YouTube'da aç ↗</a></p>
+    <div class="row mt" style="gap:6px;flex-wrap:wrap">${ymBtn(ymUrl(a.id))}${ymBtn(YM_EU, "🎧 Tüm bölümleri sırayla dinle")}</div>
+    <p class="sub">Yukarıdaki oynatıcı uygulama içinde çalar ama başka uygulamaya geçince ya da ekran kapanınca YouTube onu durdurur. Arka planda dinlemek için 🎧: YouTube Music'te açılır (YouTube Premium'la reklamsız, ekran kapalıyken de çalar).</p>
     <details class="wcart"><summary><b>Bu bölümde neler var?</b></summary><p style="white-space:pre-line">${esc(a.d)}</p></details>
-    ${rest.length ? `<h3 class="mt">Önceki bölümler</h3><div class="wcarts">${rest.map(x => `<a class="wcart" style="display:block;color:inherit;text-decoration:none" href="${ytUrl(x.id)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b><div class="sub">${esc(dd(x.at))}${views(x.views)} ↗</div></a>`).join("")}</div>` : ""}
+    ${rest.length ? `<h3 class="mt">Önceki bölümler</h3><div class="wcarts">${rest.map(x => `<a class="wcart" style="display:block;color:inherit;text-decoration:none" href="${ytUrl(x.id)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b><div class="sub">${esc(dd(x.at))}${views(x.views)} ↗</div></a><div style="margin:4px 0 8px">${ymBtn(ymUrl(x.id))}</div>`).join("")}</div>` : ""}
     <p class="sub mt">Tüm bölümler: <a href="https://www.youtube.com/playlist?list=PLb1zRcfEhPW8" target="_blank" rel="noopener">Erken Uyarı oynatma listesi ↗</a> · X'te @WinC300 hesabından da yayınlanır.</p>`;
 }
 function ytList(W) {
   const Y = W.yt || []; if (!Y.length) return '<div class="sub">Video verisi bir sonraki güncellemede gelecek.</div>';
-  return `<div class="wcgrid">${Y.map(x => `<a class="wcpost" href="${ytUrl(x.id)}" target="_blank" rel="noopener"><img src="${thumb(x.id)}" alt="" loading="lazy"><b>${esc(x.t)}</b><span class="sub">${esc(dd(x.at))}${views(x.views)}</span></a>`).join("")}</div>`;
+  return `<div class="wcgrid">${Y.map(x => `<a class="wcpost" href="${ytUrl(x.id)}" target="_blank" rel="noopener"><img src="${thumb(x.id)}" alt="" loading="lazy"><b>${esc(x.t)}</b><span class="sub">${esc(dd(x.at))}${views(x.views)}</span></a>`).join("")}</div>
+    <div class="row mt" style="gap:6px;flex-wrap:wrap">${ymBtn("https://music.youtube.com/channel/UC_1JvKdZlMvfCurbnUHVIHQ", "🎧 Kanalı YouTube Music'te aç")}</div>
+    <p class="sub">Videolar YouTube'da açılır; arka planda (ekran kapalıyken) dinlemek için YouTube Music'i kullan ya da Cyra'ya "eğitim bölüm 19'u dinle" de.</p>`;
 }
 let last = null;
 function render(force) {

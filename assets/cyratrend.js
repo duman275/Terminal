@@ -31,7 +31,7 @@ function stage(t, qs) { const mv = qs.map(q => q.c7 ?? q.c24).filter(v => v != n
   const dir = t.tone >= 0 ? 1 : -1, hot = t.mom >= 2 && t.c24 >= 3;
   if (t.c7 < 3) return { k: "sessiz", lab: "sessiz", ic: "·", why: "son 7 günde çok az bahis" };
   if (hot && (m == null || Math.abs(m) < 4)) return { k: "erken", lab: "erken", ic: "🌱", why: `konuşma normalin ~${PA.num(t.mom, 1)} katı, fiyat${m == null ? " verisi yok" : ` henüz az oynadı (${pct(m)})`}`, m };
-  if (hot && m != null && m * dir >= 4 && Math.abs(m) < 20) return { k: "ivme", lab: "ivmede", ic: "🚀", why: `konuşma ve fiyat birlikte (${pct(m)} / 7 g)`, m };
+  if (hot && m != null && m * dir >= 4 && Math.abs(m) < 20) return m > 0 ? { k: "ivme", lab: "ivmede", ic: "🚀", why: `konuşma ve fiyat birlikte yükseliyor (${pct(m)} / 7 g)`, m } : { k: "baski", lab: "baskı altında", ic: "📉", why: `olumsuz haberlerle fiyat düşüyor (${pct(m)} / 7 g)`, m };
   if (m != null && Math.abs(m) >= 20) return { k: "kalabalık", lab: "kalabalık", ic: "⚠️", why: `fiyat 7 günde ${pct(m)}: geç kalınmış olabilir`, m };
   if (t.mom < 0.7 && t.c30 >= 10) return { k: "soguyor", lab: "soğuyor", ic: "🧊", why: "bahisler önceki günlere göre azaldı", m };
   if (hot) return { k: "sicak", lab: "ısınıyor", ic: "🔥", why: `konuşma normalin ~${PA.num(t.mom, 1)} katı`, m };
@@ -98,9 +98,9 @@ async function overview(mk) { const d = await load(); if (!d?.themes?.length) re
   const R = await rows(L), early = R.filter(r => r.sg.k === "erken" || r.sg.k === "sicak"), cool = d.themes.filter(t => (!mk || t.m === mk) && t.mom < 0.7 && t.c30 >= 10).slice(0, 3);
   return `🔥 <b>${mk ? esc(MK[mk]) + " trendleri" : "Yükselen anlatılar · tüm piyasalar"}${nm()}</b><div class="sub">Haber başlıkları ve X paylaşımlarından, ${d.src?.n || "?"} başlık · ${d.asOf ? "güncelleme " + window.trIso(d.asOf).slice(11, 16) + " UTC+3" : ""}</div>
     ${R.map(rowHtml).join("")}
-    ${early.length ? `<div style="margin-top:6px">🔮 <b>Öngörüm:</b> ${early.slice(0, 3).map(r => `<b>${esc(r.t.name)}</b> ${r.sg.k === "erken" ? "konuşulmaya başladı ama fiyat henüz tepki vermedi; anlatı sürerse ilgili varlıklar takip edilmeli" : "ısınıyor"}`).join("; ")}. Bir anlatının gerçek olup olmadığını haber sayısının birkaç gün artmaya devam etmesi ve vekil varlıkların fiyatla teyit etmesi gösterir.</div>` : ""}
+    ${early.length ? `<div style="margin-top:6px">🔮 <b>Öngörüm:</b> ${(() => { const e = early.filter(r => r.sg.k === "erken").map(r => "<b>" + esc(r.t.name) + "</b>"), h = early.filter(r => r.sg.k !== "erken").map(r => "<b>" + esc(r.t.name) + "</b>"); return (e.length ? `${e.slice(0, 3).join(", ")} konuşulmaya başladı ama fiyat henüz tepki vermedi; anlatı sürerse ilgili varlıklar izlenmeli.` : "") + (h.length ? ` ${h.slice(0, 3).join(", ")} ısınıyor.` : ""); })()} Bir anlatının gerçek olduğunu, bahis sayısının birkaç gün artmayı sürdürmesi ve ilgili varlıkların fiyatla teyit etmesi gösterir.</div>` : ""}
     ${cool.length ? `<div class="sub">Soğuyanlar: ${cool.map(t => esc(t.name)).join(", ")}.</div>` : ""}
-    <div class="sub">Evreler: 🌱 erken (konuşma arttı, fiyat az oynadı) · 🚀 ivmede · ⚠️ kalabalık (fiyat çok yükseldi) · 🧊 soğuyor. Kesin değildir; yatırım tavsiyesi değildir.</div>
+    <div class="sub">Evreler: 🌱 erken (konuşma arttı, fiyat az oynadı) · 🚀 ivmede · 📉 baskı altında · ⚠️ kalabalık (fiyat çok oynadı) · 🧊 soğuyor. Kesin değildir; yatırım tavsiyesi değildir.</div>
     <div style="margin-top:6px">${Object.entries(MK).filter(([k]) => k !== mk).map(([k, l]) => K.act(l, "cq:" + l.toLowerCase() + " trendleri")).join(" ")} ${K.act("✦ Claude ile trend öngörüsü (web+X)", "tdeep:" + (mk ? MK[mk] + " için" : "Kripto, ABD hisseleri, BIST ve emtialarda") + " şu an yükselen anlatıları (narrative) web ve X'te araştır. Her biri için: neden yükseliyor, hangi varlıklar/hisseler kazanır, erken mi geç mi (fiyat teyidi), olası katalizörler, riskler. Ardından önümüzdeki 1-3 ayda güçlenebilecek 3 yeni anlatı tahmin et (2025'te gizlilik anlatısıyla Zcash'in yükselişi gibi) ve gerekçesini yaz. Uygulamadaki trend verisi: " + JSON.stringify((d.themes || []).filter(t => !mk || t.m === mk).sort((a, b) => score(b) - score(a)).slice(0, 12).map(t => ({ tema: t.name, piyasa: t.m, bahis24: t.c24, bahis7: t.c7, isinma: t.mom, ton: t.tone }))))}</div>`; }
 async function themeHtml(t) { const qs = await proxies(t, 4), sg = stage(t, qs);
   return `${sg.ic} <b>${esc(t.name)} anlatısı${nm()}</b> <span class="pill">${esc(sg.lab)}</span>
@@ -134,8 +134,8 @@ if (K.XT) { K.XT.tools.push({ name: "narratives", description: "Haber başlıkla
 async function paneHtml(mk) { const d = await load(); const bar = `<div class="cytcoins">${[["", "Hepsi"], ...Object.entries(MK)].map(([k, l]) => `<button class="btn sm${(mk || "") === k ? " pri" : ""}" data-cyttm="${k}">${esc(l)}</button>`).join("")}</div>`;
   if (!d?.themes?.length) return bar + `<p class="sub">Trend verisi henüz yok; sunucu saatte bir tarıyor.</p>`;
   const L = d.themes.filter(t => (!mk || t.m === mk) && t.c7 >= 2).sort((a, b) => score(b) - score(a)).slice(0, 12), R = await rows(L);
-  return bar + `<div class="sub">${d.src?.n || "?"} başlık (haber + X) · ${d.asOf ? window.trIso(d.asOf).slice(5, 16).replace("T", " ") + " UTC+3" : ""}</div>${R.map(rowHtml).join("")}
+  return bar + `<div class="sub">${d.src?.n || "?"} başlık (haber + X) · ${d.asOf ? (t => t.slice(8, 10) + "." + t.slice(5, 7) + " " + t.slice(11, 16))(window.trIso(d.asOf)) + " UTC+3" : ""}</div>${R.map(rowHtml).join("")}
     <div style="margin-top:8px"><b>🔗 Etki zincirleri</b><div class="cytcoins">${IMP.map(I => `<button class="btn sm" data-cytq="${esc(I.lab.split(" ")[0].toLowerCase())} yükselirse kime yarar">${esc(I.lab)} ↑</button>`).join("")}</div></div>
-    <div class="sub" style="margin-top:6px">Evreler: 🌱 erken · 🔥 ısınıyor · 🚀 ivmede · ⚠️ kalabalık · 🧊 soğuyor. Yatırım tavsiyesi değildir.</div>`; }
+    <div class="sub" style="margin-top:6px">Evreler: 🌱 erken · 🔥 ısınıyor · 🚀 ivmede · 📉 baskı altında · ⚠️ kalabalık · 🧊 soğuyor. Yatırım tavsiyesi değildir.</div>`; }
 PA.cyraTrend = { load, overview, themeHtml, impHtml, impFind, paneHtml, stage, IMP };
 })();

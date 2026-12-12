@@ -248,7 +248,12 @@ function speak(parts) {
   if (st.voice === "kapali" && !V.force) return;
   if (typeof parts === "string") parts = [{ t: parts, p: false }];
   stop(); V.viaG = 0; V.noG = 0; const eleven = st.voice === "eleven" && !!el().key, arka = st.voice === "arka" || (st.voice === "cihaz" && document.hidden && navigator.onLine !== false);   /* v352: Android arka plandaki sayfada cihaz sesini susturur → ses dosyası (Google) */
-  const text = parts.filter(x => !((arka || eleven) && st.privSay && x.p)).map(x => x.t).join(" ").replace(/\s+/g, " ").trim(); if (!text) return;
+  const ext = (arka || eleven) && st.privSay;
+  let text = parts.filter(x => !(ext && x.p)).map(x => ext ? noName(x.t) : x.t).join(" ").replace(/\s+/g, " ").trim();
+  if (!text) { /* v414: hepsi kişiselse sessiz kalma: telefonun kendi sesiyle oku (metin cihazdan çıkmaz) */
+    const all = parts.map(x => x.t).join(" ").replace(/\s+/g, " ").trim(); if (!all) return;
+    if (!document.hidden) return sayCihaz(all);
+    return; }
   V.bgA = arka && st.voice !== "arka";
   if (eleven) return sayEl(text);
   if (!arka) return sayCihaz(text);
@@ -273,11 +278,16 @@ K.after = async (from, t0) => { try { if (!st.sayAll || st.voice === "kapali") r
     if ((V.spokeAt || 0) >= t0) return;
     if ((K.quietAt || 0) >= t0) return;
     const T = st.msgs.slice(from).filter(x => x.r === "a" && !/(düşünüyorum|hazırlıyorum|bakıyorum)…/.test(x.h || "")).map(x => stripH(x.h).replace(/\s*Claude ile yanıtlandı\s*$/, "")).join(" ").trim();
-    if (!T) return; const priv = /pozisyon|likidasyon|kâr|zarar|portföy/i.test(T) || (st.name && T.includes(st.name)); speak([{ t: T, p: priv }]); } catch { } };
+    if (!T) return; speak(privParts(T)); } catch { } };
 PA.cyraSay = speak; PA.cyraStop = stop; PA.cyraSpeaking = () => !!V.on;
 PA.cyraVoiceName = () => { try { return (V.voice || pickVoice())?.name || ""; } catch { return ""; } };   /* v403: Vega farklı ses seçsin */
-K.ACTS.say = v => { const m = st.msgs[+v]; if (!m) return; const priv = /pozisyon|likidasyon|kâr|zarar|portföy/i.test(stripH(m.h)) || (st.name && stripH(m.h).includes(st.name));
-  const f = V.force; V.force = true; speak([{ t: stripH(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, ""), p: priv }]); V.force = f; };
+/* v414: gizlilik cümle cümle: adın çıkarılır (mesajın tamamı atlanmaz), yalnızca kişisel veri içeren cümle "kişisel" sayılır */
+const PRIVRE = /pozisyon|likidasyon|kâr|zarar|portföy|bakiye|cüzdan/i;
+const privParts = T => { const out = []; for (const s of String(T).split(/(?<=[.!?…:])\s+/)) { if (!s.trim()) continue; out.push({ t: s, p: PRIVRE.test(s) }); } return out; };
+const noName = t => { if (!st.name) return t; const n = reEsc(st.name); return t.replace(new RegExp(`(?:,\\s*)?(?:(?:canım|sevgili|dostum)\\s+)?(?<![\\p{L}])${n}(?![\\p{L}])(?:\\s+canım)?(?:\\s*,)?`, "giu"), " ").replace(/\s+([,.!?])/g, "$1").replace(/^\s*,\s*/, "").replace(/\s{2,}/g, " ").trim(); };
+K.privParts = privParts;
+K.ACTS.say = v => { const m = st.msgs[+v]; if (!m) return;
+  const f = V.force; V.force = true; speak(privParts(stripH(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, ""))); V.force = f; };
 K.ACTS.stop = stop;
 /* başlığa durdur düğmesi */
 const hd = K.root.querySelector(".cyhd"); if (hd && !hd.querySelector('[data-cy="stop"]')) { const b = document.createElement("button"); b.type = "button"; b.className = "cyib"; b.dataset.cy = "stop"; b.hidden = true; b.title = "Sesi durdur"; b.textContent = "⏹"; b.setAttribute("aria-label", "Sesi durdur"); hd.insertBefore(b, hd.querySelector('[data-cy="cl"]')); }

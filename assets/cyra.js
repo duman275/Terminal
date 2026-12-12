@@ -8,7 +8,7 @@ const { $, esc } = PA;
 /* Cyra yalnızca sahibin cihazında (yeni kurulumda yok) */
 if (!PA.isOwner?.()) { const cs = document.getElementById("cyraSet"); if (cs) cs.remove(); return; }
 const KEY = "pa-cyra";
-const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı", 5: "Piyasa ekranında" };   /* Cyra görselleri, 3 varsayılan */
+const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı", 5: "Piyasa ekranında", 6: "Gülümseyen", 7: "Sakin bakış", 8: "Kulaklık başında" };   /* Cyra görselleri, 3 varsayılan */
 const avUrl = k => `icons/brand/cyra-${AVS[k] ? k : 3}.jpg`;
 const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
 st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-80).filter(m => !/cyra-[abc]\.svg/.test(m.h || "")) : [];
@@ -291,9 +291,9 @@ ACTS.copy = v => { const m = st.msgs[+v]; if (!m) return; const d = document.cre
 ACTS.clre = () => { CLD.until = 0; CLD.told = 0; add("a", "Tamam, bir sonraki soruda Claude'u yeniden deneyeceğim."); };
 /* ---------- Ayarlar → Cyra (açılır bölüm) ---------- */
 /* görünüm değişince her yerdeki Cyra görseli (balon, mini oynatıcı, sekme simgesi, alt çubuk, Cyra sekmesi, ayarlar) aynı anda değişir */
-const avHd = u => u.replace(/cyra-([345])\.jpg/, "cyra-$1hd.jpg");
+const avHd = u => u.replace(/cyra-([3-8])\.jpg/, "cyra-$1hd.jpg");
 const setAv = k => { st.av = +k; AV = avUrl(st.av); save();
-  document.querySelectorAll('img[src*="icons/brand/cyra-"]').forEach(i => { if (i.closest("[data-cyav]")) return; i.src = i.classList.contains("cytpimg") ? avHd(AV) : AV; });
+  document.querySelectorAll('img[src*="icons/brand/cyra-"]').forEach(i => { if (i.closest("[data-cyav]") || i.hasAttribute("data-cyfix")) return;   /* v437: sekme/nabız/hakkımda görselleri sabit */ i.src = i.classList.contains("cytpimg") ? avHd(AV) : AV; });
   try { PA.cyraArtBuild?.(); if (navigator.mediaSession?.metadata && PA.cyraArt) navigator.mediaSession.metadata.artwork = PA.cyraArt(); } catch { }
   dispatchEvent(new CustomEvent("cyra-av", { detail: AV })); drawSet(); };
 const applyHide = () => { root.classList.toggle("cyoff", !!st.hide); if (st.hide && !pan.hidden) open(false); };

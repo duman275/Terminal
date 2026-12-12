@@ -239,7 +239,7 @@ function pulseDraw(v) {
   const chip = (l, val, c, go) => val == null || val === "" ? "" : `<span class="cyp-c" role="button" tabindex="0"${go ? ` data-cypgo="${go}"` : ""}>${l} <b class="${c || ""}">${val}</b></span>`;
   const crypto = tile("BTC", P.btc, fp(X.BTC, "$"), "a:BTC") + tile("ETH", P.eth, fp(X.ETH, "$"), "a:ETH") + tile("SOL", P.sol, fp(X.SOL, "$"), "a:SOL") + tile("HYPE", P.hype, fp(X.HYPE, "$"), "a:HYPE");
   const macro = tile("S&amp;P 500", P.spx, fp(X.SP500), "x:SP500") + tile("Nasdaq", P.ndx, fp(X.XYZ100), "x:XYZ100") + tile("Altın", P.gold, fp(X.GOLD, "$"), "t:altin") + tile("Dolar end.", P.dxy, fp(X.DXY), "x:DXY") + tile("Petrol", P.oil, fp(X.CL, "$"), "t:altin") + tile("BIST 100 (gün)", P.bist, fp(X.BIST), "t:hisse");
-  el.innerHTML = `<div class="cyp-hd"><img class="cyavi" src="${esc(String(av))}" alt="" width="36" height="36"><div class="cyp-ti"><b>Cyra · piyasa nabzı</b><span class="sub"><span class="livedot"></span> canlı · 24 saatlik değişim · puan ${trIso(v.at).slice(11, 16)}</span></div><button type="button" class="btn sm" data-cypq="piyasa havası">Anlat</button></div>
+  el.innerHTML = `<div class="cyp-hd"><img class="cyavi" src="icons/brand/cyra-nabiz.jpg" data-cyfix data-cybig="icons/brand/cyra-nabizbig.jpg" alt="Cyra" width="36" height="36"><div class="cyp-ti"><b>Cyra · piyasa nabzı</b><span class="sub"><span class="livedot"></span> canlı · 24 saatlik değişim · puan ${trIso(v.at).slice(11, 16)}</span></div><button type="button" class="btn sm" data-cypq="piyasa havası">Anlat</button></div>
   <div class="cyp-g" role="button" tabindex="0" data-cypq="piyasa havası" title="Cyra anlatsın"><div class="cyp-gl"><span class="pill ${v.lab[1]}">${esc(v.lab[0])}</span><b class="${v.sc > 0.5 ? "good" : v.sc < -0.5 ? "bad" : ""}">${v.sc > 0 ? "+" : ""}${PA.num(v.sc, 1)}</b></div>
     <div class="cyp-bar"><i style="left:${pos}%"></i></div><div class="cyp-sc"><span>Korku −10</span><span>0</span><span>+10 İştah</span></div></div>
   ${crypto ? `<div class="cyp-sec">Kripto</div><div class="cyp-grid c4">${crypto}</div>` : `<div class="sub">Kripto verisine şu an ulaşılamadı.</div>`}
@@ -260,12 +260,12 @@ async function liveTick() { const el = document.getElementById("cyPulse"); if (!
     if (i && i.textContent !== ptxt) { const up = px > (t._p || px); t._p = px; i.textContent = ptxt; i.classList.remove("up", "dn"); if (t._p0) { i.classList.add(up ? "up" : "dn"); clearTimeout(i._ft); i._ft = setTimeout(() => i.classList.remove("up", "dn"), 900); } t._p0 = 1; } else if (!i && ptxt) { const n = document.createElement("i"); n.textContent = ptxt; t.appendChild(n); } }); }
 setInterval(liveTick, 1000);
 /* v424: Cyra resmine dokununca büyük hali (nabız kartı ve Cyra sekmesi başlığı) */
-function cyBig() { const u = String((() => { try { return K.av?.() || "icons/brand/cyra-3.jpg"; } catch { return "icons/brand/cyra-3.jpg"; } })()).replace(/cyra-([345])\.jpg/, "cyra-$1big.jpg");
+function cyBig(src) { const u = src || String((() => { try { return K.av?.() || "icons/brand/cyra-3.jpg"; } catch { return "icons/brand/cyra-3.jpg"; } })()).replace(/cyra-([3-8])\.jpg/, "cyra-$1big.jpg");
   let o = document.getElementById("cyBig"); if (!o) { o = document.createElement("div"); o.id = "cyBig"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Cyra"); document.body.appendChild(o);
     o.addEventListener("click", () => o.classList.remove("on")); }
   o.innerHTML = `<figure><img src="${esc(u)}" alt="Cyra"><figcaption><b>Cyra</b><span>${(() => { try { return K.ageY() + " yaşında · "; } catch { return ""; } })()}Cybernetic'in içinde yaşayan yardımcın</span></figcaption></figure><button type="button" aria-label="Kapat">✕</button>`;
   requestAnimationFrame(() => o.classList.add("on")); }
-document.addEventListener("click", e => { if (e.target.closest?.("#cyPulse .cyavi, #cyraTab .cythead > img")) { e.preventDefault(); cyBig(); } });
+document.addEventListener("click", e => { const im = e.target.closest?.("#cyPulse .cyavi, #cyraTab .cythead > img"); if (im) { e.preventDefault(); cyBig(im.dataset.cybig); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("cyBig")?.classList.remove("on"); });
 /* v424: karttaki veriye dokununca ilgili yer açılır */
 const cypGo = g => { const [t, v] = String(g).split(":"); try {

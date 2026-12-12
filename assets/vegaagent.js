@@ -100,7 +100,7 @@ async function agentTalk(q, n, fallback) { V.lastAt = Date.now();
   } catch (e) { clearTimeout(dT); const i = st.msgs.indexOf(bub); if (i >= 0) st.msgs.splice(i, 1); busy = false; return fallback(); }
   busy = false; V.lastAt = Date.now(); save(); return true; }
 /* ---- arka plan işleri ---- */
-const JOB = /(arastir|incele|hazirla|ozetle|ozet cikar|analiz et|analiz yap|karsilastir|topla|rapor (cikar|hazirla|yaz)|kontrol et|hesapla|bul ve|listele|plan cikar|degerlendir|is ver|bir is|gorev:|isini yap|tara ve|ara ve)/;
+const JOB = /(arastir|incele|hazirla|ozetle|ozet cikar|analiz et|analiz yap|karsilastir|topla(?!m)|rapor (cikar|hazirla|yaz)|kontrol et|hesapla|bul ve|listele(?!me|n)|plan cikar|degerlendir|is ver|bir is|gorev:|isini yap|tara ve|ara ve)/;   /* v454: "listelemeleri", "toplam" iş sayılmaz */
 /* v434: aynı iş metni 10 dk içinde (ya da hâlâ bekliyor/sürüyorsa) yeniden gelirse yeni iş açılmaz → dönen nesnede dup:true */
 const jn = q => K.norm(String(q || "")).replace(/\b(hey|vega)\b/g, " ").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 function addJob(q) { const k = jn(q), now = Date.now();
@@ -235,7 +235,7 @@ K.HOOKS.unshift(async (q, n) => {
   if (G.VCHAT?.test(n.replace(/\bvega\b/g, " ").replace(/\s+/g, " ").trim())) return false;   /* v413: gönül sohbeti → Vega'nın kendi sıcak yanıtı */
   if (await ctxFollow(q, n)) { V.lastAt = Date.now(); save(); return true; }
   if (/(islerin|isler ne|isleri|is listesi|arka plan is)/.test(n) && !/(arastir|hazirla)/.test(n)) { K.add("a", VA(`<b>Arka plan işlerim</b>${jobsHtml()}`, "işler")); return true; }
-  if (JOB.test(n) && !/(her gun|gunluk|her sabah|takip et|haber ver|izle\b)/.test(n)) { const w = q.replace(/^\s*(hey\s+)?vega[,:\s]*/i, "").trim();
+  if (JOB.test(n) && !G.chatQ?.(n) && !/(her gun|gunluk|her sabah|takip et|haber ver|izle\b)/.test(n)) { const w = q.replace(/^\s*(hey\s+)?vega[,:\s]*/i, "").trim();
     const j = addJob(w); if (j.dup) { K.add("a", VA(`Bu iş zaten sırada: <b>${esc(j.q.slice(0, 120))}</b> (${j.s === "run" ? "sürüyor" : j.s === "wait" ? "bekliyor" : "az önce bitti"}). Yenisini açmadım.`, "işler") + `<div class="sub" style="margin-top:2px">${K.act("İşlerim", "cq:vega işlerin")}</div>`); return true; }
     K.add("a", VA(`Hu-hu, işe koyuldum: <b>${esc(w)}</b>. ${canAI() ? "Araçlarımla ve web'de araştırıp" : "Cyra'nın yerel yetenekleriyle"} arka planda yapıyorum; sen başka şeyle uğraşabilirsin, bitince burada ve bildirimde söylerim.`, "yeni iş") + `<div class="sub" style="margin-top:2px">${K.act("İşlerim", "cq:vega işlerin")}</div>`);
     if (V.voiceAsk) { G.vegaSay.force = 1; G.vegaSay("Tamam, işe koyuldum. Bitince söylerim."); } return true; }

@@ -437,5 +437,5 @@ PA.cyraHitap = (e = x => x) => { const n = st.name ? e(st.name) : "";
   const opt = n ? [n, n, n, "sevgili " + n, "canım", "canım " + n, "dostum", n + " " + "canım"] : ["", "", "canım", "dostum", ""];
   let h = opt[Math.floor(Math.random() * opt.length)]; if (h && h === lastHit) h = n; lastHit = h; return h ? ", " + h : ""; };
 PA.cyra = { open: () => open(true), ask: q => { open(true); add("u", q); answer(q); },
-  k: { popPh, clOff, clFail, st, save, add, answer, bubble, hello, av: () => AV, open, root, pan, inp, TABS, cur, STORY, ageY, look, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr, findTab, coinOf, LAST: null } };
+  k: { popPh, clOff, clFail, st, save, add, answer, bubble, hello, av: () => AV, open, root, pan, inp, TABS, cur, STORY, ageY, look, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr, findTab, coinOf, memAnswer, LAST: null } };
 })();

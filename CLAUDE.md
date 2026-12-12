@@ -421,3 +421,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v452:** Cyra ve Vega kullanıcıyı tanıma notları, kendi gelişim notları ve Claude kapalıyken bilgi defterinden yanıt; Cyra/Vega görselleri tanıma; sohbete atılan ses dosyası müzik deposuna, "mixlerimi çal" depodan karışık (ayrıntı gizli depoda `SURUMLER.md`).
 
 **v453:** yazım hatasına dayanıklı anlama, cümle anlamına göre yönlendirme, bilgi defterinden kredisiz tutarlı yanıt, basit işler alt modelde (sohbet Opus); **ses odağı kapısı**: uygulama açılınca Cyra mikrofon/ses/radyo başlatmaz (açık YouTube/Spotify kısılmaz), yalnızca bu oturumda Cyra'ya dokunulunca (ayrıntı gizli depoda `SURUMLER.md`).
+
+**v454:** "vega" ile başlayan ama görev olmayan sorular ("vega trend nedir", "vega btc 100 bin olur mu") görev kurmaz, sohbete gider; Claude yokken bilgi defteri ya da "Cyra'ya sor" düğmesi. Komut testi 126 madde (ayrıntı gizli depoda `SURUMLER.md`).

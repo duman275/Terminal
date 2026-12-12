@@ -175,6 +175,10 @@ function plPlay(start = 0, shuffle = false) { if (!st.pl.length) return false; c
   else { const s = Math.max(0, Math.min(start, idx.length - 1)); idx.push(...idx.splice(0, s)); }
   if (ext() && st.pl.some(x => x.k !== "f")) { const ids = idx.map(i => st.pl[i]).filter(x => x.k !== "f").map(x => x.id); M.order = idx; M.pi = 0; return !!openExt(ids, "liste"); }
   M.order = idx; M.pi = 0; M.mode = "liste"; M.shuffle = shuffle; K.quietAt = Date.now(); playItem(st.pl[idx[0]]); return true; }
+/* v452: kendi mixim: yalnızca cihazdaki müzik deposundan karışık (internetsiz, Spotify/YouTube gerekmez) */
+function localMix() { const idx = st.pl.map((x, i) => x.k === "f" ? i : -1).filter(i => i >= 0); if (!idx.length) return false;
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  M.order = idx; M.pi = 0; M.mode = "liste"; M.shuffle = true; K.quietAt = Date.now(); playItem(st.pl[idx[0]]); return idx.length; }
 function plNext(auto) { if (!M.order?.length) return false; M.pi++; if (M.pi >= M.order.length) { if (auto && !st.plLoop) return false; M.pi = 0; }
   const it = st.pl[M.order[M.pi]]; if (!it) return false; playItem(it); return true; }
 async function plRemove(i) { const it = st.pl[i]; if (!it) return false; st.pl.splice(i, 1); K.save();
@@ -196,12 +200,16 @@ const idb = (op, key, val) => new Promise((res, rej) => { const rq = indexedDB.o
   rq.onsuccess = () => { const db = rq.result, tx = db.transaction("f", op === "get" ? "readonly" : "readwrite"), s = tx.objectStore("f");
     const r = op === "get" ? s.get(key) : op === "put" ? s.put(val, key) : s.delete(key); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); tx.oncomplete = () => db.close(); }; });
 let finp = null;
-K.ACTS.mfile = () => { if (!finp) { finp = document.createElement("input"); finp.type = "file"; finp.accept = "audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac"; finp.multiple = true; finp.hidden = true; document.body.appendChild(finp);
-    finp.addEventListener("change", async () => { const fs = [...finp.files].filter(f => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(f.name)); finp.value = ""; let n = 0, err = 0;
+async function addAudio(list) { const fs = [...list].filter(f => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(f.name)); let n = 0, err = 0;
       for (const f of fs.slice(0, 50)) { try { const fk = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); await idb("put", fk, f); if (plAdd({ k: "f", fk, t: f.name.replace(/\.[a-z0-9]+$/i, "") })) n++; } catch { err++; } }
-      K.add("a", n ? `📁 ${n} dosya oynatma listene eklendi (yalnızca bu cihazda saklanır; internetsiz ve arka planda da çalar).${err ? ` ${err} dosya kaydedilemedi (yer kalmamış olabilir).` : ""} ${act("▶ Listeyi çal", "mplay:0")} ${act("Listeyi göster", "mshow:1")}` : "Müzik dosyası seçilmedi."); }); }
+      K.add("a", n ? `📁 ${n} dosya oynatma listene eklendi (yalnızca bu cihazda saklanır; internetsiz ve arka planda da çalar).${err ? ` ${err} dosya kaydedilemedi (yer kalmamış olabilir).` : ""} ${act("▶ Listeyi çal", "mplay:0")} ${act("Listeyi göster", "mshow:1")}` : "Müzik dosyası seçilmedi."); return n; }
+K.ACTS.mfile = () => { if (!finp) { finp = document.createElement("input"); finp.type = "file"; finp.accept = "audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac"; finp.multiple = true; finp.hidden = true; document.body.appendChild(finp);
+    finp.addEventListener("change", async () => { const L = [...finp.files]; finp.value = ""; await addAudio(L); }); }
   finp.click(); };
 K.ACTS.mshow = () => K.add("a", plHtml());
+K.ACTS.mnext = () => { if (!plNext(false)) K.add("a", "Listenin sonuna geldik."); };
+K.ACTS.mytm = () => { try { window.open("https://music.youtube.com/", "_blank", "noopener"); } catch { } };
+M.addAudio = addAudio; /* v452: sohbete atılan ses dosyaları müzik deposuna */
 
 async function open(q) {
   q = String(q || "").replace(/\s+/g, " ").trim().slice(0, 120); if (!q) return null;
@@ -260,6 +268,8 @@ K.HOOKS.unshift(async (q, n) => {
 });
 K.HOOKS.unshift(async (q, n) => {
   /* YouTube Music'in sana özel mixleri (dinleme geçmişinden): Cyra okuyamaz (YouTube bunlar için herkese açık API vermez), YouTube Music'te açar */
+  if ((/\b(mix|mixler|mixlerim|mixlerimi|mixleri|miks|miksler|kendi mixim)\b/.test(n) || /(muzik depo|depodaki (muzik|sarki)|dosyalarimdaki (muzik|sarki))/.test(n)) && !/(youtube|spotify|supermix|super mix)/.test(n) && st.pl.some(x => x.k === "f")) {
+    const c = localMix(); if (c) { K.add("a", `🎧 Müzik depondan karışık çalıyorum${nm()}: <b>${esc(st.pl[M.order[0]].t)}</b> ve ${c - 1} şarkı daha. İnternetsiz, ekran kapalıyken de çalar. ${act("⏭ Sonraki", "mnext:1")} ${act("Listeyi göster", "mshow:1")} ${act("YouTube Music mixlerim", "mytm:1")}`); return true; } }
   if (/\b(mix|mixler|mixlerim|mixlerimi|mixleri|miks|miksler|supermix|super mix)\b/.test(n) || /(bana ozel|benim icin) (muzik|sarki|liste)/.test(n)) {
     const x = { href: "https://music.youtube.com/" }; try { if (navigator.userActivation?.isActive !== false) window.open(x.href, "_blank", "noopener"); } catch { }
     K.add("a", `🎧 Sana özel mixlerin (“Senin için karıştırılanlar”, Supermix, Keşif mixi…) YouTube Music ana sayfasında${nm()}; dinleme geçmişinden YouTube hazırlıyor. Onları ben okuyamıyorum (YouTube bu listeler için dışarıya erişim vermiyor), ama YouTube Music'i açıyorum: istediğin mixe dokun, sonra geri tuşuyla Cybernetic'e dön; Premium'la reklamsız ve arkada çalar. Açılmadıysa: <a class="btn sm cyact" href="${x.href}" target="_blank" rel="noopener">▶ YouTube Music'i aç</a>`); return true; }

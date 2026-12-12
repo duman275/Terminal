@@ -326,7 +326,7 @@ document.addEventListener("click", async e => { const box = $("#cyraTab"); if (!
   /* sohbetteki düğmeler (🔊 Dinle, Kopyala, 👍/👎, eylem ve kısayollar): balondakiyle aynı işler */
   const a = e.target.closest("[data-cya]"); if (a && k) { e.preventDefault(); const [kk, v] = a.dataset.cya.split(/:(.*)/s);
     if (kk === "go") k.goTab(v); else if (kk === "asset") PA.openAsset?.({ k: "crypto", s: v, hl: v }); else if (kk === "search") PA.openSearch?.(v); else k.ACTS[kk]?.(v, a); setTimeout(() => drawChat(true), 300); return; }
-  if (e.target.closest("[data-cytimg]")) { e.preventDefault(); let fi = $("#cytFile"); if (!fi) { fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*"; fi.multiple = true; fi.id = "cytFile"; fi.hidden = true; document.body.appendChild(fi);
+  if (e.target.closest("[data-cytimg]")) { e.preventDefault(); let fi = $("#cytFile"); if (!fi) { fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*,audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac"; fi.multiple = true; fi.id = "cytFile"; fi.hidden = true; document.body.appendChild(fi);
       fi.addEventListener("change", () => { const f = [...(fi.files || [])]; fi.value = ""; if (!f.length) return; if (f.length > 4) PA.toast?.("En çok 4 görsel; ilk 4'ünü gönderiyorum"); const i = $("#cytIn"), note = (i?.value || "").trim(); if (i) i.value = "";
         if (!wide() && T.v !== "sohbet") { T.v = "sohbet"; draw(); } Promise.resolve(PA.cyraOracle?.chartImage?.(f, note)).finally(() => drawChat(true)); setTimeout(() => drawChat(true), 300); }); }
     fi.click(); return; }

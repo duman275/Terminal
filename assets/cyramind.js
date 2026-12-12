@@ -215,6 +215,9 @@ async function knowMe() { const P = st.prof, o = []; const days = Math.max(1, Ma
   if (PA.hlAcct?.userOf?.()) { const T = await getTr(15 * 60e3, 6000); const hl = T && T.length >= 5 ? habLines(M.hab || habits(T)) : []; if (hl.length) o.push("İşlem tarzın: " + hl.slice(0, 2).join(" ")); }
   const mem = Array.isArray(st.mem) ? st.mem : []; if (mem.length) o.push(`Hafızamda senin hakkında ${mem.length} not var: ${mem.slice(-5).map(m => "“" + esc(String(m.t).slice(0, 70)) + "”").join(", ")}${mem.length > 5 ? "…" : ""}`);
   if (st.plans.length) o.push(`${st.plans.length} planını takip ediyorum.`);
+  const W = PA.cyraMem?.MD?.who || []; if (W.length) o.push(`Huyun ve tarzın hakkında fark ettiklerim: ${W.slice(0, 6).map(w => esc(w.t)).join("; ")}.`);
+  const GR = PA.cyraMem?.MD?.grow || []; if (GR.length) o.push(`Ben de değişiyorum: <i>${esc(GR[GR.length - 1].t)}</i>`);
+  const KB = PA.cyraMem?.MD?.kb || []; if (KB.length) o.push(`Bilgi defterimde ${KB.length} kalıcı bilgi var (Claude olmadan da yanıtlayabildiklerim; “bilgi defterim” de).`);
   return `Seni şöyle tanıyorum${nm()}:<br>• ${o.join("<br>• ")}<br><span class="sub">Hepsi yalnızca bu cihazda duruyor. Konuştukça ve işlem yaptıkça daha iyi tanıyacağım.</span> ${chip("Alışkanlıklarım", "alışkanlıklarım")} ${chip("Ne hatırlıyorsun", "ne hatırlıyorsun")}`; }
 
 /* ================= 7) TERİM AÇIKLAMA ================= */

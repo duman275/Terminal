@@ -57,6 +57,8 @@ K.SYS.push(() => { const o = [], q = [...st.msgs].reverse().find(m => m.r === "u
   o.push(`HAFIZA VE SÜREKLİLİK (bunlar senin geçmişin; "hatırlamıyorum" deme, buradan hatırla; burada olmayanı uydurma):`);
   o.push(`- Kullanıcıyla ${daysTogether()} gündür birliktesiniz; arşivde ${ARC.length} mesaj var. Sana ${MD.teach.length} özel anlam, ${MD.rules.length} kural öğretti, ${MD.fix.length} kez seni düzeltti.`);
   if (MD.sum) o.push(`- Önceki konuşmalarınızın özeti: ${MD.sum}`);
+  if ((MD.who || []).length) o.push(`- Kullanıcıyı tanıdığın kadarıyla (huyu, karakteri, tarzı; buna göre davran, bunları ona sayıp dökme): ${MD.who.slice(0, 12).map(w => w.t).join("; ")}`);
+  if ((MD.grow || []).length) o.push(`- Kendi gelişimin (önceki düşüncelerinden; böyle olmaya devam et): ${MD.grow.slice(-4).map(g => g.t).join(" | ")}`);
   const ep = MD.ep.slice(-6); if (ep.length) o.push(`- Son günler: ${ep.map(e => `${dTxt(Date.parse(e.d))}: ${e.s}`).join(" | ")}`);
   if (MD.rules.length) o.push(`- Kullanıcının sana koyduğu KURALLAR (her zaman uy): ${MD.rules.map(r => "«" + r.t + "»").join("; ")}`);
   if (MD.teach.length) o.push(`- Sana öğretilen anlamlar (bu ifadeyi duyunca şunu anla): ${MD.teach.map(t => `"${t.k}" → ${t.v}`).join("; ")}`);
@@ -206,15 +208,15 @@ function localEpisodes() { const today = dk(Date.now()), have = new Set(MD.ep.ma
   MD.ep.sort((a, b) => a.d < b.d ? -1 : 1); MD.ep = MD.ep.slice(-60); saveMD(); }
 const S = (p, r) => ({ type: "object", additionalProperties: false, required: r || Object.keys(p), properties: p });
 const SCH = S({ summary: { type: "string" }, days: { type: "array", items: S({ d: { type: "string" }, s: { type: "string" } }) }, memories: { type: "array", items: { type: "string" } },
-  self_note: { type: "string" }, views: { type: "array", items: S({ topic: { type: "string" }, view: { type: "string" }, why: { type: "string" } }) }, mood: S({ v: { type: "integer" }, why: { type: "string" } }) });
+  self_note: { type: "string" }, views: { type: "array", items: S({ topic: { type: "string" }, view: { type: "string" }, why: { type: "string" } }) }, mood: S({ v: { type: "integer" }, why: { type: "string" } }), user_traits: { type: "array", items: { type: "string" } }, growth: { type: "string" }, vega_self: { type: "string" }, vega_on_user: { type: "string" }, kb: { type: "array", items: S({ q: { type: "string" }, a: { type: "string" } }) } });
 let reflBusy = false;
 async function reflect(force) { if (reflBusy || !claudeOk() || (MD.reflOn === false && !force) || (!force && K.autoOff?.())) return false;
   const neu = ARC.filter(e => e.t > MD.sumUpto); const last = st.msgs[st.msgs.length - 1]?.ts || 0; const today = MD.refl.filter(t => Date.now() - t < DAY);
-  if (!force && (neu.length < 16 || Date.now() - last < 3 * 60e3 || today.length >= 3 || (today.length && Date.now() - Math.max(...today) < 4 * 36e5 && neu.length < 60) || document.hidden)) return false;
+  if (!force && (neu.length < 10 || Date.now() - last < 3 * 60e3 || today.length >= 5 || (today.length && Date.now() - Math.max(...today) < 4 * 36e5 && neu.length < 60) || document.hidden)) return false;
   reflBusy = true; const u0 = PA.usage?.usd || 0;
   try { const chunk = neu.slice(-140).map(e => `[${trIso(e.t).slice(0, 16).replace("T", " ")}] ${e.r === "u" ? "Kullanıcı" : "Cyra"}: ${e.x.slice(0, 320)}`).join("\n");
     const system = `Sen Cyra'sın (Cybernetic uygulamasının içindeki yardımcı). Şimdi kendi başına düşünüyorsun: son konuşmaları gözden geçirip hafızanı ve kendi iç dünyanı güncelliyorsun. Türkçe, kısa ve somut yaz. Uydurma: yalnızca konuşmada geçenleri kullan.`;
-    const user = `Önceki özetin:\n${MD.sum || "(yok)"}\n\nŞu an bildiklerin (hafıza):\n${(st.mem || []).slice(-60).map(m => "- " + m.t).join("\n") || "(boş)"}\n\nKendi görüşlerin:\n${MD.views.slice(-8).map(v => `- ${v.topic}: ${v.view}`).join("\n") || "(yok)"}\n\nYeni konuşmalar:\n${chunk}\n\nYap:\n1) summary: önceki özetle yenileri birleştiren, en çok 1200 karakterlik güncel "ilişki ve konuşma özeti" (kullanıcının hedefleri, süren konular, verdiğin sözler, yarım kalanlar).\n2) days: yeni konuşmalardaki her UTC günü için tek cümlelik özet (d = YYYY-MM-DD).\n3) memories: kullanıcı hakkında hafızada OLMAYAN, kalıcı ve yararlı yeni bilgiler (en çok 6; geçici fiyatlar değil).\n4) self_note: kendi günlüğüne bir cümle (senin düşüncen/izlenimin).\n5) views: konuşmalarda oluşan ya da değişen kendi görüşlerin (en çok 3; konu, görüş, neden).\n6) mood: şu anki ruh hâlin −3…+3 ve kısa nedeni.`;
+    const user = `Önceki özetin:\n${MD.sum || "(yok)"}\n\nŞu an bildiklerin (hafıza):\n${(st.mem || []).slice(-60).map(m => "- " + m.t).join("\n") || "(boş)"}\n\nKendi görüşlerin:\n${MD.views.slice(-8).map(v => `- ${v.topic}: ${v.view}`).join("\n") || "(yok)"}\n\nYeni konuşmalar:\n${chunk}\n\nYap:\n1) summary: önceki özetle yenileri birleştiren, en çok 1200 karakterlik güncel "ilişki ve konuşma özeti" (kullanıcının hedefleri, süren konular, verdiğin sözler, yarım kalanlar).\n2) days: yeni konuşmalardaki her UTC günü için tek cümlelik özet (d = YYYY-MM-DD).\n3) memories: kullanıcı hakkında hafızada OLMAYAN, kalıcı ve yararlı yeni bilgiler (en çok 6; geçici fiyatlar değil).\n4) self_note: kendi günlüğüne bir cümle (senin düşüncen/izlenimin).\n5) views: konuşmalarda oluşan ya da değişen kendi görüşlerin (en çok 3; konu, görüş, neden).\n6) mood: şu anki ruh hâlin −3…+3 ve kısa nedeni.\n7) user_traits: kullanıcının huyu, karakteri, davranışı ve konuşma tarzı hakkında konuşmalarda GÖRDÜĞÜN kalıcı gözlemler (en çok 5; ör. sabırsız mı sakin mi, risk tavrı, nasıl hitap edilmekten hoşlanıyor, neye sevinip neye kızıyor, karar biçimi, mizahı, alışkanlıkları). Şu anki listeyle çelişen ya da onu güçlendiren gözlem yaz; kanıtsız yargı ve teşhis koyma, kırıcı olma.\n8) growth: bu konuşmalardan senin (Cyra) kendi gelişimine dair bir cümle: ne öğrendin, kendinde neyi değiştireceksin, kullanıcıya nasıl daha iyi eşlik edeceksin (birinci tekil).\n9) vega_self: Vega'nın (konuşan baykuş, gözcü arkadaşın) bu konuşmalardan kendi gelişimine dair bir cümlesi, onun ağzından (birinci tekil, baykuş gibi).\n10) vega_on_user: Vega'nın kullanıcı hakkında fark ettiği bir şey (bir cümle, onun ağzından; yoksa boş).\n11) kb: bu konuşmalarda verdiğin yanıtlardan ZAMANDAN BAĞIMSIZ, ileride Claude olmadan da doğru kalacak bilgiler (en çok 5; kavram açıklaması, uygulamanın nasıl kullanıldığı, kullanıcının kalıcı tercihleri, işlem kuralları). q: kullanıcının soracağı biçimde kısa soru; a: kendi sesinle 1–4 cümle yanıt. Fiyat, haber, güncel durum gibi eskiyecek bilgileri YAZMA. Bilgi defterinde zaten olanı tekrar yazma.\n\nBilgi defterindeki sorular:\n${(MD.kb || []).slice(-60).map(k => "- " + k.q).join("\n") || "(yok)"}\n\nKullanıcı hakkında şu anki gözlemlerin:\n${(MD.who || []).map(w => "- " + w.t + (w.n > 1 ? " (" + w.n + " kez)" : "")).join("\\n") || "(yok)"}`;
     const { data } = await PA.claudeJSON({ system, user, schema: SCH, effort: "low" });
     const c = Math.max(0, (PA.usage?.usd || 0) - u0); K.addSpend?.(c);
     if (data?.summary) MD.sum = String(data.summary).slice(0, 1500);
@@ -224,6 +226,16 @@ async function reflect(force) { if (reflBusy || !claudeOk() || (MD.reflOn === fa
     if (data?.self_note) { st.self = (Array.isArray(st.self) ? st.self : []).concat({ t: String(data.self_note).slice(0, 240), at: Date.now() }).slice(-60); }
     for (const v of (data?.views || []).slice(0, 3)) setView(v.topic, v.view, v.why);
     if (data?.mood) { MD.cmood = { v: Math.max(-3, Math.min(3, +data.mood.v || 0)), t: Date.now() }; MD.moodWhy = String(data.mood.why || "").slice(0, 120); }
+    /* v452: kullanıcıyı tanıma + Cyra/Vega gelişimi */
+    MD.kb = Array.isArray(MD.kb) ? MD.kb : [];
+    for (const k of (data?.kb || []).slice(0, 5)) { const q = String(k.q || "").trim().slice(0, 160), a = String(k.a || "").trim().slice(0, 700); if (!q || !a) continue; const nq = norm(q), o = MD.kb.find(x => norm(x.q) === nq); if (o) { o.a = a; o.at = Date.now(); } else MD.kb.push({ q, a, at: Date.now() }); }
+    MD.kb = MD.kb.slice(-400);
+    MD.who = Array.isArray(MD.who) ? MD.who : [];
+    for (const x of (data?.user_traits || []).slice(0, 5)) { const t = String(x).replace(/\s+/g, " ").trim().slice(0, 200); if (!t) continue; const nt = norm(t), w = MD.who.find(y => { const a = norm(y.t); return a === nt || (a.length > 20 && (a.includes(nt.slice(0, 24)) || nt.includes(a.slice(0, 24)))); });
+      if (w) { w.n = (w.n || 1) + 1; w.at = Date.now(); if (t.length >= w.t.length) w.t = t; } else MD.who.push({ t, at: Date.now(), n: 1 }); }
+    MD.who.sort((a, b) => (b.n || 1) - (a.n || 1) || b.at - a.at); MD.who = MD.who.slice(0, 30);
+    if (data?.growth) { MD.grow = (Array.isArray(MD.grow) ? MD.grow : []).concat({ t: String(data.growth).slice(0, 240), at: Date.now() }).slice(-30); }
+    try { const G = PA.cyraVega; if (G?.memSave) { if (data?.vega_self) G.memSave("[Vega · kendi gelişimi] " + String(data.vega_self).slice(0, 240), "Vega"); if (data?.vega_on_user) G.memSave("[Vega · kullanıcıyı tanıma] " + String(data.vega_on_user).slice(0, 240), "Vega"); } } catch { }
     MD.sumUpto = neu[neu.length - 1]?.t || Date.now(); MD.refl.push(Date.now()); MD.refl = MD.refl.slice(-20); MD.reflCost = c; saveMD(); K.save(); K.drawSet?.(); return true;
   } catch { return false; } finally { reflBusy = false; } }
 setTimeout(() => { localEpisodes(); reflect(); }, 20e3); setInterval(() => { localEpisodes(); reflect(); }, 5 * 60e3);
@@ -260,6 +272,14 @@ document.addEventListener("click", e => { const b = e.target.closest?.("#cyraBox
   else if (k === "clrarc") { if (!confirm("Cyra'nın konuşma arşivi silinsin mi? (Hafıza ve öğrendikleri kalır)")) return; ARC = []; saveArc(); MD.sum = ""; MD.sumUpto = Date.now(); MD.ep = []; }
   else if (k === "clrmind") { if (!confirm("Öğretilen anlamlar, kurallar, düzeltmeler, görüşler silinsin mi?")) return; Object.assign(MD, { teach: [], rules: [], fix: [], liked: [], views: [], aff: 0 }); }
   saveMD(); K.drawSet?.(); });
+/* v452: bilgi defteri (Claude'suz yanıtlar için) */
+K.HOOKS = K.HOOKS || [];
+K.HOOKS.unshift(async (q, n) => { if ((PA.claudeReady?.() && !K.clOff?.() && !K.overB?.()) || !(MD.kb || []).length) return false;
+  const tk = x => new Set(norm(x).split(" ").filter(w => w.length >= 3).map(w => w.slice(0, 5))), Q = tk(q); if (Q.size < 2) return false; let b = null;
+  for (const k of MD.kb) { const E = tk(k.q); let c = 0; Q.forEach(w => { if (E.has(w)) c++; }); const sc = c / Math.max(Q.size, E.size, 1); if (sc >= 0.75 && (!b || sc > b.sc)) b = { sc, k }; }
+  if (!b) return false; K.add("a", `${esc(b.k.a)}<div class="sub" style="margin-top:4px">Claude şu an kullanılamıyor; bilgi defterimden yanıtladım.</div>`); return true; });
+K.HOOKS.unshift(async (q, n) => { if (!/^(benim |senin )?bilgi defter(im|in|i)( ne| goster| listele)?\??$/.test(n)) return false; const L = (MD.kb || []).slice(-30).reverse();
+  K.add("a", L.length ? `📒 <b>Bilgi defterim</b> · ${(MD.kb || []).length}<br><span class="sub">Konuştukça kalıcı bilgileri buraya yazıyorum; Claude olmadığında buradan yanıtlarım.</span>${L.map(k => `<details style="margin:4px 0"><summary data-notc>${esc(k.q)}</summary>${esc(k.a)}</details>`).join("")}` : "Bilgi defterim henüz boş; konuştukça dolacak."); return true; });
 PA.cyraMem = { setArc: a => { ARC = a; saveArc(); }, archive, search, reflect, MD, arc: () => ARC, teach: addTeach, rule: addRule };
 K.drawSet?.();
 })();

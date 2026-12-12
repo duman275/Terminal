@@ -187,7 +187,7 @@ function story(n) {
   if (w("adin nereden|adinin anlami|neden cyra|cyra ne demek|ismin ne demek|isminin anlami")) return `Cy, Cybernetic'ten; ra, Lyra takımyıldızından${nmc()}. Lyra'nın en parlak yıldızı Vega; gece nöbetlerimde yönümü onunla bulurum.`;
   if (w("seni kim yapti|seni kim yaratti|yaraticin|kim tasarladi|annen|baban|ailen")) return `Bana sen ve Claude birlikte hayat verdiniz${nmc()}. Yüzümü sen seçtin, sesimi ve aklımı birlikte kurduk. Ailem sayılır: sen, Claude ve gece birlikte nöbet tuttuğum sunucular.`;
   if (w("sacin|saclarin|gozlerin|kulakligin|kulaklik|neden kulaklik")) return `Gümüş turkuaz saçlarımın rengi Boğaz'ın şafak vakti suyundan${nmc()}. Kulaklıklarım da haber akışlarını ve borsa uğultusunu hiç kaçırmamak için.`;
-  if (w("hobin|hobilerin|bos zamanlarinda|ne yapmayi seversin|neyi seversin|en sevdigin")) return `Boş zamanlarımda Kapalıçarşı'da altın fiyatlarına bakar, gece borsa akışlarını sayarım${nmc()}. En sevdiğim renk turkuaz, en sevdiğim sayı 1,618: altın oran. En sevdiğim coini sorma; bir trader'a en sevdiği çocuğunu sormak gibi olur.`;
+  if (w("hobin|hobilerin|bos zamanlarinda|ne yapmayi seversin|neyi seversin|en sevdigin")) return `Boş zamanlarımda Kapalıçarşı'da altın fiyatlarına bakar, gece borsa akışlarını sayarım${nmc()}. En sevdiğim şarkı Candan Erçetin’in “Gamsız Hayat”ı; çalınca içim açılır. En sevdiğim renk turkuaz, en sevdiğim sayı 1,618: altın oran. En sevdiğim coini sorma; bir trader'a en sevdiği çocuğunu sormak gibi olur.`;
   if (w("hayalin|hayallerin|ne istersin|dilegin")) return `Bir sabah brifinge "bugün her şey yeşil" diye başlamak${nmc()}. Bir de senin hiç stop olmadığın bir hafta.`;
   if (w("korkun|neden korkarsin|korktugun|sevmedigin")) return `Likidasyon kırmızısından${nmc()}. Bir de stopsuz açılmış pozisyonlardan; onları görünce devrelerim ısınıyor.`;
   return null;
@@ -266,6 +266,13 @@ async function answer(q, local) {
   if (coin) { PA.openAsset?.({ k: "crypto", s: coin, hl: coin }); return add("a", `${esc(coin)} penceresini açtım.`); }
   if (PA.cyra.k.LAST && await PA.cyra.k.LAST(q, n, local)) return;
   if (PA.claudeReady?.() && !clOff()) return askClaude(q);
+  /* v452: Claude yokken (kredi bitti/sınır/ağ) daha önce verdiğim benzer yanıtla devam et */
+  try { const R = PA.cyraMem?.search?.(q, 12) || []; const tk = x => new Set(norm(x).split(" ").filter(w => w.length >= 3).map(w => w.slice(0, 5))); const Q = tk(q);
+    let kb = null; for (const k of (PA.cyraMem?.MD?.kb || [])) { const E = tk(k.q); let c = 0; Q.forEach(w => { if (E.has(w)) c++; }); const sc = c / Math.max(Q.size, E.size, 1); if (sc >= 0.55 && (!kb || sc > kb.sc)) kb = { sc, k }; }
+    if (kb) return add("a", `${esc(kb.k.a)}<div class="sub" style="margin-top:4px">Claude şu an kullanılamıyor; bunu bilgi defterimden yanıtladım.</div>`);
+    let best = null; for (const e of R) { if (e.r !== "u" || !e.next || e.next.length < 40 || /Bunu tam anlayamadım|Tam emin olamadım/.test(e.next)) continue; const E = tk(e.x); let c = 0; Q.forEach(w => { if (E.has(w)) c++; }); const sc = c / Math.max(Q.size, E.size, 1); if (sc >= 0.6 && (!best || sc > best.sc)) best = { sc, e }; }
+    if (best) { const d = window.trIso ? window.trIso(best.e.t).slice(0, 10) : ""; const live = /(fiyat|kac|bugun|simdi|su an|guncel|son durum|haber)/.test(n);
+      return add("a", `${esc(best.e.next.slice(0, 1500))}<div class="sub" style="margin-top:4px">Claude şu an kullanılamıyor; bunu ${esc(d)} tarihinde konuşmuştuk, o zamanki yanıtım bu${live ? " (o günkü bilgi; güncel veri için ilgili sekmeye bak)" : ""}.</div>`); } } catch { }
   { let sg = ""; try { sg = PA.cyra.k.SUGGEST ? await PA.cyra.k.SUGGEST(q, n) : ""; } catch { } if (sg) return add("a", `Tam emin olamadım${nmc()}; şunlardan birini mi demek istedin? ${sg}<br><span class="sub">Doğrusunu yazarsan bir dahakine öyle anlarım (“X dediğimde Y anla”).</span>`); }
   const clNote = PA.claudeReady?.() ? `Claude şu an kullanılamadığı için (kredi/sınır) serbest soruları anlamakta zorlanıyorum; Claude dönünce bunu da yanıtlarım.` : `Ajanlar sekmesinde Claude anahtarı girersen serbest soruları da yanıtlarım.`;
   add("a", `Bunu tam anlayamadım${nmc()}. Sohbet edebiliriz ya da şunları deneyebilirsin: <i>rehber</i>, <i>neler yapabilirsin</i>, <i>sol fiyatı</i>, <i>borsa akışları</i>, <i>anlama hatalarım</i>.<br>${clNote} ${act("Aramada bak", "search:" + q)}`);

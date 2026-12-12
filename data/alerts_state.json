@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797054693.6607547,
-    47537.0
+    1797113083.4788184,
+    48015.0
    ]
   ],
   "ETH": [
    [
-    1797054693.6607547,
-    1458.7
+    1797113083.4788184,
+    1467.6
    ]
   ],
   "SOL": [
    [
-    1797054693.6607547,
-    57.823
+    1797113083.4788184,
+    57.566
    ]
   ],
   "HYPE": [
    [
-    1797054693.6607547,
-    59.891
+    1797113083.4788184,
+    59.708
    ]
   ]
  },
@@ -32,8 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://decrypt.co/384639/if-ai-helps-hack-your-company-who-pays-big-companies": 1796502402.766353,
-  "news:https://www.bbc.co.uk/news/articles/c615ex72kw9ko?at_medium=RSS&at_campaign=rss": 1796502402.766353,
   "news:https://news.google.com/rss/articles/CBMinAFBVV95cUxOMmw4aWkyT3FhVGJsaDBrZTFfSUZqanNCS1M3QjB5ek1IQnJRY3Q4eGJ2Undsa21sRDdfRXRfYXdaNWNHUjltWnlvOF9mLXQ1MmxadXkwYk9teC1PYThJUHV2SzFGM0trZ3BoMXhVczM0b2pVZkx": 1796523719.1551712,
   "news:https://www.aljazeera.com/video/newsfeed/2026/12/6/why-are-israeli-quadcopters-dropping-cigarettes-on-gaza?traffic_source=rss": 1796523719.1551712,
   "news:https://www.coindesk.com/business/2026/12/04/hyperliquid-says-its-main-blockchain-is-well-positioned-to-move-to-post-quantum": 1796523719.1551712,
@@ -99,7 +97,12 @@
   "news:https://www.aa.com.tr/tr/ekonomi/abden-siber-saldirilarin-gida-ve-saglik-sektorlerinde-olusturdugu-riske-karsi-uyari/4155680": 1797054693.6607547,
   "news:https://www.aa.com.tr/tr/dunya/abdde-maryland-siber-saldirilar-nedeniyle-acil-durum-ilan-eden-ilk-eyalet-oldu/4156404": 1797054693.6607547,
   "news:https://www.bloomberght.com/deloitte-a-siber-saldiri-calisanlarin-bordro-kayitlari-ele-gecirildi-3797521": 1797054693.6607547,
-  "news:https://www.bloomberght.com/bill-gates-ten-2027-icin-siber-guvenlik-uyarisi-3797513": 1797054693.6607547
+  "news:https://www.bloomberght.com/bill-gates-ten-2027-icin-siber-guvenlik-uyarisi-3797513": 1797054693.6607547,
+  "news:https://tr.beincrypto.com/fidelity-bitcoin-etf-para-cikisi-fed-faiz-artisi/": 1797113083.4788184,
+  "news:https://www.aa.com.tr/tr/ekonomi/avrupada-odeme-sistemlerinde-kesintilere-karsi-tedbirler-yogunlasti/4156538": 1797113083.4788184,
+  "news:https://www.aa.com.tr/tr/dunya/ingiltere-atom-enerjisi-kurumuna-siber-saldiri-duzenlendi/4156962": 1797113083.4788184,
+  "news:https://www.aa.com.tr/tr/dunya/cekyada-siber-saldiri-nedeniyle-kamu-hizmetlerine-getirilen-erisim-kisitlamalari-suruyor/4156813": 1797113083.4788184,
+  "news:https://www.bloomberght.com/ingiltere-atom-enerjisi-kurumu-na-siber-saldiri-3797542": 1797113083.4788184
  },
  "x": {
   "intocryptoverse": {
@@ -116,19 +119,19 @@
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1796990731.385046
+   "errAt": 1797113083.4788184
   },
   "efebulduk": {
    "ok": 1796610716.6828785,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1796990731.385046
+   "errAt": 1797113083.4788184
   },
   "Efloud": {
    "ok": 1796610716.6828785,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797054693.6607547
+   "errAt": 1797113083.4788184
   },
   "benjamincowen": {
    "ok": 1796881430.299811,
@@ -140,18 +143,17 @@
    "ok": 1796881430.299811,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797054693.6607547
+   "errAt": 1797113083.4788184
   }
  },
- "lastRun": "2026-12-12T05:55:23+00:00",
+ "lastRun": "2026-12-12T22:06:46+00:00",
  "lastSent": [
-  "SPX borsalara GİRİŞ: 4.5 Mn SPX",
+  "Haber · BTC, Makro, ETF",
   "Haber · Hack, Jeopolitik",
   "Haber · Hack, Jeopolitik",
   "Haber · Hack, Jeopolitik",
   "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "2 saatlik haber raporu: 10 haber, ton karışık"
+  "2 saatlik haber raporu: 26 haber, ton karışık"
  ],
- "xrr": 2
+ "xrr": 0
 }

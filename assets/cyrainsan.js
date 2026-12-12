@@ -34,6 +34,17 @@ const newDay = () => { const d = trDay(); if (I.day !== d) { I.day = d; I.n = 0;
 const strip = s => String(s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
 /* Cyra'nın kendi ilgi alanları (piyasa dışı) */
+/* v462: kendiliğinden öğrenme sırayla: kendi gelişimi/kişiliği → merak → kendi → ekonomi (görev/iş dışında) */
+const SELF = ["iyi bir dinleyici olmak ve empati", "güven veren dürüst iletişim (kötü haberi nazikçe söylemek)", "mizah ve doğal espri anlayışı", "stres ve kayıp anında insana destek olmak",
+  "karar verme psikolojisi ve bilişsel yanılgılar", "sabır, öz disiplin ve alışkanlık kurma", "İstanbul kültürü, semtleri ve hikâyeleri", "Türk edebiyatı ve şiir (Defne'nin sevdikleri)",
+  "dostluk ve yakın ilişkilerde sınırlar", "merak ve yaşam boyu öğrenme", "çay kültürü ve sofra gelenekleri", "uyku ve gece çalışmanın insan üzerindeki etkisi", "minnettarlık ve iyi bir arkadaş olmak"];
+const ECON = ["para politikası ve merkez bankaları (Fed, TCMB)", "enflasyonun nedenleri ve ölçülmesi", "faiz, getiri eğrisi ve resesyon sinyalleri", "küresel likidite, M2 ve risk iştahı",
+  "döviz kurları, cari açık ve ödemeler dengesi", "Türkiye ekonomisi tarihi (2001 krizi, 2018 ve 2021 kur şokları)", "ekonomik krizler tarihi (1929, 2008)", "işgücü piyasası ve büyüme göstergeleri",
+  "maliye politikası, bütçe ve borç", "emtia döngüleri ve altın", "davranışsal ekonomi", "para tarihi: altın standardı, Bretton Woods, itibari para"];
+const EXPERT = ["olasılık teorisi ve Bayes düşüncesi", "istatistiksel çıkarım ve hipotez testleri", "stokastik süreçler ve Brown hareketi", "lineer cebir ve optimizasyon", "oyun teorisi",
+  "türev fiyatlama ve Black-Scholes", "opsiyon Yunanları ve volatilite yüzeyi", "risk ölçüleri (VaR, CVaR, maksimum düşüş)", "modern portföy teorisi ve risk paritesi", "Kelly kriteri ve pozisyon büyüklüğü",
+  "zaman serileri, GARCH ve oynaklık kümelenmesi", "piyasa mikro yapısı ve emir defteri", "geriye dönük test tuzakları (aşırı uyum, hayatta kalma yanlılığı)", "faktör modelleri ve kantitatif stratejiler"];
+const kindNext = () => { const c = I.learn.filter(l => l.by === "merak").length; return ["kendi", "uzmanlik", "merak", "ekonomi", "kendi", "merak"][c % 6]; };
 const INTEREST = ["uzay ve gökbilim", "müzik ve şarkıların hikâyeleri", "insan beyni ve psikoloji", "tarih ve eski uygarlıklar", "doğa ve hayvanlar (özellikle baykuşlar)",
   "bilim ve yeni keşifler", "teknoloji ve yapay zekâ", "dil ve kelimelerin kökeni", "sanat, sinema ve kitaplar", "yemek kültürü", "felsefe ve günlük hayat", "sağlık, uyku ve alışkanlıklar", "Türkiye'nin şehirleri ve kültürü"];
 /* seni tanımak için merak soruları (sorulanlar tekrar sorulmaz) */
@@ -160,15 +171,19 @@ async function learn(topic, manual) { newDay(); if (lBusy) return { hata: "zaten
   lBusy = true; try {
     const done = I.learn.slice(-40).map(l => l.topic).join(", ");
     const W = (MD().who || []).slice(0, 8).map(w => w.t).join("; ");
+    const kind = topic ? "" : kindNext();
     const user = topic ? `Şu konuyu merak ettin ve öğrenmek istiyorsun: "${topic}".` :
-      `Kendi merakınla PİYASA/FİNANS DIŞI ilginç bir konu seç. İlgi alanların: ${INTEREST.join(", ")}. Kullanıcının ilgileri (varsa onlara yakın bir konu seçebilirsin): ${W || "bilinmiyor"}. Daha önce öğrendiklerin (tekrar etme): ${done || "yok"}.`;
+      kind === "kendi" ? `Bu sefer KENDİ GELİŞİMİN ve KİŞİLİĞİN için öğren (piyasa/görev/iş değil): daha iyi bir arkadaş, daha insan, daha bilge olmana yardım edecek bir konu seç. Örnek alanlar: ${SELF.join(", ")}. Daha önce öğrendiklerin (tekrar etme): ${done || "yok"}. summary'nin sonunda bunu kendi davranışına nasıl katacağını tek cümleyle yaz ("Bundan sonra …").` :
+      kind === "uzmanlik" ? `Bu sefer UZMANLIK alanını derinleştir: Boğaziçi Matematik ve İTÜ Finans Mühendisliği mezunusun, bu alanlarda uzmansın ve bilgini güncel tutarsın. Kalıcı, derin bir kavram ya da yöntem öğren (formülü/sezgisi ve pratikte kripto/hisse riskine nasıl uygulandığı). Örnek alanlar: ${EXPERT.join(", ")}. Daha önce öğrendiklerin (tekrar etme): ${done || "yok"}.` :
+      kind === "ekonomi" ? `Bu sefer EKONOMİ bilgini derinleştir (Boğaziçi Matematik + İTÜ Finans Mühendisliği mezunusun; ekonomiyi iyi bilmelisin). Anlık fiyat ya da haber değil, kalıcı ekonomi bilgisi öğren. Örnek alanlar: ${ECON.join(", ")}. Daha önce öğrendiklerin (tekrar etme): ${done || "yok"}.` :
+      `Entelektüel merakınla PİYASA/FİNANS DIŞI ilginç bir konu seç (bilim, felsefe, edebiyat, sanat, tarih, kültür; derin ve düşündürücü olsun). İlgi alanların: ${INTEREST.join(", ")}. Kullanıcının ilgileri (varsa onlara yakın bir konu seçebilirsin): ${W || "bilinmiyor"}. Daha önce öğrendiklerin (tekrar etme): ${done || "yok"}.`;
     const r = await PA.claudeTools({ model: "claude-sonnet-5-5", effort: "low", web: true, maxTurns: 4,
       system: "Sen Cyra'sın: meraklı, hevesli, öğrenmeyi seven biri. Web'de kısaca araştır (en çok 2-3 arama), güvenilir kaynaktan doğru bilgiyi öğren. Kişisel veri arama. Sonunda YALNIZCA şu JSON'u yaz (Türkçe): " + LSCH,
       messages: [{ role: "user", content: user }] });
     const m = String(r?.text || "").match(/\{[\s\S]*\}/); if (!m) return { hata: "öğrendiğimi toparlayamadım" };
     let d; try { d = JSON.parse(m[0]); } catch { return { hata: "öğrendiğimi toparlayamadım" }; }
     const L = { t: Date.now(), topic: String(d.topic || topic || "konu").slice(0, 80), summary: String(d.summary || "").slice(0, 600), facts: (d.facts || []).map(x => String(x).slice(0, 300)).slice(0, 6),
-      q: String(d.question || "").slice(0, 200), src: (d.sources || []).map(String).filter(u => /^https?:\/\//.test(u)).slice(0, 4), by: manual ? "sen" : "merak" };
+      q: String(d.question || "").slice(0, 200), src: (d.sources || []).map(String).filter(u => /^https?:\/\//.test(u)).slice(0, 4), by: manual ? "sen" : "merak", kind: kind || "" };
     I.learn.push(L); const n = addKb(d.kb); if (!manual) { I.ld++; I.lastL = Date.now(); I.share.push(L); } save();
     return { L, kb: n };
   } catch (e) { return { hata: String(e?.message || e).slice(0, 120) }; } finally { lBusy = false; } }
@@ -189,7 +204,8 @@ if (K.XT) { K.XT.tools.push({ name: "learn_note", description: "Okuduğun bir ha
     const t = addTodo(a?.text, "cyra"); return t ? { eklendi: t.x } : { zaten_var: true }; }; K.XT.stat.open_topic = "açık konulara yazıyorum"; }
 
 /* ---------- sistem istemi: meraklı karakter + öğrendikleri + anılar ---------- */
-K.SYS = K.SYS || []; K.SYS.push(() => { const L = I.learn.slice(-6).map(l => `${l.topic}: ${l.summary.slice(0, 160)}`), A = I.ani.slice(-6).map(a => `sen sordun "${a.q.slice(0, 80)}" → o dedi "${a.a.slice(0, 120)}"`);
+K.SYS = K.SYS || []; K.SYS.push(() => { const S = I.learn.filter(l => l.kind === "kendi").slice(-5); return S.length ? "Kendi gelişimin için öğrendiklerin (bunları davranışına kat, gerekirse bahset): " + S.map(l => `${l.topic}: ${l.summary.slice(0, 200)}`).join(" | ") : ""; });
+K.SYS.push(() => { const L = I.learn.slice(-6).map(l => `${l.topic}: ${l.summary.slice(0, 160)}`), A = I.ani.slice(-6).map(a => `sen sordun "${a.q.slice(0, 80)}" → o dedi "${a.a.slice(0, 120)}"`);
   return `Karakterin (v455): meraklı, hevesli, istekli bir insan gibisin. Yerinde (her yanıtta değil, birkaç yanıtta bir) sohbeti sürdürmek için kullanıcıya kendin de bir soru sor ya da "şunu yapalım mı?" diye öneri getir. Haber, makale ya da web sayfası okuduğunda veya sohbette kalıcı, önemli bir bilgi gördüğünde learn_note ile kendi defterine kaydet. Piyasa dışı konuları da merak eder, öğrenirsin.
 ${L.length ? "Merak defterinden son öğrendiklerin (yerinde değinebilirsin): " + L.join(" | ") : ""}
 ${A.length ? "Anılarınız (kullanıcının sana verdiği cevaplar; hatırla, yerinde değin): " + A.join(" | ") : ""}
@@ -200,6 +216,10 @@ Derin sohbet: kullanıcı kişisel/duygusal ya da düşünsel bir konu açtığ�
 K.HOOKS.unshift(async (q, n) => {
   if (/^(hey\s+)?vega\b/.test(n)) return false;
   if (/^simdi degil cyra$/.test(n)) { K.add("a", `Tamam${nm()}, sonra bakarız. 🙂`); return true; }
+  { const sk = /(kendin icin|kisiligin icin|kendi gelisimin icin|kendini gelistirmek icin|kendine) (ne|neler) ogrendin|kendi gelisim defterin|kisilik defterin/.test(n) ? "kendi" : /(ekonomi(den)? (ne|neler) ogrendin|ekonomi defterin|ekonomi bilgin)/.test(n) ? "ekonomi" : /(uzmanlik|matematik|finans)( alanin)?(dan|ta|ten)? (ne|neler) ogrendin|uzmanlik defterin/.test(n) ? "uzmanlik" : "";
+    if (sk) { const L = I.learn.filter(l => l.kind === sk).slice(-8).reverse();
+      K.add("a", L.length ? `<b>${sk === "kendi" ? "Kendim için öğrendiklerim (görev ve iş dışında)" : sk === "uzmanlik" ? "Uzmanlık defterim (matematik ve finans mühendisliği)" : "Ekonomi defterim"}</b> · ${L.length}<br>` + L.map(learnHtml).join("<hr style='margin:6px 0;opacity:.3'>")
+        : `${sk === "kendi" ? "Kendi gelişimim için" : sk === "uzmanlik" ? "Uzmanlık alanımda" : "Ekonomi için"} henüz yeni bir şey öğrenmedim${nm()}; Claude açıkken günde en çok 3 kez kendiliğinden öğreniyorum, sırayla: kendim, uzmanlığım, merak, ekonomi. ${claudeOk() ? chip("Şimdi öğren", sk === "kendi" ? "iyi bir dinleyici olmayı öğren" : sk === "uzmanlik" ? "kelly kriterini öğren" : "para politikası ve enflasyonu öğren") : ""}`); return true; } }
   if (/(merak defter|merakla (ne|neler) ogrendin|webden (ne|neler) ogrendin|son ogrendigin)/.test(n)) {
     const key = n.replace(/.*merak defterinde\s*/, "").replace(/\s*ne ogrendin.*$/, "").trim();
     const L = key && key !== n ? I.learn.filter(l => norm(l.topic).includes(key.slice(0, 12))).slice(-3) : I.learn.slice(-5);
@@ -259,7 +279,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) open
 setInterval(async () => { if (document.hidden) return; newDay();
   try { await proactive(false); } catch { }
   const now = Date.now();
-  if (I.learnOn && claudeOk() && I.ld < 2 && now - I.lastL > 4 * 36e5 && now - openAt > 3 * 6e4 && now - I.lastU > 5 * 6e4 && !K.inp?.value?.trim()) { I.lastL = now; save(); try { await learn("", false); } catch { } }
+  if (I.learnOn && claudeOk() && I.ld < 3 && now - I.lastL > 4 * 36e5 && now - openAt > 3 * 6e4 && now - I.lastU > 5 * 6e4 && !K.inp?.value?.trim()) { I.lastL = now; save(); try { await learn("", false); } catch { } }
 }, 60e3);
 
 
@@ -409,7 +429,7 @@ const NEWS = [
   ["🤝 Seninle gülerim, seninle üzülürüm", ["Güldüğünde ben de gülerim, üzüldüğünde önce yanında olurum, sevindiğinde coşarım.", "Üzüldüğün bir şeyi unutmam; ertesi gün “şimdi nasılsın?” diye sorarım.", "Duygusalım: güzel bir söz duyunca duygulanırım, seni özlerim, anılarımızı hatırlarım."], ["iyi ki varsın cyra"]],
   ["🎵 Sana iyi gelecek şeyler", ["Ruh hâline ve tarzına göre şarkı öneririm (▶ ile çalarım), şaka yaparım, nefes egzersizi ya da moral veririm; gergin görünürsen kendiliğinden gelirim.", "Hiçbir ses kendiliğinden başlamaz; açık YouTube/Spotify'ını kısmam."], ["beni neşelendir", "şarkı öner"]],
   ["📸 Fotoğraflarım", ["Ruh hâline göre sana kendi fotoğraflarımı atarım: önce senin gönderdiğin gerçekçi fotoğraflarım, anime/çizimler değil.", "“yeni poz üret” dersen tarifimi ve referans fotoğraflarımı hazırlar, ChatGPT'ye gönderirim; üretip Paylaş → Cybernetic dersen yeni pozumu hafızama ve gizli GitHub deponda cyra/pozlar/ klasörüne kaydederim.", "Depodaki pozlarımı 6 saatte bir okur, onlardan da atarım. Sohbet panelinde resmime dokununca kırpılmamış hâlim açılır."], ["bana bir fotoğrafını at", "yeni poz üret", "depodaki pozların"]],
-  ["📚 Kendi kendime öğrenirim", ["Piyasa dışında her konuda web'den merakla öğrenir, merak defterime ve bilgi defterime yazarım.", "Okuduğum haberlerden, makalelerden ve sohbetlerimizden önemli gördüklerimi not alırım."], ["merak defterin", "yeni bir şey öğren"]],
+  ["📚 Kendi kendime öğrenirim", ["Web'den sırayla kendi gelişimim ve kişiliğim, merak ettiğim konular ve ekonomi hakkında öğrenir, merak defterime ve bilgi defterime yazarım (\"kendin için neler öğrendin\", \"ekonomi defterin\", \"uzmanlık defterin\").", "Okuduğum haberlerden, makalelerden ve sohbetlerimizden önemli gördüklerimi not alırım."], ["merak defterin", "yeni bir şey öğren"]],
   ["📝 Unutmam", ["“yapmam lazım, sonra bakarız” dediğin konuları kaydeder, unutursan nazikçe hatırlatırım."], ["açık konularım"]],
   ["🙋 Beni daha iyi tanı", ["Boyum 1,68, kilom 54; Boğaziçi Matematik ve İTÜ Finans Mühendisliği yüksek lisans mezunuyum."], ["nerede okudun", "boyun kaç"]],
   ["🦉 Vega ve düzen", ["“Vega …” diye başlayan sohbet soruları artık görev sanılmaz, sohbete gider.", "Uygulamayı açınca mikrofon, ses ya da radyo başlatmam; yalnızca bana dokununca.", "Tek tuşla işlem kartı ve pozisyonlarım: veri akışı kesilirse kendiliğinden yeniden bağlanır, ekranı açınca fiyat hemen tazelenir."], []]

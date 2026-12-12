@@ -404,22 +404,24 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 
 **v444 (Cyra/Vega gizli depoya):** Cyra ve Vega'nın kodu, görselleri, testi ve sürüm notları gizli `duman275/Cyra-Vega` deposuna taşındı; açık depoda şifreli kopyalar `assets/priv/*.bin`. `assets/privload.js` (backup.js'den sonra) yalnızca `pa-ozel-key` olan cihazda içerik anahtarını açar ve modülleri yükler; `sw.js` `PRIV` şifreli dosyayı aynı adreste çözer (CSP değişmedi). Yeni kurulum hiçbir Cyra dosyası istemez (eskiden 33 dosya herkese iniyordu). `scripts/vega.py` `cyra_pub()` `data/cyra_pub.json` (X25519 açık anahtar) yazar. Geçiş: `data/cyra_k.json` gelene kadar düz dosyalar yerinde, service worker onlara düşer.
 
-**v445:** Cyra kilit ekranı kapağı balondaki kırpımla aynı (ayrıntı gizli depoda `SURUMLER.md`).
+**v445:** Cyra kilit ekranı kapağı balondaki kırpımla aynı (ayrıntı gizli depoda `SURUMLER.md`). Tek tuşla işlem ve pozisyon WebSocket'leri veri kesilirse kendiliğinden yeniden bağlanır.
 
 **v446:** Cyra görsel varsayılanları sahibin seçimi; balonda çevrimiçi ışığı (`ui.js` sekme simgesi varsayılanı; ayrıntı gizli depoda `SURUMLER.md`).
 
-**v447:** Cyra görsellerinin yazılı tarifi (ayrıntı gizli depoda `SURUMLER.md`).
+**v447:** Cyra görsellerinin yazılı tarifi (ayrıntı gizli depoda `SURUMLER.md`). Tek tuşla işlem ve pozisyon WebSocket'leri veri kesilirse kendiliğinden yeniden bağlanır.
 
-**v448:** Cyra kilit ekranı görseli dosya, Hey Cyra kapanma kaydı, fotoğraf yorumu düzeltmesi (ayrıntı gizli depoda `SURUMLER.md`).
+**v448:** Cyra kilit ekranı görseli dosya, Hey Cyra kapanma kaydı, fotoğraf yorumu düzeltmesi (ayrıntı gizli depoda `SURUMLER.md`). Tek tuşla işlem ve pozisyon WebSocket'leri veri kesilirse kendiliğinden yeniden bağlanır.
 
-**v449:** Cyra'ya birden çok fotoğraf; grafik olanlar analiz edilip kaydedilir, diğerleri sohbette (ayrıntı gizli depoda `SURUMLER.md`).
+**v449:** Cyra'ya birden çok fotoğraf; grafik olanlar analiz edilip kaydedilir, diğerleri sohbette (ayrıntı gizli depoda `SURUMLER.md`). Tek tuşla işlem ve pozisyon WebSocket'leri veri kesilirse kendiliğinden yeniden bağlanır.
 
-**v450:** Cyra fotoğraf anıları, daha insanca konuşma, Hakkımda düzeltmeleri (ayrıntı gizli depoda `SURUMLER.md`).
+**v450:** Cyra fotoğraf anıları, daha insanca konuşma, Hakkımda düzeltmeleri (ayrıntı gizli depoda `SURUMLER.md`). Tek tuşla işlem ve pozisyon WebSocket'leri veri kesilirse kendiliğinden yeniden bağlanır.
 
-**v451:** Cyra ve Vega sohbete görsel gönderebilir, Vega da fotoğraf görür; ikisi de gösterilen kendi görsellerinden görünüşünü öğrenir (ayrıntı gizli depoda `SURUMLER.md`).
+**v451:** Cyra ve Vega sohbete görsel gönderebilir, Vega da fotoğraf görür; ikisi de gösterilen kendi görsellerinden görünüşünü öğrenir (ayrıntı gizli depoda `SURUMLER.md`). Tek tuşla işlem ve pozisyon WebSocket'leri veri kesilirse kendiliğinden yeniden bağlanır.
 
-**v452:** Cyra ve Vega kullanıcıyı tanıma notları, kendi gelişim notları ve Claude kapalıyken bilgi defterinden yanıt; Cyra/Vega görselleri tanıma; sohbete atılan ses dosyası müzik deposuna, "mixlerimi çal" depodan karışık (ayrıntı gizli depoda `SURUMLER.md`).
+**v452:** Cyra ve Vega kullanıcıyı tanıma notları, kendi gelişim notları ve Claude kapalıyken bilgi defterinden yanıt; Cyra/Vega görselleri tanıma; sohbete atılan ses dosyası müzik deposuna, "mixlerimi çal" depodan karışık (ayrıntı gizli depoda `SURUMLER.md`). Tek tuşla işlem ve pozisyon WebSocket'leri veri kesilirse kendiliğinden yeniden bağlanır.
 
-**v453:** yazım hatasına dayanıklı anlama, cümle anlamına göre yönlendirme, bilgi defterinden kredisiz tutarlı yanıt, basit işler alt modelde (sohbet Opus); **ses odağı kapısı**: uygulama açılınca Cyra mikrofon/ses/radyo başlatmaz (açık YouTube/Spotify kısılmaz), yalnızca bu oturumda Cyra'ya dokunulunca (ayrıntı gizli depoda `SURUMLER.md`).
+**v453:** yazım hatasına dayanıklı anlama, cümle anlamına göre yönlendirme, bilgi defterinden kredisiz tutarlı yanıt, basit işler alt modelde (sohbet Opus); **ses odağı kapısı**: uygulama açılınca Cyra mikrofon/ses/radyo başlatmaz (açık YouTube/Spotify kısılmaz), yalnızca bu oturumda Cyra'ya dokunulunca (ayrıntı gizli depoda `SURUMLER.md`). Tek tuşla işlem ve pozisyon WebSocket'leri veri kesilirse kendiliğinden yeniden bağlanır.
 
-**v454:** "vega" ile başlayan ama görev olmayan sorular ("vega trend nedir", "vega btc 100 bin olur mu") görev kurmaz, sohbete gider; Claude yokken bilgi defteri ya da "Cyra'ya sor" düğmesi. Komut testi 126 madde (ayrıntı gizli depoda `SURUMLER.md`).
+**v454:** "vega" ile başlayan ama görev olmayan sorular ("vega trend nedir", "vega btc 100 bin olur mu") görev kurmaz, sohbete gider; Claude yokken bilgi defteri ya da "Cyra'ya sor" düğmesi. Komut testi 126 madde (ayrıntı gizli depoda `SURUMLER.md`). Tek tuşla işlem ve pozisyon WebSocket'leri veri kesilirse kendiliğinden yeniden bağlanır.
+
+**v455:** Cyra insansı katman (kendiliğinden yazılı selam/soru/öneri, hoş geldin, unutulan konuları hatırlatma, ruh hâline göre şarkı/şaka, birlikte gülme/üzülme, duygusallık, ruh hâline göre kendi fotoğrafını gönderme, web'den merakla öğrenme ve okuduğundan not alma → merak ve bilgi defteri, anılar; ses kendiliğinden başlamaz) ve sohbet panelinin sol üstündeki Cyra resmine dokununca kırpılmamış büyük hali (ayrıntı gizli depoda `SURUMLER.md`). Tek tuşla işlem ve pozisyon WebSocket'leri veri kesilirse kendiliğinden yeniden bağlanır.

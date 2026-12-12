@@ -134,7 +134,7 @@ function connect() {
     ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "userFills", user: u, aggregateByTime: true } }));
     ws._p = setInterval(() => { try { ws.send('{"method":"ping"}'); } catch { } }, 30000); A.bboSub = new Set(); subBbo(); };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } const d = m.data || {};
-    if (m.channel === "bbo") return onBbo(d); if (m.channel === "pong" || m.channel === "subscriptionResponse") return; if (d.isSnapshot || d.user && d.user.toLowerCase() !== u) return;
+    if (m.channel === "bbo") { A.bboLast = Date.now(); return onBbo(d); } if (m.channel === "pong" || m.channel === "subscriptionResponse") return; if (d.isSnapshot || d.user && d.user.toLowerCase() !== u) return;
     if (m.channel === "userNonFundingLedgerUpdates") for (const x of d.nonFundingLedgerUpdates || []) { const t = x.delta || {}; const amt = +(t.usdc || t.amount || 0);
       const lbl = { deposit: "Yatırma geldi", withdraw: "Çekim gönderildi", accountClassTransfer: "Hesap içi transfer", send: "USDC transferi", internalTransfer: "USDC transferi", subAccountTransfer: "Alt hesap transferi", spotTransfer: "Spot transfer" }[t.type] || t.type;
       note(`${lbl}: ${amt ? PA.usd(Math.abs(amt), 2) : ""}`, "hl-l-" + x.hash); }
@@ -143,6 +143,12 @@ function connect() {
     clearTimeout(A._t); A._t = setTimeout(() => load().then(renderAll), 700); };
   ws.onclose = () => { clearInterval(ws._p); if (A.ws === ws) setTimeout(() => { if (A.ws === ws) connect(); }, 5000); };
 }
+/* v455: ölü bağlantı bekçisi: telefon uykudan dönünce WebSocket "açık görünüp" mesaj getirmeyebiliyor → canlı fiyat donuyordu.
+   Pozisyon coini varken 10 sn bbo gelmezse (ya da sayfaya dönüşte) hemen yeniden bağlanır. */
+A.bboLast = 0;
+const wsStale = () => A.ws && A.ws.readyState === 1 && A.bboSub?.size && A.bboLast && Date.now() - A.bboLast > 10e3;
+setInterval(() => { if (!document.hidden && wsStale()) { A.bboLast = Date.now(); connect(); } }, 2000);
+document.addEventListener("visibilitychange", () => { if (document.hidden || !A.user) return; if (!A.ws || A.ws.readyState > 1 || (A.bboSub?.size && Date.now() - (A.bboLast || 0) > 5e3)) { A.bboLast = Date.now(); connect(); } });
 function note(txt, id) { A.events.unshift({ t: Date.now(), txt }); A.events.length = Math.min(A.events.length, 20); PA.toast?.(txt); PA.notify?.(id, "Hyperliquid", txt, 6); }
 
 /* telefonda pozisyon kartları (tablo yerine); Cüzdanlar terminali de kullanır */

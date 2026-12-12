@@ -29,6 +29,9 @@ function soon() { if (W.t) return; W.t = setTimeout(() => { W.t = null; W.last =
 function wsOn() {
   if (!active() || document.hidden) { if (W.ws && !W.closeT) W.closeT = setTimeout(() => { W.closeT = null; const w = W.ws; W.ws = null; W.coin = null; try { w?.close(); } catch { } }, 60e3); return; }
   clearTimeout(W.closeT); W.closeT = null; const c = Q.cfg.coin;
+  /* v455: telefon uykudan dönünce bağlantı "açık görünüp ölü" kalabiliyor (BTC'de saniyede ~10 mesaj gelir): 8 sn sessizse hemen yeniden bağlan */
+  if (W.ws && W.ws.readyState === 1 && W.coin === c && W.at && Date.now() - W.at > (c.includes(":") ? 30e3 : 8e3)) { const w = W.ws; W.ws = null; W.coin = null; clearInterval(W.ping); W.retry = 2; W.next = 0; try { w.onclose = null; w.close(); } catch { } }
+  if (W.ws && W.ws.readyState === 3) { W.ws = null; W.coin = null; }
   if (W.ws) { if (W.ws.readyState === 1 && W.coin !== c) { if (W.coin) W.ws.send(subMsg(W.coin, false)); W.ws.send(subMsg(c, true)); W.coin = c; } return; }
   if (Date.now() < W.next || typeof WebSocket === "undefined") return;
   const ws = W.ws = new WebSocket("wss://api.hyperliquid.xyz/ws");
@@ -214,7 +217,8 @@ wrap("cuzdan", "qtCuz");
 /* Panel: oranlar satırının (ve pozisyonların) hemen altında */
 const pv = PA.views.panel; PA.views.panel = (...a) => { const r = pv?.(...a); const el = $("#qtPanel"), sd = $("#sdBox");
   if (el && sd && el.nextElementSibling !== sd) sd.before(el); draw(); tick(true); return r; };
-document.addEventListener("visibilitychange", () => wsOn());
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { W.next = 0; W.retry = 2; if (W.at && Date.now() - W.at > 5e3) W.at = 1; tick(true); } else wsOn(); });
 setInterval(() => { wsOn(); tick(); }, 3000);
+setInterval(() => { if (!document.hidden && active()) wsOn(); }, 1000);   /* ölü bağlantı bekçisi */
 PA.quickTrade = { draw, tick, Q };
 })();

@@ -294,6 +294,6 @@ K.HOOKS.unshift(async (q, n) => { if (!(MD.kb || []).length || Date.now() - (K.k
   if (!b) return false; K.add("a", `${esc(b.k.a)}<div class="sub" style="margin-top:4px">Claude şu an kullanılamıyor; bilgi defterimden yanıtladım.</div>`); return true; });
 K.HOOKS.unshift(async (q, n) => { if (!/^(benim |senin )?bilgi defter(im|in|i)( ne| goster| listele)?\??$/.test(n)) return false; const L = (MD.kb || []).slice(-30).reverse();
   K.add("a", L.length ? `📒 <b>Bilgi defterim</b> · ${(MD.kb || []).length}<br><span class="sub">Konuştukça kalıcı bilgileri buraya yazıyorum; Claude olmadığında buradan yanıtlarım.</span>${L.map(k => `<details style="margin:4px 0"><summary data-notc>${esc(k.q)}</summary>${esc(k.a)}</details>`).join("")}` : "Bilgi defterim henüz boş; konuştukça dolacak."); return true; });
-PA.cyraMem = { setArc: a => { ARC = a; saveArc(); }, archive, search, reflect, MD, arc: () => ARC, teach: addTeach, rule: addRule };
+PA.cyraMem = { save: saveMD, setArc: a => { ARC = a; saveArc(); }, archive, search, reflect, MD, arc: () => ARC, teach: addTeach, rule: addRule };
 K.drawSet?.();
 })();

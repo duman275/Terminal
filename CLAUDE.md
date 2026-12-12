@@ -403,3 +403,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v445:** Cyra kilit ekranı kapağı balondaki kırpımla aynı (ayrıntı gizli depoda `SURUMLER.md`).
 
 **v446:** Cyra görsel varsayılanları sahibin seçimi; balonda çevrimiçi ışığı (`ui.js` sekme simgesi varsayılanı; ayrıntı gizli depoda `SURUMLER.md`).
+
+**v447:** Cyra görsellerinin yazılı tarifi (ayrıntı gizli depoda `SURUMLER.md`).

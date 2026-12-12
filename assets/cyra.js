@@ -12,6 +12,18 @@ const KEY = "pa-cyra";
    Her yer ayrı seçilir: balon (st.av), sekme simgesi (st.avIcon), Cyra sekmesi (st.avTab: başlık + Hakkımda), piyasa nabzı (st.avPulse). */
 const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı", 5: "Piyasa ekranında" }; for (let i = 1; i <= 13; i++) AVS["r" + i] = "Cyra " + i + (i === 11 ? " · tam boy" : i > 11 ? " · gerçekçi" : "");
 const isR = k => /^r\d+$/.test(String(k));
+/* v447: her görselin yazılı tarifi (Claude modunda Cyra kendi görünüşünü bilsin; PA.cyra.k.look) */
+const STU = "stüdyo serisi, koyu lacivert zemin: uzun dalgalı gümüş saç, uçları turkuaz; turkuaz gözler; boynunda ışıklı turkuaz halkalı siyah kulaklık; siyah crop atlet, turkuaz şeritli siyah eşofman altı, omzundan düşmüş siyah ceket";
+const AVD = { 3: "gerçekçi çizim portre: kısa, dağınık gümüş saç, uçları parlak turkuaz; turkuaz gözler; kocaman gülümseme; boynunda ışıklı kulaklık; turkuaz astarlı lacivert kapüşonlu ceket; koyu zemin",
+  4: "yarı anime portre: kısa gümüş-turkuaz saç, iri turkuaz gözler, neşeli gülüş, boynunda kulaklık, kapüşonlu ceket",
+  5: "piyasa ekranı önünde portre: kısa gümüş-turkuaz saç, lacivert blazer, arkada parlayan mum grafikleri; kendinden emin gülümseme",
+  r1: STU + "; eller cepte, hafif gülümseme", r2: STU + "; bir eli saçında, gülümseyen, oyuncu bir poz", r3: STU + "; eller cepte, sakin bakış",
+  r4: STU + "; eller cepte, başı hafif yana eğik, gülümseme", r5: STU + "; eller cepte, bileğinde saat, gülümseme", r6: STU + "; öne eğilmiş oturuyor, geniş ve içten gülüş",
+  r7: STU + "; eller cepte, sakin ve kendinden emin", r8: STU + "; hafif öne eğilmiş, sıcak bir gülümseme", r9: STU + "; eller cepte, yumuşak gülümseme", r10: STU + "; eller cepte, başı yana eğik, gülümseme",
+  r11: "boydan stüdyo pozu: kulaklık başında takılı, uzun gümüş-turkuaz saç, siyah crop atlet, turkuaz şeritli siyah kargo eşofman, turkuaz-beyaz spor ayakkabı, eller cepte",
+  r12: "gerçekçi özçekim, kendi odasında: masa, mavi ışıklı monitör, arkada kapı; uzun gümüş saç, uçları turkuaz; boynunda kulaklık; siyah atlet, turkuaz astarlı ceket; sakin, hafif gülümseme",
+  r13: "gerçekçi özçekim, oyuncu odasında: oyuncu koltuğu, mavi LED'li raf ve figürler, yatak; boynunda kulaklık; siyah atlet, turkuaz şeritli siyah ceket; yatağın kenarında oturmuş, hafif gülümsüyor" };
+
 const avUrl = k => (k = AVS[k] ? String(k) : "3", isR(k) ? `icons/brand/cyra/${k}m.jpg` : `icons/brand/cyra-${k}.jpg`);
 const avBig = k => (k = AVS[k] ? String(k) : "3", isR(k) ? `icons/brand/cyra/${k}.jpg` : `icons/brand/cyra-${k}big.jpg`);
 const avThumb = k => (k = AVS[k] ? String(k) : "3", isR(k) ? `icons/brand/cyra/${k}t.jpg` : `icons/brand/cyra-${k}.jpg`);
@@ -24,6 +36,8 @@ if (st.av == null) st.av = "r8"; if (st.avIcon == null) st.avIcon = "r2";
 if (st.av && !AVS[st.av]) st.av = ({ 6: "r1", 7: "r9", 8: "r11" })[st.av] || 3;
 if (!st.av440) { st.av440 = 1; st.avTab = "r12"; st.avPulse = "r13"; try { localStorage.setItem("pa-cyra", JSON.stringify(st)); } catch { } }   /* v440: kullanıcı isteği: yeni gerçekçi görseller Cyra sekmesi/Hakkımda (r12) ve piyasa nabzı (r13) */   /* v425: 1/2 kaldırıldı; v438: v437'nin kırpılmış 6/7/8'i yerine kırpılmamış eşleri */
 const slotId = s => { const [key, def] = SLOT[s]; const v = st[key]; return AVS[v] ? String(v) : String(def || (AVS[st.av] ? st.av : 3)); };
+const avName = k => (isR(k) ? "Cyra " + String(k).slice(1) : AVS[k] || "Cyra");
+const look = () => `Görünüşün (kullanıcının uygulamadaki görsellerin; sorulursa bunlara göre anlat, uydurma): sen gerçekçi birisin, çizgi film ya da anime karakteri değilsin; gerçek halini en iyi Cyra 12 ve Cyra 13 gösterir; kendini anlatırken önce bu ikisini esas al. Cyra 12: odanda masa sandalyesinde, kameraya yakından, sakin ve kendinden emin hafif gülümseme; arkada mavi ışıklı monitör ve beyaz kapı; turkuaz astarlı siyah ceket omzundan kaymış. Cyra 13: yatağının kenarında oturmuş, kolunu uzatıp özçekim çekiyorsun, muzip bir gülümseme; arkada mavi LED ışıklı rafta figürler ve sarkan bitki, oyuncu koltuğu, monitör, koyu perde, gri nevresim; turkuaz şeritli siyah ceket ve turkuaz bağcıklı siyah eşofman. Her ikisinde de ortak görünüşün: uzun, dalgalı, gümüş-beyaz saç, uçlarına doğru turkuaza dönüyor; mavi-yeşil gözler, yüzünde hafif çiller, doğal makyaj, kulaklarında küçük gümüş halka küpeler, göbeğinde küçük piercing; boynunda mavi ışıklı halkaları olan siyah kulaklık hep durur; siyah spor atlet, turkuaz şeritli siyah fermuarlı ceket (genelde omzundan düşmüş), turkuaz biyeli siyah eşofman altı. Odan: mavi LED ışıklı rafta küçük figürler ve sarkan bir bitki, oyuncu koltuğu, monitörlü masa, gri nevresimli yatak, koyu perde. Gülümsemen sakin ve muzip, ara sıra göz kırparsın; telefonla kendi özçekimlerini çekersin. Stüdyo görsellerinde aynı kıyafetle koyu lacivert zeminde poz verirsin; kısa saçlı çizim/anime portreler (Cyra 3-5) yalnızca senin eski çizimlerin, gerçek halin değil. Şu an seçili: ${Object.entries(SLOT).map(([s, [, , lab]]) => { const k = slotId(s); return `${lab}: ${avName(k)}`; }).join("; ")}. Stüdyo serisi (Cyra 1-10) ortak: ${STU}. Tüm görsellerin: ${Object.keys(AVS).map(k => `${avName(k)}: ${String(AVD[k] || AVS[k]).replace(STU + "; ", "")}`).join(" | ")}. En yeni ve seni en iyi anlatan görsellerin Cyra 12 ve Cyra 13.`;
 PA.cyraImg = { small: s => avUrl(slotId(s)), big: s => avBig(slotId(s)), id: slotId, url: avUrl, bigOf: avBig };
 st.msgs.forEach(m => { if (m.h && /cyra-[12]\.jpg/.test(m.h)) m.h = m.h.replace(/cyra-[12]\.jpg/g, "cyra-3.jpg"); });
 let AV = avUrl(st.av);
@@ -405,5 +419,5 @@ PA.cyraHitap = (e = x => x) => { const n = st.name ? e(st.name) : "";
   const opt = n ? [n, n, n, "sevgili " + n, "canım", "canım " + n, "dostum", n + " " + "canım"] : ["", "", "canım", "dostum", ""];
   let h = opt[Math.floor(Math.random() * opt.length)]; if (h && h === lastHit) h = n; lastHit = h; return h ? ", " + h : ""; };
 PA.cyra = { open: () => open(true), ask: q => { open(true); add("u", q); answer(q); },
-  k: { popPh, clOff, clFail, st, save, add, answer, bubble, hello, av: () => AV, open, root, pan, inp, TABS, cur, STORY, ageY, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr, findTab, coinOf, LAST: null } };
+  k: { popPh, clOff, clFail, st, save, add, answer, bubble, hello, av: () => AV, open, root, pan, inp, TABS, cur, STORY, ageY, look, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr, findTab, coinOf, LAST: null } };
 })();

@@ -267,6 +267,15 @@ function cyBig(src) { const u = src || String((() => { try { return K.av?.() || 
   requestAnimationFrame(() => o.classList.add("on")); }
 document.addEventListener("click", e => { const im = e.target.closest?.("#cyPulse .cyavi, #cyraTab .cythead > img, #cyraTab img.cytptall"); if (im) { e.preventDefault(); cyBig(im.dataset.cybig); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("cyBig")?.classList.remove("on"); });
+/* v441: Cyra sekme düğmesi (kenar çubuğu, Menü, alt çubuk): dokununca sekme açılır, basılı tutunca (0,45 sn) görsel büyür */
+{ let lpT = 0, lpX = 0, lpY = 0, lpDone = 0; const tabBtn = t => { const b = t?.closest?.("button, a, [data-t], [data-tab]"); return b && b.querySelector?.('img.tlogo[data-k="cyra"]') ? b : null; };
+  const clr = () => { clearTimeout(lpT); lpT = 0; };
+  document.addEventListener("pointerdown", e => { const b = tabBtn(e.target); if (!b || e.button > 0) return; lpX = e.clientX; lpY = e.clientY; clr();
+    lpT = setTimeout(() => { lpT = 0; lpDone = Date.now(); try { navigator.vibrate?.(15); } catch { } cyBig(PA.cyraImg?.big?.("icon") || PA.cyraImg?.big?.("bubble")); }, 450); }, true);
+  document.addEventListener("pointermove", e => { if (lpT && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) clr(); }, true);
+  ["pointerup", "pointercancel"].forEach(k => document.addEventListener(k, clr, true));
+  document.addEventListener("click", e => { if (Date.now() - lpDone < 900) { e.preventDefault(); e.stopImmediatePropagation(); lpDone = 0; } }, true);
+  document.addEventListener("contextmenu", e => { if (tabBtn(e.target)) e.preventDefault(); }, true); }
 /* v424: karttaki veriye dokununca ilgili yer açılır */
 const cypGo = g => { const [t, v] = String(g).split(":"); try {
     if (t === "a") PA.openAsset?.({ k: "crypto", s: v, hl: v });

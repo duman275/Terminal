@@ -189,11 +189,15 @@ function chat(n) {
   if (w("piyasa nasil|piyasalar nasil|durum ne|ortalik nasil|bugun piyasa")) { const I = PA.M?.intel; return `Kısaca${nmc()}: ${I?.stance?.label ? "günlük analizdeki görüş " + esc(String(I.stance.label).replace(/[.\s]+$/, "")) + "." : "günlük analiz henüz yok."}${mood()} Tam özet için <i>brifing</i> de.`; }
   return null;
 }
+const ASRFIX = [[/^kafa(na|ya|yi|yu|nin)?( gore| ve)?( radyo\w*)? (ac|acar misin|acsana|cal|calar misin|calsana|dinlet|baslat)( bakalim| lutfen)?$/, "kafa radyoyu aç"], [/^(kafa ?radyo|kafa radyosu)$/, "kafa radyoyu aç"]];
 async function answer(q, local) {
   let n = norm(q);
   /* "Cyra, …" / "hey Cyra …" diye seslenince adı at (Cyra kim, Cyra ayarları hariç) */
-  const cz = n.match(/^(?:hey |selam )?cyra(?:\s*[:,]?\s+|$)(.*)$/);
-  if (cz && cz[1] && !/^(kim|kimsin|nedir|ayar|gorunum|balon|sekme|(ve|ile|&) vega)/.test(cz[1])) { n = cz[1]; q = q.replace(/^\s*(?:hey |selam )?cyra\s*[:,]?\s*/i, ""); }
+  /* v435: sesli komutta adın yanlış yazıya dökülmesi (Sahra, Sayra, Seyra, Ceyra, Kyra…) da hitap sayılır */
+  const cz = n.match(/^(?:hey |selam )?(?:cyra|sayra|sahra|seyra|saira|ceyra|kyra|zeyra|cayra|sayira)(?:\s*[:,]?\s+|$)(.*)$/);
+  if (cz && cz[1] && !/^(kim|kimsin|nedir|ayar|gorunum|balon|sekme|(ve|ile|&) vega)/.test(cz[1])) { n = cz[1]; q = q.replace(/^\s*(?:hey |selam )?(?:cyra|sayra|sahra|seyra|saira|ceyra|kyra|zeyra|cayra|sayıra|sayira)\s*[:,]?\s*/i, ""); }
+  /* v435: sık yazıya dökme hataları (Claude'a gidip boşuna harcama yapmasın) */
+  for (const [re, to] of ASRFIX) if (re.test(n)) { n = norm(to); q = to; break; }
   if (!n) return;
   if (/claude/.test(n) && /(kredi|limit|sinir|ne zaman|kacta|acilacak|gelecek|dolu|bitti)/.test(n)) { const at = st.clBack || 0;
     return add("a", at > Date.now() ? `Son aldığım yanıta göre Anthropic Claude erişimini <b>${clBackTxt(at)}</b> açacak${nmc()}, yani ${clLeft(at)}. Anthropic bu saati UTC gece yarısı (00:00 UTC) olarak verir; bu da Türkiye saatiyle 03:00 demek. O saatte kendiliğinden Claude'a dönerim.`

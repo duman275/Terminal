@@ -153,6 +153,26 @@ function autoArch() { if (V.autoArch === false) return; const now = Date.now(); 
 /* eski biten işler: özeti hafızaya yazılmamışsa yaz ve işaretle (memSave aynısı varsa yazmaz) */
 setTimeout(() => { try { let ch = 0; for (const j of V.jobs) if (j.s === "done" && j.res && !j.mem) { const kisa = (j.res.match(/Kısaca:\s*(.+)/i) || [])[1] || j.res.split(/\n|\. /)[0]; G.memSave?.(`[web kaynaklı iş sonucu] İş: ${j.q.slice(0, 120)} → ${String(kisa).slice(0, 300)}`, "Vega"); j.mem = 1; ch = 1; } if (ch) save(); autoArch(); } catch { } }, 6e3);
 setInterval(autoArch, 30 * 6e4);
+/* v435: Cyra Vega'nın iş listesini denetler ve gerektiğinde emri verir (30 dk'da bir, uygulama açıkken; sen yazarken/Cyra düşünürken beklemez ama ekrana yalnızca bir şey yaptıysa yazar):
+   1) aynı iş birden çok kez bitmişse eskilerini arşive kaldırtır, 2) bitmiş iş 6'yı geçtiyse 2 saatten eski bitenleri kaldırtır (sen 24 sa otomatik arşivi kapattıysan dokunmaz),
+   3) 30 dk'dan uzun "sürüyor"da takılan işi yeniden sıraya aldırır, 4) hata veren işi (bir kez) yeniden denetir. Süren/bekleyen işe ve görevlere dokunmaz. */
+function cyraCheck(manual) { const now = Date.now(), out = [];
+  const done = V.jobs.filter(j => j.s === "done" && j.mem), seen = new Map(), dup = [];
+  done.slice().sort((a, b) => (b.end || b.at) - (a.end || a.at)).forEach(j => { const k = jn(j.q); if (seen.has(k)) dup.push(j); else seen.set(k, j); });
+  if (dup.length) { dup.forEach(j => { j.s = "arch"; j.archAt = now; }); out.push([`Vega, aynı işin ${dup.length} eski kopyasını listeden kaldır.`, `Başüstüne, ${dup.length} kopyayı arşive aldım; en yenisi listede.`]); }
+  if (V.autoArch !== false) { const old = V.jobs.filter(j => j.s === "done" && j.mem && now - (j.end || j.at || 0) > 2 * 36e5);
+    if (V.jobs.filter(j => j.s === "done").length > 6 && old.length) { old.forEach(j => { j.s = "arch"; j.archAt = now; }); out.push([`Vega, listen kalabalık; 2 saatten eski ${old.length} biten işi arşive kaldır.`, `Emredersin, kaldırdım. Sonuçları hafıza depomda.`]); } }
+  const stuck = V.jobs.filter(j => j.s === "run" && !jbusy && now - (j.st || j.at || 0) > 30 * 6e4);
+  if (stuck.length) { stuck.forEach(j => { j.s = "wait"; }); out.push([`Vega, ${stuck.length} iş takılmış görünüyor; yeniden sıraya al.`, `Tamam, yeniden başlatıyorum.`]); }
+  const errs = V.jobs.filter(j => j.s === "err" && !j.retry && now - (j.at || 0) < 2 * 864e5 && !K.overB?.());
+  if (errs.length) { errs.forEach(j => { j.s = "wait"; j.retry = 1; }); out.push([`Vega, hata veren ${errs.length} işi bir kez daha dene.`, `Başüstüne, yeniden deniyorum.`]); }
+  V.ccAt = now; save(); if (stuck.length || errs.length) setTimeout(runJobs, 1500);
+  if (out.length) K.add("a", out.map(([c, v]) => `<div><b>Cyra:</b> ${esc(c)}</div>${VA(esc(v), "Cyra'nın emri")}`).join("") + `<div class="sub" style="margin-top:2px">İş listesini Cyra denetler, süren işlere ve görevlere dokunmaz. ${K.act("İşlerim", "cq:vega işlerin")}</div>`);
+  else if (manual) K.add("a", `Vega'nın iş listesine baktım${K.nm ? K.nm() : ""}: kopya, takılan ya da hata veren iş yok; ${actJobs().length} iş listede, ${V.jobs.filter(j => j.s === "done").length} tanesi bitmiş. Bir emir vermeme gerek kalmadı.`);
+  return out.length; }
+setTimeout(() => { try { cyraCheck(); } catch { } }, 9e4); setInterval(() => { try { if (!document.hidden && !PA.cyraGrow?.fg?.()) cyraCheck(); } catch { } }, 30 * 6e4);
+K.HOOKS.unshift(async (q, n) => { if (!/(vega(yi|nin)? (is|islerini|is listesini) (kontrol|denetle)|vega(yi)? (kontrol et|denetle)|isleri denetle|is listesini (kontrol|denetle))/.test(n)) return false; cyraCheck(true); return true; });
+if (K.SYS) K.SYS.push(() => `Vega'nın iş listesini sen (Cyra) denetlersin: kopya biten işleri, kalabalığı, takılan ve hata veren işleri 30 dakikada bir kendin düzeltirsin; kullanıcı biten işleri temizlemeni isterse vega_jobs_clear kullan (görevler için değil). Listede şu an ${actJobs().length} iş, ${V.jobs.filter(j => j.s === "done").length} bitmiş.`);
 document.addEventListener("change", e => { const c = e.target.closest?.("[data-vgarch]"); if (!c) return; V.autoArch = !!c.checked; save(); if (c.checked) autoArch(); });
 K.EXTRA.push(() => `<label class="cyrow"><input type="checkbox" data-vgarch${V.autoArch !== false ? " checked" : ""}> Vega'nın biten işlerini 24 saat sonra kendiliğinden arşivle <span class="sub">(listeden kalkar, sonuçları hafızada kalır)</span></label>`);
 
@@ -404,5 +424,5 @@ K.HOOKS.unshift(async (q, n) => { if (!/\bvega/.test(n) || !/kendi (kendine )?(g
   const L = selfLive(); K.add("a", VA(L.length ? `Kendi kurduğum ${L.length} görev:<br>${L.map(t => `• ${esc(G.desc(t))} <span class="sub">— ${esc(t.why || "")}</span>`).join("<br>")}` : `Şu an kendi kurduğum görev yok${V.selfOff ? " (kendi görev kurmam kapalı)" : ""}.`, "kendi görevlerim")); return true; });
 if (K.XT) { K.XT.tools.push({ name: "vega_self_tasks", description: "Vega'nın kendi inisiyatifiyle kurduğu izleme görevlerini listeler; run=true ise Vega şimdi yeniden bakıp gerekirse yeni görev kurar.", input_schema: { type: "object", properties: { run: { type: "boolean" } } } });
   K.XT.run.vega_self_tasks = async a => { const m = a.run ? await selfTasks(true) : []; return { yeni: m.map(t => G.desc(t)), hepsi: selfLive().map(t => ({ gorev: G.desc(t), neden: t.why })), kapali: !!V.selfOff }; }; K.XT.stat.vega_self_tasks = "Vega'nın kendi görevlerine bakıyorum"; }
-Object.assign(PA.cyraVega, { clearJobs, actJobs, agenda, record, maint, maintReport, karne, agentTalk, addJob, runJobs, jobsHtml, vhist, selfTasks });
+Object.assign(PA.cyraVega, { cyraCheck, clearJobs, actJobs, agenda, record, maint, maintReport, karne, agentTalk, addJob, runJobs, jobsHtml, vhist, selfTasks });
 })();

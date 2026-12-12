@@ -175,6 +175,7 @@ async function ask(q) {
 }
 
 /* ---------- kanca: önce anında yerel işler (karşılaştır, puan, hafıza), sonra her şey Claude'a ---------- */
+K.ACTS.clask = v => { K.add("u", "claude " + v); K.clFwd = 1; Promise.resolve(K.answer(v)).finally(() => { K.clFwd = 0; }); };
 K.HOOKS.push(async (q, n, local) => {
   if (/^(ne hatirliyorsun|neleri hatirliyorsun|hafizan|hafizanda ne var|beni taniyor musun|hakkimda ne biliyorsun)/.test(n)) { K.add("a", st.mem.length ? `Hafızamda şunlar var${nm()}:<br>${st.mem.map(m => "• " + esc(m.t)).join("<br>")}<br><span class="sub">Silmek için “şunu unut: …” de ya da Ayarlar → Cyra → Hafıza.</span>` : `Hafızam henüz boş${nm()}. “Şunu hatırla: …” dersen kalıcı olarak aklımda tutarım.`); return true; }
   { const m = q.match(/^\s*(?:şunu |bunu |sunu )?(?:hat[ıi]rla|unutma|akl[ıi]nda tut|not al)\s*(?:ki)?\s*[:,]?\s+(.{3,})$/i); if (m && !/\?\s*$/.test(q)) { memAdd(m[1]); K.add("a", `Aklıma yazdım${nm()}: “${esc(m[1].trim())}”. Bundan sonra hatırlayacağım.`); return true; } }
@@ -183,6 +184,12 @@ K.HOOKS.push(async (q, n, local) => {
   { const m = n.match(/^(.{2,30}?)(?:'?(?:ten|tan|den|dan|te|ta|de|da))?\s+(?:bugun |bu hafta |az once |simdi )?([\d.,]+)\s*puan(?:\s+daha)?\s+(kazandim|aldim|geldi|topladim|ekle|ekler misin|yazildi|verdiler)$/);
     if (m) { const amt = PA.parseNum ? PA.parseNum(m[2]) : +m[2].replace(",", "."); const r = setPoints(m[1], amt, "add"); if (r.tamam) { K.add("a", `Tebrikler! ` + ptsMsg(r)); return true; } } }
   if (local || !st.agent || !PA.claudeReady?.()) return false;
+  /* v435: kısa komut ("… aç/çal/kapat/göster") yerelde anlaşılmadıysa Claude'a gitmeden önce tahmin sun (≈0,1–0,3 $ boşa gitmesin); "claude …" ile başlayan ya da ✦ Claude modu açıkken doğrudan Claude */
+  if (!st.cl && !/^claude/.test(n) && !K.clFwd && n.split(/\s+/).length <= 5 && /(^|\s)(ac|acar misin|acsana|cal|calsana|kapat|goster|oynat|baslat|dinlet|getir)$/.test(n) && K.SUGGEST) {
+    const ws = n.split(/\s+/), ed = (a, b) => { const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
+    const rad = (st.rfav || []).filter(f => { const w0 = K.norm(f.t).split(/\s+/)[0]; return w0.length >= 3 && ws.some(w => w.length >= 3 && (w.startsWith(w0) || ed(w.slice(0, w0.length + 1), w0) <= 1)); }).slice(0, 2).map(f => K.act("📻 " + f.t, "cq:" + f.t + " radyosunu aç")).join(" ");
+    const sg = (await K.SUGGEST(q, n).catch(() => "")) || "", any = rad || sg;
+    K.add("a", `“${esc(q.slice(0, 80))}” komutunu tam anlayamadım${nm()}.${any ? " Şunlardan biri mi?" : ""}<div style="margin-top:4px">${rad} ${sg} ${K.act("✦ Claude'a sor", "clask:" + q.slice(0, 300))}</div><div class="sub" style="margin-top:2px">Kısa komutları önce kendim çözmeye çalışırım; Claude'u yalnızca sen istersen çağırırım.</div>`); return true; }
   if (K.overB()) { if (!st.obTold || st.obTold !== spend().m) { st.obTold = spend().m; K.save(); K.add("a", `<span class="sub">Bu ayın Cyra Claude sınırı (${st.budget} $) doldu${nm()}; ay sonuna kadar kendi bildiklerimle yanıtlıyorum. Ayarlar → Cyra → "Harcama"dan değiştirebilirsin.</span>`); } return false; }
   if (K.clOff?.()) return false;
   await ask(q); return true;

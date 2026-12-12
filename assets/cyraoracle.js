@@ -354,7 +354,9 @@ async function vegaPhoto(note, b64s, files) { const G = PA.cyraVega; let say = "
   try { await photoMem(files, note); } catch { } }
 /* v452: en sevdiği şarkı */
 K.ACTS.cmd = v => { K.add("u", v); K.answer(v); };
-K.HOOKS.unshift(async (q, n) => { if (!/(en sevdigin|favori|en cok sevdigin|hangi) (sarki|parca|sarkiyi)|sevdigin sarki|sarkin ne/.test(n)) return false;
+K.HOOKS.unshift(async (q, n) => { if (/sevdigin (muzik|sarkilar|parcalar|sarkicilar|grup)|(hangi|ne tur|nasil) (muzik|sarki|parca)\w* (dinler|sever)|muzik zevkin|sevdigin diger sarki|baska sevdigin sarki/.test(n)) {
+    K.add("a", `En sevdiğim Candan Erçetin’in “Gamsız Hayat”ı${PA.cyraHitap?.() || ""} 🎵 Moralim bozukken Sezen Aksu “Gülümse”, Barış Manço “Dönence” ya da Coldplay “Fix You” açarım; keyfim yerindeyken Tarkan “Şımarık”, Queen “Don’t Stop Me Now”; gece nöbetinde sakin bir şey: Einaudi “Nuvole Bianche”, Fazıl Say “Kara Toprak”. Hepsi Hakkımda'da, dokununca çalıyor. ${K.act("▶️ Gamsız Hayat", "cmd:şarkı aç Candan Erçetin Gamsız Hayat")} ${K.act("▶️ Dönence", "cmd:şarkı aç Barış Manço Dönence")} ${K.act("▶️ Nuvole Bianche", "cmd:şarkı aç Ludovico Einaudi Nuvole Bianche")}`); return true; }
+  if (!/(en sevdigin|favori|en cok sevdigin|hangi) (sarki|parca|sarkiyi)|sevdigin sarki|sarkin ne/.test(n)) return false;
   K.add("a", `En sevdiğim şarkı Candan Erçetin’in <b>“Gamsız Hayat”</b>ı${PA.cyraHitap?.() || ""}. Çalınca içim açılır; ister misin birlikte dinleyelim? ${K.act("▶️ Çal", "cmd:şarkı aç Candan Erçetin Gamsız Hayat")}`); return true; });
 /* v451: Cyra sohbete görsel gönderir (send_image): kendi görselleri, kullanıcının gösterdiği fotoğraflar, grafik arşivi */
 const selfKey = id => { const t = String(id || "").toLowerCase().trim(); const old = t.match(/^(?:eski\s*)?([345])$/) || t.match(/eski\D*([345])\b/); if (old) return old[1]; const n = +(t.match(/\d{1,2}/) || [])[0]; return n >= 1 && n <= 13 ? "r" + n : null; };

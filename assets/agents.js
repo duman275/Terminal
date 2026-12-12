@@ -239,7 +239,8 @@ PA.claudeTools = async ({ system, messages, tools = [], run, std = [], web, effo
 PA.usage = (() => { try { return JSON.parse(localStorage.getItem("portfoy-asistani-usage")) || { usd: 0, calls: 0, month: "" }; } catch { return { usd: 0, calls: 0, month: "" }; } })();
 PA.addUsage = (u, md) => {
   if (!u) return; const m = new Date().toISOString().slice(0, 7); if (PA.usage.month !== m) PA.usage = { usd: 0, calls: 0, month: m };
-  const usd = ((u.input_tokens || 0) * md.inp + (u.cache_creation_input_tokens || 0) * md.cw + (u.cache_read_input_tokens || 0) * md.cr + (u.output_tokens || 0) * md.out) / 1e6
+  const h1 = u.cache_creation?.ephemeral_1h_input_tokens || 0;   /* 1 saatlik önbellek yazımı taban fiyatın 2 katı */
+  const usd = ((u.input_tokens || 0) * md.inp + Math.max(0, (u.cache_creation_input_tokens || 0) - h1) * md.cw + h1 * md.inp * 2 + (u.cache_read_input_tokens || 0) * md.cr + (u.output_tokens || 0) * md.out) / 1e6
     + (u.server_tool_use?.web_search_requests || 0) * 0.01;
   PA.usage.usd += usd; PA.usage.calls++; PA.runCost = (PA.runCost || 0) + usd;
   try { localStorage.setItem("portfoy-asistani-usage", JSON.stringify(PA.usage)); } catch { }

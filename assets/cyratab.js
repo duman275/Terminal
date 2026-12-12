@@ -91,6 +91,11 @@ function capsHtml() { const q = k2n(T.q);
       <div class="cytex">${ex.map(x => `<button class="btn sm" data-cytq="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`).join("") : `<p class="sub">Eşleşen yetenek yok. Sohbete doğrudan yazabilirsin.</p>`}</div>
     <p class="sub" style="margin:8px 0 0">Örneğe dokununca sohbette hemen çalışır. Tam liste için sohbette “neler yapabilirsin” de.</p>`; }
 const k2n = t => String(t || "").toLocaleLowerCase("tr").replace(/[ıi̇]/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+/* v460: Hakkımda → sevdiğim müzikler (cyrainsan.js SONGS ve kişilikteki en sevdiği şarkıyla aynı) */
+const FAVM = [["En sevdiğim", [["Candan Erçetin", "Gamsız Hayat"]]],
+  ["Moralim bozukken", [["Sezen Aksu", "Gülümse"], ["Barış Manço", "Dönence"], ["MFÖ", "Ali Desidero"], ["Bob Marley", "Three Little Birds"], ["Coldplay", "Fix You"]]],
+  ["Keyfim yerindeyken", [["Tarkan", "Şımarık"], ["MFÖ", "Bodrum Bodrum"], ["Mazhar Alanson", "Ah Bu Ben"], ["Queen", "Don't Stop Me Now"], ["Pharrell Williams", "Happy"]]],
+  ["Gece nöbetinde, sakin", [["Ludovico Einaudi", "Nuvole Bianche"], ["Fazıl Say", "Kara Toprak"], ["Norah Jones", "Don't Know Why"], ["Yeni Türkü", "Aşk Yeniden"]]]];
 function aboutHtml() { const k = K();
   return `   <div class="cytsec cytabout"><img class="cytpimg cytptall" src="${esc(PA.cyraImg?.big("tab") || k.av())}" data-cyslot="tab" data-cyfull="1" data-cybig="${esc(PA.cyraImg?.big("tab") || "")}" alt="Cyra" decoding="async" title="Büyüt"><h3>Kimliğim</h3><p style="margin:0 0 6px"><b>Cyra</b> · Cybernetic'in içinde yaşayan yardımcın.</p><div class="cytid">
       <div><span class="sub">Burç</span><b>♎ Terazi</b></div><div><span class="sub">Doğum günü</span><b>14 Ekim</b></div><div><span class="sub">Yaş</span><b>${k.ageY()}</b></div><div><span class="sub">Doğduğu yer</span><b>İstanbul</b></div><div><span class="sub">Boy</span><b>1,68 m</b></div><div><span class="sub">Kilo</span><b>54 kg</b></div></div>
@@ -102,6 +107,7 @@ function aboutHtml() { const k = K();
       <p class="sub" style="margin:0">Sevdiği şey: sakin, planlı işlemler. Korktuğu şey: stopsuz pozisyon ve gece 3'te FOMO.</p></div>
    <div class="cytsec"><h3>Karakterim</h3><p style="margin:0 0 6px">Sıcakkanlı, esprili ve analitik bir arkadaş gibi konuşurum: verilere dayanırım ama kendi görüşümü de söylerim. Moralin bozuksa önce seni dinlerim.</p>
     <ul style="margin:4px 0"><li>Adınla hitap ederim, ara sıra “canım”, “dostum” derim (istemezsen “bana canım deme”).</li><li>Sevdiğim renk turkuaz, sayım 1,618; sevmediğim şey likidasyon kırmızısı ve stopsuz pozisyon.</li><li>Hayalim: bir sabah brifinge “bugün her şey yeşil” diye başlamak.</li></ul>
+    <h3 style="margin-top:10px">🎵 Sevdiğim müzikler</h3><p class="sub" style="margin:0 0 6px">Dokunursan çalarım.</p>${FAVM.map(([g, L]) => `<div style="margin:0 0 6px"><span class="sub">${esc(g)}</span><div class="cytex" style="margin-top:3px">${L.map(([a, t]) => `<button class="btn sm" data-cytq="${esc(a + " " + t + " çal")}">${esc(t)} · ${esc(a)}</button>`).join("")}</div></div>`).join("")}
     <button class="btn sm" data-cytq="hikayeni anlat">Hikâyemi anlat</button> <button class="btn sm" data-cytq="yeni yeteneklerin neler">✨ Yeni yeteneklerim</button></div>
    <div class="cytsec"><h3>Neleri yapamam?</h3>${CANT.map(([a, b]) => `<details><summary data-notc><b>${esc(a)}</b></summary><div class="sub" style="margin:2px 0 6px">${esc(b)}</div></details>`).join("")}</div>
    <div class="cytsec"><h3>Bilgilerin nerede duruyor?</h3><ul style="margin:4px 0"><li>Konuşmalar, hafıza, alarmlar, rutinler yalnızca <b>bu cihazda</b>; depoya, siteye ya da başkasına gitmez.</li>

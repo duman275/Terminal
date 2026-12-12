@@ -433,3 +433,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v458:** Cyra'ya boy/kilo/eğitim bilgisi ve "yeni yeteneklerin neler" anlatımı (ayrıntı gizli depoda `SURUMLER.md`).
 
 **v459:** Cyra sekmesi → Diğer → Hakkımda: kimlik kutusunda boy (1,68 m) ve kilo (54 kg), altında eğitim satırı; "Hikâyemi anlat"ın yanında "✨ Yeni yeteneklerim" düğmesi (ayrıntı gizli depoda `SURUMLER.md`).
+
+**v460 (Cyra maliyeti, kalite aynı):** ölçüm: bir Cyra yanıtı ~27 bin token gönderiyordu (araçlar 33 bin harf, kişilik 13 bin, değişen bağlam 21 bin, geçmiş ~18 bin); değişen bağlam sistem isteminde olduğu için geçmiş hiç önbellekten okunmuyordu, araç+kişilik önbelleği 5 dk'da düşüyordu (ort. ~0,18 $/yanıt). Artık: sistem istemi yalnızca sabit kısım, 1 saatlik önbellek (`ttl:"1h"`); değişen bağlam TAM hâliyle o anki sorunun başında; geçmiş penceresi kaymaz (sabit başlangıç, 40–64 mesaj) ve sonuna önbellek işareti → önceki konuşma 1/20 fiyatına okunur. Model, düşünme seviyesi ve bağlam içeriği değişmedi. `agents.js` `PA.addUsage` 1 saatlik önbellek yazımını 2× fiyatla sayar. Hakkımda'da "Sevdiğim müzikler" (dokununca çalar). Ayrıntı gizli depoda `SURUMLER.md`.

@@ -76,6 +76,18 @@ K.HOOKS.unshift(async (q, n) => {
 if (K.XT) { K.XT.tools.push({ name: "tab_watch", description: "Uygulama sekmelerinin verisindeki son önemli değişiklikler (korku endeksi, MVRV, BTC hakimiyeti, stabil hakimiyeti, opsiyon put/call ve gamma, açık pozisyon, fonlama, likidasyon, balina long oranı, borsa rezervi, HYPE geri alımı, yeni bülten, radar, ısınan gündem). run=true şimdi kontrol eder.", input_schema: { type: "object", properties: { run: { type: "boolean" } } } });
   K.XT.run.tab_watch = async a => { if (a?.run) await run(true); return { son_kontrol: W.at, olaylar: W.ev.slice(0, 15).map(e => ({ sekme: e.tab, ne: e.txt, zaman: e.t })) }; }; K.XT.stat.tab_watch = "Sekmeleri kontrol ediyorum"; }
 K.SYS = K.SYS || []; K.SYS.push(() => W.ev.length ? "SEKME NÖBETİ (Vega uygulama verisini 20 dk'da bir kontrol eder; son değişiklikler): " + W.ev.slice(0, 6).map(e => `${e.tab}: ${e.txt}`).join(" | ") + ". Uygun yerde bunları yorumuna kat." : "");
+/* ---- 7/24 hazır (v418, kullanıcı isteği): tüm nöbetler bir kez açılır; mikrofon ("Hey Cyra") ve "uyanık tut" sesi
+   telefondaki müziği durdurduğu için kendiliğinden açılmaz, istenirse "uyanık tut" ile açılır. ---- */
+function allOn() { const V = G?.V, O = st.orc, Fk = PA.cyraFikir?.F, D = PA.cyraDuo?.D;
+  st.nobet = true; st.bg = true; st.agenda = true; st.mornOn = true; st.wkOn = true; st.eveOn = true; W.on = true;
+  if (V) V.selfOff = false; if (O) { O.sigNtf = true; O.fundNtf = true; } if (Fk?.ini) Fk.ini.on = true; if (D) D.auto = true; K.save(); }
+function s247() { const V = G?.V, O = st.orc, Fk = PA.cyraFikir?.F, D = PA.cyraDuo?.D, ok = b => b ? "✅" : "⛔";
+  const L = [["Nöbet (fiyat ve önemli haber, dakikada bir)", st.nobet !== false], ["Arka planda da çalışma", st.bg !== false], ["Sekme nöbeti (20 dk)", W.on], ["Vega görevleri (dakikada bir)", true], ["Vega'nın kendi görevleri", V && !V.selfOff], ["Gündeme göre ek görevler", st.agenda !== false], ["Cyra'nın inisiyatifi (Vega'ya görev, sohbet)", Fk?.ini?.on !== false], ["Görüş defteri (30 dk)", true], ["Cyra–Vega otomatik sohbet", D?.auto !== false], ["Sinyal bildirimi", O?.sigNtf !== false], ["Yatırım turu bildirimi", O?.fundNtf !== false], ["Sabah brifingi", st.mornOn !== false], ["Akşam özeti", !!st.eveOn], ["Pazar haftalık değerlendirme", st.wkOn !== false], ["Sunucu nöbeti (uygulama kapalıyken, saatte bir)", !!localStorage.getItem("pa-ozel-key")], ["Uyanık tut (Android'de sayfa uyumasın; müziği durdurur)", st.bgKeep === true]];
+  return `<b>🛡️ 7/24 nöbet durumu</b>${L.map(([a, b]) => `<div class="sub">${ok(b)} ${esc(a)}</div>`).join("")}<div class="sub" style="margin-top:3px">Uygulama açıkken ya da arkadayken her şey çalışır. Telefon uygulamayı tamamen kapatırsa sunucu nöbeti (Vega görevleri, fiyat/haber, radar, gündem) saatte bir devam eder ve bildirim yollar. “Uyanık tut” açılırsa Android sayfayı uyutmaz ama telefonda çalan müziği durdurur.</div>${K.act("Hepsini aç", "s247:on")} ${st.bgKeep === true ? "" : K.act("Uyanık tut'u aç", "cq:uyanık tut")}`; }
+K.ACTS.s247 = v => { if (v === "on") allOn(); K.add("a", s247()); };
+if (st.v247 !== 1) { st.v247 = 1; setTimeout(() => { allOn(); try { K.add("a", "🛡️ Vega'yla 7/24 nöbetteyiz: tüm izlemeler açık. " + K.act("Nöbet durumu", "s247:show")); } catch { } }, 9000); }
+K.HOOKS.unshift(async (q, n) => { if (!/(7 ?\/ ?24|7 24|yedi yirmi dort|nobet durumu|nobetler(in)?|tum nobetler|her seyi izle|hepsini ac)/.test(n) || /sekme/.test(n)) return false;
+  if (/(ac|acik|izle|hazir ol|calis)/.test(n) && !/durum|neler/.test(n)) allOn(); K.add("a", s247()); return true; });
 setTimeout(() => run(false), 50e3); setInterval(() => run(false), 20 * 6e4);
 PA.cyraTabs = { run, W, IND, listHtml };
 })();

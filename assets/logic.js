@@ -303,13 +303,16 @@ PA.trFng = c => ({ "Extreme Fear": "Aşırı korku", "Fear": "Korku", "Neutral":
 
 /* Analistin geçerli görüşü: senin işaretlemen varsa o, yoksa Claude'un kaynaklı taramasında tespit edilen görüş */
 PA.analystView = a => { const sc = (M.intel?.analysts || []).find(x => x.id === a.id || x.name === a.name || (x.handle && a.handle && x.handle.toLowerCase() === a.handle.toLowerCase()));
-  return a.stance != null ? { stance: a.stance, src: "sen", date: a.updated } : sc?.stance != null ? { stance: sc.stance, src: "Claude", date: sc.date } : { stance: null, src: null, date: sc?.date }; };
+  /* v422: kendi işaretlemen Claude'un daha yeni taramasını sonsuza kadar ezmesin: hangisi daha yeniyse o sayılır (eşitse senin) */
+  const d = x => { const t = Date.parse(String(x || "").slice(0, 10)); return isNaN(t) ? 0 : t; };
+  if (a.stance != null && !(sc?.stance != null && d(sc.date) > d(a.updated))) return { stance: a.stance, src: "sen", date: a.updated };
+  return sc?.stance != null ? { stance: sc.stance, src: "Claude", date: sc.date } : a.stance != null ? { stance: a.stance, src: "sen", date: a.updated } : { stance: null, src: null, date: sc?.date }; };
 PA.consensus = () => {
-  const groups = { makro: [0, 0], dongu: [0, 0], mikro: [0, 0] }; let tw = 0, ts = 0, n = 0, mine = 0, ai = 0;
+  const groups = { makro: [0, 0], dongu: [0, 0], mikro: [0, 0] }; let tw = 0, ts = 0, n = 0, mine = 0, ai = 0, last = "";
   S.analysts.forEach(a => { const v = PA.analystView(a); if (v.stance == null) return; const w = +a.weight || 0; const g = groups[a.type] || groups.mikro;
-    g[0] += v.stance * w; g[1] += w; ts += v.stance * w; tw += w; n++; if (v.src === "sen") mine++; else ai++; });
+    g[0] += v.stance * w; g[1] += w; ts += v.stance * w; tw += w; n++; if (v.src === "sen") mine++; else ai++; const dt = String(v.date || "").slice(0, 10); if (dt > last) last = dt; });
   const f = g => g[1] ? g[0] / g[1] / 2 : null;
-  return { all: tw ? ts / tw / 2 : null, makro: f(groups.makro), dongu: f(groups.dongu), mikro: f(groups.mikro), n, mine, ai, total: S.analysts.length };
+  return { all: tw ? ts / tw / 2 : null, makro: f(groups.makro), dongu: f(groups.dongu), mikro: f(groups.mikro), n, mine, ai, last, total: S.analysts.length };
 };
 PA.intelScore = () => { const v = M.intel?.stance?.score; return v == null ? null : clamp(v, -1, 1); };
 
@@ -320,7 +323,13 @@ PA.recommend = () => {
   const ms = sigs.filter(s => !PA.NOSCORE.has(s.key)).map(s => s.score);
   const market = ms.length ? sma(ms) : 0;
   const c = PA.consensus(); const ai = PA.intelScore();
-  const parts = [[market, 1 - S.settings.mix / 100 - S.settings.intelW / 100], [c.all, S.settings.mix / 100], [ai, S.settings.intelW / 100]].filter(p => p[0] != null && p[1] > 0);
+  /* v422: oranlar tazeliğe göre — eski analist görüşü ve eski Claude görüşü ağırlığını kaybeder, kalan pay canlı sinyallere geçer (skor sürekli güncel) */
+  const ageD = x => { const t = Date.parse(String(x || "").slice(0, 10)); return isNaN(t) ? 99 : (Date.now() - t) / 864e5; };
+  const fA = c.n ? Math.max(0.25, Math.min(1, 1 - (ageD(c.last) - 4) / 14)) : 0;
+  const iu = M.intel?.updated ? (Date.now() - new Date(M.intel.updated)) / 36e5 : 999; const fI = ai == null ? 0 : iu <= 30 ? 1 : Math.max(0.3, 1 - (iu - 30) / 72);
+  const wA = S.settings.mix / 100 * fA, wI = S.settings.intelW / 100 * fI, wM = Math.max(0, 1 - wA - wI);
+  const eff = { market: Math.round(wM * 100), mix: Math.round(wA * 100), intel: Math.round(wI * 100), fA, fI, intelAgeH: iu };
+  const parts = [[market, wM], [c.all, wA], [ai, wI]].filter(p => p[0] != null && p[1] > 0);
   const tw = parts.reduce((s, p) => s + p[1], 0) || 1;
   const composite = parts.reduce((s, p) => s + p[0] * p[1], 0) / tw;
   const altSig = sigs.find(s => s.key === "dom")?.altScore ?? 0;
@@ -337,7 +346,12 @@ PA.recommend = () => {
   const optShare = h.total ? Math.max(0, (h.byCat.opsiyon || 0) / h.total * 100) : 0;   // opsiyonlar dengelemeye dahil edilmez
   const sum = Object.values(t).reduce((a, b) => a + b, 0); Object.keys(t).forEach(k => t[k] = t[k] / sum * (100 - optShare));
   t.opsiyon = optShare;
-  return { sigs, market, c, ai, composite, t, altTilt, h };
+  /* Görüş özeti için canlı karışım: kategori = analist (tazeliğe göre) + ilgili canlı sinyaller */
+  const sv = ks => { const a = sigs.filter(x => ks.includes(x.key) && x.score != null).map(x => x.score); return a.length ? sma(a) : null; };
+  const mixv = (an, live, wl) => an == null ? live : live == null ? an : an * (1 - wl) + live * wl;
+  const wl = 1 - fA * 0.5;
+  const live = { dongu: mixv(c.dongu, sv(["cycle", "mvrv", "realized", "w200", "puell"]), wl), mikro: mixv(c.mikro, sv(["bmsb", "opt", "dom"]), wl), makro: mixv(c.makro, ai, 1 - fA * 0.5) };
+  return { sigs, market, c, ai, composite, t, altTilt, h, eff, live };
 };
 
 /* ================= PERP DEX DEĞERLEME ================= */

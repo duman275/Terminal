@@ -429,10 +429,10 @@ PA.anEditForm = i => {
 V.oneri = () => {
   const r = PA.recommend(), h = r.h; const comp = r.composite;
   const row = (l, v, w) => `<div class="sig"><div class="n">${l} ${w != null ? `<span class="chip">ağırlık %${w}</span>` : ""}</div><b class="${PA.cls(v)}">${v == null ? "Yok" : (v * 100).toFixed(0)}</b></div>`;
-  const wA = S.settings.mix, wI = S.settings.intelW;
+  const wA = r.eff?.mix ?? S.settings.mix, wI = r.eff?.intel ?? S.settings.intelW;
   $("#scoreBox").innerHTML = `<div class="flex"><span>Bileşik skor</span><b class="${PA.cls(comp)}" style="font-size:24px">${(comp * 100).toFixed(0)}</b></div>${PA.meter((comp + 1) / 2)}
     <div class="flex sub"><span>Savunmacı −100</span><span>+100 Risk-açık</span></div>
-    ${row("Piyasa + zincir üstü sinyaller", r.market, Math.max(0, 100 - wA - wI))}${row("Analist konsensüsü (senin)", r.c.all, wA)}${row("Claude günlük görüşü", r.ai, wI)}${row("Altcoin eğilimi", r.altTilt)}
+    ${row("Piyasa + zincir üstü sinyaller", r.market, Math.max(0, 100 - wA - wI))}${row("Analist konsensüsü", r.c.all, wA)}${row("Claude günlük görüşü", r.ai, wI)}${row("Altcoin eğilimi", r.altTilt)}<div class="sub" style="margin-top:4px">Ağırlıklar tazeliğe göre kendiliğinden ayarlanır: ayarın Analist %${S.settings.mix} · Claude %${S.settings.intelW}; analist görüşleri eskidikçe (4 günden sonra) ve Claude görüşü 30 saatten eskiyse payları azalır, kalan pay canlı sinyallere geçer.</div>
     <p class="sub" style="margin-top:8px"><b>Nasıl okunur:</b> uzun vade (6–12 ay) göstergesidir, kısa vade için değil. 2015–2026 testinde skor en yüksek %20'lik dilimdeyken sonraki 12 ayın medyan getirisi +%115, en düşük dilimde −%6 oldu; 1–3 ay için ilişki neredeyse yok. Mevsimsellik ve Korku & Açgözlülük testte işe yaramadığı için skora katılmaz. Claude ve analist kısmının geçmiş kaydı olmadığı için test edilemedi.</p>`;
   const cur = {}; Object.keys(PA.CATS).forEach(k => cur[k] = h.total ? h.byCat[k] / h.total * 100 : 0);
   $("#targetBox").innerHTML = `<div class="sub" style="margin-bottom:6px">Hedef</div>${PA.allocBar(r.t)}<div class="sub" style="margin:10px 0 6px">Mevcut</div>${h.total ? PA.allocBar(cur) : '<div class="sub">Portföy boş</div>'}

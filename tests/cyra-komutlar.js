@@ -119,6 +119,10 @@ const CASES = [
   ["sohbetinizi otomatik kapat", /kendiliğimizden konuşmayacağız/],
   ["vega ile btc hakkında konuşun", /Cyra ↔ Vega/],
   ["fısıltılar", /Fısıltı radarı/],
+  ["neye odaklısın", /Ortak pano/],
+  ["teyitli sinyaller", /teyitli sinyaller/],
+  ["çelişkili sinyaller", /çelişkili sinyaller/],
+  ["aklından ne geçiyor", /Ortak pano/],
   ["neler konuşulmaya başlandı", /Fısıltı radarı/],
   ["vega nasılsın", /./],
 ];

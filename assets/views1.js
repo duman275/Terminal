@@ -71,8 +71,9 @@ V.panel = () => {
 
   const c = r.c;
   const m = (v, l) => `<div class="mrow"><div class="flex"><span>${l}</span><b class="${PA.cls(v)}">${v == null ? "Girilmedi" : (v * 100).toFixed(0)}</b></div>${PA.meter(v == null ? null : (v + 1) / 2)}</div>`;
-  $("#consensus").innerHTML = m(c.all, "Analistler (senin işaretlemen)") + m(c.makro, "Makro") + m(c.dongu, "Döngü") + m(c.mikro, "Mikro / Teknik") + m(r.ai, "Claude günlük görüşü") +
-    `<div class="sub">${c.n}/${c.total} analist için görüş girildi. <a href="#haber">Güncelle →</a></div>`;
+  const iu = PA.M?.intel?.updated, iuT = iu ? new Date(iu) : null, iAge = iuT ? (Date.now() - iuT) / 36e5 : null;
+  $("#consensus").innerHTML = m(r.market, "Piyasa + zincir üstü sinyaller · canlı") + m(c.all, "Analistler (sen + Claude taraması)") + m(r.live?.makro ?? c.makro, "Makro (analist + Claude)") + m(r.live?.dongu ?? c.dongu, "Döngü (analist + döngü/zincir sinyalleri)") + m(r.live?.mikro ?? c.mikro, "Mikro / Teknik (analist + trend/opsiyon)") + `<div class="mrow"><div class="flex"><span><b>Bileşik skor</b> <span class="sub">sinyal %${r.eff?.market ?? "?"} · analist %${r.eff?.mix ?? "?"} · Claude %${r.eff?.intel ?? "?"}</span></span><b class="${PA.cls(r.composite)}">${(r.composite * 100).toFixed(0)}</b></div>${PA.meter((r.composite + 1) / 2)}</div>` + m(r.ai, "Claude günlük görüşü") +
+    `<div class="sub">Canlı satır fiyatla sürekli güncellenir. Analistler: ${c.n}/${c.total} · ${c.mine} senin işaretlemen, ${c.ai} Claude'un taraması (hangisi daha yeniyse o sayılır)${c.last ? ` · en yeni görüş ${esc(c.last)}` : ""}. Claude günlük görüşü ${iuT ? `${PA.fmtDate ? PA.fmtDate(iu) : iu.slice(0, 10)}${iAge > 30 ? ` <span class="pill bad">${Math.round(iAge)} sa önce</span>` : ""}` : "yok"} (günde bir). Makro/Döngü/Mikro analist görüşüyle canlı sinyallerin karışımıdır; analist görüşü eskidikçe canlı sinyalin payı artar, böylece satırlar fiyatla birlikte güncel kalır. <a href="#haber">Güncelle →</a></div>`;
 
   const byPct = {}; Object.keys(PA.CATS).forEach(k => byPct[k] = h.total ? h.byCat[k] / h.total * 100 : 0);
   $("#allocMini").innerHTML = h.total ? PA.allocBar(byPct) + `<div class="legend" style="margin-top:10px">${Object.keys(PA.CATS).filter(k => byPct[k] > 0).map(k => `<span style="--dot:${PA.CAT_COL[k]}">${PA.CATS[k]} ${byPct[k].toFixed(1)}%</span>`).join("")}</div>`

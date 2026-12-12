@@ -260,6 +260,7 @@ async function planDist() { const els = [...document.querySelectorAll("[data-cyt
 let radarD = null, radarAt = 0;
 async function sugHtml() { const k = K(), s = k.st, o = [], add = (ic, t, btn) => o.push(`<div class="cytsug"><span>${ic}</span><div style="flex:1;min-width:0">${t}</div>${btn || ""}</div>`);
   const q = (l, c) => `<button class="btn sm" data-cytq="${esc(c)}">${esc(l)}</button>`, go = (l, t) => `<button class="btn sm" data-cygo="${esc(t)}">${esc(l)}</button>`;
+  try { const wc = PA.cyraWS?.cardHtml?.(); if (wc) o.push(wc); } catch { }
   const h = new Date().getHours(), dow = new Date().getDay();
   if (s.mornDue || (h >= 5 && h < 12)) add("☀️", "<b>Günün brifingi</b>: piyasa, takvim, haberler ve pozisyonların tek özette.", q("Brifing", "brifing"));
   if (h >= 19) add("🌙", "<b>Akşam özeti</b>: bugün ne oldu, işlemlerin, yarının takvimi.", q("Akşam özeti", "akşam özeti"));

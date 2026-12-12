@@ -10,16 +10,17 @@ if (!PA.isOwner?.()) { const cs = document.getElementById("cyraSet"); if (cs) cs
 const KEY = "pa-cyra";
 /* v438: Cyra görselleri. 3/4/5 eski kare görseller; r1..r11 kullanıcının referansları, KIRPILMADAN (icons/brand/cyra/rN.jpg aslı, rNm 480 px geniş, rNt önizleme).
    Her yer ayrı seçilir: balon (st.av), sekme simgesi (st.avIcon), Cyra sekmesi (st.avTab: başlık + Hakkımda), piyasa nabzı (st.avPulse). */
-const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı", 5: "Piyasa ekranında" }; for (let i = 1; i <= 11; i++) AVS["r" + i] = "Cyra " + i + (i === 11 ? " · tam boy" : "");
+const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı", 5: "Piyasa ekranında" }; for (let i = 1; i <= 13; i++) AVS["r" + i] = "Cyra " + i + (i === 11 ? " · tam boy" : i > 11 ? " · gerçekçi" : "");
 const isR = k => /^r\d+$/.test(String(k));
 const avUrl = k => (k = AVS[k] ? String(k) : "3", isR(k) ? `icons/brand/cyra/${k}m.jpg` : `icons/brand/cyra-${k}.jpg`);
 const avBig = k => (k = AVS[k] ? String(k) : "3", isR(k) ? `icons/brand/cyra/${k}.jpg` : `icons/brand/cyra-${k}big.jpg`);
 const avThumb = k => (k = AVS[k] ? String(k) : "3", isR(k) ? `icons/brand/cyra/${k}t.jpg` : `icons/brand/cyra-${k}.jpg`);
-const SLOT = { bubble: ["av", "3", "Konuşma balonu"], icon: ["avIcon", null, "Sekme simgesi"], tab: ["avTab", "r3", "Cyra sekmesi"], pulse: ["avPulse", "r4", "Piyasa nabzı"] };
+const SLOT = { bubble: ["av", "3", "Konuşma balonu"], icon: ["avIcon", null, "Sekme simgesi"], tab: ["avTab", "r12", "Cyra sekmesi"], pulse: ["avPulse", "r13", "Piyasa nabzı"] };
 const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
 st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-80).filter(m => !/cyra-[abc]\.svg/.test(m.h || "")) : [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.filter(m => !m.ph).slice(-80) })); } catch { if (!save.f && PA.cyraFull) { save.f = 1; try { PA.cyraFull(); localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.filter(m => !m.ph).slice(-80) })); } catch { } save.f = 0; } } };
-if (st.av && !AVS[st.av]) st.av = ({ 6: "r1", 7: "r9", 8: "r11" })[st.av] || 3;   /* v425: 1/2 kaldırıldı; v438: v437'nin kırpılmış 6/7/8'i yerine kırpılmamış eşleri */
+if (st.av && !AVS[st.av]) st.av = ({ 6: "r1", 7: "r9", 8: "r11" })[st.av] || 3;
+if (!st.av440) { st.av440 = 1; st.avTab = "r12"; st.avPulse = "r13"; try { localStorage.setItem("pa-cyra", JSON.stringify(st)); } catch { } }   /* v440: kullanıcı isteği: yeni gerçekçi görseller Cyra sekmesi/Hakkımda (r12) ve piyasa nabzı (r13) */   /* v425: 1/2 kaldırıldı; v438: v437'nin kırpılmış 6/7/8'i yerine kırpılmamış eşleri */
 const slotId = s => { const [key, def] = SLOT[s]; const v = st[key]; return AVS[v] ? String(v) : String(def || (AVS[st.av] ? st.av : 3)); };
 PA.cyraImg = { small: s => avUrl(slotId(s)), big: s => avBig(slotId(s)), id: slotId, url: avUrl, bigOf: avBig };
 st.msgs.forEach(m => { if (m.h && /cyra-[12]\.jpg/.test(m.h)) m.h = m.h.replace(/cyra-[12]\.jpg/g, "cyra-3.jpg"); });

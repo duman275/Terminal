@@ -2,3 +2,9 @@ __pycache__/
 *.pyc
 # Kişisel cüzdan listesi depoya girmez (RISEX_WALLETS gizli ayarını kullan)
 data/risex_wallets.json
+
+# Cyra/Vega düz dosyaları yalnızca gizli depoda (açık depoda yalnızca assets/priv/*.bin)
+/assets/cyra*.js
+/assets/vegaagent.js
+/icons/brand/cyra*
+/icons/brand/vega*

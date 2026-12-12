@@ -71,7 +71,7 @@ async function selfTest() { try {
 const stTxt = () => { const u = S.unl || S.state, d = S.dec;
   if (!okey()) return ""; if (d === "ok") return "🔒 Cyra şifreli dosyaları bu cihazda açılıyor ✓";
   if (d) return "⚠️ Cyra şifreli dosyaları açılamadı (" + d + ")";
-  if (u === "yok") return "Cyra şifreli dosya anahtarı henüz sunucudan gelmedi (eski düz dosyalar kullanılıyor)";
+  if (u === "yok") return "Cyra şifreli dosya anahtarı henüz sunucudan gelmedi; Cyra açılamıyor";
   if (u === "anahtar") return "⚠️ Cyra şifreli dosyaları bu cihazın özel anahtarıyla açılamadı (GitHub'daki OZEL_ANAHTAR ile aynı olmalı)";
   return u ? "Cyra: " + u : ""; };
 setInterval(() => { const b = document.getElementById("ozelBox"); if (!b) return; let p = document.getElementById("privSt");

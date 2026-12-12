@@ -32,6 +32,7 @@ async function snap(force) { try { const v = collect(), h = sig(v), now = Date.n
     const ds = (await all("snap")).filter(x => x.id.startsWith("d-")).sort((a, b) => b.t - a.t); for (const x of ds.slice(7)) await del("snap", x.id);
     S.last = now; } catch (e) { S.err = "kopya: " + (e?.name || e); } }
 async function snaps() { try { return (await all("snap")).sort((a, b) => b.t - a.t); } catch { return []; } }
+async function restoreDeep(d) { try { return await (PA.cyraDeepIO?.load?.(d?.deep) || 0); } catch { return 0; } }
 function restoreV(v) { for (const k of KEYS) if (typeof v[k] === "string") localStorage.setItem(k, v[k]); window.__cyraNoSave = 1;
   /* yenilenene kadar çalışan modüller (görünürlük değişiminde kaydedenler) geri yüklenen veriyi ezmesin */
   const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, x) { if (KEYS.includes(k)) return; return o.call(this, k, x); }; PA.toast?.("Cyra'nın verileri geri yüklendi, yenileniyor…"); setTimeout(() => location.reload(), 700); }
@@ -46,10 +47,12 @@ async function setPw() { const a = prompt("Cyra yedek parolası (en az 10 karakt
   if (a.length < 10) { alert("Parola en az 10 karakter olmalı."); return false; } if (prompt("Parolayı tekrar yaz") !== a) { alert("Parolalar aynı değil."); return false; }
   const salt = crypto.getRandomValues(new Uint8Array(16)), key = await kdf(a, salt); await put("kv", { key, salt: b64(salt), t: Date.now() }, "pw"); PA.toast?.("Yedek parolası kaydedildi"); return true; }
 async function encObj() { const p = await get("kv", "pw"); if (!p) throw new Error("önce yedek parolası belirle"); const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, p.key, te.encode(JSON.stringify({ app: "cyra", t: Date.now(), v: collect() })));
-  return { cyraSafe: 1, kdf: "pbkdf2-sha256-310000", salt: p.salt, iv: b64(iv), ct: b64(ct), t: new Date().toISOString().slice(0, 10) }; }
+  const deep = await (PA.cyraDeepIO?.dump?.() || []); let pt = te.encode(JSON.stringify({ app: "cyra", t: Date.now(), v: collect(), deep })), z = 0;
+  try { const c = await PA.bkZip?.(pt); if (c) { pt = c; z = 1; } } catch { }
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, p.key, pt);
+  return { cyraSafe: 1, ...(z ? { z: 1 } : {}), deep: deep.length, kdf: "pbkdf2-sha256-310000", salt: p.salt, iv: b64(iv), ct: b64(ct), t: new Date().toISOString().slice(0, 10) }; }
 async function decObj(f) { const pw = prompt("Cyra yedek parolası"); if (pw == null) return null;
-  try { const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub64(f.iv) }, await kdf(pw, ub64(f.salt)), ub64(f.ct)); return JSON.parse(td.decode(pt)); } catch { alert("Parola yanlış ya da dosya bozuk."); return null; } }
+  try { let pt = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub64(f.iv) }, await kdf(pw, ub64(f.salt)), ub64(f.ct))); if (f.z) pt = await PA.bkUnzip(pt); return JSON.parse(td.decode(pt)); } catch { alert("Parola yanlış ya da dosya bozuk."); return null; } }
 function download(o) { const b = new Blob([JSON.stringify(o)], { type: "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "cyra-yedek-" + o.t + ".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 /* ---- gizli GitHub deposu ---- */
 const gh = () => { try { return JSON.parse(localStorage.getItem(GHK) || "null"); } catch { return null; } };
@@ -62,8 +65,10 @@ async function ghUpload(manual) { const g = gh(); if (!g) throw new Error("depo 
   if (cur?.content && !manual) { try { const old = JSON.parse(atob(cur.content.replace(/\s/g, ""))); if (old.t === o.t && S.upSig === sig(collect())) return "aynı"; } catch { } }
   await ghApi("/contents/" + PATH, { method: "PUT", body: JSON.stringify({ message: "yedek " + o.t, content: btoa(JSON.stringify(o)), ...(cur?.sha ? { sha: cur.sha } : {}) }) });
   S.upSig = sig(collect()); g.at = Date.now(); localStorage.setItem(GHK, JSON.stringify(g)); S.lastUp = g.at; return "ok"; }
-async function ghRestore() { const cur = await ghApi("/contents/" + PATH, { allow404: true }); if (!cur?.content) throw new Error("depoda Cyra yedeği yok");
-  const f = JSON.parse(td.decode(ub64(cur.content.replace(/\s/g, "")))), d = await decObj(f); if (d?.v) restoreV(d.v); }
+async function ghRestore() { const cur = await ghApi("/contents/" + PATH, { allow404: true }); if (!cur) throw new Error("depoda Cyra yedeği yok");
+  let txt; if (cur.content) txt = td.decode(ub64(cur.content.replace(/\s/g, "")));
+  else { const g = gh(); const r = await fetch("https://api.github.com/repos/" + g.repo + "/contents/" + PATH, { headers: { Accept: "application/vnd.github.raw", Authorization: "Bearer " + g.tok, "X-GitHub-Api-Version": "2022-11-28" }, cache: "no-store" }); if (!r.ok) throw new Error("GitHub " + r.status); txt = await r.text(); }   /* 1 MB üstü dosyada içerik boş gelir */
+  const f = JSON.parse(txt), d = await decObj(f); if (d?.v) { await restoreDeep(d); restoreV(d.v); } }
 async function ghSetup() { const repo = (prompt("Gizli (private) GitHub depon: kullanıcı/depo (ör. adın/cyra-yedek). Depoyu github.com/new'de “Private” seçerek aç.", gh()?.repo || "") || "").trim();
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return false;
   const tok = (prompt("GitHub jetonu (fine-grained): yalnızca bu depo, Contents: Read and write. github.com/settings/personal-access-tokens/new. Jeton yalnızca bu cihazda saklanır, sohbete yazma.") || "").trim();
@@ -98,7 +103,7 @@ K.ACTS.csup = async () => { try { if (!(await get("kv", "pw").catch(() => null))
 K.ACTS.csghr = async () => { if (!confirm("Depodaki Cyra yedeği bu cihazdakinin yerine yüklensin mi?")) return; try { await ghRestore(); } catch (e) { K.add("a", "Geri yüklenemedi: " + esc(e.message)); } };
 K.ACTS.csghx = () => { if (confirm("Depo bağlantısı (jeton) bu cihazdan silinsin mi? Depodaki dosya yerinde kalır.")) { localStorage.removeItem(GHK); say(); } };
 K.ACTS.csfile = () => { const fi = document.createElement("input"); fi.type = "file"; fi.accept = "application/json,.json"; fi.onchange = async () => { const f = fi.files?.[0]; if (!f) return;
-    try { const o = JSON.parse(await f.text()); if (!o.cyraSafe) throw new Error("bu bir Cyra yedeği değil"); const d = await decObj(o); if (d?.v && confirm("Yedekteki veriler bu cihazdakinin yerine yüklensin mi?")) restoreV(d.v); } catch (e) { K.add("a", "Dosya açılamadı: " + esc(e.message)); } }; fi.click(); };
+    try { const o = JSON.parse(await f.text()); if (!o.cyraSafe) throw new Error("bu bir Cyra yedeği değil"); const d = await decObj(o); if (d?.v && confirm("Yedekteki veriler bu cihazdakinin yerine yüklensin mi?")) { await restoreDeep(d); restoreV(d.v); } } catch (e) { K.add("a", "Dosya açılamadı: " + esc(e.message)); } }; fi.click(); };
 K.ACTS.cslist = async () => { const ds = (await snaps()).filter(x => x.id.startsWith("d-")); K.add("a", `🕘 <b>Cihazdaki kopyalar</b>${ds.map(x => { let c = {}; try { c = JSON.parse(x.v["pa-cyra"] || "{}"); } catch { } return `<div class="flex" style="gap:6px;padding:2px 0"><span>${new Date(x.t).toLocaleString("tr-TR")} · ${c.msgs?.length || 0} mesaj, ${c.mem?.length || 0} hafıza</span>${K.act("Geri yükle", "csres:" + x.id)}</div>`; }).join("")}`); };
 K.ACTS.csres = async id => { const x = await get("snap", id); if (x?.v && confirm("Bu kopya geri yüklensin mi? (Şu anki konuşma bu kopyayla değişir)")) restoreV(x.v); };
 K.ACTS.csno = () => K.add("a", "Tamam, olduğu gibi devam ediyorum.");

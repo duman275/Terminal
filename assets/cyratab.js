@@ -111,7 +111,7 @@ function paneHtml(v) { if (v === "strateji") return `<div class="cytcoins">${[..
   if (v === "muzik") return `<div id="cytMus">${musicHtml()}</div>`;
   if (v === "vega") return `<div id="cytVg">${vegaHtml()}</div>`;
   if (v === "oneri" || v === "plan" || v === "trend") return `<div id="cytAsync">${v === "plan" ? planHtml() : `<p class="sub">Hazırlıyorum…</p>`}</div>`;
-  return v === "yetenek" ? capsHtml() : v === "hakkimda" ? aboutHtml() : v === "durum" ? `<div id="cytSt">${status()}</div><p class="sub" style="margin:8px 0 0"><a href="#" data-cytset>Ayarlar → Cyra</a>'dan değiştirebilirsin.</p>` : ""; }
+  return v === "yetenek" ? capsHtml() : v === "hakkimda" ? aboutHtml() : v === "durum" ? `<div class="cytsec" id="cytGrow" style="padding-top:0"><span class="sub">Gelişim hesaplanıyor…</span></div><div id="cytSt">${status()}</div><p class="sub" style="margin:8px 0 0"><a href="#" data-cytset>Ayarlar → Cyra</a>'dan değiştirebilirsin.</p>` : ""; }
 /* 🎵 müzik ve radyo bölmesi: düğmeler Cyra komutlarını çalıştırır (yanıt sohbete düşer, bölme yerinde kalır) */
 const RPOP = [["Kafa Radyo", "kafa radyo aç"], ["Kral FM", "kral fm aç"], ["Kral Pop", "kral pop aç"], ["Power FM", "power fm aç"], ["Joy FM", "joy fm aç"], ["Virgin Radio", "virgin radio aç"], ["Radyo Eksen", "radyo eksen aç"], ["TRT FM", "trt fm aç"], ["Metro FM", "metro fm aç"], ["Lofi", "lofi radyo aç"]];
 let vgHeOpen = false;
@@ -338,6 +338,6 @@ document.addEventListener("click", async e => { const box = $("#cyraTab"); if (!
 /* sohbet balondan da sürebilir: sekme açıkken değişiklikleri 400 ms'de bir yansıt (yalnızca değişince çizer) */
 let stT = 0;
 setInterval(() => { if (document.hidden || PA.curTab?.() !== "cyra") { const k = K(); if (k?.vt && k.HF?.on?.() && PA.curTab?.() !== "cyra") k.HF.toggle?.(k.vt); return; } drawChat(false); micUi();
-  if (Date.now() - stT > 5000) { stT = Date.now(); const ch = $("#cytChips"); if (ch) { const h = chips(); if (ch._h !== h) { ch._h = h; ch.innerHTML = h; } } const b = $("#cytSt"); if (b) { const h = status(); if (b._h !== h) { b._h = h; b.innerHTML = h; } } } }, 400);
+  if (Date.now() - stT > 5000) { stT = Date.now(); const ch = $("#cytChips"); if (ch) { const h = chips(); if (ch._h !== h) { ch._h = h; ch.innerHTML = h; } } const gw = $("#cytGrow"); if (gw && PA.cyraGrow?.growHtml && Date.now() - (gw._t || 0) > 60e3) { gw._t = Date.now(); PA.cyraGrow.growHtml().then(h => { if (gw._h !== h) { gw._h = h; gw.innerHTML = h; } }).catch(() => { }); } const b = $("#cytSt"); if (b) { const h = status(); if (b._h !== h) { b._h = h; b.innerHTML = h; } } } }, 400);
 PA.views.cyra = draw; if (PA.cyraVega) PA.cyraVega.paneHtml = vegaHtml; else setTimeout(() => { if (PA.cyraVega) PA.cyraVega.paneHtml = vegaHtml; }, 3000);
 })();

@@ -11,6 +11,17 @@ const CACHE = /^(pa-coinimg|pa-tr$|pa-logo-miss|pa-i18n|pa-mt-hist|pa-rialto-lb|
 const te = new TextEncoder(), td = new TextDecoder();
 const b64 = u => { const a = new Uint8Array(u); let s = ""; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); };
 const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+/* v430: Cyra/Vega derin hafızası (IndexedDB "pa-cyra-deep") da şifreli yedeğe girer; sıkıştırma (gzip) dosyayı küçültür */
+const DEEP = { open: () => new Promise((ok, no) => { const r = indexedDB.open("pa-cyra-deep", 1); r.onupgradeneeded = () => r.result.createObjectStore("m", { keyPath: "id", autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }) };
+DEEP.dump = async () => { try { const d = await DEEP.open(); const L = await new Promise((ok, no) => { const q = d.transaction("m").objectStore("m").getAll(); q.onsuccess = () => ok(q.result || []); q.onerror = () => no(q.error); });
+  return L.map(({ id, n, ...e }) => e); } catch { return []; } };
+DEEP.load = async L => { if (!Array.isArray(L) || !L.length) return 0; const d = await DEEP.open();
+  const have = await new Promise((ok, no) => { const q = d.transaction("m").objectStore("m").getAll(); q.onsuccess = () => ok(q.result || []); q.onerror = () => no(q.error); });
+  const key = e => e.k + "|" + e.t + "|" + String(e.x).slice(0, 120), seen = new Set(have.map(key)), add = L.filter(e => e && e.x && !seen.has(key(e)));
+  await new Promise((ok, no) => { const t = d.transaction("m", "readwrite"), s = t.objectStore("m"); add.forEach(({ id, n, ...e }) => s.add(e)); t.oncomplete = ok; t.onerror = () => no(t.error); }); return add.length; };
+const zip = async u8 => { if (!window.CompressionStream) return null; return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()); };
+const unzip = async u8 => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+PA.cyraDeepIO = DEEP; PA.bkZip = zip; PA.bkUnzip = unzip;
 async function key(pw, salt) {
   const base = await crypto.subtle.importKey("raw", te.encode(pw), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
@@ -25,17 +36,19 @@ function collect() {
 }
 async function encrypt(pw) {
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(pw, salt), te.encode(JSON.stringify(collect())));
-  return { cyb: 1, kdf: "pbkdf2-sha256-310000", salt: b64(salt), iv: b64(iv), ct: b64(ct), t: new Date().toISOString().slice(0, 10) };
+  const o = collect(); o.deep = await DEEP.dump(); let pt = te.encode(JSON.stringify(o)), z = 0; try { const c = await zip(pt); if (c) { pt = c; z = 1; } } catch { }
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(pw, salt), pt);
+  return { cyb: 1, ...(z ? { z: 1 } : {}), deep: o.deep.length, kdf: "pbkdf2-sha256-310000", salt: b64(salt), iv: b64(iv), ct: b64(ct), t: new Date().toISOString().slice(0, 10) };
 }
 async function decrypt(f, pw) {
-  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub64(f.iv) }, await key(pw, ub64(f.salt)), ub64(f.ct));
-  return JSON.parse(td.decode(pt));
+  let pt = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub64(f.iv) }, await key(pw, ub64(f.salt)), ub64(f.ct)));
+  if (f.z) pt = await unzip(pt); return JSON.parse(td.decode(pt));
 }
-function restore(d) {
+async function restore(d) {
   if (!d?.ls?.["portfoy-asistani-v2"]) throw new Error("yedekte ana veri yok");
   for (const [k, v] of Object.entries(d.ls)) if (!SECRET.has(k) && typeof v === "string") localStorage.setItem(k, v);
-  PA.toast?.("Yedek geri yüklendi, uygulama yenileniyor…"); setTimeout(() => location.reload(), 900);
+  let dn = 0; try { dn = await DEEP.load(d.deep); } catch { }
+  PA.toast?.("Yedek geri yüklendi" + (dn ? ` (derin hafıza ${dn} kayıt)` : "") + ", uygulama yenileniyor…"); setTimeout(() => location.reload(), 900);
 }
 const askPw = (msg, check) => { const pw = prompt(msg); if (pw == null) return null; if (check && pw.length < 10) { alert("Parola en az 10 karakter olmalı (depoya konacak dosya bu parolayla korunur)."); return null; } return pw; };
 function download(obj) {
@@ -44,19 +57,19 @@ function download(obj) {
 }
 async function fromFile(file) {
   const f = JSON.parse(await file.text());
-  if (f.cyb) { const pw = askPw("Yedeğin parolası:"); if (pw == null) return; restore(await decrypt(f, pw)); }
+  if (f.cyb) { const pw = askPw("Yedeğin parolası:"); if (pw == null) return; await restore(await decrypt(f, pw)); }
   else throw new Error("şifreli Cybernetic yedeği değil (eski JSON için 'İçe aktar'ı kullan)");
 }
 async function fromRepo() {
   const base = PA.GH_REPO ? `https://raw.githubusercontent.com/${PA.GH_REPO}/main/` : "";
   let f = null; for (const u of [base && base + "yedek/yedek.json", "yedek/yedek.json"].filter(Boolean)) { try { const r = await fetch(u + "?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { f = await r.json(); break; } } catch { } }
   if (!f?.cyb) throw new Error("depoda yedek bulunamadı (yedek/yedek.json)");
-  const pw = askPw(`Depodaki yedek (${f.t || "?"}) bulundu. Parolası:`); if (pw == null) return; restore(await decrypt(f, pw));
+  const pw = askPw(`Depodaki yedek (${f.t || "?"}) bulundu. Parolası:`); if (pw == null) return; await restore(await decrypt(f, pw));
 }
 function mount() {
   const host = $("#expOut"); if (!host || $("#bkBox")) return;
   host.insertAdjacentHTML("afterend", `<div id="bkBox" class="mt"><h3>Şifreli tam yedek</h3>
-    <p class="sub">Portföy, cüzdanlar, airdroplar, bot ayarları, Metric/Rialto kayıtları ve diğer ayarlar tek dosyada, senin parolanla şifreli. Parola olmadan kimse okuyamaz; bu yüzden depoya (<code>yedek/yedek.json</code>) konabilir. İşlem anahtarı, Claude/Variational API anahtarları ve kendi RPC adreslerin yedeğe <b>girmez</b>; yeniden kurulumdan sonra bunları yeniden gir.</p>
+    <p class="sub">Portföy, cüzdanlar, airdroplar, bot ayarları, Metric/Rialto kayıtları, Cyra ve Vega’nın derin hafızası ve diğer ayarlar tek dosyada (sıkıştırılmış), senin parolanla şifreli. Parola olmadan kimse okuyamaz; bu yüzden depoya (<code>yedek/yedek.json</code>) konabilir. İşlem anahtarı, Claude/Variational API anahtarları ve kendi RPC adreslerin yedeğe <b>girmez</b>; yeniden kurulumdan sonra bunları yeniden gir.</p>
     <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn" id="bkSave">Şifreli yedek indir</button>
       <label class="btn" style="margin:0;cursor:pointer">Yedek dosyasından geri yükle<input type="file" id="bkFile" accept="application/json" hidden></label>
       <button class="btn" id="bkRepo">Depodaki yedekten geri yükle</button></div>

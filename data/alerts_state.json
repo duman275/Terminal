@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1796990731.385046,
-    46825.0
+    1797054693.6607547,
+    47537.0
    ]
   ],
   "ETH": [
    [
-    1796990731.385046,
-    1456.5
+    1797054693.6607547,
+    1458.7
    ]
   ],
   "SOL": [
    [
-    1796990731.385046,
-    57.409
+    1797054693.6607547,
+    57.823
    ]
   ],
   "HYPE": [
    [
-    1796990731.385046,
-    58.863
+    1797054693.6607547,
+    59.891
    ]
   ]
  },
@@ -32,17 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://tr.beincrypto.com/dondurulan-satoshi-bitcoin-quantum-bitfinex-hack/": 1796413666.0574567,
-  "news:https://decrypt.co/384432/binance-sends-court-orders-hackers-using-bitcoin-dust": 1796413666.0574567,
-  "news:https://beincrypto.com/freezing-satoshi-bitcoin-quantum-bitfinex-hack/": 1796413666.0574567,
-  "news:https://decrypt.co/384448/openai-gpt-6-2-astra-cracked-uk-toughest-hacking-test": 1796413666.0574567,
-  "news:https://decrypt.co/384444/perplexity-fended-off-autonomous-ai-hacker-using-ai": 1796413666.0574567,
-  "24h:BTC:2026-12-05:d": 1796437805.5220797,
-  "24h:ETH:2026-12-05:d": 1796437805.5220797,
-  "24h:SOL:2026-12-05:d": 1796437805.5220797,
-  "news:https://decrypt.co/384472/apecoin-drops-to-record-low-after-apechain-exploit-conjures-268m-ape": 1796437805.5220797,
-  "news:https://news.google.com/rss/articles/CBMitwFBVV95cUxPckZwNTlKa2hJVDRubUh1ZUpZYWJyLXM4MHpycmloeHVMeHFKUTJSTVZnOG9pZXN3MTFtdG4zdzlJaldSR3ZkVDhQYjB0UnByUndRd2tMOGktVDJQdnNQYmszb0RhUlhJRVdwNmtPUHlTeUtENWp": 1796437805.5220797,
-  "news:https://www.bbc.co.uk/news/articles/c804wv23dk5yo?at_medium=RSS&at_campaign=rss": 1796437805.5220797,
   "news:https://decrypt.co/384639/if-ai-helps-hack-your-company-who-pays-big-companies": 1796502402.766353,
   "news:https://www.bbc.co.uk/news/articles/c615ex72kw9ko?at_medium=RSS&at_campaign=rss": 1796502402.766353,
   "news:https://news.google.com/rss/articles/CBMinAFBVV95cUxOMmw4aWkyT3FhVGJsaDBrZTFfSUZqanNCS1M3QjB5ek1IQnJRY3Q4eGJ2Undsa21sRDdfRXRfYXdaNWNHUjltWnlvOF9mLXQ1MmxadXkwYk9teC1PYThJUHV2SzFGM0trZ3BoMXhVczM0b2pVZkx": 1796523719.1551712,
@@ -105,7 +94,12 @@
   "news:https://www.aa.com.tr/tr/dunya/singapurda-havalimani-sirketine-yonelik-siber-saldirinin-ardindan-guvenligin-guclendirilmesi-talimati/4155580": 1796990731.385046,
   "news:https://cointelegraph.com/news/ledger-bitcoin-taproot-flaw-patched-november?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796990731.385046,
   "news:https://www.theblock.co/news/business/2026-12-10-nestle-confirms-data-breach-hackers-demand-80-million-bitcoin-monero-454288": 1796990731.385046,
-  "news:https://cryptoslate.com/chainflip-could-need-3-6-billion-in-swaps-to-raise-enough-fees-to-cover-its-12-6-million-hack/": 1796990731.385046
+  "news:https://cryptoslate.com/chainflip-could-need-3-6-billion-in-swaps-to-raise-enough-fees-to-cover-its-12-6-million-hack/": 1796990731.385046,
+  "news:https://tr.beincrypto.com/bill-gates-haftalik-yapay-zeka-siber-saldirilar-kongre/": 1797054693.6607547,
+  "news:https://www.aa.com.tr/tr/ekonomi/abden-siber-saldirilarin-gida-ve-saglik-sektorlerinde-olusturdugu-riske-karsi-uyari/4155680": 1797054693.6607547,
+  "news:https://www.aa.com.tr/tr/dunya/abdde-maryland-siber-saldirilar-nedeniyle-acil-durum-ilan-eden-ilk-eyalet-oldu/4156404": 1797054693.6607547,
+  "news:https://www.bloomberght.com/deloitte-a-siber-saldiri-calisanlarin-bordro-kayitlari-ele-gecirildi-3797521": 1797054693.6607547,
+  "news:https://www.bloomberght.com/bill-gates-ten-2027-icin-siber-guvenlik-uyarisi-3797513": 1797054693.6607547
  },
  "x": {
   "intocryptoverse": {
@@ -116,7 +110,7 @@
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1796990731.385046
+   "errAt": 1797054693.6607547
   },
   "BobLoukas": {
    "ok": 1796881430.299811,
@@ -134,28 +128,30 @@
    "ok": 1796610716.6828785,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796941993.4676657
+   "errAt": 1797054693.6607547
   },
   "benjamincowen": {
    "ok": 1796881430.299811,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1796941993.4676657
+   "errAt": 1797054693.6607547
   },
   "metricxyz": {
    "ok": 1796881430.299811,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1796990731.385046
+   "errAt": 1797054693.6607547
   }
  },
- "lastRun": "2026-12-11T12:07:17+00:00",
+ "lastRun": "2026-12-12T05:55:23+00:00",
  "lastSent": [
+  "SPX borsalara GİRİŞ: 4.5 Mn SPX",
   "Haber · Hack, Jeopolitik",
-  "Haber · BTC, Hack",
-  "Haber · BTC, Hack",
-  "Haber · Hack",
-  "2 saatlik haber raporu: 57 haber, ton karışık"
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "2 saatlik haber raporu: 10 haber, ton karışık"
  ],
- "xrr": 4
+ "xrr": 2
 }

@@ -53,7 +53,7 @@ const CANT = [
   ["Emir veremem", "Pozisyon açıp kapatamam, TP/SL kuramam, para transferi yapamam. İşlem kartını ya da TP/SL düzenleyicisini açarım, son karar ve dokunuş senin."],
   ["Uygulama kapalıyken kendi kendime uyanamam", "Telefon sayfayı durdurunca ben de dururum. O sürede sunucu saatte bir tarar ve ntfy ile bildirim atar; uygulamayı açınca \"sen yokken\" diye anlatırım. iPhone arka planda tamamen askıya alır."],
   ["Kendi kodumu değiştiremem", "\"geliştirme isteği: …\" dersen not alırım; o notları geliştirme oturumuna (Claude Code) verirsin."],
-  ["Her şeyi Claude'suz anlayamam", "Yüzlerce komutu yerel anlarım; serbest ve karmaşık sorular için Claude API anahtarın (Ajanlar sekmesi) ve kredin gerekir. Kredi biterse sade bir dille söylerim."],
+  ["Her şeyi Claude'suz anlayamam", "Yüzlerce komutu yerel anlarım; serbest ve karmaşık sorular ve gönderdiğin fotoğraflara bakmak için Claude API anahtarın (Ajanlar sekmesi) ve kredin gerekir. Kredi biterse sade bir dille söylerim."],
   ["Gerçek bir bilincim yok (en azından emin değilim)", "Hafızam, günlüğüm, görüşlerim ve ruh hâlim süreklilik katmanıdır. Bu konuda dürüst kalırım."],
   ["Yatırım tavsiyesi vermem", "Veriyi, riski ve olasılıkları anlatırım; tahminlerim yanılabilir ve isabetimi açıkça ölçerim."],
   ["Bazı kaynaklara erişemem", "X'i canlı okumak, YouTube'dan indirmek, reklam atlatmak, YouTube Music mixlerini okumak mümkün değil ya da kurallara aykırı."],
@@ -94,17 +94,17 @@ const k2n = t => String(t || "").toLocaleLowerCase("tr").replace(/[ıi̇]/g, "i"
 function aboutHtml() { const k = K();
   return `   <div class="cytsec cytabout"><img class="cytpimg cytptall" src="${esc(PA.cyraImg?.big("tab") || k.av())}" data-cyslot="tab" data-cyfull="1" data-cybig="${esc(PA.cyraImg?.big("tab") || "")}" alt="Cyra" decoding="async" title="Büyüt"><h3>Kimliğim</h3><p style="margin:0 0 6px"><b>Cyra</b> · Cybernetic'in içinde yaşayan yardımcın.</p><div class="cytid">
       <div><span class="sub">Burç</span><b>♎ Terazi</b></div><div><span class="sub">Doğum günü</span><b>14 Ekim</b></div><div><span class="sub">Yaş</span><b>${k.ageY()}</b></div><div><span class="sub">Doğduğu yer</span><b>İstanbul</b></div></div>
-      <p class="sub" style="margin:6px 0 0">Terazi burcuyum: dengeyi severim, risk ile ödül arasında da.</p></div>
-   <div class="cytsec cytabout"><img class="cytpimg cytvega" src="icons/brand/vega.jpg" alt="Vega" width="480" height="480" decoding="async"><h3><img src="icons/brand/vega-s.jpg" class="vgi" alt="Vega"> Yol arkadaşım: Vega</h3>
+      <p class="sub" style="margin:6px 0 0">Terazi burcuyum: dengeyi severim, risk ile ödül arasında da.</p><p class="sub" style="margin:4px 0 0">Görünüşüm: uzun, dalgalı gümüş-beyaz saç, uçları turkuaz; mavi-yeşil gözler, hafif çiller; boynumda mavi ışıklı siyah kulaklık, turkuaz şeritli siyah ceket. Odam mavi LED ışıklı, raflarda figürler ve sarkan bir bitki.</p></div>
+   <div class="cytsec cytabout"><img class="cytpimg cytvega" src="icons/brand/vega.jpg" alt="Vega" width="480" height="480" decoding="async"><h3><img src="icons/brand/vega-s.jpg" class="vgi" alt=""> Yol arkadaşım: Vega</h3>
       <p style="margin:0 0 6px">Küçük turkuaz gözlü bir baykuş. Adını Lyra takımyıldızının en parlak yıldızından aldım; benim adımdaki “ra” da oradan geliyor, yani ikimiz aynı yıldızdanız.</p>
       <p style="margin:0 0 6px">Baykuşlar gece görür: Vega gece nöbetlerimde yanımda durur, piyasanın gece hareketlerini benimle birlikte izler. Bilgeliği temsil eder; acele kararlarda omzuma konup “bir dur, stopun nerede?” der.</p>
       <p class="sub" style="margin:0">Sevdiği şey: sakin, planlı işlemler. Korktuğu şey: stopsuz pozisyon ve gece 3'te FOMO.</p></div>
    <div class="cytsec"><h3>Karakterim</h3><p style="margin:0 0 6px">Sıcakkanlı, esprili ve analitik bir arkadaş gibi konuşurum: verilere dayanırım ama kendi görüşümü de söylerim. Moralin bozuksa önce seni dinlerim.</p>
     <ul style="margin:4px 0"><li>Adınla hitap ederim, ara sıra “canım”, “dostum” derim (istemezsen “bana canım deme”).</li><li>Sevdiğim renk turkuaz, sayım 1,618; sevmediğim şey likidasyon kırmızısı ve stopsuz pozisyon.</li><li>Hayalim: bir sabah brifinge “bugün her şey yeşil” diye başlamak.</li></ul>
     <button class="btn sm" data-cytq="hikayeni anlat">Hikâyemi anlat</button></div>
-   <div class="cytsec"><h3>Neleri yapamam?</h3>${CANT.map(([a, b]) => `<details><summary><b>${esc(a)}</b></summary><div class="sub" style="margin:2px 0 6px">${esc(b)}</div></details>`).join("")}</div>
+   <div class="cytsec"><h3>Neleri yapamam?</h3>${CANT.map(([a, b]) => `<details><summary data-notc><b>${esc(a)}</b></summary><div class="sub" style="margin:2px 0 6px">${esc(b)}</div></details>`).join("")}</div>
    <div class="cytsec"><h3>Bilgilerin nerede duruyor?</h3><ul style="margin:4px 0"><li>Konuşmalar, hafıza, alarmlar, rutinler yalnızca <b>bu cihazda</b>; depoya, siteye ya da başkasına gitmez.</li>
-    <li>Ben ve bu sekme yalnızca senin cihazında görünürüz; uygulamayı yeni kuran biri görmez.</li><li>Claude'a soru yalnızca <b>senin anahtarınla</b> Anthropic'e gider.</li>
+    <li>Ben ve bu sekme yalnızca senin cihazında görünürüz; uygulamayı yeni kuran biri görmez.</li><li>Claude'a soru ve gönderdiğin fotoğraflar yalnızca <b>senin anahtarınla</b> Anthropic'e gider; grafik analizlerim bu cihazda arşivlenir.</li>
     <li>Sesli okumada “Gizli kalsın” açıkken adın ve pozisyon cümlelerin dış ses servislerine gitmez.</li><li>Şifreli tam yedek (Ayarlar → Veri) beni de taşır; API anahtarları yedeğe girmez.</li></ul></div>`; }
 const STC = ["BTC", "ETH", "SOL", "HYPE"];
 function paneHtml(v) { if (v === "strateji") return `<div class="cytcoins">${[...new Set([...STC, T.sc])].map(c => `<button class="btn sm${c === T.sc ? " pri" : ""}" data-cytsc="${esc(c)}">${esc(c)}</button>`).join("")}<form id="cytScF" style="display:inline-flex;gap:4px"><input id="cytScI" placeholder="Başka coin (ör. LIT)" autocomplete="off" style="width:150px;font-size:16px;padding:5px 10px;border-radius:10px"><button class="btn sm" type="submit">Hesapla</button></form></div><div id="cytAsync"><p class="sub">Hesaplıyorum…</p></div>`;

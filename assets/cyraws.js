@@ -52,7 +52,7 @@ function focus() { const now = Date.now(), my = mine(), T = {};
     o.state = sig >= 2 && o.up && !o.dn ? "teyitli-yukari" : sig >= 2 && o.dn && !o.up ? "teyitli-asagi" : o.up && o.dn && sig >= 2 ? "celiskili" : kinds >= 2 ? "cok-kaynak" : "tek-kaynak";
     o.mine = my.has(o.topic); o.src = [...o.src]; return o; });
   return L.sort((a, b) => b.sal - a.sal); }
-const STATE = { "teyitli-yukari": "✅ teyitli · yukarı", "teyitli-asagi": "✅ teyitli · aşağı", celiskili: "⚖️ çelişkili", "cok-kaynak": "🔎 birden çok kaynak", "tek-kaynak": "· tek kaynak" };
+const STATE = { "teyitli-yukari": "✅ teyitli · yukarı", "teyitli-asagi": "✅ teyitli · aşağı", celiskili: "⚖️ çelişkili", "cok-kaynak": "🔎 birden çok kaynak", "tek-kaynak": "tek kaynak" };
 function topicHtml(o, full) { const it = o.items.slice().sort((a, b) => b.sev - a.sev || b.t - a.t).slice(0, full ? 5 : 2);
   return `<div style="margin:5px 0"><b>${esc(o.topic)}</b>${o.mine ? " <span class=\"pill\">senin</span>" : ""} <span class="sub">${STATE[o.state]} · ${o.src.map(s => SRC[s] || s).join(", ")}</span>${it.map(i => `<div class="sub">${i.dir > 0 ? "▲" : i.dir < 0 ? "▼" : "•"} ${esc(i.txt)}</div>`).join("")}</div>`; }
 function voiceOf(L) { const t = L.filter(o => o.state.startsWith("teyitli")), c = L.filter(o => o.state === "celiskili"), f = L[0];

@@ -187,16 +187,16 @@ PA.cyraFind = { find, describe, open: openR, index: hlIndex,
 const MOOD = { at: 0, v: null, p: null };
 async function mood(force) {
   if (!force && MOOD.v && Date.now() - MOOD.at < 110e3) return MOOD.v; if (MOOD.p) return MOOD.p;
-  MOOD.p = (async () => { const P = {}, S = []; let sc = 0;
+  MOOD.p = (async () => { const P = { px: {} }, S = []; let sc = 0;
     try { const [meta, ctx] = await withT(PA.hlCtx("", 30e3), 9000) || []; const U = (meta?.universe || []).map((u, i) => ({ n: u.name, c: ctx[i] })).filter(x => x.c && +x.c.dayNtlVlm > 0);
       const ch = x => { const px = +(x.c.midPx || x.c.markPx), pv = +x.c.prevDayPx; return pv ? (px / pv - 1) * 100 : 0; };
-      const g = s => { const x = U.find(y => y.n === s); return x ? ch(x) : null; };
+      const g = s => { const x = U.find(y => y.n === s); if (x) { P.px[s] = +(x.c.midPx || x.c.markPx); PV[s] = +x.c.prevDayPx; } return x ? ch(x) : null; };
       P.btc = g("BTC"); P.eth = g("ETH"); P.sol = g("SOL"); P.hype = g("HYPE");
       const top = U.sort((a, b) => +b.c.dayNtlVlm - +a.c.dayNtlVlm).slice(0, 30); P.breadth = top.filter(x => ch(x) > 0).length / Math.max(1, top.length) * 100; P.avg = top.reduce((s, x) => s + ch(x), 0) / Math.max(1, top.length);
       P.fund = top.slice(0, 10).reduce((s, x) => s + (+x.c.funding || 0), 0) / 10 * 24 * 365 * 100; } catch { }
-    try { const [meta, ctx] = await withT(PA.hlCtx("xyz", 60e3), 9000) || []; const g = s => { const i = (meta?.universe || []).findIndex(u => u.name === "xyz:" + s); if (i < 0) return null; const c = ctx[i], px = +(c.midPx || c.markPx), pv = +c.prevDayPx; return pv ? (px / pv - 1) * 100 : null; };
+    try { const [meta, ctx] = await withT(PA.hlCtx("xyz", 60e3), 9000) || []; const g = s => { const i = (meta?.universe || []).findIndex(u => u.name === "xyz:" + s); if (i < 0) return null; const c = ctx[i], px = +(c.midPx || c.markPx), pv = +c.prevDayPx; P.px[s] = px; PV[s] = pv; return pv ? (px / pv - 1) * 100 : null; };
       P.spx = g("SP500"); P.ndx = g("XYZ100"); P.gold = g("GOLD"); P.dxy = g("DXY"); P.vix = g("VIX"); P.oil = g("CL"); } catch { }
-    try { const b = (M.markets?.stocks?.bist || []).find(s => s.sym === "XU100.IS"); if (b) P.bist = b.d1; } catch { }
+    try { const b = (M.markets?.stocks?.bist || []).find(s => s.sym === "XU100.IS"); if (b) { P.bist = b.d1; P.px.BIST = +b.last; } } catch { }
     P.fg = +M.fng?.[0]?.value || null; P.mc = M.global?.market_cap_change_percentage_24h_usd ?? null; P.dom = M.global?.market_cap_percentage?.btc ?? null; P.stance = +M.intel?.stance?.score;
     try { const it = (PA.sd?.items || []).filter(x => Date.now() - (x.t || x.ts || 0) < 12 * 36e5).slice(0, 40); let pos = 0, neg = 0; for (const x of it) { const t = PA.newsTone?.(x.title || "", x.desc || ""); const v = typeof t === "object" ? t?.v ?? t?.score : t; if (v > 0) pos++; else if (v < 0) neg++; } P.news = { pos, neg, n: it.length }; } catch { }
     /* puan: −10…+10 */
@@ -230,21 +230,50 @@ function pulseDraw(v) {
   if (!v) { if (!el.innerHTML) el.innerHTML = `<div class="cyp-hd"><b>Cyra · piyasa nabzı</b></div><div class="sub">Cyra piyasa nabzını ölçüyor…</div>`; return; }
   /* v423: düzenli kart — başlık, −10…+10 gösterge, kutucuklar, alt bilgi */
   const P = v.P, cls = x => x == null ? "" : x > 0.05 ? "good" : x < -0.05 ? "bad" : "";
-  const tile = (l, x, sub) => x == null ? "" : `<div class="cyp-t"><span>${l}</span><b class="${cls(x)}">${pc(x)}</b>${sub ? `<i>${sub}</i>` : ""}</div>`;
+  const fp = (v, pre) => { if (!(v > 0)) return ""; const d = v >= 1000 ? 0 : v >= 100 ? 1 : v >= 1 ? 2 : 4; return (pre || "") + PA.num(v, d); };
+  const tile = (l, x, px, go) => x == null ? "" : `<div class="cyp-t" role="button" tabindex="0"${go ? ` data-cypgo="${go}"` : ""}${go && /^[ax]:/.test(go) ? ` data-lk="${go.slice(2)}"` : ""} title="Aç"><span>${l}</span><b class="${cls(x)}">${pc(x)}</b>${px ? `<i>${px}</i>` : ""}</div>`;
+  const X = P.px || {};
   const av = (() => { try { return K.av?.() || ""; } catch { return ""; } })() || `icons/brand/cyra-3.jpg`;
   const pos = Math.max(0, Math.min(100, (v.sc + 10) * 5));
   const fgL = P.fg ? (P.fg <= 24 ? "aşırı korku" : P.fg <= 46 ? "korku" : P.fg <= 54 ? "nötr" : P.fg <= 75 ? "açgözlülük" : "aşırı açgözlülük") : "";
-  const chip = (l, val, c) => val == null || val === "" ? "" : `<span class="cyp-c">${l} <b class="${c || ""}">${val}</b></span>`;
-  const crypto = tile("BTC", P.btc) + tile("ETH", P.eth) + tile("SOL", P.sol) + tile("HYPE", P.hype);
-  const macro = tile("S&amp;P 500", P.spx) + tile("Nasdaq", P.ndx) + tile("Altın", P.gold) + tile("Dolar end.", P.dxy) + tile("Petrol", P.oil) + tile("BIST 100 (gün)", P.bist);
-  el.innerHTML = `<div class="cyp-hd"><img class="cyavi" src="${esc(String(av))}" alt="" width="36" height="36"><div class="cyp-ti"><b>Cyra · piyasa nabzı</b><span class="sub">${trIso(v.at).slice(11, 16)} UTC+3 · 24 saatlik değişim</span></div><button type="button" class="btn sm" data-cypq="piyasa havası">Anlat</button></div>
-  <div class="cyp-g"><div class="cyp-gl"><span class="pill ${v.lab[1]}">${esc(v.lab[0])}</span><b class="${v.sc > 0.5 ? "good" : v.sc < -0.5 ? "bad" : ""}">${v.sc > 0 ? "+" : ""}${PA.num(v.sc, 1)}</b></div>
+  const chip = (l, val, c, go) => val == null || val === "" ? "" : `<span class="cyp-c" role="button" tabindex="0"${go ? ` data-cypgo="${go}"` : ""}>${l} <b class="${c || ""}">${val}</b></span>`;
+  const crypto = tile("BTC", P.btc, fp(X.BTC, "$"), "a:BTC") + tile("ETH", P.eth, fp(X.ETH, "$"), "a:ETH") + tile("SOL", P.sol, fp(X.SOL, "$"), "a:SOL") + tile("HYPE", P.hype, fp(X.HYPE, "$"), "a:HYPE");
+  const macro = tile("S&amp;P 500", P.spx, fp(X.SP500), "x:SP500") + tile("Nasdaq", P.ndx, fp(X.XYZ100), "x:XYZ100") + tile("Altın", P.gold, fp(X.GOLD, "$"), "t:altin") + tile("Dolar end.", P.dxy, fp(X.DXY), "x:DXY") + tile("Petrol", P.oil, fp(X.CL, "$"), "t:altin") + tile("BIST 100 (gün)", P.bist, fp(X.BIST), "t:hisse");
+  el.innerHTML = `<div class="cyp-hd"><img class="cyavi" src="${esc(String(av))}" alt="" width="36" height="36"><div class="cyp-ti"><b>Cyra · piyasa nabzı</b><span class="sub"><span class="livedot"></span> canlı · 24 saatlik değişim · puan ${trIso(v.at).slice(11, 16)}</span></div><button type="button" class="btn sm" data-cypq="piyasa havası">Anlat</button></div>
+  <div class="cyp-g" role="button" tabindex="0" data-cypq="piyasa havası" title="Cyra anlatsın"><div class="cyp-gl"><span class="pill ${v.lab[1]}">${esc(v.lab[0])}</span><b class="${v.sc > 0.5 ? "good" : v.sc < -0.5 ? "bad" : ""}">${v.sc > 0 ? "+" : ""}${PA.num(v.sc, 1)}</b></div>
     <div class="cyp-bar"><i style="left:${pos}%"></i></div><div class="cyp-sc"><span>Korku −10</span><span>0</span><span>+10 İştah</span></div></div>
   ${crypto ? `<div class="cyp-sec">Kripto</div><div class="cyp-grid c4">${crypto}</div>` : `<div class="sub">Kripto verisine şu an ulaşılamadı.</div>`}
   ${macro ? `<div class="cyp-sec">Makro ve borsalar</div><div class="cyp-grid c3">${macro}</div>` : ""}
-  <div class="cyp-chips">${chip("Korku endeksi", P.fg ? `${P.fg} · ${fgL}` : "", P.fg ? (P.fg <= 46 ? "bad" : P.fg >= 55 ? "good" : "") : "")}${chip("Yükselen (ilk 30)", P.breadth != null ? "%" + PA.num(P.breadth, 0) : "", P.breadth >= 55 ? "good" : P.breadth <= 45 ? "bad" : "")}${chip("Fonlama/yıl", P.fund != null && isFinite(P.fund) ? (P.fund < 0 ? "−%" : "%") + PA.num(Math.abs(P.fund), 1) : "", P.fund > 25 ? "bad" : "")}${chip("VIX", P.vix != null ? pc(P.vix) : "", P.vix > 0 ? "bad" : P.vix < 0 ? "good" : "")}${chip("Haberler 12 sa", P.news?.n >= 5 ? `${P.news.pos}▲ ${P.news.neg}▼` : "")}</div>`; }
+  <div class="cyp-chips">${chip("Korku endeksi", P.fg ? `${P.fg} · ${fgL}` : "", P.fg ? (P.fg <= 46 ? "bad" : P.fg >= 55 ? "good" : "") : "", "t:duygu")}${chip("Yükselen (ilk 30)", P.breadth != null ? "%" + PA.num(P.breadth, 0) : "", P.breadth >= 55 ? "good" : P.breadth <= 45 ? "bad" : "", "t:canli")}${chip("Fonlama/yıl", P.fund != null && isFinite(P.fund) ? (P.fund < 0 ? "−%" : "%") + PA.num(Math.abs(P.fund), 1) : "", P.fund > 25 ? "bad" : "", "t:perp")}${chip("VIX", P.vix != null ? pc(P.vix) : "", P.vix > 0 ? "bad" : P.vix < 0 ? "good" : "", "x:VIX")}${chip("Haberler 12 sa", P.news?.n >= 5 ? `${P.news.pos}▲ ${P.news.neg}▼` : "", "", "t:haber")}</div>`; }
 async function pulse() { if (st.pulse === false || document.hidden) return; const t = document.getElementById("t-panel"); if (!t || t.hidden || t.offsetParent === null && !t.classList.contains("on")) { if (!document.getElementById("cyPulse")) pulseDraw(MOOD.v); return; }
   if (!MOOD.v) pulseDraw(null); try { pulseDraw(await mood()); } catch { } }
+/* v424: canlı fiyat — kripto Panel'deki Hyperliquid bbo akışından (PA.ratios.px, saniyede birkaç kez), ABD/emtia 5 sn'de bir */
+const PV = {}, LX = {}; let lxAt = 0;
+const fpx = (v, pre) => { if (!(v > 0)) return ""; const d = v >= 1000 ? 0 : v >= 100 ? 1 : v >= 1 ? 2 : 4; return (pre || "") + PA.num(v, d); };
+const DOL = { BTC: 1, ETH: 1, SOL: 1, HYPE: 1, GOLD: 1, CL: 1 };
+async function liveTick() { const el = document.getElementById("cyPulse"); if (!el || document.hidden || !el.offsetParent) return; const now = Date.now();
+  if (now - lxAt > 5000) { lxAt = now; try { const [meta, ctx] = await PA.hlCtx("xyz", 4000) || []; (meta?.universe || []).forEach((u, i) => { const k = u.name.replace(/^xyz:/, ""); if (ctx[i]) { LX[k] = +(ctx[i].midPx || ctx[i].markPx); if (+ctx[i].prevDayPx) PV[k] = +ctx[i].prevDayPx; } }); } catch { } }
+  const RP = PA.ratios?.px || {};
+  el.querySelectorAll(".cyp-t[data-lk]").forEach(t => { const k = t.dataset.lk, px = RP[k] || LX[k], pv = PV[k]; if (!(px > 0) || !(pv > 0)) return;
+    const ch = (px / pv - 1) * 100, b = t.querySelector("b"), i = t.querySelector("i"), txt = pc(ch), ptxt = fpx(px, DOL[k] ? "$" : "");
+    if (b && b.textContent !== txt) { b.textContent = txt; b.className = ch > 0.05 ? "good" : ch < -0.05 ? "bad" : ""; }
+    if (i && i.textContent !== ptxt) { const up = px > (t._p || px); t._p = px; i.textContent = ptxt; i.classList.remove("up", "dn"); void i.offsetWidth; if (t._p0) { i.classList.add(up ? "up" : "dn"); clearTimeout(i._ft); i._ft = setTimeout(() => i.classList.remove("up", "dn"), 900); } t._p0 = 1; } else if (!i && ptxt) { const n = document.createElement("i"); n.textContent = ptxt; t.appendChild(n); } }); }
+setInterval(liveTick, 1000);
+/* v424: Cyra resmine dokununca büyük hali (nabız kartı ve Cyra sekmesi başlığı) */
+function cyBig() { const u = String((() => { try { return K.av?.() || "icons/brand/cyra-3.jpg"; } catch { return "icons/brand/cyra-3.jpg"; } })()).replace(/cyra-([345])\.jpg/, "cyra-$1big.jpg");
+  let o = document.getElementById("cyBig"); if (!o) { o = document.createElement("div"); o.id = "cyBig"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Cyra"); document.body.appendChild(o);
+    o.addEventListener("click", () => o.classList.remove("on")); }
+  o.innerHTML = `<figure><img src="${esc(u)}" alt="Cyra"><figcaption><b>Cyra</b><span>${(() => { try { return K.ageY() + " yaşında · "; } catch { return ""; } })()}Cybernetic'in içinde yaşayan yardımcın</span></figcaption></figure><button type="button" aria-label="Kapat">✕</button>`;
+  requestAnimationFrame(() => o.classList.add("on")); }
+document.addEventListener("click", e => { if (e.target.closest?.("#cyPulse .cyavi, #cyraTab .cythead > img")) { e.preventDefault(); cyBig(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("cyBig")?.classList.remove("on"); });
+/* v424: karttaki veriye dokununca ilgili yer açılır */
+const cypGo = g => { const [t, v] = String(g).split(":"); try {
+    if (t === "a") PA.openAsset?.({ k: "crypto", s: v, hl: v });
+    else if (t === "x") PA.openAsset?.({ k: "us", s: v, hl: "xyz:" + v });
+    else if (t === "t") { PA.go?.(v); scrollTo({ top: 0, behavior: "smooth" }); } } catch { } };
+document.addEventListener("click", e => { const g = e.target.closest?.("#cyPulse [data-cypgo]"); if (g) { cypGo(g.dataset.cypgo); return; } });
+document.addEventListener("keydown", e => { if (e.key !== "Enter") return; const g = e.target.closest?.("#cyPulse [data-cypgo]"); if (g) cypGo(g.dataset.cypgo); });
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-cypq]"); if (!b) return; const q = b.dataset.cypq; if (!K.isOpen()) K.open(true); K.add("u", q); moodAnswer(true); });
 setTimeout(pulse, 3500); setInterval(pulse, 2 * 60e3);
 

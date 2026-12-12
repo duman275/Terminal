@@ -61,11 +61,12 @@ const CANT = [
 ];
 function status() { const k = K(), s = k?.st || {}; const cl = PA.claudeReady?.();
   const v = { cihaz: "cihaz sesi", arka: "Google sesi", eleven: "ElevenLabs", kapali: "kapalı" }[s.voice] || "cihaz sesi";
-  const rows = [["Claude bağlantısı", cl ? `<span style="color:#16a34a">bağlı</span>${s.agent === false ? " (ajan kapalı)" : ""}` : `<span class="sub">yok (Ajanlar sekmesinde anahtar)</span>`],
-    ["Ses", esc(v)], ["Her yanıtı sesli okuma", yes(s.sayAll !== false && s.voice !== "kapali")], ["Hey Cyra", yes(!!s.wake)], ["Nöbet", yes(s.nobet !== false)], ["Arka planda çalışma", yes(s.bg !== false)],
-    ["Hafıza kaydı", n(s.mem)], ["Ders", n(s.lessons)], ["Fiyat alarmı", n(s.alerts)], ["Haber alarmı", n(s.nalerts)], ["Plan", n(s.plans)], ["Rutin", n(s.pro?.rt)],
-    ["Sohbetteki mesaj", n(s.msgs)]];
-  return rows.map(([a, b]) => `<div class="flex" style="padding:3px 0;border-bottom:1px dashed var(--line)"><span>${a}</span><b class="mono" style="font-weight:600">${b}</b></div>`).join(""); }
+  /* v424: durum iki grup halinde kutucuklar (okunaklı) */
+  const on = (l, ok, txt) => `<div class="cytst ${ok ? "ok" : ""}"><span>${l}</span><b>${txt || (ok ? "açık" : "kapalı")}</b></div>`;
+  const cnt = (l, x) => `<div class="cytsn"><b>${n(x)}</b><span>${l}</span></div>`;
+  return `<div class="cytsh">Bağlantı ve ayarlar</div><div class="cytsg">${on("Claude", !!cl, cl ? (s.agent === false ? "bağlı · ajan kapalı" : "bağlı") : "yok")}${on("Ses", s.voice !== "kapali", esc(v))}${on("Her yanıtı oku", s.sayAll !== false && s.voice !== "kapali")}${on("Hey Cyra", !!s.wake)}${on("Nöbet", s.nobet !== false)}${on("Arka planda", s.bg !== false)}</div>
+    ${cl ? "" : `<div class="sub" style="margin:6px 0 0">Claude için Ajanlar sekmesinde anahtar girmen yeterli.</div>`}
+    <div class="cytsh">Kayıtlar</div><div class="cytsg c3">${cnt("hafıza", s.mem)}${cnt("ders", s.lessons)}${cnt("fiyat alarmı", s.alerts)}${cnt("haber alarmı", s.nalerts)}${cnt("plan", s.plans)}${cnt("rutin", s.pro?.rt)}${cnt("mesaj", s.msgs)}</div>`; }
 function chatHtml() { const k = K(); if (!k) return ""; const M = k.st.msgs.slice(-30), off = k.st.msgs.length - M.length;
   return M.length ? M.map((m, j) => k.bubble(m, off + j)).join("") : k.bubble({ r: "a", h: k.hello() }, -1); }
 function drawChat(force) { const box = $("#cytChat"); const k = K(); if (!box || !k) return;
@@ -82,9 +83,7 @@ const QUICK = [["☀ Brifing", "brifing"], ["🌡 Piyasa havası", "piyasa havas
 const VK = "pa-cyt-v"; T.v = (() => { try { return localStorage.getItem(VK) || "sohbet"; } catch { return "sohbet"; } })(); T.q = "";
 const wide = () => matchMedia("(min-width:900px)").matches;
 function chips() { const k = K(), s = k.st, cl = PA.claudeReady?.();
-  const c = (on, t, tip) => `<span class="cytchip${on ? " on" : ""}" title="${esc(tip)}">${t}</span>`;
-  return c(cl, cl ? "✦ Claude bağlı" : "✦ Claude yok", cl ? "Serbest sorular Claude'a gider" : "Ajanlar sekmesinde anahtar gir") + c(s.voice !== "kapali", s.voice === "kapali" ? "🔇 ses kapalı" : "🔊 ses açık", "Ayarlar → Cyra → Ses")
-    + c(s.nobet !== false, "🛡 nöbet", "Ani hareket ve önemli haber izleme") + c(!!s.wake, "👂 Hey Cyra", "Uyandırma sözü"); }
+  return [cl ? "✦ Claude bağlı" : "✦ Claude yok", s.voice === "kapali" ? "🔇 ses kapalı" : "🔊 ses açık", s.nobet !== false ? "🛡 nöbette" : ""].filter(Boolean).join(" · "); }
 function capsHtml() { const q = k2n(T.q);
   const L = CAPS.map(([ic, t, d, ex], i) => [ic, t, d, ex, i]).filter(([, t, d, ex]) => !q || k2n(t + " " + d + " " + ex.join(" ")).includes(q));
   return `<input id="cytCapQ" type="search" placeholder="Yetenek ara (ör. alarm, haber, ses)…" value="${esc(T.q)}" style="width:100%;font-size:16px;border-radius:12px;padding:8px 12px;margin-bottom:8px">
@@ -175,13 +174,19 @@ function chatCard() { return `<div class="card cytchat"><div id="cytChat"></div>
 function draw() { const el = $("#cyraTab"); if (!el) return; const k = K();
   if (!k) { el.innerHTML = `<div class="card"><p class="sub">Cyra bu cihazda kurulu değil.</p></div>`; return; }
   const w = wide(); if (w && T.v === "sohbet") T.v = "oneri";
-  const segs = [...(w ? [] : [["sohbet", "💬 Sohbet"]]), ["oneri", "💡 Öneriler"], ["trend", "🔥 Trendler"], ["vega", `<img class="cytsegi" src="icons/brand/vega-s.jpg" alt="" width="18" height="18">Vega`], ["muzik", "🎵 Müzik"], ["strateji", "🧭 Strateji"], ["plan", "📋 Planlar"], ["yetenek", "✨ Yetenekler"], ["hakkimda", "🙂 Hakkımda"], ["durum", "📊 Durum"]];
+  /* v424: 10 sekmelik şerit yerine 5 ana düğme + gerekirse alt seçim (daha anlaşılır) */
+  const vgI = `<img class="cytsegi" src="icons/brand/vega-s.jpg" alt="" width="22" height="22">`;
+  const GR = [["sohbet", "💬", "Sohbet", ["sohbet"]], ["bugun", "☀️", "Bugün", ["oneri", "plan"]], ["piyasa", "📈", "Piyasa", ["trend", "strateji"]], ["vega", vgI, "Vega", ["vega"]], ["diger", "⋯", "Diğer", ["muzik", "yetenek", "hakkimda", "durum"]]].filter(g => !(w && g[0] === "sohbet"));
+  const SUBL = { oneri: "💡 Öneriler", plan: "📋 Planlar", trend: "🔥 Trendler", strateji: "🧭 Strateji", muzik: "🎵 Müzik", yetenek: "✨ Yetenekler", hakkimda: "🙂 Hakkımda", durum: "📊 Durum" };
+  const cg = GR.find(g => g[3].includes(T.v)) || GR[0];
   el.classList.toggle("cytchatmode", !w && T.v === "sohbet");
-  el.innerHTML = `<div class="cythead"><img src="${esc(k.av())}" alt="Cyra" width="48" height="48">
-      <div style="min-width:0;flex:1"><div class="flex" style="justify-content:flex-start;gap:6px"><b style="font-size:17px">Cyra</b><span class="sub">${k.ageY()} yaşında</span></div>
-        <div class="cytchips" id="cytChips">${chips()}</div></div>
-      <button class="btn sm" data-cytclr title="Sohbeti sil" aria-label="Sohbeti sil">🗑</button><button class="btn sm" data-cytset title="Cyra ayarları" aria-label="Cyra ayarları">⚙</button></div>
-    <div class="seg cytseg">${segs.map(([v, l]) => `<button class="btn sm${T.v === v ? " pri" : ""}" data-cytv="${v}">${l}</button>`).join("")}</div>
+  const cl = PA.claudeReady?.(), st0 = k.st;
+  const stat = [cl ? "✦ Claude bağlı" : "✦ Claude yok", st0.voice === "kapali" ? "🔇 ses kapalı" : "🔊 ses açık", st0.nobet !== false ? "🛡 nöbette" : ""].filter(Boolean).join(" · ");
+  el.innerHTML = `<div class="cythead"><img src="${esc(k.av())}" alt="Cyra" width="40" height="40">
+      <div class="cytht"><b>Cyra</b><span class="sub" id="cytChips">${stat}</span></div>
+      ${T.v === "sohbet" || w ? `<button class="btn sm cyticb" data-cytclr title="Sohbeti sil" aria-label="Sohbeti sil">🗑</button>` : ""}<button class="btn sm cyticb" data-cytset title="Cyra ayarları" aria-label="Cyra ayarları">⚙</button></div>
+    <nav class="cytnav" style="grid-template-columns:repeat(${GR.length},1fr)">${GR.map(([g, ic, l, vs]) => `<button type="button" class="${cg[0] === g ? "on" : ""}" data-cytv="${vs.includes(T.v) ? T.v : vs[0]}"><span class="i">${ic}</span><span>${l}</span></button>`).join("")}</nav>
+    ${cg[3].length > 1 ? `<div class="cytsub">${cg[3].map(v => `<button type="button" class="${T.v === v ? "on" : ""}" data-cytv="${v}">${SUBL[v]}</button>`).join("")}</div>` : ""}
     <div class="cytgrid${w ? " w" : ""}">${w || T.v === "sohbet" ? chatCard() : ""}${T.v !== "sohbet" ? `<div class="card cytpane" id="cytPane">${paneHtml(T.v)}</div>` : ""}</div>`;
   T.sig = ""; drawChat(true); micUi(); fit(); fillAsync(); }
 async function fillAsync() { const v = T.v, box = $("#cytAsync"); if (!box) return; const tok = (T.tok = (T.tok || 0) + 1);
@@ -260,7 +265,7 @@ async function planDist() { const els = [...document.querySelectorAll("[data-cyt
 let radarD = null, radarAt = 0;
 async function sugHtml() { const k = K(), s = k.st, o = [], add = (ic, t, btn) => o.push(`<div class="cytsug"><span>${ic}</span><div style="flex:1;min-width:0">${t}</div>${btn || ""}</div>`);
   const q = (l, c) => `<button class="btn sm" data-cytq="${esc(c)}">${esc(l)}</button>`, go = (l, t) => `<button class="btn sm" data-cygo="${esc(t)}">${esc(l)}</button>`;
-  try { const wc = PA.cyraWS?.cardHtml?.(); if (wc) o.push(wc); } catch { }
+  try { if (PA.cyraWS && !PA.cyraWS.focus().length) await PA.cyraWS.gather(); const wc = PA.cyraWS?.cardHtml?.(); if (wc) o.push(wc); } catch { }
   const h = new Date().getHours(), dow = new Date().getDay();
   if (s.mornDue || (h >= 5 && h < 12)) add("☀️", "<b>Günün brifingi</b>: piyasa, takvim, haberler ve pozisyonların tek özette.", q("Brifing", "brifing"));
   if (h >= 19) add("🌙", "<b>Akşam özeti</b>: bugün ne oldu, işlemlerin, yarının takvimi.", q("Akşam özeti", "akşam özeti"));
@@ -278,7 +283,7 @@ async function sugHtml() { const k = K(), s = k.st, o = [], add = (ic, t, btn) =
   add("🔮", "<b>Tahmin defterim</b>: 24 saatlik yön tahminlerim ve isabetim.", q("Tahminlerin", "tahminlerin"));
   add('<img src="icons/brand/vega-s.jpg" class="vgi" alt="Vega">', "<b>Vega ile ben konuşalım</b>: Vega bulduklarını anlatsın, ben yorumlayayım; sen de dinle ya da araya gir.", q("Konuşun", "Cyra ve Vega konuşsun"));
   add("🛠️", "<b>Kendimde gördüğüm eksikler</b> ve geliştirme önerilerim.", q("Göster", "sende ne eksik"));
-  return `<div class="cytsec"><h3>💡 Cyra'nın önerileri</h3>${o.join("")}</div>`; }
+  return `<div class="cytsec">${o.join("")}</div>`; }
 
 function send(q, voice) { const k = K(); if (!k || !q) return; k.prime?.(q); k.add("u", q); const from = k.st.msgs.length, t0 = Date.now(); drawChat(true);
   const ph = setTimeout(() => { if (k.st.msgs.length === from) { k.st.msgs.push({ r: "a", h: `<span class="sub">bakıyorum…</span>`, ph: 1 }); drawChat(true); } }, 300);

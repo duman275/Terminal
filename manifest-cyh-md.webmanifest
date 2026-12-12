@@ -52,12 +52,21 @@
   ],
   "id": "./",
   "share_target": {
-    "action": "./",
-    "method": "GET",
+    "action": "./?share-target=1",
+    "method": "POST",
+    "enctype": "multipart/form-data",
     "params": {
       "title": "cyt",
       "text": "cyx",
-      "url": "cyu"
+      "url": "cyu",
+      "files": [
+        {
+          "name": "cyf",
+          "accept": [
+            "image/*"
+          ]
+        }
+      ]
     }
   }
 }

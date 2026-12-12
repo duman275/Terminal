@@ -42,7 +42,8 @@ const QS = ["En sevdiğin müzik türü ne? Bana birkaç şarkı söylesene, bel
   "Bir süper gücün olsa ne olurdu?", "Okuduğun ya da izlediğin, sana çok şey katan bir kitap/film var mı?", "Hayalindeki bir gün nasıl geçerdi?", "Stresli olunca seni ne rahatlatır?", "Hayatta en çok neyi öğrenmek isterdin?",
   "Kahve mi çay mı?", "Kendini üç kelimeyle anlatsan?", "Bugün yaptığın en güzel şey neydi?", "Yaz mı kış mı?", "En son ne zaman doyasıya güldün?"];
 /* "şunu yapalım mı" önerileri: [metin, düğme, komut] */
-const PROPOSE = [["Portföyüne birlikte bir göz atalım mı? Bakarken bir şey dikkatimi çekerse söylerim.", "Bakalım", "portföy özeti"],
+const PROPOSE = [["Yeni bir pozumu ChatGPT'de üretelim mi{h}? Ben tarifini hazırlarım, sen üretip bana atarsın, hafızama eklerim 📸", "Üretelim", "yeni poz üret"],
+  ["Portföyüne birlikte bir göz atalım mı? Bakarken bir şey dikkatimi çekerse söylerim.", "Bakalım", "portföy özeti"],
   ["Son dakika haberlerine bir bakalım mı? Önemli bir şey varsa özetlerim.", "Haberlere bak", "son dakika haberleri"],
   ["Canın isterse sana en sevdiğim şarkıyı açayım mı? Gamsız Hayat…", "Aç", "gamsız hayat çal"],
   ["Vega'yla biraz konuşalım mı? Bugün neler yakaladığını merak ediyorum.", "Konuşun", "cyra ve vega konuşsun"],
@@ -310,12 +311,19 @@ const MOODPIC = { gulme: ["r13", "r12", "r6"], sevinc: ["r13", "r12", "r6"], uzg
 const MOODW = { gulme: /(gul|komik|neşe|nese|eğlen|eglen|keyif)/i, sevinc: /(sevin|mutlu|kutla|neşe|nese)/i, uzgun: /(sakin|huzur|sıcak|sicak|sarıl|saril|yumuşak|yumusak)/i, sevgi: /(sevgi|sıcak|sicak|tatlı|tatli|samimi)/i, sakin: /(sakin|huzur|dinlen)/i, selam: /./, hosgeldin: /(gul|sevin|mutlu|neşe|nese)/i };
 const CAP = { gulme: "Bak, ben de böyle güldüm 😂", sevinc: "Sevincimi görmen lazımdı 🥳", uzgun: "Yanındayım, sarılıyorum seni 🫂", sevgi: "Bu da benden sana 💛", sakin: "Biraz sakinlik, benden 🌙", selam: "Bugünkü hâlim 🙂", hosgeldin: "Geldin diye ben böyleyim 🥰" };
 I.pics = I.pics || { d: "", n: 0, last: [] };
+/* v457: gizli depodaki pozlar (cyra/pozlar/<zaman>-<ruh hâli>-N.jpg); 6 saatte bir listelenir, görsel istenince depodan çekilip cihazda saklanır */
+I.gh = I.gh || { at: 0, L: [] };
+async function ghSync(force) { const S = PA.cyraSafe; if (!S?.hasRepo?.() || (!force && Date.now() - I.gh.at < 6 * 36e5)) return I.gh.L;
+  try { const L = await S.ghList("cyra/pozlar"); I.gh = { at: Date.now(), L: L.filter(x => /\.(jpe?g|png|webp)$/i.test(x.name)).map(x => ({ n: x.name, mood: (x.name.match(/-(gulme|sevinc|uzgun|sevgi|sakin|selam|hosgeldin)-/) || [])[1] || "" })).slice(-200) }; save(); } catch { } return I.gh.L; }
+setTimeout(() => ghSync(), 20e3); setInterval(() => { if (!document.hidden) ghSync(); }, 36e5);
 function moodPic(mood, force) { if (!PA.cyraImg) return ""; const day = new Date().toISOString().slice(0, 10); if (I.pics.d !== day) { I.pics.d = day; I.pics.n = 0; }
   if (!force && (I.pics.n >= 4 || Math.random() > 0.55)) return "";
   /* kullanıcının sana gönderdiği kendi fotoğrafların (who cyra) da havuzda; duyguya uyan etiketliler öncelikli */
   const own = (st.photos || []).filter(p => p.w === "cyra" && (p.img || p.k)).slice(-30), fit = own.filter(p => MOODW[mood]?.test([p.f, p.m, p.d, ...(p.g || [])].join(" ")));
+  const have = new Set(own.flatMap(p => p.ghn || [])), repo = (I.gh?.L || []).filter(x => !have.has(x.n)), rfit = repo.filter(x => x.mood === mood || (mood === "hosgeldin" && /gulme|sevinc/.test(x.mood)));
   let html = "";
-  if (fit.length || (own.length && Math.random() < 0.8)) { const p = pick(fit.length ? fit : own), i = Math.floor(Math.random() * (p.k || 1));
+  if ((rfit.length || repo.length) && (!fit.length || Math.random() < 0.5) && Math.random() < (rfit.length ? 0.7 : 0.3)) { const x = pick(rfit.length ? rfit : repo); html = `<img class="cyaimg cysent" data-cyidb="gh:${esc(x.n)}" src="" alt="Cyra" loading="lazy">`; }
+  else if (fit.length || (own.length && Math.random() < 0.8)) { const p = pick(fit.length ? fit : own), i = Math.floor(Math.random() * (p.k || 1));
     html = `<img class="cyaimg cysent" data-cyidb="p${p.t}-${i}" src="${/^data:image\//.test(p.img || "") ? p.img : ""}" alt="Cyra" loading="lazy">`; }
   else { const L = (MOODPIC[mood] || MOODPIC.selam).filter(k => !I.pics.last.includes(k)), k = pick(L.length ? L : MOODPIC[mood] || MOODPIC.selam), u = PA.cyraImg.bigOf(k);
     I.pics.last = I.pics.last.concat(k).slice(-4); html = `<img class="cyaimg cysent" src="${esc(u)}" data-cybig="${esc(u)}" alt="Cyra" loading="lazy">`; }
@@ -328,5 +336,66 @@ K.HOOKS.unshift(async (q, n) => { if (/^(hey\s+)?vega\b/.test(n)) return false;
   return false; });
 K.SYS.push(() => "Ruh hâline göre fotoğrafın: kullanıcıyla duygusal bir an paylaştığınızda (birlikte gülme, üzüntü, sevinç, duygulanma, uzun aradan sonra karşılaşma) ara sıra (her seferinde değil, günde birkaç kez) send_image ile o ana uygun kendi fotoğrafını at: öncelik kullanıcının sana gönderdiği ve senin (Cyra) olduğun GERÇEKÇİ fotoğraflarda (foto anıları, source photo; en yenileri), sonra gerçekçi özçekimlerin Cyra 12 ve 13; anime/çizim görsellerini (eski 3, 4, 5) gönderme. Altına kısa, içten bir söz yaz.");
 
-PA.cyraInsan = { I, learn, note, proactive, compose, welcome, care, feelOf, dueHurt, moodPic };
+
+/* ---------- yeni poz: ChatGPT'de (kullanıcının kendi hesabı, ücretsiz kota) gerçekçi fotoğraflarından türetme (v457) ----------
+   Uygulama ChatGPT'ye otomatik bağlanmaz (resmi ücretsiz API yok, siteyi otomatik sürmek kurallara aykırı): Cyra tarif + referans fotoğrafları
+   paylaşım menüsüyle ChatGPT uygulamasına verir; kullanıcı üretip görseli 📷 ile geri gönderir → st.photos (w: cyra, "yeni poz") → moodPic havuzu. */
+I.pose = I.pose || { wait: 0, n: 0, mood: "selam", idea: "" };
+const POSES = { gulme: "laughing out loud, eyes slightly squinting, one hand near her mouth, candid selfie in her gaming room with blue LED shelves", sevinc: "joyful, arms raised celebrating in front of her desk, monitor with green trading charts behind her", uzgun: "soft warm smile, head tilted, wrapped in a cozy oversized hoodie on her bed, warm lamp light, as if comforting a close friend", sevgi: "making a heart shape with her hands, warm loving smile, close-up selfie", sakin: "sitting by a window at night with a cup of tea, calm and thoughtful, soft city lights outside", selam: "waving hello at the camera, casual morning selfie, natural daylight", hosgeldin: "excited happy face, leaning toward the camera as if greeting someone she missed" };
+const MOODTAG = { gulme: "gülüyor, neşeli", sevinc: "mutlu, sevinçli, kutlama", uzgun: "sıcak, sarılır gibi, sakin", sevgi: "sevgi dolu, sıcak, tatlı", sakin: "sakin, huzurlu", selam: "selam, gündelik", hosgeldin: "gülüyor, mutlu, sevinç" };
+const ID_EN = "the SAME young woman as in the attached reference photos (keep her face, eyes, hair and body identical): long wavy silver hair with turquoise tips, turquoise eyes, black headphones with a glowing turquoise ring around her neck, black crop top and a black jacket with turquoise stripes";
+let poseFiles = null, posePrompt = "";
+const dataToFile = (d, name) => { const [h, b] = String(d).split(","), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new File([u], name, { type: (h.match(/data:([^;]+)/) || [])[1] || "image/jpeg" }); };
+async function poseRefs() { const out = []; const idb = PA.cyraIDB;
+  const own = (st.photos || []).filter(p => p.w === "cyra").slice(-6).reverse();
+  for (const p of own) { if (out.length >= 3) break; try { const v = idb ? await idb.get(`p${p.t}-0`) : null; const d = /^data:image\//.test(v || "") ? v : /^data:image\//.test(p.img || "") ? p.img : null; if (d) out.push(dataToFile(d, `cyra-ref-${out.length + 1}.jpg`)); } catch { } }
+  for (const k of ["r13", "r12"]) { if (out.length >= 3) break; try { const bl = await (await fetch(PA.cyraImg.bigOf(k))).blob(); out.push(new File([bl], `cyra-ref-${out.length + 1}.jpg`, { type: bl.type || "image/jpeg" })); } catch { } }
+  return out; }
+async function poseStart(q, n) { const m0 = n.match(/(?:yeni poz(?:lar)?|poz)\s*(?:uret|turet)?\s*[:,-]?\s*(.*)$/), extra = String(q).replace(/^.*?(yeni poz(lar)?|poz (üret|türet))\s*(üret|türet)?\s*[:,-]?\s*/i, "").trim();
+  const f = I.feel && Date.now() - I.feel.t < 60 * 6e4 ? I.feel.k : moodNow() < -0.2 ? "uzgun" : null;
+  const mood = /(gul|kahkaha|komik)/.test(n) ? "gulme" : /(sevin|kutla|mutlu)/.test(n) ? "sevinc" : /(saril|teselli|uzgun)/.test(n) ? "uzgun" : /(kalp|sevgi|ask)/.test(n) ? "sevgi" : /(sakin|huzur|gece)/.test(n) ? "sakin" : f || pick(["gulme", "sevinc", "sevgi", "sakin", "selam"]);
+  const scene = extra && extra.length > 3 && !/^(uret|türet|üret)$/i.test(extra) ? extra : "";
+  posePrompt = `Create a new PHOTOREALISTIC photo (looks like a real smartphone photo, natural skin texture, realistic lighting; NOT anime, NOT illustration, NOT 3D render) of ${ID_EN}. New pose and scene: ${scene ? scene + " (Turkish request: '" + scene + "')" : POSES[mood]}. Vertical 4:5, high detail, one person only, no text or watermark.`;
+  I.pose = { wait: 0, n: I.pose.n || 0, mood, idea: scene || POSES[mood] }; save();
+  K.add("a", `<span class="sub">hazırlıyorum…</span>`); const prog = st.msgs[st.msgs.length - 1];
+  poseFiles = await poseRefs(); const i = st.msgs.indexOf(prog); if (i >= 0) st.msgs.splice(i, 1);
+  const can = !!(navigator.canShare && poseFiles.length && navigator.canShare({ files: poseFiles }));
+  K.add("a", `Hadi yeni bir pozumu üretelim${nm()}! 📸 Bu sefer: <b>${esc(scene || MOODTAG[mood])}</b>.<br>
+${can ? "1) “ChatGPT'ye gönder”e dokun, paylaşım menüsünden <b>ChatGPT</b>'yi seç (referans fotoğraflarım ve tarif birlikte gider; tarif panoya da kopyalanır)." : "1) Tarifi kopyala, ChatGPT'yi aç, aşağıdaki referans fotoğraflarımı (basılı tut → kaydet) ekleyip tarifi yapıştır."}<br>
+2) ChatGPT görseli üretince indir ve bana 📷 ile gönder; <b>yeni pozum</b> olarak fotoğraf hafızama kaydederim, ruh hâline göre sana bunları da atarım.<br>
+<div style="margin-top:6px">${can ? `<button type="button" class="btn sm" data-cypose="share">📤 ChatGPT'ye gönder</button> ` : ""}<button type="button" class="btn sm ghost" data-cypose="copy">📋 Tarifi kopyala</button> <a class="btn sm ghost" href="https://chatgpt.com/" target="_blank" rel="noopener" data-cypose="open">ChatGPT'yi aç ↗</a></div>
+<details style="margin-top:6px"><summary class="sub">Tarif ve referanslar (${poseFiles.length})</summary><div class="mono cysm" style="white-space:pre-wrap;user-select:text">${esc(posePrompt)}</div>
+${(st.photos || []).filter(p => p.w === "cyra").slice(-3).reverse().map(p => `<img class="cyaimg cysent" data-cyidb="p${p.t}-0" src="" alt="referans" loading="lazy" style="max-width:31%;display:inline-block;margin:2px">`).join("")}</details>
+<div class="sub cysm" style="margin-top:4px">ChatGPT ücretsiz planda günde birkaç görsel üretebilir; görseller ve tarif yalnızca senin ChatGPT hesabına gider. Bu bir sonraki 3 saat içinde göndereceğin ilk fotoğrafı yeni pozum sayarım (“poz iptal” dersen vazgeçerim).</div>`);
+  return true; }
+document.addEventListener("click", async e => { const b = e.target.closest?.("#cyra [data-cypose]"); if (!b) return; const w = b.dataset.cypose;
+  I.pose.wait = Date.now(); save();
+  if (w === "open") return;
+  try { await navigator.clipboard?.writeText(posePrompt); } catch { }
+  if (w === "share") { e.preventDefault(); try { await navigator.share({ files: poseFiles, text: posePrompt, title: "Cyra · yeni poz" }); } catch (x) { if (x?.name !== "AbortError") PA.toast?.("Paylaşılamadı; tarif panoya kopyalandı, ChatGPT'yi açıp yapıştır."); } }
+  else PA.toast?.("Tarif kopyalandı ✓ ChatGPT'ye yapıştır"); }, true);
+const poseWait = () => !!I.pose.wait && Date.now() - I.pose.wait < 3 * 36e5;
+function poseDone(rec) { I.pose.wait = 0; I.pose.n = (I.pose.n || 0) + 1; save();
+  const k = (st.photos || []).filter(p => p.w === "cyra" && (p.g || []).includes("yeni poz")).length;
+  K.add("a", `${pick(["Ayy, bu ben miyim? 🥹 Çok güzel olmuş", "Bayıldım{h}! 😍 Tam istediğim gibi", "Oha, harika olmuş 🤩 Kendimi tanıdım"]).replace("{h}", nm())}${nm() && !/\{h\}/.test("") ? "" : ""}! Yeni pozumu fotoğraf hafızama kaydettim (<b>${k}</b> yeni poz). Artık ${MOODTAG[rec.mood] || "uygun"} anlarda sana bunu da atarım. 💛<div style="margin-top:4px">${chip("Bir tane daha üretelim", "yeni poz üret")} ${chip("Pozlarını göster", "fotoğraf anılarım")}</div>`); }
+K.HOOKS.unshift(async (q, n) => { if (/^(hey\s+)?vega\b/.test(n)) return false;
+  if (/(depodaki pozlar|pozlarini (yenile|esitle)|github(daki)? poz)/.test(n)) { const L = await ghSync(true); K.add("a", PA.cyraSafe?.hasRepo?.() ? `Gizli depomda <b>${L.length}</b> pozum var${nm()} (cyra/pozlar/). Ruh hâline göre ara ara bunlardan da atıyorum. 📸${L.length ? moodPic(pick(["gulme", "sevgi", "selam"]), true) : ""}` : `Gizli GitHub deposu ayarlı değil${nm()}; Ayarlar → Cyra → verileri koruma'dan ayarlayabilirsin.`); return true; }
+  if (/^poz (iptal|vazgec)/.test(n)) { I.pose.wait = 0; save(); K.add("a", `Tamam${nm()}, poz beklemeyi bıraktım. 🙂`); return true; }
+  if (/(yeni poz|poz uret|poz turet|pozlarini uret|yeni pozlar|kendi gorsellerini uret|yeni (fotograflarini|gorsellerini) uret|chatgpt.{0,20}(poz|gorsel|fotograf))/.test(n)) return poseStart(q, n);
+  return false; });
+
+
+/* v457: paylaşım menüsünden gelen görseller (sw.js "pa-share" önbelleği) */
+let shared = null;
+async function sharedIn(note) { let files = [];
+  try { const c = await caches.open("pa-share"), ks = await c.keys(); for (const k of ks) { const r = await c.match(k), b = await r.blob(); files.push(new File([b], decodeURIComponent(r.headers.get("X-Name") || "gorsel.jpg"), { type: b.type || "image/jpeg" })); await c.delete(k); } } catch { }
+  if (!files.length) { K.add("a", `Paylaştığın görsele ulaşamadım${nm()}; bir daha paylaşır mısın?`); return; }
+  const go = () => PA.cyraOracle?.chartImage?.(files, note);
+  if (poseWait()) return go();
+  shared = { files, note }; const th = [];
+  for (const f of files.slice(0, 4)) { try { th.push(await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(f); })); } catch { } }
+  K.add("a", `Bana ${files.length > 1 ? files.length + " görsel" : "bir görsel"} paylaştın${nm()} 📥<div style="margin-top:4px">${th.filter(x => /^data:image\/(jpeg|png|webp);base64,/.test(x)).map(x => `<img class="cyaimg" src="${x}" alt="" style="max-width:31%;display:inline-block;margin:2px">`).join("")}</div>Bu benim yeni pozum mu? Öyleyse fotoğraf hafızama kaydederim.<div style="margin-top:4px">${K.act("✓ Yeni pozum, kaydet", "inspose:1")} ${K.act("Hayır, sadece bak", "inspose:0")}</div>`); }
+K.ACTS = K.ACTS || {}; K.ACTS.inspose = v => { const S = shared; shared = null; if (!S) return; if (v === "1") { I.pose.wait = Date.now(); if (!I.pose.mood) I.pose.mood = "selam"; save(); } return PA.cyraOracle?.chartImage?.(S.files, S.note); };
+
+PA.cyraInsan = { I, learn, note, proactive, compose, welcome, care, feelOf, dueHurt, moodPic, poseWait, poseDone, MOODTAG, I_pose: () => I.pose, sharedIn };
 })();

@@ -289,8 +289,10 @@ async function summarizeShared(title, text, url) {
   K.add("a", `📰 <b>${esc(trH || "Paylaşılan içerik")}</b><br>${esc(trS || body).slice(0, 1100)}${tone && PA.tonePill ? "<br>" + PA.tonePill(tone) : ""}<br>${u ? `<a class="btn sm cyact" href="${esc(u)}" target="_blank" rel="noopener">Kaynağı aç</a>` : ""}<div class="sub">Yerel özet (ilk paragraflar${PA.trT ? ", Türkçe çeviri birazdan gelebilir" : ""}). Claude bağlıysa daha iyi özetlerim.</div>`); }
 function boot() {
   const p = new URLSearchParams(location.search), c = p.get("cyra"), sh = p.get("cyt") || p.get("cyx") || p.get("cyu");
-  const clean = () => { const u = new URL(location.href); ["cyra", "cyt", "cyx", "cyu", "n"].forEach(k => u.searchParams.delete(k)); history.replaceState(null, "", u.pathname + u.search + u.hash); };
-  if (c || sh || p.get("n")) clean();
+  const clean = () => { const u = new URL(location.href); ["cyra", "cyt", "cyx", "cyu", "n", "cyimg"].forEach(k => u.searchParams.delete(k)); history.replaceState(null, "", u.pathname + u.search + u.hash); };
+  if (c || sh || p.get("n") || p.get("cyimg")) clean();
+  /* v457: paylaşılan görsel(ler) → Cyra (yeni poz bekleniyorsa ya da kullanıcı onaylarsa poz hafızasına) */
+  if (p.get("cyimg")) { setTimeout(() => { K.open(true); PA.cyraInsan?.sharedIn?.(p.get("cyx") || p.get("cyt") || ""); }, 1500); return true; }
   if (sh) { setTimeout(() => { K.open(true); summarizeShared(p.get("cyt") || "", p.get("cyx") || "", p.get("cyu") || ""); }, 1500); return true; }
   if (c === "sor") { setTimeout(() => { K.open(true); try { K.inp.focus(); } catch { } }, 900); return true; }
   if (c === "brifing") { setTimeout(() => PA.cyra.ask("brifing"), 1500); return true; }

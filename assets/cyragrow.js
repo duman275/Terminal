@@ -118,7 +118,9 @@ async function grow(quiet, force) { if (!force && fg()) return; try { S = await 
   if (S.cl > (g.lv.c || 0)) { if (g.lv.c) up.push(`🌱 <b>Cyra seviye ${S.cl}</b> oldu (${esc(stage(CST, S.cl))}): artık ${esc(CTR[Math.min(CTR.length - 1, Math.ceil(S.cl / 1.5) - 1)])}.`); g.lv.c = S.cl; g.hist.push({ w: "c", l: S.cl, t: Date.now() }); }
   if (S.vl > (g.lv.v || 0)) { if (g.lv.v) up.push(`🦉 <b>Vega seviye ${S.vl}</b> oldu (${esc(stage(VST, S.vl))}): artık ${esc(VTR[Math.min(VTR.length - 1, Math.ceil(S.vl / 1.5) - 1)])}.`); g.lv.v = S.vl; g.hist.push({ w: "v", l: S.vl, t: Date.now() }); }
   g.hist = g.hist.slice(-100); save();
-  if (up.length && !quiet && !document.hidden) K.add("a", up.join("<br>") + `<div class="sub">Kendiliğimizden büyüyoruz: konuştukça, öğrendikçe, doğru çıktıkça. ${K.act("Gelişimimiz", "cq:gelişiminiz")}</div>`); }
+  if (up.length) { K.add("a", up.join("<br>") + `<div class="sub">Kendiliğimizden büyüyoruz: konuştukça, öğrendikçe, doğru çıktıkça. ${K.act("Gelişimimiz", "cq:gelişiminiz")}</div>`);
+    /* v434: seviye atlayınca telefon bildirimi (seviye başına bir kez; kişisel veri yok) */
+    try { const lu = up.map(x => x.replace(/<[^>]+>/g, "").replace(/:.*$/, "").trim()).join(" · "); PA.notify?.(`cyra-lvl:c${g.lv.c}:v${g.lv.v}`, "Seviye atladık", lu, 24 * 365); } catch { } } }
 setTimeout(() => grow(true), 30e3); setInterval(() => grow(false), 15 * 6e4);
 async function growHtml() { await grow(true, "html"); if (!S) return "Gelişim bilgisi şu an hesaplanamadı.";
   const bar = (xp, lv) => { const a = xpNext(lv - 1), b = xpNext(lv), p = Math.max(0, Math.min(100, Math.round((xp - a) / (b - a) * 100))); return `<span style="display:inline-block;width:90px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--fg,#888) 18%,transparent);vertical-align:middle"><span style="display:block;height:6px;width:${p}%;border-radius:3px;background:#22d3ee"></span></span> %${p}`; };

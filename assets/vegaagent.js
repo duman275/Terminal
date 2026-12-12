@@ -137,9 +137,9 @@ if (K.XT) { K.XT.tools.push({ name: "vega_job", description: "Vega'ya ARKA PLAND
 const JUNK = /^(pa-coinimg|pa-tr$|pa-logo-miss|pa-i18n|pa-mt-hist|pa-rialto-lb|pa-gn-bg|portfoy-asistani-live$)/;
 const kbf = n => n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.round(n / 1024) + " KB";
 let mBusy = false;
-async function maint(manual) { if (mBusy) return; const now = Date.now(); if (!manual && (document.hidden || now - (V.maint?.at || 0) < 20 * 36e5)) return; mBusy = true;
-  try { await maintRun(manual, now); } catch (e) { try { V.maint = Object.assign({}, V.maint, { at: now, err: String(e?.message || e).slice(0, 80) }); save(); } catch { } } finally { mBusy = false; } }
-async function maintRun(manual, now) {
+async function maint(manual, o) { if (mBusy) return; const now = Date.now(); if (!manual && (document.hidden || now - (V.maint?.at || 0) < 20 * 36e5)) return; mBusy = true;
+  try { await maintRun(manual, now, o || {}); } catch (e) { try { V.maint = Object.assign({}, V.maint, { at: now, err: String(e?.message || e).slice(0, 80) }); save(); } catch { } } finally { mBusy = false; } }
+async function maintRun(manual, now, o = {}) {
   const did = [], note = [];
   try {
     /* 1) depolama ve önbellek */
@@ -158,6 +158,9 @@ async function maintRun(manual, now) {
       if (v <= cur) V.newVer = 0; else if (v === V.newVer) note.push(`yeni sürüm v${v} bekliyor; uygulamayı kapatıp açınca gelir`); else { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update?.(); note.push(`yeni sürüm hazır (v${v}); sayfayı yenileyince gelir`); V.newVer = v; V.newVerAt = now; } } catch { }
     /* 6) kalıcı depolama izni */
     try { if (navigator.storage?.persisted && !(await navigator.storage.persisted())) { const g = await navigator.storage.persist?.(); if (g) did.push("tarayıcıdan kalıcı depolama izni aldım"); } } catch { }
+    /* 7) v428: tarama + güvenli onarım (eski veri, canlı bağlantı, görev/iş kayıtları, kırık resim, eşitleme; kod hatası → geliştirme isteği) */
+    if (!o.noScan && PA.cyraScan) { const R = [...await PA.cyraScan.dataScan(), ...await PA.cyraScan.appScan()]; const d = await PA.cyraScan.fixAll(R.filter(r => r.fix && r.fix.k !== "update"), true); did.push(...d);
+      const left = R.filter(r => r.s === "bad").map(r => r.n); if (left.length) note.push("taramada: " + left.join(", ")); }
   } catch (e) { note.push("bakımda hata: " + String(e?.message || e).slice(0, 60)); }
   try { const nz = karne().filter(r => r.noisy); if (nz.length) note.push(`çok öten ${nz.length} görev var (${nz.slice(0, 2).map(r => r.d).join("; ")}); "vega görev karnesi" de`); } catch { }
   /* Cyra kontrol eder: sağlık tablosu + bir önceki bakımla kıyas */
@@ -194,7 +197,7 @@ function maintReport() { const m = V.maint; if (!m) return "Henüz bakım yapmad
   return `<b>🧰 Son günlük bakım</b> · ${fmt(m.at)} (UTC+3)<br>${(m.did || []).length ? m.did.map(x => "• " + esc(x)).join("<br>") : "• Temizlik gerekmedi (önbellek küçük, eski kayıt yok)."}`
     + `${(m.note || []).length ? `<div class="sub">${esc(m.note.join(" · "))}</div>` : ""}${m.err ? `<div class="sub">⚠️ Son denemede hata: ${esc(m.err)}</div>` : ""}`
     + `<div style="margin-top:4px"><b>Cyra'nın kontrolü:</b> ${esc(m.verdict || "—")}${(m.iss || []).length ? ` (${esc(m.iss.join(", "))})` : ""}.</div>`
-    + `<div class="sub">Neler yapar: yeniden indirilebilen önbelleği temizler (1 MB üstü), 14 günlük biten işleri ve süresi dolan görevleri kaldırır, Cyra'nın kayıtlarını yedekler, görevleri sunucuyla eşitler, yeni sürümü denetler, kalıcı depolama izni ister. Ayar değiştirmez, kişisel veri silmez.</div>`
+    + `<div class="sub">Neler yapar: verileri ve uygulamayı tarayıp güvenli sorunları çözer (eski veriyi yeniden indirir, canlı bağlantıyı yeniler, yinelenen/takılan görev ve işleri düzeltir, kırık resimleri yeniden yükler), yeniden indirilebilen önbelleği temizler (1 MB üstü), 14 günlük biten işleri ve süresi dolan görevleri kaldırır, Cyra'nın kayıtlarını yedekler, görevleri sunucuyla eşitler, yeni sürümü denetler, kalıcı depolama izni ister. Ayar değiştirmez, kişisel veri silmez.</div>`
     + (log.length > 1 ? `<div class="sub">Son ${log.length} bakım: ${log.map(l => `${fmt(l.t).slice(0, 5)} ${l.d} iş/${l.i} uyarı`).join(" · ")}</div>` : "")
     + `<div class="sub">Sıradaki: ${nx > Date.now() ? fmt(nx) + " sonrası, uygulama açıkken" : "uygulama açıkken birkaç dakika içinde"}.</div>${K.act("Şimdi bakım yap", "vgmnt:run")} ${K.act("🩺 Sağlık", "vgmnt:show")}`; }
 K.HOOKS.unshift(async (q, n) => { if (!/(gunluk bakim|uygulama bakimi|bakim yap|bakimi yap|bakim durum|son bakim|bakim(da|i)? ne|bakim rapor)/.test(n) || /optimize/.test(n)) return false;

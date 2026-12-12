@@ -46,7 +46,11 @@ const pronFix = t => { const up = st.pron && typeof st.pron === "object" ? st.pr
     .replace(PRX[0], (m, k) => { const l = k.toLowerCase(), l2 = k.toLocaleLowerCase("tr"); return up[l2] || up[l] || PRON[l] || PRON[l2] || m; }); };
 /* sesli okuma için sembolleri Türkçe söyleyişe çevir */
 const EMO = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u{FE0E}\u{FE0F}\u{200D}\u{20E3}]/gu;   /* v409: emoji okunmaz */
-const sayNorm = t => pronFix(String(t).replace(EMO, " "))
+/* v428: emojinin yanında süs simgeleri de okunmaz (✦ ★ → ▲ ● ✓ ✕ ➤ ↻ …); ° "derece" okunur, madde/ok işaretleri kısa duraksama olur */
+const SYMP = /[\u2190-\u21FF\u27F0-\u27FF\u2900-\u297F\u2022\u2023\u2043\u25B6\u25B8\u25BA\u25C0\u25C2\u25C4\u2B05-\u2B07\u2794-\u27BF]/gu;
+const SYM = /[\p{So}\u2300-\u23FF\u25A0-\u25FF\u2600-\u27BF\u2B00-\u2BFF\u2E80-\u2E99\u3030\u303D\u203B\u2042\u221E\u00A4]/gu;
+const deSym = t => String(t).replace(/(\d)\s*°\s*C\b/g, "$1 derece").replace(/°/g, " derece").replace(EMO, " ").replace(SYMP, ", ").replace(SYM, " ").replace(/[#*]{1,}(?=\s|$)/g, " ").replace(/^\s*,\s*/, "");
+const sayNorm = t => pronFix(deSym(t))
   .replace(/\s*Kaynağı aç\s*/g, " ").replace(/\s+—\s+/g, ", ").replace(/(^|\s)(\d{1,2})\.\s+(?=\p{L})/gu, "$1$2, ")
   .replace(/([+−-]?)(\d[\d.,]*)\s*%/g, (m, sg, n) => (sg === "+" ? "artı " : sg ? "eksi " : "") + "yüzde " + n)
   .replace(/(\d)\s*sa\b/g, "$1 saat").replace(/(\d)\s*dk\b/g, "$1 dakika").replace(/(\d)\s*sn\b/g, "$1 saniye").replace(/\b24 sa\b/g, "24 saat")

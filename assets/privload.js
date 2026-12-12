@@ -49,16 +49,33 @@ function inject() {
 async function boot() {
   const k = okey(); if (!k) { S.state = "anahtar yok"; return; }
   if (!window.isSecureContext || !crypto.subtle) { S.state = "güvenli bağlam yok"; return; }
-  const u = await unlock(k); S.state = u;
+  const u = await unlock(k); S.state = S.unl = u;
   /* geçiş: data/cyra_k.json henüz yoksa ("yok") service worker düz dosyaya düşer; anahtar yanlışsa hiç yüklenmez */
-  if (u !== "ok" && u !== "yok") { console.warn("Cyra açılamadı:", u, S.err); return; }
+  /* v464: anahtar açılamazsa da yükle: service worker şifreli dosyayı çözemez, varsa eski düz dosyaya düşer (geçiş güvenliği) */
+  if (u !== "ok" && u !== "yok") console.warn("Cyra şifreli dosyaları açılamadı:", u, S.err);
   if (!(await swReady())) {
     /* ilk açılışta service worker henüz devreye girmediyse bir kez yenile */
     try { if (!sessionStorage.getItem("pa-priv-rl")) { sessionStorage.setItem("pa-priv-rl", "1"); location.reload(); return; } } catch { }
     S.state = "sw yok"; return;
   }
-  S.state = "yüklendi"; inject();
+  S.state = "yüklendi"; inject(); if (u === "ok") selfTest();
 }
+/* v464: şifreli dosya gerçekten açılıyor mu (sayfada, service worker'dan bağımsız): Ayarlar → Özel anahtar altında gösterilir */
+async function selfTest() { try {
+  const rel = "assets/cyra.js", h = [...(await sha(enc("cyrapriv|" + rel)))].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
+  const r = await fetch("assets/priv/" + h + ".bin?v=" + V, { cache: "no-cache" }); if (!r.ok) throw new Error("dosya " + r.status);
+  const buf = new Uint8Array(await r.arrayBuffer()), key = (await iget("k"))?.key; if (!key) throw new Error("anahtar yok");
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12), additionalData: enc(rel) }, key, buf.slice(12));
+  const txt = await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  S.dec = /PA\.cyra/.test(txt) ? "ok" : "bozuk"; } catch (e) { S.dec = "hata: " + (e?.message || e?.name || "?"); } }
+const stTxt = () => { const u = S.unl || S.state, d = S.dec;
+  if (!okey()) return ""; if (d === "ok") return "🔒 Cyra şifreli dosyaları bu cihazda açılıyor ✓";
+  if (d) return "⚠️ Cyra şifreli dosyaları açılamadı (" + d + ")";
+  if (u === "yok") return "Cyra şifreli dosya anahtarı henüz sunucudan gelmedi (eski düz dosyalar kullanılıyor)";
+  if (u === "anahtar") return "⚠️ Cyra şifreli dosyaları bu cihazın özel anahtarıyla açılamadı (GitHub'daki OZEL_ANAHTAR ile aynı olmalı)";
+  return u ? "Cyra: " + u : ""; };
+setInterval(() => { const b = document.getElementById("ozelBox"); if (!b) return; let p = document.getElementById("privSt");
+  const t = stTxt(); if (!t) return; if (!p) { p = document.createElement("p"); p.id = "privSt"; p.className = "sub"; b.appendChild(p); } if (p.textContent !== t) p.textContent = t; }, 2000);
 PA.privReady = boot();
 /* özel anahtar sonradan girilirse (Ayarlar), sayfa bir kez yenilenince Cyra yüklenir */
 document.addEventListener("click", e => { if (e.target.closest?.("#ozelSave") && !okey()) setTimeout(() => { if (okey() && !PA.cyra) location.reload(); }, 2500); });

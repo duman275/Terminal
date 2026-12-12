@@ -160,11 +160,25 @@ function briefLine() { const g = F.gen, b = F.cur.cBTC, v = F.cur.vBTC; if (!g &
    Kaynak: data/trend.json (sunucu, saatlik: haber + X başlıkları, tema başına bahis/ısınma/ton) + canlı Son dakika akışı. */
 const GM = { kripto: "Kripto", abd: "ABD", bist: "BIST", makro: "Makro", ekonomi: "Ekonomi", siyaset: "Siyaset", jeopolitik: "Jeopolitik", teknoloji: "Teknoloji · AI · kuantum · gizlilik", emtia: "Emtia" };
 let TD = { d: null, at: 0 };
+/* v419: radar (tokensiz projeler, erken sinyal) yerel özet */
+async function radarHtml() { let d = null; try { const r = await fetch("data/radar.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" }); if (r.ok) d = await r.json(); } catch { }
+  if (!d) return "Radar verisine şu an ulaşamadım; biraz sonra tekrar dene.";
+  const stg = x => x.stg === "erken" ? "🟢 erken" : x.stg === "orta" ? "🟡 orta" : x.stg === "gec" ? "🔴 geç" : "";
+  const E = (d.early?.list || []).filter(x => x.ok && x.sc >= 6).slice(0, 6), now = Date.now() / 1000;
+  const I = (d.items || []).filter(x => x.ok && !x.tok && (x.k === "tur" ? x.sc >= 6 : x.sc >= 5) && now - x.t < 4 * 86400).sort((a, b) => b.sc - a.sc).slice(0, 5);
+  const row = (x, extra) => `<div class="sub">• <b>${esc(x.name || "?")}</b> · puan ${num(x.sc, 1)} ${stg(x)}${extra ? " · " + extra : ""}${x.why?.length ? ` — ${esc(x.why.slice(0, 3).join(", "))}` : ""}</div>`;
+  return `<b>📡 Radar · tokensiz projeler</b><div class="sub">Sunucu saatte bir tarar; puan ≥ 6 ve yatırım/güven kontrolünden geçenler.</div>`
+    + (E.length ? `<div style="margin-top:4px"><b>Erken sinyal</b> (zincir verisinden)</div>` + E.map(x => row(x, x.cat ? esc(x.cat) : "")).join("") : `<div class="sub" style="margin-top:4px">Şu an eşiği geçen erken sinyal yok.</div>`)
+    + (I.length ? `<div style="margin-top:4px"><b>Son 4 günün haberlerinden</b></div>` + I.map(x => row(x, x.k === "tur" ? (x.amt ? "tur " + PA.bigN(x.amt) + " $" : "yatırım turu") : "testnet/puan")).join("") : "")
+    + `<div class="sub" style="margin-top:4px">${K.act("Airdroplar sekmesinde aç", "cq:airdroplar sekmesini aç")} ${K.act("Takip ettiğim projeler", "cq:takip ettiğim projeler")}</div>`; }
 async function trendD() { if (TD.d && Date.now() - TD.at < 10 * 6e4) return TD.d; try { const r = await fetch("data/trend.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-cache" }); if (r.ok) TD = { d: await r.json(), at: Date.now() }; } catch { } return TD.d; }
 function themeTake(t) { const hot = t.mom >= 2 && t.c24 >= 3, tone = t.tone > 0.2 ? "olumlu" : t.tone < -0.2 ? "olumsuz" : "karışık";
   return hot ? `ısınıyor (konuşma ~${num(t.mom, 1)}×, ton ${tone}); takipteyim${t.tone < -0.2 ? ", riskleri izliyorum" : ""}.` : t.c24 ? `gündemde (24 sa ${t.c24} başlık, ton ${tone}).` : "sakin."; }
-async function gundem(mk) { const d = await trendD(); const T = (d?.themes || []).filter(t => !mk || t.m === mk);
-  const by = {}; for (const t of T) (by[t.m] = by[t.m] || []).push(t);
+/* v419: eski temalar da ilgili alanda görünsün (yeni temalar sunucuda saatlik dolar) */
+const GX = { teknoloji: ["ai_ajan", "ai_cip", "enerji_ai", "kuantum", "kuantum_h", "gizlilik", "robot", "uzay"], ekonomi: ["fed", "faiz_tr", "dolar", "perakende", "banka", "gumruk"], jeopolitik: ["savunma_us", "savunma_tr", "petrol", "altin"], siyaset: ["gumruk", "kripto_h"], makro: [] };
+const areaOf = t => [t.m, ...Object.keys(GX).filter(k => GX[k].includes(t.id))];
+async function gundem(mk) { const d = await trendD(); const T = (d?.themes || []).filter(t => !mk || areaOf(t).includes(mk));
+  const by = {}; for (const t of T) { const a = mk || t.m; (by[a] = by[a] || []).push(t); }
   const keys = mk ? [mk] : Object.keys(GM).filter(k => by[k]);
   const rows = keys.map(k => { const L = (by[k] || []).filter(t => t.c24 || t.c7).sort((a, b) => (b.c24 * Math.min(4, b.mom || 1)) - (a.c24 * Math.min(4, a.mom || 1))).slice(0, mk ? 6 : 2);
     if (!L.length) return ""; return `<div style="margin-top:5px"><b>${esc(GM[k] || k)}</b>${L.map(t => `<div class="sub">• <b>${esc(t.name)}</b>: ${esc(themeTake(t))}${t.top?.[0] ? ` “${esc(PA.trT ? PA.trT(t.top[0].title, 140) : t.top[0].title)}”` : ""}</div>`).join("")}</div>`; }).join("");
@@ -186,13 +200,19 @@ K.ACTS.fikir = v => { if (v === "defter") K.add("a", defter()); else if (v === "
 
 const coinOf = n => /\b(eth|ethereum|iteryum)\b/.test(n) ? "ETH" : /\b(sol|solana)\b/.test(n) ? "SOL" : /\b(hype|hyperliquid)\b/.test(n) ? "HYPE" : /\b(btc|bitcoin|bitkoin)\b/.test(n) ? "BTC" : null;
 K.HOOKS.unshift(async (q, n) => {
-  if (/(genel (piyasa )?(gorusun|gorusunuz|fikrin|yorumun|stratejin|degerlendirmen)|piyasa (hakkinda )?(gorusun|stratejin|yorumun)|ne yapmaliyim|ne yapmali(yiz)?|portfoy stratejisi|bugunku stratejin|stratejin ne)/.test(n) && !coinOf(n)) { K.add("a", `<span class="sub">bülteni, haberleri ve piyasanın havasını tartıyorum…</span>`); F.gen = await market(); K.popPh?.(); K.save(); K.add("a", genHtml(F.gen) + `<div class="sub" style="margin-top:3px">${K.act("BTC görüşümüz", "fikir:BTC")} ${K.act("ETH", "fikir:ETH")} ${K.act("SOL", "fikir:SOL")} ${K.act("HYPE", "fikir:HYPE")}</div>`); return true; }
+  if (/(genel (piyasa )?(gorusun|gorusunuz|fikrin|yorumun|stratejin|degerlendirmen)|piyasa (hakkinda )?(gorusun|stratejin|yorumun)|ne yapmaliyim|ne yapmali(yiz)?|portfoy stratejisi|bugunku stratejin|stratejin ne|piyasa (coker mi|cokecek mi|ne olacak|ne olur|duser mi|dusecek mi|yukselir mi|yukselecek mi|nereye gider|nereye gidiyor)|piyasaya (gore|bakinca) ne yap)/.test(n) && !coinOf(n)) { K.add("a", `<span class="sub">bülteni, haberleri ve piyasanın havasını tartıyorum…</span>`); F.gen = await market(); K.popPh?.(); K.save(); K.add("a", genHtml(F.gen) + `<div class="sub" style="margin-top:3px">${K.act("BTC görüşümüz", "fikir:BTC")} ${K.act("ETH", "fikir:ETH")} ${K.act("SOL", "fikir:SOL")} ${K.act("HYPE", "fikir:HYPE")}</div>`); return true; }
   { const cc = coinOf(n); if (cc && /(analiz et|analizi|analiz yap|analizin|degerlendir|ne yapmali|stratejin|strateji|onerin|ne onerirsin|alinir mi|satilir mi|tutulur mu)/.test(n) && !/(saatlik|dakikalik|teknik|4h|1h|15m|grafi|rapor|tokenomik|her sey)/.test(n)) {
     K.add("a", `<span class="sub">${cc} için grafiği, bülteni, haberleri ve havayı tartıyoruz…</span>`); const h = await both(cc, true); K.popPh?.(); K.add("a", h + `<div class="sub" style="margin-top:3px">${K.act("4 saatlik teknik analiz", "cq:" + cc.toLowerCase() + " 4 saatlik analiz")} ${K.act("Genel görüşün", "cq:genel görüşün")} ${K.act("Görüş defteri", "fikir:defter")}</div>`); return true; } }
-  if (/(gundem|ne konusuluyor|neler konusuluyor|dunyada ne oluyor|guncel konular)/.test(n) && !/(gundem gorev|gundem gorevlerini)/.test(n)) { const mk = (GMW.find(([, r]) => r.test(n)) || [])[0]; K.add("a", `<span class="sub">gündemi tarıyorum…</span>`); const h = await gundem(mk); K.popPh?.(); K.add("a", h); return true; }
+  if ((/(gundem|ne konusuluyor|neler konusuluyor|dunyada ne oluyor|guncel konular)/.test(n) || /(kuantum|yapay zek|\bai\b|gizlilik|jeopoliti|savas|siyaset|ekonomi|teknoloji)\w*( tarafinda| cephesinde| dunyasinda)? (ne durumda|son durum|neler oluyor|ne var ne yok|ne oluyor|nasil gidiyor)/.test(n)) && !/(gundem gorev|gundem gorevlerini)/.test(n)) { const mk = (GMW.find(([, r]) => r.test(n)) || [])[0]; K.add("a", `<span class="sub">gündemi tarıyorum…</span>`); const h = await gundem(mk); K.popPh?.(); K.add("a", h); return true; }
   if (/(kime|neye|kimlere|kim) (yarar|kazanir|zarar)|etkisi ne|neyi etkiler|neye yol acar|neye fayda|neye neden olur|nasil etkiler|ne anlama gelir|kazananlar|kaybedenler|olursa ne olur|gelirse ne olur|ne olur/.test(n) && !/(portfoy|pozisyon|varligim|param|hesabim|bakiyem|\d)/.test(n)) {
     const T = PA.cyraTrend || (PA.lazyTab ? (await Promise.resolve(PA.lazyTab("cyra")).catch(() => null), PA.cyraTrend) : null); const f = T?.impFind?.(n);
     if (f) { K.add("a", await T.impHtml(f.I, f.dir)); return true; } }
+  if (/^(sana |cyra )?(bir )?(sorum var|soru sorabilir miyim|bir sey soracagim|bir sey sorabilir miyim)/.test(n) && n.length < 50) { K.add("a", `Tabii${PA.cyraHitap?.() || ""}, sor bakalım; dinliyorum.`); return true; }
+  if (/(korku|fear)( ve acgozluluk| (&|and) greed)? (endeksi|indeksi|index)|\bf&g\b/.test(n) && !/(alarm|haber ver|uyar|gorev)/.test(n)) { const f = PA.M?.fng || []; const v = +f[0]?.value || +PA.M?.fngCmc?.v, p = +f[1]?.value, w = +f[7]?.value;
+    if (v) { const lab = v <= 24 ? "aşırı korku" : v <= 46 ? "korku" : v <= 54 ? "nötr" : v <= 75 ? "açgözlülük" : "aşırı açgözlülük";
+      K.add("a", `😨 <b>Korku ve açgözlülük endeksi: ${v}</b> (${lab})${p ? ` · dün ${p}` : ""}${w ? ` · bir hafta önce ${w}` : ""}<div class="sub">${v <= 24 ? "Herkes korkarken ben fırsat kollarım; yine de kademeli ve stoplu." : v >= 76 ? "Kalabalık çok iyimser; kârı korumayı düşünürüm." : "Uçta değil; tek başına karar sinyali sayılmaz."}</div><div class="sub">${K.act("Genel görüşün", "cq:genel görüşün")} ${K.act("Duygu sekmesi", "cq:duygu sekmesini aç")}</div>`); return true; }
+    K.add("a", `Korku endeksini şu an alamadım (kaynak yanıt vermedi). ${K.act("Duygu sekmesi", "cq:duygu sekmesini aç")}`); return true; }
+  if (/^(radar|radari? (goster|ac)|erken sinyal\w*|airdrop aday\w*|tokensiz projeler|yeni projeler|radarda ne var)\??$/.test(n)) { K.add("a", await radarHtml()); return true; }
   if (/kendiliginden (gorev|is) (verme|vermeyi birak)|inisiyatif(ini)? kapat/.test(n)) { F.ini.on = false; K.save(); K.add("a", "Tamam, Vega'ya kendiliğimden görev vermeyeceğim; yalnızca sen istersen."); return true; }
   if (/kendiliginden (gorev|is) ver|inisiyatif(ini)? ac/.test(n)) { F.ini.on = true; K.save(); K.add("a", "Tamam, analizime göre Vega'ya kendiliğimden görev vereceğim ve gerektiğinde onu sohbete çağıracağım (yalnızca yazılı)."); await initiative(); return true; }
   if (/(ne ogrendin|derslerin|hatalarindan|yanlis tahmin|tahminlerinden ne|hangi strateji(ler)? ise yariyor|ise yarayan|ogrenme durumu)/.test(n) && !/(islem|trade)/.test(n)) { K.add("a", learnHtml()); return true; }
@@ -201,7 +221,7 @@ K.HOOKS.unshift(async (q, n) => {
   const vegaQ = /vega(nin)? (ne dusunuyor|sence|ne der|gorusu|fikri|yorumu|icgudu)|vega sen ne dusunuyorsun|^vega,? (sence|ne dusunuyorsun|fikrin|gorusun)/.test(n);
   const bothQ = /(ikinizin|ikiniz ne|ikiniz de ne|cyra ve vega(nin)? (gorus|fikir|ne dusun)|gorusleriniz|fikirleriniz|siz ne dusunuyorsunuz|kendi gorusleriniz)/.test(n);
   const cyraQ = /(cyra(nin)? (kendi )?(gorusu|fikri|yorumu)|senin kendi (gorusun|fikrin|yorumun)|kendi (gorusun|fikrin|yorumun))/.test(n);
-  const senceCoin = coin && /^(sence|bence|ne dusunuyorsun|senin fikrin|fikrin ne|gorusun ne|sen ne dersin)/.test(n) && !(st.agent && PA.claudeReady?.() && !K.overB?.());
+  const senceCoin = coin && (/^(sence|bence|ne dusunuyorsun|senin fikrin|fikrin ne|gorusun ne|sen ne dersin)/.test(n) || /(icin )?(ne dusunuyorsun|fikrin ne|gorusun ne|ne dersin|al mi sat mi|alinir mi|alayim mi|satayim mi|ne olacak|yukselir mi|yukselecek mi|duser mi|dusecek mi|ne yone gider)\??$/.test(n) && !/(fiyat|grafik|rapor|tokenomi|portfoy|pozisyon|long|short)/.test(n)) && !(st.agent && PA.claudeReady?.() && !K.overB?.());
   if (!(vegaQ || bothQ || cyraQ || senceCoin)) return false;
   const c = coin || "BTC";
   if (vegaQ && !bothQ) { const o = await vegaView(c); if (o) F.cur["v" + c] = o; K.add("a", (G?.VA ? G.VA(say(o), "kendi görüşüm") : say(o)) + `<div class="sub">${K.act("Cyra ne diyor?", "fikir:" + c)}</div>`); return true; }

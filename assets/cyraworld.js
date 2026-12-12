@@ -68,6 +68,8 @@ function bistIdx(B) { if (BIDX && BIDX.B === B) return BIDX; const L = [], first
   for (const [sym, c] of Object.entries(B)) { const w = norm(c.name || "").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean); if (!w.length) continue; L.push({ sym, c, w }); first.set(w[0], (first.get(w[0]) || 0) + 1); }
   return BIDX = { B, L, first }; }
 /* şirket adının ilk sözcüğü olan sıradan sözcükler: tek başına hisse sayılmaz ("saat kaç", "yeni haber") */
+/* v419: yazım hatası tahmininde hisse/coin sanılmayacak sıradan sözcükler ("akşam" → AKSA, "korku" → KORU olmasın) */
+const NOFUZ = new Set("aksam sabah ogle gece ozet ozeti korku endeks endeksi haber haberi hava radar sinyal erken durum durumu oran orani fiyat analiz grafik karne ders dersler alarm plan plani rapor sorum sorun soru nobet bulten gundem trend puan puani risk kar zarar bakim gorev ikisi hepsi bugun yarin hafta ayin yilin piyasa borsa kripto coin hisse ekonomi siyaset sohbet konus konusun muzik radyo sarki liste listem dinle ses sesli oku okur yaz yorum fikir gorus strateji vade kisa orta uzun".split(" "));
 const COMMON = new Set("saat yeni dunya bak bati bayrak beyaz big birlik bizim deniz denge destek dogu emek gelecek hareket kent kuzey mavi park saray say ufuk trend smart quick best info link hub gate flap platform dinamik formul kristal marka merit onur servet yukselen ulusal indeks do z t. ic iz sun sur tab tat lila gen ekim efor edip akin can can2 duran sok bor ray elite alfa beta atlas arena galata bulls turkiye avrupa akdeniz marmara bursa kayseri usak nigde afyon trabzon anatolia dogan halk ziraat ofis lokman prizma rainbow viking penguen vera mia golda casa ceo cem best mercan kron koza horoz armada artemis atlantis cosmos fade forte frigo lila odine orma papilon segmen sekuro silverline suwen tek-art ucay visne yaprak yigit zeray hat-san sa-ra san-el f-m e-data coca-cola".split(" "));
 const wEq = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a)) && Math.abs(a.length - b.length) <= 3);
 function nameHits(qw, B, strong) { const X = bistIdx(B), out = [];
@@ -100,7 +102,7 @@ async function find(q, opt = {}) {
   for (const h of nameHits(qw, B, wantStock || wantBist ? 2 : qws.length === 1 ? 1 : 0)) add(h.sc + (wantBist ? 6 : 0), { kind: "bist", sym: h.sym, co: h.co });
   /* sesle harf harf ("ye o te ke") ya da bölünmüş ("yeo tk") sembol */
   const SPK = [];
-  if (!C.some(x => x.sc >= 140)) { const parts = qw.filter(w => !STOPW.has(w) || LET[w]);
+  if (!C.some(x => x.sc >= 140)) { const parts = qw.filter(w => (!STOPW.has(w) || LET[w]) && !NOFUZ.has(w));
     for (let i = 0; i < parts.length; i++) for (let j = i + 2; j <= Math.min(parts.length, i + 6); j++) { const seg = parts.slice(i, j);
       let vs = [seg.join("")]; if (seg.every(w => LET[w])) { let o = [""]; for (const w of seg) o = o.flatMap(x => w.length === 2 && LET[w] !== w ? [x + LET[w], x + w] : [x + LET[w]]); vs = vs.concat(o); }
       for (const s of new Set(vs)) { if (s.length < 3 || s.length > 6) continue; const U = s.toUpperCase();
@@ -108,7 +110,7 @@ async function find(q, opt = {}) {
         if (U.length >= 4) SPK.push(U); } }
     if (!C.length) for (const U of new Set(SPK)) { const bc = Object.keys(B).filter(x => lev(x, U) === 1); if (bc.length === 1) add(114, { kind: "bist", sym: bc[0], co: B[bc[0]], guess: U.toLowerCase() }); } }
   /* yazım hatası: 4–6 harfli sözcük, BIST sembolüne ya da Hyperliquid coinine 1 harf uzak (tek aday) */
-  if (!C.length) { for (const w of qws) { if (w.length < 4 || w.length > 6) continue; const U = w.toUpperCase();
+  if (!C.length) { for (const w of qws) { if (w.length < 4 || w.length > 6 || NOFUZ.has(w)) continue; const U = w.toUpperCase();
       const bc = Object.keys(B).filter(x => lev(x, U) === 1), hc = [...IDX.hl.keys()].filter(x => x.length >= 4 && lev(x, U) === 1);
       if (bc.length + hc.length === 1) { if (bc[0]) add(112, { kind: "bist", sym: bc[0], co: B[bc[0]], guess: w }); else for (const e of IDX.hl.get(hc[0]) || []) add(e.dex ? 100 : 110, { kind: "hl", e, guess: w }); } } }
   C.sort((a, b) => b.sc - a.sc);
@@ -173,7 +175,7 @@ K.SUGGEST = async (q, n) => { const out = new Map(); try { await withT(hlIndex()
   const B = M.bist?.companies || {}, X = bistIdx(B), ws = n.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length >= 3 && !STOPW.has(w));
   for (const w of ws.slice(0, 5)) { const U = w.toUpperCase();
     for (const x of Object.keys(B)) if (x.length >= 4 && lev(x, U) <= (U.length >= 5 ? 2 : 1)) out.set(x + " fiyatı", `${x} · ${B[x].name}`);
-    for (const it of X.L) if (it.w[0].length >= 3 && w.length >= 4 && !COMMON.has(it.w[0]) && (it.w[0].startsWith(w) || (w.length >= 5 && lev(it.w[0], w) <= 1))) out.set(it.sym + " fiyatı", `${it.sym} · ${it.c.name}`);
+    for (const it of X.L) if (it.w[0].length >= 3 && w.length >= 4 && !NOFUZ.has(w) && !COMMON.has(it.w[0]) && (it.w[0].startsWith(w) || (w.length >= 5 && lev(it.w[0], w) <= 1))) out.set(it.sym + " fiyatı", `${it.sym} · ${it.c.name}`);
     for (const k of IDX.hl.keys()) if (k.length >= 3 && (k === U || (U.length >= 4 && lev(k, U) <= 1))) out.set(k + " fiyatı", k + " · kripto");
     for (const t of Object.keys(K.TABS || {})) { const tn = norm(K.tabName(t)).split(/\s+/)[0]; if (tn.length >= 4 && (tn.startsWith(w) || lev(tn, w) <= 1) && K.tabOk?.(t) !== false) out.set(K.tabName(t), "Sekme: " + K.tabName(t)); }
     if (out.size >= 8) break; }

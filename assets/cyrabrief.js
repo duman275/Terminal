@@ -299,8 +299,25 @@ K.after = async (from, t0) => { try { if (!st.sayAll || st.voice === "kapali") r
     for (let k = 0; k < 240 && briefBusy; k++) await new Promise(r => setTimeout(r, 250));
     if ((V.spokeAt || 0) >= t0) return;
     if ((K.quietAt || 0) >= t0) return;
-    const T = st.msgs.slice(from).filter(x => x.r === "a" && !/(düşünüyorum|hazırlıyorum|bakıyorum)…/.test(x.h || "")).map(x => stripH(x.h).replace(/\s*Claude ile yanıtlandı\s*$/, "")).join(" ").trim();
-    if (!T) return; speak(privParts(T)); } catch { } };
+    const M = st.msgs.slice(from).filter(x => x.r === "a" && !/(düşünüyorum|hazırlıyorum|bakıyorum)…/.test(x.h || "") && !/Vega'yı çağırıyorum/.test(x.h || ""));
+    if (M.some(x => /class="cyduo"/.test(x.h || ""))) { if ((K.vgSpokeAt || 0) < t0) PA.cyraDuo?.play?.(); return; }   /* Cyra ↔ Vega sohbeti iki sesle */
+    /* v419: Vega'nın yanıtı Vega'nın sesiyle, Cyra'nın eki Cyra'nın sesiyle, sırayla */
+    const segs = []; const push = (s, t) => { t = String(t || "").replace(/\s*Claude ile yanıtlandı\s*$/, "").trim(); if (t) segs.push({ s, t }); };
+    for (const x of M) { const h = String(x.h || "");
+      if (/alt="Vega"/.test(h)) { const i = h.indexOf("<b>Cyra:</b>"); const vh = (i >= 0 ? h.slice(0, i) : h).replace(/<b style="color:#22d3ee">Vega<\/b>\s*<span class="sub">[^<]*<\/span>/, " ");
+        push("vega", stripH(vh)); if (i >= 0) push("cyra", stripH(h.slice(i + 12))); }
+      else push("cyra", stripH(h)); }
+    if (!segs.length) return;
+    const vg = PA.cyraVega?.vegaSay;
+    if (!vg || !segs.some(x => x.s === "vega")) { speak(privParts(segs.map(x => x.t).join(" "))); return; }
+    if ((K.vgSpokeAt || 0) >= t0) return;   /* Vega bu yanıtı zaten kendisi okudu (sesle sorulan soru) */
+    const g = ++afterGen;
+    for (const x of segs) { if (g !== afterGen) return;
+      if (x.s === "vega") vg(x.t); else speak(privParts(x.t));
+      const busy = () => x.s === "vega" ? !!vg.busy?.() : !!V.on; let idle = 0; const t1 = Date.now(); await new Promise(r => setTimeout(r, 400));
+      while (g === afterGen && Date.now() - t1 < 90e3) { await new Promise(r => setTimeout(r, 250)); if (busy()) idle = 0; else if ((idle += 250) >= 900) break; } }
+  } catch { } };
+let afterGen = 0;
 PA.cyraSay = speak; PA.cyraStop = stop; PA.cyraSpeaking = () => !!V.on;
 PA.cyraVoiceName = () => { try { return (V.voice || pickVoice())?.name || ""; } catch { return ""; } };   /* v403: Vega farklı ses seçsin */
 /* v414: gizlilik cümle cümle: adın çıkarılır (mesajın tamamı atlanmaz), yalnızca kişisel veri içeren cümle "kişisel" sayılır */

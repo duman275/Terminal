@@ -104,10 +104,10 @@ K.ACTS.duomore = () => talk(D.last?.topic ? D.last.topic + " (devam: önceki kon
 /* ---- komutlar ---- */
 K.HOOKS.unshift(async (q, n) => {
   if (/(konusmanizi|sohbetinizi|aranizdaki konusmayi)\s*(dinle|oku|sesli)|ikinizi dinle/.test(n)) { play(); return true; }
-  if (/(cyra|vega).*(sohbet|konusma).*(otomatik).*(kapat|durdur)|aranizda konusmayi kapat/.test(n)) { D.auto = false; K.save(); K.add("a", "Tamam, Vega'yla kendiliğimizden konuşmayacağız; sen istersen konuşuruz."); return true; }
-  if (/(cyra|vega).*(sohbet|konusma).*(otomatik).*(ac|baslat)/.test(n)) { D.auto = true; K.save(); K.add("a", "Açtım: Vega yeni şeyler yakalayınca günde en çok bir kez kendi aramızda konuşup sana yazarız (ses kendiliğinden başlamaz)."); return true; }
+  if (/((cyra|vega).*|^)(sohbet|konusma)\w*.*(otomatik).*(kapat|durdur)|aranizda konusmayi kapat/.test(n)) { D.auto = false; K.save(); K.add("a", "Tamam, Vega'yla kendiliğimizden konuşmayacağız; sen istersen konuşuruz."); return true; }
+  if (/((cyra|vega).*|^)(sohbet|konusma)\w*.*(otomatik).*(ac|baslat)/.test(n)) { D.auto = true; K.save(); K.add("a", "Açtım: Vega yeni şeyler yakalayınca günde en çok bir kez kendi aramızda konuşup sana yazarız (ses kendiliğinden başlamaz)."); return true; }
   const pair = /(cyra\s*(ve|ile|&)\s*vega|vega\s*(ve|ile|&)\s*cyra|ikiniz|aranizda|kendi aranizda|birbirinizle)/.test(n), verb = /(konus|sohbet|tartis|muhabbet|toplanti|istisare|fikir alisverisi)/.test(n);
-  const vegaWith = /vega\s*(ile|yla|la)\s*(konus|sohbet|tartis)/.test(n) && !/benimle/.test(n);
+  const vegaWith = /vega\s*(ile|yla|la)\b.{0,60}(konus|sohbet|tartis)/.test(n) && !/benimle/.test(n);
   if (!(pair && verb) && !vegaWith) return false;
   const tm = q.match(/(?:hakkında|üzerine|konusunda|ile ilgili)\s*/i) ? q.replace(/^(?:hey\s+)?cyra[,\s]*/i, "").match(/(.{2,60}?)\s+(?:hakkında|üzerine|konusunda|ile ilgili)/i)?.[1] : null;
   const topic = tm ? tm.replace(/^(cyra|vega)\s*(ve|ile)\s*(cyra|vega)\s*/i, "").trim() : "";

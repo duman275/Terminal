@@ -107,6 +107,17 @@ const CASES = [
   ["vega not al: test notu kırmızı baykuş", /sakladım|zaten depomda/],
   ["vega baykuş hakkında ne biliyorsun", /kırmızı baykuş/],
   ["vega hikayeni anlat", /Uludağ/],
+  ["zincir üstü analiz", /Zincir üstü · genel tablo/],
+  ["btc onchain", /BTC · zincir üstü analiz/],
+  ["balinalar ne yapıyor", /Akıllı para/],
+  ["akşam özeti", /Akşam özeti/i, /AKSA/],
+  ["sana bir sorum var", /sor bakalım/],
+  ["eth için ne düşünüyorsun", /Bence ETH/],
+  ["hype al mı sat mı", /HYPE/, /açıyorum/],
+  ["radar", /Radar/],
+  ["piyasa çöker mi", /Genel piyasa görüşüm/],
+  ["sohbetinizi otomatik kapat", /kendiliğimizden konuşmayacağız/],
+  ["vega ile btc hakkında konuşun", /Cyra ↔ Vega/],
   ["vega nasılsın", /./],
 ];
 (async () => {

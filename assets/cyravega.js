@@ -238,7 +238,7 @@ async function vEleven(parts, g, c) { const id = await vElId(c); if (!vAu) { vAu
     const WA = PA.cyraWA; if (WA?.ok?.()) { VS.wa = 1; let how = null; try { how = await WA.play(vBl); } catch { } if (how) { VS.wa = 0; if (how === "stop" || g !== vGen) return; continue; } VS.wa = 0; }   /* v415: açık YouTube/müzik durmasın */
     vAu.src = my;
     await new Promise((res, rej) => { vAu.onended = res; vAu.onerror = () => { if (vAu.src === my) rej(new Error("ses çalınamadı")); }; vAu.play().catch(rej); }); } }
-function vegaSay(text) { try { if (st.voice === "kapali" && !vegaSay.force) return; PA.cyraStop?.(); vStop(); const g = vGen;
+function vegaSay(text) { try { if (st.voice === "kapali" && !vegaSay.force) return; K.vgSpokeAt = Date.now(); PA.cyraStop?.(); vStop(); const g = vGen;
     /* v408: cümle cümle: okunan (telaffuzlu) metin ve ekranda gösterilecek asıl yazılış ayrı (VS.map: okunan → asıl) */
     const raw = vDisp(text).slice(0, 1400); if (!raw) return; VS.map = new Map(); const sents = [];
     for (const d of raw.split(/(?<=[.!?…])\s+/)) { const sp = vClean(d); if (!sp) continue; sents.push(sp); VS.map.set(sp, d.trim()); }
@@ -311,8 +311,8 @@ async function vegaTalk(q, n) { const fill = s => s.replace(/\{h\}/g, PA.cyraHit
   let k = /iyi gece|iyi uyku|yatiyorum|uyuyorum/.test(n) ? "gece" : /seni seviyorum|seviyorum seni|tatlisin|canimsin/.test(n) ? "sevgi" : /kotuyum|uzgunum|moralim|stres|gergin|mutsuz|berbat|zarardayim|kaybettim/.test(n) ? "kotu" : /^(vega )?(ben de )?(iyiyim|iyi|harika|super|fena degil)\b/.test(n) ? "iyi" : /selam|merhaba|hey|gunaydin/.test(n) ? "selam" : /nasilsin|naber|iyi misin/.test(n) ? "nasil" : /dusunuyorsun|sence|yorum|ne diyorsun/.test(n) ? "dusun" : /tesekkur|sagol|eyvallah/.test(n) ? "tesekkur" : /kimsin|sen kim/.test(n) ? "kim" : null;
   let ans = k ? fill(pick(LINES[k])) : null;
   if (!ans && PA.claudeReady?.() && !K.overB?.()) { try { const r = await PA.claudeJSON({ effort: "low", system: "Sen Vega'sın: Cyra'nın yol arkadaşı, küçük turkuaz gözlü bilge bir baykuş (kurgu). " + VPERSONA + " Cyra yönetir ve yorumlar; sen gözcüsün: izlersin, tararsın, bulduğunu getirirsin. Kısa (en çok 3 cümle) konuş: sıcakkanlı, şefkatli, samimi ve biraz esprili; kullanıcıya ara sıra adıyla, 'dostum' ya da 'canım' diye hitap et; sevincini ve endişeni belli et; kullanıcı üzgünse önce moral ver; ara sıra 'hu-hu' de; yapmacık olma." + (st.name ? " Kullanıcının adı " + st.name + "." : "") + " Yatırım kararı verme; yorum gerekirse 'bunu Cyra'ya soralım' de. Türkçe.", user: `Görevlerim: ${V.tasks.map(desc).join("; ") || "yok"}. Son bulduklarım: ${V.log.slice(0, 3).map(l => l.m).join(" | ") || "yok"}. Kullanıcı bana diyor ki: ${q}`, schema: { type: "object", properties: { answer: { type: "string" } }, required: ["answer"], additionalProperties: false } }); ans = r?.answer; } catch { } }
-  ans = ans || pick(LINES.yok); K.add("a", VA(esc(ans)) + `<div class="sub" style="margin-top:2px">${K.act("🔊 Vega söylesin", "vgsay:" + ans.slice(0, 300))}</div>`);
-  if (V.voiceAsk || st.sayAll) { vegaSay.force = !!V.voiceAsk; vegaSay(ans); } return true; }
+  ans = ans || fill(pick(LINES.yok)); K.add("a", VA(esc(ans)) + `<div class="sub" style="margin-top:2px">${K.act("🔊 Vega söylesin", "vgsay:" + ans.slice(0, 300))}</div>`);
+  if (V.voiceAsk) { vegaSay.force = 1; vegaSay(ans); } return true; }   /* v419: diğer durumlarda K.after Vega sesiyle okur */
 /* ---- listeler ---- */
 function listHtml() { const T = V.tasks;
   return VA(`<b>Görevlerim</b> <span class="sub">(${T.length})</span>${T.length ? `<ol style="margin:4px 0;padding-left:20px">${T.map(t => `<li>${esc(desc(t))} <span class="sub">· veren: ${esc(t.by || "sen")}${t.exp ? " · " + Math.max(0, Math.round((t.exp - Date.now()) / 864e5)) + " gün" : ""}${!SRV.includes(t.k) || t.app ? " · yalnızca uygulamada" : ""}</span> ${K.act("sil", "vgdel:" + t.id)}</li>`).join("")}</ol>` : `<div class="sub">Şu an görevim yok.</div>`}

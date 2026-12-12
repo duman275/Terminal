@@ -316,6 +316,7 @@ const drawSet = () => { const box = $("#cyraBox"), now = $("#cyNow"); if (now) n
   box.innerHTML = `<h3 class="mt">Görünüm</h3><div class="seg cyslots">${Object.keys(SLOT).map(s => `<button type="button" data-cysl="${s}" class="${s === sl ? "on" : ""}"><img src="${avThumb(slotId(s))}" alt="" width="18" height="18"> ${SLOT[s][2]}</button>`).join("")}</div>
   <p class="sub" style="margin:6px 0">${SLOT[sl][2]} için görsel seç${sl === "tab" || sl === "pulse" ? " (dokununca büyür)" : ""}:</p>
   <div class="cyavs cyavstrip">${Object.keys(AVS).map(k => `<button type="button" data-cyav="${k}" class="${k === cur ? "on" : ""}" title="${AVS[k]}"><img src="${avThumb(k)}" alt="" loading="lazy" decoding="async"><span>${isR(k) ? k.slice(1) : AVS[k].split(" ·")[0]}</span></button>`).join("")}</div>
+  <div class="cyprev"><button type="button" class="cyprevb" data-cyprev="${avBig(cur)}" title="Dokun: tam boy"><img class="big" src="${avUrl(cur)}" alt="Seçili görsel"></button><div class="cyprevs"><img class="cyprevc" src="${avUrl(cur)}" alt="" width="64" height="64"><span class="sub">${esc(AVS[cur] || "")}<br>${SLOT[sl][2]} böyle görünür<br>Büyük görsele dokun: tam boy</span></div></div>
   ${EXTRA.map(f => f()).join("")}
   <h3 class="mt">Claude</h3>
   <p class="sub">${PA.claudeReady?.() ? "Claude anahtarı bu cihazda kayıtlı." : `Claude anahtarı yok: <b>Ajanlar</b> sekmesinde gir, yoksa yalnızca yerel komutlarla yanıt veririm.`}</p>
@@ -330,6 +331,7 @@ const drawSet = () => { const box = $("#cyraBox"), now = $("#cyNow"); if (now) n
   <p class="sub">Konuşma ve tercihler yalnızca bu cihazda saklanır. Claude anahtarın varsa (Ajanlar sekmesi) anlamadığım sorular Claude'a gider; yalnızca soru, sekme listesi ve açık sekme adı gönderilir.</p>`; };
 document.addEventListener("click", e => {
   const sl = e.target.closest("#cyraBox [data-cysl]"); if (sl) { $("#cyraBox")._sl = sl.dataset.cysl; drawSet(); return; }
+  const pv = e.target.closest("#cyraBox [data-cyprev]"); if (pv) { PA.cyraBigShow?.(pv.dataset.cyprev); return; }
   const av = e.target.closest("#cyraBox [data-cyav]"); if (av) { setSlot($("#cyraBox")._sl || "bubble", av.dataset.cyav); return; }
   const b = e.target.closest("#cyraBox [data-cyset]"); if (!b || b.type === "checkbox") return;
   if (b.dataset.cyset === "open") open(true); else if (b.dataset.cyset === "pos0") { st.pos = null; save(); place(); PA.toast?.("Balon köşeye döndü"); } else if (b.dataset.cyset === "clear") { st.msgs = []; save(); draw(); drawSet(); PA.toast?.("Cyra konuşması temizlendi"); }

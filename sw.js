@@ -1,6 +1,6 @@
 /* Quantico service worker: uygulama kabuğunu önbelleğe alır (çevrimdışı açılış),
    günlük veriyi önce ağdan dener, dış API'lere dokunmaz. */
-const VERSION = "pa-v467";
+const VERSION = "pa-v468";
 const SHELL = ["./", "index.html", "version.json", "manifest.webmanifest", "assets/boot.js", "assets/core.js", "assets/translate.js", "assets/i18n.js", "assets/mode.js", "assets/ui.js", "assets/titlecase.js", "assets/coinicon.js", "assets/pfcharts.js", "assets/logic.js", "assets/views1.js", "assets/views2.js", "assets/live.js", "assets/flows.js", "assets/strategy.js", "assets/optlive.js", "assets/search.js", "assets/efe.js", "assets/ratios.js", "assets/compare.js", "assets/sectors.js", "assets/altin.js", "assets/cexflow.js", "assets/gncq.js", "icons/brand/borsa.svg", "assets/livedata.js", "assets/watch.js", "icons/brand/metric.svg", "icons/brand/risex.svg", "icons/brand/wc.svg", "assets/wc.js", "assets/risex.js", "assets/chains.js", "assets/pro.js", "assets/realized.js", "assets/liqmap.js", "assets/aggtape.js", "assets/transfers.js", "assets/metric.js", "assets/livechart.js", "assets/optdeep.js", "assets/deeponchain.js", "assets/deepwhales.js", "assets/deepderivs.js", "assets/livederivs.js", "assets/livemkt.js", "assets/hype.js", "assets/var.js", "assets/rialto.js", "assets/radar.js", "assets/perpecon.js", "assets/lighter.js", "assets/spx.js", "assets/newsfeed.js", "assets/localagent.js", "assets/spx2.js", "assets/spx3.js", "assets/spx4.js", "assets/social.js", "assets/agents.js", "assets/vendor/anthropic-sdk-1.6.0.mjs", "assets/hltrade.js", "assets/hlaccount.js", "assets/hlhist.js", "assets/terminal.js", "assets/autobot.js", "assets/claudebot.js", "assets/quick.js", "assets/levels.js", "assets/asset.js", "assets/sondakika.js", "assets/bistlive.js", "assets/ozel.js", "assets/app.js", "assets/backup.js", "assets/privload.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png", "icons/cyb.png", "icons/cyb-tq.png", "icons/cyb-bz.png", "icons/cyb-mor.png", "icons/cyb-md.png", "icons/cyb-zm.png", "icons/cyb-apple.png", "manifest-cyb.webmanifest", "icons/q-turkuaz.svg", "icons/q-turkuaz-sade.svg", "icons/q-indigo.svg", "icons/q-indigo-sade.svg", "icons/q-eski.png", "manifest-q-indigo.webmanifest", "manifest-q-indigo-sade.webmanifest", "manifest-q-turkuaz.webmanifest", "manifest-q-turkuaz-sade.webmanifest", "manifest-q-eski.webmanifest"];
 /* v444: Cyra/Vega dosyaları açık depoda yalnızca şifreli (assets/priv/*.bin). İçerik anahtarı yalnızca özel anahtarın bulunduğu
    cihazda IndexedDB'de (privload.js koyar, dışa çıkarılamaz). Anahtar yoksa 404 (yeni kurulum bu dosyaları hiç istemez). */
@@ -24,6 +24,16 @@ async function priv(req, url, rel) {
   } catch { return fetch(req).catch(() => new Response("", { status: 404 })); }
 }
 
+/* v468: Cyra'nın seçicisine kullanıcının eklediği fotoğraflar: yalnızca bu cihazdaki IndexedDB'den (pa-cyra-img, "av-<k>"), sabit __cyx/<k>.jpg adresiyle; yoksa varsayılan görsel */
+async function cyx(id) {
+  try { const d = await new Promise((res, rej) => { const r = indexedDB.open("pa-cyra-img", 1); r.onupgradeneeded = () => r.result.createObjectStore("i"); r.onerror = () => rej(r.error);
+      r.onsuccess = () => { try { const q = r.result.transaction("i").objectStore("i").get("av-" + id); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch { res(null); } }; });
+    const m = /^data:(image\/[a-z]+);base64,(.+)$/.exec(d || ""); if (!m) throw 0;
+    const b = atob(m[2]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new Response(u, { headers: { "Content-Type": m[1], "Cache-Control": "no-store" } });
+  } catch { const rel = "icons/brand/cyra/r13m.jpg", fu = new URL(rel, self.registration.scope); return priv(new Request(fu.href), fu, rel); }
+}
+
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
@@ -38,6 +48,8 @@ self.addEventListener("fetch", e => {
     if (n) q.set("cyimg", String(n));
     return Response.redirect("./?" + q.toString() + "#panel", 303); })()); return; }
   if (e.request.method !== "GET" || url.origin !== location.origin) return;           // dış API'ler: doğrudan ağ
+  const cx = url.pathname.match(/\/__cyx\/(x\d+-\d+t?)\.jpg$/);
+  if (cx) { e.respondWith(cyx(cx[1])); return; }
   const pm = url.pathname.match(PRIV);
   if (pm) { e.respondWith(priv(e.request, url, pm[1])); return; }                     // Cyra/Vega: şifreli dosyadan çöz (yalnızca anahtarlı cihaz)
   if (url.pathname.includes("/data/")) {                                               // günlük veri: önce ağ, sonra önbellek

@@ -89,6 +89,7 @@ const draw = () => { const items = st.msgs.length ? st.msgs.map((m, i) => [m, bu
   else down.hidden = false; };
 list.addEventListener("scroll", () => { if (!down.hidden && nearBottom()) down.hidden = true; }, { passive: true });
 down.addEventListener("click", () => { list.scrollTo({ top: list.scrollHeight, behavior: "smooth" }); down.hidden = true; });
+const popPh = () => { for (let i = st.msgs.length - 1; i >= Math.max(0, st.msgs.length - 10); i--) { const m = st.msgs[i]; if (m.r === "a" && String(m.h || "").length < 240 && /…(<\/span>)?\s*$/.test(m.h || "")) { st.msgs.splice(i, 1); return; } } };
 const add = (r, x) => { const l = st.msgs[st.msgs.length - 1]; if (l && l.ph) st.msgs.pop(); st.msgs.push(r === "u" ? { r, t: x, at: Date.now() } : { r, h: x }); save(); draw(); drawSet(); };
 const hello = () => `<img class="cyav cyavi" src="${AV}" alt="" width="64" height="64">Merhaba${st.name ? " " + esc(st.name) : ""}, ben <b>Cyra</b>: Cybernetic'in yardımcısıyım. Hikayemi merak edersen <i>hikayeni anlat</i> de. Sekmeler arasında dolaşırken hep buradayım; sana yol gösteririm.<br> Bir sekmeye götürürüm, coin fiyatı söylerim, grafik açarım, ayarları bulurum.<br>Aşağıdaki kısayollara dokun ya da yaz (ör. <i>eth fiyatı</i>, <i>altın</i>, <i>önbelleği temizle</i>, <i>rehber</i>).<div class="sub cysm">Görünümümü ve ayarlarımı <b>Ayarlar → Cyra</b> bölümünden değiştirebilirsin.</div>`;
 const act = (lbl, a) => `<button type="button" class="btn sm cyact" data-cya="${esc(a)}">${esc(lbl)}</button>`;
@@ -216,7 +217,7 @@ async function answer(q, local) {
   const coin = coinOf(n, q);
   if (coin && /(grafik|chart|ac|goster)/.test(n)) { PA.openAsset?.({ k: "crypto", s: coin, hl: coin }); return add("a", `${esc(coin)} grafiği ve işlem penceresi açıldı.`); }
   if (coin && (/(fiyat|kac|ne kadar|deger)/.test(n) || n === coin.toLowerCase())) {
-    add("a", `${esc(coin)} fiyatına bakıyorum…`); const p = await price(coin); st.msgs.pop();
+    add("a", `${esc(coin)} fiyatına bakıyorum…`); const p = await price(coin); popPh();
     if (p) return add("a", `<b>${esc(coin)}</b> şu an <b data-cylive="${esc(p.hl || coin)}">$${fmtP(p.px)}</b>${p.ch == null ? "" : ` · 24 sa <span class="${p.ch >= 0 ? "up" : "dn"}">${PA.pct(p.ch, 2)}</span>`} <span class="sub">(Hyperliquid)</span><br>${act("Grafiği aç", "asset:" + coin)} ${act("Karşılaştır'a ekle", "go:kars")}`);
     return add("a", `${esc(coin)} için Hyperliquid'de fiyat bulamadım. ${act("Aramada bak", "search:" + coin)}`); }
   if (/(altin|gram|ceyrek)/.test(n) && tabOk("altin")) { goTab("altin"); return add("a", `${okGo()} <b>Altın & emtia</b>: Kapalıçarşı fiyatları anlık güncellenir, en altta hesaplayıcı var.`); }
@@ -256,7 +257,9 @@ async function clFail(e, q) { const m = String(e?.message || e || ""); let why, 
   if (q) try { await answer(q, true); } catch { } }
 let busy = false;
 async function askClaude(q) {
-  if (busy) return; busy = true; add("a", `<span class="sub">düşünüyorum…</span>`);
+  if (busy) { add("a", `<span class="sub">Bir önceki soruyu Claude'a soruyorum, biter bitmez bunu da sorabilirsin.</span>`); return; }
+  if (K.overB?.()) { add("a", `<span class="sub">Bu ayın Claude harcama sınırı doldu; yerel yeteneklerimle yanıt veriyorum. Sınırı Ayarlar → Cyra → Harcama'dan değiştirebilirsin.</span>`); return; }
+  busy = true; add("a", `<span class="sub">düşünüyorum…</span>`); const u0 = PA.usage?.usd || 0;
   const tabs = Object.entries(TABS).filter(([t]) => tabOk(t)).map(([t, [d]]) => `${t} (${tabName(t)}): ${d}`).join("\n");
   const hist = st.msgs.slice(-7, -1).map(m => (m.r === "u" ? "Kullanıcı: " + m.t : "Cyra: " + String(m.h).replace(/<[^>]+>/g, " ").slice(0, 300))).join("\n");
   try {
@@ -264,11 +267,11 @@ async function askClaude(q) {
       system: `Sen Cybernetic adlı Türkçe kripto/hisse uygulamasının içindeki yardımcı Cyra'sın. Sade Türkçe yanıt ver (${st.deep ? "gerekirse ayrıntılı, en çok 12 cümle" : "kısa, en çok 4 cümle"}). Genel sorulara da (kavramlar, piyasa bilgisi, uygulamanın kullanımı) yanıt verebilirsin; günlük sohbete, şakaya ve duygusal mesajlara da samimi, sıcak, kısa karşılık ver (Tony Stark\'ın F.R.I.D.A.Y.\'ı gibi sakin ve esprili)${st.name ? "; kullanıcıya adıyla (" + st.name + ") hitap et" : ""}; güncel fiyat bilmiyorsan bunu söyle. Yatırım tavsiyesi verme; emir veremezsin. Kullanıcıyı ilgili sekmeye yönlendirebilirsin. Açık sekme: ${cur()}.\nSekmeler:\n${tabs}`,
       user: (hist ? `Önceki konuşma:\n${hist}\n\n` : "") + "Soru: " + q,
       schema: { type: "object", additionalProperties: false, required: ["answer", "tab", "coin"], properties: { answer: { type: "string" }, tab: { type: ["string", "null"], description: "götürülecek sekme kimliği ya da null" }, coin: { type: ["string", "null"], description: "grafiği açılacak coin sembolü ya da null" } } } });
-    st.msgs.pop(); let h = esc(data.answer || "").replace(/\n/g, "<br>");
+    try { K.addSpend?.(Math.max(0, (PA.usage?.usd || 0) - u0)); } catch { } popPh(); let h = esc(data.answer || "").replace(/\n/g, "<br>");
     if (data.tab && TABS[data.tab] && tabOk(data.tab)) h += `<br>${act(tabName(data.tab) + " sekmesine git", "go:" + data.tab)}`;
     if (data.coin && /^[A-Za-z0-9]{2,10}$/.test(data.coin)) h += ` ${act(data.coin.toUpperCase() + " grafiği", "asset:" + data.coin.toUpperCase())}`;
     add("a", h + `<div class="sub cysm">Claude ile yanıtlandı</div>`);
-  } catch (e) { st.msgs.pop(); busy = false; await clFail(e, q); }
+  } catch (e) { try { const c = Math.max(0, (PA.usage?.usd || 0) - u0); if (c) K.addSpend?.(c); } catch { } popPh(); busy = false; await clFail(e, q); }
   busy = false;
 }
 
@@ -358,5 +361,5 @@ PA.cyraHitap = (e = x => x) => { const n = st.name ? e(st.name) : "";
   const opt = n ? [n, n, n, "sevgili " + n, "canım", "canım " + n, "dostum", n + " " + "canım"] : ["", "", "canım", "dostum", ""];
   let h = opt[Math.floor(Math.random() * opt.length)]; if (h && h === lastHit) h = n; lastHit = h; return h ? ", " + h : ""; };
 PA.cyra = { open: () => open(true), ask: q => { open(true); add("u", q); answer(q); },
-  k: { clOff, clFail, st, save, add, answer, bubble, hello, av: () => AV, open, root, pan, inp, TABS, cur, STORY, ageY, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr, findTab, coinOf, LAST: null } };
+  k: { popPh, clOff, clFail, st, save, add, answer, bubble, hello, av: () => AV, open, root, pan, inp, TABS, cur, STORY, ageY, act, norm, draw, drawSet, drawChips, goTab, tabOk, tabName, price, isOpen: () => !pan.hidden, HOOKS, ACTS, EXTRA, OPENF, claudeOr, findTab, coinOf, LAST: null } };
 })();

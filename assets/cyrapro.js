@@ -84,7 +84,7 @@ const ICO = { ok: "✅", warn: "⚠️", bad: "❌" };
 async function healthMsg() {
   K.add("a", "🩺 Sağlık kontrolü yapıyorum (ses, mikrofon, bildirim, Claude, Spotify, radyo, veri)…");
   let R; try { R = await health(); } catch (e) { R = [bad("Kontrol", "tamamlanamadı: " + esc(e.message || e))]; }
-  st.msgs.pop(); const nb = R.filter(r => r.s === "bad").length, nw = R.filter(r => r.s === "warn").length; P.hc = { t: Date.now(), nb, nw }; save();
+  K.popPh(); const nb = R.filter(r => r.s === "bad").length, nw = R.filter(r => r.s === "warn").length; P.hc = { t: Date.now(), nb, nw }; save();
   K.add("a", `🩺 <b>Sağlık kontrolü</b> · ${nb ? `<span class="dn">${nb} sorun</span>` : "sorun yok"}${nw ? `, ${nw} uyarı` : ""}<div class="cyhc">${R.map(r => `<div class="cyhcr ${r.s}"><span>${ICO[r.s]}</span><div><b>${esc(r.t)}</b> <span class="sub">${r.d || ""}</span>${r.fix ? `<div class="sub">→ ${r.fix}</div>` : ""}</div></div>`).join("")}</div>${act("🔊 Sesi dene", "pro:say")} ${act("🎤 Mikrofonu dene", "pro:mic")} ${act("🔔 Bildirimi dene", "pro:ntest")}<div class="sub mt">Denemeler yalnızca sen dokununca çalışır (ses/mikrofon telefondaki müziği durdurabilir).</div>`);
 }
 K.ACTS["pro"] = async v => {
@@ -149,8 +149,8 @@ async function runRt(r, why) {
   K.muteTill = Date.now() + 25e3;   /* rutin kendiliğinden konuşmaz (müziği kesmesin); okumak istersen 🔊 */
   K.add("a", `⏰ <b>Rutin</b> (${why}): ${r.cmds.map(esc).join(" → ")}`);
   /* v370: rutin kullanıcının açık sekmesini değiştirmez ("pozisyonlarım" Panel'e atıyordu; uygulama hangi sekmede açılırsa açılsın Panel'e geçiliyordu) */
-  const go0 = PA.go; PA.go = () => { };
-  try { for (const c of r.cmds) { try { await withT(Promise.resolve(K.answer(c)), 20000); } catch { } await sleep(400); } } finally { if (PA.go !== go0) PA.go = go0; }
+  PA.goHold = (PA.goHold || 0) + 1;
+  try { for (const c of r.cmds) { try { await withT(Promise.resolve(K.answer(c)), 20000); } catch { } await sleep(400); } } finally { PA.goHold = Math.max(0, PA.goHold - 1); }
   K.muteTill = Date.now() + 1500;
   if (!K.isOpen()) try { K.root.classList.add("cyring"); setTimeout(() => K.root.classList.remove("cyring"), 9000); } catch { } }
 const rtList = () => P.rt.length ? P.rt.map((r, i) => `${i + 1}. <b>${r.when === "open" ? "Açılışta" : "Her gün " + r.when}</b>: ${r.cmds.map(esc).join(" → ")} ${act("Sil", "rtdel:" + i)} ${act("Şimdi çalıştır", "rtrun:" + i)}`).join("<br>") : "Henüz rutinin yok.";
@@ -212,7 +212,7 @@ async function replay(coinQ, idx = 0) {
   const nt = (P.notes || []).find(x => x.c === T.coin && Math.abs(x.t - T.t0) < 30 * 6e4); if (nt) notes.push(`O an notun: ${esc(MOOD[nt.m] || nt.m)}${nt.w ? " · “" + esc(nt.w) + "”" : ""}`);
   const name = T.coin.replace(/^k/, "");
   return `📈 <b>${esc(name)} ${s > 0 ? "LONG" : "SHORT"}</b> · ${dur(T.t1 - T.t0)} · net <b class="${T.net >= 0 ? "up" : "dn"}">${usd(T.net)}</b><br>${tradeSvg(T, C)}<div class="sub">▲ alış ▼ satış · mavi giriş ${num(T.entry, 4)} · turuncu çıkış ${T.exit ? num(T.exit, 4) : "—"} · mum ${C.iv} · gölgeli alan işlem süresi</div>${notes.length ? "• " + notes.join("<br>• ") : ""}<br>${act("Bir önceki işlem", `rpl:${coinQ || ""}|${idx + 1}`)} ${act("Grafiği aç", "asset:" + name)}<div class="sub">Geçmiş stop emirleri borsadan okunamadığı için grafikte yalnızca dolumlar var.</div>`; }
-K.ACTS.rpl = v => { const [c, i] = v.split("|"); K.add("a", "Grafiği hazırlıyorum…"); replay(c || null, +i || 0).then(h => { st.msgs.pop(); K.add("a", h); }); };
+K.ACTS.rpl = v => { const [c, i] = v.split("|"); K.add("a", "Grafiği hazırlıyorum…"); replay(c || null, +i || 0).then(h => { K.popPh(); K.add("a", h); }); };
 
 /* ================= 5b) Kâğıt üstünde (sanal) işlem karnesi: Cyra'nın kendi tahminleri, her biri 100 $ ================= */
 async function paper() {
@@ -277,7 +277,7 @@ async function summarizeShared(title, text, url) {
   const key = (() => { try { return localStorage.getItem("portfoy-asistani-apikey"); } catch { return ""; } })();
   if (key && !K.clOff?.() && st.agent !== false) { K.answer(`Bunu benim için Türkçe özetle ve piyasa/portföy açısından ne anlama geldiğini kısaca yorumla${u ? `: ${u}` : ""}${body ? `\nMetin: ${body.slice(0, 3000)}` : ""}`); return; }
   /* yerel: sayfayı aracılarla oku, başlık/açıklama/ilk paragraflar */
-  let page = null; if (u) { K.add("a", "Sayfayı okuyorum…"); try { page = await withT(Promise.any([`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`, `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(u)}`].map(p => fetch(p).then(r => { if (!r.ok) throw 0; return r.text(); }))), 12000); } catch { } st.msgs.pop(); }
+  let page = null; if (u) { K.add("a", "Sayfayı okuyorum…"); try { page = await withT(Promise.any([`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`, `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(u)}`].map(p => fetch(p).then(r => { if (!r.ok) throw 0; return r.text(); }))), 12000); } catch { } K.popPh(); }
   let h = "", d = "", paras = [];
   if (page) { try { const doc = new DOMParser().parseFromString(page, "text/html"); h = doc.querySelector('meta[property="og:title"]')?.content || doc.title || ""; d = doc.querySelector('meta[property="og:description"],meta[name="description"]')?.content || "";
     paras = [...doc.querySelectorAll("article p, main p, p")].map(p => p.textContent.trim().replace(/\s+/g, " ")).filter(x => x.length > 80).slice(0, 4); } catch { } }
@@ -319,7 +319,7 @@ K.HOOKS.unshift(async (q, n) => {
   /* işlemi grafikte göster */
   if (/(grafikte|grafik uzerinde|tekrar oynat|yeniden oynat|replay)/.test(n) && /(islem|pozisyon|trade)/.test(n)) {
     const cm = q.match(/\b([A-Z]{2,10})\b/); const c = cm && !/^(LONG|SHORT|BTCD)$/.test(cm[1]) ? cm[1] : (K.coinOf?.(n, q) || null);
-    K.add("a", "Grafiği hazırlıyorum…"); const h = await replay(c && c.toUpperCase(), /onceki|bir onceki/.test(n) ? 1 : 0); st.msgs.pop(); K.add("a", h); return true; }
+    K.add("a", "Grafiği hazırlıyorum…"); const h = await replay(c && c.toUpperCase(), /onceki|bir onceki/.test(n) ? 1 : 0); K.popPh(); K.add("a", h); return true; }
   if (/(sanal (islem|portfoy|karne)|kagit (ustu|islem)|paper|cyranin performansi|senin performansin|tahminlerinle islem|sanal karne)/.test(n)) { K.add("a", await paper()); return true; }
   if (/(duygu karne|duygularim|duygu notlarim|duygu raporu|ruh halim ve islem|hislerim)/.test(n)) { K.add("a", await moodCard()); return true; }
   if (/^not\s*[:\-]/.test(n) || /^(neden actim|actim cunku)/.test(n)) { const w = q.replace(/^\s*not\s*[:\-]\s*/i, "").trim().slice(0, 200);
@@ -369,8 +369,8 @@ const booted = boot();
 setTimeout(() => { if (booted) return; const L = P.rt.filter(r => r.when === "open"); (async () => { for (const r of L) await runRt(r, "açılış"); })(); }, 8000);
 /* hitap tercihi */
 K.HOOKS.unshift(q => { const n = K.norm(q);
-  if (/^(bana )?(canim|dostum|sevgili) (deme|demeyi birak)|sadece adimla (hitap|seslen)|resmi konus/.test(n)) { st.warm = false; save(); K.add("a", `Tamam, bundan sonra sana yalnızca adınla seslenirim${st.name ? ", " + esc(st.name) : ""}.`); return true; }
-  if (/^(bana )?(canim|dostum) de|sicak(kanli)? (hitap|konus)|samimi konus/.test(n)) { st.warm = true; save(); K.add("a", `Seve seve canım${st.name ? " " + esc(st.name) : ""} 💙 Bundan sonra daha içten konuşacağım.`); return true; }
+  if (/^((bana )?(canim|dostum|sevgili) (deme|demeyi birak)|sadece adimla (hitap|seslen)|resmi konus)( lutfen)?$/.test(n)) { st.warm = false; save(); K.add("a", `Tamam, bundan sonra sana yalnızca adınla seslenirim${st.name ? ", " + esc(st.name) : ""}.`); return true; }
+  if (/^((bana )?(canim|dostum) de|sicak(kanli)? (hitap et|konus)|samimi konus)( lutfen)?$/.test(n)) { st.warm = true; save(); K.add("a", `Seve seve canım${st.name ? " " + esc(st.name) : ""} 💙 Bundan sonra daha içten konuşacağım.`); return true; }
 });
 /* bildirim izni sorulmamışsa panel açılınca bir kez (3 günde bir) düğmeyle iste: izin penceresi yalnızca kullanıcı dokununca açılır */
 K.OPENF.push(() => setTimeout(() => { try { if (!("Notification" in window) || Notification.permission !== "default") return; if (Date.now() - (P.permAt || 0) < 3 * 864e5) return; P.permAt = Date.now(); save();

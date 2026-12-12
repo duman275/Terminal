@@ -14,7 +14,7 @@ let ARC = load(AK, []); if (!Array.isArray(ARC)) ARC = [];
 const MD = load(MK, {}); for (const [k, v] of Object.entries({ sum: "", sumUpto: 0, views: [], rules: [], teach: [], fix: [], miss: [], liked: [], ep: [], aff: 0, affT: Date.now(), refl: [], reflOn: true, born: 0 })) if (MD[k] == null) MD[k] = v;
 if (!MD.born) MD.born = Math.min(st.prof?.first || Date.now(), ARC[0]?.t || Date.now());
 const saveMD = () => { try { localStorage.setItem(MK, JSON.stringify(MD)); } catch { } };
-const saveArc = () => { for (let i = 0; i < 4; i++) { try { localStorage.setItem(AK, JSON.stringify(ARC)); return; } catch { ARC = ARC.slice(-Math.floor(ARC.length * 0.75)); } } };
+const saveArc = () => { for (let i = 0; i < 4; i++) { try { localStorage.setItem(AK, JSON.stringify(ARC, (k, v) => k === "n" ? undefined : v)); return; } catch { ARC = ARC.slice(-Math.floor(ARC.length * 0.75)); } } };
 const dk = t => new Date(t).toISOString().slice(0, 10);
 const AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 const dTxt = t => { const d = new Date(t); return `${d.getUTCDate()} ${AY[d.getUTCMonth()]}`; };
@@ -90,7 +90,7 @@ const teachHit = n => { for (const t of MD.teach.slice().sort((a, b) => b.k.leng
 
 /* ================= 6) BAĞLAM: "peki eth?", "neden?", "tekrar et" ================= */
 let depth = 0;
-const COINW = s => { const up = s.toUpperCase().replace(/[^A-Z0-9]/g, ""); return /^[A-Z0-9]{2,10}$/.test(up) ? (K.coinOf(norm(s), up) || null) : null; };
+const COINW = s => { const up = s.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!/^[A-Z0-9]{2,10}$/.test(up) || /^(ben|sen|biz|siz|bu|su|o|ya|de|da|ki|ne|ve|peki|hani|bence|sence|onu|bunu|simdi|tamam)$/.test(norm(s))) return null; return K.coinOf(norm(s), s) || K.coinOf(norm(s), up) || null; };
 const CTXH = 12 * 36e5; /* bağlam 12 saat (v365) */
 const intentOf = q => { const n = norm(q || ""); return /(grafi|chart)/.test(n) ? "grafiği" : /(neden|niye)/.test(n) ? "neden düştü" : /(analiz|yorumla|teknik)/.test(n) ? "4 saatlik analiz" : /(haber)/.test(n) ? "haberleri" : "fiyatı"; };
 function followUp(q, n) { const C = MD.ctx; if (!C || Date.now() - C.t > CTXH) return null;
@@ -109,7 +109,7 @@ function followUp(q, n) { const C = MD.ctx; if (!C || Date.now() - C.t > CTXH) r
 K.HOOKS.unshift(async (q, n, local) => {
   if (depth > 1) return false;
   /* 👎 sonrası düzeltmeyi yakala */
-  if (MD.await && Date.now() - MD.await.t < 15 * 60e3) { const A = MD.await; MD.await = null; saveMD();
+  const lastU = st.msgs[st.msgs.length - 1]; if (MD.await && Date.now() - MD.await.t < 15 * 60e3 && !local && lastU?.r === "u" && norm(lastU.t || "") === n) { const A = MD.await; MD.await = null; saveMD();
     if (/^(bosver|vazgec|onemli degil|gec|bos ver|iptal)$/.test(n)) { K.add("a", `Peki${nm()}, geçiyorum.`); return true; }
     MD.fix.push({ q: A.q, bad: A.a.slice(0, 300), fix: q.slice(0, 400), t: Date.now() }); MD.fix = MD.fix.slice(-60); MD.miss.push({ q: String(A.q || "").slice(0, 200), k: "👎 düzeltme: " + q.slice(0, 120), t: Date.now() }); MD.miss = MD.miss.slice(-200); saveMD(); feel(0.3, "düzeltildim ve öğrendim");
     const mm = n.match(/^(.{2,80}?) (?:demek istedim|kastettim|demek istiyordum|olacakti|olmaliydi)$/);

@@ -26,8 +26,8 @@ async function facts(topic) {
   F.vega = V.log.filter(l => Date.now() - l.t < 3 * 864e5).slice(0, 6).map(l => ({ ne: strip(l.m).slice(0, 220), ne_zaman: window.trIso ? window.trIso(l.t).slice(5, 16).replace("T", " ") : "" }));
   F.pj = V.tasks.filter(t => t.k === "pj").map(t => ({ proje: t.w, son: (t.log || []).slice(0, 2).map(x => `${x.ev} ${String(x.title).slice(0, 110)}`), izlenen: (t.izle || []).slice(0, 4) }));
   const fg = PA.M?.fng?.[0]; if (fg?.value) F.fg = +fg.value;
-  try { const P = PA.hlAcct?.st?.pos || []; F.pos = P.slice(0, 6).map(p => `${p.coin} ${+p.szi > 0 ? "long" : "short"}`); } catch { }
-  F.gorev = V.tasks.length; F.gorevler = V.tasks.slice(0, 25).map(t => G.desc(t).slice(0, 90)); F.is = (V.jobs || []).filter(j => j.s === "done" && Date.now() - (j.t || 0) < 864e5).map(j => String(j.q || "").slice(0, 80)).slice(0, 3);
+  try { const P = PA.hlAcct?.st?.positions || []; F.pos = P.slice(0, 6).map(p => `${p.coin} ${+p.szi > 0 ? "long" : "short"}`); } catch { }
+  F.gorev = V.tasks.length; F.gorevler = V.tasks.slice(0, 25).map(t => G.desc(t).slice(0, 90)); F.is = (V.jobs || []).filter(j => j.s === "done" && Date.now() - (j.end || j.at || 0) < 864e5).map(j => String(j.q || "").slice(0, 80)).slice(0, 3);
   return F; }
 
 /* ---- Claude'suz diyalog: veriden kurulur ---- */
@@ -116,7 +116,7 @@ K.HOOKS.unshift(async (q, n) => {
   await talk(sym || topic, "user"); return true; });
 
 /* "Cyra, Vega'ya söyle … / Vega'ya ilet … / Vega'ya de ki …": Cyra iletir, Vega görevi kurar ya da yanıtlar (sohbet biçiminde) */
-K.HOOKS.unshift(async (q, n) => { const m = n.match(/vega(?:ya|'ya)?\s*(?:soyle|soyler misin|ilet|iletir misin|de ki|deki|haber ver|gorev ver|sor)\s*(?:ki\s*)?(.{3,})$/) || n.match(/^(.{3,}?)\s+(?:diye\s+)?vega(?:ya)?\s*(?:soyle|ilet|soyler misin|iletir misin)$/);
+K.HOOKS.unshift(async (q, n) => { const m = n.match(/vega(?:ya|'ya)?\s*(?:soyle|soyler misin|ilet|iletir misin|de ki|deki|haber ver|gorev ver|sor\b|sorar misin)\s*(?:ki\s*)?(.{3,})$/) || n.match(/^(.{3,}?)\s+(?:diye\s+)?vega(?:ya)?\s*(?:soyle|ilet|soyler misin|iletir misin)$/);
   if (!m) return false; const raw = q.replace(/^\s*(?:hey\s+)?cyra[,:]?\s*/i, ""); const rest = (raw.match(/vega(?:'?ya)?\s*(?:söyle|söyler misin|ilet|iletir misin|de ki|deki|haber ver|görev ver|sor)\s*(?:ki\s*)?(.+)$/i)?.[1] || raw.match(/^(.+?)\s+(?:diye\s+)?vega(?:'?ya)?\s*(?:söyle|ilet|söyler misin|iletir misin)\s*$/i)?.[1] || m[1]).trim();
   const r = runCmd(rest, "sen");
   if (r?.ok) { const L = [{ s: "cyra", t: `Vega, ${rest.replace(/[.!]+$/, "")}. ${nm() ? nm() + " istiyor." : "Kullanıcımız istiyor."}`, res: r }, { s: "vega", t: r.old ? "Hu-hu, bunu zaten izliyorum; gözüm açık." : `Aldım: ${r.m}. Olunca önce Cyra'ya, sonra sana haber veririm.` }];

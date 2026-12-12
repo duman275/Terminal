@@ -24,17 +24,18 @@ function vhist(lim = 24) { const out = []; const M = st.msgs.slice(-60);
     if (out.length && out[out.length - 1].role === role) out[out.length - 1].content += "\n" + t; else out.push({ role, content: t }); }
   while (out.length && out[0].role !== "user") out.shift(); return out.slice(-lim); }
 /* ---- devam cümleleri ---- */
-const FOLLOW = /^(peki|aynisini|ayni(si)?nı|ayni sey|bir de|birde|onu|bunu|onlari|bunlari|tamam|evet|hayir|neden|niye|nasil|devam|baska|daha|sonra|simdi|o zaman|hadi|olur|iptal|vazgec|kaldir|sil\b)/;
+const FOLLOW = /^(peki|aynisini|ayni(si)?nı|ayni sey|bir de|birde|onu|bunu|onlari|bunlari|iptal|vazgec|kaldir|sil\b)/;
 function routeFollow(q, n) { if (/\bvega\b/.test(n)) return null; const last = [...st.msgs].reverse().find(m => m.r !== "u" && !/^<span class="sub">/.test(m.h || ""));
   if (!isVegaMsg(last) || ago(V.lastAt) > 4 * 6e4) return null; return FOLLOW.test(n.trim()) ? "vega " + q : null; }
 async function ctxFollow(q, n) { const c = V.ctx; if (!c || ago(c.at) > 12 * 36e5) return false; const t = V.tasks.find(x => x.id === c.tid);
-  if (t && /\b(onu|bunu|son gorevi|son gorevini)\b.*\b(sil|iptal|kaldir|birak)|\b(sil|iptal et|kaldir|vazgec)\b\s*$/.test(n) && !/not|hafiza/.test(n)) {
+  if (t && /^(vega\s+)?(onu|bunu|son gorev\w*)\s+(sil|iptal|kaldir|birak)/.test(n) && !/not|hafiza|tum|hepsi|gorevleri|alarm/.test(n)) {
     G.del(t.id); V.ctx = {}; K.add("a", VA(`Tamam, <b>${esc(G.desc(t))}</b> görevini bıraktım.`, "bağlam")); return true; }
   const nc = G.coin(n.replace(/\bvega\b/g, ""));
   if (t && t.c && nc && nc !== t.c && /(aynisini|ayni(si)? |bir de|birde|peki|icin de|icinde|da izle|de izle|onu da|ayni gorev)/.test(n)) {
-    const t2 = { ...t, c: nc, id: 0, seen: 0, f: 0 }; delete t2.last; const r = G.add(t2, "sen");
+    if (t.k === "px" && !/\d/.test(n)) { K.add("a", VA(`${esc(nc)} için hangi fiyat seviyesini izleyeyim? Örneğin “vega ${esc(nc.toLowerCase())} 3000 altına inerse haber ver”.`, "bağlam")); return true; }
+    const t2 = { ...t, c: nc, id: 0, seen: 0, f: 0 }; delete t2.last; if (t.k === "px") { const m = n.match(/(\d[\d.,]*)\s*(bin|k)?/); if (m) t2.v = parseFloat(m[1].replace(/\./g, "").replace(",", ".")) * (m[2] ? 1000 : 1); } const r = G.add(t2, "sen");
     K.add("a", VA(r ? `Hu-hu, aynısını ${esc(nc)} için de kurdum: <b>${esc(G.desc(t2))}</b>.` : `${esc(nc)} için bu görev zaten var.`, "bağlam")); return true; }
-  if (!nc && c.coin && /(haber ver|izle|uyar|gecerse|ustune|altina|inerse|cikarsa|oynarsa|rsi|fonlama)/.test(n)) {
+  if (!nc && c.coin && /^(vega\s+)?(peki|bir de|birde|ayrica|o zaman|onun|onda|ayni coin|ayni coinde|bunda|bunun)\b/.test(n) && /(haber ver|izle|uyar|gecerse|ustune|altina|inerse|cikarsa|oynarsa|rsi|fonlama)/.test(n)) {
     const q2 = q + " " + c.coin.replace(/^xyz:|^k/, "").toLowerCase(); const t2 = G.parse(q2, K.norm(q2));
     if (t2) { const r = G.add(t2, "sen"); K.add("a", VA(r ? `${esc(c.coin)} için anladım: <b>${esc(G.desc(t2))}</b>.` : "Bu görev zaten var.", "bağlam")); return true; } }
   return false; }
@@ -102,13 +103,13 @@ let jbusy = false;
 async function runJobs() { if (jbusy) return; const j = V.jobs.find(x => x.s === "wait"); if (!j) return; jbusy = true; j.s = "run"; j.st = Date.now(); save();
   try { let text = "", cost = 0;
     if (canAI()) ({ text, cost } = await callAgent(`Arka plan işi: ${j.q}`, true));
-    else { const n0 = st.msgs.length, go0 = PA.go; PA.go = () => {}; try { await K.answer(j.q, true); } finally { PA.go = go0; } text = st.msgs.slice(n0).filter(m => m.r !== "u").map(m => strip(m.h)).join("\n").slice(0, 3000) || "Bu işi Claude olmadan yapamadım."; }
+    else { const n0 = st.msgs.length; PA.goHold = (PA.goHold || 0) + 1; try { await K.answer(j.q, true); } finally { PA.goHold = Math.max(0, PA.goHold - 1); } text = st.msgs.slice(n0).filter(m => m.r !== "u").map(m => strip(m.h)).join("\n").slice(0, 3000) || "Bu işi Claude olmadan yapamadım."; }
     j.s = "done"; j.end = Date.now(); j.res = String(text || "").slice(0, 6000); j.cost = cost;
     const kisa = (j.res.match(/Kısaca:\s*(.+)/i) || [])[1] || j.res.split(/\n|\. /)[0];
-    G.memSave(`İş: ${j.q.slice(0, 120)} → ${String(kisa).slice(0, 300)}`, "Vega");
+    G.memSave(`[web kaynaklı iş sonucu] İş: ${j.q.slice(0, 120)} → ${String(kisa).slice(0, 300)}`, "Vega");
     K.add("a", VA(`<b>İşi bitirdim:</b> ${esc(j.q)}<div style="margin-top:4px">${fmt(j.res)}</div>`, "arka plan işi") + `<div class="sub" style="margin-top:2px">${K.act("🔊 Vega anlatsın", "vgsay:" + j.res.slice(0, 1200))} ${cost ? "· " + (K.usd2 ? K.usd2(cost) : "") : ""} · özeti hafıza depomda</div>`);
     K.pushF?.("vjob:" + j.id, "job", "Vega işi bitirdi: " + j.q.slice(0, 60), "cyra", 2);
-    if (document.hidden) PA.notify?.("cyra-vega", "Vega işini bitirdi", j.q.slice(0, 80));
+    if (document.hidden) PA.notify?.("cyra-vgjob:" + j.id, "Vega işini bitirdi", "Arka plan işi tamam; sonuç uygulamada.");
   } catch (e) { j.s = "err"; j.err = String(e?.message || e).slice(0, 160); K.add("a", VA(`Bu işi bitiremedim: ${esc(j.q)} <span class="sub">(${esc(j.err)})</span> ${K.act("Yeniden dene", "vgjob:" + j.id)}`, "arka plan işi")); }
   jbusy = false; save(); setTimeout(runJobs, 1500); }
 K.ACTS.vgjob = id => { const j = V.jobs.find(x => x.id === id); if (j) { j.s = "wait"; save(); K.add("a", VA("Hu-hu, yeniden başlıyorum.")); runJobs(); } };
@@ -137,6 +138,8 @@ const JUNK = /^(pa-coinimg|pa-tr$|pa-logo-miss|pa-i18n|pa-mt-hist|pa-rialto-lb|p
 const kbf = n => n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.round(n / 1024) + " KB";
 let mBusy = false;
 async function maint(manual) { if (mBusy) return; const now = Date.now(); if (!manual && (document.hidden || now - (V.maint?.at || 0) < 20 * 36e5)) return; mBusy = true;
+  try { await maintRun(manual, now); } catch (e) { try { V.maint = Object.assign({}, V.maint, { at: now, err: String(e?.message || e).slice(0, 80) }); save(); } catch { } } finally { mBusy = false; } }
+async function maintRun(manual, now) {
   const did = [], note = [];
   try {
     /* 1) depolama ve önbellek */
@@ -147,32 +150,55 @@ async function maint(manual) { if (mBusy) return; const now = Date.now(); if (!m
     const j0 = V.jobs.length; V.jobs = V.jobs.filter(j => !(j.s === "done" || j.s === "err") || now - (j.at || 0) < 14 * 864e5); if (V.jobs.length < j0) did.push(`${j0 - V.jobs.length} eski iş kaydını kaldırdım`);
     const t0 = V.tasks.length; V.tasks = V.tasks.filter(t => !(t.exp && now > t.exp)); if (V.tasks.length < t0) did.push(`süresi dolan ${t0 - V.tasks.length} görevi kapattım`);
     /* 3) Cyra'nın kayıtlarının yedeği (cihazda) */
-    try { if (PA.cyraSafe?.snap) { await PA.cyraSafe.snap(); did.push("Cyra'nın kayıtlarının yedeğini aldım"); } } catch { note.push("yedek alınamadı"); }
+    try { if (PA.cyraSafe?.snap) { await PA.cyraSafe.snap(); note.push("Cyra'nın yedeği alındı"); } } catch { did.push("⚠️ Cyra'nın yedeği alınamadı"); }
     /* 4) sunucu eşitlemesi */
     try { if (localStorage.getItem("pa-ozel-key")) { if (V.sync !== "ok" || now - (V.syncAt || 0) > 864e5) { await G.sync(); if (V.sync === "ok") did.push("görevlerimi sunucuyla yeniden eşitledim"); } await G.pull(); } } catch { }
     /* 5) uygulama güncellemesi */
     try { const cur = +(document.querySelector('meta[name="app-version"]')?.content || 0), r = await fetch("version.json?t=" + now, { cache: "no-store" }), v = r.ok ? +(await r.json()).v : 0;
-      if (v > cur) { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update?.(); note.push(`yeni sürüm hazır (v${v}); sayfayı yenileyince gelir`); V.newVer = v; } } catch { }
+      if (v <= cur) V.newVer = 0; else if (v === V.newVer) note.push(`yeni sürüm v${v} bekliyor; uygulamayı kapatıp açınca gelir`); else { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update?.(); note.push(`yeni sürüm hazır (v${v}); sayfayı yenileyince gelir`); V.newVer = v; V.newVerAt = now; } } catch { }
     /* 6) kalıcı depolama izni */
     try { if (navigator.storage?.persisted && !(await navigator.storage.persisted())) { const g = await navigator.storage.persist?.(); if (g) did.push("tarayıcıdan kalıcı depolama izni aldım"); } } catch { }
   } catch (e) { note.push("bakımda hata: " + String(e?.message || e).slice(0, 60)); }
+  try { const nz = karne().filter(r => r.noisy); if (nz.length) note.push(`çok öten ${nz.length} görev var (${nz.slice(0, 2).map(r => r.d).join("; ")}); "vega görev karnesi" de`); } catch { }
   /* Cyra kontrol eder: sağlık tablosu + bir önceki bakımla kıyas */
   let R = []; try { R = G.vHealth(); } catch { }
   const iss = R.filter(r => r.s !== "ok").map(r => r.n), prev = new Set(V.maint?.iss || []), fresh = iss.filter(n => !prev.has(n)), fixed = [...prev].filter(n => !iss.includes(n));
   const bad = R.filter(r => r.s === "bad");
   const verdict = bad.length ? `${bad.length} ciddi sorun var: ${bad.map(r => r.n).join(", ")}` : iss.length ? `${iss.length} küçük uyarı (${iss.join(", ")})` : "her şey yolunda";
-  V.maint = { at: now, did, note, iss, verdict }; V.mlog = (V.mlog || []).concat({ t: now, d: did.length, i: iss.length }).slice(-30); save();
+  const nv = V.newVer && V.newVerAt === now;
+  V.maint = { at: now, did, note, iss, verdict, bad: bad.map(r => r.n) }; V.mlog = (V.mlog || []).concat({ t: now, d: did.length, i: iss.length }).slice(-30); save();
   try { PA.cyraPlan?.log?.(`Vega günlük bakımı yaptı (${did.length} iş); kontrol ettim: ${verdict}`); } catch { }
-  if (manual || did.length || fresh.length || fixed.length || V.newVer) {
+  if (manual || did.length || fresh.length || fixed.length || nv) {
     K.add("a", VA(`<b>🧰 Günlük bakım</b>${did.length ? "<br>" + did.map(x => "• " + esc(x)).join("<br>") : "<br>• Yapılacak temizlik yoktu."}<div class="sub" style="margin-top:3px">${esc(note.join(" · "))}</div>`, "günlük bakım")
       + `<div style="margin-top:6px"><b>Cyra:</b> Vega'nın bakımını kontrol ettim: ${esc(verdict)}.${fresh.length ? ` Yeni: ${esc(fresh.join(", "))}.` : ""}${fixed.length ? ` Düzelenler: ${esc(fixed.join(", "))}.` : ""} ${K.act("🩺 Ayrıntı", "vgmnt:show")}</div>`);
     if (!manual && (bad.length && fresh.length)) try { PA.notify?.("cyra-bakim", "Cyra: günlük bakım", "Vega'nın bakımında yeni bir sorun çıktı; ayrıntı uygulamada.", 20); } catch { } }
-  mBusy = false; }
+}
 K.ACTS.vgmnt = v => { if (v === "show") K.add("a", VA(`<b>Sağlık durumum</b>${G.healthHtml()}`, "sağlık")); else maint(true); };
 setTimeout(() => maint(false), 120e3); setInterval(() => maint(false), 60 * 6e4);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => maint(false), 30e3); });
-K.HOOKS.unshift(async (q, n) => { if (!/(gunluk bakim|uygulama bakimi|bakim yap|bakimi yap|bakim durumu|son bakim)/.test(n) || /optimize/.test(n)) return false;
-  if (/durumu|son bakim|ne zaman/.test(n) && V.maint) { const m = V.maint; K.add("a", VA(`Son günlük bakım ${new Date(m.at).toLocaleString("tr-TR")}: ${m.did.length ? m.did.map(esc).join("; ") : "temizlik gerekmedi"}. Cyra'nın kontrolü: ${esc(m.verdict)}. ${K.act("Şimdi bakım yap", "vgmnt:run")}`, "günlük bakım")); return true; }
+/* ---- Görev karnesi (v417): her görev son 7 günde kaç kez öttü; çok öten (gürültülü) ve hiç ötmeyen görevler. Ayar değiştirmez, öneri yapar. */
+function karne() { const now = Date.now(), wk = V.log.filter(l => now - l.t < 7 * 864e5);
+  return V.tasks.map(t => { const d = G.desc(t), n = wk.filter(l => l.d === d).length, age = now - (t.at || now);
+    return { t, d, n, last: t.f || 0, noisy: n >= 10, quiet: !n && age > 7 * 864e5 && !(t.f && now - t.f < 14 * 864e5) }; }).sort((a, b) => b.n - a.n); }
+function karneHtml() { const R = karne(); if (!R.length) return "Şu an hiç görevim yok; izlememi istediğin bir şey varsa söyle.";
+  const noisy = R.filter(r => r.noisy), quiet = R.filter(r => r.quiet);
+  return `<b>📋 Görev karnem · son 7 gün</b>${R.map(r => `<div class="sub">${r.noisy ? "🔔" : r.n ? "✅" : r.quiet ? "💤" : "⏳"} ${esc(r.d)}: <b>${r.n}</b> kez${r.last ? ` · son ${new Date(r.last).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : ""}${r.t.by ? ` · ${esc(r.t.by)}` : ""} ${K.act("Sil", "vgdel:" + r.t.id)}</div>`).join("")}`
+    + `<div style="margin-top:4px">${noisy.length ? `🔔 Çok ötenler (${noisy.length}): eşiği büyütmek ya da silmek bildirim yorgunluğunu azaltır. ` : ""}${quiet.length ? `💤 Uzun süredir hiç ötmeyenler (${quiet.length}): eşik çok uzak olabilir. ` : ""}${!noisy.length && !quiet.length ? "Görevlerin dengeli görünüyor, hu-hu." : ""}</div>`; }
+K.HOOKS.unshift(async (q, n) => { if (!/(gorev karne|gorevlerin(in)? karne|karnen|hangi gorev(ler)? (cok )?(otuyor|ottu|calisiyor)|gurultulu gorev|gorev(lerin)? performans)/.test(n)) return false;
+  K.add("a", VA(karneHtml(), "görev karnesi")); return true; });
+if (K.XT) { K.XT.tools.push({ name: "vega_task_report", description: "Vega'nın görev karnesi: her izleme görevi son 7 günde kaç kez tetiklendi, gürültülü (çok öten) ve hiç ötmeyen görevler.", input_schema: { type: "object", properties: {} } });
+  K.XT.run.vega_task_report = async () => karne().map(r => ({ gorev: r.d, kez7g: r.n, gurultulu: r.noisy, sessiz: r.quiet, veren: r.t.by || "" })); K.XT.stat.vega_task_report = "Vega görev karnesine bakıyor"; }
+function maintReport() { const m = V.maint; if (!m) return "Henüz bakım yapmadım; uygulama açıldıktan ~2 dk sonra günde bir yaparım. " + K.act("Şimdi bakım yap", "vgmnt:run");
+  const fmt = t => new Date(t).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const nx = m.at + 20 * 36e5, log = (V.mlog || []).slice(-7);
+  return `<b>🧰 Son günlük bakım</b> · ${fmt(m.at)} (UTC+3)<br>${(m.did || []).length ? m.did.map(x => "• " + esc(x)).join("<br>") : "• Temizlik gerekmedi (önbellek küçük, eski kayıt yok)."}`
+    + `${(m.note || []).length ? `<div class="sub">${esc(m.note.join(" · "))}</div>` : ""}${m.err ? `<div class="sub">⚠️ Son denemede hata: ${esc(m.err)}</div>` : ""}`
+    + `<div style="margin-top:4px"><b>Cyra'nın kontrolü:</b> ${esc(m.verdict || "—")}${(m.iss || []).length ? ` (${esc(m.iss.join(", "))})` : ""}.</div>`
+    + `<div class="sub">Neler yapar: yeniden indirilebilen önbelleği temizler (1 MB üstü), 14 günlük biten işleri ve süresi dolan görevleri kaldırır, Cyra'nın kayıtlarını yedekler, görevleri sunucuyla eşitler, yeni sürümü denetler, kalıcı depolama izni ister. Ayar değiştirmez, kişisel veri silmez.</div>`
+    + (log.length > 1 ? `<div class="sub">Son ${log.length} bakım: ${log.map(l => `${fmt(l.t).slice(0, 5)} ${l.d} iş/${l.i} uyarı`).join(" · ")}</div>` : "")
+    + `<div class="sub">Sıradaki: ${nx > Date.now() ? fmt(nx) + " sonrası, uygulama açıkken" : "uygulama açıkken birkaç dakika içinde"}.</div>${K.act("Şimdi bakım yap", "vgmnt:run")} ${K.act("🩺 Sağlık", "vgmnt:show")}`; }
+K.HOOKS.unshift(async (q, n) => { if (!/(gunluk bakim|uygulama bakimi|bakim yap|bakimi yap|bakim durum|son bakim|bakim(da|i)? ne|bakim rapor)/.test(n) || /optimize/.test(n)) return false;
+  if (/durum|son bakim|ne zaman|ne yap|ne var|rapor/.test(n) && !/bakim(i)? yap(\b|sana|ar mi|in)?$/.test(n)) { K.add("a", VA(maintReport(), "günlük bakım")); return true; }
   K.add("a", VA("Hu-hu, bakıma başlıyorum…")); await maint(true); return true; });
 if (K.XT) { K.XT.tools.push({ name: "daily_maintenance", description: "Vega'nın günlük uygulama bakımını şimdi çalıştır (güvenli önbellek temizliği, eski kayıtlar, Cyra yedeği, sunucu eşitlemesi, güncelleme denetimi) ve Cyra'nın kontrol sonucunu al.", input_schema: { type: "object", properties: {} } });
   K.XT.run.daily_maintenance = async () => { await maint(true); return V.maint || {}; }; K.XT.stat.daily_maintenance = "Vega bakım yapıyor"; }
@@ -282,5 +308,5 @@ K.HOOKS.unshift(async (q, n) => { if (!/\bvega/.test(n) || !/kendi (kendine )?(g
   const L = selfLive(); K.add("a", VA(L.length ? `Kendi kurduğum ${L.length} görev:<br>${L.map(t => `• ${esc(G.desc(t))} <span class="sub">— ${esc(t.why || "")}</span>`).join("<br>")}` : `Şu an kendi kurduğum görev yok${V.selfOff ? " (kendi görev kurmam kapalı)" : ""}.`, "kendi görevlerim")); return true; });
 if (K.XT) { K.XT.tools.push({ name: "vega_self_tasks", description: "Vega'nın kendi inisiyatifiyle kurduğu izleme görevlerini listeler; run=true ise Vega şimdi yeniden bakıp gerekirse yeni görev kurar.", input_schema: { type: "object", properties: { run: { type: "boolean" } } } });
   K.XT.run.vega_self_tasks = async a => { const m = a.run ? await selfTasks(true) : []; return { yeni: m.map(t => G.desc(t)), hepsi: selfLive().map(t => ({ gorev: G.desc(t), neden: t.why })), kapali: !!V.selfOff }; }; K.XT.stat.vega_self_tasks = "Vega'nın kendi görevlerine bakıyorum"; }
-Object.assign(PA.cyraVega, { agenda, record, maint, agentTalk, addJob, runJobs, jobsHtml, vhist, selfTasks });
+Object.assign(PA.cyraVega, { agenda, record, maint, maintReport, karne, agentTalk, addJob, runJobs, jobsHtml, vhist, selfTasks });
 })();

@@ -57,11 +57,11 @@ async function newsHook(q, n) {
     const w = n.split(/[\s.]/)[0]; let i = m[1] ? +m[1] - 1 : ORD[w] ?? 0; if (i < 0) i = LASTN.length - 1; i = Math.min(Math.max(i, 0), LASTN.length - 1);
     K.add("a", await newsDetail(i)); return true; }
   m = n.match(/^(?:bana\s+)?(?:(?:son dakika|sondakika|flas|gundem)(?:\s+haber\w*)?|(?:(?:son|guncel|bugunku|yeni|onemli|gunun)\s+)*haber(?:ler|leri|lerini|lere)?)(?:\s+(?:neler|ne var|var mi|ne|nedir|goster|ver|listele))?$/);
-  if (m) { K.add("a", `<span class="sub">haberlere bakıyorum…</span>`); const L = await getNews("", 5); st.msgs.pop();
+  if (m) { K.add("a", `<span class="sub">haberlere bakıyorum…</span>`); const L = await getNews("", 5); K.popPh();
     K.add("a", L.length ? newsList(L, "Son dakika · öne çıkanlar") : `Akışta şu an haber yok${nm()}. Haber kaynaklarına ulaşılamıyor olabilir.`); return true; }
   m = n.match(/^(?:bana\s+)?(.+?)\s+(?:ile ilgili\s+|hakkinda(?:ki)?\s+)?(?:(?:son|guncel|yeni|son dakika)\s+)?(?:haber(?:ler|leri|lerini|ini|i)?|gelisme(?:ler|leri|lerini)?)(?:\s+(?:neler|ne var|var mi|ne|nedir|goster|ver))?$/);
   if (m) { const topic = m[1].replace(/'?(?:n[iı]n|[iı]n|un|ün|le|la|yla|yle)$/, "").trim(); if (!topic || topic.split(" ").length > 4) return false;
-    K.add("a", `<span class="sub">${esc(topic)} haberlerine bakıyorum…</span>`); const L = await getNews(topic, 5); st.msgs.pop();
+    K.add("a", `<span class="sub">${esc(topic)} haberlerine bakıyorum…</span>`); const L = await getNews(topic, 5); K.popPh();
     K.add("a", L.length ? newsList(L, `${topic.charAt(0).toUpperCase() + topic.slice(1)} haberleri`) : `${esc(topic)} ile ilgili güncel haber bulamadım${nm()}. ${K.act("Aramada bak", "search:" + topic)}`); return true; }
   return false;
 }
@@ -69,7 +69,7 @@ async function newsHook(q, n) {
 async function whyHook(q, n) {
   const m = n.match(/^(.+?)\s+(?:neden|niye|nicin)\s+(dus|yuksel|cik|art|geril|cok|pump|dump|firla|eridi|kan)/) || n.match(/^(?:neden|niye|nicin)\s+(.+?)\s+(dus|yuksel|cik|art|geril|firla)/); if (!m) return false;
   const coin = coinIn(m[1], q); if (!coin) return false;
-  K.add("a", `<span class="sub">${esc(coin)} fiyatına ve haberlere bakıyorum…</span>`); const [p, L] = await Promise.all([K.price(coin).catch(() => null), getNews(coin.toLowerCase(), 4)]); st.msgs.pop();
+  K.add("a", `<span class="sub">${esc(coin)} fiyatına ve haberlere bakıyorum…</span>`); const [p, L] = await Promise.all([K.price(coin).catch(() => null), getNews(coin.toLowerCase(), 4)]); K.popPh();
   const day = L.filter(x => Date.now() / 1000 - x.t < 36 * 3600);
   K.add("a", `${p ? `<b>${esc(coin)}</b> şu an $${fP(p.px)}, son 24 saatte <span class="${p.ch >= 0 ? "up" : "dn"}">${pc(p.ch, 2)}</span>.` : `${esc(coin)} fiyatını alamadım.`}<br>${day.length ? "Son bir günde bu coinle ilgili gördüğüm haberler:<br>" + day.map((x, i) => `${i + 1}. ${esc(x.tt)} ${PA.tonePill ? "" : ""}<span class="sub">— ${ago(x.t)}</span>`).join("<br>") : "Son bir günde bu coine özel öne çıkan bir haber görmedim; hareket piyasa geneliyle ya da kaldıraçlı pozisyon tasfiyeleriyle ilgili olabilir."}<br><span class="sub">Bu bir neden-sonuç kanıtı değil; haberle fiyatı yan yana koyuyorum. ${PA.claudeReady?.() ? "" : "Claude anahtarı girersen yorumlayabilirim."}</span> ${K.act("Grafiği aç", "asset:" + coin)}`);
   LASTN = day.length ? day : L; return true;
@@ -248,7 +248,7 @@ K.HOOKS.push(async (q, n) => {
   if (await alertHook(q, n)) return true;
   if (await cmdHook(q, n)) return true;
   if (/(risk tara|risk analiz|riskim|risk durum|portfoy riski|ne kadar riskli|yogunlasma|risk raporu)/.test(n)) { K.add("a", riskMsg()); return true; }
-  if (/(islem gunlu|islem gecmis|gecmis islem|trade analiz|islemlerimi analiz|kazanma oran|islem performans|nasil trade|islemlerim nasil)/.test(n)) { K.add("a", `<span class="sub">işlem geçmişine bakıyorum…</span>`); const d = (n.match(/(\d+)\s*gun/) || [])[1]; const j = await journal(d ? (+d <= 7 ? 7 : +d <= 30 ? 30 : 90) : /ay/.test(n) ? 30 : null); st.msgs.pop(); K.add("a", jrMsg(j)); return true; }
+  if (/(islem gunlu|islem gecmis|gecmis islem|trade analiz|islemlerimi analiz|kazanma oran|islem performans|nasil trade|islemlerim nasil)/.test(n)) { K.add("a", `<span class="sub">işlem geçmişine bakıyorum…</span>`); const d = (n.match(/(\d+)\s*gun/) || [])[1]; const j = await journal(d ? (+d <= 7 ? 7 : +d <= 30 ? 30 : 90) : /ay/.test(n) ? 30 : null); K.popPh(); K.add("a", jrMsg(j)); return true; }
   if (/^(?:benim\s+)?(?:portfoyum|portfoy ozeti|portfoy durumu|portfoyum nasil|portfoyum ne durumda|varliklarim|toplam varligim|ne kadar param var|portfoyumu ozetle|portfoy)(?:\s+(?:nasil|ne durumda|nasil gidiyor|ozet|ozetle|durumu|kac|ne kadar))?$/.test(n)) { K.add("a", pfMsg()); return true; }
   if (/(pozisyonlarim|pozisyon ozet|acik pozisyon|pozisyonlar nasil|kar zarar durum|pozisyon durum|pozisyonlarimi ozetle)/.test(n)) { const t = posMsg(); if (t) { K.add("a", t); return true; } }
   { const m = n.match(/^(?:benim\s+)?(?:(.{2,24}?)\s+)?puan(?:im|larim|lar|i|imi|larimi)?(?:\s+(?:kac|ne|ne kadar|nedir|goster|kac oldu|ne durumda|soyle))?$/); if (m && !/\d/.test(n)) { K.add("a", ptsMsgAll((m[1] || "").replace(/^(toplam|tum|butun|airdrop)$/, ""))); return true; } }

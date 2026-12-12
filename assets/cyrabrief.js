@@ -169,7 +169,7 @@ function nextCihaz(g) {
     if (!started) { done = true; try { V.ss.cancel(); } catch { }
       if (V.retry++ < 1) { V.sq.unshift(p); setTimeout(() => nextCihaz(g), 250); }
       else if (!V.noG && navigator.onLine !== false) { /* cihaz sesi çalışmıyor: kalanını Google sesiyle oku (kişisel cümleler gizlilik ayarına göre atlanır) */
-        const rest = [p, ...V.sq].filter(x => !(st.privSay && (/pozisyon|likidasyon|kâr|zarar|portföy|bakiye|puan|cüzdan/i.test(x) || (st.name && x.includes(st.name))))); V.sq = []; V.gen++; V.noG = 1; V.viaG = 1;
+        const rest = [p, ...V.sq].filter(x => !(st.privSay && (PRIVRE.test(x) || (st.name && x.includes(st.name))))); V.sq = []; V.gen++; V.noG = 1; V.viaG = 1;
         if (!rest.length) { stop(); return; } V.q = chunks(rest.join(" "), 190); V.on = true; ui(); nextArka(); }
       else { stop(); K.add("a", `<span class="sub">Ses başlatılamadı (${diag()}).</span>`); K.add("a", `<span class="sub">Cihazın sesli okumayı başlatmadı. Bir kez 🔊 düğmesine dokunmayı dene; olmazsa Ayarlar → Cyra → Ses'te sesi “Arka planda da çalsın (Google sesi)” yap. Telefonun ayarlarında Türkçe metin okuma sesi yüklü olmalı.</span>`); } }
     else end(true); }, started ? p.length * 95 / (st.rate || 1) + 5000 : 3500); };
@@ -304,7 +304,7 @@ K.after = async (from, t0) => { try { if (!st.sayAll || st.voice === "kapali") r
 PA.cyraSay = speak; PA.cyraStop = stop; PA.cyraSpeaking = () => !!V.on;
 PA.cyraVoiceName = () => { try { return (V.voice || pickVoice())?.name || ""; } catch { return ""; } };   /* v403: Vega farklı ses seçsin */
 /* v414: gizlilik cümle cümle: adın çıkarılır (mesajın tamamı atlanmaz), yalnızca kişisel veri içeren cümle "kişisel" sayılır */
-const PRIVRE = /pozisyon|likidasyon|kâr|zarar|portföy|bakiye|cüzdan/i;
+const PRIVRE = /pozisyon|likidasyon|kâr|zarar|portföy|bakiye|cüzdan|işlem|kazanma oran|\blong|\bshort|K\/Z|hesab|teminat|kaldıraç|puan/i;
 const privParts = T => { const out = []; for (const s of String(T).split(/(?<=[.!?…:])\s+/)) { if (!s.trim()) continue; out.push({ t: s, p: PRIVRE.test(s) }); } return out; };
 const noName = t => { if (!st.name) return t; const n = reEsc(st.name); return t.replace(new RegExp(`(?:,\\s*)?(?:(?:canım|sevgili|dostum)\\s+)?(?<![\\p{L}])${n}(?![\\p{L}])(?:\\s+canım)?(?:\\s*,)?`, "giu"), " ").replace(/\s+([,.!?])/g, "$1").replace(/^\s*,\s*/, "").replace(/\s{2,}/g, " ").trim(); };
 K.privParts = privParts;
@@ -326,7 +326,9 @@ const pushF = (id, k, txt, go, prio) => { if (st.seen[id]) return 0; st.seen[id]
   return 1; };
 async function ctxMap() { const out = {}; try { const [meta, ctxs] = await PA.hlCtx("", 30e3) || []; (meta?.universe || []).forEach((u, i) => { const c = ctxs[i] || {}; const px = +(c.midPx || c.markPx), pv = +c.prevDayPx; const nm0 = u.name.startsWith("k") && /^k[A-Z]/.test(u.name) ? u.name.slice(1) : u.name;
   out[nm0] = { px: u.name !== nm0 ? px / 1000 : px, ch: pv ? (px / pv - 1) * 100 : null, vol: +c.dayNtlVlm || 0 }; }); } catch { } return out; }
-async function scan() {
+let scanBusy = false;
+async function scan() { if (scanBusy) return; scanBusy = true; try { await scan0(); } catch { } finally { scanBusy = false; } }
+async function scan0() {
   let n = 0; const now = Date.now(), hr = Math.floor(now / 36e5), day = new Date(now).toISOString().slice(0, 10);
   /* 1) günlük Claude bülteni */
   const I = PA.M?.intel; if (I?.updated) n += pushF("intel:" + I.updated, "bulten", `Günlük bülteni okudum, sana anlatmaya hazırım${I.stance?.label ? ": " + I.stance.label : ""}.`, "brief", 3);
@@ -345,15 +347,15 @@ async function scan() {
   /* 4) pozisyonlar */
   const A = PA.hlAcct; if (A?.st) { const P = A.livePositions?.() || []; const set = P.map(p => p.coin).sort().join(",");
     if (st.posSet != null && st.posSet !== set) { const was = new Set(st.posSet ? st.posSet.split(",") : []), is = new Set(P.map(p => p.coin));
-      is.forEach(c => { if (!was.has(c)) { const p = P.find(x => x.coin === c); n += pushF(`po:${c}:${now}`, "poz", `${c} ${p.szi > 0 ? "long" : "short"} pozisyonu açıldı (${usd(Math.abs(p.szi * p.mark))}).`, "go:panel", 2); } });
-      was.forEach(c => { if (c && !is.has(c)) n += pushF(`pc:${c}:${now}`, "poz", `${c} pozisyonu kapandı.`, "go:panel", 2); }); }
+      is.forEach(c => { if (!was.has(c)) { const p = P.find(x => x.coin === c); n += pushF(`po:${c}:${set}`, "poz", `${c} ${p.szi > 0 ? "long" : "short"} pozisyonu açıldı (${usd(Math.abs(p.szi * p.mark))}).`, "go:panel", 2); } });
+      was.forEach(c => { if (c && !is.has(c)) n += pushF(`pc:${c}:${set}`, "poz", `${c} pozisyonu kapandı.`, "go:panel", 2); }); }
     st.posSet = set;
     P.forEach(p => { if (p.toLiq != null && p.toLiq < 8) n += pushF(`liq:${p.coin}:${hr}`, "poz", `Dikkat: ${p.coin} pozisyonun likidasyona %${f2(p.toLiq, 1)} uzakta.`, "go:panel", 3); }); }
   if (first) { st.init = 1; first = false; }
   /* eski kayıtları buda */
   for (const k in st.seen) if (now - st.seen[k] > 4 * 864e5) delete st.seen[k];
   st.feed = st.feed.slice(-60); K.save(); badge();
-  if (n) { const fresh = st.feed.filter(f => f.nu).slice(-1)[0]; if (K.isOpen()) showNew(); else if (fresh) peek(fresh); }
+  if (n) { const fresh = st.feed.filter(f => f.nu).slice(-1)[0]; if (K.isOpen() && !document.hidden) showNew(true); else if (fresh && !document.hidden) peek(fresh); }
 }
 const unseen = () => st.feed.filter(f => f.nu);
 
@@ -397,6 +399,7 @@ async function compose() {
   const fg = PA.M?.fng?.[0]; if (fg?.value) add(`Korku ve açgözlülük endeksi ${fg.value}; yani ${fgBand(+fg.value)} bölgesi.`);
   try { const N = (PA.sdTop?.() || []).filter(i => i.imp >= 5 && Date.now() / 1000 - i.t < 12 * 3600).slice(0, 3);
     if (N.length) add("Haber akışında gözüme çarpanlar: " + N.map(i => tr(i.title, 200).replace(/\s+[-–|]\s+[^-–|]{2,40}$/, "").replace(/[.\s]+$/, "")).join(". ") + "."); } catch { }
+  try { const g = PA.cyraFikir?.briefLine?.(); if (g) add(g); } catch { }
   const wc = watchCoins().filter(c => c !== "BTC" && c !== "ETH" && M[c]?.ch != null).sort((x, y) => Math.abs(M[y].ch) - Math.abs(M[x].ch)).slice(0, 4);
   if (wc.length) add("Takip ettiklerine de baktım; en çok oynayanlar: " + wc.map(c => `${c} ${pcs(M[c].ch)}`).join(", ") + ".");
   const A = PA.hlAcct; const PP = A?.st ? (A.livePositions?.() || []) : [];
@@ -407,7 +410,7 @@ async function compose() {
   return P;
 }
 let briefBusy = false;
-async function brief(force) {
+async function brief(force, quiet) {
   if (briefBusy) return; briefBusy = true; K.add("a", `<span class="sub">brifingi hazırlıyorum…</span>`);
   let P; try { P = await compose(); } catch (e) { P = [{ t: "Brifingi hazırlarken sorun çıktı.", p: false, h: "Brifingi hazırlarken sorun çıktı." }]; }
   /* ek tarama: risk uyarıları, kurulu alarmlar, hal hatır (günde bir) */
@@ -416,25 +419,25 @@ async function brief(force) {
   { const s = `Benden bu kadar${nm()}. Bir konuyu açmamı istersen söylemen yeterli.`; P.push({ t: s, p: !!st.name, h: esc(s) }); } /* v416: kapanış risk/alarm satırlarından sonra */
   { const dk = dayKey(); if (st.hal !== dk) { st.hal = dk; const s = `Peki sen nasılsın bugün${st.name ? ", " + st.name : ""}? Keyfin nasıl?`; P.push({ t: s, p: !!st.name, h: esc(s) }); } }
   let html = P.map(x => x.h).join("<br>"), parts = P;
-  if (st.cbrief && PA.claudeReady?.()) {
+  if (st.cbrief && PA.claudeReady?.() && !K.overB?.() && !K.clOff?.()) { const u0 = PA.usage?.usd || 0;
     try { const { data } = await PA.claudeJSON({ effort: "low",
         system: `Sen Cyra'sın: Cybernetic uygulamasının içindeki kişisel asistan, Tony Stark'ın F.R.I.D.A.Y.'ı gibi. Günlük bülteni sen okudun, piyasayı sen araştırdın ve şimdi kullanıcıya kendi ağzından, birinci tekil şahısla sunuyorsun (okudum, baktım, yakaladım, bence). Sakin, kendinden emin, kısa ve net Türkçe cümleler; kullanıcıya ${st.name ? "adıyla (" + st.name + ")" : "samimi"} hitap et. Yalnızca verilen bilgileri kullan, rakam uydurma, yatırım tavsiyesi verme. Sesli okunacak; madde işareti, emoji ve kısaltma kullanma. En çok 12 cümle.`,
         user: "Okuyup araştırdığın bu bilgileri kullanıcıya kendi ağzından sesli bir brifing olarak anlat:\n" + P.map(x => "- " + x.t).join("\n"),
         schema: { type: "object", additionalProperties: false, required: ["speech"], properties: { speech: { type: "string" } } } });
-      if (data?.speech) { html = esc(data.speech).replace(/\n+/g, "<br>") + `<div class="sub cysm">Claude ile anlatıldı</div>`; parts = [{ t: data.speech, p: P.some(x => x.p) }]; } } catch { }
+      if (data?.speech) { html = esc(data.speech).replace(/\n+/g, "<br>") + `<div class="sub cysm">Claude ile anlatıldı</div>`; parts = [{ t: data.speech, p: P.some(x => x.p) }]; } } catch { } try { const c = Math.max(0, (PA.usage?.usd || 0) - u0); if (c) K.addSpend?.(c); } catch { }
   }
-  st.msgs.pop(); st.feed.forEach(f => { f.nu = 0; }); badge();
+  K.popPh(); st.feed.forEach(f => { f.nu = 0; }); badge();
   K.add("a", html + `<div class="cyrow">${K.act("Haberler", "go:haber")} ${K.act("Panel", "go:panel")}</div>`);
-  briefBusy = false; if (st.autoSay || force) { const f = V.force; V.force = !!force || f; speak(parts); V.force = f; }
+  briefBusy = false; if ((st.autoSay && !quiet) || force) { const f = V.force; V.force = !!force || f; speak(parts); V.force = f; }
 }
 K.ACTS.brief = () => brief(); K.brief = brief; K.pushF = pushF; K.badge = badge;
 /* panel açılınca yeni gelişmeleri söyle */
-function showNew() { const U = unseen(); if (!U.length) return;
-  if (U.some(f => f.k === "bulten")) return brief();
+function showNew(quiet) { const U = unseen(); if (!U.length) return;
+  if (U.some(f => f.k === "bulten")) return quiet ? brief(false, true) : brief();
   const list = U.slice(-6).map(f => `<div class="cynew cy-${f.k}">${esc(f.txt)} ${goBtn(f.go)}</div>`).join("");
   st.feed.forEach(f => { f.nu = 0; }); badge();
   K.add("a", `${st.name ? esc(st.name) + ", " : ""}senin için ${U.length} yeni gelişme yakaladım:${list}<div class="cyrow">${K.act("Tam brifing", "brief:1")}</div>`);
-  if (st.autoSay || V.force) speak([{ t: `${st.name ? st.name + ", " : ""}senin için ${U.length} yeni gelişme yakaladım. ` + U.slice(-6).map(f => f.txt).join(" "), p: !!st.name || U.some(f => f.k === "poz") }]);
+  if (!quiet && (st.autoSay || V.force)) speak([{ t: `${st.name ? st.name + ", " : ""}senin için ${U.length} yeni gelişme yakaladım. ` + U.slice(-6).map(f => f.txt).join(" "), p: !!st.name || U.some(f => f.k === "poz") }]);
 }
 
 K.ACTS.url = v => { const u = PA.safeUrl ? PA.safeUrl(v) : v; if (u && /^https?:\/\//.test(u)) window.open(u, "_blank", "noopener"); };
@@ -475,7 +478,7 @@ K.HOOKS.unshift(async (q, n) => {
     topic = "brifing"; }
   if (/(brifing|bulten|durum raporu|neler oldu|ne oldu|olan biten|gelismeler|ozet|rapor)/.test(topic)) { V.force = false; await brief(true); return true; }
   const from = st.msgs.length;
-  await K.answer(topic, false); V.force = true;
+  V.force = false; try { await K.answer(topic, false); } catch { } V.force = true;
   for (let k = 0; k < 60 && briefBusy; k++) await new Promise(r => setTimeout(r, 250));
   if (!V.on) { /* yanıt kendiliğinden okunmadıysa yeni mesajları oku */
     const idx = st.msgs.map((x, j) => [x, j]).filter(([x, j]) => j >= from && x.r === "a" && !/hazırlıyorum/i.test(x.h || "")).map(([, j]) => j);
@@ -483,7 +486,7 @@ K.HOOKS.unshift(async (q, n) => {
   V.force = false; return true;
 });
 K.HOOKS.push(async (q, n) => {
-  let m = n.match(/^(?:benim )?adim (.+)$/) || n.match(/^bana (.+?) (?:de|diye hitap et|diye seslen)$/);
+  let m = n.match(/^(?:benim )?adim (.+)$/) || n.match(/^bana (.+?) (?:diye hitap et|diye seslen)$/) || (/^bana ([\p{L}]{2,15}) de$/u.test(n) && !/^bana (bir|biraz|sunu|bunu|soyle|bisey|sey|fikra|saka|siir|masal|hikaye|ozet)/.test(n) ? n.match(/^bana (.+?) de$/) : null);
   const lastA = [...st.msgs].reverse().find(x => x.r === "a"), asked = st.askName && /nasıl hitap/.test(lastA?.h || "");
   if (!m && asked && /^[\p{L}' -]{2,30}$/u.test(q.trim()) && q.trim().split(/\s+/).length <= 3 && !NAMEBAD.test(n) && !/(fiyat|grafik|sekme|nedir|nasil|goster|ac$|brifing|bulten)/.test(n) && !K.tabOk(n)) m = [0, n];
   if (m) { const raw = q.trim().split(/\s+/).slice(-m[1].split(" ").length).join(" ").replace(/[^\p{L}' -]/gu, "").trim();
@@ -493,7 +496,7 @@ K.HOOKS.push(async (q, n) => {
     if (st.autoSay) speak([{ t: `Memnun oldum ${name}. Bundan sonra sana adınla hitap edeceğim.`, p: true }]);
     if (unseen().length) setTimeout(showNew, 2500); return true; }
   if (/^(adimi unut|adimi sil)$/.test(n)) { st.name = ""; K.save(); K.drawSet(); K.add("a", "Tamam, adını unuttum."); return true; }
-  if (/(brifing|bulten|durum raporu|neler oldu|ne oldu|olan biten|gelismeler|ozetle|gunun ozeti|rapor ver)/.test(n)) { await brief(!!st.sayAll); return true; }
+  if (/(brifing|bulten|durum raporu|olan biten|gunun ozeti|rapor ver)/.test(n) && n.length < 60 || /^(bugun |piyasada |dunyada )?(neler oldu|ne oldu|gelismeler|ozetle|ozet)( neler)?\??$/.test(n)) { await brief(!!st.sayAll); return true; }
   if (/^(sus|dur|sessiz|sesi kapat|durdur)$/.test(n)) { stop(); K.add("a", "Sustum."); return true; }
   if (/^(dinle|sesli oku|oku|tekrar oku|yuksek sesle oku)$/.test(n)) { const i = [...st.msgs].map((m, j) => [m, j]).reverse().find(([m]) => m.r === "a" && !/sesli oku/i.test(m.h || ""))?.[1]; if (i != null) K.ACTS.say(i); else K.add("a", "Okuyacak bir şey yok."); return true; }
   return false;

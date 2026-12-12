@@ -32,7 +32,7 @@ const render = () => { if (editing()) { pending = true; return; }
   try { V[tab](); if (tab === "haber") { PA.renderAnalystSummary?.(); PA.renderX?.(); } if (tab === "wc") { PA.renderEfe?.(); PA.renderWc?.(); } if (tab === "opsiyon") PA.renderOptLive?.(); if (tab === "ayar") PA.renderAlerts?.(); } catch (e) { console.error(e); } if (tab !== "duygu") PA.renderStrategy?.(tab); };
 PA.curTab = () => tab;
 PA.render = render;
-PA.go = t => go(t);
+PA.go = t => { if (PA.goHold > 0) return; return go(t); };
 /* Sayı kutuları: type=number Türkçe klavyedeki virgülü reddediyor → metin + ondalık klavye, virgülü noktaya çevir */
 const fixNum = root => (root.querySelectorAll ? root.querySelectorAll('input[type="number"]') : []).forEach(el => {
   el.type = "text"; el.setAttribute("inputmode", "decimal"); el.setAttribute("autocomplete", "off"); el.dataset.num = "1"; });

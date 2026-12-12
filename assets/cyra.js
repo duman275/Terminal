@@ -102,7 +102,7 @@ const pan = root.querySelector(".cypan"), list = root.querySelector(".cymsg"), i
 
 const IMGRX = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const tools = (i, m) => i >= 0 ? `<div class="cytl"><button type="button" class="cysay" data-cya="say:${i}" title="Sesli dinle" aria-label="Sesli dinle">🔊 Dinle</button><button type="button" class="cysay" data-cya="copy:${i}" title="Metni kopyala" aria-label="Metni kopyala">⧉ Kopyala</button><span class="cysp"></span><button type="button" class="cysay cyfb${m?.fb === "up" ? " on" : ""}" data-cya="fb:${i}:up" title="İyi yanıt" aria-label="İyi yanıt">👍</button><button type="button" class="cysay cyfb${m?.fb === "dn" ? " on" : ""}" data-cya="fb:${i}:dn" title="Yanlış ya da kötü yanıt: düzelt, öğreneyim" aria-label="Kötü yanıt">👎</button></div>` : "";
-const bubble = (m, i) => m.r === "u" ? `<div class="cyb me">${IMGRX.test(m.img || "") ? `<img src="${m.img}" alt="grafik" class="cyuimg">` : ""}${esc(m.t)}</div>`
+const bubble = (m, i) => m.r === "u" ? `<div class="cyb me">${(L => L.length > 1 ? `<div class="cyuimgs">${L.join("")}</div>` : L.join(""))([m.img, ...(Array.isArray(m.imgs) ? m.imgs : [])].filter(x => IMGRX.test(x || "")).map(x => `<img src="${x}" alt="görsel" class="cyuimg">`))}${esc(m.t)}</div>`
   : `<div class="cyb cya${/^<span class="sub">[^<]*…<\/span>$/.test(m.h || "") ? " cywait" : ""}">${m.h}${/^<span class="sub">[^<]*…<\/span>$/.test(m.h || "") ? "" : tools(i, m)}</div>`;
 /* yalnızca değişen mesajları yeniden kurar; okurken yukarıdaysan zıplatmaz, uzun yanıtta başından gösterir */
 let drawn = [];

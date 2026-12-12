@@ -304,7 +304,7 @@ document.addEventListener("submit", e => { if (e.target.id !== "cytVgF") return;
 document.addEventListener("submit", e => { if (e.target.id !== "cytForm") return; e.preventDefault(); const i = $("#cytIn"); const q = i.value.trim(); i.value = "";
   const k = K(); const voice = !!k?.vt && (k.HF?.on?.() || (Date.now() - T.vAt < 60e3 && !T.typed)); T.typed = false; send(q, voice); });
 document.addEventListener("input", e => { if (e.target.id === "cytIn" && e.isTrusted) T.typed = true; });
-document.addEventListener("paste", e => { if (e.target.id !== "cytIn") return; const it = [...(e.clipboardData?.items || [])].find(i => /^image\//.test(i.type)); if (!it) return; e.preventDefault(); const note = e.target.value.trim(); e.target.value = ""; Promise.resolve(PA.cyraOracle?.chartImage?.(it.getAsFile(), note)).finally(() => drawChat(true)); });
+document.addEventListener("paste", e => { if (e.target.id !== "cytIn") return; const its = [...(e.clipboardData?.items || [])].filter(i => /^image\//.test(i.type)); if (!its.length) return; e.preventDefault(); const note = e.target.value.trim(); e.target.value = ""; Promise.resolve(PA.cyraOracle?.chartImage?.(its.map(i => i.getAsFile()), note)).finally(() => drawChat(true)); });
 document.addEventListener("toggle", e => { const d = e.target; if (d.dataset?.cyti != null) T.open[d.dataset.cyti] = d.open; }, true);
 document.addEventListener("click", async e => { const box = $("#cyraTab"); if (!box || !box.contains(e.target)) return; const k = K();
   if (e.target.closest("[data-cytclr]")) { const k = K(); if (k && k.st.msgs.length && confirm("Cyra ile konuşma silinsin mi? (balondaki konuşma da aynı, o da silinir)")) { k.st.msgs = []; k.save(); try { PA.cyra.k.draw?.(); } catch { } T.sig = ""; drawChat(true); PA.toast?.("Sohbet silindi"); } return; }
@@ -326,8 +326,8 @@ document.addEventListener("click", async e => { const box = $("#cyraTab"); if (!
   /* sohbetteki düğmeler (🔊 Dinle, Kopyala, 👍/👎, eylem ve kısayollar): balondakiyle aynı işler */
   const a = e.target.closest("[data-cya]"); if (a && k) { e.preventDefault(); const [kk, v] = a.dataset.cya.split(/:(.*)/s);
     if (kk === "go") k.goTab(v); else if (kk === "asset") PA.openAsset?.({ k: "crypto", s: v, hl: v }); else if (kk === "search") PA.openSearch?.(v); else k.ACTS[kk]?.(v, a); setTimeout(() => drawChat(true), 300); return; }
-  if (e.target.closest("[data-cytimg]")) { e.preventDefault(); let fi = $("#cytFile"); if (!fi) { fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*"; fi.id = "cytFile"; fi.hidden = true; document.body.appendChild(fi);
-      fi.addEventListener("change", () => { const f = fi.files?.[0]; fi.value = ""; if (!f) return; const i = $("#cytIn"), note = (i?.value || "").trim(); if (i) i.value = "";
+  if (e.target.closest("[data-cytimg]")) { e.preventDefault(); let fi = $("#cytFile"); if (!fi) { fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*"; fi.multiple = true; fi.id = "cytFile"; fi.hidden = true; document.body.appendChild(fi);
+      fi.addEventListener("change", () => { const f = [...(fi.files || [])]; fi.value = ""; if (!f.length) return; if (f.length > 4) PA.toast?.("En çok 4 görsel; ilk 4'ünü gönderiyorum"); const i = $("#cytIn"), note = (i?.value || "").trim(); if (i) i.value = "";
         if (!wide() && T.v !== "sohbet") { T.v = "sohbet"; draw(); } Promise.resolve(PA.cyraOracle?.chartImage?.(f, note)).finally(() => drawChat(true)); setTimeout(() => drawChat(true), 300); }); }
     fi.click(); return; }
   if (e.target.closest("[data-cytvgmic]")) { e.preventDefault(); if (!k?.listenTo || !PA.cyraVega) return; PA.cyraVega.V.micAt = Date.now(); k.listenTo({ inp: $("#cytVgI"), form: $("#cytVgF") }); PA.toast?.("🎤 Vega dinliyor…"); return; }

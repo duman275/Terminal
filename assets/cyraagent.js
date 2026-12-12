@@ -157,7 +157,7 @@ const usd2 = v => "≈" + (v < 0.01 ? "<0,01" : v.toFixed(v < 1 ? 3 : 2).replace
 K.overB = () => st.budget > 0 && spend().usd >= st.budget;
 const addSpend = c => { const S = spend(); S.usd += c; S.n++; S.last = c; K.save(); };
 K.addSpend = addSpend; K.usd2 = usd2;
-async function ask(q) {
+async function ask(q, img) {
   if (K.overB()) { K.add("a", `<span class="sub">Bu ay Cyra için koyduğun Claude sınırına (${st.budget} $) ulaştım${nm()}; ay sonuna kadar kendi bildiklerimle yanıtlıyorum. Sınırı Ayarlar → Cyra → "Harcama"dan değiştirebilirsin.</span>`); try { await K.answer(q, true); } catch { } return; }
   if (busy) { K.add("a", `<span class="sub">Bir önceki soruyu yanıtlıyorum, hemen geliyorum…</span>`); return; }
   busy = K.thinking = true; K.thinkAt = Date.now(); done.length = 0; K.add("a", `<span class="sub">düşünüyorum…</span>`); const bub = st.msgs[st.msgs.length - 1];
@@ -167,6 +167,8 @@ async function ask(q) {
   const onText = (d, t) => { if (t !== pTurn) { pTurn = t; part = ""; } part += d; bub.h = fmt(part) + ` <span class="sub">…</span>`; if (!dT) dT = setTimeout(paint, 150); };
   const u0 = PA.usage?.usd || 0;
   try { await snapshot(); const h = history(); const last = h[h.length - 1]; const msgs = last && last.role === "user" ? h : [...h, { role: "user", content: q }];
+    /* v449: fotoğraf (grafik değil) Cyra'nın normal sohbetine görselle gelir */
+    if (img) { const L = msgs[msgs.length - 1]; msgs[msgs.length - 1] = { role: "user", content: [...[].concat(img).map(d => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: d } })), { type: "text", text: (typeof L.content === "string" ? L.content : String(q || "")) + "\n[Kullanıcı bu fotoğraf(lar)ı sohbete gönderdi (fiyat grafiği değil). Fotoğrafa bak ve Cyra olarak doğal sohbet et; ne gördüğünü söyle, notu varsa ona cevap ver. Kimseyi yüzünden tanımlamaya çalışma. Fotoğraf senin görünüş tarifine uyuyorsa senin görselin olabilir; 'görünüşüm yok' deme. Önemli bir bilgi varsa (ör. kullanıcının paylaştığı bir an, yer, belge) hafızana kaydetmeyi düşünebilirsin.]" }] }; }
     const { text } = await PA.claudeTools({ system: sysBlocks(), messages: msgs, tools: [...TOOLS, ...(K.XT?.tools || [])], run: (n, a) => K.AG.run(n, a), std: STD, web: true, effort: st.deep ? "high" : /(analiz|strateji|neden|niye|sence|ne dusunuyorsun|degerlendir|karsilastir|senaryo|ongoru|tahmin|uzun vade|orta vade|yorumla|incele|rapor)/.test(K.norm(String(q || ""))) ? "medium" : "low", onStatus: status, onText });
     const c = Math.max(0, (PA.usage?.usd || 0) - u0); addSpend(c);
     clearTimeout(dT); { const i = st.msgs.indexOf(bub); if (i >= 0) st.msgs.splice(i, 1); } K.add("a", fmt(text || "Tamam.") + (done.includes("undo") ? ` ${K.act("Geri al", "undo:1")}` : "") + `<div class="sub cysm">Claude ile yanıtlandı · ${usd2(c)}</div>`);

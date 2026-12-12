@@ -407,3 +407,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v447:** Cyra görsellerinin yazılı tarifi (ayrıntı gizli depoda `SURUMLER.md`).
 
 **v448:** Cyra kilit ekranı görseli dosya, Hey Cyra kapanma kaydı, fotoğraf yorumu düzeltmesi (ayrıntı gizli depoda `SURUMLER.md`).
+
+**v449:** Cyra'ya birden çok fotoğraf; grafik olanlar analiz edilip kaydedilir, diğerleri sohbette (ayrıntı gizli depoda `SURUMLER.md`).

@@ -75,7 +75,8 @@ const ui = () => { K.root.classList.toggle("cyspeak", V.on); const b = K.root.qu
   const im = mini.querySelector(".cyavi"), fa = K.root.querySelector(".cyfab .cyavi"); if (im && fa && im.src !== fa.src) im.src = fa.src;
   mini.querySelector(".cymc").textContent = dispOf(V.cur || ""); const pp = mini.querySelector('[data-cym="pp"]'); pp.textContent = V.paused ? "▶" : "⏸"; pp.setAttribute("aria-label", V.paused ? "Devam et" : "Duraklat"); };
 const pause = v => { V.paused = v;
-  try { if ((st.voice === "arka" || V.bgA || V.elOn) && V.au?.src) { v ? V.au.pause() : V.au.play().catch(() => { }); }
+  try { if (V.elOn && WA.on) { v ? WA.pause() : WA.resume(); }
+    else if ((st.voice === "arka" || V.bgA || V.elOn) && V.au?.src) { v ? V.au.pause() : V.au.play().catch(() => { }); }
     else if (V.sq) { if (v) { V.gen++; V.ss?.cancel(); if (V.cur) V.sq.unshift(V.cur); } else { const g = ++V.gen; nextCihaz(g); } } } catch { }
   try { navigator.mediaSession.playbackState = v ? "paused" : "playing"; } catch { } ui(); };
 mini.addEventListener("click", e => { const k = e.target.closest("[data-cym]")?.dataset.cym; if (k === "up") K.open(true); else if (k === "pp") pause(!V.paused); else if (k === "st") stop(); });
@@ -88,13 +89,30 @@ const media = on => { try { if (!("mediaSession" in navigator)) return; if (!on)
   navigator.mediaSession.setActionHandler("pause", () => pause(true));
   navigator.mediaSession.setActionHandler("play", () => pause(false));
   navigator.mediaSession.setActionHandler("stop", stop); } catch { } };
-function stop() { refPol(false); V.q = []; V.sq = []; V.elOn = 0; V.eq = []; V.elNext = null; try { V.elAb?.abort(); } catch { } if (V.elUrl) { try { URL.revokeObjectURL(V.elUrl); } catch { } V.elUrl = ""; } V.gen = (V.gen || 0) + 1; V.on = false; V.paused = false; V.cur = ""; try { V.ss?.cancel(); } catch { } if (V.au) { V.au.pause(); V.au.removeAttribute("src"); } media(false); ui(); }
+function stop() { refPol(false); V.q = []; V.sq = []; V.elOn = 0; V.eq = []; V.elNext = null; try { V.elAb?.abort(); } catch { } if (V.elUrl) { try { URL.revokeObjectURL(V.elUrl); } catch { } V.elUrl = ""; } V.gen = (V.gen || 0) + 1; V.on = false; V.paused = false; V.cur = ""; WA.stop(); try { V.ss?.cancel(); } catch { } if (V.au) { V.au.pause(); V.au.removeAttribute("src"); } media(false); ui(); }
 /* Google sesi: iki sunucu sırayla denenir; istek "yönlendiren" (Referer) başlığı olmadan gider (Google, başka siteden gelen isteği geri çevirebiliyor) */
 /* v410: Google, istekte site adresi (Referer) varsa 404 döndürüyor → sayfa genelinde no-referrer (index.html), sunucular sırayla */
 const GH = ["https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=tr&client=gtx&q=", "https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&q=", "https://translate.google.com/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&q="];
 const ttsUrl = t => GH[V.gh || 0] + encodeURIComponent(t);
 const refPol = on => { try { let m = document.querySelector('meta[name="referrer"]'); if (!m) { if (!on) return; m = document.createElement("meta"); m.name = "referrer"; document.head.appendChild(m); } m.content = "no-referrer"; } catch { } };   /* v410: hep kapalı (geri açılınca Google 404 veriyordu) */
 const gTry = id => { if (id !== V.tid || V.fdone === id || !V.on) return; V.fdone = id; const rest = [V.cur, ...V.q].filter(Boolean); V.q = []; try { V.au.pause(); } catch { } gFail(rest); };
+/* v415: Web Audio çalar. Android'de <audio> telefonun ses odağını alıp açık YouTube/Spotify'ı DURDURUYOR; Web Audio ses odağı istemiyor
+   (açık video/müzik sürer, Cyra üstüne konuşur). Yalnızca uygulama ekrandayken (arka planda <audio> gerekir). Ayar: st.noDuck (vars. açık). */
+const WA = { ctx: null, src: null, on: false, paused: false, tok: 0, blobs: new Map() };
+WA.get = () => { if (!WA.ctx) { try { const AC = window.AudioContext || window.webkitAudioContext; WA.ctx = AC ? new AC() : null; } catch { WA.ctx = null; } } return WA.ctx; };
+WA.ok = () => st.noDuck !== false && !document.hidden && !!(window.AudioContext || window.webkitAudioContext);
+WA.unlock = () => { try { const c = WA.get(); if (c && c.state === "suspended" && !WA.paused) c.resume().catch(() => { }); } catch { } };
+WA.stop = () => { const s = WA.src; WA.src = null; WA.on = false; WA.paused = false; WA.tok++; if (s) try { s.stop(); } catch { } try { if (WA.ctx?.state === "suspended") WA.ctx.resume().catch(() => { }); } catch { } };
+WA.pause = () => { WA.paused = true; try { WA.ctx?.suspend(); } catch { } };
+WA.resume = () => { WA.paused = false; try { WA.ctx?.resume(); } catch { } };
+/* çözer ve çalar; bitince "end", durdurulunca "stop" döner; çözülemezse hata atar (çağıran <audio>'ya düşer) */
+WA.play = async (url, rate) => { const c = WA.get(); if (!c) throw new Error("Web Audio yok"); WA.stop(); const tok = WA.tok;
+  const bl = url instanceof Blob ? url : WA.blobs.get(url); if (!bl) throw new Error("ses verisi yok");   /* CSP blob: adresinden fetch'e izin vermez: veriyi doğrudan çöz */
+  const ab = await c.decodeAudioData(await bl.arrayBuffer()); if (tok !== WA.tok) return "stop";
+  if (c.state === "suspended" && !WA.paused) await c.resume().catch(() => { });
+  return new Promise(res => { const s = c.createBufferSource(); s.buffer = ab; s.playbackRate.value = rate || 1; s.connect(c.destination);
+    s.onended = () => { if (WA.src === s) { WA.src = null; WA.on = false; } res(tok === WA.tok ? "end" : "stop"); }; WA.src = s; WA.on = true; s.start(); }); };
+PA.cyraWA = WA;
 function mkAudio() { V.au = new Audio(); V.au.preload = "auto"; V.au.addEventListener("ended", () => V.on && (st.voice === "arka" || V.viaG || V.bgA) && !/^blob:/.test(V.au.src) && nextArka());
   V.au.addEventListener("ended", () => { if (V.on && V.elOn && V.elUrl && V.au.src === V.elUrl) nextEl(V.gen); });
   V.au.addEventListener("playing", () => { if (!/^blob:/.test(V.au.src)) { V.gOk = 1; V.gErr = ""; } });
@@ -210,7 +228,7 @@ async function elTts(t) { const c = el(), vid = await elVoice(), model = c.model
       return elTts(t); } }
   if (r.status === 400 || r.status === 422) { const r2 = await go({ text: t, model_id: model }); if (r2.ok) r = r2; }   /* ayar alanı kabul edilmediyse sade istekle bir kez daha */
   if (!r.ok) { if (r.status === 404 || r.status === 400) { const c2 = el(); if (!c2.vid && c2.fid) { delete c2.fid; elSave(c2); } } throw new Error(await elMsg(r)); }
-  V.elChars = (V.elChars || 0) + t.length; return URL.createObjectURL(await r.blob()); }
+  V.elChars = (V.elChars || 0) + t.length; const bl = await r.blob(), u = URL.createObjectURL(bl); WA.blobs.set(u, bl); if (WA.blobs.size > 6) WA.blobs.delete(WA.blobs.keys().next().value); return u; }
 const elGet = (t, g) => elTts(t).then(u => { if (g !== V.gen) { try { URL.revokeObjectURL(u); } catch { } return { x: 1 }; } return { u }; }, e => ({ e: e?.name === "AbortError" ? "" : String(e?.message || e || "hata").replace(/^TypeError.*|Failed to fetch.*/i, "ElevenLabs'e ulaşılamadı") }));
 /* ilk parça kısa (çabuk başlasın), sonrakiler ~700 karakter (doğal vurgu, az istek) */
 const elChunks = text => { const out = []; let cur = "", cd = []; const fin = () => { out.push(cur); DM.set(cur, [...new Set(cd)].join(" ")); };
@@ -227,12 +245,14 @@ async function nextEl(g) {
   if (r.u == null) return elFail(r.e, [t, ...V.eq]);
   V.elNext = V.eq[0] ? { t: V.eq[0], p: elGet(V.eq[0], g) } : null; V.elErr = "";
   if (V.elUrl) try { URL.revokeObjectURL(V.elUrl); } catch { } V.elUrl = r.u;
+  if (WA.ok()) { /* v415: açık YouTube/müzik durmasın */
+    try { const how = await WA.play(r.u, V.elPr || 1); if (how === "end" && g === V.gen && V.elOn) nextEl(g); return; } catch { if (g !== V.gen || !V.elOn) return; } }
   V.au.src = r.u; V.au.playbackRate = V.elPr || 1; if (V.paused) return;
   V.au.play().catch(e => { if (e?.name === "AbortError" || g !== V.gen) return; elFail(e?.name === "NotAllowedError" ? "tarayıcı sesi başlatmama izin vermedi; bir mesajdaki 🔊 düğmesine dokun" : "ses çalınamadı", [t, ...V.eq]); });
 }
 function sayEl(text) { const parts = elChunks(text); if (!parts.length) return;
   if (!V.au) mkAudio();
-  if (!V.auPrimed) { try { V.au.src = silentUrl(); V.au.play().catch(() => { }); } catch { } V.auPrimed = 1; }   /* dokunuş anında ses öğesini aç (ses dosyası ~1 sn sonra gelir) */
+  if (WA.ok()) WA.unlock(); else if (!V.auPrimed) { try { V.au.src = silentUrl(); V.au.play().catch(() => { }); } catch { } V.auPrimed = 1; }   /* dokunuş anında ses öğesini aç (ses dosyası ~1 sn sonra gelir) */
   V.eq = parts; V.elOn = 1; V.on = true; V.paused = false; V.elNext = null; try { V.elAb = new AbortController(); } catch { V.elAb = null; } ui(); media(true); nextEl(V.gen); }
 const elUsage = async () => { try { const r = await fetch(ELAPI + "/v1/user/subscription", { headers: { "xi-api-key": el().key }, referrerPolicy: "no-referrer" }); if (!r.ok) return; const j = await r.json();
   if (j?.character_limit) { const rs = +j.next_character_count_reset_unix || 0; V.elRes = rs ? rs * 1000 : 0; V.elLeft = Math.max(0, (+j.character_limit) - (+j.character_count || 0)); V.elTier = String(j.tier || "");
@@ -260,7 +280,7 @@ function speak(parts) {
   V.q = chunks(text, 190); V.on = true; ui(); media(true); nextArka();
 }
 /* v349: yalnızca Cyra paneline dokununca (eskiden uygulamadaki ilk dokunuşta sessiz konuşma çalıp telefonda çalan müziği durduruyordu) */
-const unlock = e => { if (!e?.target?.closest?.("#cyra") || st.voice === "kapali") return; document.removeEventListener("pointerdown", unlock, true);
+const unlock = e => { if (!e?.target?.closest?.("#cyra") || st.voice === "kapali") return; if (st.voice === "eleven" && el().key && WA.ok()) { WA.unlock(); return; } document.removeEventListener("pointerdown", unlock, true);
   try { if (V.ss && !V.on) { const u = new SpeechSynthesisUtterance("."); u.volume = 0; u.lang = "tr-TR"; V.ss.speak(u); } } catch { } };
 const diag = () => { const vs = V.ss?.getVoices?.() || [], tr = vs.filter(v => /^tr/i.test(v.lang)); const ua = navigator.userAgent;
   return `motor ${V.ss ? "var" : "yok"} · ses ${vs.length}, Türkçe ${tr.length} · ${/iPhone|iPad/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : "masaüstü"}${matchMedia("(display-mode: standalone)").matches ? " · ana ekran uygulaması" : ""}${V.err ? " · hata: " + esc(V.err) : ""}`; };
@@ -269,8 +289,10 @@ document.addEventListener("pointerdown", unlock, true);
 K.prime = q => { try { const n = K.norm(q).replace(/^(?:hey |selam )?cyra[\s,:]*/, "");
     const want = READ.test(n) || /^(dinle|sesli oku|ses testi|sesi dene)/.test(n);
     if (!want && (st.voice === "kapali" || !st.sayAll)) return; /* v349: Cyra konuşmayacaksa ses odağını alma (telefonda çalan müzik durmasın) */
+    const elv = st.voice === "eleven" && !!el().key && WA.ok();
+    if (elv) { WA.unlock(); if (!want) return; } /* v415: ElevenLabs Web Audio ile çalacak: telefon sesine (TTS) ve <audio>'ya dokunma, açık YouTube durmasın */
     if (V.ss && (want || !V.primed || (st.sayAll && !V.on))) { if (!V.on) try { V.ss.cancel(); } catch { } const u = new SpeechSynthesisUtterance(want ? "Tamam." : " "); u.lang = "tr-TR"; if (!want) u.volume = 0; const vo = V.voice || pickVoice(); if (vo) u.voice = vo; u.rate = st.rate || 1; V.ss.speak(u); V.primed = 1; }
-    if (!V.auPrimed && !V.on) { const a = V.au || mkAudio(); a.src = silentUrl(); a.play().catch(() => { }); V.auPrimed = 1; }
+    if (!elv && !V.auPrimed && !V.on) { const a = V.au || mkAudio(); a.src = silentUrl(); a.play().catch(() => { }); V.auPrimed = 1; }
   } catch { } };
 /* her yanıtı sesli oku (st.sayAll): yanıt yazılınca hemen okunur; kendi okuyan yanıtlar (brifing, oku) tekrar okunmaz */
 K.after = async (from, t0) => { try { if (!st.sayAll || st.voice === "kapali") return;
@@ -505,6 +527,7 @@ K.EXTRA.push(() => `<h3 class="mt">Tanışma</h3>
   <label class="cyrow"><input type="radio" name="cyv" data-cyset="v:kapali"${st.voice === "kapali" ? " checked" : ""}> Ses kapalı</label>
   <label class="cyrow"><input type="checkbox" data-cyset="sayAll"${st.sayAll ? " checked" : ""}> Sorduğum her şeyin yanıtını hemen sesli oku</label>
   <label class="cyrow"><input type="checkbox" data-cyset="autoSay"${st.autoSay ? " checked" : ""}> Brifing ve yeni gelişmeleri otomatik sesli oku</label>
+  <label class="cyrow"><input type="checkbox" data-cyset="noDuck"${st.noDuck !== false ? " checked" : ""}> Cyra ve Vega konuşurken telefonda açık video/müziği durdurma (ElevenLabs sesinde; uygulama ekrandayken)</label>
   <label class="cyrow"><input type="checkbox" data-cyset="privSay"${st.privSay ? " checked" : ""}> Dış ses servisine (Google / ElevenLabs) adımı ve pozisyonlarımı gönderme (o cümleler yalnızca ekranda)</label>
   <label class="cyrow">Konuşma hızı <select data-cyset="rate" style="width:auto">${[0.9, 1, 1.1, 1.25, 1.5].map(r => `<option value="${r}"${(st.rate || 1) === r ? " selected" : ""}>${String(r).replace(".", ",")}x</option>`).join("")}</select> <button type="button" class="btn sm" data-cyset="test">Sesi dene</button></label>
   ${(() => { const vs = trVoices(), cur = (V.voice || pickVoice())?.name; return `<label class="cyrow">Cyra'nın sesi <select data-cyset="vname" style="width:auto;max-width:60%"><option value="">Otomatik (en doğal)</option>${vs.map(v => `<option value="${esc(v.name)}"${st.vname === v.name ? " selected" : ""}>${esc(v.name.replace(/Microsoft |Google /, "").slice(0, 34))}${v.localService === false ? " · çevrimiçi" : ""}</option>`).join("")}</select></label>
@@ -530,6 +553,7 @@ document.addEventListener("click", e => { const b = e.target.closest("#cyraBox [
   else if (k === "test") speak([{ t: `Merhaba${st.name ? " " + st.name : ""}, ben Cyra. Sesimi böyle duyacaksın.`, p: !!st.name }]); });
 document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBox [data-cyset]"); if (!c) return; const k = c.dataset.cyset;
   if (k.startsWith("v:")) { st.voice = k.slice(2); stop(); if (st.voice === "eleven") { V.elOpen = 1; K.save(); K.drawSet(); if (!el().key) PA.toast?.("ElevenLabs anahtarını aşağıya gir, sonra “Kaydet ve dene”"); return; } }
+  else if (k === "noDuck") { st.noDuck = c.checked; if (!c.checked) WA.stop(); }
   else if (k === "sayAll" || k === "autoSay" || k === "privSay" || k === "peek" || k === "cbrief" || k === "mornOn") st[k] = c.checked;
   else if (k === "rate") st.rate = +c.value || 1;
   else if (k === "vname") { st.vname = c.value; V.voice = null; pickVoice(); }

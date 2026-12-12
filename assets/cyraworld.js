@@ -257,7 +257,7 @@ async function liveTick() { const el = document.getElementById("cyPulse"); if (!
   el.querySelectorAll(".cyp-t[data-lk]").forEach(t => { const k = t.dataset.lk, px = RP[k] || LX[k], pv = PV[k]; if (!(px > 0) || !(pv > 0)) return;
     const ch = (px / pv - 1) * 100, b = t.querySelector("b"), i = t.querySelector("i"), txt = pc(ch), ptxt = fpx(px, DOL[k] ? "$" : "");
     if (b && b.textContent !== txt) { b.textContent = txt; b.className = ch > 0.05 ? "good" : ch < -0.05 ? "bad" : ""; }
-    if (i && i.textContent !== ptxt) { const up = px > (t._p || px); t._p = px; i.textContent = ptxt; i.classList.remove("up", "dn"); void i.offsetWidth; if (t._p0) { i.classList.add(up ? "up" : "dn"); clearTimeout(i._ft); i._ft = setTimeout(() => i.classList.remove("up", "dn"), 900); } t._p0 = 1; } else if (!i && ptxt) { const n = document.createElement("i"); n.textContent = ptxt; t.appendChild(n); } }); }
+    if (i && i.textContent !== ptxt) { const up = px > (t._p || px); t._p = px; i.textContent = ptxt; i.classList.remove("up", "dn"); if (t._p0) { i.classList.add(up ? "up" : "dn"); clearTimeout(i._ft); i._ft = setTimeout(() => i.classList.remove("up", "dn"), 900); } t._p0 = 1; } else if (!i && ptxt) { const n = document.createElement("i"); n.textContent = ptxt; t.appendChild(n); } }); }
 setInterval(liveTick, 1000);
 /* v424: Cyra resmine dokununca büyük hali (nabız kartı ve Cyra sekmesi başlığı) */
 function cyBig() { const u = String((() => { try { return K.av?.() || "icons/brand/cyra-3.jpg"; } catch { return "icons/brand/cyra-3.jpg"; } })()).replace(/cyra-([345])\.jpg/, "cyra-$1big.jpg");

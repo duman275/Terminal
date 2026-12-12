@@ -280,7 +280,7 @@ const VSTORY = {
 /* ---- hafıza deposu: notlar yalnızca bu cihazda (pa-cyra içinde; Cyra'nın koruma katmanı yedekler) ---- */
 V.mem = Array.isArray(V.mem) ? V.mem : [];
 const stem = w => w.slice(0, 5);
-function memSave(x, by) { x = String(x || "").trim(); if (x.length < 2) return null; if (V.mem.some(m => m.x === x)) return null; const m = { t: Date.now(), x: x.slice(0, 800), by: by || "sen" }; V.mem.push(m); if (V.mem.length > 1000) V.mem.splice(0, V.mem.length - 1000); K.save(); return m; }
+function memSave(x, by) { x = String(x || "").trim(); if (x.length < 2) return null; if (V.mem.some(m => m.x === x)) return null; const m = { t: Date.now(), x: x.slice(0, 800), by: by || "sen" }; V.mem.push(m); { const cap = PA.cyraGrow?.cap?.("vm") || 1000; if (V.mem.length > cap) (PA.cyraSpill = PA.cyraSpill || []).push(...V.mem.splice(0, V.mem.length - cap).map(o => ({ k: "vm", t: o.t, x: o.x, by: o.by }))); } K.save(); return m; }
 function memFind(q, lim = 8) { const ws = K.norm(String(q || "")).split(/\s+/).filter(w => w.length >= 3 && !/^(vega|hakkinda|neler|biliyor|bul|notlar|kaydettin|ne)$/.test(w)).map(stem); if (!ws.length) return V.mem.slice(-lim).reverse();
   const sc = m => { const t = K.norm(m.x); return ws.reduce((a, w) => a + (t.includes(w) ? 1 : 0), 0); }; return [...V.mem, ...V.log.map(l => ({ t: l.t, x: l.m, by: "bulgu" }))].map(m => [sc(m), m]).filter(([v]) => v > 0).sort((a, b) => b[0] - a[0] || b[1].t - a[1].t).slice(0, lim).map(x => x[1]); }
 /* v384: Cyra her soruda Vega'dan yardım ister: o soruyla ilgili kayıtlar + kullanıcının/Cyra'nın notları + son yakalamalar/haberler (bağlam kopmasın, yanıt tutarlı olsun) */

@@ -25,7 +25,7 @@ const all = store => tx(store, "readonly", s => s.getAll());
 /* ---- anlık görüntü ---- */
 function collect() { K.save?.(); const v = {}; for (const k of KEYS) { const x = localStorage.getItem(k); if (x != null) v[k] = x; } return v; }
 const sig = v => { let h = 0; for (const k of KEYS) { const s = v[k] || ""; h = (h * 31 + s.length) >>> 0; for (let i = 0; i < s.length; i += 97) h = (h * 31 + s.charCodeAt(i)) >>> 0; } return h; };
-const richness = v => { try { const c = JSON.parse(v["pa-cyra"] || "{}"); return (c.msgs?.length || 0) + (c.mem?.length || 0) * 3 + (c.name ? 20 : 0) + (v["pa-cyra-arc"] || "").length / 2000; } catch { return 0; } };
+const richness = v => { try { const c = JSON.parse(v["pa-cyra"] || "{}"); return (c.msgs?.length || 0) + (c.mem?.length || 0) * 3 + (c.name ? 20 : 0) + (v["pa-cyra-arc"] || "").length / 2000 + (c.grow?.moved || 0); } catch { return 0; } };
 async function snap(force) { try { const v = collect(), h = sig(v), now = Date.now(); const L = await get("snap", "latest");
     if (!force && L && L.h === h) return; const day = new Date(now).toISOString().slice(0, 10);
     await put("snap", { id: "latest", t: now, h, v }); await put("snap", { id: "d-" + day, t: now, h, v });

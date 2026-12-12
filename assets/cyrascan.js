@@ -57,7 +57,7 @@ async function dataScan() { const R = [], add = (s, n, d, fix) => R.push({ s, n,
 /* ---------------- Vega: uygulama taraması ---------------- */
 const JUNK = /^(pa-coinimg|pa-tr$|pa-logo-miss|pa-i18n|pa-mt-hist|pa-rialto-lb|pa-gn-bg|portfoy-asistani-live$)/;
 const kb = n => n > 1048576 ? PA.num(n / 1048576, 1) + " MB" : Math.round(n / 1024) + " KB";
-async function appScan() { const R = [], add = (s, n, d, fix) => R.push({ s, n, d, fix }), now = Date.now();
+async function appScan() { try { await PA.cyraGrow?.compact?.(); } catch { } const R = [], add = (s, n, d, fix) => R.push({ s, n, d, fix }), now = Date.now();
   const e1 = ERR.filter(e => now - e.t < 36e5 && !e.h), grp = {}; e1.forEach(e => { const k = e.m + "@" + e.f; grp[k] = (grp[k] || 0) + 1; });
   const eg = Object.entries(grp).sort((a, b) => b[1] - a[1]);
   eg.length ? add(eg.some(x => x[1] >= 5) ? "bad" : "warn", "JavaScript hataları", `son 1 saatte ${e1.length} hata: ${eg.slice(0, 3).map(([k, n]) => `${esc(k.split("@")[0].slice(0, 70))} (${n}×)`).join("; ")}`, { k: "rerender", dev: eg.slice(0, 3).map(([k]) => k) }) : add("ok", "JavaScript hataları", "son 1 saatte hata yok");
@@ -65,7 +65,7 @@ async function appScan() { const R = [], add = (s, n, d, fix) => R.push({ s, n, 
   busy > 6000 ? add("warn", "Akıcılık", `son 1 dk ${PA.num(busy / 1000, 1)} sn meşgul (en uzun ${Math.round(worst)} ms): açık sekmedeki canlı akışlar yoruyor`, { k: "idle" }) : add("ok", "Akıcılık", `son 1 dk ${PA.num(busy / 1000, 1)} sn meşgul${worst ? `, en uzun takılma ${Math.round(worst)} ms` : ""}`);
   let tot = 0, junk = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), n = (localStorage.getItem(k) || "").length * 2; tot += n; if (JUNK.test(k)) junk += n; } } catch { }
   tot > 4.2 * 1048576 ? add("bad", "Depolama", `${kb(tot)} (tarayıcı sınırı ~5 MB'a yakın)`, { k: "junk" }) : junk > 600 * 1024 ? add("warn", "Depolama", `${kb(tot)}, bunun ${kb(junk)}'ı yeniden indirilebilen önbellek`, { k: "junk" }) : add("ok", "Depolama", `${kb(tot)} kullanılıyor`);
-  const cy = (localStorage.getItem("pa-cyra") || "").length * 2; if (cy > 1.2 * 1048576) add("warn", "Cyra kayıtları", `${kb(cy)}: eski yer tutucu ve büyük mesajlar kırpılabilir`, { k: "cytrim" });
+  const cy = (localStorage.getItem("pa-cyra") || "").length * 2; add("ok", "Cyra hafızası", `${kb(cy)} hızlı hafıza; eskiler kendiliğinden derin hafızaya taşınır (sınır yok)`);
   try { const cur = +(document.querySelector('meta[name="app-version"]')?.content || 0), r = await fetch("version.json?t=" + now, { cache: "no-store", signal: AbortSignal.timeout(8000) }), v = r.ok ? +(await r.json()).v : 0;
     v > cur ? add("warn", "Sürüm", `yeni sürüm v${v} yayında, bu cihazda v${cur}`, { k: "update", v }) : add("ok", "Sürüm", `v${cur} (en güncel)`); } catch { add("warn", "Sürüm", "denetlenemedi (ağ)"); }
   try { const reg = await navigator.serviceWorker?.getRegistration(); reg?.active ? add("ok", "Çevrimdışı önbellek", "service worker çalışıyor") : add("warn", "Çevrimdışı önbellek", "service worker yok", { k: "sw" }); } catch { }

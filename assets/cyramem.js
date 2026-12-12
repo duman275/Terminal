@@ -14,7 +14,7 @@ let ARC = load(AK, []); if (!Array.isArray(ARC)) ARC = [];
 const MD = load(MK, {}); for (const [k, v] of Object.entries({ sum: "", sumUpto: 0, views: [], rules: [], teach: [], fix: [], miss: [], liked: [], ep: [], aff: 0, affT: Date.now(), refl: [], reflOn: true, born: 0 })) if (MD[k] == null) MD[k] = v;
 if (!MD.born) MD.born = Math.min(st.prof?.first || Date.now(), ARC[0]?.t || Date.now());
 const saveMD = () => { try { localStorage.setItem(MK, JSON.stringify(MD)); } catch { } };
-const saveArc = () => { for (let i = 0; i < 4; i++) { try { localStorage.setItem(AK, JSON.stringify(ARC, (k, v) => k === "n" ? undefined : v)); return; } catch { ARC = ARC.slice(-Math.floor(ARC.length * 0.75)); } } };
+const saveArc = () => { for (let i = 0; i < 4; i++) { try { localStorage.setItem(AK, JSON.stringify(ARC, (k, v) => k === "n" ? undefined : v)); return; } catch { const cut = ARC.length - Math.floor(ARC.length * 0.75); (PA.cyraSpill = PA.cyraSpill || []).push(...ARC.slice(0, cut).map(e => ({ k: "arc", t: e.t, r: e.r, x: e.x }))); ARC = ARC.slice(cut); } } };
 const dk = t => new Date(t).toISOString().slice(0, 10);
 const AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 const dTxt = t => { const d = new Date(t); return `${d.getUTCDate()} ${AY[d.getUTCMonth()]}`; };
@@ -29,7 +29,7 @@ function archive() { let ch = false; const now = Date.now();
     if (m.r === "a" && PROG.test(m.h || "")) continue;
     const x = (m.r === "u" ? String(m.t || "") : strip(m.h)).slice(0, 700); m.ar = 1; ch = true; if (!x) continue;
     ARC.push({ t: m.ts, r: m.r, x }); }
-  if (ch) { if (ARC.length > 3000) ARC = ARC.slice(-3000); saveArc(); K.save(); } }
+  if (ch) { { const cap = PA.cyraGrow?.cap?.("arc") || 3000; if (ARC.length > cap) { const cut = ARC.length - cap; (PA.cyraSpill = PA.cyraSpill || []).push(...ARC.slice(0, cut).map(e => ({ k: "arc", t: e.t, r: e.r, x: e.x }))); ARC = ARC.slice(cut); } } saveArc(); K.save(); } }
 setInterval(archive, 2000);
 
 /* ================= 2) GÜÇLÜ HATIRLAMA: anahtar kelime + kök eşleşmesi + yakınlık ================= */
@@ -260,6 +260,6 @@ document.addEventListener("click", e => { const b = e.target.closest?.("#cyraBox
   else if (k === "clrarc") { if (!confirm("Cyra'nın konuşma arşivi silinsin mi? (Hafıza ve öğrendikleri kalır)")) return; ARC = []; saveArc(); MD.sum = ""; MD.sumUpto = Date.now(); MD.ep = []; }
   else if (k === "clrmind") { if (!confirm("Öğretilen anlamlar, kurallar, düzeltmeler, görüşler silinsin mi?")) return; Object.assign(MD, { teach: [], rules: [], fix: [], liked: [], views: [], aff: 0 }); }
   saveMD(); K.drawSet?.(); });
-PA.cyraMem = { search, reflect, MD, arc: () => ARC, teach: addTeach, rule: addRule };
+PA.cyraMem = { setArc: a => { ARC = a; saveArc(); }, archive, search, reflect, MD, arc: () => ARC, teach: addTeach, rule: addRule };
 K.drawSet?.();
 })();

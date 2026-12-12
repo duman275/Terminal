@@ -12,7 +12,7 @@ const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı",
 const avUrl = k => `icons/brand/cyra-${AVS[k] ? k : 3}.jpg`;
 const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
 st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-80).filter(m => !/cyra-[abc]\.svg/.test(m.h || "")) : [];
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.filter(m => !m.ph).slice(-80) })); } catch { } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.filter(m => !m.ph).slice(-80) })); } catch { if (!save.f && PA.cyraFull) { save.f = 1; try { PA.cyraFull(); localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.filter(m => !m.ph).slice(-80) })); } catch { } save.f = 0; } } };
 if (st.av && !AVS[st.av]) st.av = 3;   /* v425: sonsuzluk işaretli 1/2 görselleri kaldırıldı */
 st.msgs.forEach(m => { if (m.h && /cyra-[12]\.jpg/.test(m.h)) m.h = m.h.replace(/cyra-[12]\.jpg/g, "cyra-3.jpg"); });
 let AV = avUrl(st.av);

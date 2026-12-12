@@ -70,6 +70,7 @@ Kurallar:
 Şu an izlediklerin: ${V.tasks.map(G.desc).join("; ") || "yok"}.
 Son yakaladıkların: ${V.log.slice(0, 5).map(l => l.m).join(" | ") || "yok"}.
 Hafıza deposundaki son notlar: ${(V.mem || []).slice(-15).reverse().map(m => m.x).join(" | ") || "yok"}.
+Cyra'nın son söyledikleri (onunla çelişme, tutarlı ol): ${PA.cyraGrow?.cyraSaid?.() || "yok"}.
 Arka plan işlerin: ${V.jobs.slice(-5).map(j => `${j.q} (${j.s === "done" ? "bitti" : j.s === "err" ? "hata" : "sürüyor"})`).join("; ") || "yok"}.
 Şimdi: ${window.trIso ? window.trIso().slice(0, 16).replace("T", " ") : ""} UTC+3.`;
 const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#+\s*/gm, "").replace(/\n/g, "<br>");
@@ -100,7 +101,7 @@ async function agentTalk(q, n, fallback) { V.lastAt = Date.now();
 const JOB = /(arastir|incele|hazirla|ozetle|ozet cikar|analiz et|analiz yap|karsilastir|topla|rapor (cikar|hazirla|yaz)|kontrol et|hesapla|bul ve|listele|plan cikar|degerlendir|is ver|bir is|gorev:|isini yap|tara ve|ara ve)/;
 function addJob(q) { const j = { id: Date.now().toString(36), q: q.slice(0, 400), s: "wait", at: Date.now() }; V.jobs.push(j); if (V.jobs.length > 30) V.jobs.splice(0, V.jobs.length - 30); save(); setTimeout(runJobs, 300); return j; }
 let jbusy = false;
-async function runJobs() { if (jbusy) return; const j = V.jobs.find(x => x.s === "wait"); if (!j) return; jbusy = true; j.s = "run"; j.st = Date.now(); save();
+async function runJobs() { if (jbusy) return; if (PA.cyraGrow?.fg?.()) { setTimeout(runJobs, 8e3); return; } const j = V.jobs.find(x => x.s === "wait"); if (!j) return; jbusy = true; j.s = "run"; j.st = Date.now(); save();
   try { let text = "", cost = 0;
     if (canAI()) ({ text, cost } = await callAgent(`Arka plan işi: ${j.q}`, true));
     else { const n0 = st.msgs.length; PA.goHold = (PA.goHold || 0) + 1; try { await K.answer(j.q, true); } finally { PA.goHold = Math.max(0, PA.goHold - 1); } text = st.msgs.slice(n0).filter(m => m.r !== "u").map(m => strip(m.h)).join("\n").slice(0, 3000) || "Bu işi Claude olmadan yapamadım."; }
@@ -209,7 +210,7 @@ if (K.XT) { K.XT.tools.push({ name: "daily_maintenance", description: "Vega'nın
 /* ---- Cyra gündeme göre Vega'ya EK görev verir (v384; rutin görevlerin dışında). 2 saatte bir, uygulama açıkken:
    önemli haberde geçen coin (1 sa %3), sert hareket eden hacimli coin (4 sa %4), uç fonlama (eşiğin üstüne çıkarsa), bugün/yarın takvim olayı.
    Gündem görevleri kısa ömürlü (24 sa), en çok 8 tane; aynı konuyu ikinci kez vermez, sen sildiysen bir daha vermez. Vega her gündem kararını hafızasına yazar. */
-async function agenda(manual) { const now = Date.now(); if (!manual && (now - (V.agAt || 0) < 2 * 36e5 || document.hidden && st.bg === false)) return 0; V.agAt = now;
+async function agenda(manual) { const now = Date.now(); if (!manual && PA.cyraGrow?.fg?.()) { setTimeout(() => agenda(false), 3e4); return 0; } if (!manual && (now - (V.agAt || 0) < 2 * 36e5 || document.hidden && st.bg === false)) return 0; V.agAt = now;
   if (st.agenda === false && !manual) return 0;
   let L = []; try { const [meta, cx] = (await PA.hlCtx("", 60e3)) || []; L = (meta?.universe || []).map((u, i) => ({ c: u.name, px: +(cx[i]?.midPx || cx[i]?.markPx), pv: +cx[i]?.prevDayPx, f: +cx[i]?.funding * 24 * 365 * 100, vol: +cx[i]?.dayNtlVlm, dl: u.isDelisted })).filter(x => !x.dl && x.px); } catch { }
   const has = c => L.some(x => x.c === c), P = [];
@@ -240,7 +241,7 @@ K.HOOKS.unshift(async (q, n) => { if (!/(gundem gorev|ek gorev|gundeme gore)/.te
 
 /* ---- Vega faydalı her şeyi kaydeder (v384): günde bir piyasa özeti, önemli haberler, Cyra'nın vardığı sonuçlar. Yalnızca cihazda, hafıza deposunda. */
 const seenN = new Set((V.memN || []).slice(-300)); let recBusy = false;
-async function record() { if (recBusy || document.hidden && st.bg === false) return; recBusy = true; const now = Date.now();
+async function record() { if (PA.cyraGrow?.fg?.()) { setTimeout(record, 3e4); return; } if (recBusy || document.hidden && st.bg === false) return; recBusy = true; const now = Date.now();
   try { /* önemli haberler (önem ≥ 7) */
     for (const x of (PA.sd?.items || []).filter(x => (x.imp || 0) >= 7).slice(0, 10)) { const id = String(x.id || x.title).slice(0, 80); if (seenN.has(id)) continue; seenN.add(id);
       const tt = PA.trT ? PA.trT(x.title, 160) : x.title, a = (x.assets || []).map(a => a?.s || a).filter(Boolean).slice(0, 3).join(", ");
@@ -279,7 +280,7 @@ const selfOk = vk => !selfLive().some(t => t.vk === vk) && Date.now() - ((V.voff
 async function dayCandles(c) { try { const end = Date.now(), r = await Promise.race([PA.hlx?.info ? PA.hlx.info({ type: "candleSnapshot", req: { coin: c, interval: "1d", startTime: end - 32 * 864e5, endTime: end } }) : fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "candleSnapshot", req: { coin: c, interval: "1d", startTime: end - 32 * 864e5, endTime: end } }) }).then(x => x.json()), new Promise((_, j) => setTimeout(() => j(new Error("zaman aşımı")), 12e3))]);
   return Array.isArray(r) ? r.map(k => ({ h: +k.h, l: +k.l, c: +k.c })) : []; } catch { return []; } }
 const rnd = v => { const d = v >= 1e4 ? 100 : v >= 1e3 ? 10 : v >= 100 ? 1 : v >= 10 ? 0.1 : v >= 1 ? 0.01 : 0.0001; return Math.round(v / d) * d; };
-async function selfTasks(manual) { const now = Date.now(); if (V.selfOff && !manual) return []; if (!manual && (now - (V.selfAt || 0) < 3 * 36e5 || document.hidden && st.bg === false)) return []; V.selfAt = now;
+async function selfTasks(manual) { const now = Date.now(); if (!manual && PA.cyraGrow?.fg?.()) return []; if (V.selfOff && !manual) return []; if (!manual && (now - (V.selfAt || 0) < 3 * 36e5 || document.hidden && st.bg === false)) return []; V.selfAt = now;
   const room = () => 6 - selfLive().length, P = [];
   /* 2) takip: son 6 saatte kendi yakaladıkları */
   for (const l of (V.log || []).filter(l => now - l.t < 6 * 36e5 && l.t > (V.selfLog || 0))) {

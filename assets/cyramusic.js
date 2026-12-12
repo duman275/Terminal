@@ -71,12 +71,23 @@ const audio = () => { if (M.au) return M.au; const a = M.au = new Audio(); a.pre
     /* v355: canlı yayında veri bitince (çekim zayıf, ağ değişti) tarayıcı kendisi duraklatır → duraklatılmış sayma, bekçi yeniden bağlar.
        Veri varken gelen duraklatma (kulaklık çıkarıldı, telefon araması) gerçek duraklatmadır: hoparlörden kendiliğinden çalmayız. */
     if (M.cur?.k === "r" && a.readyState < 3) { M.netPause = Date.now(); return; }
-    M.paused = true; setPP(); } });
+    /* v439: kendi yaptığımız duraklatma (yeniden bağlanma, geçiş) sayılmaz */
+    if (Date.now() - (M.selfPause || 0) < 2500) return;
+    /* v439: kulaklık çıkarıldıysa (aygıt değişti) gerçek duraklatma: hoparlörden kendiliğinden çalmayız */
+    if (Date.now() - (M.devAt || 0) < 4e3) { M.paused = true; setPP(); return; }
+    /* v439: sistem ses odağını aldı (Cyra/Vega konuşması, bildirim, kısa ses, arama): kullanıcı durdurmadı → kendiliğinden devam */
+    M.intAt = Date.now(); resumeSoon(); } });
   a.addEventListener("playing", () => { M.netPause = 0; M.live = Date.now(); });
   a.addEventListener("waiting", () => { if (M.cur?.k === "r") M.waitAt = Date.now(); });
   a.addEventListener("play", () => { if (M.paused) { M.paused = false; setPP(); } });
   a.addEventListener("error", () => { if (M.cur?.k === "r" && M.playing && !M.paused && Date.now() - (M.playing || 0) > 15e3) ended(); });   /* v352: yayın hatası → yeniden bağlan */
   return a; };
+let resT = 0;
+function resumeSoon(n = 0) { clearTimeout(resT); const W = [1500, 4e3, 8e3, 15e3, 30e3, 60e3, 90e3, 120e3, 180e3, 240e3]; if (n >= W.length) return;
+  resT = setTimeout(() => { const a = M.au; if (!a || !M.playing || M.paused || M.cur?.k === "yt" || !a.paused) return;
+    if ((PA.cyraAnySpeaking || PA.cyraSpeaking)?.()) return resumeSoon(n);   /* konuşma sürüyor: bitmesini bekle (sesi zaten kısık) */
+    a.play().then(() => { M.intAt = 0; }).catch(() => { if (M.cur?.k === "r" && n >= 1) reconnect("kesinti"); resumeSoon(n + 1); }); }, W[n]); }
+try { navigator.mediaDevices?.addEventListener?.("devicechange", () => { M.devAt = Date.now(); }); } catch { }
 function media(t) { try { const ms = navigator.mediaSession; if (!ms) return; ms.metadata = new MediaMetadata({ title: "∞ " + String(t || "").replace(/^\s*(?:📻|🎵|🎶|🎧|▶️?|∞)\s*/u, ""), artist: "Cybernetic", album: "Cyra", artwork: PA.cyraArt?.() || [] });
     ms.setActionHandler("play", () => { if (M.paused) toggle(); }); ms.setActionHandler("pause", () => { if (!M.paused) toggle(); }); ms.setActionHandler("nexttrack", () => next()); ms.setActionHandler("stop", () => stop()); } catch { } }
 /* v346: YouTube Premium'da reklamsız ve arka planda çalma yalnızca YouTube'un kendi uygulamasında olur (gömülü oynatıcı oturum açmaz).
@@ -114,7 +125,7 @@ async function playItem(it) {
     M.miss = 0;
     const a = audio(); if (M.url) URL.revokeObjectURL(M.url); M.url = URL.createObjectURL(blob); a.src = M.url; a.play().catch(() => { M.paused = true; setPP(); });
   } else {
-    if (M.au && !M.au.paused) M.au.pause();
+    if (M.au && !M.au.paused) { M.selfPause = Date.now(); M.au.pause(); }
     view(st.musView === "mini" ? "mini" : "bar");
     b.querySelector(".cymv").innerHTML = `<iframe src="${YTO}/embed/${it.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${enc(location.origin)}" title="${esc(it.t || M.q)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="eager"></iframe>`;
     /* olayları dinlemek için çerçeveye kayıt mesajı (biten şarkıdan sonra listede sıradakine geçmek için) */
@@ -125,7 +136,7 @@ function play(i) { const it = M.list[i]; if (!it) return false; M.i = i; M.mode 
 function stop() { const b = document.getElementById("cymus"); if (b) { b.querySelector(".cymv").innerHTML = ""; b.hidden = true; } if (M.au) { M.au.pause(); M.au.removeAttribute("src"); } if (M.url) { URL.revokeObjectURL(M.url); M.url = null; }
   M.playing = 0; M.paused = false; M.mode = null; try { if (navigator.mediaSession) navigator.mediaSession.metadata = null; } catch { } }
 /* Cyra konuşurken müzik duraklar, susunca kaldığı yerden sürer (sesler çakışmaz); elle duraklatılmışsa dokunulmaz */
-const rawPause = () => { if (M.cur?.k !== "yt") M.au?.pause(); else cmd("pauseVideo"); };
+const rawPause = () => { if (M.cur?.k !== "yt") { M.selfPause = Date.now(); M.au?.pause(); } else cmd("pauseVideo"); };
 const rawPlay = () => { if (M.cur?.k !== "yt") M.au?.play().catch(() => { }); else cmd("playVideo"); };
 /* v352: radyo ve dosyalarda duraklatma yerine ses kısılır (duraklatılan canlı yayın arka planda geri gelmiyordu; Android sayfayı da uyutuyordu).
    YouTube çerçevesinde ses ayarı olmadığı için orada eskisi gibi duraklatılır. Cyra 2 dakikadan uzun "konuşuyor" görünürse (takılan ses motoru) kısma bırakılır. */
@@ -139,7 +150,7 @@ let wdT = 0, wdP = -1;
 function reconnect(why) { const a = M.au, u = M.cur?.url; if (!a || !u || M.cur?.k !== "r") return; M.recon = (M.recon || 0) + 1; M.lastRecon = Date.now();
   /* aynı adres 3 kez tutmazsa istasyonun başka yayınına geç (cyraradio) */
   if (M.recon > 3 && PA.cyraRadio?.alt?.()) { M.recon = 0; return; }
-  try { a.pause(); a.removeAttribute("src"); a.load(); a.src = u; a.load(); a.play().catch(() => { }); } catch { } }
+  try { M.selfPause = Date.now(); a.pause(); a.removeAttribute("src"); a.load(); a.src = u; a.load(); a.play().catch(() => { }); } catch { } }
 M.reconnect = reconnect;
 setInterval(() => { const a = M.au; if (!a || M.cur?.k !== "r" || !M.playing || M.paused) { wdT = 0; wdP = -1; return; }
   if (M.duck && (PA.cyraAnySpeaking || PA.cyraSpeaking)?.()) { wdT = Date.now(); return; }
@@ -153,7 +164,7 @@ try { navigator.connection?.addEventListener?.("change", netKick); } catch { }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && M.cur?.k === "r" && M.playing && !M.paused && M.au?.paused) reconnect("dönüş"); });
 function next() { if (ext() && M.ext && M.list.length > 1) { M.i = (M.i + 1) % M.list.length; const it = M.list[M.i]; return !!openExt([it.id], it.title); }
   if (M.mode === "liste") return plNext(); if (M.list.length < 2) return false; return play((M.i + 1) % M.list.length); }
-function ended() { if (M.cur?.k === "r" && M.playing && (M.rtry = (M.rtry || 0) + 1) <= 12) { const u = M.cur.url; setTimeout(() => { if (M.cur?.k === "r" && M.cur.url === u && M.playing && !M.paused) reconnect("koptu"); }, Math.min(15e3, 1000 * M.rtry)); return false; } /* yayın koptu: yeniden bağlan */
+function ended() { if (M.cur?.k === "r" && M.playing && (M.rtry = (M.rtry || 0) + 1) <= 60) { const u = M.cur.url; setTimeout(() => { if (M.cur?.k === "r" && M.cur.url === u && M.playing && !M.paused) reconnect("koptu"); }, Math.min(30e3, 1500 * M.rtry)); return false; } /* yayın koptu: yeniden bağlan */
   if (M.mode === "liste") { if (!plNext(true)) { M.paused = true; setPP(); } } else { M.paused = true; setPP(); } return false; }
 
 /* ---------- oynatma listesi ---------- */

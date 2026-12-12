@@ -8,12 +8,20 @@ const { $, esc } = PA;
 /* Cyra yalnızca sahibin cihazında (yeni kurulumda yok) */
 if (!PA.isOwner?.()) { const cs = document.getElementById("cyraSet"); if (cs) cs.remove(); return; }
 const KEY = "pa-cyra";
-const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı", 5: "Piyasa ekranında", 6: "Gülümseyen", 7: "Sakin bakış", 8: "Kulaklık başında" };   /* Cyra görselleri, 3 varsayılan */
-const avUrl = k => `icons/brand/cyra-${AVS[k] ? k : 3}.jpg`;
+/* v438: Cyra görselleri. 3/4/5 eski kare görseller; r1..r11 kullanıcının referansları, KIRPILMADAN (icons/brand/cyra/rN.jpg aslı, rNm 480 px geniş, rNt önizleme).
+   Her yer ayrı seçilir: balon (st.av), sekme simgesi (st.avIcon), Cyra sekmesi (st.avTab: başlık + Hakkımda), piyasa nabzı (st.avPulse). */
+const AVS = { 3: "Gerçekçi · kulaklıklı", 4: "Yarı anime · kulaklıklı", 5: "Piyasa ekranında" }; for (let i = 1; i <= 11; i++) AVS["r" + i] = "Cyra " + i + (i === 11 ? " · tam boy" : "");
+const isR = k => /^r\d+$/.test(String(k));
+const avUrl = k => (k = AVS[k] ? String(k) : "3", isR(k) ? `icons/brand/cyra/${k}m.jpg` : `icons/brand/cyra-${k}.jpg`);
+const avBig = k => (k = AVS[k] ? String(k) : "3", isR(k) ? `icons/brand/cyra/${k}.jpg` : `icons/brand/cyra-${k}big.jpg`);
+const avThumb = k => (k = AVS[k] ? String(k) : "3", isR(k) ? `icons/brand/cyra/${k}t.jpg` : `icons/brand/cyra-${k}.jpg`);
+const SLOT = { bubble: ["av", "3", "Konuşma balonu"], icon: ["avIcon", null, "Sekme simgesi"], tab: ["avTab", "r3", "Cyra sekmesi"], pulse: ["avPulse", "r4", "Piyasa nabzı"] };
 const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
 st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-80).filter(m => !/cyra-[abc]\.svg/.test(m.h || "")) : [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.filter(m => !m.ph).slice(-80) })); } catch { if (!save.f && PA.cyraFull) { save.f = 1; try { PA.cyraFull(); localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.filter(m => !m.ph).slice(-80) })); } catch { } save.f = 0; } } };
-if (st.av && !AVS[st.av]) st.av = 3;   /* v425: sonsuzluk işaretli 1/2 görselleri kaldırıldı */
+if (st.av && !AVS[st.av]) st.av = ({ 6: "r1", 7: "r9", 8: "r11" })[st.av] || 3;   /* v425: 1/2 kaldırıldı; v438: v437'nin kırpılmış 6/7/8'i yerine kırpılmamış eşleri */
+const slotId = s => { const [key, def] = SLOT[s]; const v = st[key]; return AVS[v] ? String(v) : String(def || (AVS[st.av] ? st.av : 3)); };
+PA.cyraImg = { small: s => avUrl(slotId(s)), big: s => avBig(slotId(s)), id: slotId, url: avUrl, bigOf: avBig };
 st.msgs.forEach(m => { if (m.h && /cyra-[12]\.jpg/.test(m.h)) m.h = m.h.replace(/cyra-[12]\.jpg/g, "cyra-3.jpg"); });
 let AV = avUrl(st.av);
 /* v356: kilit ekranı/bildirimdeki medya kapağı = seçili Cyra görseli (logo yerine) */
@@ -292,14 +300,21 @@ ACTS.clre = () => { CLD.until = 0; CLD.told = 0; add("a", "Tamam, bir sonraki so
 /* ---------- Ayarlar → Cyra (açılır bölüm) ---------- */
 /* görünüm değişince her yerdeki Cyra görseli (balon, mini oynatıcı, sekme simgesi, alt çubuk, Cyra sekmesi, ayarlar) aynı anda değişir */
 const avHd = u => u.replace(/cyra-([3-8])\.jpg/, "cyra-$1hd.jpg");
-const setAv = k => { st.av = +k; AV = avUrl(st.av); save();
-  document.querySelectorAll('img[src*="icons/brand/cyra-"]').forEach(i => { if (i.closest("[data-cyav]") || i.hasAttribute("data-cyfix")) return;   /* v437: sekme/nabız/hakkımda görselleri sabit */ i.src = i.classList.contains("cytpimg") ? avHd(AV) : AV; });
+const setSlot = (s, k) => { if (!SLOT[s] || !AVS[k]) return; st[SLOT[s][0]] = isR(k) ? k : +k; save();
+  document.querySelectorAll(`img[data-cyslot="${s}"]`).forEach(i => { i.src = i.dataset.cyfull ? avBig(k) : avUrl(k); if (i.dataset.cybig != null) i.dataset.cybig = avBig(k); });
+  if (s === "icon" || (s === "bubble" && !st.avIcon)) document.querySelectorAll('img.tlogo[data-k="cyra"]').forEach(i => { i.src = PA.cyraImg.small("icon"); });
+  if (s === "bubble") return setAv(k); drawSet(); };
+const setAv = k => { st.av = isR(k) ? k : +k; AV = avUrl(st.av); save();
+  document.querySelectorAll('img[src*="icons/brand/cyra"]').forEach(i => { if (i.closest("[data-cyav]") || i.hasAttribute("data-cyslot") || i.classList.contains("tlogo")) return; i.src = AV; });
   try { PA.cyraArtBuild?.(); if (navigator.mediaSession?.metadata && PA.cyraArt) navigator.mediaSession.metadata.artwork = PA.cyraArt(); } catch { }
   dispatchEvent(new CustomEvent("cyra-av", { detail: AV })); drawSet(); };
 const applyHide = () => { root.classList.toggle("cyoff", !!st.hide); if (st.hide && !pan.hidden) open(false); };
 const drawSet = () => { const box = $("#cyraBox"), now = $("#cyNow"); if (now) now.innerHTML = `<img class="cyavi" src="${AV}" alt="" width="22" height="22" style="vertical-align:middle"> <span class="sub">${esc(AVS[st.av] || AVS[3])}${st.hide ? " · balon gizli" : ""}</span>`;
   if (!box) return;
-  box.innerHTML = `<h3 class="mt">Görünüm</h3><div class="cyavs">${Object.keys(AVS).map(k => `<button type="button" data-cyav="${k}" class="${avUrl(k) === AV ? "on" : ""}" title="${AVS[k]}"><img src="${avUrl(k)}" alt="" width="56" height="56"><span>${AVS[k]}</span></button>`).join("")}</div>
+  const sl = box._sl && SLOT[box._sl] ? box._sl : "bubble", cur = slotId(sl);
+  box.innerHTML = `<h3 class="mt">Görünüm</h3><div class="seg cyslots">${Object.keys(SLOT).map(s => `<button type="button" data-cysl="${s}" class="${s === sl ? "on" : ""}"><img src="${avThumb(slotId(s))}" alt="" width="18" height="18"> ${SLOT[s][2]}</button>`).join("")}</div>
+  <p class="sub" style="margin:6px 0">${SLOT[sl][2]} için görsel seç${sl === "tab" || sl === "pulse" ? " (dokununca büyür)" : ""}:</p>
+  <div class="cyavs cyavstrip">${Object.keys(AVS).map(k => `<button type="button" data-cyav="${k}" class="${k === cur ? "on" : ""}" title="${AVS[k]}"><img src="${avThumb(k)}" alt="" loading="lazy" decoding="async"><span>${isR(k) ? k.slice(1) : AVS[k].split(" ·")[0]}</span></button>`).join("")}</div>
   ${EXTRA.map(f => f()).join("")}
   <h3 class="mt">Claude</h3>
   <p class="sub">${PA.claudeReady?.() ? "Claude anahtarı bu cihazda kayıtlı." : `Claude anahtarı yok: <b>Ajanlar</b> sekmesinde gir, yoksa yalnızca yerel komutlarla yanıt veririm.`}</p>
@@ -313,7 +328,8 @@ const drawSet = () => { const box = $("#cyraBox"), now = $("#cyNow"); if (now) n
   <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-cyset="open">Cyra'yı aç</button><button type="button" class="btn sm" data-cyset="pos0" title="Balonu sürükleyerek istediğin yere taşıyabilirsin">Balonu köşeye al</button><button type="button" class="btn sm" data-cyset="clear">Konuşmayı temizle (${st.msgs.length} mesaj)</button></div>
   <p class="sub">Konuşma ve tercihler yalnızca bu cihazda saklanır. Claude anahtarın varsa (Ajanlar sekmesi) anlamadığım sorular Claude'a gider; yalnızca soru, sekme listesi ve açık sekme adı gönderilir.</p>`; };
 document.addEventListener("click", e => {
-  const av = e.target.closest("#cyraBox [data-cyav]"); if (av) { setAv(av.dataset.cyav); return; }
+  const sl = e.target.closest("#cyraBox [data-cysl]"); if (sl) { $("#cyraBox")._sl = sl.dataset.cysl; drawSet(); return; }
+  const av = e.target.closest("#cyraBox [data-cyav]"); if (av) { setSlot($("#cyraBox")._sl || "bubble", av.dataset.cyav); return; }
   const b = e.target.closest("#cyraBox [data-cyset]"); if (!b || b.type === "checkbox") return;
   if (b.dataset.cyset === "open") open(true); else if (b.dataset.cyset === "pos0") { st.pos = null; save(); place(); PA.toast?.("Balon köşeye döndü"); } else if (b.dataset.cyset === "clear") { st.msgs = []; save(); draw(); drawSet(); PA.toast?.("Cyra konuşması temizlendi"); }
 });

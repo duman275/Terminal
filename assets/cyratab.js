@@ -92,7 +92,7 @@ function capsHtml() { const q = k2n(T.q);
     <p class="sub" style="margin:8px 0 0">Örneğe dokununca sohbette hemen çalışır. Tam liste için sohbette “neler yapabilirsin” de.</p>`; }
 const k2n = t => String(t || "").toLocaleLowerCase("tr").replace(/[ıi̇]/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function aboutHtml() { const k = K();
-  return `   <div class="cytsec cytabout"><img class="cytpimg cytptall" src="icons/brand/cyra-hakkimda.jpg" data-cyfix alt="Cyra" width="623" height="1254" decoding="async"><h3>Kimliğim</h3><p style="margin:0 0 6px"><b>Cyra</b> · Cybernetic'in içinde yaşayan yardımcın.</p><div class="cytid">
+  return `   <div class="cytsec cytabout"><img class="cytpimg cytptall" src="${esc(PA.cyraImg?.big("tab") || k.av())}" data-cyslot="tab" data-cyfull="1" data-cybig="${esc(PA.cyraImg?.big("tab") || "")}" alt="Cyra" decoding="async" title="Büyüt"><h3>Kimliğim</h3><p style="margin:0 0 6px"><b>Cyra</b> · Cybernetic'in içinde yaşayan yardımcın.</p><div class="cytid">
       <div><span class="sub">Burç</span><b>♎ Terazi</b></div><div><span class="sub">Doğum günü</span><b>14 Ekim</b></div><div><span class="sub">Yaş</span><b>${k.ageY()}</b></div><div><span class="sub">Doğduğu yer</span><b>İstanbul</b></div></div>
       <p class="sub" style="margin:6px 0 0">Terazi burcuyum: dengeyi severim, risk ile ödül arasında da.</p></div>
    <div class="cytsec cytabout"><img class="cytpimg cytvega" src="icons/brand/vega.jpg" alt="Vega" width="480" height="480" decoding="async"><h3><img src="icons/brand/vega-s.jpg" class="vgi" alt="Vega"> Yol arkadaşım: Vega</h3>
@@ -191,7 +191,7 @@ function draw() { const el = $("#cyraTab"); if (!el) return; const k = K();
   el.classList.toggle("cytchatmode", !w && T.v === "sohbet");
   const cl = PA.claudeReady?.(), st0 = k.st;
   const stat = [cl ? "✦ Claude bağlı" : "✦ Claude yok", st0.voice === "kapali" ? "🔇 ses kapalı" : "🔊 ses açık", st0.nobet !== false ? "🛡 nöbette" : ""].filter(Boolean).join(" · ");
-  el.innerHTML = `<div class="cythead"><img src="icons/brand/cyra-sekme.jpg" data-cyfix data-cybig="icons/brand/cyra-sekmebig.jpg" alt="Cyra" width="40" height="40">
+  el.innerHTML = `<div class="cythead"><img src="${esc(PA.cyraImg?.small("tab") || k.av())}" data-cyslot="tab" data-cybig="${esc(PA.cyraImg?.big("tab") || "")}" alt="Cyra" width="40" height="40">
       <div class="cytht"><div class="cytnm"><b>Cyra</b><span class="sub cytrk" id="cytRkC" title="Gelişim unvanı ve seviye">${esc(PA.cyraGrow?.rank?.("c") || "")}</span></div><span class="sub" id="cytChips">${stat}</span></div>
       ${T.v === "sohbet" || w ? `<button class="btn sm cyticb" data-cytclr title="Sohbeti sil" aria-label="Sohbeti sil">🗑</button>` : ""}<button class="btn sm cyticb" data-cytset title="Cyra ayarları" aria-label="Cyra ayarları">⚙</button></div>
     <nav class="cytnav" style="grid-template-columns:repeat(${GR.length},1fr)">${GR.map(([g, ic, l, vs]) => `<button type="button" class="${cg[0] === g ? "on" : ""}" data-cytv="${vs.includes(T.v) ? T.v : vs[0]}"><span class="i">${ic}</span><span>${l}</span></button>`).join("")}</nav>

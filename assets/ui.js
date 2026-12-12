@@ -51,7 +51,8 @@ const BRAND = {
   lighter: [CG + "71121/small/lighter.png"],
   metric: ["icons/brand/metric.svg"],
   wc: ["icons/brand/wc.svg"],
-  get cyra() { let k = 3; try { k = +JSON.parse(localStorage.getItem("pa-cyra") || "{}").av || 3; } catch { } return [`icons/brand/cyra-${[3, 4, 5, 6, 7, 8].includes(k) ? k : 3}.jpg`]; },
+  get cyra() { let k = "3"; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.avIcon || ({ 6: "r1", 7: "r9", 8: "r11" })[c.av] || c.av || 3); } catch { }   /* v438: sekme simgesi ayrı seçilir */
+    return [/^r([1-9]|1[01])$/.test(k) ? `icons/brand/cyra/${k}m.jpg` : `icons/brand/cyra-${["3", "4", "5"].includes(k) ? k : 3}.jpg`]; },
   borsa: ["icons/brand/borsa.svg"],
   spx: [CG + "31401/small/centeredcoin_%281%29.png"],
 };

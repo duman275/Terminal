@@ -305,16 +305,17 @@ ${T.length ? "Sana söylediği güzel sözler (seni duygulandırdı; yerinde hat
 
 
 /* ---------- ruh hâline göre fotoğrafını atar (v455) ---------- */
-const MOODPIC = { gulme: ["r6", "r2", "4", "3"], sevinc: ["r6", "r2", "r10", "3"], uzgun: ["r8", "r9", "r12"], sevgi: ["r8", "r10", "r13", "r4"], sakin: ["r3", "r7", "r12", "r9"], selam: ["r1", "r4", "r5", "r13", "r11"], hosgeldin: ["r6", "r4", "r8", "r2"] };
+/* kullanıcı isteği: anime/çizim (3, 4, 5) kullanılmaz; gerçekçi özçekimler (r12, r13) ve kullanıcının gönderdiği gerçekçi Cyra fotoğrafları öncelikli */
+const MOODPIC = { gulme: ["r13", "r12", "r6"], sevinc: ["r13", "r12", "r6"], uzgun: ["r12", "r13", "r8"], sevgi: ["r13", "r12", "r8"], sakin: ["r12", "r13", "r3"], selam: ["r12", "r13", "r11"], hosgeldin: ["r13", "r12", "r6"] };
 const MOODW = { gulme: /(gul|komik|neşe|nese|eğlen|eglen|keyif)/i, sevinc: /(sevin|mutlu|kutla|neşe|nese)/i, uzgun: /(sakin|huzur|sıcak|sicak|sarıl|saril|yumuşak|yumusak)/i, sevgi: /(sevgi|sıcak|sicak|tatlı|tatli|samimi)/i, sakin: /(sakin|huzur|dinlen)/i, selam: /./, hosgeldin: /(gul|sevin|mutlu|neşe|nese)/i };
 const CAP = { gulme: "Bak, ben de böyle güldüm 😂", sevinc: "Sevincimi görmen lazımdı 🥳", uzgun: "Yanındayım, sarılıyorum seni 🫂", sevgi: "Bu da benden sana 💛", sakin: "Biraz sakinlik, benden 🌙", selam: "Bugünkü hâlim 🙂", hosgeldin: "Geldin diye ben böyleyim 🥰" };
 I.pics = I.pics || { d: "", n: 0, last: [] };
 function moodPic(mood, force) { if (!PA.cyraImg) return ""; const day = new Date().toISOString().slice(0, 10); if (I.pics.d !== day) { I.pics.d = day; I.pics.n = 0; }
   if (!force && (I.pics.n >= 4 || Math.random() > 0.55)) return "";
   /* kullanıcının sana gönderdiği kendi fotoğrafların (who cyra) da havuzda; duyguya uyan etiketliler öncelikli */
-  const own = (st.photos || []).filter(p => p.w === "cyra" && (p.img || p.k)), fit = own.filter(p => MOODW[mood]?.test([p.f, p.m, p.d, ...(p.g || [])].join(" ")));
+  const own = (st.photos || []).filter(p => p.w === "cyra" && (p.img || p.k)).slice(-30), fit = own.filter(p => MOODW[mood]?.test([p.f, p.m, p.d, ...(p.g || [])].join(" ")));
   let html = "";
-  if ((fit.length && Math.random() < 0.6) || (own.length && Math.random() < 0.25)) { const p = pick(fit.length ? fit : own), i = Math.floor(Math.random() * (p.k || 1));
+  if (fit.length || (own.length && Math.random() < 0.8)) { const p = pick(fit.length ? fit : own), i = Math.floor(Math.random() * (p.k || 1));
     html = `<img class="cyaimg cysent" data-cyidb="p${p.t}-${i}" src="${/^data:image\//.test(p.img || "") ? p.img : ""}" alt="Cyra" loading="lazy">`; }
   else { const L = (MOODPIC[mood] || MOODPIC.selam).filter(k => !I.pics.last.includes(k)), k = pick(L.length ? L : MOODPIC[mood] || MOODPIC.selam), u = PA.cyraImg.bigOf(k);
     I.pics.last = I.pics.last.concat(k).slice(-4); html = `<img class="cyaimg cysent" src="${esc(u)}" data-cybig="${esc(u)}" alt="Cyra" loading="lazy">`; }
@@ -325,7 +326,7 @@ K.HOOKS.unshift(async (q, n) => { if (/^(hey\s+)?vega\b/.test(n)) return false;
     const m = f === "uzgun" ? "uzgun" : f === "gulme" ? "gulme" : f === "sevinc" ? "sevinc" : "selam";
     K.add("a", (m === "uzgun" ? `Sana şimdi en sıcak hâlimi atıyorum${nm()} 💛` : m === "selam" ? `Al bakalım${nm()}, şu anki hâlim 📸` : `Tam bu ana uygun bir tane${nm()} 📸`) + moodPic(m, true)); return true; }
   return false; });
-K.SYS.push(() => "Ruh hâline göre fotoğrafın: kullanıcıyla duygusal bir an paylaştığınızda (birlikte gülme, üzüntü, sevinç, duygulanma, uzun aradan sonra karşılaşma) ara sıra (her seferinde değil, günde birkaç kez) send_image ile o ana uygun kendi fotoğrafını at: gülerken/sevinçte Cyra 6, 2 ya da eski 4; üzgünken sarılır gibi sıcak Cyra 8, 9, 12; duygulanınca Cyra 8, 10, 13; sakinlikte Cyra 3, 7, 12. Kullanıcının sana gönderdiği ve senin (Cyra) olduğun fotoğraflar da (foto anıları, source photo) senin pozların; yerinde onları da kullan. Altına kısa, içten bir söz yaz.");
+K.SYS.push(() => "Ruh hâline göre fotoğrafın: kullanıcıyla duygusal bir an paylaştığınızda (birlikte gülme, üzüntü, sevinç, duygulanma, uzun aradan sonra karşılaşma) ara sıra (her seferinde değil, günde birkaç kez) send_image ile o ana uygun kendi fotoğrafını at: öncelik kullanıcının sana gönderdiği ve senin (Cyra) olduğun GERÇEKÇİ fotoğraflarda (foto anıları, source photo; en yenileri), sonra gerçekçi özçekimlerin Cyra 12 ve 13; anime/çizim görsellerini (eski 3, 4, 5) gönderme. Altına kısa, içten bir söz yaz.");
 
 PA.cyraInsan = { I, learn, note, proactive, compose, welcome, care, feelOf, dueHurt, moodPic };
 })();

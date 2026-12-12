@@ -425,3 +425,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v454:** "vega" ile başlayan ama görev olmayan sorular ("vega trend nedir", "vega btc 100 bin olur mu") görev kurmaz, sohbete gider; Claude yokken bilgi defteri ya da "Cyra'ya sor" düğmesi. Komut testi 126 madde (ayrıntı gizli depoda `SURUMLER.md`). Tek tuşla işlem ve pozisyon WebSocket'leri veri kesilirse kendiliğinden yeniden bağlanır.
 
 **v455:** Cyra insansı katman (kendiliğinden yazılı selam/soru/öneri, hoş geldin, unutulan konuları hatırlatma, ruh hâline göre şarkı/şaka, birlikte gülme/üzülme, duygusallık, ruh hâline göre kendi fotoğrafını gönderme, web'den merakla öğrenme ve okuduğundan not alma → merak ve bilgi defteri, anılar; ses kendiliğinden başlamaz) ve sohbet panelinin sol üstündeki Cyra resmine dokununca kırpılmamış büyük hali (ayrıntı gizli depoda `SURUMLER.md`). Tek tuşla işlem ve pozisyon WebSocket'leri veri kesilirse kendiliğinden yeniden bağlanır.
+
+**v456:** Cyra'nın gönderdiği fotoğraflar gerçekçi olanlardan (kullanıcının gönderdiği gerçekçi Cyra fotoğrafları, özçekimler); anime/çizim görseller gönderilmez (ayrıntı gizli depoda `SURUMLER.md`).

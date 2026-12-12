@@ -429,3 +429,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v456:** Cyra'nın gönderdiği fotoğraflar gerçekçi olanlardan (kullanıcının gönderdiği gerçekçi Cyra fotoğrafları, özçekimler); anime/çizim görseller gönderilmez (ayrıntı gizli depoda `SURUMLER.md`).
 
 **v457:** Paylaş menüsü görsel de alır (tüm manifestlerde `share_target` POST multipart, `cyf` dosyaları; `sw.js` `?share-target=1` isteğini yalnızca cihazdaki `pa-share` önbelleğine yazıp `./?cyimg=N` adresine yönlendirir; görseller hiçbir sunucuya gitmez). Cyra yeni pozları (kullanıcının ChatGPT'de ürettiği) hafızasına ve kullanıcının gizli GitHub deposuna kaydeder (ayrıntı gizli depoda `SURUMLER.md`).
+
+**v458:** Cyra'ya boy/kilo/eğitim bilgisi ve "yeni yeteneklerin neler" anlatımı (ayrıntı gizli depoda `SURUMLER.md`).

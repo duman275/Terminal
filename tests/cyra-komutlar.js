@@ -118,6 +118,8 @@ const CASES = [
   ["piyasa çöker mi", /Genel piyasa görüşüm/],
   ["sohbetinizi otomatik kapat", /kendiliğimizden konuşmayacağız/],
   ["vega ile btc hakkında konuşun", /Cyra ↔ Vega/],
+  ["fısıltılar", /Fısıltı radarı/],
+  ["neler konuşulmaya başlandı", /Fısıltı radarı/],
   ["vega nasılsın", /./],
 ];
 (async () => {

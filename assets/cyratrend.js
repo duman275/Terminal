@@ -159,9 +159,10 @@ if (K.XT) { K.XT.tools.push({ name: "narratives", description: "Haber başlıkla
   K.XT.stat.narratives = "anlatıları tarıyorum"; K.XT.stat.impact_chain = "etki zincirine bakıyorum"; }
 /* Cyra sekmesi bölmesi */
 async function paneHtml(mk) { const d = await load(); const bar = `<div class="cytcoins">${[["", "Hepsi"], ...Object.entries(MK)].map(([k, l]) => `<button class="btn sm${(mk || "") === k ? " pri" : ""}" data-cyttm="${k}">${esc(l)}</button>`).join("")}</div>`;
-  if (!d?.themes?.length) return bar + `<p class="sub">Trend verisi henüz yok; sunucu saatte bir tarıyor.</p>`;
+  const wh = PA.cyraWhisper?.miniHtml ? await PA.cyraWhisper.miniHtml().catch(() => "") : ""; /* v420: fısıltılar en üstte */
+  if (!d?.themes?.length) return bar + wh + `<p class="sub">Trend verisi henüz yok; sunucu saatte bir tarıyor.</p>`;
   const L = d.themes.filter(t => (!mk || t.m === mk) && t.c7 >= 2).sort((a, b) => score(b) - score(a)).slice(0, 12), R = await rows(L);
-  return bar + `<div class="sub">${d.src?.n || "?"} başlık (haber + X) · ${d.asOf ? (t => t.slice(8, 10) + "." + t.slice(5, 7) + " " + t.slice(11, 16))(window.trIso(d.asOf)) + " UTC+3" : ""}</div>${R.map(rowHtml).join("")}
+  return bar + wh + `<div class="sub">${d.src?.n || "?"} başlık (haber + X) · ${d.asOf ? (t => t.slice(8, 10) + "." + t.slice(5, 7) + " " + t.slice(11, 16))(window.trIso(d.asOf)) + " UTC+3" : ""}</div>${R.map(rowHtml).join("")}
     <div style="margin-top:8px"><b>🔗 Etki zincirleri</b><div class="cytcoins">${IMP.map(I => `<button class="btn sm" data-cytq="${esc(I.lab.split(" ")[0].toLowerCase())} yükselirse kime yarar">${esc(I.lab)} ↑</button>`).join("")}</div></div>
     <div class="sub" style="margin-top:6px">Evreler: 🌱 erken · 🔥 ısınıyor · 🚀 ivmede · 📉 baskı altında · ⚠️ kalabalık · 🧊 soğuyor. Yatırım tavsiyesi değildir.</div>`; }
 PA.cyraTrend = { load, overview, themeHtml, impHtml, impFind, paneHtml, stage, IMP };

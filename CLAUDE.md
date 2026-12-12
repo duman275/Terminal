@@ -411,3 +411,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v449:** Cyra'ya birden çok fotoğraf; grafik olanlar analiz edilip kaydedilir, diğerleri sohbette (ayrıntı gizli depoda `SURUMLER.md`).
 
 **v450:** Cyra fotoğraf anıları, daha insanca konuşma, Hakkımda düzeltmeleri (ayrıntı gizli depoda `SURUMLER.md`).
+
+**v451:** Cyra ve Vega sohbete görsel gönderebilir, Vega da fotoğraf görür; ikisi de gösterilen kendi görsellerinden görünüşünü öğrenir (ayrıntı gizli depoda `SURUMLER.md`).

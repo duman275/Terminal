@@ -265,7 +265,7 @@ function cyBig(src) { const u = src || String((() => { try { return K.av?.() || 
     o.addEventListener("click", () => o.classList.remove("on")); }
   o.innerHTML = `<figure><img src="${esc(u)}" alt="Cyra"><figcaption><b>Cyra</b><span>${(() => { try { return K.ageY() + " yaşında · "; } catch { return ""; } })()}Cybernetic'in içinde yaşayan yardımcın</span></figcaption></figure><button type="button" aria-label="Kapat">✕</button>`;
   requestAnimationFrame(() => o.classList.add("on")); }
-document.addEventListener("click", e => { const im = e.target.closest?.("#cyPulse .cyavi, #cyraTab .cythead > img, #cyraTab img.cytptall"); if (im) { e.preventDefault(); cyBig(im.dataset.cybig); } });
+document.addEventListener("click", e => { const im = e.target.closest?.("#cyPulse .cyavi, #cyraTab .cythead > img, #cyraTab img.cytptall, img.cysent"); if (im) { e.preventDefault(); cyBig(im.dataset.cybig); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("cyBig")?.classList.remove("on"); });
 PA.cyraBigShow = cyBig;
 /* v441: Cyra sekme düğmesi (kenar çubuğu, Menü, alt çubuk): dokununca sekme açılır, basılı tutunca (0,45 sn) görsel büyür */

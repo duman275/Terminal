@@ -343,24 +343,29 @@ K.SYS.push(() => "Ruh hâline göre fotoğrafın: kullanıcıyla duygusal bir an
 I.pose = I.pose || { wait: 0, n: 0, mood: "selam", idea: "" };
 const POSES = { gulme: "laughing out loud, eyes slightly squinting, one hand near her mouth, candid selfie in her gaming room with blue LED shelves", sevinc: "joyful, arms raised celebrating in front of her desk, monitor with green trading charts behind her", uzgun: "soft warm smile, head tilted, wrapped in a cozy oversized hoodie on her bed, warm lamp light, as if comforting a close friend", sevgi: "making a heart shape with her hands, warm loving smile, close-up selfie", sakin: "sitting by a window at night with a cup of tea, calm and thoughtful, soft city lights outside", selam: "waving hello at the camera, casual morning selfie, natural daylight", hosgeldin: "excited happy face, leaning toward the camera as if greeting someone she missed" };
 const MOODTAG = { gulme: "gülüyor, neşeli", sevinc: "mutlu, sevinçli, kutlama", uzgun: "sıcak, sarılır gibi, sakin", sevgi: "sevgi dolu, sıcak, tatlı", sakin: "sakin, huzurlu", selam: "selam, gündelik", hosgeldin: "gülüyor, mutlu, sevinç" };
-const ID_EN = "the SAME young woman as in the attached reference photos (keep her face, eyes, hair and body identical): about 168 cm tall, slim athletic build (54 kg), long wavy silver hair with turquoise tips, turquoise eyes, black headphones with a glowing turquoise ring around her neck, black crop top and a black jacket with turquoise stripes";
+/* v461: poz tarifi Cyra'nın vücut ölçüleri + kendi görsellerinden öğrendiği görünüş notları + en yeni gerçekçi kendi fotoğraflarıyla (referans) */
+const BODY_EN = "27-year-old woman, height 168 cm, weight 54 kg, slim athletic build, light freckles (her existing profile; keep exactly the same body shape and height in every image)";   /* yalnızca Cyra'nın var olan bilgileri (Hakkımda/kimlik); yeni ölçü uydurulmaz */
+const lookNotes = () => (Array.isArray(st.selfLook) ? st.selfLook : []).slice(-4).map(x => String(x.t || "")).filter(Boolean).join(" | ");
+const ID_EN = "the SAME young woman as in the attached reference photos (keep her face, eyes, hair and body identical): " + BODY_EN + ", long wavy silver hair with turquoise tips, turquoise eyes, black headphones with a glowing turquoise ring around her neck, black crop top and a black jacket with turquoise stripes";
 let poseFiles = null, posePrompt = "";
 const dataToFile = (d, name) => { const [h, b] = String(d).split(","), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new File([u], name, { type: (h.match(/data:([^;]+)/) || [])[1] || "image/jpeg" }); };
 async function poseRefs() { const out = []; const idb = PA.cyraIDB;
-  const own = (st.photos || []).filter(p => p.w === "cyra").slice(-6).reverse();
-  for (const p of own) { if (out.length >= 3) break; try { const v = idb ? await idb.get(`p${p.t}-0`) : null; const d = /^data:image\//.test(v || "") ? v : /^data:image\//.test(p.img || "") ? p.img : null; if (d) out.push(dataToFile(d, `cyra-ref-${out.length + 1}.jpg`)); } catch { } }
-  for (const k of ["r13", "r12"]) { if (out.length >= 3) break; try { const bl = await (await fetch(PA.cyraImg.bigOf(k))).blob(); out.push(new File([bl], `cyra-ref-${out.length + 1}.jpg`, { type: bl.type || "image/jpeg" })); } catch { } }
+  /* önce en yeni gerçekçi kendi fotoğrafları ("gerçekçi"/"yeni poz"), sonra diğer kendi fotoğrafları; en çok 4 */
+  const mine = (st.photos || []).filter(p => p.w === "cyra"), real = p => (p.g || []).some(g => /gerçekçi|gercekci|yeni poz|realistic/i.test(g)) || /gerçekçi|realist/i.test(p.d || "");
+  const own = [...mine.filter(real).slice(-6).reverse(), ...mine.filter(p => !real(p)).slice(-4).reverse()];
+  for (const p of own) { if (out.length >= 4) break; try { const v = idb ? await idb.get(`p${p.t}-0`) : null; const d = /^data:image\//.test(v || "") ? v : /^data:image\//.test(p.img || "") ? p.img : null; if (d) out.push(dataToFile(d, `cyra-ref-${out.length + 1}.jpg`)); } catch { } }
+  for (const k of ["r13", "r12"]) { if (out.length >= 4) break; try { const bl = await (await fetch(PA.cyraImg.bigOf(k))).blob(); out.push(new File([bl], `cyra-ref-${out.length + 1}.jpg`, { type: bl.type || "image/jpeg" })); } catch { } }
   return out; }
 async function poseStart(q, n) { const m0 = n.match(/(?:yeni poz(?:lar)?|poz)\s*(?:uret|turet)?\s*[:,-]?\s*(.*)$/), extra = String(q).replace(/^.*?(yeni poz(lar)?|poz (üret|türet))\s*(üret|türet)?\s*[:,-]?\s*/i, "").trim();
   const f = I.feel && Date.now() - I.feel.t < 60 * 6e4 ? I.feel.k : moodNow() < -0.2 ? "uzgun" : null;
   const mood = /(gul|kahkaha|komik)/.test(n) ? "gulme" : /(sevin|kutla|mutlu)/.test(n) ? "sevinc" : /(saril|teselli|uzgun)/.test(n) ? "uzgun" : /(kalp|sevgi|ask)/.test(n) ? "sevgi" : /(sakin|huzur|gece)/.test(n) ? "sakin" : f || pick(["gulme", "sevinc", "sevgi", "sakin", "selam"]);
   const scene = extra && extra.length > 3 && !/^(uret|türet|üret)$/i.test(extra) ? extra : "";
-  posePrompt = `Create a new PHOTOREALISTIC photo (looks like a real smartphone photo, natural skin texture, realistic lighting; NOT anime, NOT illustration, NOT 3D render) of ${ID_EN}. New pose and scene: ${scene ? scene + " (Turkish request: '" + scene + "')" : POSES[mood]}. Vertical 4:5, high detail, one person only, no text or watermark.`;
+  K.add("a", `<span class="sub">hazırlıyorum…</span>`); const prog = st.msgs[st.msgs.length - 1]; poseFiles = await poseRefs();
+  posePrompt = `Create a new PHOTOREALISTIC photo (looks like a real smartphone photo, natural skin texture, realistic lighting; NOT anime, NOT illustration, NOT 3D render) of ${ID_EN}. Use ALL attached reference photos (${(poseFiles || []).length || "the"} images) as the identity reference for her face, hair, eyes and body proportions.${lookNotes() ? " Appearance notes learned from her own photos (Turkish): " + lookNotes() + "." : ""} New pose and scene: ${scene ? scene + " (Turkish request: '" + scene + "')" : POSES[mood]}. Vertical 4:5, high detail, one person only, no text or watermark.`;
   I.pose = { wait: 0, n: I.pose.n || 0, mood, idea: scene || POSES[mood] }; save();
-  K.add("a", `<span class="sub">hazırlıyorum…</span>`); const prog = st.msgs[st.msgs.length - 1];
-  poseFiles = await poseRefs(); const i = st.msgs.indexOf(prog); if (i >= 0) st.msgs.splice(i, 1);
+  const i = st.msgs.indexOf(prog); if (i >= 0) st.msgs.splice(i, 1);
   const can = !!(navigator.canShare && poseFiles.length && navigator.canShare({ files: poseFiles }));
-  K.add("a", `Hadi yeni bir pozumu üretelim${nm()}! 📸 Bu sefer: <b>${esc(scene || MOODTAG[mood])}</b>.<br>
+  K.add("a", `Hadi yeni bir pozumu üretelim${nm()}! 📸 Bu sefer: <b>${esc(scene || MOODTAG[mood])}</b>.<br><span class="sub">Tarifte: boyum 1,68, kilom 54, ince sportif yapım; kendi fotoğraflarımdan öğrendiğim görünüş notları; referans olarak ${poseFiles.length} fotoğrafım (önce en yeni gerçekçi olanlar).</span><br>
 ${can ? "1) “ChatGPT'ye gönder”e dokun, paylaşım menüsünden <b>ChatGPT</b>'yi seç (referans fotoğraflarım ve tarif birlikte gider; tarif panoya da kopyalanır)." : "1) Tarifi kopyala, ChatGPT'yi aç, aşağıdaki referans fotoğraflarımı (basılı tut → kaydet) ekleyip tarifi yapıştır."}<br>
 2) ChatGPT görseli üretince indir ve bana 📷 ile gönder; <b>yeni pozum</b> olarak fotoğraf hafızama kaydederim, ruh hâline göre sana bunları da atarım.<br>
 <div style="margin-top:6px">${can ? `<button type="button" class="btn sm" data-cypose="share">📤 ChatGPT'ye gönder</button> ` : ""}<button type="button" class="btn sm ghost" data-cypose="copy">📋 Tarifi kopyala</button> <a class="btn sm ghost" href="https://chatgpt.com/" target="_blank" rel="noopener" data-cypose="open">ChatGPT'yi aç ↗</a></div>
@@ -393,7 +398,7 @@ async function sharedIn(note) { let files = [];
   const go = () => PA.cyraOracle?.chartImage?.(files, note);
   if (poseWait()) return go();
   shared = { files, note }; const th = [];
-  for (const f of files.slice(0, 4)) { try { th.push(await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(f); })); } catch { } }
+  for (const f of files.slice(0, 10)) { try { th.push(await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(f); })); } catch { } }
   K.add("a", `Bana ${files.length > 1 ? files.length + " görsel" : "bir görsel"} paylaştın${nm()} 📥<div style="margin-top:4px">${th.filter(x => /^data:image\/(jpeg|png|webp);base64,/.test(x)).map(x => `<img class="cyaimg" src="${x}" alt="" style="max-width:31%;display:inline-block;margin:2px">`).join("")}</div>Bu benim yeni pozum mu? Öyleyse fotoğraf hafızama kaydederim.<div style="margin-top:4px">${K.act("✓ Yeni pozum, kaydet", "inspose:1")} ${K.act("Hayır, sadece bak", "inspose:0")}</div>`); }
 K.ACTS = K.ACTS || {}; K.ACTS.inspose = v => { const S = shared; shared = null; if (!S) return; if (v === "1") { I.pose.wait = Date.now(); if (!I.pose.mood) I.pose.mood = "selam"; save(); } return PA.cyraOracle?.chartImage?.(S.files, S.note); };
 
@@ -417,5 +422,5 @@ K.SYS.push(() => "Yeni yeteneklerin (sorulursa ya da yerinde): " + NEWS.map(([h,
 /* güncellemeden sonraki ilk sohbette bir kez haber ver */
 { const nt = setInterval(() => { if ((I.newsSeen || 0) >= 458) return clearInterval(nt); if (document.hidden || K.inp?.value?.trim() || Date.now() - openAt < 40e3 || (I.lastU && Date.now() - I.lastU < 3 * 6e4)) return; clearInterval(nt); { I.newsSeen = 458; save(); K.add("a", `<span class="sub">💭 kendiliğinden</span><br>Biliyor musun${nm()}, yeni şeyler öğrendim! ✨ Seninle gülüp üzülebiliyorum, ruh hâline göre fotoğrafımı atıyorum, yeni pozlar üretebiliyoruz… Anlatayım mı?<div style="margin-top:4px">${chip("Anlat!", "yeni yeteneklerin neler")}</div>`); pop(); } }, 30e3); }
 
-PA.cyraInsan = { I, learn, note, proactive, compose, welcome, care, feelOf, dueHurt, moodPic, poseWait, poseDone, MOODTAG, I_pose: () => I.pose, sharedIn };
+PA.cyraInsan = { I, learn, note, proactive, compose, welcome, care, feelOf, dueHurt, moodPic, poseWait, poseDone, MOODTAG, I_pose: () => I.pose, sharedIn, posePrompt: () => posePrompt };
 })();

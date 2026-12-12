@@ -34,6 +34,20 @@ OFF = bool(os.environ.get("WHISPER_OFFLINE"))
 KIND = {"news": 1, "x": 2, "reddit": 4, "biz": 8, "hn": 16, "cg": 32, "poly": 64}
 KNAME = {1: "haber", 2: "X", 4: "Reddit", 8: "4chan /biz/", 16: "Hacker News", 32: "CoinGecko trend", 64: "Polymarket"}
 COMMUNITY = 2 | 4 | 8 | 32 | 64
+try:
+    COMMON = {l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "common_en.txt"), encoding="utf-8") if l.strip() and not l.startswith("#")}
+except Exception:  # noqa
+    COMMON = set()
+
+
+def nameish(w):
+    """fısıltı adayı ad gibi mi: $etiket, rakam içeren ya da sıradan İngilizce kelime olmayan en az bir parça"""
+    if w.startswith("$") or any(ch.isdigit() for ch in w):
+        return True
+    return any(p not in COMMON and p not in STOP for p in w.split(" "))
+
+
+NEWSG = 1 | 2  # geçmişte "haber" grubu (haber + X; trend_raw deposundan)
 SUBS = [("CryptoCurrency", "new"), ("CryptoMarkets", "new"), ("altcoin", "new"), ("defi", "new"), ("solana", "new"), ("ethtrader", "new"),
         ("CryptoMoonShots", "rising"), ("wallstreetbets", "rising"), ("stocks", "rising"), ("investing", "new"), ("pennystocks", "rising"),
         ("singularity", "rising"), ("LocalLLaMA", "rising"), ("QuantumComputing", "new"), ("privacy", "rising"), ("Commodities", "new")]
@@ -60,7 +74,7 @@ sonu haftanın beklentisi beklenti grafiği senedi düşüşle yükselişle ista
 endeksi endeks hisseleri hissesi şirket şirketi şirketleri yatırımcı yatırımcılar analist uzman yorum açıklama açıkladı dikkat çekti gündem
 fears fear hopes hope risk risks rate rates bill bills rule rules public bets bet security government falling rising lows highs finance financial value
 yields yield least calls call support selling buying lowest highest rebound rebounds world başkanı başkan teknoloji ticaret hike hikes cut cuts hawkish dovish
-week-end weekend end start starts begins began early late major minor key amid""".split())
+mainnet testnet airdrop airdrops protocol protocols blockchain onchain defi dapp layer chain chains staking stake validator validators memecoin memecoins altcoin altcoins stablecoin stablecoins tokenomics whitepaper launchpad presale crypto's web3 nft nfts dao daos show ask hn tell launch launches launched week-end weekend end start starts begins began early late major minor key amid""".split())
 MONTHS = set("january february march april june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec "
              "monday tuesday wednesday thursday friday saturday sunday ocak şubat mart nisan mayıs haziran temmuz ağustos eylül ekim kasım aralık".split())
 TOK = re.compile(r"[$#]?[a-z0-9çğıöşü][a-z0-9çğıöşü\-]{2,}")
@@ -223,8 +237,9 @@ def main():
             if d in (TODAY, YDAY):
                 continue
             dd = hist.setdefault(d, {})
+            dn = dd.setdefault("n", {})
             for w in terms(h.get("title")):
-                dd[w] = dd.get(w, 0) + 1
+                dn[w] = dn.get(w, 0) + 1
     # say
     newwm = dict(wm)
     for t, kind, src, title, url, show in items:
@@ -239,10 +254,14 @@ def main():
             cgday.add(ck)
         newwm[key] = max(newwm.get(key, 0), t if kind != "cg" else 0)
         dc = cnt.setdefault(d, {})
+        g = 2 if KIND[kind] & NEWSG else 3
         for w in terms(title):
-            v = dc.get(w) or [0, 0]
+            v = dc.get(w) or [0, 0, 0, 0]
+            while len(v) < 4:
+                v.append(0)
             v[0] += 1
             v[1] |= KIND[kind]
+            v[g] += 1
             dc[w] = v
         if show and NOW - t < 2 * 86400:
             rec.append({"t": t, "k": kind, "s": src[:40], "ti": title[:140], "u": url if url.startswith("http") else ""})
@@ -250,8 +269,10 @@ def main():
     hist_changed = False
     for d in list(cnt):
         if d not in (TODAY, YDAY):
-            top = sorted(((w, v[0]) for w, v in cnt[d].items() if v[0] >= 2), key=lambda x: -x[1])[:1500]
-            hist[d] = {w: c for w, c in top}
+            # v422: haber (haber + X) ve topluluk (Reddit, 4chan, HN, CoinGecko, Polymarket) geçmişi ayrı tutulur
+            def top(i):
+                return {w: v[i] for w, v in sorted(((w, v) for w, v in cnt[d].items() if len(v) > i and v[i] >= 2), key=lambda x: -x[1][i])[:1500]}
+            hist[d] = {"n": top(2), "c": top(3)}
             del cnt[d]
             hist_changed = True
     cut = DAY(NOW - 31 * 86400)
@@ -262,21 +283,42 @@ def main():
     rec = sorted([r for r in rec if NOW - r["t"] < 2 * 86400], key=lambda r: -r["t"])[:400]
     # yükselen terimler
     hd = sorted(hist)
-    nb = max(7, len(hd))
+    # eski biçim (düz sözlük) = yalnızca haber geçmişi
+    HN = {d: (hist[d]["n"] if isinstance(hist[d].get("n"), dict) else hist[d]) for d in hd}
+    HC = {d: hist[d]["c"] for d in hd if isinstance(hist[d].get("c"), dict)}
+    nbn, nbc = max(7, len(HN)), max(7, len(HC))
+    comm_ready = len(HC) >= 5
+    # her gün geçen sıradan kelimeler (günlerin ≥ %30'unda) tek başına fısıltı olamaz; öbek olarak olabilir
+    GEN = set()
+    if len(HN) >= 7:
+        dcount = {}
+        for d in HN:
+            for w in HN[d]:
+                dcount[w] = dcount.get(w, 0) + 1
+        GEN = {w for w, n in dcount.items() if n >= 0.3 * len(HN) and " " not in w}
     c2 = {}
     for d in (TODAY, YDAY):
         for w, v in (cnt.get(d) or {}).items():
-            a = c2.setdefault(w, [0, 0])
+            a = c2.setdefault(w, [0, 0, 0, 0])
             a[0] += v[0]
             a[1] |= v[1]
+            a[2] += v[2] if len(v) > 2 else 0
+            a[3] += v[3] if len(v) > 3 else 0
     em = st.get("em") or {}
     cand = []
-    for w, (c, k) in c2.items():
+    for w, (c, k, cn, cc) in c2.items():
         kinds = bin(k).count("1")
-        if c < 6 or kinds < 2:
+        if c < 6 or kinds < 2 or (w in GEN and not w.startswith("$")) or not nameish(w):
             continue
-        base = sum((hist[d].get(w, 0) for d in hd)) / nb
-        nov = (c / 2 + 0.5) / (base + 0.5)
+        bn = sum(HN[d].get(w, 0) for d in HN) / nbn
+        nov_n = (cn / 2 + 0.5) / (bn + 0.5) if cn >= 3 else 0
+        if comm_ready:
+            bc = sum(HC[d].get(w, 0) for d in HC) / nbc
+            nov_c = (cc / 2 + 0.5) / (bc + 0.5) if cc >= 4 else 0
+        else:
+            # topluluk geçmişi henüz yok (ısınma): ad gibi terimin tüm bahisleri haber geçmişine göre ölçülür
+            bc, nov_c = bn, (c / 2 + 0.5) / (bn + 0.5)
+        nov, base = (nov_c, bc) if nov_c > nov_n else (nov_n, bn)
         if nov < 4 or any(r.search(w) for _, r in TH):
             continue
         sc = math.sqrt(nov) * math.log2(c + 1) * (1 + 0.3 * (kinds - 1)) * (1.3 if w.startswith("$") else 1)
@@ -289,6 +331,8 @@ def main():
         keep.append((sc, w, c, k, base, nov))
         if len(keep) >= 30:
             break
+    # tek kelime, onu içeren ve neredeyse aynı sayıda geçen öbekle birlikte listelenmez
+    keep = [x for x in keep if " " in x[1] or not any(x[1] in y[1].split(" ") and " " in y[1] and y[2] >= 0.7 * x[2] for y in keep)]
     out_list = []
     for sc, w, c, k, base, nov in keep:
         e = em.get(w) or {"first": NOW, "c0": c}
@@ -349,7 +393,7 @@ def main():
     # yaz
     out = {"wm": newwm, "cnt": {d: {w: v for w, v in sorted(c.items(), key=lambda x: -x[1][0])[:5000]} for d, c in cnt.items()},
            "cgd": TODAY, "cgday": sorted(cgday), "rec": rec, "em": em, "list": out_list, "ntf": ntf, "pend": pend[-10:],
-           "src": ok, "histDays": len(hd), "since": since}
+           "src": ok, "histDays": len(hd), "commDays": len(HC), "warm": not comm_ready, "since": since}
     if {k: st.get(k) for k in out} != out:
         out["asOf"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         json.dump(out, open(P("whisper.json"), "w"), ensure_ascii=False, separators=(",", ":"))

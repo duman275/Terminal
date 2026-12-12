@@ -62,7 +62,8 @@ function fxFav(src, fav) {
 const logoSrc = k => "icons/" + k + "." + ((LOGOS.find(l => l[0] === k) || [])[2] || "svg");
 const logo = () => LOGOS.some(l => l[0] === S.settings.logo) ? S.settings.logo : "cyb";
 function applyLogo() {
-  const src = logoSrc(logo()); const im = $("#appLogo"); if (im) { im.src = src; im.style.filter = fxCss(fx()).trim(); const sh = im.parentNode?.querySelector(".lgsh"); if (sh) { const u = `url("${src}")`; sh.style.webkitMaskImage = u; sh.style.maskImage = u; sh.classList.toggle("on", !!(sh.style.maskImage || sh.style.webkitMaskImage)); }   /* maske yoksa ışık hiç görünmez (logo dışına taşmasın) */ }
+  const src = logoSrc(logo()); { const sl = $("#setLogo"); if (sl) { sl.src = src; sl.style.filter = fxCss(fx()).trim(); } }   /* Ayarlar → Görünüm başlığında uygulama logosu */
+  const im = $("#appLogo"); if (im) { im.src = src; im.style.filter = fxCss(fx()).trim(); const sh = im.parentNode?.querySelector(".lgsh"); if (sh) { const u = `url("${src}")`; sh.style.webkitMaskImage = u; sh.style.maskImage = u; sh.classList.toggle("on", !!(sh.style.maskImage || sh.style.webkitMaskImage)); }   /* maske yoksa ışık hiç görünmez (logo dışına taşmasın) */ }
   let fav = document.querySelector('link[rel="icon"][data-secim]');
   if (!fav) { fav = document.createElement("link"); fav.rel = "icon"; fav.dataset.secim = "1"; document.head.prepend(fav); }
   fav.type = src.endsWith(".png") ? "image/png" : "image/svg+xml"; fxFav(src, fav);
@@ -81,8 +82,7 @@ const tabList = () => $$("#tabs button[data-t]").map(b => [b.dataset.t, b.textCo
 /* Ayarlar → Görünüm kartı */
 function renderBox() {
   const el = $("#modeBox"); if (!el) return; const m = mode();
-  el.innerHTML = `<h2>Görünüm</h2>
-    <details class="lgbox mdbox"${mdOpen ? " open" : ""}><summary><b>Sade / Pro, panel kartları ve sekmeler</b> <span class="sub">· şu an ${m === "sade" ? "Sade" : "Pro"}</span></summary>
+  el.innerHTML = `<details class="lgbox mdbox"${mdOpen ? " open" : ""}><summary><b>Sade / Pro, panel kartları ve sekmeler</b> <span class="sub">· şu an ${m === "sade" ? "Sade" : "Pro"}</span></summary>
     <div class="seg"><button data-setmode="sade" class="${m === "sade" ? "on" : ""}">Sade</button><button data-setmode="pro" class="${m === "pro" ? "on" : ""}">Pro</button></div>
     <p class="sub">${m === "sade" ? "Sade: 6 ana sekme (diğerleri \"Daha fazla\"da), Panel'de az kart. İlk kez kullananlar için." : "Pro: tüm sekmeler ve tüm Panel kartları."}</p>
     <h3 class="mt">Panelde gösterilecek kartlar <span class="sub">(${m === "sade" ? "Sade" : "Pro"} mod için)</span></h3>
@@ -129,7 +129,7 @@ document.addEventListener("input", e => {
   const f = fx(); f[r.dataset.lgfx] = +r.value; S.settings.logoFx = f;
   const u = { h: "°", s: "%", b: "%", o: "%" }[r.dataset.lgfx], v = document.querySelector(`[data-lgv="${r.dataset.lgfx}"]`); if (v) v.textContent = r.value + u;
   const css = fxCss(f).trim(); document.querySelectorAll("#modeBox .lgshp img").forEach(im => { im.style.filter = css; });
-  const im = $("#appLogo"); if (im) im.style.filter = css;
+  const im = $("#appLogo"); if (im) im.style.filter = css; { const sl = $("#setLogo"); if (sl) sl.style.filter = css; }
   clearTimeout(fxT); fxT = setTimeout(() => { PA.save(); applyLogo(); }, 250);
 });
 let fxT = 0;

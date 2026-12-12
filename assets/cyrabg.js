@@ -28,7 +28,7 @@ function el() { if (B.au) return B.au; const a = new Audio(); a.loop = true; a.p
 if (st.bgKeepV !== 1) { st.bgKeep = false; st.bgKeepV = 1; try { K.save(); } catch { } }
 /* v352: piyasa radyosu açıkken de (kullanıcı açtı): yoksa telefon sayfayı uyutur ve sıradaki yayın hiç başlamaz */
 const radioOn = () => !!st.orc?.radio?.on;
-const want = () => !IOS && ((st.bg !== false && st.bgKeep === true) || radioOn());
+const want = () => !IOS && !!PA.cyraAudioOk?.() && ((st.bg !== false && st.bgKeep === true) || radioOn());
 /* ilk dokunuşta hazırla (çal + hemen duraklat): sonra arka planda dokunuşsuz başlayabilir */
 function prime() { if (B.primed || !want()) return; const a = el(); B.primed = true; a.play().then(() => { if (!document.hidden && !B.on) a.pause(); setTimeout(() => { if (!document.hidden && !B.on && !a.paused) a.pause(); }, 800); }).catch(e => { B.primed = false; B.err = e?.name || "hata"; }); }
 document.addEventListener("pointerdown", prime, true);

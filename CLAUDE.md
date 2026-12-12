@@ -1,5 +1,9 @@
 # Quantico: çalışma kuralları
 
+## Kalıcı kural: GitHub ihlali yok (kullanıcının kesin isteği, her işte geçerli; tekrar söylemesine gerek yok)
+- GitHub Kabul Edilebilir Kullanım Politikası ve Hizmet Şartları her değişiklikte uygulanır: Actions'ı sunucu gibi kullanma (döngü, kendini tetikleme, saatte birden sık zamanlama yok), zorla push ve geçmiş yeniden yazma yok, spam/toplu otomatik işlem yok, telifli içerik (müzik, video, kitap, lisanssız kod) depoya konmaz, kişisel veri ve gizli anahtar depoya açık metin yazılmaz, büyük ikili dosya (>10 MB) ve depo şişirme yok, kripto madenciliği yok.
+- Şüpheli bir işlem varsa önce kullanıcıya sorulur; emin olunmayan işlem yapılmaz.
+
 ## Gizlilik (her değişiklikte geçerli)
 
 Depo herkese açıktır; GitHub Pages sitesi ve `data/` altındaki her dosya herkes tarafından okunabilir. Kopyalayan biri depo sahibinin kişisel bilgilerini almamalıdır.
@@ -415,3 +419,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v451:** Cyra ve Vega sohbete görsel gönderebilir, Vega da fotoğraf görür; ikisi de gösterilen kendi görsellerinden görünüşünü öğrenir (ayrıntı gizli depoda `SURUMLER.md`).
 
 **v452:** Cyra ve Vega kullanıcıyı tanıma notları, kendi gelişim notları ve Claude kapalıyken bilgi defterinden yanıt; Cyra/Vega görselleri tanıma; sohbete atılan ses dosyası müzik deposuna, "mixlerimi çal" depodan karışık (ayrıntı gizli depoda `SURUMLER.md`).
+
+**v453:** yazım hatasına dayanıklı anlama, cümle anlamına göre yönlendirme, bilgi defterinden kredisiz tutarlı yanıt, basit işler alt modelde (sohbet Opus); **ses odağı kapısı**: uygulama açılınca Cyra mikrofon/ses/radyo başlatmaz (açık YouTube/Spotify kısılmaz), yalnızca bu oturumda Cyra'ya dokunulunca (ayrıntı gizli depoda `SURUMLER.md`).

@@ -57,6 +57,8 @@ K.SYS.push(() => { const o = [], q = [...st.msgs].reverse().find(m => m.r === "u
   o.push(`HAFIZA VE SÜREKLİLİK (bunlar senin geçmişin; "hatırlamıyorum" deme, buradan hatırla; burada olmayanı uydurma):`);
   o.push(`- Kullanıcıyla ${daysTogether()} gündür birliktesiniz; arşivde ${ARC.length} mesaj var. Sana ${MD.teach.length} özel anlam, ${MD.rules.length} kural öğretti, ${MD.fix.length} kez seni düzeltti.`);
   if (MD.sum) o.push(`- Önceki konuşmalarınızın özeti: ${MD.sum}`);
+  const qq = q || String([...st.msgs].reverse().find(m => m.r === "u")?.h || "").replace(/<[^>]+>/g, " ");
+  if ((MD.kb || []).length && qq) { const R = MD.kb.map(k => [Math.max(K.fuzzSim(qq, k.q), K.fuzzCov(qq, k.q) >= 0.8 ? 0.5 : 0), k]).filter(x => x[0] >= 0.34).sort((a, b) => b[0] - a[0]).slice(0, 4); if (R.length) o.push(`- Bilgi defterindeki ilgili kayıtların (önceki yanıtlarınla tutarlı ol; yeni bilgi bunlarla çelişiyorsa nedenini söyle): ${R.map(([, k]) => `«${k.q}» → ${k.a}`).join(" | ")}`); }
   if ((MD.who || []).length) o.push(`- Kullanıcıyı tanıdığın kadarıyla (huyu, karakteri, tarzı; buna göre davran, bunları ona sayıp dökme): ${MD.who.slice(0, 12).map(w => w.t).join("; ")}`);
   if ((MD.grow || []).length) o.push(`- Kendi gelişimin (önceki düşüncelerinden; böyle olmaya devam et): ${MD.grow.slice(-4).map(g => g.t).join(" | ")}`);
   const ep = MD.ep.slice(-6); if (ep.length) o.push(`- Son günler: ${ep.map(e => `${dTxt(Date.parse(e.d))}: ${e.s}`).join(" | ")}`);
@@ -272,11 +274,23 @@ document.addEventListener("click", e => { const b = e.target.closest?.("#cyraBox
   else if (k === "clrarc") { if (!confirm("Cyra'nın konuşma arşivi silinsin mi? (Hafıza ve öğrendikleri kalır)")) return; ARC = []; saveArc(); MD.sum = ""; MD.sumUpto = Date.now(); MD.ep = []; }
   else if (k === "clrmind") { if (!confirm("Öğretilen anlamlar, kurallar, düzeltmeler, görüşler silinsin mi?")) return; Object.assign(MD, { teach: [], rules: [], fix: [], liked: [], views: [], aff: 0 }); }
   saveMD(); K.drawSet?.(); });
+/* v453: yazım hatasına dayanıklı benzerlik (ör. "cevsplsr" ~ "cevaplar") */
+const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; };
+const ftok = x => [...new Set(norm(x).split(" ").filter(w => w.length >= 3 && !STOPW.has(w)))];
+const wEq = (a, b) => a === b || (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5)) || (Math.min(a.length, b.length) >= 4 && lev(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1));
+/* uzun cümle içinde kayıtlı sorunun kelimelerinin kaçı geçiyor (kapsama) */
+K.fuzzCov = (q, x) => { const A = ftok(q), B = ftok(x); if (B.length < 2) return 0; let c = 0; for (const b of B) if (A.some(a => wEq(a, b))) c++; return c / B.length; };
+K.fuzzSim = (q, x) => { const A = ftok(q), B = ftok(x); if (!A.length || !B.length) return 0; let c = 0; for (const a of A) if (B.some(b => wEq(a, b))) c++; return c / Math.max(A.length, B.length); };
 /* v452: bilgi defteri (Claude'suz yanıtlar için) */
 K.HOOKS = K.HOOKS || [];
-K.HOOKS.unshift(async (q, n) => { if ((PA.claudeReady?.() && !K.clOff?.() && !K.overB?.()) || !(MD.kb || []).length) return false;
-  const tk = x => new Set(norm(x).split(" ").filter(w => w.length >= 3).map(w => w.slice(0, 5))), Q = tk(q); if (Q.size < 2) return false; let b = null;
-  for (const k of MD.kb) { const E = tk(k.q); let c = 0; Q.forEach(w => { if (E.has(w)) c++; }); const sc = c / Math.max(Q.size, E.size, 1); if (sc >= 0.75 && (!b || sc > b.sc)) b = { sc, k }; }
+K.ACTS.kbask = v => { K.kbSkip = Date.now(); K.add("u", v); K.answer(v); };
+K.HOOKS.unshift(async (q, n) => { if (!(MD.kb || []).length || Date.now() - (K.kbSkip || 0) < 5e3) return false; const clOn = PA.claudeReady?.() && !K.clOff?.() && !K.overB?.();
+  /* v453: Claude açıkken de, bilgi defterinde neredeyse aynı soru varsa anında ve tutarlı yanıt (güncel veri isteyen sorular hariç) */
+  if (clOn) { if (/(fiyat|kac|bugun|simdi|su an|guncel|son durum|haber|pozisyon|bakiye|grafik|analiz)/.test(n) || ftok(q).length < 3) return false; let b = null;
+    for (const k of MD.kb) { const sc = K.fuzzSim(q, k.q); if (sc >= 0.9 && (!b || sc > b.sc)) b = { sc, k }; } if (!b) return false;
+    K.add("a", `${esc(b.k.a)}<div class="sub" style="margin-top:4px">Bilgi defterimden · ${K.act("Ayrıntılı sor", "kbask:" + q.slice(0, 200))}</div>`); return true; }
+  if (ftok(q).length < 2) return false; let b = null;
+  for (const k of MD.kb) { const sc = K.fuzzSim(q, k.q); if (sc >= 0.75 && (!b || sc > b.sc)) b = { sc, k }; }
   if (!b) return false; K.add("a", `${esc(b.k.a)}<div class="sub" style="margin-top:4px">Claude şu an kullanılamıyor; bilgi defterimden yanıtladım.</div>`); return true; });
 K.HOOKS.unshift(async (q, n) => { if (!/^(benim |senin )?bilgi defter(im|in|i)( ne| goster| listele)?\??$/.test(n)) return false; const L = (MD.kb || []).slice(-30).reverse();
   K.add("a", L.length ? `📒 <b>Bilgi defterim</b> · ${(MD.kb || []).length}<br><span class="sub">Konuştukça kalıcı bilgileri buraya yazıyorum; Claude olmadığında buradan yanıtlarım.</span>${L.map(k => `<details style="margin:4px 0"><summary data-notc>${esc(k.q)}</summary>${esc(k.a)}</details>`).join("")}` : "Bilgi defterim henüz boş; konuştukça dolacak."); return true; });

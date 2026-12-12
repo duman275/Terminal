@@ -266,7 +266,7 @@ const elWhen = ms => { const d = new Date(ms); return d.toLocaleString("tr-TR", 
 const elLeftTxt = ms => { const x = ms - Date.now(); if (x <= 0) return "yenilenme zamanı geçti; birkaç dakika içinde gelmesi gerekir"; const h = Math.floor(x / 36e5), m = Math.round(x % 36e5 / 6e4); return (h >= 24 ? Math.floor(h / 24) + " gün " + (h % 24) + " saat" : h ? h + " saat " + m + " dakika" : m + " dakika") + " sonra"; };
 K.elCredit = async () => { if (!el().key) return null; const j = await elUsage(); return j ? { reset: V.elRes, left: V.elLeft, use: V.elUse, tier: V.elTier } : null; };
 /* parts: [{t, p}] (p = kişisel); ya da düz metin */
-function speak(parts) {
+function speak(parts) { if (!PA.cyraAudioOk?.()) return; /* v453: bu oturumda Cyra'ya dokunulmadan konuşmaz (açık YouTube/Spotify sesi kısılmasın) */
   V.spokeAt = Date.now();
   if ((K.muteTill || 0) > Date.now()) return;   /* rutin sırasında kendiliğinden konuşma yok (v351) */
   if (st.voice === "kapali" && !V.force) return;

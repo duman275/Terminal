@@ -192,9 +192,9 @@ async function runAgent(agentId, messages, ui, depth = 0) {
 
 /* Tek seferlik yapılandırılmış karar (araçsız): yanıt verilen JSON şemasına uyar. Otomatik bot (claudebot.js) kullanır. */
 PA.claudeReady = () => !!getKey();
-PA.claudeJSON = async ({ system, user, schema, effort: ef, signal }) => {
-  const cl = await getClient(); const md = MODELS[model()] || MODELS["claude-opus-5-5"];
-  const params = { model: model(), max_tokens: 32000, system, messages: [{ role: "user", content: user }],
+PA.claudeJSON = async ({ system, user, schema, effort: ef, signal, model: mo }) => {
+  const M = MODELS[mo] ? mo : model(); const cl = await getClient(); const md = MODELS[M] || MODELS["claude-opus-5-5"];
+  const params = { model: M, max_tokens: 32000, system, messages: [{ role: "user", content: user }],
     output_config: { effort: ef || effort(), format: { type: "json_schema", schema } } };
   if (md.fallback) Object.assign(params, { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
   const msg = await cl.beta.messages.stream(params, { signal }).finalMessage();
@@ -206,8 +206,8 @@ PA.claudeJSON = async ({ system, user, schema, effort: ef, signal }) => {
 };
 
 /* Genel araç döngüsü (Cyra kullanır): tools = [{name, description, input_schema}], run(name, input) → sonuç; std = hazır veri araçları (get_portfolio…) */
-PA.claudeTools = async ({ system, messages, tools = [], run, std = [], web, effort: ef, signal, onStatus, onText, maxTurns = 8 }) => {
-  const cl = await getClient(); const md = MODELS[model()] || MODELS["claude-opus-5-5"];
+PA.claudeTools = async ({ system, messages, tools = [], run, std = [], web, effort: ef, signal, onStatus, onText, maxTurns = 8, model: mo }) => {
+  const M = MODELS[mo] ? mo : model(); const cl = await getClient(); const md = MODELS[M] || MODELS["claude-opus-5-5"];
   const all = [...tools, ...toolList(std.filter(n => TOOL_DEFS[n] && n !== "ask_agent")), ...(web ? [{ type: "web_search_20260209", name: "web_search", max_uses: 3, user_location: { type: "approximate", country: "TR", timezone: "Europe/Istanbul" } }] : [])];
   const sys = Array.isArray(system) ? system : [{ type: "text", text: system, cache_control: { type: "ephemeral" } }];
   /* metin içerikleri blok dizisine çevrilir (önbellek öneki her turda aynı kalsın); her istekte son mesajın son bloğuna önbellek işareti konur:
@@ -215,7 +215,7 @@ PA.claudeTools = async ({ system, messages, tools = [], run, std = [], web, effo
   const msgs = messages.map(m => typeof m.content === "string" ? { role: m.role, content: [{ type: "text", text: m.content }] } : m); let retries = 0;
   const withCache = () => msgs.map((m, i) => { if (i !== msgs.length - 1 || m.role !== "user" || !Array.isArray(m.content) || !m.content.length) return m; const c = m.content.slice(); c[c.length - 1] = { ...c[c.length - 1], cache_control: { type: "ephemeral" } }; return { ...m, content: c }; });
   for (let turn = 0; turn < maxTurns; turn++) {
-    const params = { model: model(), max_tokens: 16000, system: sys, tools: all, messages: withCache(), output_config: { effort: ef || "low" } };
+    const params = { model: M, max_tokens: 16000, system: sys, tools: all, messages: withCache(), output_config: { effort: ef || "low" } };
     if (md.fallback) Object.assign(params, { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
     let msg; try { const sm = cl.beta.messages.stream(params, { signal }); if (onText) sm.on("text", d => onText(d, turn)); msg = await sm.finalMessage(); retries = 0; }
     catch (err) { if (err instanceof sdk.APIError || err?.name === "AbortError" || retries++ >= 2) throw err; onStatus?.("bağlantı koptu, yeniden deniyorum…"); continue; }

@@ -25,7 +25,7 @@ if (st.wakeV < 2) { st.wake = false; st.wakeV = 2; try { K.save(); } catch { } }
 st.lessons = Array.isArray(st.lessons) ? st.lessons.slice(-50) : []; st.proSeen = st.proSeen && typeof st.proSeen === "object" ? st.proSeen : {};
 const claudeOk = () => !!PA.claudeReady?.() && !K.clOff?.() && !K.overB?.() && !K.autoOff?.();   /* v432: kredi planı tasarruf modunda kendiliğinden yorum yerel */
 const ring = () => { try { K.root.classList.add("cyring"); setTimeout(() => K.root.classList.remove("cyring"), 9000); } catch { } };
-const say = (t, priv = true) => { try { if (st.voice !== "kapali" && st.sayAll !== false && !document.hidden) PA.cyraSay?.([{ t, p: priv }]); } catch { } };
+const say = (t, priv = true) => { try { if (PA.cyraAudioOk?.() && st.voice !== "kapali" && st.sayAll !== false && !document.hidden) PA.cyraSay?.([{ t, p: priv }]); } catch { } };
 /* bildirim metni kilit ekranında görünür: sayı/kişisel ayrıntı yazılmaz */
 const tell = (key, title, html, plain, note, speak = true) => { K.add("a", html); ring(); try { if (!K.isOpen() || document.hidden) PA.notify?.("cyra-" + key, "Cyra · " + title, note || title, 0); } catch { } if (speak) say(plain); };
 const acct = () => PA.hlAcct?.st || null;
@@ -147,7 +147,7 @@ function fire(raw, cmd) { K.wakeStop(); wFail = 0; try { navigator.vibrate?.([20
   if (cmd && cmd.length > 2) { const tail = NAMES.test(String(raw)) ? (String(raw).replace(NAMES, "") || cmd) : cmd; if (K.inp) { K.inp.value = tail; const f = K.root.querySelector(".cyin"); f?.requestSubmit ? f.requestSubmit() : f?.dispatchEvent(new Event("submit", { cancelable: true })); } }
   else { K.add("a", `Buradayım${nm()}, dinliyorum…`); setTimeout(() => K.listen?.(), 300); } }
 function wakeStart(gesture) {
-  if (!SR || !st.wake || wOn || document.hidden || (PA.cyraAnySpeaking || PA.cyraSpeaking)?.() || K.listening?.() || (wPause && !gesture) || Date.now() < wUntil) return;
+  if (!SR || !st.wake || !PA.cyraAudioOk?.() || wOn || document.hidden || (PA.cyraAnySpeaking || PA.cyraSpeaking)?.() || K.listening?.() || (wPause && !gesture) || Date.now() < wUntil) return;
   try { const r = new SR(); wr = r; r.lang = "tr-TR"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 2; wOn = true; W.starts++; W.last = Date.now();
     r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { const res = e.results[i]; if (!res.isFinal) continue; /* ara sonuçlarla asla uyanmaz */
         const alts = [...res].slice(0, 2).map(a => String(a.transcript || "")); if (alts[0] && /\b(hey|hay|hei|hej)/i.test(norm(alts[0]))) { W.heard.unshift(alts[0].slice(0, 80)); W.heard = W.heard.slice(0, 6); }
@@ -161,7 +161,7 @@ function wakeStart(gesture) {
     r.start();
   } catch (x) { wOn = false; wr = null; wFail++; W.err = String(x?.name || x).slice(0, 40); } }
 /* telefon izin vermediyse ekrana ilk dokunuşta yeniden başlat (dokunuş = kullanıcı hareketi) */
-document.addEventListener("pointerdown", () => { if (st.wake && (wPause || !wOn)) { wPause = false; wUntil = 0; setTimeout(() => wakeStart(true), 50); } }, { capture: true, passive: true });
+document.addEventListener("pointerdown", () => { if (st.wake && PA.cyraAudioOk?.() && (wPause || !wOn)) { wPause = false; wUntil = 0; setTimeout(() => wakeStart(true), 50); } }, { capture: true, passive: true });
 document.addEventListener("visibilitychange", () => { if (document.hidden) K.wakeStop(); });
 setInterval(() => { if (wOn && (!st.wake || (PA.cyraAnySpeaking || PA.cyraSpeaking)?.())) { K.wakeStop(); return; } if (st.wake && !wOn) wakeStart(); }, 1500);
 setInterval(() => { if (wFail) wFail = Math.max(0, wFail - 1); }, 60e3);

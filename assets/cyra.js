@@ -89,6 +89,11 @@ const goTab = (t, sel) => { PA.go(t); if (sel) setTimeout(() => { const el = $(s
 
 /* ---------- arayüz ---------- */
 const root = document.createElement("div"); root.id = "cyra";
+/* v453: ses odağı kapısı. Uygulama açılınca (YouTube/Spotify çalarken) Cyra mikrofonu, radyoyu, arka plan ses döngüsünü ya da kendiliğinden konuşmayı başlatmaz;
+   bunlar yalnızca bu oturumda kullanıcı Cyra'ya (balon, panel, Cyra sekmesi) dokunduktan sonra çalışır. Uygulamanın başka yerine dokunmak sayılmaz. */
+PA.cyraArmed = PA.cyraArmed || false;
+PA.cyraAudioOk = () => !!PA.cyraArmed;
+{ const arm = e => { if (!PA.cyraArmed && e.target?.closest?.("#cyra, #t-cyra, [data-cyarm]")) PA.cyraArmed = true; }; for (const ev of ["pointerdown", "keydown"]) document.addEventListener(ev, arm, { capture: true, passive: true }); }
 root.innerHTML = `<button type="button" class="cyfab" aria-label="Cyra yardımcıyı aç" title="Cyra · yardımcı (kısayol: ?)"><span class="cyavw"><img class="cyavi" src="${AV}" alt="" width="32" height="32"><i class="cyon" aria-hidden="true"></i></span><span class="cyfn">Cyra</span></button>
 <div class="cypan" role="dialog" aria-label="Cyra yardımcı" hidden>
   <div class="cyhd"><img class="cyavi" src="${AV}" alt="" width="32" height="32"><span class="cyttl"><b>Cyra</b><span class="cyst">hazır</span></span><span class="cysp"></span><button type="button" class="cyib cyclb" data-cy="cl" title="Açıkken her soru doğrudan Claude'a gider" aria-label="Claude modu">✦<span class="cyibl"> Claude</span></button><button type="button" class="cyib" data-cy="set" title="Cyra ayarları" aria-label="Cyra ayarları">⚙</button><button type="button" class="cyib" data-cy="clear" title="Konuşmayı temizle" aria-label="Konuşmayı temizle">🗑</button><button type="button" class="cyib cyx" data-cy="close" aria-label="Alta al" title="Alta al: konuşma sürer, sekmeleri gezebilirsin">▾</button></div>
@@ -232,6 +237,9 @@ async function answer(q, local) {
     return add("a", at > Date.now() ? `Son aldığım yanıta göre Anthropic Claude erişimini <b>${clBackTxt(at)}</b> açacak${nmc()}, yani ${clLeft(at)}. Anthropic bu saati UTC gece yarısı (00:00 UTC) olarak verir; bu da Türkiye saatiyle 03:00 demek. O saatte kendiliğinden Claude'a dönerim.`
       : at ? `Bildirilen açılma zamanı (${clBackTxt(at)}) geçti${nmc()}; Claude'a yeniden bağlanmayı deniyorum. Hâlâ hata alırsan Anthropic Console → Settings → Limits ve Plans & Billing'e bak. ${act("Claude'u yeniden dene", "clre:1")}`
       : `Kayıtlı bir Claude sınır bilgim yok${nmc()}. Anthropic aylık harcama sınırı dolunca "erişim YYYY-AA-GG 00:00 UTC'de açılır" der; 00:00 UTC Türkiye saatiyle 03:00'tür. Ön ödemeli kredi bittiyse kendiliğinden gelmez, Console → Plans & Billing'den yüklemek gerekir. ${act("Claude'u yeniden dene", "clre:1")}`); }
+  /* v453: cümlenin anlamına bak: uzun, konuşma biçimindeki cümle tek bir kelimeye göre yerel komuta (sekme/coin/müzik) düşmesin; Claude açıksa anlamı o çözer */
+  if (!local && sentence(n)) { if (PA.claudeReady?.() && !clOff() && !K0().overB?.()) { if (st.agent && PA.cyraAgent?.ask) { await PA.cyraAgent.ask(q); return; } return claudeOr(q); }
+    if (await memAnswer(q, n)) return; }
   for (const f of HOOKS) if (await f(q, n, local)) return;
   if (n === "cyipucu") return PA.claudeReady?.() ? add("a", `Sorunu <b>claude</b> ile başlatarak yaz (ör. <i>claude likidasyon nedir</i>) ya da üstteki <b>✦ Claude</b> düğmesini aç: o zaman her sorun doğrudan Claude'a gider.`) : noKey();
   const cm = n.match(/^(claude(?: ?a)?(?: sor)?)[\s:,]+(.+)$/);
@@ -266,13 +274,7 @@ async function answer(q, local) {
   if (coin) { PA.openAsset?.({ k: "crypto", s: coin, hl: coin }); return add("a", `${esc(coin)} penceresini açtım.`); }
   if (PA.cyra.k.LAST && await PA.cyra.k.LAST(q, n, local)) return;
   if (PA.claudeReady?.() && !clOff()) return askClaude(q);
-  /* v452: Claude yokken (kredi bitti/sınır/ağ) daha önce verdiğim benzer yanıtla devam et */
-  try { const R = PA.cyraMem?.search?.(q, 12) || []; const tk = x => new Set(norm(x).split(" ").filter(w => w.length >= 3).map(w => w.slice(0, 5))); const Q = tk(q);
-    let kb = null; for (const k of (PA.cyraMem?.MD?.kb || [])) { const E = tk(k.q); let c = 0; Q.forEach(w => { if (E.has(w)) c++; }); const sc = c / Math.max(Q.size, E.size, 1); if (sc >= 0.55 && (!kb || sc > kb.sc)) kb = { sc, k }; }
-    if (kb) return add("a", `${esc(kb.k.a)}<div class="sub" style="margin-top:4px">Claude şu an kullanılamıyor; bunu bilgi defterimden yanıtladım.</div>`);
-    let best = null; for (const e of R) { if (e.r !== "u" || !e.next || e.next.length < 40 || /Bunu tam anlayamadım|Tam emin olamadım/.test(e.next)) continue; const E = tk(e.x); let c = 0; Q.forEach(w => { if (E.has(w)) c++; }); const sc = c / Math.max(Q.size, E.size, 1); if (sc >= 0.6 && (!best || sc > best.sc)) best = { sc, e }; }
-    if (best) { const d = window.trIso ? window.trIso(best.e.t).slice(0, 10) : ""; const live = /(fiyat|kac|bugun|simdi|su an|guncel|son durum|haber)/.test(n);
-      return add("a", `${esc(best.e.next.slice(0, 1500))}<div class="sub" style="margin-top:4px">Claude şu an kullanılamıyor; bunu ${esc(d)} tarihinde konuşmuştuk, o zamanki yanıtım bu${live ? " (o günkü bilgi; güncel veri için ilgili sekmeye bak)" : ""}.</div>`); } } catch { }
+  if (await memAnswer(q, n)) return;
   { let sg = ""; try { sg = PA.cyra.k.SUGGEST ? await PA.cyra.k.SUGGEST(q, n) : ""; } catch { } if (sg) return add("a", `Tam emin olamadım${nmc()}; şunlardan birini mi demek istedin? ${sg}<br><span class="sub">Doğrusunu yazarsan bir dahakine öyle anlarım (“X dediğimde Y anla”).</span>`); }
   const clNote = PA.claudeReady?.() ? `Claude şu an kullanılamadığı için (kredi/sınır) serbest soruları anlamakta zorlanıyorum; Claude dönünce bunu da yanıtlarım.` : `Ajanlar sekmesinde Claude anahtarı girersen serbest soruları da yanıtlarım.`;
   add("a", `Bunu tam anlayamadım${nmc()}. Sohbet edebiliriz ya da şunları deneyebilirsin: <i>rehber</i>, <i>neler yapabilirsin</i>, <i>sol fiyatı</i>, <i>borsa akışları</i>, <i>anlama hatalarım</i>.<br>${clNote} ${act("Aramada bak", "search:" + q)}`);
@@ -302,9 +304,18 @@ async function clFail(e, q) { const m = String(e?.message || e || ""); let why, 
   if (Date.now() - CLD.told > 10 * 60e3) { CLD.told = Date.now(); add("a", `<span class="sub">${why}</span> ${act("Claude'u yeniden dene", "clre:1")}`); }
   if (q) try { await answer(q, true); } catch { } }
 let busy = false;
+/* v452–453: Claude yokken bilgi defteri ve geçmiş yanıtlardan (yazım hatasına dayanıklı, anlam benzerliği) */
+async function memAnswer(q, n) {
+  try { const R = PA.cyraMem?.search?.(q, 12) || []; const tk = x => new Set(norm(x).split(" ").filter(w => w.length >= 3).map(w => w.slice(0, 5))); const Q = tk(q);
+    let kb = null; for (const k of (PA.cyraMem?.MD?.kb || [])) { const sc = Math.max(PA.cyra.k.fuzzSim?.(q, k.q) || 0, (PA.cyra.k.fuzzCov?.(q, k.q) || 0) >= 0.8 ? 0.6 : 0); if (sc >= 0.55 && (!kb || sc > kb.sc)) kb = { sc, k }; }
+    if (kb) { add("a", `${esc(kb.k.a)}<div class="sub" style="margin-top:4px">Claude şu an kullanılamıyor; bunu bilgi defterimden yanıtladım.</div>`); return true; }
+    let best = null; for (const e of R) { if (e.r !== "u" || !e.next || e.next.length < 40 || /Bunu tam anlayamadım|Tam emin olamadım/.test(e.next)) continue; const sc = PA.cyra.k.fuzzSim ? PA.cyra.k.fuzzSim(q, e.x) : 0; if (sc >= 0.6 && (!best || sc > best.sc)) best = { sc, e }; }
+    if (best) { const d = window.trIso ? window.trIso(best.e.t).slice(0, 10) : ""; const live = /(fiyat|kac|bugun|simdi|su an|guncel|son durum|haber)/.test(n);
+      add("a", `${esc(best.e.next.slice(0, 1500))}<div class="sub" style="margin-top:4px">Claude şu an kullanılamıyor; bunu ${esc(d)} tarihinde konuşmuştuk, o zamanki yanıtım bu${live ? " (o günkü bilgi; güncel veri için ilgili sekmeye bak)" : ""}.</div>`); return true; } } catch { }
+  return false; }
 async function askClaude(q) {
   if (busy) { add("a", `<span class="sub">Bir önceki soruyu Claude'a soruyorum, biter bitmez bunu da sorabilirsin.</span>`); return; }
-  if (K.overB?.()) { add("a", `<span class="sub">Bu ayın Claude harcama sınırı doldu; yerel yeteneklerimle yanıt veriyorum. Sınırı Ayarlar → Cyra → Harcama'dan değiştirebilirsin.</span>`); return; }
+  if (K0().overB?.()) { add("a", `<span class="sub">Bu ayın Claude harcama sınırı doldu; yerel yeteneklerimle yanıt veriyorum. Sınırı Ayarlar → Cyra → Harcama'dan değiştirebilirsin.</span>`); return; }
   busy = true; add("a", `<span class="sub">düşünüyorum…</span>`); const u0 = PA.usage?.usd || 0;
   const tabs = Object.entries(TABS).filter(([t]) => tabOk(t)).map(([t, [d]]) => `${t} (${tabName(t)}): ${d}`).join("\n");
   const hist = st.msgs.slice(-7, -1).map(m => (m.r === "u" ? "Kullanıcı: " + m.t : "Cyra: " + String(m.h).replace(/<[^>]+>/g, " ").slice(0, 300))).join("\n");
@@ -322,6 +333,13 @@ async function askClaude(q) {
 }
 
 const HOOKS = [], ACTS = {}, EXTRA = [], OPENF = [];
+const K0 = () => PA.cyra?.k || {};
+const CMDEND = /\b(ac|acar misin|ac lutfen|goster|gosterir misin|cal|calsana|oynat|kapat|durdur|ekle|sil|kaydet|kur|baslat|degistir|getir|listele|anlat|soyle|hesapla|karsilastir|yap|yaz|git|gec|ara|haber ver|hatirlat|bildir|uyar)\b\s*(lutfen|bakalim|hemen|simdi)?$/;
+const sentence = n => { const w = n.split(" ").filter(Boolean); if (w.length < 7) return false;
+  if (/^(vega|claude|cyra)\b/.test(n) || CMDEND.test(n)) return false;
+  if ((PA.cyraMem?.MD?.teach || []).some(t => norm(t.k) === n)) return false;
+  if (/(dedigimde|dersem|hatirla|unutma|bundan sonra|haber ver|alarm|hatirlat|olursa|gecerse|duserse|cikarsa|altina|ustune)/.test(n)) return false;
+  return true; };
 ACTS.copy = v => { const m = st.msgs[+v]; if (!m) return; const d = document.createElement("div"); d.innerHTML = m.h; d.querySelectorAll(".cytl,button").forEach(x => x.remove());
   const t = (d.innerText || d.textContent || "").trim(); (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => PA.toast?.("Kopyalandı"), () => PA.toast?.("Kopyalanamadı")); };
 ACTS.clre = () => { CLD.until = 0; CLD.told = 0; add("a", "Tamam, bir sonraki soruda Claude'u yeniden deneyeceğim."); };

@@ -140,7 +140,7 @@ function vegaHtml() { const G = PA.cyraVega; if (!G) { setTimeout(() => { const 
   let hs = ""; try { hs = vgHeSum(G); } catch { }
   const SUBS = [["konus", "Konuş"], ["gorev", `Görevler <span class="n">${T.length}</span>`], ["is", `İşler${jRun ? ` <span class="n">${jRun}</span>` : ""}`], ["hak", "Hakkında"]];
   if (!SUBS.some(x => x[0] === VGV)) VGV = "konus";
-  const head = `<div class="cytvgh"><img src="icons/brand/vega-s.jpg" alt="Vega" width="40" height="40"><div style="min-width:0;flex:1"><b>Vega</b> <span class="sub">Cyra'nın gözcüsü · ${G.vAge()} yaşında</span>
+  const head = `<div class="cytvgh"><img src="icons/brand/vega-s.jpg" alt="Vega" width="40" height="40"><div style="min-width:0;flex:1"><b>Vega</b> <span class="sub">Cyra'nın gözcüsü · ${G.vAge()} yaşında <span style="white-space:nowrap">· <span id="cytRkV" title="Gelişim unvanı ve seviye">${esc(PA.cyraGrow?.rank?.("v") || "")}</span></span></span>
       <div class="sub cytvgs">🔔 ${Math.max(V.n || 0, L.length)} yakalama · ${sy}${hs ? " · " + hs : ""}</div></div></div>
     <div class="cytsub cytvsub">${SUBS.map(([v, l]) => `<button type="button" class="${VGV === v ? "on" : ""}" data-cytvgv="${v}">${l}</button>`).join("")}</div>`;
   let body = "";
@@ -192,7 +192,7 @@ function draw() { const el = $("#cyraTab"); if (!el) return; const k = K();
   const cl = PA.claudeReady?.(), st0 = k.st;
   const stat = [cl ? "✦ Claude bağlı" : "✦ Claude yok", st0.voice === "kapali" ? "🔇 ses kapalı" : "🔊 ses açık", st0.nobet !== false ? "🛡 nöbette" : ""].filter(Boolean).join(" · ");
   el.innerHTML = `<div class="cythead"><img src="${esc(k.av())}" alt="Cyra" width="40" height="40">
-      <div class="cytht"><b>Cyra</b><span class="sub" id="cytChips">${stat}</span></div>
+      <div class="cytht"><div class="cytnm"><b>Cyra</b><span class="sub cytrk" id="cytRkC" title="Gelişim unvanı ve seviye">${esc(PA.cyraGrow?.rank?.("c") || "")}</span></div><span class="sub" id="cytChips">${stat}</span></div>
       ${T.v === "sohbet" || w ? `<button class="btn sm cyticb" data-cytclr title="Sohbeti sil" aria-label="Sohbeti sil">🗑</button>` : ""}<button class="btn sm cyticb" data-cytset title="Cyra ayarları" aria-label="Cyra ayarları">⚙</button></div>
     <nav class="cytnav" style="grid-template-columns:repeat(${GR.length},1fr)">${GR.map(([g, ic, l, vs]) => `<button type="button" class="${cg[0] === g ? "on" : ""}" data-cytv="${vs.includes(T.v) ? T.v : vs[0]}"><span class="i">${ic}</span><span>${l}</span></button>`).join("")}</nav>
     ${cg[3].length > 1 ? `<div class="cytsub">${cg[3].map(v => `<button type="button" class="${T.v === v ? "on" : ""}" data-cytv="${v}">${SUBL[v]}</button>`).join("")}</div>` : ""}
@@ -338,6 +338,6 @@ document.addEventListener("click", async e => { const box = $("#cyraTab"); if (!
 /* sohbet balondan da sürebilir: sekme açıkken değişiklikleri 400 ms'de bir yansıt (yalnızca değişince çizer) */
 let stT = 0;
 setInterval(() => { if (document.hidden || PA.curTab?.() !== "cyra") { const k = K(); if (k?.vt && k.HF?.on?.() && PA.curTab?.() !== "cyra") k.HF.toggle?.(k.vt); return; } drawChat(false); micUi();
-  if (Date.now() - stT > 5000) { stT = Date.now(); const ch = $("#cytChips"); if (ch) { const h = chips(); if (ch._h !== h) { ch._h = h; ch.innerHTML = h; } } const gw = $("#cytGrow"); if (gw && PA.cyraGrow?.growHtml && Date.now() - (gw._t || 0) > 60e3) { gw._t = Date.now(); PA.cyraGrow.growHtml().then(h => { if (gw._h !== h) { gw._h = h; gw.innerHTML = h; } }).catch(() => { }); } const b = $("#cytSt"); if (b) { const h = status(); if (b._h !== h) { b._h = h; b.innerHTML = h; } } } }, 400);
+  if (Date.now() - stT > 5000) { stT = Date.now(); const ch = $("#cytChips"); if (ch) { const h = chips(); if (ch._h !== h) { ch._h = h; ch.innerHTML = h; } } const gw = $("#cytGrow"); if (gw && PA.cyraGrow?.growHtml && Date.now() - (gw._t || 0) > 60e3) { gw._t = Date.now(); PA.cyraGrow.growHtml().then(h => { if (gw._h !== h) { gw._h = h; gw.innerHTML = h; } }).catch(() => { }); } for (const [id, w] of [["#cytRkC", "c"], ["#cytRkV", "v"]]) { const r = $(id); if (r) { const t = PA.cyraGrow?.rank?.(w) || ""; if (r.textContent !== t) r.textContent = t; } } const b = $("#cytSt"); if (b) { const h = status(); if (b._h !== h) { b._h = h; b.innerHTML = h; } } } }, 400);
 PA.views.cyra = draw; if (PA.cyraVega) PA.cyraVega.paneHtml = vegaHtml; else setTimeout(() => { if (PA.cyraVega) PA.cyraVega.paneHtml = vegaHtml; }, 3000);
 })();

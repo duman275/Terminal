@@ -228,5 +228,7 @@ K.HOOKS.unshift(async (q, n) => {
   if (/(ne kaydettiniz|sohbet ozetleri|sohbetten ne kaydettin)/.test(n)) { K.ACTS.cyclsum(); return true; }
   return false; });
 
-PA.cyraGrow = { cap, compact, put, find, grow, growHtml, stats, fg, cyraSaid, cleanChat, prefetch, all, g };
+/* v433: unvan rozeti (Cyra sekmesi başlıkları): "Usta · Sv 12" */
+function rank(w) { if (!S) { grow(true); return ""; } return w === "v" ? `🎖 ${stage(VST, S.vl)} · Sv ${S.vl}` : `🎖 ${stage(CST, S.cl)} · Sv ${S.cl}`; }
+PA.cyraGrow = { rank, cap, compact, put, find, grow, growHtml, stats, fg, cyraSaid, cleanChat, prefetch, all, g };
 })();

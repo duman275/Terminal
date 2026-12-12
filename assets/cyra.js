@@ -42,18 +42,11 @@ PA.cyraImg = { small: s => avUrl(slotId(s)), big: s => avBig(slotId(s)), id: slo
 st.msgs.forEach(m => { if (m.h && /cyra-[12]\.jpg/.test(m.h)) m.h = m.h.replace(/cyra-[12]\.jpg/g, "cyra-3.jpg"); });
 let AV = avUrl(st.av);
 /* v356: kilit ekranı/bildirimdeki medya kapağı = seçili Cyra görseli (logo yerine) */
-/* v445: kilit ekranı kapağı balondaki kırpımla aynı (index.html object-view-box + cover 50% 9%), asıl büyük görselden 512 px kare */
-const ART = { u: "", k: "" }, VB = { r11: [1, 30, 68, 30], r12: [2, 25, 55, 29], r13: [1, 24, 56, 30] };
-PA.cyraArtBuild = () => { const k = String(AVS[st.av] ? st.av : 3); if (ART.k === k) return; ART.k = k; ART.u = "";
-  const im = new Image(); im.onload = () => { try { if (ART.k !== k) return; const W = im.naturalWidth, H = im.naturalHeight;
-    let x = 0, y = 0, w = W, h = H; if (isR(k)) { const [t, r, b, l] = VB[k] || [3, 16, 52, 16]; x = W * l / 100; y = H * t / 100; w = W * (1 - (l + r) / 100); h = H * (1 - (t + b) / 100); }
-    const side = Math.min(w, h); x += (w - side) * 0.5; y += (h - side) * 0.09;
-    const c = document.createElement("canvas"), n = Math.min(512, Math.round(side)); c.width = c.height = n;
-    c.getContext("2d").drawImage(im, x, y, side, side, 0, 0, n, n); ART.u = c.toDataURL("image/jpeg", 0.9); ART.n = n;
-    if (navigator.mediaSession?.metadata) navigator.mediaSession.metadata.artwork = PA.cyraArt(); } catch { } };
-  im.src = avBig(k); };
-PA.cyraArt = () => ART.u ? [{ src: ART.u, sizes: ART.n + "x" + ART.n, type: "image/jpeg" }] : [{ src: new URL(AV, location.href).href, sizes: "192x192", type: "image/jpeg" }];
-setTimeout(() => PA.cyraArtBuild(), 3000);
+/* v445/v448: kilit ekranı kapağı balondaki kırpımla aynı; v448: tuvalde üretilen data: adresi yerine hazır 512 px kare dosya (icons/brand/cyra/rNsq.jpg, cyra-Nsq.jpg).
+   data: adresli kapak Android'in medya bildirimini bozup arka planda konuşmayı susturabiliyordu. */
+const avSq = k => (k = AVS[k] ? String(k) : "3", isR(k) ? `icons/brand/cyra/${k}sq.jpg` : `icons/brand/cyra-${k}sq.jpg`);
+PA.cyraArtBuild = () => { };
+PA.cyraArt = () => [{ src: new URL(avSq(st.av), location.href).href, sizes: "512x512", type: "image/jpeg" }];
 
 /* sekme rehberi: ne işe yarar + arama kelimeleri */
 const TABS = {

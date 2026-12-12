@@ -269,7 +269,7 @@ function speak(parts) {
   if (typeof parts === "string") parts = [{ t: parts, p: false }];
   stop(); V.viaG = 0; V.noG = 0; const eleven = st.voice === "eleven" && !!el().key, arka = st.voice === "arka" || (st.voice === "cihaz" && document.hidden && navigator.onLine !== false);   /* v352: Android arka plandaki sayfada cihaz sesini susturur → ses dosyası (Google) */
   const ext = (arka || eleven) && st.privSay;
-  let text = parts.filter(x => !(ext && x.p)).map(x => ext ? noName(x.t) : x.t).join(" ").replace(/\s+/g, " ").trim();
+  let text = parts.filter(x => !(ext && x.p && PRIVRE.test(x.t))).map(x => ext ? noName(x.t) : x.t).join(" ").replace(/\s+/g, " ").trim();
   if (!text) { /* v414: hepsi kişiselse sessiz kalma: telefonun kendi sesiyle oku (metin cihazdan çıkmaz) */
     const all = parts.map(x => x.t).join(" ").replace(/\s+/g, " ").trim(); if (!all) return;
     if (!document.hidden) return sayCihaz(all);
@@ -385,7 +385,7 @@ async function compose() {
     if (I.stance?.label) { const sc = +I.stance.score || 0; add(`Analizi okuduktan sonra vardığım sonuç şu: ${String(I.stance.label).replace(/[.\s]+$/, "")}. Genel görünümü ${band(sc)} buluyorum.`); }
     if (I.summary) add("Neler oldu? " + sent(I.summary, 2));
     const today = new Date().toISOString().slice(0, 10); const ev = (I.events || []).filter(e => e.date === today).slice(0, 2);
-    if (ev.length) add("Bugün takvimde dikkat etmemiz gerekenler: " + ev.map(e => String(e.title).split(/;\s*/).filter(x => !/doğrula/i.test(x)).slice(0, 3).join("; ").replace(/[.\s]+$/, "")).map(x => (x.split("(").length > x.split(")").length ? x + ")" : x)).join(". Ayrıca ") + ".");
+    if (ev.some(e => String(e.title || "").replace(/\s*\(?\bdoğrula\b\)?/gi, "").trim())) add("Bugün takvimde dikkat etmemiz gerekenler: " + ev.map(e => String(e.title).replace(/\s*\(?\bdoğrula\b\)?/gi, "").split(/;\s*/).filter(x => x.trim()).slice(0, 3).join("; ").replace(/[.\s]+$/, "")).filter(Boolean).map(x => (x.split("(").length > x.split(")").length ? x + ")" : x)).join(". Ayrıca ") + ".");
     const sk = I.sentiment?.kripto; if (sk?.label) add(`Piyasanın havasını ${String(sk.label).replace(/[.\s]+$/, "").toLocaleLowerCase("tr")} olarak okuyorum.`);
     const fc = (I.forecasts || []).find(f => f.asset === "BTC" && f.base);
     if (fc) add(`${fc.horizon ? fc.horizon[0].toLocaleUpperCase("tr") + fc.horizon.slice(1) + "lık" : "Orta vadeli"} senaryolarda Bitcoin için temel beklenti ${kp(fc.base)} civarı${fc.pBase ? `, olasılığı yüzde ${fc.pBase}` : ""}; kötü senaryoda ${kp(fc.bear)}, iyi senaryoda ${kp(fc.bull)}.`);
@@ -404,7 +404,6 @@ async function compose() {
     add(`Senin tarafında ${PP.length} açık pozisyon var, toplamda ${tot >= 0 ? "kârdasın" : "zarardasın"}: ${usd(Math.abs(tot))}. ` + PP.slice(0, 4).map(p => `${p.coin} ${p.szi > 0 ? "long" : "short"} ${p.upnl >= 0 ? "+" : "−"}${usd(Math.abs(p.upnl))}`).join(", ") + "." + (near && near.toLiq < 15 ? ` Gözüm ${near.coin} üzerinde: likidasyona yüzde ${f2(near.toLiq, 1)} mesafe var.` : ""), true); }
   const U = unseen().filter(f => f.k !== "bulten").slice(-5);
   if (U.length) add("Ayrıca senin için şunları yakaladım: " + U.map(f => f.txt.replace(/[.\s]+$/, "")).join(". ") + ".", U.some(f => f.k === "poz"));
-  add(`Benden bu kadar${nm()}. Bir konuyu açmamı istersen söylemen yeterli.`, !!st.name);
   return P;
 }
 let briefBusy = false;
@@ -414,6 +413,7 @@ async function brief(force) {
   /* ek tarama: risk uyarıları, kurulu alarmlar, hal hatır (günde bir) */
   try { const X = PA.cyraPlus; const r = X?.risk?.(); if (r?.uyarilar?.length) { const u = r.uyarilar.slice(0, 3); P.push({ t: "Risk tarafında dikkatimi çekenler: " + u.join(" "), p: true, h: "<b>Risk tarafında dikkatimi çekenler:</b><br>" + u.map(x => "• " + esc(x)).join("<br>") }); }
     if (st.alerts?.length) P.push({ t: `${st.alerts.length} fiyat alarmın kurulu, gözüm üzerlerinde.`, p: false, h: `${st.alerts.length} fiyat alarmın kurulu, gözüm üzerlerinde.` }); } catch { }
+  { const s = `Benden bu kadar${nm()}. Bir konuyu açmamı istersen söylemen yeterli.`; P.push({ t: s, p: !!st.name, h: esc(s) }); } /* v416: kapanış risk/alarm satırlarından sonra */
   { const dk = dayKey(); if (st.hal !== dk) { st.hal = dk; const s = `Peki sen nasılsın bugün${st.name ? ", " + st.name : ""}? Keyfin nasıl?`; P.push({ t: s, p: !!st.name, h: esc(s) }); } }
   let html = P.map(x => x.h).join("<br>"), parts = P;
   if (st.cbrief && PA.claudeReady?.()) {

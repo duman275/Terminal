@@ -401,3 +401,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v444 (Cyra/Vega gizli depoya):** Cyra ve Vega'nın kodu, görselleri, testi ve sürüm notları gizli `duman275/Cyra-Vega` deposuna taşındı; açık depoda şifreli kopyalar `assets/priv/*.bin`. `assets/privload.js` (backup.js'den sonra) yalnızca `pa-ozel-key` olan cihazda içerik anahtarını açar ve modülleri yükler; `sw.js` `PRIV` şifreli dosyayı aynı adreste çözer (CSP değişmedi). Yeni kurulum hiçbir Cyra dosyası istemez (eskiden 33 dosya herkese iniyordu). `scripts/vega.py` `cyra_pub()` `data/cyra_pub.json` (X25519 açık anahtar) yazar. Geçiş: `data/cyra_k.json` gelene kadar düz dosyalar yerinde, service worker onlara düşer.
 
 **v445:** Cyra kilit ekranı kapağı balondaki kırpımla aynı (ayrıntı gizli depoda `SURUMLER.md`).
+
+**v446:** Cyra görsel varsayılanları sahibin seçimi; balonda çevrimiçi ışığı (`ui.js` sekme simgesi varsayılanı; ayrıntı gizli depoda `SURUMLER.md`).

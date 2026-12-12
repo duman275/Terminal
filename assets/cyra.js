@@ -15,10 +15,12 @@ const isR = k => /^r\d+$/.test(String(k));
 const avUrl = k => (k = AVS[k] ? String(k) : "3", isR(k) ? `icons/brand/cyra/${k}m.jpg` : `icons/brand/cyra-${k}.jpg`);
 const avBig = k => (k = AVS[k] ? String(k) : "3", isR(k) ? `icons/brand/cyra/${k}.jpg` : `icons/brand/cyra-${k}big.jpg`);
 const avThumb = k => (k = AVS[k] ? String(k) : "3", isR(k) ? `icons/brand/cyra/${k}t.jpg` : `icons/brand/cyra-${k}.jpg`);
-const SLOT = { bubble: ["av", "3", "Konuşma balonu"], icon: ["avIcon", null, "Sekme simgesi"], tab: ["avTab", "r12", "Cyra sekmesi"], pulse: ["avPulse", "r13", "Piyasa nabzı"] };
+const SLOT = { bubble: ["av", "r8", "Konuşma balonu"], icon: ["avIcon", "r2", "Sekme simgesi"], tab: ["avTab", "r12", "Cyra sekmesi"], pulse: ["avPulse", "r13", "Piyasa nabzı"] };
 const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
 st.msgs = Array.isArray(st.msgs) ? st.msgs.slice(-80).filter(m => !/cyra-[abc]\.svg/.test(m.h || "")) : [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.filter(m => !m.ph).slice(-80) })); } catch { if (!save.f && PA.cyraFull) { save.f = 1; try { PA.cyraFull(); localStorage.setItem(KEY, JSON.stringify({ ...st, msgs: st.msgs.filter(m => !m.ph).slice(-80) })); } catch { } save.f = 0; } } };
+/* v446: varsayılanlar sahibin seçimi (balon Cyra 8, sekme simgesi Cyra 2, Cyra sekmesi 12, piyasa nabzı 13); kayıtlı seçim varsa ona dokunulmaz */
+if (st.av == null) st.av = "r8"; if (st.avIcon == null) st.avIcon = "r2";
 if (st.av && !AVS[st.av]) st.av = ({ 6: "r1", 7: "r9", 8: "r11" })[st.av] || 3;
 if (!st.av440) { st.av440 = 1; st.avTab = "r12"; st.avPulse = "r13"; try { localStorage.setItem("pa-cyra", JSON.stringify(st)); } catch { } }   /* v440: kullanıcı isteği: yeni gerçekçi görseller Cyra sekmesi/Hakkımda (r12) ve piyasa nabzı (r13) */   /* v425: 1/2 kaldırıldı; v438: v437'nin kırpılmış 6/7/8'i yerine kırpılmamış eşleri */
 const slotId = s => { const [key, def] = SLOT[s]; const v = st[key]; return AVS[v] ? String(v) : String(def || (AVS[st.av] ? st.av : 3)); };
@@ -80,7 +82,7 @@ const goTab = (t, sel) => { PA.go(t); if (sel) setTimeout(() => { const el = $(s
 
 /* ---------- arayüz ---------- */
 const root = document.createElement("div"); root.id = "cyra";
-root.innerHTML = `<button type="button" class="cyfab" aria-label="Cyra yardımcıyı aç" title="Cyra · yardımcı (kısayol: ?)"><img class="cyavi" src="${AV}" alt="" width="32" height="32"><span class="cyfn">Cyra</span></button>
+root.innerHTML = `<button type="button" class="cyfab" aria-label="Cyra yardımcıyı aç" title="Cyra · yardımcı (kısayol: ?)"><span class="cyavw"><img class="cyavi" src="${AV}" alt="" width="32" height="32"><i class="cyon" aria-hidden="true"></i></span><span class="cyfn">Cyra</span></button>
 <div class="cypan" role="dialog" aria-label="Cyra yardımcı" hidden>
   <div class="cyhd"><img class="cyavi" src="${AV}" alt="" width="32" height="32"><span class="cyttl"><b>Cyra</b><span class="cyst">hazır</span></span><span class="cysp"></span><button type="button" class="cyib cyclb" data-cy="cl" title="Açıkken her soru doğrudan Claude'a gider" aria-label="Claude modu">✦<span class="cyibl"> Claude</span></button><button type="button" class="cyib" data-cy="set" title="Cyra ayarları" aria-label="Cyra ayarları">⚙</button><button type="button" class="cyib" data-cy="clear" title="Konuşmayı temizle" aria-label="Konuşmayı temizle">🗑</button><button type="button" class="cyib cyx" data-cy="close" aria-label="Alta al" title="Alta al: konuşma sürer, sekmeleri gezebilirsin">▾</button></div>
   <div class="cymsg" aria-live="polite"></div>
@@ -354,6 +356,8 @@ document.addEventListener("change", e => { const c = e.target.closest?.("#cyraBo
 /* ---------- olaylar ---------- */
 /* balonu sürükleyerek taşı: konum ekranın yüzdesi olarak saklanır (st.pos {x, y}: simge merkezi, 0..1) */
 const fab = root.querySelector(".cyfab"); let drag = null, dragged = 0;
+/* v446: balonda çevrimiçi ışığı (yeşil; internet yoksa gri) */
+{ const onl = () => { root.classList.toggle("cyoffl", !navigator.onLine); const d = root.querySelector(".cyon"); if (d) d.title = navigator.onLine ? "Cyra çevrimiçi" : "Çevrimdışı"; }; addEventListener("online", onl); addEventListener("offline", onl); onl(); }
 const place = () => { const P = st.pos; root.classList.toggle("cytop", !!P && P.y < 0.5); root.classList.toggle("cyleft", !!P && P.x < 0.5);
   if (!P) { root.style.left = root.style.top = root.style.right = root.style.bottom = ""; root.style.removeProperty("--cypw"); return; }
   const W = innerWidth, H = innerHeight, r = fab.getBoundingClientRect(), fw = r.width || 50, fh = r.height || 50, m = 12;

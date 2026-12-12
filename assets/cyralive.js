@@ -23,7 +23,7 @@ if (!st.wakeV) { st.wake = true; st.wakeV = 1; try { K.save(); } catch { } }
 /* v349: Android'de sürekli mikrofon dinlemesi telefonun ses odağını alıp YouTube/Spotify müziğini durduruyor → bir kez kapatılır; kullanıcı isterse yeniden açar (ayarda uyarı var) */
 if (st.wakeV < 2) { st.wake = false; st.wakeV = 2; try { K.save(); } catch { } }
 st.lessons = Array.isArray(st.lessons) ? st.lessons.slice(-50) : []; st.proSeen = st.proSeen && typeof st.proSeen === "object" ? st.proSeen : {};
-const claudeOk = () => !!PA.claudeReady?.() && !K.clOff?.() && !K.overB?.();
+const claudeOk = () => !!PA.claudeReady?.() && !K.clOff?.() && !K.overB?.() && !K.autoOff?.();   /* v432: kredi planı tasarruf modunda kendiliğinden yorum yerel */
 const ring = () => { try { K.root.classList.add("cyring"); setTimeout(() => K.root.classList.remove("cyring"), 9000); } catch { } };
 const say = (t, priv = true) => { try { if (st.voice !== "kapali" && st.sayAll !== false && !document.hidden) PA.cyraSay?.([{ t, p: priv }]); } catch { } };
 /* bildirim metni kilit ekranında görünür: sayı/kişisel ayrıntı yazılmaz */

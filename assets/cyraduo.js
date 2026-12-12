@@ -164,7 +164,7 @@ if (K.XT) { K.XT.tools.push({ name: "talk_with_vega", description: "Vega ile kul
   K.XT.stat.talk_with_vega = "Vega'yla konuşuyorum"; }
 
 /* otomatik: Vega son sohbetten sonra ≥2 yeni şey yakaladıysa, günde en çok bir kez, sayfa görünürken, yalnızca yazılı */
-setInterval(() => { try { if (!D.auto || document.hidden || busy) return; const day = new Date().toISOString().slice(0, 10);
+setInterval(() => { try { if (!D.auto || document.hidden || busy || K.autoOff?.()) return; const day = new Date().toISOString().slice(0, 10);
   if (D.day === day || (V.n || 0) - (D.n0 || 0) < 2 || new Date().getHours() < 9) return; D.day = day; K.save(); talk("", "auto"); } catch { } }, 5 * 6e4);
 
 PA.cyraDuo = { talk, play, stop: stopPlay, facts, localDialog, D };

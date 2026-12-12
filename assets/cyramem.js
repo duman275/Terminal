@@ -208,7 +208,7 @@ const S = (p, r) => ({ type: "object", additionalProperties: false, required: r 
 const SCH = S({ summary: { type: "string" }, days: { type: "array", items: S({ d: { type: "string" }, s: { type: "string" } }) }, memories: { type: "array", items: { type: "string" } },
   self_note: { type: "string" }, views: { type: "array", items: S({ topic: { type: "string" }, view: { type: "string" }, why: { type: "string" } }) }, mood: S({ v: { type: "integer" }, why: { type: "string" } }) });
 let reflBusy = false;
-async function reflect(force) { if (reflBusy || !claudeOk() || (MD.reflOn === false && !force)) return false;
+async function reflect(force) { if (reflBusy || !claudeOk() || (MD.reflOn === false && !force) || (!force && K.autoOff?.())) return false;
   const neu = ARC.filter(e => e.t > MD.sumUpto); const last = st.msgs[st.msgs.length - 1]?.ts || 0; const today = MD.refl.filter(t => Date.now() - t < DAY);
   if (!force && (neu.length < 16 || Date.now() - last < 3 * 60e3 || today.length >= 3 || (today.length && Date.now() - Math.max(...today) < 4 * 36e5 && neu.length < 60) || document.hidden)) return false;
   reflBusy = true; const u0 = PA.usage?.usd || 0;

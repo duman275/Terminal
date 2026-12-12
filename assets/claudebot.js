@@ -14,7 +14,7 @@ const { $, esc } = PA; const X = PA.hlx;
 const K = "pa-cbot", HOUR = 3600e3;
 const HZ = { scalp: { n: "Scalp (kısa vade)", min: 0.004, max: 0.02, hold: 8 * HOUR }, swing: { n: "Swing (orta vade)", min: 0.012, max: 0.06, hold: 5 * 24 * HOUR },
   position: { n: "Pozisyon (uzun vade)", min: 0.03, max: 0.12, hold: 30 * 24 * HOUR } };
-const DEF = { on: false, cap: 50, lev: 3, maxPos: 2, risk: 0.01, dls: 0.05, maxOrder: 150, minConf: 0.6, n: 12, budget: 5, dayBudget: 1 };
+const DEF = { on: false, cap: 50, lev: 3, maxPos: 2, risk: 0.01, dls: 0.05, maxOrder: 150, minConf: 0.6, n: 12, budget: 15, dayBudget: 1 };
 /* Claude harcaması: botun kendi sayacı (ay/gün, UTC); sınırda Claude çağrılmaz, bot durur */
 const spendOf = () => { const sp = C.st.spend || {}, m = new Date().toISOString().slice(0, 7), d = new Date().toISOString().slice(0, 10);
   return { m: sp.m === m ? sp.mu || 0 : 0, d: sp.d === d ? sp.du || 0 : 0 }; };
@@ -22,6 +22,8 @@ const addSpend = usd => { const x = spendOf(); C.st.spend = { m: new Date().toIS
 const budgetLeft = () => { const x = spendOf(), est = C.last?.cost || 0; return x.m + est > C.cfg.budget ? `aylık Claude bütçesi doldu (${PA.num(x.m, 2)} / ${PA.num(C.cfg.budget, 2)} $)` : x.d + est > C.cfg.dayBudget ? `günlük Claude bütçesi doldu (${PA.num(x.d, 2)} / ${PA.num(C.cfg.dayBudget, 2)} $)` : ""; };
 const load = () => { try { const v = JSON.parse(localStorage.getItem(K) || "{}"); return { cfg: { ...DEF, ...(v.cfg || {}) }, st: { owned: {}, ...(v.st || {}) }, log: v.log || [], last: v.last || null }; } catch { return { cfg: { ...DEF }, st: { owned: {} }, log: [], last: null }; } };
 const C = PA.cbot = load(); C.busy = false;
+/* v432: 1 aylık kredi planına göre Claude bot bütçesi 15 $/ay, 1 $/gün (bir kez; kullanıcı daha yüksek koyduysa dokunulmaz) */
+try { if (C.cfg.bv !== 1 && PA.isOwner?.()) { if (!(C.cfg.budget > 15)) C.cfg.budget = 15; if (!(C.cfg.dayBudget > 1)) C.cfg.dayBudget = 1; C.cfg.bv = 1; localStorage.setItem(K, JSON.stringify({ cfg: C.cfg, st: C.st, log: C.log.slice(0, 200), last: C.last })); } } catch { }
 const save = () => { try { localStorage.setItem(K, JSON.stringify({ cfg: C.cfg, st: C.st, log: C.log.slice(0, 200), last: C.last })); } catch { } };
 const utc = t => trIso(t).slice(5, 16).replace("T", " ") + " UTC+3";
 const pn = v => PA.num(v, v < 1 ? 5 : v < 10 ? 4 : v < 1000 ? 2 : 1);

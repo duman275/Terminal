@@ -127,7 +127,7 @@ async function check0() { try { pjDigest(); } catch { } V.chkAt = Date.now(); if
     if (t.k === "rapor") { const d = window.trIso().slice(0, 10), h = +window.trIso().slice(11, 13); if (h >= t.h && V.rep !== d) { V.rep = d; K.save(); fire(t, await report(), false, "rapor"); } }
     if (t.k === "poz") { const P = PA.hlAcct?.st?.positions || []; for (const p of P) { const c = p.coin, px = await pxOf(c.includes(":") ? c : c.replace(/^k/, "")), liq = +p.liq || +p.liqPx || +p.liquidationPx; if (!px) continue;
         if (liq && Math.abs(px / liq - 1) < 0.1 && now - (V.seen["pozl:" + c] || 0) > 6 * 36e5) { V.seen["pozl:" + c] = now; fire(t, `${c} pozisyonun likidasyona %${PA.num(Math.abs(px / liq - 1) * 100, 1)} uzaklıkta!`); } } }
-    if (t.k === "arastir" && PA.claudeReady?.() && !document.hidden) { const d = window.trIso().slice(0, 10); if (t.day !== d && +window.trIso().slice(11, 13) >= 8) { t.day = d; K.save(); const q = `claude Vega'nın günlük araştırma görevi: "${t.w}" hakkında son 24 saatte ne oldu? Web'de ara; haberler, fiyat/veri değişimi, X'te konuşulanlar, önemli gelişme varsa etkisi. 5 maddeyi geçmesin.`; if (PA.cyraVega.addJob) PA.cyraVega.addJob(q.replace(/^claude /, "")); else { K.add("a", VA(`“${esc(t.w)}” araştırmasını getirdim, Cyra özetliyor 👇`, "araştırma")); Promise.resolve(K.answer(q)); } } }
+    if (t.k === "arastir" && PA.claudeReady?.() && !document.hidden && !K.autoOff?.()) { const d = window.trIso().slice(0, 10); if (t.day !== d && +window.trIso().slice(11, 13) >= 8) { t.day = d; K.save(); const q = `claude Vega'nın günlük araştırma görevi: "${t.w}" hakkında son 24 saatte ne oldu? Web'de ara; haberler, fiyat/veri değişimi, X'te konuşulanlar, önemli gelişme varsa etkisi. 5 maddeyi geçmesin.`; if (PA.cyraVega.addJob) PA.cyraVega.addJob(q.replace(/^claude /, "")); else { K.add("a", VA(`“${esc(t.w)}” araştırmasını getirdim, Cyra özetliyor 👇`, "araştırma")); Promise.resolve(K.answer(q)); } } }
   } catch { } } }
 async function report() { const L = await ctxAll().catch(() => []), g = c => L.find(x => x.c === c), ch = x => x?.pv ? (x.px / x.pv - 1) * 100 : null;
   const mv = L.filter(x => x.vol >= 1e7 && x.pv).map(x => ({ c: x.c, ch: ch(x) })).sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 3);
@@ -421,7 +421,7 @@ PA.cyraProj = { track, info, list: myGet };
 /* önemli gelişmede (mainnet, TGE/airdrop, puan, yatırım, güvenlik) Claude bağlıysa Cyra Vega'ya araştırma işi verir: proje başına günde en çok 1 */
 const ofire = fire;
 fire = function (t, msg, ...r) { const out = ofire.call(this, t, msg, ...r);
-  try { if (t.k === "pj" && /🚀|🪂|🎯|💰|⛔/.test(msg) && Date.now() - (t.autoAt || 0) > 864e5 && PA.cyraVega.addJob && PA.claudeReady?.() && !K.overB?.()) { t.autoAt = Date.now();
+  try { if (t.k === "pj" && /🚀|🪂|🎯|💰|⛔/.test(msg) && Date.now() - (t.autoAt || 0) > 864e5 && PA.cyraVega.addJob && PA.claudeReady?.() && !K.overB?.() && !K.autoOff?.()) { t.autoAt = Date.now();
     PA.cyraVega.addJob(`${t.w} projesindeki gelişmeyi araştır: ${String(msg).slice(0, 300)}. Ne anlama geliyor, airdrop/puan için şimdi ne yapmalıyım (yalnızca resmi bağlantılar), riskler; kısa rapor, kaynaklarıyla.`);
     K.add("a", `✦ Cyra: Vega ${esc(t.w)} için önemli bir gelişme yakaladı; arka planda araştırmasını istedim, bitince sonucu buraya yazacak.`); } } catch { }
   return out; };

@@ -295,29 +295,37 @@ K.prime = q => { try { const n = K.norm(q).replace(/^(?:hey |selam )?cyra[\s,:]*
     if (!elv && !V.auPrimed && !V.on) { const a = V.au || mkAudio(); a.src = silentUrl(); a.play().catch(() => { }); V.auPrimed = 1; }
   } catch { } };
 /* her yanıtı sesli oku (st.sayAll): yanıt yazılınca hemen okunur; kendi okuyan yanıtlar (brifing, oku) tekrar okunmaz */
-K.after = async (from, t0) => { try { if (!st.sayAll || st.voice === "kapali") return;
-    for (let k = 0; k < 240 && briefBusy; k++) await new Promise(r => setTimeout(r, 250));
-    if ((V.spokeAt || 0) >= t0) return;
-    if ((K.quietAt || 0) >= t0) return;
-    const M = st.msgs.slice(from).filter(x => x.r === "a" && !/(düşünüyorum|hazırlıyorum|bakıyorum)…/.test(x.h || "") && !/Vega'yı çağırıyorum/.test(x.h || ""));
-    if (M.some(x => /class="cyduo"/.test(x.h || ""))) { if ((K.vgSpokeAt || 0) < t0) PA.cyraDuo?.play?.(); return; }   /* Cyra ↔ Vega sohbeti iki sesle */
-    /* v419: Vega'nın yanıtı Vega'nın sesiyle, Cyra'nın eki Cyra'nın sesiyle, sırayla */
-    const segs = []; const push = (s, t) => { t = String(t || "").replace(/\s*Claude ile yanıtlandı\s*$/, "").trim(); if (t) segs.push({ s, t }); };
-    for (const x of M) { const h = String(x.h || "");
-      if (/alt="Vega"/.test(h)) { const i = h.indexOf("<b>Cyra:</b>"); const vh = (i >= 0 ? h.slice(0, i) : h).replace(/<b style="color:#22d3ee">Vega<\/b>\s*<span class="sub">[^<]*<\/span>/, " ");
-        push("vega", stripH(vh)); if (i >= 0) push("cyra", stripH(h.slice(i + 12))); }
-      else push("cyra", stripH(h)); }
-    if (!segs.length) return;
-    const vg = PA.cyraVega?.vegaSay;
-    if (!vg || !segs.some(x => x.s === "vega")) { speak(privParts(segs.map(x => x.t).join(" "))); return; }
-    if ((K.vgSpokeAt || 0) >= t0) return;   /* Vega bu yanıtı zaten kendisi okudu (sesle sorulan soru) */
-    const g = ++afterGen;
-    for (const x of segs) { if (g !== afterGen) return;
-      if (x.s === "vega") vg(x.t); else speak(privParts(x.t));
+/* v421: mesajları konuşmacıya böl: Vega kısmı Vega'nın sesiyle, "Cyra:" eki ve diğerleri Cyra'nın sesiyle */
+function segsOf(M) { const segs = []; const push = (s, t) => { t = String(t || "").replace(/\s*Claude ile yanıtlandı\s*$/, "").replace(/\s*(🔊 )?(Dinle|Vega söylesin|Vega anlatsın)\s*$/, "").trim(); if (t) segs.push({ s, t }); };
+  for (const x of M) { const h = String(x.h || "");
+    if (/alt="Vega"/.test(h)) { const i = h.indexOf("<b>Cyra:</b>"); const vh = (i >= 0 ? h.slice(0, i) : h).replace(/<b style="color:#22d3ee">Vega<\/b>\s*<span class="sub">[^<]*<\/span>/, " ");
+      push("vega", stripH(vh)); if (i >= 0) push("cyra", stripH(h.slice(i + 12))); }
+    else push("cyra", stripH(h)); }
+  return segs; }
+async function playSegs(segs, force) { const vg = PA.cyraVega?.vegaSay;
+  if (!vg || !segs.some(x => x.s === "vega")) { const f = V.force; if (force) V.force = true; speak(privParts(segs.map(x => x.t).join(" "))); V.force = f; return; }
+  const g = ++afterGen; afterOn = true;
+  try { for (const x of segs) { if (g !== afterGen) return;
+      if (x.s === "vega") { if (force) vg.force = 1; vg(x.t); } else { const f = V.force; if (force) V.force = true; speak(privParts(x.t)); V.force = f; }
       const busy = () => x.s === "vega" ? !!vg.busy?.() : !!V.on; let idle = 0; const t1 = Date.now(); await new Promise(r => setTimeout(r, 400));
-      while (g === afterGen && Date.now() - t1 < 90e3) { await new Promise(r => setTimeout(r, 250)); if (busy()) idle = 0; else if ((idle += 250) >= 900) break; } }
+      while (g === afterGen && Date.now() - t1 < 90e3) { await new Promise(r => setTimeout(r, 250)); if (busy()) idle = 0; else if ((idle += 250) >= 900) break; } } }
+  finally { if (g === afterGen) afterOn = false; } }
+/* force: sesle sorulan soru (ayar kapalı olsa da okunur) */
+K.after = async (from, t0, force) => { try { if (!force && (!st.sayAll || st.voice === "kapali")) return;
+    const akey = from + ":" + (st.msgs[from - 1]?.at || ""); if (K.afterKey === akey) return;   /* aynı yanıt bir kez okunur */
+    for (let k = 0; k < 240 && briefBusy; k++) await new Promise(r => setTimeout(r, 250));
+    if (t0 && (V.spokeAt || 0) >= t0) return;
+    if (t0 && (K.quietAt || 0) >= t0) return;
+    const M = st.msgs.slice(from).filter(x => x.r === "a" && !/^<span class="sub">[^<]*…<\/span>$/.test(x.h || "") && !/(düşünüyorum|hazırlıyorum|bakıyorum)…/.test(x.h || "") && !/Vega'yı çağırıyorum/.test(x.h || ""));
+    if (!M.length) return;
+    K.afterKey = akey; K.afterSpokeAt = Date.now();
+    if (M.some(x => /class="cyduo"/.test(x.h || ""))) { if (!t0 || (K.vgSpokeAt || 0) < t0) PA.cyraDuo?.play?.(); return; }   /* Cyra ↔ Vega sohbeti iki sesle */
+    if (t0 && (K.vgSpokeAt || 0) >= t0) return;   /* Vega bu yanıtı zaten kendisi okudu (sesle sorulan soru) */
+    const segs = segsOf(M); if (segs.length) await playSegs(segs, force);
   } catch { } };
-let afterGen = 0;
+let afterGen = 0, afterOn = false;
+/* v421: ortak "biri konuşuyor" sinyali (Cyra, Vega ya da sıralı okuma): mikrofon, yeniden okuma, müzik ve radyo buna bakar */
+PA.cyraAnySpeaking = () => !!V.on || afterOn || !!PA.cyraVega?.vegaSay?.busy?.();
 PA.cyraSay = speak; PA.cyraStop = stop; PA.cyraSpeaking = () => !!V.on;
 PA.cyraVoiceName = () => { try { return (V.voice || pickVoice())?.name || ""; } catch { return ""; } };   /* v403: Vega farklı ses seçsin */
 /* v414: gizlilik cümle cümle: adın çıkarılır (mesajın tamamı atlanmaz), yalnızca kişisel veri içeren cümle "kişisel" sayılır */
@@ -326,7 +334,8 @@ const privParts = T => { const out = []; for (const s of String(T).split(/(?<=[.
 const noName = t => { if (!st.name) return t; const n = reEsc(st.name); return t.replace(new RegExp(`(?:,\\s*)?(?:(?:canım|sevgili|dostum)\\s+)?(?<![\\p{L}])${n}(?![\\p{L}])(?:\\s+canım)?(?:\\s*,)?`, "giu"), " ").replace(/\s+([,.!?])/g, "$1").replace(/^\s*,\s*/, "").replace(/\s{2,}/g, " ").trim(); };
 K.privParts = privParts;
 K.ACTS.say = v => { const m = st.msgs[+v]; if (!m) return;
-  const f = V.force; V.force = true; speak(privParts(stripH(m.h).replace(/\s*Claude ile yanıtlandı\s*$/, ""))); V.force = f; };
+  if (/class="cyduo"/.test(m.h || "")) { PA.cyraDuo?.play?.(); return; }
+  playSegs(segsOf([m]), true); };   /* v421: Vega'nın mesajı Vega'nın sesiyle */
 K.ACTS.stop = stop;
 /* başlığa durdur düğmesi */
 const hd = K.root.querySelector(".cyhd"); if (hd && !hd.querySelector('[data-cy="stop"]')) { const b = document.createElement("button"); b.type = "button"; b.className = "cyib"; b.dataset.cy = "stop"; b.hidden = true; b.title = "Sesi durdur"; b.textContent = "⏹"; b.setAttribute("aria-label", "Sesi durdur"); hd.insertBefore(b, hd.querySelector('[data-cy="cl"]')); }

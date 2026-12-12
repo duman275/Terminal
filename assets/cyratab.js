@@ -9,10 +9,10 @@ const T = { sig: "", open: {}, vAt: 0, typed: false };
 const SRok = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 const VT = () => ({ inp: $("#cytIn"), form: $("#cytForm") });
 /* v371 sesli konuşma: sesle sorulan sorunun yanıtı (ses ayarı kapalı olsa da) sesli okunur */
-function sayLast(from) { const k = K(); if (!k) return; const L = k.st.msgs; for (let i = L.length - 1; i >= from; i--) { const m = L[i];
-  if (m.r === "a" && !/^<span class="sub">[^<]*…<\/span>$/.test(m.h || "")) { if (!PA.cyraSpeaking?.()) try { k.ACTS.say?.(String(i)); } catch { } return; } } }
+function sayLast(from) { const k = K(); if (!k) return; const u = k.st.msgs[from - 1]; if (u?.at && (k.vgSpokeAt || 0) >= u.at) return; /* v421: Vega bu soruyu zaten kendisi okudu */
+  if ((PA.cyraAnySpeaking || PA.cyraSpeaking)?.()) return; try { k.after?.(from, 0, true); } catch { } }
 function micUi() { const k = K(), m = $("[data-cytmic]"), h = $("[data-cythf]"), vs = $("#cytVs"); if (!m) return;
-  const hf = !!k?.HF?.on?.() && !!k?.vt, on = !!k?.micOn?.() && !!k?.vt, sp = !!PA.cyraSpeaking?.();
+  const hf = !!k?.HF?.on?.() && !!k?.vt, on = !!k?.micOn?.() && !!k?.vt, sp = !!(PA.cyraAnySpeaking || PA.cyraSpeaking)?.();
   const mt = on && !hf ? "■" : "🎤", ht = hf ? "■" : "🎧"; if (m.textContent !== mt) m.textContent = mt; if (h.textContent !== ht) h.textContent = ht;
   m.classList.toggle("pri", on && !hf); h.classList.toggle("pri", hf);
   const t = hf ? (on ? "🎧 Sesli sohbet açık · dinliyorum, konuş…" : sp ? "🎧 Sesli sohbet açık · Cyra konuşuyor…" : "🎧 Sesli sohbet açık · düşünüyorum…") : on ? "🎤 Dinliyorum… konuş" : "";
@@ -71,7 +71,10 @@ function chatHtml() { const k = K(); if (!k) return ""; const M = k.st.msgs.slic
 function drawChat(force) { const box = $("#cytChat"); const k = K(); if (!box || !k) return;
   const l = k.st.msgs.at(-1); const sig = k.st.msgs.length + "|" + (l?.h || l?.t || "").length + "|" + (l?.fb || "");
   if (!force && sig === T.sig) return; T.sig = sig; const bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-  box.innerHTML = chatHtml(); if (bottom || force) box.scrollTop = box.scrollHeight; }
+  box.innerHTML = chatHtml(); if (bottom || force) toBottom(box); }
+/* v421: sohbet her açılışta en son mesajı gösterir; yerleşim (fit) ve resimler yüklendikten sonra da yeniden aşağı iner */
+function toBottom(box) { box._at = Date.now(); const go = () => { box.scrollTop = box.scrollHeight; }; go(); requestAnimationFrame(go); setTimeout(go, 150); setTimeout(go, 600);
+  if (!box._imgL) { box._imgL = 1; box.addEventListener("load", e => { if (e.target.tagName === "IMG" && Date.now() - (box._at || 0) < 2500) box.scrollTop = box.scrollHeight; }, true); } }
 /* v372 düzen: sohbet öncelikli. Üstte küçük başlık + durum çipleri, altında bölmeler: Sohbet (varsayılan) · Yetenekler (aranabilir) · Hakkımda · Durum.
    Geniş ekranda solda sohbet, sağda diğer bölme. Seçili bölme yalnızca cihazda (pa-cyt-v). */
 const QUICK = [["☀ Brifing", "brifing"], ["🌡 Piyasa havası", "piyasa havası"], ["💼 Pozisyonlarım", "pozisyonlarım"], ["₿ BTC", "btc fiyatı"], ["📰 Haberleri yorumla", "haberleri yorumla"], ["🔥 Trendler", "yükselen trendler"],

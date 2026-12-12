@@ -147,7 +147,7 @@ function fire(raw, cmd) { K.wakeStop(); wFail = 0; try { navigator.vibrate?.([20
   if (cmd && cmd.length > 2) { const tail = NAMES.test(String(raw)) ? (String(raw).replace(NAMES, "") || cmd) : cmd; if (K.inp) { K.inp.value = tail; const f = K.root.querySelector(".cyin"); f?.requestSubmit ? f.requestSubmit() : f?.dispatchEvent(new Event("submit", { cancelable: true })); } }
   else { K.add("a", `Buradayım${nm()}, dinliyorum…`); setTimeout(() => K.listen?.(), 300); } }
 function wakeStart(gesture) {
-  if (!SR || !st.wake || wOn || document.hidden || PA.cyraSpeaking?.() || K.listening?.() || (wPause && !gesture) || Date.now() < wUntil) return;
+  if (!SR || !st.wake || wOn || document.hidden || (PA.cyraAnySpeaking || PA.cyraSpeaking)?.() || K.listening?.() || (wPause && !gesture) || Date.now() < wUntil) return;
   try { const r = new SR(); wr = r; r.lang = "tr-TR"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 2; wOn = true; W.starts++; W.last = Date.now();
     r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { const res = e.results[i]; if (!res.isFinal) continue; /* ara sonuçlarla asla uyanmaz */
         const alts = [...res].slice(0, 2).map(a => String(a.transcript || "")); if (alts[0] && /\b(hey|hay|hei|hej)/i.test(norm(alts[0]))) { W.heard.unshift(alts[0].slice(0, 80)); W.heard = W.heard.slice(0, 6); }
@@ -163,7 +163,7 @@ function wakeStart(gesture) {
 /* telefon izin vermediyse ekrana ilk dokunuşta yeniden başlat (dokunuş = kullanıcı hareketi) */
 document.addEventListener("pointerdown", () => { if (st.wake && (wPause || !wOn)) { wPause = false; wUntil = 0; setTimeout(() => wakeStart(true), 50); } }, { capture: true, passive: true });
 document.addEventListener("visibilitychange", () => { if (document.hidden) K.wakeStop(); });
-setInterval(() => { if (wOn && (!st.wake || PA.cyraSpeaking?.())) { K.wakeStop(); return; } if (st.wake && !wOn) wakeStart(); }, 1500);
+setInterval(() => { if (wOn && (!st.wake || (PA.cyraAnySpeaking || PA.cyraSpeaking)?.())) { K.wakeStop(); return; } if (st.wake && !wOn) wakeStart(); }, 1500);
 setInterval(() => { if (wFail) wFail = Math.max(0, wFail - 1); }, 60e3);
 function wakeDiag() {
   const o = [`🎙 <b>“Hey Cyra” durumu${nm()}</b>`];

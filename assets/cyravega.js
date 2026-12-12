@@ -263,7 +263,7 @@ vm.addEventListener("click", e => { const k = e.target.closest("[data-vgm]")?.da
   if (k === "pp") { const WA = PA.cyraWA; if (VS.wa && WA) { VS.paused = !VS.paused; VS.paused ? WA.pause() : WA.resume(); vmUi(); return; }
     if (!VS.paused) { VS.paused = true; if (VS.el && vAu) { try { vAu.pause(); } catch { } } else { const left = [VS.cur, ...VS.rest].filter(Boolean); vGen++; try { speechSynthesis.cancel(); } catch { } VS.cur = left[0] || ""; VS.rest = left.slice(1); VS.paused = true; } }
     else { VS.paused = false; if (VS.el && vAu) { vAu.play().catch(() => { }); } else { const g = vGen; vDevice([VS.cur, ...VS.rest].filter(Boolean), g); } }
-    vmUi(); } }); vegaSay.busy = () => !!(VS.wa && PA.cyraWA?.on) || !!(vAu && !vAu.paused && !vAu.ended) || ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending));
+    vmUi(); } }); vegaSay.busy = () => (!VS.paused && (!!VS.cur || (VS.rest || []).length > 0)) || !!(VS.wa && PA.cyraWA?.on) || !!(vAu && !vAu.paused && !vAu.ended) || ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending));
 K.ACTS.vgvoice = v => { const [k2, x] = String(v).split("="); if (k2 === "mode") VV.mode = x; else if (k2 === "pitch") VV.pitch = +x; else if (k2 === "rate") VV.rate = +x; K.save(); vegaSay.force = 1; vegaSay("Hu-hu, ben Vega. Sesim böyle; Cyra'nın gözcüsüyüm, gece gündüz piyasayı izliyorum."); const g = document.querySelector("#cytVg"), o = document.querySelector("#cytVgVo")?.open; if (g && PA.cyraVega?.paneHtml) { g.innerHTML = PA.cyraVega.paneHtml(); const d = document.querySelector("#cytVgVo"); if (d && o) d.open = true; } };
 K.ACTS.vgsay = v => { vegaSay.force = 1; vegaSay(v); };
 /* ---- Vega'nın karakteri ve hikâyesi (kurgu) ---- */

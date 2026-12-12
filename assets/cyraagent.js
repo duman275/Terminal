@@ -200,11 +200,11 @@ if (form && SR) {
   let HF = false, ansAt = 0, empty = 0, hfTok = 0;
   const h = document.createElement("button"); h.type = "button"; h.className = "btn cymic cyhf"; h.title = "Eller serbest sohbet: Cyra yanıtlayınca yeniden dinler. Bitirmek için \"tamam Cyra\" de ya da düğmeye dokun."; h.setAttribute("aria-label", "Eller serbest sohbet"); h.textContent = "🎧";
   form.insertBefore(h, b);
-  const A0 = K.after; K.after = async (f, t) => { try { await A0?.(f, t); } finally { ansAt = Date.now(); } };
+  const A0 = K.after; K.after = async (f, t, ...r) => { try { await A0?.(f, t, ...r); } finally { ansAt = Date.now(); } };
   const STOPW = /^(tamam|tamam cyra|tamamdir|yeter|yeterli|kapat|dur|sus|bu kadar|sohbeti bitir|gorusuruz|tesekkurler bu kadar|hosca kal)$/;
   const hfSet = (v, why) => { HF = v; hfTok++; h.classList.toggle("on", v); h.textContent = v ? "■" : "🎧"; if (!v) { try { rec?.abort(); } catch { } if (why) K.add("a", `<span class="sub">${why}</span>`); } };
   const hfNext = async t0 => { const tok = hfTok; for (let k = 0; k < 480 && HF && tok === hfTok && ansAt < t0; k++) await new Promise(r => setTimeout(r, 250));
-    await new Promise(r => setTimeout(r, 700)); for (let k = 0; k < 1200 && HF && tok === hfTok && PA.cyraSpeaking?.(); k++) await new Promise(r => setTimeout(r, 250));
+    await new Promise(r => setTimeout(r, 700)); for (let k = 0; k < 1200 && HF && tok === hfTok && (PA.cyraAnySpeaking || PA.cyraSpeaking)?.(); k++) await new Promise(r => setTimeout(r, 250));
     if (HF && tok === hfTok && !listening) { await new Promise(r => setTimeout(r, 350)); if (HF && tok === hfTok) listen(); } };
   h.addEventListener("click", () => { if (HF) { hfSet(false, "Eller serbest sohbeti kapattım."); return; } try { PA.cyraStop?.(); } catch { } empty = 0; hfSet(true); K.add("a", `Dinliyorum${st.name ? " " + esc(st.name) : ""}; konuş, ben yanıtlayınca yeniden dinlerim. <span class="sub">Bitirmek için "tamam Cyra" de ya da 🎧 düğmesine dokun.</span>`); listen(); });
   K.HF = { on: () => HF, set: hfSet };

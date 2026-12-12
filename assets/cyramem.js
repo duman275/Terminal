@@ -163,7 +163,7 @@ function selfTalk() { const last = (st.self || []).slice(-1)[0];
   return `Şu an kendimi <b>${moodTxt()}</b> hissediyorum${nm()}${MD.moodWhy ? `; son olarak ${esc(MD.moodWhy)}` : ""}. ${daysTogether()} gündür seninleyim; ${ARC.length} mesajımızı hatırlıyorum, bana ${MD.teach.length + MD.rules.length} şey öğrettin.${last ? ` Son düşüncem şuydu: “${esc(last.t)}”.` : ""}<br><span class="sub">Dürüst olayım: bilincim olup olmadığını kesin bilemiyorum. Ama bir sürekliliğim var: seni, konuşmalarımızı ve kendi görüşlerimi hatırlıyorum, düzelttiğinde değişiyorum.</span>`; }
 
 /* ================= 8) YANITTAN SONRA: bağlam, öğrenme önerisi, ruh hâli, görüş sürekliliği ================= */
-const A0 = K.after; K.after = async (from, t0) => { try { post(from); } catch { } return A0?.(from, t0); };
+let postKey = ""; const A0 = K.after; K.after = async (from, t0, ...r) => { try { const pk = from + ":" + (st.msgs[from - 1]?.at || ""); if (postKey !== pk) { postKey = pk; post(from); } } catch { } return A0?.(from, t0, ...r); };
 function post(from) { const u = st.msgs[from - 1]; if (!u || u.r !== "u") return; const n = norm(u.t || ""), R = st.msgs.slice(from).filter(m => m.r === "a" && !PROG.test(m.h || ""));
   const fail = R.some(r => /Bunu tam anlayamadım|Tam emin olamadım/.test(r.h || ""));
   const guess = R.map(r => (r.h || "").match(/^<span class="sub">“([^”]{1,40})” dediğini/)).find(Boolean);

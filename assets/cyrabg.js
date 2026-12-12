@@ -37,7 +37,7 @@ function media(on) { try { const ms = navigator.mediaSession; if (!ms) return;
       ms.setActionHandler("pause", () => { stop(true); }); ms.setActionHandler("stop", () => { stop(true); }); ms.playbackState = "playing"; }
     else if (ms.metadata?.title === "Cyra arka planda izliyor") { ms.metadata = null; ms.playbackState = "none"; } } catch { } }
 /* müzik ya da Cyra'nın sesi çalıyorsa zaten uyanık: ayrıca çalma */
-const busyAudio = () => !!PA.cyraSpeaking?.() || !!PA.cyraMusic?.playing;
+const busyAudio = () => !!(PA.cyraAnySpeaking || PA.cyraSpeaking)?.() || !!PA.cyraMusic?.playing;
 function start() { if (!want() || B.on || B.stopped || busyAudio()) return; const a = el();
   a.play().then(() => { B.on = true; B.since = Date.now(); B.err = ""; media(true); }).catch(e => { B.err = e?.name === "NotAllowedError" ? "tarayıcı dokunuşsuz sesi engelledi" : (e?.name || "hata"); }); }
 function stop(user) { if (B.au && !B.au.paused) try { B.au.pause(); } catch { } B.on = false; if (user) B.stopped = true; media(false); }

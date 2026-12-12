@@ -130,7 +130,7 @@ const rawPlay = () => { if (M.cur?.k !== "yt") M.au?.play().catch(() => { }); el
 /* v352: radyo ve dosyalarda duraklatma yerine ses kısılır (duraklatılan canlı yayın arka planda geri gelmiyordu; Android sayfayı da uyutuyordu).
    YouTube çerçevesinde ses ayarı olmadığı için orada eskisi gibi duraklatılır. Cyra 2 dakikadan uzun "konuşuyor" görünürse (takılan ses motoru) kısma bırakılır. */
 const lowVol = on => { if (M.au) try { M.au.volume = on ? 0.15 : 1; } catch { } };
-setInterval(() => { if (!M.playing) { if (M.duck) lowVol(false); M.duck = false; return; } const sp = !!PA.cyraSpeaking?.() && Date.now() - (M.duckAt || Date.now()) < 120e3, yt = M.cur?.k === "yt";
+setInterval(() => { if (!M.playing) { if (M.duck) lowVol(false); M.duck = false; return; } const sp = !!(PA.cyraAnySpeaking || PA.cyraSpeaking)?.() && Date.now() - (M.duckAt || Date.now()) < 120e3, yt = M.cur?.k === "yt";
   if (sp && !M.duck && !M.paused) { M.duck = true; M.duckAt = Date.now(); if (yt) rawPause(); else lowVol(true); document.getElementById("cymus")?.classList.add("cymduck"); }
   else if (!sp && M.duck) { M.duck = false; M.duckAt = 0; document.getElementById("cymus")?.classList.remove("cymduck"); if (!yt) lowVol(false); else if (!M.paused) setTimeout(() => { if (!M.duck && !M.paused && !PA.cyraSpeaking?.()) rawPlay(); }, 400); }
   else if (!sp && !M.duck) M.duckAt = 0; }, 300);
@@ -142,7 +142,7 @@ function reconnect(why) { const a = M.au, u = M.cur?.url; if (!a || !u || M.cur?
   try { a.pause(); a.removeAttribute("src"); a.load(); a.src = u; a.load(); a.play().catch(() => { }); } catch { } }
 M.reconnect = reconnect;
 setInterval(() => { const a = M.au; if (!a || M.cur?.k !== "r" || !M.playing || M.paused) { wdT = 0; wdP = -1; return; }
-  if (M.duck && PA.cyraSpeaking?.()) { wdT = Date.now(); return; }
+  if (M.duck && (PA.cyraAnySpeaking || PA.cyraSpeaking)?.()) { wdT = Date.now(); return; }
   const t = a.currentTime; if (t !== wdP && !a.paused) { wdP = t; wdT = Date.now(); if (t > 30) { M.rtry = 0; M.recon = 0; } return; }
   if (!wdT) wdT = Date.now();
   if (Date.now() - wdT > 12e3) { wdT = Date.now(); reconnect("takıldı"); } }, 4e3);

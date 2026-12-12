@@ -101,7 +101,11 @@ const drawChips = () => { const t = cur(), seen = new Set();
   const c = [["☀ Brifing", "brifing"], ["Piyasa havası", "piyasa havası"], ...(CTX[t] || []), ["Bu sekmede ne var?", "bu sekmede ne var"], ["BTC fiyatı", "btc fiyatı"], ["Pozisyonlarım", "pozisyonlarım"], ...(PA.cyra?.k?.chipX?.() || []), ["Tek tuşla işlem", "işlem aç"], ["Rehber", "rehber"], ["Claude'a sor", "cyipucu"]]
     .filter(([, q]) => !seen.has(q) && seen.add(q));
   chips.innerHTML = c.map(([l, q]) => `<button type="button" class="cychip" data-cyq="${esc(q)}">${esc(l)}</button>`).join(""); chips.scrollLeft = 0; };
-const open = v => { st.open = v; pan.hidden = !v; root.classList.toggle("on", v); save(); root.dispatchEvent(new Event("cytoggle")); if (v) { draw(); drawChips(); OPENF.forEach(f => f()); if (!matchMedia("(pointer:coarse)").matches) setTimeout(() => inp.focus({ preventScroll: true }), 50); } };
+/* v421: sohbet her açılışta en son mesajda açılır (uzun son yanıtın başı görünür); resimler yüklenince de yeniden hizalanır */
+const toLast = () => { list.scrollTop = list.scrollHeight; down.hidden = true; };
+let openAt = 0; const toLastSoon = () => { openAt = Date.now(); toLast(); requestAnimationFrame(toLast); setTimeout(toLast, 120); setTimeout(toLast, 500); };
+list.addEventListener("load", e => { if (e.target.tagName === "IMG" && !pan.hidden && Date.now() - openAt < 2500) toLast(); }, true);
+const open = v => { st.open = v; pan.hidden = !v; root.classList.toggle("on", v); save(); root.dispatchEvent(new Event("cytoggle")); if (v) { draw(); toLastSoon(); drawChips(); OPENF.forEach(f => f()); if (!matchMedia("(pointer:coarse)").matches) setTimeout(() => inp.focus({ preventScroll: true }), 50); } };
 
 /* ---------- yerel komutlar ---------- */
 const findTab = n => { let best = null, sc = 0;

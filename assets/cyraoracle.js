@@ -403,7 +403,7 @@ K.HOOKS.unshift(async (q, n) => { try {
 /* ================= arka plan döngüleri ================= */
 let tick = 0;
 setTimeout(function loop() { (async () => { tick++; if (!vis()) return;
-  if (O.radio.on && Date.now() - O.radio.last >= O.radio.min * 6e4 && !PA.cyraSpeaking?.()) await segment(false);
+  if (O.radio.on && Date.now() - O.radio.last >= O.radio.min * 6e4 && !(PA.cyraAnySpeaking || PA.cyraSpeaking)?.()) await segment(false);
   if (tick % 4 === 1) { await withT(predictAll(), 90e3); await withT(scorePreds(), 60e3); }
   if (tick % 10 === 2) { const A = await withT(analyze(), 40e3); if (A) await withT(trackEvents(A.L), 30e3); await withT(signals(true), 30e3); }
   if (tick % 20 === 13) await withT(xRadar(), 50e3);

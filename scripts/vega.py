@@ -81,11 +81,30 @@ def rsi(c, p=14):
     return 100.0 if l == 0 else 100 - 100 / (1 + g / l)
 
 
+def cyra_pub():
+    """Cyra/Vega şifreli dosyaları için X25519 açık anahtarı (OZEL_ANAHTAR'dan türetilir; açık anahtar gizli değildir).
+    Telefon aynı özel anahtarı pa-ozel-key'den türetip içerik anahtarını açar (data/cyra_k.json)."""
+    k = os.environ.get("OZEL_ANAHTAR", "").strip()
+    if not k:
+        return
+    try:
+        from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+        from cryptography.hazmat.primitives import serialization
+        pr = X25519PrivateKey.from_private_bytes(hashlib.sha256(b"quantico-cyra-x|" + k.encode()).digest())
+        pub = base64.b64encode(pr.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
+        if load("cyra_pub.json", {}).get("pub") != pub:
+            json.dump({"v": 1, "pub": pub}, open(P("cyra_pub.json"), "w"))
+            print("vega: cyra_pub yazıldı")
+    except Exception as e:
+        print("vega: cyra_pub hata", type(e).__name__)
+
+
 def main():
     k = key()
     if not k:
         print("vega: OZEL_ANAHTAR yok, atlandı")
         return
+    cyra_pub()
     nt = load("notify.json", {})
     topic = os.environ.get("NTFY_TOPIC") or nt.get("topic")
     app = nt.get("appUrl", "")

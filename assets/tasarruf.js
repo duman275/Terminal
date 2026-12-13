@@ -49,8 +49,8 @@
   let btn = null, pop = null;
   const icon = () => SV.on ? "🍃" : SV.lv == null ? "📶" : SV.ch ? "⚡" : SV.lv <= 20 ? "🪫" : "🔋";
   function draw() {
-    if (!btn) return; const t = icon() + (SV.lv != null ? SV.lv : "");
-    if (btn.textContent !== t) btn.textContent = t;
+    if (!btn) return; const t = icon() + "|" + (SV.lv != null ? SV.lv : "");
+    if (btn.dataset.t !== t) { btn.dataset.t = t; btn.innerHTML = `<span class="svi">${icon()}</span>${SV.lv != null ? `<b>${SV.lv}</b>` : ""}`; }
     btn.title = (SV.on ? "Tasarruf açık (" + (WHY[SV.why] || "") + ")" : "Pil ve veri") + (SV.lv != null ? " · pil %" + SV.lv + (SV.ch ? " (şarjda)" : "") : "");
     btn.setAttribute("aria-label", btn.title); if (pop && !pop.hidden) fill();
   }

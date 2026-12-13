@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="472">
+<meta name="app-version" content="473">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -794,6 +794,12 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
   header .row .btn{width:38px;height:38px;padding:0}
   header #installBtn{width:auto!important;padding:0 10px!important;font-size:12.5px}
   header #ccy{width:auto;padding:7px 6px;font-size:13px;height:38px}
+  header>div:first-child{flex:0 0 auto}
+  header>.row{min-width:0;justify-content:flex-end}
+  #homeLink{white-space:nowrap}
+  header #svBtn,header #hvChip{width:38px!important;min-width:0!important;height:38px;padding:0!important;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05}
+  header #svBtn .svi,header #hvChip .hvci{font-size:14px;line-height:1}
+  header #svBtn b,header #hvChip b{font-size:10.5px;font-weight:700;margin:0!important}
   #sdBar{flex-wrap:nowrap!important;padding:6px 8px;margin-bottom:8px!important;font-size:13px}
   #sdBar a{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   #sdBar .pill{font-size:10.5px;padding:1px 5px}
@@ -901,8 +907,8 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 @media (prefers-reduced-motion:reduce){#cymus .cymeq i,#cymus .cymfab{animation:none!important}}
 @media (min-width:761px){#cymus{bottom:16px;left:auto;right:96px}}
 </style>
-<script src="assets/boot.js?v=472"></script>
-<script src="assets/tasarruf.js?v=472"></script>
+<script src="assets/boot.js?v=473"></script>
+<script src="assets/tasarruf.js?v=473"></script>
 </head>
 <body>
 <div class="wrap">
@@ -1594,47 +1600,47 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 </div>
 <div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
 <div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
-<script src="assets/core.js?v=472"></script>
-<script src="assets/translate.js?v=472"></script>
-<script src="assets/i18n.js?v=472"></script>
-<script src="assets/mode.js?v=472"></script>
-<script src="assets/ui.js?v=472"></script>
-<script src="assets/titlecase.js?v=472"></script>
-<script src="assets/coinicon.js?v=472"></script>
-<script src="assets/pfcharts.js?v=472"></script>
-<script src="assets/logic.js?v=472"></script>
-<script src="assets/views1.js?v=472"></script>
-<script src="assets/views2.js?v=472"></script>
-<script src="assets/live.js?v=472"></script>
-<script src="assets/flows.js?v=472"></script>
-<script src="assets/strategy.js?v=472"></script>
-<script src="assets/optlive.js?v=472"></script>
-<script src="assets/search.js?v=472"></script>
-<script src="assets/risex.js?v=472"></script>
-<script src="assets/aggtape.js?v=472"></script>
-<script src="assets/livemkt.js?v=472"></script>
-<script src="assets/livechart.js?v=472"></script>
-<script src="assets/social.js?v=472"></script>
-<script src="assets/agents.js?v=472"></script>
-<script src="assets/newsfeed.js?v=472"></script>
-<script src="assets/localagent.js?v=472"></script>
-<script src="assets/hltrade.js?v=472"></script>
-<script src="assets/hlaccount.js?v=472"></script>
-<script src="assets/hlhist.js?v=472"></script>
-<script src="assets/terminal.js?v=472"></script>
-<script src="assets/autobot.js?v=472"></script>
-<script src="assets/claudebot.js?v=472"></script>
-<script src="assets/quick.js?v=472"></script>
-<script src="assets/levels.js?v=472"></script>
-<script src="assets/asset.js?v=472"></script>
-<script src="assets/sondakika.js?v=472"></script>
-<script src="assets/bistlive.js?v=472"></script>
-<script src="assets/watch.js?v=472"></script>
-<script src="assets/ozel.js?v=472"></script>
-<script src="assets/livedata.js?v=472"></script>
-<script src="assets/ratios.js?v=472"></script>
-<script src="assets/app.js?v=472"></script>
-<script src="assets/backup.js?v=472"></script>
-<script src="assets/privload.js?v=472"></script>
+<script src="assets/core.js?v=473"></script>
+<script src="assets/translate.js?v=473"></script>
+<script src="assets/i18n.js?v=473"></script>
+<script src="assets/mode.js?v=473"></script>
+<script src="assets/ui.js?v=473"></script>
+<script src="assets/titlecase.js?v=473"></script>
+<script src="assets/coinicon.js?v=473"></script>
+<script src="assets/pfcharts.js?v=473"></script>
+<script src="assets/logic.js?v=473"></script>
+<script src="assets/views1.js?v=473"></script>
+<script src="assets/views2.js?v=473"></script>
+<script src="assets/live.js?v=473"></script>
+<script src="assets/flows.js?v=473"></script>
+<script src="assets/strategy.js?v=473"></script>
+<script src="assets/optlive.js?v=473"></script>
+<script src="assets/search.js?v=473"></script>
+<script src="assets/risex.js?v=473"></script>
+<script src="assets/aggtape.js?v=473"></script>
+<script src="assets/livemkt.js?v=473"></script>
+<script src="assets/livechart.js?v=473"></script>
+<script src="assets/social.js?v=473"></script>
+<script src="assets/agents.js?v=473"></script>
+<script src="assets/newsfeed.js?v=473"></script>
+<script src="assets/localagent.js?v=473"></script>
+<script src="assets/hltrade.js?v=473"></script>
+<script src="assets/hlaccount.js?v=473"></script>
+<script src="assets/hlhist.js?v=473"></script>
+<script src="assets/terminal.js?v=473"></script>
+<script src="assets/autobot.js?v=473"></script>
+<script src="assets/claudebot.js?v=473"></script>
+<script src="assets/quick.js?v=473"></script>
+<script src="assets/levels.js?v=473"></script>
+<script src="assets/asset.js?v=473"></script>
+<script src="assets/sondakika.js?v=473"></script>
+<script src="assets/bistlive.js?v=473"></script>
+<script src="assets/watch.js?v=473"></script>
+<script src="assets/ozel.js?v=473"></script>
+<script src="assets/livedata.js?v=473"></script>
+<script src="assets/ratios.js?v=473"></script>
+<script src="assets/app.js?v=473"></script>
+<script src="assets/backup.js?v=473"></script>
+<script src="assets/privload.js?v=473"></script>
 </body>
 </html>

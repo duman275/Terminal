@@ -86,7 +86,7 @@ V.portfoy = () => {
   const di = $("#dustIn"); if (di && document.activeElement !== di) di.value = PA.dustTh();
   const pnlU = h.unreal, pnlR = h.realized;
   $("#pfTotal").innerHTML = h.total ? `Toplam ${PA.money(h.total)} · Açık K/Z <span class="${PA.cls(pnlU)}">${PA.money(pnlU)}</span> · Gerçekleşen <span class="${PA.cls(pnlR)}">${PA.money(pnlR)}</span>` : "";
-  if (!h.rows.length) $("#pfTable").innerHTML = '<tr><td class="sub">Henüz varlık yok. Yukarıdan açılış bakiyesi veya alış işlemi ekle ya da Cüzdanlar sekmesinden adres bağla.</td></tr>';
+  if (!h.rows.length) $("#pfTable").innerHTML = '<tr><td class="sub">Henüz varlık yok. Aşağıdan bir işlem veya açılış bakiyesi ekle. Adres bağlamak için Cüzdanlar sekmesini aç.</td></tr>';
   else {
     const rows = h.rows.sort((a, b) => (b.value || 0) - (a.value || 0)); const th = PA.dustTh();
     /* cüzdandan gelen ve eşiğin altındaki bakiyeler tek özet satırında */

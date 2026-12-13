@@ -145,7 +145,7 @@ PA.assetView = (el, a) => {
 
 /* Uygulamanın her yerinden: data-asset="k|SEMBOL" olan öğeye dokununca canlı varlık penceresi */
 let cur = null;
-PA.openAsset = a => {
+PA.openAsset = a => { if (typeof a === "string") a = { k: "crypto", s: a }; if (!a?.s) return;   /* v507: düz coin adıyla da açılır */
   let m = $("#assetModal"); if (!m) { m = document.createElement("div"); m.className = "modal"; m.id = "assetModal"; m.hidden = true; m.innerHTML = '<div class="mbox"></div>'; document.body.appendChild(m); }
   cur?.close(); const box = m.querySelector(".mbox");
   box.innerHTML = `<div class="flex"><h2 style="margin:0">${esc(a.s)} <span class="sub">${{ us: "ABD / emtia", crypto: "Kripto", bist: "BIST" }[a.k] || ""}</span></h2><span class="row"><button class="btn" data-avs="${esc(a.s)}">Ayrıntılı analiz</button><button class="btn" id="avClose">Kapat</button></span></div><div id="avBody" class="mt"></div>`;

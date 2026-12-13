@@ -44,7 +44,7 @@ async function swReady() {
   return !!navigator.serviceWorker.controller;
 }
 /* Özel sürüm yalnızca doğrulanmış cihazda, sabit sürüm ve SHA-256 denetimiyle yüklenir. */
-const revision = "f40599f943ad0226883722447c1862b932bef021";
+const revision = "27bd44dee53b3ca15ea422be3911223b4c423814";
 const digests = {
   "assets/cyrabrief.js": "8vvhjaKo+XDMAcqX10Z1NVCH8jkcMyjfQwPis7ycAXE=",
   "assets/cyraela.js": "ZwrmhI+hd/Mb2C3Q5GV/9JW3IxpE+bUAx3CD7L5MLWU=",
@@ -53,7 +53,7 @@ const digests = {
   "assets/cyraradio.js": "cqzdMUVnja8LN0apdcBVWy73zH3+t8f+3Yg+7m+7+qU=",
   "assets/cyrasafe.js": "j1VMGzvCPKVU+Ck4vfqvn7pDb2r3oeQ5w8/Y8dMgVx0=",
   "assets/cyrascan.js": "BnNxLTKU/iybNHLgvK0z+tell/kcDx2+BAgbbtR3LDw=",
-  "assets/cyrateam.js": "thdKsoWY5WIlakJtqypa/OOKerBQUiPY9QC/m/7INl8=",
+  "assets/cyrateam.js": "n19KMmpTlrqNXnoCenw395BcCp76WByDGJDQaj30H8g=",
   "assets/cyraworld.js": "1tLgAq5Cr07/s1yeZv5jsmbFgya2TeIzx358aZl8g8g="
 };
 async function installPrivate(auth, files) {
@@ -92,7 +92,7 @@ async function loadRelease(){
     }
   } catch {}
   const box=document.createElement("details");box.className="card";
-  box.innerHTML='<summary>Özel güncelleme · v510</summary><p>Önceki sürüm etkin. Özel depo bağlantını ayarlayıp sayfayı yenile veya aşağıdaki dosyaları özel sürümden seç.</p><p class="sub"></p><input type="file" multiple accept=".js"><p role="status"></p>';
+  box.innerHTML='<summary>Özel güncelleme · v511</summary><p>Önceki sürüm etkin. Özel depo bağlantını ayarlayıp sayfayı yenile veya aşağıdaki dosyaları özel sürümden seç.</p><p class="sub"></p><input type="file" multiple accept=".js"><p role="status"></p>';
   box.querySelector(".sub").textContent=Object.keys(digests).join(", ");
   box.querySelector("input").onchange=async e=>{
     try{await installPrivate(null,Array.from(e.target.files));location.reload();}

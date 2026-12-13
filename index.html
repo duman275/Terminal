@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="514">
+<meta name="app-version" content="515">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -920,8 +920,8 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 @media (prefers-reduced-motion:reduce){#cymus .cymeq i,#cymus .cymfab{animation:none!important}}
 @media (min-width:761px){#cymus{bottom:16px;left:auto;right:96px}}
 </style>
-<script src="assets/boot.js?v=514"></script>
-<script src="assets/tasarruf.js?v=514"></script>
+<script src="assets/boot.js?v=515"></script>
+<script src="assets/tasarruf.js?v=515"></script>
 <style>html:not(.private-ready) :is([data-t="cyra"],[data-t="ela"],#cyraSet,#vegaSet,#elaSet,#t-cyra,#t-ela,#cyra,#team510){display:none!important}</style>
 <style>
 #sideFind{display:none}
@@ -1052,6 +1052,35 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
  .dataTools :is(select,input){font-size:16px}
  #dataIndex>summary span{font-size:12px}
 }
+</style>
+<style>
+/* Arka plan yalnızca sayfanın boş alanlarını boyar. */
+[data-scene="aurora"]{
+ --scene-image:radial-gradient(ellipse 85% 72% at 4% 0%,#2dd4bf 0%,transparent 76%),radial-gradient(ellipse 80% 78% at 99% 26%,#8b83fc,transparent 75%),radial-gradient(ellipse 95% 63% at 30% 103%,#38bdf8,transparent 80%)}
+[data-scene="sunset"]{
+ --scene-image:radial-gradient(ellipse 84% 65% at 10% 9%,#ffba5e,transparent 75%),radial-gradient(ellipse 100% 74% at 95% 34%,#fb7185,transparent 73%),linear-gradient(164deg,transparent 40%,#a78bfa)}
+[data-scene="tide"]{
+ --scene-image:repeating-radial-gradient(ellipse 125% 80% at 110% 115%,transparent 0 8%,#ffffff65 8.1% 8.45%,transparent 8.6% 10%),linear-gradient(140deg,#60a5fa,transparent 48%,#14b8a6)}
+[data-scene="sage"]{
+ --scene-image:radial-gradient(ellipse 105% 98% at 105% -5%,#84b995 0 49%,transparent 49.3%),radial-gradient(ellipse 110% 88% at -8% 96%,#549c88 0 53%,transparent 53.3%),linear-gradient(40deg,#c1ce93,transparent)}
+[data-scene="grid"]{
+ --scene-image:linear-gradient(to right,var(--ink) 1px,transparent 1px),linear-gradient(to bottom,var(--ink) 1px,transparent 1px),radial-gradient(ellipse at 0 0,var(--accent),transparent 80%);
+ --scene-size:26px 26px,26px 26px,100% 100%}
+:root[data-scene] body{background-image:none;isolation:isolate}
+:root[data-scene] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--scene-image);background-size:var(--scene-size,100% 100%);opacity:var(--scene-strength,.16)}
+:root[data-scene="grid"] body::before{opacity:calc(var(--scene-strength,.16) * .32)}
+#sceneChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:9px}
+#sceneChoices button{display:flex;flex-direction:column;gap:6px;min-width:0;align-items:stretch;border:1px solid var(--line);border-radius:13px;padding:5px 5px 8px;cursor:pointer;font:600 13px/1.4 var(--font);background:var(--panel);color:var(--ink)}
+#sceneChoices button:not([data-scene]){--scene-image:none}
+#sceneChoices button::before{content:"";height:58px;background-color:var(--bg);background-image:var(--scene-image,none);background-size:var(--scene-size,100% 100%);border-radius:9px;opacity:.67}
+#sceneChoices button[data-scene="grid"]::before{background-size:12px 12px,12px 12px,100% 100%;opacity:.24}
+#sceneChoices button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#sceneChoices button[aria-pressed=true] span::before{content:"✓ ";color:var(--accent)}
+#sceneLevel:not([hidden]){display:flex;align-items:center;gap:12px;margin:10px 0}
+#sceneLevel input{min-width:0;flex:1;min-height:44px;padding:0;accent-color:var(--accent)}
+#sceneLevel output{min-width:4ch;text-align:right}
+@media(max-width:760px){#sceneChoices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print,(forced-colors:active){:root[data-scene] body::before{display:none}}
 </style>
 </head>
 <body>
@@ -1687,6 +1716,10 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
         <div id="vegaBox"></div>
       </div></details>
       <details class="card setsec"><summary><span class="si sil" style="--c:#6366f1"><img id="setLogo" src="icons/cyb.png" alt="Cybernetic"></span><span class="st"><b>Görünüm</b><span class="sub">Sade/Pro, sekmeler, tema, simge · <span id="thNow"></span></span></span></summary><div class="sb">
+        <h3>Arka plan</h3>
+        <div id="sceneChoices" role="group" aria-label="Arka plan"></div>
+        <label id="sceneLevel" hidden>Yoğunluk <input type="range" id="sceneRange" min="5" max="30" step="1" aria-label="Arka plan yoğunluğu"><output id="scenePercent" for="sceneRange"></output></label>
+        <p class="sub">Seçim hemen uygulanır. Varsayılan, tema renginin kendi arka planına döner.</p>
         <div id="modeBox"></div>
         <h3 class="mt">Tema rengi</h3>
         <div class="swatches" id="accents"></div>
@@ -1768,47 +1801,47 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 </div>
 <div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
 <div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
-<script src="assets/core.js?v=514"></script>
-<script src="assets/translate.js?v=514"></script>
-<script src="assets/i18n.js?v=514"></script>
-<script src="assets/mode.js?v=514"></script>
-<script src="assets/ui.js?v=514"></script>
-<script src="assets/titlecase.js?v=514"></script>
-<script src="assets/coinicon.js?v=514"></script>
-<script src="assets/pfcharts.js?v=514"></script>
-<script src="assets/logic.js?v=514"></script>
-<script src="assets/views1.js?v=514"></script>
-<script src="assets/views2.js?v=514"></script>
-<script src="assets/live.js?v=514"></script>
-<script src="assets/flows.js?v=514"></script>
-<script src="assets/strategy.js?v=514"></script>
-<script src="assets/optlive.js?v=514"></script>
-<script src="assets/search.js?v=514"></script>
-<script src="assets/risex.js?v=514"></script>
-<script src="assets/aggtape.js?v=514"></script>
-<script src="assets/livemkt.js?v=514"></script>
-<script src="assets/livechart.js?v=514"></script>
-<script src="assets/social.js?v=514"></script>
-<script src="assets/agents.js?v=514"></script>
-<script src="assets/newsfeed.js?v=514"></script>
-<script src="assets/localagent.js?v=514"></script>
-<script src="assets/hltrade.js?v=514"></script>
-<script src="assets/hlaccount.js?v=514"></script>
-<script src="assets/hlhist.js?v=514"></script>
-<script src="assets/terminal.js?v=514"></script>
-<script src="assets/autobot.js?v=514"></script>
-<script src="assets/claudebot.js?v=514"></script>
-<script src="assets/quick.js?v=514"></script>
-<script src="assets/levels.js?v=514"></script>
-<script src="assets/asset.js?v=514"></script>
-<script src="assets/sondakika.js?v=514"></script>
-<script src="assets/bistlive.js?v=514"></script>
-<script src="assets/watch.js?v=514"></script>
-<script src="assets/ozel.js?v=514"></script>
-<script src="assets/livedata.js?v=514"></script>
-<script src="assets/ratios.js?v=514"></script>
-<script src="assets/app.js?v=514"></script>
-<script src="assets/backup.js?v=514"></script>
-<script src="assets/privload.js?v=514"></script>
+<script src="assets/core.js?v=515"></script>
+<script src="assets/translate.js?v=515"></script>
+<script src="assets/i18n.js?v=515"></script>
+<script src="assets/mode.js?v=515"></script>
+<script src="assets/ui.js?v=515"></script>
+<script src="assets/titlecase.js?v=515"></script>
+<script src="assets/coinicon.js?v=515"></script>
+<script src="assets/pfcharts.js?v=515"></script>
+<script src="assets/logic.js?v=515"></script>
+<script src="assets/views1.js?v=515"></script>
+<script src="assets/views2.js?v=515"></script>
+<script src="assets/live.js?v=515"></script>
+<script src="assets/flows.js?v=515"></script>
+<script src="assets/strategy.js?v=515"></script>
+<script src="assets/optlive.js?v=515"></script>
+<script src="assets/search.js?v=515"></script>
+<script src="assets/risex.js?v=515"></script>
+<script src="assets/aggtape.js?v=515"></script>
+<script src="assets/livemkt.js?v=515"></script>
+<script src="assets/livechart.js?v=515"></script>
+<script src="assets/social.js?v=515"></script>
+<script src="assets/agents.js?v=515"></script>
+<script src="assets/newsfeed.js?v=515"></script>
+<script src="assets/localagent.js?v=515"></script>
+<script src="assets/hltrade.js?v=515"></script>
+<script src="assets/hlaccount.js?v=515"></script>
+<script src="assets/hlhist.js?v=515"></script>
+<script src="assets/terminal.js?v=515"></script>
+<script src="assets/autobot.js?v=515"></script>
+<script src="assets/claudebot.js?v=515"></script>
+<script src="assets/quick.js?v=515"></script>
+<script src="assets/levels.js?v=515"></script>
+<script src="assets/asset.js?v=515"></script>
+<script src="assets/sondakika.js?v=515"></script>
+<script src="assets/bistlive.js?v=515"></script>
+<script src="assets/watch.js?v=515"></script>
+<script src="assets/ozel.js?v=515"></script>
+<script src="assets/livedata.js?v=515"></script>
+<script src="assets/ratios.js?v=515"></script>
+<script src="assets/app.js?v=515"></script>
+<script src="assets/backup.js?v=515"></script>
+<script src="assets/privload.js?v=515"></script>
 </body>
 </html>

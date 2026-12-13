@@ -50,7 +50,33 @@ function go(t, push = true) {
   render();
 }
 const ACCENTS = [["", "Turkuaz", "#14b8a6"], ["mor", "Mor", "#8b5cf6"], ["civit", "Çivit mavisi", "#4f46e5"], ["mavi", "Mavi (Variational)", "#3d7bff"], ["turuncu", "Turuncu", "#f97316"], ["yesil", "Yeşil", "#22c55e"], ["siyah", "Siyah", "#000"], ["beyaz", "Beyaz", "#fff"], ["fume", "Füme", "#4b5058"], ["gece", "Gece baskısı", "#2dd4bf"], ["kagit", "Kâğıt (göz dostu)", "#e9dcc0"], ["adacayi", "Adaçayı (göz dostu)", "#a9c2a4"], ["los", "Loş (göz dostu)", "#3a4049"], ["gecemavi", "Gece mavisi (göz dostu)", "#2f3d57"]];
-const applyTheme = () => { const r = document.documentElement; if (S.settings.theme) r.dataset.theme = S.settings.theme; else delete r.dataset.theme;
+const backgrounds = [
+  ["","Varsayılan"],["aurora","Kuzey ışıkları"],["tide","Okyanus"],
+  ["sunset","Gün batımı"],["sage","Adaçayı"],["grid","Izgara"]
+];
+const sceneChoices=$("#sceneChoices"),sceneRange=$("#sceneRange");
+function paintScene(){
+  const root=document.documentElement;
+  const name=backgrounds.find(([id])=>id===S.settings.background)?.[0]||"";
+  const strength=Number.isFinite(S.settings.backgroundStrength)?Math.max(5,Math.min(30,S.settings.backgroundStrength)):16;
+  if(name)root.dataset.scene=name;else delete root.dataset.scene;
+  root.style.setProperty("--scene-strength",String(strength/100));
+  sceneRange.value=String(strength);
+  $("#scenePercent").textContent="%"+strength;
+  $("#sceneLevel").hidden=!name;
+  for(const b of sceneChoices.children)b.setAttribute("aria-pressed",String((b.dataset.scene||"")===name));
+}
+for(const [id,title] of backgrounds){
+  const b=document.createElement("button"),label=document.createElement("span");
+  b.type="button";if(id)b.dataset.scene=id;
+  label.textContent=title;b.append(label);
+  b.onclick=()=>{S.settings.background=id;paintScene();save();};
+  sceneChoices.append(b);
+}
+sceneRange.oninput=()=>{S.settings.backgroundStrength=Number(sceneRange.value);paintScene();};
+sceneRange.onchange=()=>save();
+
+const applyTheme = () => { paintScene(); const r = document.documentElement; if (S.settings.theme) r.dataset.theme = S.settings.theme; else delete r.dataset.theme;
   if (S.settings.accent) r.dataset.accent = S.settings.accent; else delete r.dataset.accent;
   const tc = { mavi: "#070b16", gece: "#081214", kagit: "#f3ecdc", adacayi: "#e6ece4", los: "#1d2126", gecemavi: "#18202e", siyah: "#000000", beyaz: "#ffffff", fume: "#24272c", mor: "#6d28d9", civit: "#3730a3", turuncu: "#c2410c", yesil: "#15803d" }[S.settings.accent] || "#0f766e";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tc);

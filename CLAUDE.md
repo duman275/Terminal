@@ -1,4 +1,4 @@
-# Quantico: çalışma kuralları
+# Cybernetic: çalışma kuralları
 
 ## Kalıcı kural: GitHub ihlali yok (kullanıcının kesin isteği, her işte geçerli; tekrar söylemesine gerek yok)
 - GitHub Kabul Edilebilir Kullanım Politikası ve Hizmet Şartları her değişiklikte uygulanır: Actions'ı sunucu gibi kullanma (döngü, kendini tetikleme, saatte birden sık zamanlama yok), zorla push ve geçmiş yeniden yazma yok, spam/toplu otomatik işlem yok, telifli içerik (müzik, video, kitap, lisanssız kod) depoya konmaz, kişisel veri ve gizli anahtar depoya açık metin yazılmaz, büyük ikili dosya (>10 MB) ve depo şişirme yok, kripto madenciliği yok.
@@ -54,7 +54,7 @@ Eski depo 2026-11'de GitHub tarafından "Repository access blocked" ile kapatıl
 - **Gizlilik özeti:** Yukarıdaki "Gizlilik" kuralları; yeni kurulum boş başlar, özel sekmeler (SPX6900, Variational, Metric, Airdroplar) yalnızca sahibin cihazında görünür.
 
 ## Özellik envanteri (ne nerede; ayrıntı için kodda ara)
-- **Sekmeler (21):** Panel, Canlı Akış, Portföy, Cüzdanlar (Hyperliquid terminali), Otomatik Bot (`#t-bot`, `autobot.js`), Haberler & Analistler, Hyperliquid, Variational*, Metric*, SPX6900*, Zincir Üstü, Likidasyonlar, ETF & Transferler, Döngü & Opsiyonlar, Perp DEX & CEX, Airdroplar*, Hisseler & Korelasyon, Duygu & Balinalar, Ajanlar, Öneriler, Ayarlar. (*yalnızca sahibin cihazında: `settings.owner` ya da özel anahtar; yeni kurulumda gizli.) Sade modda 7 ana sekme (Otomatik Bot dahil) + "Daha fazla".
+- **Sekmeler (30 tanım, aşağıda eski özet):** Panel, Canlı Akış, Portföy, Cüzdanlar (Hyperliquid terminali), Otomatik Bot (`#t-bot`, `autobot.js`), Haberler & Analistler, Hyperliquid, Variational*, Metric*, SPX6900*, Zincir Üstü, Likidasyonlar, ETF & Transferler, Döngü & Opsiyonlar, Perp DEX & CEX, Airdroplar*, Hisseler & Korelasyon, Duygu & Balinalar, Ajanlar, Öneriler, Ayarlar. (*yalnızca sahibin cihazında: `settings.owner` ya da özel anahtar; yeni kurulumda gizli.) Sade modda 7 ana sekme (Otomatik Bot dahil) + "Daha fazla".
 - **Varlık görünümü (`asset.js`):** bir coine dokununca; grafik (açılışta 4 sa, zoom, fiyat ekseni sürükleme ↕−/↕+, ⟲), seviye planı (`levels.js`), trend çizgileri kartı (uzun/kısa vade, yalnızca 4 sa/1 g/1 h), işlem kartı (`terminal.js`: emir defteri, piyasa/limit, kaldıraç, TP/SL limit, Oto TP/SL "Plana göre"/"Sabit %", R:R önizleme, pozisyonda canlı "şimdi" fiyatı). Geniş ekranda (kap genişliği ≥700 px) solda grafik+işlem, sağda yapışkan trend+plan.
 - **Portföy:** performans eğrisi (1 sa…tümü), tek donut (tür/ürün), küçük bakiye özeti, coin simgeleri (`coinicon.js`), Özet/Ayrıntılı.
 - **Canlı Akış:** kayan fiyat şeridi, büyük işlem akışı (`aggtape.js`, varsayılan BTC 5 dk, ≥25.000 $), en hacimli sıralama.
@@ -533,3 +533,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v462:** Cyra'nın derin hikâyesi (gizli modül `cyrahikaye`, `privload.js` LIST'e eklendi): bölümler yerel yanıt, bilgi defterine kayıt ve kişilik özü; önceliği önce kullanıcı, sonra kendisi (ayrıntı gizli depoda `SURUMLER.md`).
 
 **v463:** Cyra kendi gelişimi, uzmanlığı (matematik, finans mühendisliği), entelektüel merakı ve ekonomi için sırayla web'den öğrenir (günde en çok 3); uzman ve entelektüel kişilik (ayrıntı gizli depoda `SURUMLER.md`).
+
+**v510:** Sahip görünümü doğrulanmış anahtar gerektirir. Şifreli tam yedek yalnızca özel depoya kaydedilir. Açık depoya yedek koyma. Eski v229–230 yönergeleri geçersizdir. Sürüm ve servis çalışanı birlikte güncellenir.

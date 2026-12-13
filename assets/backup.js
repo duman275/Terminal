@@ -6,7 +6,7 @@
 "use strict";
 (() => {
 const { $ } = PA;
-const SECRET = new Set(["pa-hl-agent", "portfoy-asistani-apikey", "pa-var-api", "pa-mt-bnbrpc", "pa-rh-rpc", "pa-eleven", "pa-spotify", "pa-cyra-gh"]);
+const SECRET = new Set(["pa-hl-agent", "portfoy-asistani-apikey", "pa-var-api", "pa-mt-bnbrpc", "pa-rh-rpc", "pa-eleven", "pa-spotify", "pa-cyra-gh", "pa-ozel-key"]);
 const CACHE = /^(pa-coinimg|pa-tr$|pa-logo-miss|pa-i18n|pa-mt-hist|pa-rialto-lb|pa-transfers|pa-sd-seen|portfoy-asistani-live|portfoy-asistani-primed|portfoy-asistani-v1$)/;
 const te = new TextEncoder(), td = new TextDecoder();
 const b64 = u => { const a = new Uint8Array(u); let s = ""; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); };
@@ -46,7 +46,7 @@ async function decrypt(f, pw) {
 }
 async function restore(d) {
   if (!d?.ls?.["portfoy-asistani-v2"]) throw new Error("yedekte ana veri yok");
-  for (const [k, v] of Object.entries(d.ls)) if (!SECRET.has(k) && typeof v === "string") localStorage.setItem(k, v);
+  for (const [k, v] of Object.entries(d.ls)) if (/^(pa-|portfoy-asistani)/.test(k) && !SECRET.has(k) && typeof v === "string") localStorage.setItem(k, v);
   let dn = 0; try { dn = await DEEP.load(d.deep); } catch { }
   PA.toast?.("Yedek geri yüklendi" + (dn ? ` (derin hafıza ${dn} kayıt)` : "") + ", uygulama yenileniyor…"); setTimeout(() => location.reload(), 900);
 }
@@ -60,19 +60,25 @@ async function fromFile(file) {
   if (f.cyb) { const pw = askPw("Yedeğin parolası:"); if (pw == null) return; await restore(await decrypt(f, pw)); }
   else throw new Error("şifreli Cybernetic yedeği değil (eski JSON için 'İçe aktar'ı kullan)");
 }
+async function privateRepo() {
+  const api = PA.cyraSafe;
+  if (!PA.isOwner() || !api?.hasRepo()) throw Error("Önce sahip anahtarı ve özel depo bağlantısı gerekli.");
+  await api.checkPrivate();
+  return api;
+}
 async function fromRepo() {
-  const base = PA.GH_REPO ? `https://raw.githubusercontent.com/${PA.GH_REPO}/main/` : "";
-  let f = null; for (const u of [base && base + "yedek/yedek.json", "yedek/yedek.json"].filter(Boolean)) { try { const r = await fetch(u + "?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { f = await r.json(); break; } } catch { } }
+  const api = await privateRepo();
+  const f = JSON.parse(await (await api.ghRaw("yedek/yedek.json")).text());
   if (!f?.cyb) throw new Error("depoda yedek bulunamadı (yedek/yedek.json)");
   const pw = askPw(`Depodaki yedek (${f.t || "?"}) bulundu. Parolası:`); if (pw == null) return; await restore(await decrypt(f, pw));
 }
 function mount() {
   const host = $("#expOut"); if (!host || $("#bkBox")) return;
   host.insertAdjacentHTML("afterend", `<div id="bkBox" class="mt"><h3>Şifreli tam yedek</h3>
-    <p class="sub">Portföy, cüzdanlar, airdroplar, bot ayarları, Metric/Rialto kayıtları, Cyra ve Vega’nın derin hafızası ve diğer ayarlar tek dosyada (sıkıştırılmış), senin parolanla şifreli. Parola olmadan kimse okuyamaz; bu yüzden depoya (<code>yedek/yedek.json</code>) konabilir. İşlem anahtarı, Claude/Variational API anahtarları ve kendi RPC adreslerin yedeğe <b>girmez</b>; yeniden kurulumdan sonra bunları yeniden gir.</p>
+    <p class="sub">Portföy, cüzdanlar, airdroplar, bot ayarları, Metric/Rialto kayıtları, yerel hafıza kayıtları ve diğer ayarlar tek dosyada (sıkıştırılmış), senin parolanla şifreli. Parola olmadan kimse okuyamaz; yalnızca doğrulanmış özel depoya (<code>yedek/yedek.json</code>) konabilir. İşlem anahtarı, Claude/Variational API anahtarları ve kendi RPC adreslerin yedeğe <b>girmez</b>; yeniden kurulumdan sonra bunları yeniden gir.</p>
     <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn" id="bkSave">Şifreli yedek indir</button>
       <label class="btn" style="margin:0;cursor:pointer">Yedek dosyasından geri yükle<input type="file" id="bkFile" accept="application/json" hidden></label>
-      <button class="btn" id="bkRepo">Depodaki yedekten geri yükle</button></div>
+      <button class="btn" id="bkRepo">Özel depodan geri yükle</button></div>
     <p class="sub" id="bkMsg"></p></div>`);
   const msg = t => { const m = $("#bkMsg"); if (m) m.textContent = t; };
   let last = null;
@@ -81,7 +87,7 @@ function mount() {
     msg("Şifreleniyor…");
     try { const f = await encrypt(pw); last = JSON.stringify(f); showOut(); }
     catch (e) { msg("Yedek alınamadı: " + (e && e.message || e)); } };
-  const repo = PA.GH_REPO || "duman275/Terminal";
+
   function showOut() {
     const url = URL.createObjectURL(new Blob([last], { type: "application/json" }));
     const box = $("#bkOut") || (() => { $("#bkBox").insertAdjacentHTML("beforeend", '<div id="bkOut" class="mt"></div>'); return $("#bkOut"); })();
@@ -89,15 +95,27 @@ function mount() {
       <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn" id="bkShare">Paylaş / Dosyalara kaydet</button>
       <a class="btn" id="bkDl" href="${url}" download="yedek.json">İndir</a>
       <button class="btn" id="bkCopy">Metni kopyala</button>
-      <a class="btn" href="https://github.com/${repo}/new/main?filename=yedek/yedek.json" target="_blank" rel="noopener">Depoya yapıştır (GitHub)</a></div>
-      <p class="sub">Depoya kaydetmek için: "Metni kopyala" → "Depoya yapıştır" → açılan sayfada metni kutuya yapıştır → "Commit changes". Dosya adı yedek/yedek.json olmalı (zaten yazılı gelir). Varsa önce eski yedek/yedek.json'ı sil ya da düzenle.</p>
+      <button class="btn" id="bkPrivate">Özel depoya kaydet</button></div>
+      <p class="sub">Özel depo için önce sahip anahtarını ve özel depo bağlantısını kur. Anahtar yedeklenmez.</p>
       <textarea id="bkTxt" readonly style="width:100%;min-height:70px;font-family:var(--mono);font-size:11px"></textarea>`;
+    $("#bkPrivate").onclick = async e => {
+      const btn = e.currentTarget; btn.disabled = true;
+      try {
+        const api = await privateRepo();
+        const path = "yedek/yedek.json";
+        if (!confirm(api.repo() + " özel deposunda şifreli tam yedeği güncelle?")) return;
+        const data = b64(new TextEncoder().encode(last));
+        await api.ghPut(path, data, "Şifreli tam yedeği güncelle");
+        if ((await (await api.ghRaw(path)).text()) !== last) throw Error("Doğrulama başarısız");
+        msg("Özel depoya kaydedildi ve doğrulandı.");
+      } catch (err) { msg(err.message); } finally { btn.disabled = false; }
+    };
     $("#bkTxt").value = last.length > 200000 ? last.slice(0, 2000) + " … (tamamı için 'Metni kopyala')" : last;
     msg("");
     $("#bkShare").onclick = async () => { try { const file = new File([last], "yedek.json", { type: "application/json" });
         if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: "Cybernetic yedek" });
         else { $("#bkDl").click(); } } catch (e) { if (e.name !== "AbortError") msg("Paylaşılamadı: " + e.message + " — 'İndir' ya da 'Metni kopyala'yı dene."); } };
-    $("#bkCopy").onclick = async () => { try { await navigator.clipboard.writeText(last); msg("Kopyalandı. Şimdi 'Depoya yapıştır'a bas."); }
+    $("#bkCopy").onclick = async () => { try { await navigator.clipboard.writeText(last); msg("Şifreli metin kopyalandı. Özel tut."); }
       catch { const t = $("#bkTxt"); t.value = last; t.focus(); t.select(); try { document.execCommand("copy"); msg("Kopyalandı."); } catch { msg("Kopyalanamadı; kutudaki metni elle seç."); } } };
   }
   $("#bkFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { await fromFile(f); } catch (er) { msg("Geri yüklenemedi: " + (er.name === "OperationError" ? "parola yanlış" : er.message)); } };

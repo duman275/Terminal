@@ -1,31 +1,40 @@
 /* Quantico service worker: uygulama kabuğunu önbelleğe alır (çevrimdışı açılış),
    günlük veriyi önce ağdan dener, dış API'lere dokunmaz. */
-const VERSION = "pa-v509";
+const VERSION = "pa-v510";
 const SHELL = ["./", "index.html", "version.json", "manifest.webmanifest", "assets/boot.js", "assets/tasarruf.js", "assets/core.js", "assets/translate.js", "assets/i18n.js", "assets/mode.js", "assets/ui.js", "assets/titlecase.js", "assets/coinicon.js", "assets/pfcharts.js", "assets/logic.js", "assets/views1.js", "assets/views2.js", "assets/live.js", "assets/flows.js", "assets/strategy.js", "assets/optlive.js", "assets/search.js", "assets/efe.js", "assets/ratios.js", "assets/compare.js", "assets/sectors.js", "assets/altin.js", "assets/cexflow.js", "assets/gncq.js", "icons/brand/borsa.svg", "assets/livedata.js", "assets/watch.js", "icons/brand/metric.svg", "icons/brand/risex.svg", "icons/brand/wc.svg", "assets/wc.js", "assets/risex.js", "assets/chains.js", "assets/pro.js", "assets/realized.js", "assets/liqmap.js", "assets/aggtape.js", "assets/transfers.js", "assets/metric.js", "assets/livechart.js", "assets/optdeep.js", "assets/deeponchain.js", "assets/deepwhales.js", "assets/deepderivs.js", "assets/livederivs.js", "assets/livemkt.js", "assets/hype.js", "assets/var.js", "assets/rialto.js", "assets/radar.js", "assets/perpecon.js", "assets/lighter.js", "assets/spx.js", "assets/newsfeed.js", "assets/localagent.js", "assets/spx2.js", "assets/spx3.js", "assets/spx4.js", "assets/social.js", "assets/agents.js", "assets/vendor/anthropic-sdk-1.6.0.mjs", "assets/hltrade.js", "assets/hlaccount.js", "assets/hlhist.js", "assets/terminal.js", "assets/autobot.js", "assets/claudebot.js", "assets/quick.js", "assets/levels.js", "assets/asset.js", "assets/sondakika.js", "assets/bistlive.js", "assets/ozel.js", "assets/app.js", "assets/backup.js", "assets/privload.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png", "icons/cyb.png", "icons/cyb-tq.png", "icons/cyb-bz.png", "icons/cyb-mor.png", "icons/cyb-md.png", "icons/cyb-zm.png", "icons/cyb-apple.png", "manifest-cyb.webmanifest", "icons/q-turkuaz.svg", "icons/q-turkuaz-sade.svg", "icons/q-indigo.svg", "icons/q-indigo-sade.svg", "icons/q-eski.png", "manifest-q-indigo.webmanifest", "manifest-q-indigo-sade.webmanifest", "manifest-q-turkuaz.webmanifest", "manifest-q-turkuaz-sade.webmanifest", "manifest-q-eski.webmanifest"];
 /* v444: Cyra/Vega dosyaları açık depoda yalnızca şifreli (assets/priv/*.bin). İçerik anahtarı yalnızca özel anahtarın bulunduğu
    cihazda IndexedDB'de (privload.js koyar, dışa çıkarılamaz). Anahtar yoksa 404 (yeni kurulum bu dosyaları hiç istemez). */
 const PRIV = /\/(assets\/(?:cyra\w*|vegaagent)\.js|icons\/brand\/(?:cyra[^/]*|vega[^/]*|cyra\/[^/]+))$/;
 const pIdb = () => new Promise((res, rej) => { const r = indexedDB.open("pa-priv", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-const pKey = async () => { const d = await pIdb(); return new Promise(res => { const q = d.transaction("kv").objectStore("kv").get("k"); q.onsuccess = () => res(q.result?.key || null); q.onerror = () => res(null); }); };
+const pRead = async name => { const d = await pIdb(); return new Promise(res => { const q = d.transaction("kv").objectStore("kv").get(name); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); };
+const pKey = async () => (await pRead("k"))?.key;
 const pType = p => /\.js$/.test(p) ? "text/javascript; charset=utf-8" : /\.png$/.test(p) ? "image/png" : /\.svg$/.test(p) ? "image/svg+xml" : "image/jpeg";
 async function priv(req, url, rel) {
   try {
     const key = await pKey(); if (!key) throw 0;
+    let buf;
+    if(url.searchParams.has("release")){
+      const pack=await pRead("private-release");
+      if(!pack || pack.revision!==url.searchParams.get("release") || pack.tag!==(await pRead("k"))?.tag) throw 0;
+      buf=pack.parts[rel];
+    } else {
     const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("cyrapriv|" + rel)))].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
     const bu = new URL("assets/priv/" + h + ".bin" + url.search, self.registration.scope).href;
     const c = await caches.open(VERSION);
     let r = url.search ? await c.match(bu) : null;
     if (!r) { try { r = await fetch(bu, { cache: "no-cache" }); if (r.ok) await c.put(bu, r.clone()); else r = null; } catch { r = null; } if (!r) r = await c.match(bu, { ignoreSearch: true }); }
     if (!r) throw 0;
-    const buf = new Uint8Array(await r.arrayBuffer());
+    buf = new Uint8Array(await r.arrayBuffer());
+    }
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12), additionalData: new TextEncoder().encode(rel) }, key, buf.slice(12));
     const body = await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).blob();
     return new Response(body, { headers: { "Content-Type": pType(rel), "Cache-Control": "no-store" } });
-  } catch { return fetch(req).catch(() => new Response("", { status: 404 })); }
+  } catch { return new Response("", { status: 404, headers: {"Cache-Control":"no-store"} }); }
 }
 
 /* v468: Cyra'nın seçicisine kullanıcının eklediği fotoğraflar: yalnızca bu cihazdaki IndexedDB'den (pa-cyra-img, "av-<k>"), sabit __cyx/<k>.jpg adresiyle; yoksa varsayılan görsel */
 async function cyx(id) {
+  if (!await pKey()) return new Response("", {status:404});
   try { const d = await new Promise((res, rej) => { const r = indexedDB.open("pa-cyra-img", 1); r.onupgradeneeded = () => r.result.createObjectStore("i"); r.onerror = () => rej(r.error);
       r.onsuccess = () => { try { const q = r.result.transaction("i").objectStore("i").get("av-" + id); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch { res(null); } }; });
     const m = /^data:(image\/[a-z]+);base64,(.+)$/.exec(d || ""); if (!m) throw 0;

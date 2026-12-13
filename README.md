@@ -1,6 +1,9 @@
-# Quantico
+# Cybernetic
 
 Kripto, ABD ve BIST portföyü için karar destek paneli. Makro ve mikro analist çerçevelerini, zincir üstü verileri, opsiyon piyasasını, perp DEX/CEX verilerini ve airdrop değerlemesini tek ekranda birleştirir. Kurulum gerekmez; statik bir web sayfasıdır.
+
+## v510
+Terminal ana uygulamadır. 30 sekme tanımı vardır. Erişim ve görünüm ayarları görünen sekmeleri belirler. Yeni cihaz boş portföyle başlar. Tam yedek dosyasını özel tutun. Depodan geri yükleme doğrulanmış özel bağlantı ve yedek parolası gerektirir.
 
 ## Sekmeler
 

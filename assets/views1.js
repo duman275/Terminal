@@ -81,14 +81,153 @@ V.panel = () => {
 };
 
 /* ================= PORTFÖY ================= */
-V.portfoy = () => {
+/* In-memory filters leave source rows, cost calculations and saved preferences untouched. */
+const normalizeData = x => String(x??"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").trim();
+const wordsMatch = (text,q) => {
+  const value=normalizeData(text);
+  return normalizeData(q).split(/\s+/).every(word=>value.includes(word));
+};
+const dataSections=[
+  ["Piyasa ve fiyatlar",["canli","kars","sektor","altin","hisse"]],
+  ["Portföy ve hesaplar",["portfoy","cuzdan"]],
+  ["Zincir üstü ve para akışı",["zincir","gn","borsa","transfer"]],
+  ["Türevler ve risk",["likid","opsiyon","perp"]],
+  ["Haberler ve görüşler",["haber","duygu","ajan","oneri","wc"]],
+  ["Projeler ve airdroplar",["airdrop","hype","var","lighter","metric","spx"]]
+];
+function initDataIndex(){
+  const index=$("#dataIndex"),q=$("#dataQuery"),group=$("#dataGroup"),result=$("#dataResults");
+  if(!index)return;
+  const catalog=[];
+  for(const [title,ids] of dataSections){
+    for(const id of ids){
+      const tab=document.querySelector('#tabs button[data-t="'+id+'"]'),section=document.getElementById("t-"+id);
+      if(!tab||!section)continue;
+      const name=tab.textContent.trim(),seen=new Set();
+      const items=[];
+      for(const h of section.querySelectorAll("h2")){
+        if(h.closest("[hidden]:not(section),details,dialog,.modal"))continue;
+        const copy=h.cloneNode(true);copy.querySelectorAll("button,select,input,.sub,.pill,.row").forEach(x=>x.remove());
+        const title=copy.textContent.replace(/\s+/g," ").trim();
+        if(title&&title!==name&&!seen.has(title)){items.push({title,h});seen.add(title);}
+      }
+      catalog.push({id,name,items,title});
+    }
+  }
+  function show(){
+    const permitted=catalog.filter(t=>!PA.tabHidden?.(t.id));
+    const active=group.value;
+    group.replaceChildren(new Option("Tüm kategoriler",""));
+    for(const [name] of dataSections)if(permitted.some(t=>t.title===name))group.add(new Option(name,name));
+    group.value=Array.from(group.options).some(o=>o.value===active)?active:"";
+    render();
+  }
+  function render(){
+    result.replaceChildren();
+    let count=0;
+    for(const [category] of dataSections){
+      if(group.value&&group.value!==category)continue;
+      const block=document.createElement("div");
+      const title=document.createElement("h3");title.textContent=category;block.append(title);
+      for(const t of catalog){
+        if(t.title!==category||PA.tabHidden?.(t.id))continue;
+        const prefix=category+" "+t.name;
+        const hits=t.items.filter(x=>wordsMatch(prefix+" "+x.title,q.value));
+        if(!hits.length&&!wordsMatch(prefix,q.value))continue;
+        const add=(parent,label,h)=>{
+          const btn=document.createElement("button");btn.type="button";btn.textContent=label;
+          btn.onclick=()=>{
+            if(PA.tabHidden?.(t.id))return show();
+            PA.go(t.id);
+            requestAnimationFrame(()=>{
+              if(PA.curTab()!==t.id)return;
+              const target=h?.isConnected&&h.getClientRects().length?h:document.getElementById("t-"+t.id);
+              target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:"start"});
+            });
+          };
+          parent.append(btn);
+        };
+        if(!hits.length)add(block,t.name);
+        else{
+          const details=document.createElement("details"),summary=document.createElement("summary");
+          summary.textContent=t.name+" · "+hits.length;details.append(summary);
+          details.open=!!q.value.trim();
+          add(details,t.name+" sekmesini aç");
+          for(const x of hits)add(details,x.title,x.h);
+          block.append(details);
+        }
+        count++;
+      }
+      if(block.children.length>1)result.append(block);
+    }
+    $("#dataStatus").textContent=count?count+" sekme":"Eşleşme yok. Başka bir başlık dene veya filtreleri temizle.";
+  }
+  index.addEventListener("toggle",()=>{if(index.open)show();});
+  q.oninput=render;group.onchange=render;
+  $("#dataClear").onclick=()=>{q.value="";group.value="";show();q.focus();};
+  new MutationObserver(()=>{if(index.open)show();}).observe($("#tabs"),{subtree:true,attributes:true,attributeFilter:["class"]});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initDataIndex);else initDataIndex();
+
+let selectedCategory="";
+function filterPositions(rows){
+  const filter=$("#pfFilters"),q=$("#pfSearch"),src=$("#pfSource"),list=$("#pfGroups");
+  filter.hidden=!rows.length;
+  const match=rows.filter(r=>wordsMatch([r.sym,r.name,r.src,PA.CATS[r.cat]].join(" "),q.value)&&
+    (!src.value||src.value===(r.kind==="option"?"option":r.wallet?"wallet":"manual")));
+  const groups=new Map();
+  for(const r of match){
+    const key=Object.hasOwn(PA.CATS,r.cat)?r.cat:"diger";
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(r);
+  }
+  if(!groups.has(selectedCategory))selectedCategory="";
+  const shown=selectedCategory?groups.get(selectedCategory):match;
+  const subtotal=a=>a.reduce((s,r)=>s+(Number.isFinite(r.value)?r.value:0),0);
+  const missing=shown.filter(r=>!Number.isFinite(r.value)).length;
+  const controls=[["",match],...groups];
+  const prior=list.scrollLeft;
+  for(const [i,[key,a]] of controls.entries()){
+    const b=list.children[i]||document.createElement("button");
+    if(!b.parentNode){b.type="button";b.append(document.createElement("span"),document.createElement("strong"));list.append(b);}
+    b.dataset.group=key;b.setAttribute("aria-pressed",String(key===selectedCategory));
+    b.firstChild.textContent=(key?PA.CATS[key]:"Tümü")+" · "+a.length;
+    b.lastChild.textContent=a.some(x=>Number.isFinite(x.value))?PA.money(subtotal(a)):"—";
+  }
+  while(list.children.length>controls.length)list.lastChild.remove();
+  list.scrollLeft=prior;
+  $("#pfMatch").textContent=shown.length?shown.length+" / "+rows.length+" kayıt · "+(missing===shown.length?"Değer yok":"Ara toplam "+PA.money(subtotal(shown)))+(missing?" · "+missing+" fiyat eksik":""):"Varlık bulunamadı.";
+  return shown;
+}
+function filterHistory(trades){
+  $("#tradeFilters").hidden=!trades.length;
+  const side=$("#tradeSide").value,query=$("#tradeQuery").value;
+  return trades.filter(t=>(!side||t.side===side)&&wordsMatch([t.sym,t.note,t.date,t.ccy].join(" "),query));
+}
+function initFilters(){
+  const repaint=()=>{if(PA.curTab?.()==="portfoy")renderPortfolio(true);};
+  for(const id of ["#pfSearch","#tradeQuery"])$(id).oninput=repaint;
+  for(const id of ["#pfSource","#tradeSide"])$(id).onchange=repaint;
+  $("#pfGroups").onclick=e=>{
+    const b=e.target.closest("button");if(!b)return;
+    selectedCategory=b.dataset.group;repaint();
+    b.scrollIntoView({block:"nearest",inline:"nearest"});
+  };
+  $("#pfClear").onclick=()=>{selectedCategory="";$("#pfSearch").value=$("#pfSource").value="";$("#pfGroups").scrollLeft=0;repaint();};
+  $("#tradeClear").onclick=()=>{$("#tradeQuery").value=$("#tradeSide").value="";repaint();};
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initFilters);else initFilters();
+
+V.portfoy = () => renderPortfolio(false);
+function renderPortfolio(filtersOnly){
   const h = PA.holdings();
   const di = $("#dustIn"); if (di && document.activeElement !== di) di.value = PA.dustTh();
   const pnlU = h.unreal, pnlR = h.realized;
   $("#pfTotal").innerHTML = h.total ? `Toplam ${PA.money(h.total)} · Açık K/Z <span class="${PA.cls(pnlU)}">${PA.money(pnlU)}</span> · Gerçekleşen <span class="${PA.cls(pnlR)}">${PA.money(pnlR)}</span>` : "";
+  const visibleRows=filterPositions(h.rows);
   if (!h.rows.length) $("#pfTable").innerHTML = '<tr><td class="sub">Henüz varlık yok. Aşağıdan bir işlem veya açılış bakiyesi ekle. Adres bağlamak için Cüzdanlar sekmesini aç.</td></tr>';
   else {
-    const rows = h.rows.sort((a, b) => (b.value || 0) - (a.value || 0)); const th = PA.dustTh();
+    const rows = visibleRows.slice().sort((a, b) => (b.value || 0) - (a.value || 0)); const th = PA.dustTh();
     /* cüzdandan gelen ve eşiğin altındaki bakiyeler tek özet satırında */
     const dust = rows.filter(r => r.wallet && r.kind !== "option" && (r.value == null || r.value < th)), main = rows.filter(r => !dust.includes(r));
     const dOpen = PA._dustOpen.has("pf"), dVal = dust.reduce((t, r) => t + (r.value || 0), 0);
@@ -126,9 +265,10 @@ V.portfoy = () => {
         <td class="r">${man ? `<button class="ghost" data-del="${i}" aria-label="Sil">✕</button>` : ""}</td></tr>`; }).join("");
     }
   }
+  if(h.rows.length&&!visibleRows.length)$("#pfTable").replaceChildren();
   // İşlem geçmişi
-  const T = h.trades.slice().reverse();
-  $("#tCount").textContent = T.length ? `${T.length} işlem` : "";
+  const T = filterHistory(h.trades).reverse();
+  $("#tCount").textContent = h.trades.length ? `${T.length} / ${h.trades.length} işlem` : "";
   $("#tTable").innerHTML = T.length ? `<tr><th>Tarih</th><th>Varlık</th><th>Yön</th><th class="r">Adet</th><th class="r">Birim fiyat</th><th class="r">Tutar</th><th class="r">Ücret</th><th class="r">Gerçekleşen K/Z</th><th>Not</th><th></th></tr>` + T.map(t => {
     const tl = t.ccy === "TRY"; const f = v => tl ? PA.num(v, 2) + " ₺" : PA.usd(v, v < 1 ? 4 : 2);
     return `<tr><td>${PA.fmtDate(t.date)}</td><td><b>${esc(String(t.sym).toUpperCase().replace(/\.IS$/, ""))}</b>${t.orphan ? ' <span class="pill warn">varlık silinmiş</span>' : ""}</td>
@@ -136,8 +276,8 @@ V.portfoy = () => {
       <td class="r">${PA.num(t.qty, 8)}</td><td class="r">${f(t.price)}</td><td class="r">${f(t.price * t.qty)}</td><td class="r">${t.fee ? f(t.fee) : "—"}</td>
       <td class="r ${PA.cls(t.realized)}">${t.side === "sell" ? PA.money(t.realized) + (t.short ? ' <span class="pill warn">eldekinden fazla</span>' : "") : ""}</td>
       <td class="sub">${esc(t.note || "")}</td><td class="r"><button class="ghost" data-tdel="${t.idx}" aria-label="İşlemi sil">✕</button></td></tr>`; }).join("")
-    : '<tr><td class="sub">Henüz işlem yok. Aldığın ve sattığın her işlemi yukarıdan ekle; miktar ve ortalama maliyet otomatik hesaplanır.</td></tr>';
-  PA.renderPfViz?.(h);
+    : h.trades.length ? '<tr><td class="sub">Eşleşen işlem yok.</td></tr>' : '<tr><td class="sub">Henüz işlem yok. Aldığın ve sattığın her işlemi yukarıdan ekle; miktar ve ortalama maliyet otomatik hesaplanır.</td></tr>';
+  if(!filtersOnly)PA.renderPfViz?.(h);
 };
 
 /* ================= CÜZDANLAR ================= */

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="513">
+<meta name="app-version" content="514">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -920,8 +920,8 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 @media (prefers-reduced-motion:reduce){#cymus .cymeq i,#cymus .cymfab{animation:none!important}}
 @media (min-width:761px){#cymus{bottom:16px;left:auto;right:96px}}
 </style>
-<script src="assets/boot.js?v=513"></script>
-<script src="assets/tasarruf.js?v=513"></script>
+<script src="assets/boot.js?v=514"></script>
+<script src="assets/tasarruf.js?v=514"></script>
 <style>html:not(.private-ready) :is([data-t="cyra"],[data-t="ela"],#cyraSet,#vegaSet,#elaSet,#t-cyra,#t-ela,#cyra,#team510){display:none!important}</style>
 <style>
 #sideFind{display:none}
@@ -1026,6 +1026,33 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 }
 @media(max-width:350px){#tabSheet .tshd [data-editbar]{font-size:12px;padding:0 7px}}
 </style>
+<style>
+#dataIndex{padding-block:6px}
+#dataIndex>summary{font-weight:600;cursor:pointer;line-height:1.5;padding:11px 0}
+#dataIndex>summary span{font-weight:400;margin-left:6px}
+.dataTools:not([hidden]){display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;margin:10px 0}
+.dataTools :is(input,select,button){min-width:0;width:100%;min-height:44px}
+#dataResults{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;max-height:52dvh;overflow:auto;padding:0 2px}
+#dataResults h3{font-size:14px;margin:0 0 5px;color:var(--accent)}
+#dataResults :is(summary,button){display:block;width:100%;padding:11px 8px;min-height:44px;line-height:1.4;cursor:pointer;color:var(--ink);text-align:left;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;font-size:14px}
+#dataResults details>button{padding-left:18px;background:var(--chip)}
+#dataResults summary:after{content:"+";float:right;color:var(--muted)}
+#dataResults details[open]>summary:after{content:"−"}
+#dataResults button:hover{color:var(--accent)}
+#pfGroups{display:flex;gap:7px;overflow:auto;padding:2px 1px 7px;scroll-snap-type:x proximity}
+#pfGroups button{flex:none;scroll-snap-align:start;display:grid;text-align:left;gap:4px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer;font-size:14px;font-variant-numeric:tabular-nums}
+#pfGroups span{font-size:12px;color:var(--muted)}
+#pfGroups [aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+#pfMatch,#dataStatus{margin:4px 0 6px}
+#pfDustSettings summary{cursor:pointer;min-height:44px;padding:12px 0}
+.wrap section h2[tabindex="-1"]{scroll-margin-top:16px}
+@media(max-width:760px){
+ .dataTools:not([hidden]){grid-template-columns:minmax(0,1fr) auto}
+ .dataTools input{grid-column:1/-1}
+ .dataTools :is(select,input){font-size:16px}
+ #dataIndex>summary span{font-size:12px}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1079,6 +1106,12 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 
   <!-- PANEL -->
   <section id="t-panel">
+    <details id="dataIndex" class="card">
+      <summary>Veri rehberi <span class="sub">Kategori ve başlık ara</span></summary>
+      <div class="dataTools"><input type="search" id="dataQuery" placeholder="MVRV, korelasyon, fonlama…" aria-label="Veri başlığı ara" autocomplete="off">
+      <select id="dataGroup" aria-label="Veri kategorisi"></select><button type="button" class="btn" id="dataClear">Temizle</button></div>
+      <p id="dataStatus" class="sub" role="status"></p><div id="dataResults"></div>
+    </details>
     <div class="card" id="ratioBar"></div>
     <div class="card" id="hlPos" hidden></div>
     <div class="card" id="qtPanel"></div>
@@ -1205,7 +1238,16 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
     <div class="card">
       <div class="flex"><h2>Varlıklar</h2><div class="seg seg-sm"><button data-pfview="ozet" class="on">Özet</button><button data-pfview="detay">Ayrıntılı</button></div></div>
       <div class="sub mono" id="pfTotal"></div>
+      <div id="pfFilters" hidden>
+        <div class="dataTools"><input type="search" id="pfSearch" placeholder="Varlık veya kaynak ara" aria-label="Portföyde ara" autocomplete="off">
+        <select id="pfSource" aria-label="Varlık kaynağı"><option value="">Tüm kaynaklar</option><option value="manual">Manuel ve defter</option><option value="wallet">Cüzdan</option><option value="option">Opsiyon</option></select>
+        <button class="btn" id="pfClear">Temizle</button></div>
+        <div id="pfGroups" role="group" aria-label="Varlık kategorileri"></div>
+        <p id="pfMatch" class="sub" role="status"></p>
+      </div>
+      <details id="pfDustSettings"><summary class="sub">Küçük bakiyeleri grupla</summary>
       <div class="row" style="align-items:center;margin:2px 0 6px"><label class="sub" for="dustIn" style="margin:0">Küçük bakiye eşiği (USD)</label><input id="dustIn" data-num inputmode="decimal" style="width:80px" value="10" aria-label="Küçük bakiye eşiği"><span class="sub">Bu tutarın altındaki cüzdan bakiyeleri özet satırında toplanır.</span></div>
+      </details>
       <div class="scroll"><table id="pfTable"></table></div>
       <div class="pf-jumps"><button class="btn" data-pfj="tKind">İşlem ekle</button><button class="btn" data-pfj="aKind">Açılış bakiyesi</button><button class="btn" data-pfj="tCount">Geçmiş</button></div>
     </div>
@@ -1241,6 +1283,9 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
     </div>
     <div class="card mt">
       <div class="flex"><h2>İşlem geçmişi</h2><span class="sub" id="tCount"></span></div>
+      <div class="dataTools" id="tradeFilters" hidden><input type="search" id="tradeQuery" placeholder="Sembol, tarih veya not" aria-label="İşlemlerde ara" autocomplete="off">
+        <select id="tradeSide" aria-label="İşlem yönü"><option value="">Tüm işlemler</option><option value="buy">Alış</option><option value="sell">Satış</option></select>
+        <button class="btn" id="tradeClear">Temizle</button></div>
       <div class="scroll"><table id="tTable"></table></div>
     </div>
   </section>
@@ -1723,47 +1768,47 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 </div>
 <div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
 <div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
-<script src="assets/core.js?v=513"></script>
-<script src="assets/translate.js?v=513"></script>
-<script src="assets/i18n.js?v=513"></script>
-<script src="assets/mode.js?v=513"></script>
-<script src="assets/ui.js?v=513"></script>
-<script src="assets/titlecase.js?v=513"></script>
-<script src="assets/coinicon.js?v=513"></script>
-<script src="assets/pfcharts.js?v=513"></script>
-<script src="assets/logic.js?v=513"></script>
-<script src="assets/views1.js?v=513"></script>
-<script src="assets/views2.js?v=513"></script>
-<script src="assets/live.js?v=513"></script>
-<script src="assets/flows.js?v=513"></script>
-<script src="assets/strategy.js?v=513"></script>
-<script src="assets/optlive.js?v=513"></script>
-<script src="assets/search.js?v=513"></script>
-<script src="assets/risex.js?v=513"></script>
-<script src="assets/aggtape.js?v=513"></script>
-<script src="assets/livemkt.js?v=513"></script>
-<script src="assets/livechart.js?v=513"></script>
-<script src="assets/social.js?v=513"></script>
-<script src="assets/agents.js?v=513"></script>
-<script src="assets/newsfeed.js?v=513"></script>
-<script src="assets/localagent.js?v=513"></script>
-<script src="assets/hltrade.js?v=513"></script>
-<script src="assets/hlaccount.js?v=513"></script>
-<script src="assets/hlhist.js?v=513"></script>
-<script src="assets/terminal.js?v=513"></script>
-<script src="assets/autobot.js?v=513"></script>
-<script src="assets/claudebot.js?v=513"></script>
-<script src="assets/quick.js?v=513"></script>
-<script src="assets/levels.js?v=513"></script>
-<script src="assets/asset.js?v=513"></script>
-<script src="assets/sondakika.js?v=513"></script>
-<script src="assets/bistlive.js?v=513"></script>
-<script src="assets/watch.js?v=513"></script>
-<script src="assets/ozel.js?v=513"></script>
-<script src="assets/livedata.js?v=513"></script>
-<script src="assets/ratios.js?v=513"></script>
-<script src="assets/app.js?v=513"></script>
-<script src="assets/backup.js?v=513"></script>
-<script src="assets/privload.js?v=513"></script>
+<script src="assets/core.js?v=514"></script>
+<script src="assets/translate.js?v=514"></script>
+<script src="assets/i18n.js?v=514"></script>
+<script src="assets/mode.js?v=514"></script>
+<script src="assets/ui.js?v=514"></script>
+<script src="assets/titlecase.js?v=514"></script>
+<script src="assets/coinicon.js?v=514"></script>
+<script src="assets/pfcharts.js?v=514"></script>
+<script src="assets/logic.js?v=514"></script>
+<script src="assets/views1.js?v=514"></script>
+<script src="assets/views2.js?v=514"></script>
+<script src="assets/live.js?v=514"></script>
+<script src="assets/flows.js?v=514"></script>
+<script src="assets/strategy.js?v=514"></script>
+<script src="assets/optlive.js?v=514"></script>
+<script src="assets/search.js?v=514"></script>
+<script src="assets/risex.js?v=514"></script>
+<script src="assets/aggtape.js?v=514"></script>
+<script src="assets/livemkt.js?v=514"></script>
+<script src="assets/livechart.js?v=514"></script>
+<script src="assets/social.js?v=514"></script>
+<script src="assets/agents.js?v=514"></script>
+<script src="assets/newsfeed.js?v=514"></script>
+<script src="assets/localagent.js?v=514"></script>
+<script src="assets/hltrade.js?v=514"></script>
+<script src="assets/hlaccount.js?v=514"></script>
+<script src="assets/hlhist.js?v=514"></script>
+<script src="assets/terminal.js?v=514"></script>
+<script src="assets/autobot.js?v=514"></script>
+<script src="assets/claudebot.js?v=514"></script>
+<script src="assets/quick.js?v=514"></script>
+<script src="assets/levels.js?v=514"></script>
+<script src="assets/asset.js?v=514"></script>
+<script src="assets/sondakika.js?v=514"></script>
+<script src="assets/bistlive.js?v=514"></script>
+<script src="assets/watch.js?v=514"></script>
+<script src="assets/ozel.js?v=514"></script>
+<script src="assets/livedata.js?v=514"></script>
+<script src="assets/ratios.js?v=514"></script>
+<script src="assets/app.js?v=514"></script>
+<script src="assets/backup.js?v=514"></script>
+<script src="assets/privload.js?v=514"></script>
 </body>
 </html>

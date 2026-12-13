@@ -15,7 +15,7 @@ const small = u => u; /* Canlı akış ile birebir aynı adres */
 const put = (id, sym, url) => { if (!ok(url)) return; url = small(url); const S = sym ? sym.toUpperCase() : "";
   if (id) C["i:" + id] = url; if (S && !C["s:" + S]) C["s:" + S] = url; if (S && id && !C["d:" + S]) C["d:" + S] = id; };
 let dirty = false;
-function harvest() { const L = PA.live; if (!L) return; const lists = [L.crypto?.majors, L.crypto?.memes, ...Object.values(L.cat || {})];
+function harvest() { const L = PA.live; if (!L) return; const n = Date.now(); if (L === harvest.L && n - harvest.at < 3000) return; harvest.L = L; harvest.at = n;   /* v521: her simgede değil, en çok 3 sn'de bir */ const lists = [L.crypto?.majors, L.crypto?.memes, ...Object.values(L.cat || {})];
   for (const a of lists) if (Array.isArray(a)) for (const c of a) if (c?.img && !C["i:" + c.id]) { put(c.id, c.sym, c.img); dirty = true; } }
 const save = () => { if (!dirty) return; dirty = false; try { const k = Object.keys(C); if (k.length > 1500) k.slice(0, k.length - 1500).forEach(x => delete C[x]); localStorage.setItem(KEY, JSON.stringify(C)); } catch { } };
 /* eksik CoinGecko kimliklerini toplu çek (en çok 100, 10 dk'da bir deneme) */
@@ -32,6 +32,7 @@ async function fetchMissing() {
     try { const r = await PA.getJSON(`${PA.CG}/coins/markets?vs_currency=usd&symbols=${encodeURIComponent(part.join(",").toLowerCase())}&include_tokens=top&per_page=100&page=1`); if (Array.isArray(r)) { r.forEach(c => put(c.id, c.symbol, c.image)); got = true; } } catch { } }
   if (got) { dirty = true; save(); PA.renderSoon?.(); } }
 const hue = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+const BAD = new Set();   /* v521: bu oturumda yüklenemeyen coin resmi yeniden istenmez (her yenilemede hata + yeniden yerleşim oluyordu) */
 const avatar = (sym, size) => { const s = String(sym || "?").toUpperCase().replace(/\.IS$/, ""); return `<span class="cav" style="--h:${hue(s)};width:${size}px;height:${size}px;font-size:${Math.round(size * .46)}px" aria-hidden="true">${esc(s.slice(0, s.length > 3 ? 1 : 2))}</span>`; };
 /* hisse logoları: ücretsiz, anahtarsız logo adresi; yüklenemeyenler bu cihazda hatırlanır (tekrar istenmez), baş harf rozeti gösterilir */
 const LMK = "pa-logo-miss2"; const LMT = (() => { try { const o = JSON.parse(localStorage.getItem(LMK) || "{}"); const now = Date.now(); return Object.fromEntries(Object.entries(o).filter(([, t]) => now - t < 7 * 864e5)); } catch { return {}; } })();   /* 7 gün sonra yeniden denenir */
@@ -47,7 +48,7 @@ PA.coinIcon = (x, size = 20) => {
   const stock = x?.kind === "us" || x?.kind === "bist";
   const id = stock ? null : (x?.kind === "option" ? STATIC[sym] || C["d:" + sym] : x?.cgId || STATIC[sym] || C["d:" + sym]);
   const url = !stock && ((id && C["i:" + id]) || C["s:" + sym]);
-  if (url) return `<img class="cimg" src="${esc(url)}" alt="" width="${size}" height="${size}" loading="lazy" data-sym="${esc(sym)}">`;
+  if (url && !BAD.has(url)) return `<img class="cimg" src="${esc(url)}" alt="" width="${size}" height="${size}" loading="lazy" data-sym="${esc(sym)}">`;
   if (stock) { const L = stockLogo(sym, x.kind); if (L) return `<img class="cimg slogo" src="${esc(L.url)}" alt="" width="${size}" height="${size}" loading="lazy" data-sym="${esc(sym)}" data-logo="${esc(L.key)}">`; }
   if (id) queue(id); else if (!stock) queueSym(sym);
   return avatar(sym, size);
@@ -86,6 +87,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-pfvi
 /* resim yüklenemezse baş harf rozeti */
 document.addEventListener("error", e => { const im = e.target; if (!(im instanceof HTMLImageElement) || !im.classList.contains("cimg")) return; const s = im.width || 20;
   const rest = (im.dataset.alt || "").split(" ").filter(Boolean); if (rest.length) { im.dataset.alt = rest.slice(1).join(" "); im.src = rest[0]; return; }
+  if (!im.dataset.logo && im.src) BAD.add(im.getAttribute("src"));
   if (im.dataset.logo) { LMISS.add(im.dataset.logo); try { localStorage.setItem(LMK, JSON.stringify(LMT)); } catch { } }
   im.outerHTML = avatar(im.dataset.sym, s); }, true);
 })();

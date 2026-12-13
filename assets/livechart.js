@@ -60,7 +60,9 @@ PA.drawCandles = (cv, all, o = {}) => {
     const sg = first < 0 ? ml.map(() => null) : [...ml.slice(0, first).map(() => null), ...ema(ml.slice(first), 9)]; MC = ml.map((v, i) => v == null ? null : [v, sg[i], sg[i] == null ? null : v - sg[i]]); }
   const { ink, mut, line, bg } = themeC();
   const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 340; const mainH = o.h || 260, subH = 64; const H = mainH + (R ? subH : 0) + (MC ? subH : 0) + 18;
-  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px"; const g = cv.getContext("2d"); g.scale(dpr, dpr); if (o.bg) { g.fillStyle = o.bg; g.fillRect(0, 0, W, H); }
+  /* v521 (hız): boyut aynıysa tuval yeniden ayrılmaz (width atamak her çizimde belleği baştan ayırıp yerleşimi bozuyordu); reset() durumu ve içeriği temizler */
+  const g = cv.getContext("2d"); if (cv.width === ((W * dpr) | 0) && cv.height === ((H * dpr) | 0) && typeof g.reset === "function") g.reset(); else { cv.width = W * dpr; cv.height = H * dpr; }
+  if (cv.style.height !== H + "px") cv.style.height = H + "px"; g.scale(dpr, dpr); if (o.bg) { g.fillStyle = o.bg; g.fillRect(0, 0, W, H); }
   const P = { l: 4, r: 64, t: 8 }; const pw = W - P.l - P.r, n = C.length; /* az mum varken (ör. 5 sn akış yeni başladığında) mumlar dev olmasın: en az 80 mumluk ölçek, mumlar sağa yaslı */ const slots = Math.max(n, Math.min(show, 80)), cw = pw / slots, x0 = P.l + (slots - n) * cw; const dg = o.digits ?? 4; const X = i => x0 + i * cw + cw / 2;
   let lo = Math.min(...C.map(k => k.l)), hi = Math.max(...C.map(k => k.h)); if (bb) for (const b of bb.slice(off)) if (b) { lo = Math.min(lo, b[1]); hi = Math.max(hi, b[0]); }
   { const r0 = hi - lo; for (const lv of o.levels || []) if (lv.fit && lv.p > 0 && lv.p > lo - r0 * 0.45 && lv.p < hi + r0 * 0.45) { lo = Math.min(lo, lv.p); hi = Math.max(hi, lv.p); } }
@@ -185,8 +187,8 @@ PA._cross = cv => {
     cv.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { cv._hov = null; PA._cross(cv); } });
     zoomUI(cv, par); }
   const dpr = window.devicePixelRatio || 1; const { W, H } = S;
-  ov.style.cssText = `position:absolute;left:${cv.offsetLeft}px;top:${cv.offsetTop}px;width:${W}px;height:${H}px;pointer-events:none`;
-  if (ov.width !== W * dpr || ov.height !== H * dpr) { ov.width = W * dpr; ov.height = H * dpr; }
+  { const css = `position:absolute;left:${cv.offsetLeft}px;top:${cv.offsetTop}px;width:${W}px;height:${H}px;pointer-events:none`; if (ov._css !== css) { ov._css = css; ov.style.cssText = css; } }   /* v521: aynıysa yazılmaz */
+  if (ov.width !== ((W * dpr) | 0) || ov.height !== ((H * dpr) | 0)) { ov.width = W * dpr; ov.height = H * dpr; }   /* v521: kesirli dpr'de her seferinde yeniden ayrılıyordu */
   const g = ov.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const h = cv._hov; if (!h || !S.n) return;
   const { P, x0, cw, n, C, lo, hi, pad, ph, mainH, dg } = S;

@@ -48,7 +48,7 @@ document.addEventListener("click", async e => {
 });
 let last = 0;
 setInterval(async () => {
-  if (!getKey()) return; if (!P || Date.now() - last > 10 * 60e3) { last = Date.now(); await load(); if (P && PA.S.settings.owner !== true) { PA.S.settings.owner = true; PA.save(); PA.applyMode?.(); } }
+  if (!getKey()) return; if (Date.now() - last > (P ? 10 : 2) * 60e3) {   /* v521: anahtar çözmezse 3 sn'de bir değil 2 dk'da bir yeniden dener (kayıt anında load() zaten hemen çalışır) */ last = Date.now(); await load(); if (P && PA.S.settings.owner !== true) { PA.S.settings.owner = true; PA.save(); PA.applyMode?.(); } }
   if (merge()) PA.renderSoon?.(); ui();
 }, 3000);
 const base = PA.views.ayar; if (base) PA.views.ayar = () => { base(); ui(); };

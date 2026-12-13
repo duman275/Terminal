@@ -27,6 +27,7 @@ async function key(pw, salt) {
   return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
 function collect() {
+  try { PA.cyraSaveNow?.(); } catch { }   /* v521: bekleyen yardımcı kaydı önce yazılır */
   const ls = {};
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
     if (!k || SECRET.has(k) || CACHE.test(k) || !/^(pa-|portfoy-asistani)/.test(k)) continue;

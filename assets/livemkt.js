@@ -49,7 +49,7 @@ PA.liveMarket = cfg => {
   let raf = 0, braf = 0, blast = 0;
   const tick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (PA.curTab?.() === cfg.tab) renderTape(); }); };
   const bookTick = () => { if (braf || Date.now() - blast < 500) return; braf = requestAnimationFrame(() => { braf = 0; blast = Date.now(); if (PA.curTab?.() === cfg.tab) renderBook(); }); };
-  const status = () => { const el = $(ids.status); if (!el) return; el.innerHTML = ["Hyperliquid", ...(cfg.binance ? ["Binance F", "Binance"] : []), ...(cfg.bybit ? ["Bybit"] : []), ...(cfg.okx ? ["OKX"] : [])].map(n => `<span class="pill ${S.ok[n] ? "good" : ""}">${S.ok[n] ? "●" : "○"} ${n}</span>`).join(" "); };
+  const status = () => { const el = $(ids.status); if (!el) return; PA.setHTML(el, ["Hyperliquid", ...(cfg.binance ? ["Binance F", "Binance"] : []), ...(cfg.bybit ? ["Bybit"] : []), ...(cfg.okx ? ["OKX"] : [])].map(n => `<span class="pill ${S.ok[n] ? "good" : ""}">${S.ok[n] ? "●" : "○"} ${n}</span>`).join(" ")); };   /* v521: aynıysa yazılmaz */
   function renderTape() {
     const el = $(ids.tape); if (!el) return; status();
     const W = cfg.whale || 1e5, B = cfg.block || 1e6;

@@ -101,8 +101,8 @@ function model(rows, n, useOI, curOI) {
 
 function draw(cv, m, a) {
   const dpr = window.devicePixelRatio || 1; const W = cv.clientWidth || 340, H = 340;
-  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
-  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const g = cv.getContext("2d"); if (cv.width === ((W * dpr) | 0) && cv.height === ((H * dpr) | 0) && typeof g.reset === "function") g.reset(); else { cv.width = W * dpr; cv.height = H * dpr; }   /* v521: boyut aynıysa yeniden ayrılmaz */
+  if (cv.style.height !== H + "px") cv.style.height = H + "px"; g.scale(dpr, dpr);
   const P = { l: 4, r: 62, t: 6, b: 20 }; const pw = W - P.l - P.r, ph = H - P.t - P.b;
   g.fillStyle = "#0b0820"; g.fillRect(0, 0, W, H);
   let mx = 0; for (const c of m.grid) for (const v of c) if (v > mx) mx = v;

@@ -53,7 +53,9 @@ const BRAND = {
   metric: ["icons/brand/metric.svg"],
   wc: ["icons/brand/wc.svg"],
   get cyra() { let k = "r2"; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.avIcon || "r2"); } catch { }   /* v438: sekme simgesi ayrı seçilir; v446: varsayılan Cyra 2 */
-    return [/^x\d+-\d+$/.test(k) ? `__cyx/${k}.jpg` : /^r([1-9]|1[0-3])$/.test(k) ? `icons/brand/cyra/${k}m.jpg` : `icons/brand/cyra-${["3", "4", "5"].includes(k) ? k : 3}.jpg`]; },
+    return [/^x\d+-\d+$/.test(k) ? `__cyx/${k}.jpg` : /^r\d+$/.test(k) ? `icons/brand/cyra/${k}m.jpg` : `icons/brand/cyra-${["3", "4", "5"].includes(k) ? k : 3}.jpg`]; },
+  get ela() { let k = "e1"; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.ela?.slot?.simge || "e1"); } catch { }   /* v503: Ela sekme simgesi kendi fotoğrafı */
+    return [/^(e\d+|r\d+)$/.test(k) ? `icons/brand/cyra/${k}t.jpg` : "icons/brand/cyra/e1t.jpg"]; },
   borsa: ["icons/brand/borsa.svg"],
   spx: [CG + "31401/small/centeredcoin_%281%29.png"],
 };

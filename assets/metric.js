@@ -676,7 +676,7 @@ PA.metricRecs = () => { try { const P = pools(); const T = totals(); if (!T?.vol
 /* ---------- görünüm ---------- */
 function render() {
   const el = $("#mtBox"); if (!el) return; if (PA.editing?.()) return;
-  syncWeeks(); const D = M.metricData; const T = totals(); const m = ST();
+  syncWeeks(); renderPointAdvice(); const D = M.metricData; const T = totals(); const m = ST();
   const P = pools().filter(p => L.chain === "all" || p.chain === L.chain).slice().sort((a, b) => (b[L.sort] || 0) - (a[L.sort] || 0)).slice(0, 40);
   const tot = total(); const weeksSince = Math.max(1, (Date.now() - Date.parse("2026-10-15T12:00:00Z")) / (7 * 864e5)); const dist = Math.round(weeksSince * 1e6);
   const a = (PA.S.airdrops || []).find(x => x.id === "metric") || { allocPct: 10, fdvs: [50, 100, 200, 400, 800] };
@@ -825,7 +825,10 @@ setInterval(() => { if (!document.hidden && !$("#t-metric")?.hidden && L.sel) bo
 setInterval(() => { try { syncWeeks(); } catch { } }, 3600e3);
 setInterval(async () => { if (document.hidden || $("#t-metric")?.hidden) return; try { M.xfeed = await PA.getJSON("data/xfeed.json?t=" + Date.now()); } catch { } liveNews(); const nh = $("#mtNews"); if (nh) nh.innerHTML = newsHtml(); }, 3 * 60e3);
 PA.metricTotal = total;
-const baseOneri = PA.views.oneri;
-PA.views.oneri = () => { baseOneri(); const el = $("#mtRecs"); if (!el) return; if (!L.live && !L.started) { L.started = 1; loadSnap().then(() => live()); ST().wallets.forEach(w => query(w.address)); }
-  const r = PA.metricRecs(); el.innerHTML = r.length ? `<ul style="margin:0 0 0 18px">${r.map(x => `<li>${x}</li>`).join("")}</ul><p class="sub">Ayrıntılar ve canlı veriler Metric sekmesinde.</p>` : '<p class="sub">Metric verisi yükleniyor…</p>'; };
+function renderPointAdvice(){
+  const el=$("#mtRecs");if(!el)return;
+  const r=PA.metricRecs();
+  el.innerHTML=r.length ? `<ul style="margin:0 0 0 18px">${r.map(x => `<li>${x}</li>`).join("")}</ul>` :
+    '<p class="sub">Puan önerisi için yeterli hacim verisi yok.</p>';
+}
 })();

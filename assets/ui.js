@@ -152,12 +152,16 @@ function build() {
   document.body.appendChild(sheet);
 }
 const groups = [
-  ["Sık kullanılanlar","panel canli portfoy cuzdan bot ayar"],
-  ["Asistanlar","cyra ela ajan"],
-  ["Piyasalar","kars sektor altin hisse borsa perp opsiyon"],
-  ["Araştırma","haber zincir gn likid transfer duygu oneri airdrop"],
-  ["Projeler","wc hype var lighter metric spx"]
+  ["Ana ekran ve ayarlar","panel ayar"],
+  ["Portföy ve hesaplar","portfoy cuzdan bot"],
+  ["Piyasa ve fiyatlar","canli kars sektor altin hisse"],
+  ["Zincir üstü ve para akışı","zincir gn borsa transfer"],
+  ["Türevler ve risk","likid opsiyon perp"],
+  ["Haberler ve görüşler","haber duygu wc oneri"],
+  ["Projeler ve airdroplar","hype var lighter metric spx airdrop"],
+  ["Asistanlar ve ajanlar","cyra ela ajan"]
 ];
+PA.dataSections=groups.slice(1).map(([name,ids])=>[name,ids.split(" ")]);
 const fold = s => s.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").trim();
 const matchTab = (b,q) => fold(label(b)+" "+b.dataset.t).includes(fold(q));
 function sheetHtml() {

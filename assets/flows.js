@@ -175,10 +175,14 @@ function renderDuygu() {
   $("#dgTraders").innerHTML = (W?.traders || []).slice(0, 15).map(t => `<tr><td class="mono"><a href="https://app.hyperliquid.xyz/explorer/address/${esc(t.addr)}" target="_blank" rel="noopener">${esc(t.name || t.addr.slice(0, 6) + "…" + t.addr.slice(-4))}</a></td>
     <td class="r">${PA.big(t.av)}</td><td class="r pos">${PA.big(t.pnlMonth)}</td><td class="r">%${PA.num(t.roiMonth, 1)}</td><td class="r">${PA.big(t.pnlAll)}</td>
     <td>${(t.positions || []).slice(0, 4).map(p => `<span class="pill ${p.size > 0 ? "good" : "bad"}">${esc(p.coin)} ${p.size > 0 ? "L" : "S"} ${PA.big(p.ntl)}</span>`).join(" ") || '<span class="sub">pozisyon yok</span>'}</td></tr>`).join("");
+}
+function renderFuturesRatio(){
   // Binance
   $("#dgBinance").innerHTML = F.binanceOk ? `<tr><th>Parite</th><th class="r">Tüm hesaplar L/S</th><th class="r">Büyük trader'lar L/S</th><th class="r">Büyük trader long %</th><th class="r">Fonlama (8s)</th></tr>` + Object.entries(F.binance).map(([s, b]) =>
     `<tr><td><b>${s.replace("USDT", "")}</b></td><td class="r">${PA.num(b.global, 2)} <span class="sub">(24s önce ${PA.num(b.global24, 2)})</span></td><td class="r">${PA.num(b.top, 2)} <span class="sub">(${PA.num(b.top24, 2)})</span></td><td class="r">%${PA.num(b.topLong * 100, 1)}</td><td class="r ${PA.cls(b.funding)}">%${PA.num(b.funding * 100, 4)}</td></tr>`).join("")
     : `<tr><td class="sub">${F.binanceOk === false ? "Binance vadeli verisine bu ağdan erişilemedi." : "Yükleniyor…"}</td></tr>`;
+}
+function renderOptionDirection(){
   // Opsiyon akışı
   const cur = $("#dgOptCur").value; const fl = F.opt[cur]; const w = oiWalls(cur);
   const a = fl?.agg;
@@ -197,11 +201,16 @@ function renderDuygu() {
 }
 PA.views.duygu = () => { renderDuygu(); PA.renderStrategy?.("duygu"); };
 
+PA.renderTabFlows = tab => {
+  if (tab === "likid") renderFuturesRatio();
+  if (tab === "opsiyon") renderOptionDirection();
+};
 /* ---------- Zamanlayıcılar ---------- */
 async function cycle() {
   await Promise.allSettled([loadOptionFlow("BTC"), loadOptionFlow("ETH"), loadOptionFlow("SOL"), loadOptionFlow("HYPE"), refreshWhales(), loadBinance()]);
   if (PA.curTab?.() === "duygu") renderDuygu();
+  else PA.renderTabFlows(PA.curTab?.());
 }
 PA.flowsStart = () => { cycle(); setInterval(() => { if (!document.hidden) cycle(); }, 3 * 60e3); };
-$("#dgOptCur").onchange = renderDuygu;
+$("#dgOptCur").onchange = renderOptionDirection;
 })();

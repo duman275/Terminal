@@ -87,14 +87,7 @@ const wordsMatch = (text,q) => {
   const value=normalizeData(text);
   return normalizeData(q).split(/\s+/).every(word=>value.includes(word));
 };
-const dataSections=[
-  ["Piyasa ve fiyatlar",["canli","kars","sektor","altin","hisse"]],
-  ["Portföy ve hesaplar",["portfoy","cuzdan"]],
-  ["Zincir üstü ve para akışı",["zincir","gn","borsa","transfer"]],
-  ["Türevler ve risk",["likid","opsiyon","perp"]],
-  ["Haberler ve görüşler",["haber","duygu","ajan","oneri","wc"]],
-  ["Projeler ve airdroplar",["airdrop","hype","var","lighter","metric","spx"]]
-];
+const dataSections=PA.dataSections;
 function initDataIndex(){
   const index=$("#dataIndex"),q=$("#dataQuery"),group=$("#dataGroup"),result=$("#dataResults");
   if(!index)return;

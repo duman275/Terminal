@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="515">
+<meta name="app-version" content="516">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -920,8 +920,8 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 @media (prefers-reduced-motion:reduce){#cymus .cymeq i,#cymus .cymfab{animation:none!important}}
 @media (min-width:761px){#cymus{bottom:16px;left:auto;right:96px}}
 </style>
-<script src="assets/boot.js?v=515"></script>
-<script src="assets/tasarruf.js?v=515"></script>
+<script src="assets/boot.js?v=516"></script>
+<script src="assets/tasarruf.js?v=516"></script>
 <style>html:not(.private-ready) :is([data-t="cyra"],[data-t="ela"],#cyraSet,#vegaSet,#elaSet,#t-cyra,#t-ela,#cyra,#team510){display:none!important}</style>
 <style>
 #sideFind{display:none}
@@ -1081,6 +1081,15 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 #sceneLevel output{min-width:4ch;text-align:right}
 @media(max-width:760px){#sceneChoices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print,(forced-colors:active){:root[data-scene] body::before{display:none}}
+</style>
+<style>
+.sectionLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sectionLink.btn{min-height:44px;white-space:normal}
+.sectionLink[hidden],.sectionGuide[hidden]{display:none!important}
+.sectionGuide{margin:0 0 12px;display:flex;gap:10px;align-items:center;min-width:0}
+.sectionGuide select{min-width:0;width:100%;max-width:540px;text-overflow:ellipsis;min-height:44px;font-size:16px}
+.sectionGuide span{color:var(--muted);font-size:13px;white-space:nowrap}
+section [tabindex="-1"]{scroll-margin-top:12px}
 </style>
 </head>
 <body>
@@ -1278,7 +1287,7 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
       <div class="row" style="align-items:center;margin:2px 0 6px"><label class="sub" for="dustIn" style="margin:0">Küçük bakiye eşiği (USD)</label><input id="dustIn" data-num inputmode="decimal" style="width:80px" value="10" aria-label="Küçük bakiye eşiği"><span class="sub">Bu tutarın altındaki cüzdan bakiyeleri özet satırında toplanır.</span></div>
       </details>
       <div class="scroll"><table id="pfTable"></table></div>
-      <div class="pf-jumps"><button class="btn" data-pfj="tKind">İşlem ekle</button><button class="btn" data-pfj="aKind">Açılış bakiyesi</button><button class="btn" data-pfj="tCount">Geçmiş</button></div>
+      <div class="pf-jumps"><button class="btn" data-pfj="tKind">İşlem ekle</button><button class="btn" data-pfj="aKind">Açılış bakiyesi</button><button class="btn" data-pfj="tCount">Geçmiş</button><button type="button" class="btn sectionLink" data-section-link="opsiyon" data-target="optionsDiary" hidden>Opsiyon günlüğü →</button></div>
     </div>
     <div id="pfViz" class="mt"></div>
     <div class="card mt">
@@ -1354,6 +1363,8 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
     <div id="st-likid" class="stwrap"></div>
     <div class="card"><h2>Türev piyasası: tüm borsalar (açık pozisyon, fonlama, likidasyonlar, CVD)</h2><div id="ddBox" class="mt"></div>
       <div id="ldBox" class="mt" style="border-top:1px solid var(--line);padding-top:10px"></div></div>
+    <div class="card mt" id="futuresRatio"><h2>Binance vadeli: long/short oranları</h2><div class="scroll"><table id="dgBinance"></table></div>
+      <p class="sub">Tüm hesaplar oranı perakende eğilimini, büyük trader oranı balina eğilimini gösterir. Oran 1'in üstündeyse long ağırlıklı.</p></div>
     <div class="card mt"><h2>Likidasyon ısı haritası · tüm CEX ve DEX'ler</h2><div id="lqBox"></div></div>
   </section>
 
@@ -1392,6 +1403,54 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
       <div class="scroll mt oltape" style="max-height:520px;overflow-y:auto"><table id="olTape" class="compact"></table></div>
       <p class="sub">Yeşil satır yükseliş yönlü (call alışı ya da put satışı), kırmızı satır düşüş yönlü (put alışı ya da call satışı). Yön işlemi başlatan tarafa göredir. 1 Mn $ üstü işlemler kalın. Deribit, Derive ve OKX WebSocket ile anında gelir; bağlantı koparsa ya da 90 sn sessiz kalırsa kendiliğinden yeniden kurulur. OKX'in WebSocket'i bazı ağlarda engellenen 8443 portunu kullanır, Paradex'inki tarayıcıya kapalıdır: bunlar açılamazsa sayfa açıkken OKX 2 sn'de, Paradex 3 sn'de bir yenilenir (canlıya çok yakın). Derive'da her işlem bir kez (işlemi başlatan taraf) sayılır; IV primden hesaplanır.</p>
     </div>
+    <div class="grid g2 mt" id="optionDirection">
+      <div class="card">
+        <div class="flex"><h2 style="margin:0">Opsiyon yönleri · 24 saat</h2><select id="dgOptCur" style="width:auto" aria-label="Varlık"><option>BTC</option><option>ETH</option><option>SOL</option><option>HYPE</option></select></div>
+        <div id="dgFlow" class="mt"></div>
+      </div>
+      <div class="card"><h2>Opsiyon açık pozisyon duvarları</h2><div id="dgWalls"></div></div>
+    </div>
+    <div class="card mt"><h2>Opsiyon piyasası derinliği: GEX, skew, vade yapısı, max pain, blok işlemler</h2><div id="odBox" class="mt"></div></div>
+    <div class="card mt"><h2>Derive opsiyon piyasası</h2><div id="dvBox"></div></div>
+    <div class="card mt">
+      <div class="flex"><h2 style="margin:0">Opsiyon zinciri: vade ve kullanım fiyatları</h2>
+        <span class="row" style="align-items:center;flex-wrap:wrap;gap:6px;min-width:0"><select id="chCur" style="width:auto;max-width:100%" aria-label="Varlık"></select><select id="chExp" style="width:auto" aria-label="Vade"></select><select id="chRange" style="width:auto" aria-label="Aralık"><option value="0.15">±%15</option><option value="0.3" selected>±%30</option><option value="0.6">±%60</option><option value="9">Tümü</option></select></span></div>
+      <div id="chInfo" class="mt"></div>
+      <div class="scroll mt" style="max-height:560px;overflow-y:auto"><table id="chTbl" class="compact"></table></div>
+      <p class="sub">Sol taraf call, sağ taraf put. IV: ima oynaklık; OI: açık pozisyon (dayanak adedi); fiyat: opsiyonun dolar karşılığı; delta: fiyat 1 $ değişince opsiyonun değişimi (≈ vade sonunda para içinde bitme olasılığı). En yoğun açık pozisyonlar vurgulanır; kalın satır vadeli fiyata en yakın kullanım fiyatı. Kaynak: Deribit (erişilemezse OKX), diğer varlıklarda Derive.</p>
+    </div>
+    <div class="card mt">
+      <div class="flex"><h2>Opsiyon piyasasının fiyatladığı dağılım</h2>
+        <span class="row" style="align-items:center"><span class="sub" id="optSrc"></span><select id="optCur" style="width:auto" aria-label="Varlık"><option>BTC</option><option>ETH</option><option>SOL</option><option>HYPE</option></select></span></div>
+      <div id="optCone"></div>
+      <div class="legend"><span style="--dot:var(--c1)">Geçmiş fiyat</span><span style="--dot:var(--c2)">Opsiyon ima aralığı (%10–90 ve %25–75)</span><span style="--dot:var(--c3)">Claude baz senaryo</span><span style="--dot:var(--good)">boğa</span><span style="--dot:var(--bad)">ayı</span></div>
+      <div id="optTbl" class="mt"></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><h2>Olasılık hesaplayıcı</h2>
+        <div class="row"><div><label for="pDate">Tarih</label><input id="pDate" type="date"></div><div><label for="pTarget">Hedef fiyat (USD)</label><input id="pTarget" type="number" step="any"></div></div>
+        <div id="pOut" class="mt"></div></div>
+      <div class="card"><h2>Öngörü karşılaştırması</h2><div id="fcOpt"></div></div>
+    </div>
+    <div class="card mt">
+      <h2 id="optionsDiary">Opsiyon işlem günlüğü</h2>
+      <div class="row">
+        <div style="flex:0 1 90px"><label for="ojCur">Varlık</label><select id="ojCur"><option>BTC</option><option>ETH</option><option>SOL</option><option>HYPE</option></select></div>
+        <div style="flex:0 1 110px"><label for="ojSide">Yön</label><select id="ojSide"><option value="long">Alış</option><option value="short">Satış</option></select></div>
+        <div style="flex:0 1 100px"><label for="ojType">Tip</label><select id="ojType"><option value="C">Call</option><option value="P">Put</option></select></div>
+        <div style="flex:0 1 130px"><label for="ojExp">Vade</label><select id="ojExp"></select></div>
+        <div><label for="ojK">Kullanım fiyatı</label><input id="ojK" type="number" step="any" placeholder="60000"></div>
+        <div><label for="ojQty">Adet (coin)</label><input id="ojQty" type="number" step="any" placeholder="0.1"></div>
+        <div><label for="ojPrem">Prim (1 adet için USD)</label><input id="ojPrem" type="number" step="any" placeholder="3500"></div>
+        <div style="flex:0 0 auto"><button class="btn pri" id="ojAdd">Ekle</button></div>
+      </div>
+      <div class="scroll mt"><table id="ojTable"></table></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>4 yıllık döngü analojisi</h2><div id="cycTable"></div></div>
+      <div class="card"><h2>Bu döngü için projeksiyon</h2><div id="cycProj"></div></div>
+    </div>
+    <div class="card mt"><h2>BTC aylık mevsimsellik ve ara seçim yılları</h2><div id="seasonTbl"></div></div>
     <div class="card mt">
       <h2 style="margin:0">Gamma pozitif, gamma negatif: ne demek?</h2>
       <p class="mt">Opsiyonun <b>deltası</b>, dayanak varlık 1 $ hareket edince opsiyonun kaç $ değiştiğidir. <b>Gamma</b> ise deltanın ne hızla değiştiğidir. Opsiyon satan <b>piyasa yapıcılar</b> (market maker) yön riski taşımak istemez; deltalarını sıfırda tutmak için sürekli spot ya da vadeli alıp satarlar (<b>delta hedge</b>). Bu alım satımın yönü, ellerindeki gammanın işaretine bağlıdır. Bu yüzden fiyat hareketlerini doğrudan etkiler.</p>
@@ -1418,58 +1477,17 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
         <li>Vadeye yakın ve fiyata yakın (ATM) opsiyonların gamması en yüksektir. Bu yüzden haftalık vadeli büyük işlemler kısa vadede en çok etkiyi yapar.</li></ul>
       <p class="sub">Varsayım: işlemi başlatan taraf yatırımcı, karşı taraf piyasa yapıcıdır. Çoğu zaman doğrudur, her zaman değil. Gamma Black-Scholes ile, borsanın IV'si (yoksa primden hesaplanan IV) kullanılarak bulunur. Karar destek içindir, yatırım tavsiyesi değildir.</p>
     </div>
-    <div class="card mt"><h2>Opsiyon piyasası derinliği: GEX, skew, vade yapısı, max pain, blok işlemler</h2><div id="odBox" class="mt"></div></div>
-    <div class="card mt"><h2>Derive opsiyon piyasası</h2><div id="dvBox"></div></div>
-    <div class="card mt">
-      <div class="flex"><h2 style="margin:0">Opsiyon zinciri: vade ve kullanım fiyatları</h2>
-        <span class="row" style="align-items:center;flex-wrap:wrap;gap:6px;min-width:0"><select id="chCur" style="width:auto;max-width:100%" aria-label="Varlık"></select><select id="chExp" style="width:auto" aria-label="Vade"></select><select id="chRange" style="width:auto" aria-label="Aralık"><option value="0.15">±%15</option><option value="0.3" selected>±%30</option><option value="0.6">±%60</option><option value="9">Tümü</option></select></span></div>
-      <div id="chInfo" class="mt"></div>
-      <div class="scroll mt" style="max-height:560px;overflow-y:auto"><table id="chTbl" class="compact"></table></div>
-      <p class="sub">Sol taraf call, sağ taraf put. IV: ima oynaklık; OI: açık pozisyon (dayanak adedi); fiyat: opsiyonun dolar karşılığı; delta: fiyat 1 $ değişince opsiyonun değişimi (≈ vade sonunda para içinde bitme olasılığı). En yoğun açık pozisyonlar vurgulanır; kalın satır vadeli fiyata en yakın kullanım fiyatı. Kaynak: Deribit (erişilemezse OKX), diğer varlıklarda Derive.</p>
-    </div>
-    <div class="grid">
-      <div class="card"><h2>4 yıllık döngü analojisi</h2><div id="cycTable"></div></div>
-      <div class="card"><h2>Bu döngü için projeksiyon</h2><div id="cycProj"></div></div>
-    </div>
-    <div class="card mt"><h2>BTC aylık mevsimsellik ve ara seçim yılları</h2><div id="seasonTbl"></div></div>
-    <div class="card mt">
-      <div class="flex"><h2>Opsiyon piyasasının fiyatladığı dağılım</h2>
-        <span class="row" style="align-items:center"><span class="sub" id="optSrc"></span><select id="optCur" style="width:auto" aria-label="Varlık"><option>BTC</option><option>ETH</option><option>SOL</option><option>HYPE</option></select></span></div>
-      <div id="optCone"></div>
-      <div class="legend"><span style="--dot:var(--c1)">Geçmiş fiyat</span><span style="--dot:var(--c2)">Opsiyon ima aralığı (%10–90 ve %25–75)</span><span style="--dot:var(--c3)">Claude baz senaryo</span><span style="--dot:var(--good)">boğa</span><span style="--dot:var(--bad)">ayı</span></div>
-      <div id="optTbl" class="mt"></div>
-    </div>
-    <div class="grid g2 mt">
-      <div class="card"><h2>Olasılık hesaplayıcı</h2>
-        <div class="row"><div><label for="pDate">Tarih</label><input id="pDate" type="date"></div><div><label for="pTarget">Hedef fiyat (USD)</label><input id="pTarget" type="number" step="any"></div></div>
-        <div id="pOut" class="mt"></div></div>
-      <div class="card"><h2>Öngörü karşılaştırması</h2><div id="fcOpt"></div></div>
-    </div>
-    <div class="card mt">
-      <h2>Opsiyon işlem günlüğü</h2>
-      <div class="row">
-        <div style="flex:0 1 90px"><label for="ojCur">Varlık</label><select id="ojCur"><option>BTC</option><option>ETH</option><option>SOL</option><option>HYPE</option></select></div>
-        <div style="flex:0 1 110px"><label for="ojSide">Yön</label><select id="ojSide"><option value="long">Alış</option><option value="short">Satış</option></select></div>
-        <div style="flex:0 1 100px"><label for="ojType">Tip</label><select id="ojType"><option value="C">Call</option><option value="P">Put</option></select></div>
-        <div style="flex:0 1 130px"><label for="ojExp">Vade</label><select id="ojExp"></select></div>
-        <div><label for="ojK">Kullanım fiyatı</label><input id="ojK" type="number" step="any" placeholder="60000"></div>
-        <div><label for="ojQty">Adet (coin)</label><input id="ojQty" type="number" step="any" placeholder="0.1"></div>
-        <div><label for="ojPrem">Prim (1 adet için USD)</label><input id="ojPrem" type="number" step="any" placeholder="3500"></div>
-        <div style="flex:0 0 auto"><button class="btn pri" id="ojAdd">Ekle</button></div>
-      </div>
-      <div class="scroll mt"><table id="ojTable"></table></div>
-    </div>
   </section>
 
   <!-- PERP DEX & CEX -->
   <section id="t-perp" hidden>
     <div id="st-perp" class="stwrap"></div>
     <div class="card"><div class="flex"><h2>Perp DEX karşılaştırması</h2><label class="check"><input type="checkbox" id="exHL" checked> Değerlemede Hyperliquid'i hariç tut</label></div><div id="perpTbl"></div></div>
+    <div class="card mt"><h2>CEX ve DEX türev piyasası</h2><div id="cexTbl"></div></div>
     <div class="grid g2 mt">
       <div class="card"><h2>Emsal değerleme (TGE yapmayanlar için)</h2><div id="perpVal"></div></div>
       <div class="card"><h2>TGE sonrası token performansı</h2><div id="tgeTbl"></div></div>
     </div>
-    <div class="card mt"><h2>CEX ve DEX türev piyasası</h2><div id="cexTbl"></div></div>
     <div class="card mt">
       <div class="flex"><h2 style="margin:0">Gelir üreten projeler: gelir, geri alım ve yakım</h2>
         <div class="seg seg-sm"><button data-revper="d1">24 saat</button><button data-revper="d7">7 gün</button><button data-revper="d30" class="on">30 gün</button><button data-revper="y1">1 yıl</button></div></div>
@@ -1547,6 +1565,7 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
   <!-- VARIATIONAL -->
   <section id="t-metric" hidden>
     <div id="st-metric" class="stwrap"></div>
+    <div class="card mt" id="metricPoints"><h2>Metric puan önerileri</h2><div id="mtRecs"></div></div>
     <div id="mtBox"></div>
     <div class="card mt" id="mtXCard"></div>
   </section>
@@ -1608,15 +1627,7 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
         <div class="scroll"><table><tr><th>Hesap</th><th class="r">Hesap değeri</th><th class="r">30g kâr</th><th class="r">30g ROI</th><th class="r">Tüm zamanlar</th><th>Büyük pozisyonlar</th></tr><tbody id="dgTraders"></tbody></table></div></details>
     </div>
     <div class="card mt"><h2>Balina istihbaratı: hareketler, yön geçmişi, hesap sıralaması</h2><div id="dwBox" class="mt"></div></div>
-    <div class="grid g2 mt">
-      <div class="card">
-        <div class="flex"><h2 style="margin:0">Opsiyon yönleri</h2><select id="dgOptCur" style="width:auto" aria-label="Varlık"><option>BTC</option><option>ETH</option><option>SOL</option><option>HYPE</option></select></div>
-        <div id="dgFlow" class="mt"></div>
-      </div>
-      <div class="card"><h2>Açık pozisyon duvarları</h2><div id="dgWalls"></div></div>
-    </div>
-    <div class="card mt"><h2>Binance vadeli: long/short oranları</h2><div class="scroll"><table id="dgBinance"></table></div>
-      <p class="sub">Tüm hesaplar oranı perakende eğilimini, büyük trader oranı balina eğilimini gösterir. Oran 1'in üstündeyse long ağırlıklı.</p></div>
+    <div class="sectionLinks"><button type="button" class="btn sectionLink" data-section-link="opsiyon" data-target="optionDirection" hidden>Opsiyon yönleri ve duvarlar →</button><button type="button" class="btn sectionLink" data-section-link="likid" data-target="futuresRatio" hidden>Binance long/short →</button></div>
   </section>
 
   <!-- HABERLER & ANALİSTLER -->
@@ -1697,7 +1708,7 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
       <div class="card"><h2>Hedef dağılım ve mevcut durum</h2><div id="targetBox"></div></div>
     </div>
     <div class="card mt"><h2>Yeniden dengeleme adımları</h2><div id="actions"></div></div>
-    <div class="card mt"><h2>Metric puan önerileri</h2><div id="mtRecs"></div></div>
+    <button type="button" class="btn sectionLink" data-section-link="metric" data-target="metricPoints" hidden>Metric puan önerileri →</button>
     <div class="card mt"><h2>BTC ve ETH öngörüleri</h2><div id="fcOneri"></div></div>
     <div class="card mt"><h2>Asistan yorumu</h2><div id="narrative"></div></div>
   </section>
@@ -1801,47 +1812,47 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 </div>
 <div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
 <div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
-<script src="assets/core.js?v=515"></script>
-<script src="assets/translate.js?v=515"></script>
-<script src="assets/i18n.js?v=515"></script>
-<script src="assets/mode.js?v=515"></script>
-<script src="assets/ui.js?v=515"></script>
-<script src="assets/titlecase.js?v=515"></script>
-<script src="assets/coinicon.js?v=515"></script>
-<script src="assets/pfcharts.js?v=515"></script>
-<script src="assets/logic.js?v=515"></script>
-<script src="assets/views1.js?v=515"></script>
-<script src="assets/views2.js?v=515"></script>
-<script src="assets/live.js?v=515"></script>
-<script src="assets/flows.js?v=515"></script>
-<script src="assets/strategy.js?v=515"></script>
-<script src="assets/optlive.js?v=515"></script>
-<script src="assets/search.js?v=515"></script>
-<script src="assets/risex.js?v=515"></script>
-<script src="assets/aggtape.js?v=515"></script>
-<script src="assets/livemkt.js?v=515"></script>
-<script src="assets/livechart.js?v=515"></script>
-<script src="assets/social.js?v=515"></script>
-<script src="assets/agents.js?v=515"></script>
-<script src="assets/newsfeed.js?v=515"></script>
-<script src="assets/localagent.js?v=515"></script>
-<script src="assets/hltrade.js?v=515"></script>
-<script src="assets/hlaccount.js?v=515"></script>
-<script src="assets/hlhist.js?v=515"></script>
-<script src="assets/terminal.js?v=515"></script>
-<script src="assets/autobot.js?v=515"></script>
-<script src="assets/claudebot.js?v=515"></script>
-<script src="assets/quick.js?v=515"></script>
-<script src="assets/levels.js?v=515"></script>
-<script src="assets/asset.js?v=515"></script>
-<script src="assets/sondakika.js?v=515"></script>
-<script src="assets/bistlive.js?v=515"></script>
-<script src="assets/watch.js?v=515"></script>
-<script src="assets/ozel.js?v=515"></script>
-<script src="assets/livedata.js?v=515"></script>
-<script src="assets/ratios.js?v=515"></script>
-<script src="assets/app.js?v=515"></script>
-<script src="assets/backup.js?v=515"></script>
-<script src="assets/privload.js?v=515"></script>
+<script src="assets/core.js?v=516"></script>
+<script src="assets/translate.js?v=516"></script>
+<script src="assets/i18n.js?v=516"></script>
+<script src="assets/mode.js?v=516"></script>
+<script src="assets/ui.js?v=516"></script>
+<script src="assets/titlecase.js?v=516"></script>
+<script src="assets/coinicon.js?v=516"></script>
+<script src="assets/pfcharts.js?v=516"></script>
+<script src="assets/logic.js?v=516"></script>
+<script src="assets/views1.js?v=516"></script>
+<script src="assets/views2.js?v=516"></script>
+<script src="assets/live.js?v=516"></script>
+<script src="assets/flows.js?v=516"></script>
+<script src="assets/strategy.js?v=516"></script>
+<script src="assets/optlive.js?v=516"></script>
+<script src="assets/search.js?v=516"></script>
+<script src="assets/risex.js?v=516"></script>
+<script src="assets/aggtape.js?v=516"></script>
+<script src="assets/livemkt.js?v=516"></script>
+<script src="assets/livechart.js?v=516"></script>
+<script src="assets/social.js?v=516"></script>
+<script src="assets/agents.js?v=516"></script>
+<script src="assets/newsfeed.js?v=516"></script>
+<script src="assets/localagent.js?v=516"></script>
+<script src="assets/hltrade.js?v=516"></script>
+<script src="assets/hlaccount.js?v=516"></script>
+<script src="assets/hlhist.js?v=516"></script>
+<script src="assets/terminal.js?v=516"></script>
+<script src="assets/autobot.js?v=516"></script>
+<script src="assets/claudebot.js?v=516"></script>
+<script src="assets/quick.js?v=516"></script>
+<script src="assets/levels.js?v=516"></script>
+<script src="assets/asset.js?v=516"></script>
+<script src="assets/sondakika.js?v=516"></script>
+<script src="assets/bistlive.js?v=516"></script>
+<script src="assets/watch.js?v=516"></script>
+<script src="assets/ozel.js?v=516"></script>
+<script src="assets/livedata.js?v=516"></script>
+<script src="assets/ratios.js?v=516"></script>
+<script src="assets/app.js?v=516"></script>
+<script src="assets/backup.js?v=516"></script>
+<script src="assets/privload.js?v=516"></script>
 </body>
 </html>

@@ -28,6 +28,7 @@ PA.lazyTab = t => lzP[t] || (lzP[t] = (async () => {
   for (const k of Object.keys(PA.viewHooks)) if (V[k]) PA.viewHooks[k].splice(0).forEach(f => { try { f(); } catch (e) { console.error(e); } });
 })().catch(e => { delete lzP[t]; PA.toast?.("Sekme yüklenemedi: " + e.message); throw e; }));
 const render = () => { if (editing()) { pending = true; return; }
+  PA.renderTabFlows?.(tab);
   if (!lzOk(tab)) { const t = tab; PA.lazyTab(t).then(() => { if (tab === t) render(); }, () => { }); if (!V[tab] || LZ[tab]?.length) return; }
   try { V[tab](); if (tab === "haber") { PA.renderAnalystSummary?.(); PA.renderX?.(); } if (tab === "wc") { PA.renderEfe?.(); PA.renderWc?.(); } if (tab === "opsiyon") PA.renderOptLive?.(); if (tab === "ayar") PA.renderAlerts?.(); } catch (e) { console.error(e); } if (tab !== "duygu") PA.renderStrategy?.(tab); };
 PA.curTab = () => tab;
@@ -42,12 +43,69 @@ document.addEventListener("input", e => { const el = e.target; if (el.dataset?.n
 document.addEventListener("focusin", e => { const el = e.target; if (!el.dataset?.num) return; const v0 = el.value;
   try { el.select(); } catch { } setTimeout(() => { if (document.activeElement === el && el.value === v0 && el.selectionStart === el.selectionEnd) try { el.select(); } catch { } }, 30); });
 document.addEventListener("click", e => { if (e.target.closest("[data-goefe]")) { e.preventDefault(); go("wc"); setTimeout(() => document.getElementById("efeCard")?.scrollIntoView({ behavior: "smooth" }), 50); } });
+/* Başlıklar geç yüklenen modüllerle değişebilir. Sadece açık sekmeyi tara. */
+function refreshSections(id){
+  if(id!==tab)return;
+  const root=document.getElementById("t-"+id);
+  if(!root)return;
+  for(const b of root.querySelectorAll("[data-section-link]"))b.hidden=!!PA.tabHidden?.(b.dataset.sectionLink);
+  if(["cyra","ela","ayar"].includes(id))return;
+  let guide=root.querySelector(":scope > .sectionGuide");
+  if(guide?.contains(document.activeElement))return;
+  const items=[];
+  for(const h of root.querySelectorAll("h2")){
+    if(h.closest("[hidden],dialog,.modal,details:not([open])")||!h.getClientRects().length)continue;
+    const copy=h.cloneNode(true);
+    copy.querySelectorAll("button,input,select,.sub,.row,.pill").forEach(n=>n.remove());
+    const title=copy.textContent.replace(/\s+/g," ").trim();
+    if(title)items.push([title,h]);
+  }
+  if(items.length<3){if(guide)guide.hidden=true;return;}
+  if(!guide){
+    guide=document.createElement("label");guide.className="sectionGuide";
+    guide.innerHTML='<span>Bölüme git</span><select aria-label="Bölüme git"></select>';
+    const head=root.querySelector(":scope > .tabhd");
+    if(head)head.after(guide);else root.prepend(guide);
+  }
+  guide.hidden=false;
+  const picker=guide.querySelector("select");
+  picker.replaceChildren(new Option(items.length+" başlık arasından seç",""));
+  items.forEach(([name],i)=>picker.add(new Option(name,i)));
+  picker.onchange=()=>{
+    if(picker.value==="")return;
+    const h=items[Number(picker.value)]?.[1];
+    picker.value="";picker.blur();
+    if(h?.isConnected)jumpToSection(h);
+    else refreshSections(id);
+  };
+}
+function jumpToSection(node){
+  node.tabIndex=-1;
+  node.focus({preventScroll:true});
+  node.scrollIntoView({block:"start"});
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-section-link]");
+  if(!b||b.hidden)return;
+  const id=b.dataset.sectionLink;
+  if(PA.tabHidden?.(id))return;
+  PA.go(id);
+  if(tab!==id)return;
+  try{await PA.lazyTab(id);}catch{return;}
+  requestAnimationFrame(()=>{
+    const root=document.getElementById("t-"+id),el=document.getElementById(b.dataset.target);
+    if(tab===id&&el&&root?.contains(el)&&!PA.tabHidden?.(id))jumpToSection(el);
+  });
+});
+
 function go(t, push = true) {
   if (!TABS.includes(t) || (PA.tabHidden ? PA.tabHidden(t) : (S.settings.hideTabs || []).includes(t))) t = "panel"; tab = t;
   $$("#tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === t); if (b.dataset.t === t) b.scrollIntoView({ block: "nearest", inline: "nearest" }); });
   $$("section[id^=t-]").forEach(s => s.hidden = s.id !== "t-" + t);
   if (push && location.hash !== "#" + t) history.replaceState(null, "", "#" + t);
   render();
+  requestAnimationFrame(()=>refreshSections(t));
+  if(!lzOk(t))PA.lazyTab(t).then(()=>requestAnimationFrame(()=>refreshSections(t)),()=>{});
 }
 const ACCENTS = [["", "Turkuaz", "#14b8a6"], ["mor", "Mor", "#8b5cf6"], ["civit", "Çivit mavisi", "#4f46e5"], ["mavi", "Mavi (Variational)", "#3d7bff"], ["turuncu", "Turuncu", "#f97316"], ["yesil", "Yeşil", "#22c55e"], ["siyah", "Siyah", "#000"], ["beyaz", "Beyaz", "#fff"], ["fume", "Füme", "#4b5058"], ["gece", "Gece baskısı", "#2dd4bf"], ["kagit", "Kâğıt (göz dostu)", "#e9dcc0"], ["adacayi", "Adaçayı (göz dostu)", "#a9c2a4"], ["los", "Loş (göz dostu)", "#3a4049"], ["gecemavi", "Gece mavisi (göz dostu)", "#2f3d57"]];
 const backgrounds = [

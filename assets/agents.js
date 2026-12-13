@@ -243,6 +243,9 @@ PA.addUsage = (u, md) => {
   const usd = ((u.input_tokens || 0) * md.inp + Math.max(0, (u.cache_creation_input_tokens || 0) - h1) * md.cw + h1 * md.inp * 2 + (u.cache_read_input_tokens || 0) * md.cr + (u.output_tokens || 0) * md.out) / 1e6
     + (u.server_tool_use?.web_search_requests || 0) * 0.01;
   PA.usage.usd += usd; PA.usage.calls++; PA.runCost = (PA.runCost || 0) + usd;
+  /* v483: son çalıştırmanın token dökümü (maliyetin nereden geldiğini göstermek için; yalnızca bellekte) */
+  { const R = PA.runTok = PA.runTok || {}; R.n = (R.n || 0) + 1; R.inp = (R.inp || 0) + (u.input_tokens || 0); R.cw = (R.cw || 0) + (u.cache_creation_input_tokens || 0); R.cr = (R.cr || 0) + (u.cache_read_input_tokens || 0); R.out = (R.out || 0) + (u.output_tokens || 0); R.ws = (R.ws || 0) + (u.server_tool_use?.web_search_requests || 0);
+    R.usdOut = (R.usdOut || 0) + (u.output_tokens || 0) * md.out / 1e6; R.usdCw = (R.usdCw || 0) + (Math.max(0, (u.cache_creation_input_tokens || 0) - h1) * md.cw + h1 * md.inp * 2) / 1e6; }
   try { localStorage.setItem("portfoy-asistani-usage", JSON.stringify(PA.usage)); } catch { }
 };
 

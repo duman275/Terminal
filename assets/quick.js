@@ -65,8 +65,11 @@ function status() {
   const ag = X.agent?.();
   if (!ag) return `<div class="qtbar"><span class="qtdot off"></span><span>Bu cihazda terminal kurulu değil</span><button class="btn sm" type="button" data-qtsetup>Kur</button></div>`;
   if (!ag.unlocked) return `<div class="qtbar qtpin"><span class="qtdot warn"></span><span>Kilitli</span><input class="qtPin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PIN / şifre"><button class="btn pri sm" type="button" data-qtunlock>Aç</button></div>`;
-  const left = X.lockLeft?.() || 0;
-  return `<div class="qtbar"><span class="qtdot on"></span><span>Hazır</span><span class="sub">· ${ui().confirm === false ? "onaysız" : "onaylı"} · kilit ${left ? Math.ceil(left / 60e3) + " dk" : "açık"}</span></div>`;
+  const left = X.lockLeft?.() || 0, m = Math.ceil(left / 60e3), lk = !left ? "açık" : m >= 2880 ? Math.round(m / 1440) + " gün" : m >= 120 ? Math.round(m / 60) + " sa" : m + " dk";
+  /* v479: hesapta işlem teminatı (USDC) yoksa emir reddedileceği önceden söylenir */
+  const eq = eqOf(Q.S), tot = +Q.S?.total || 0;
+  const warn = Q.S && !(eq >= 1) ? `<div class="note warn" style="margin-top:6px;padding:6px 10px">Hesapta işlem teminatı yok (USDC ${usd(eq || 0)}): emir borsada reddedilir.${tot >= 1 ? ` Spot'ta ${usd(tot)} değerinde token var; işlem için USDC gerekir.` : " Hyperliquid hesabına USDC yatır (Cüzdanlar → Terminal → Yatır)."}</div>` : "";
+  return `<div class="qtbar"><span class="qtdot on"></span><span>Hazır</span><span class="sub">· ${ui().confirm === false ? "onaysız" : "onaylı"} · kilit ${lk} kaldı</span></div>${warn}`;
 }
 
 /* değişen kısımlar (fiyat, özet, pozisyon, mesaj): yerinde yazılır, seçim kutuları bozulmaz */

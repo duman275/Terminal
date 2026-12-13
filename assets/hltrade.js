@@ -141,7 +141,7 @@ X.post = async (action, nonce, signature, vault = null) => {
 let lastNonce = 0; const nonce = () => (lastNonce = Math.max(Date.now(), lastNonce + 1));
 
 /* ---- ajan cüzdan: PIN ile şifreli (PBKDF2 310k + AES-GCM); açık anahtar yalnızca bellekte, 15 dk kullanılmazsa kilitlenir ---- */
-let MEM = null; let fails = 0;
+let MEM = null; let fails = 0; const MAXF = 20;
 /* kilit süresi (dk): kullanıcı seçer; varsayılan 8 saat. Süre her işlemde yeniden başlar. */
 const lockMs = () => { try { return (+(JSON.parse(localStorage.getItem("pa-hl-ui") || "{}").lockMin) || 480) * 60e3; } catch { return 480 * 60e3; } };
 /* açık oturumu uygulama kapanıp açılınca da hatırla: anahtar, tarayıcının dışa çıkarılamayan (non-extractable) bir AES anahtarıyla
@@ -168,10 +168,11 @@ X.lock = () => { MEM = null; sessClear(); document.dispatchEvent(new Event("hl-l
 X.unlock = async pin => {
   const a = raw(); if (!a) throw new Error("Terminal kurulmadı");
   if (!a.enc) { MEM = { key: a.key, addr: a.addr, last: Date.now() }; return true; }
-  try { const k = await open(a.enc, pin); fails = 0; MEM = { key: k, addr: a.addr, last: Date.now() }; await sessSave(); document.dispatchEvent(new Event("hl-lock")); return true; }
+  try { const k = await open(a.enc, pin); fails = 0; sessionStorage.removeItem("pa-hl-f"); MEM = { key: k, addr: a.addr, last: Date.now() }; await sessSave(); document.dispatchEvent(new Event("hl-lock")); return true; }
   catch { fails = (+(sessionStorage.getItem("pa-hl-f") || 0)) + 1; sessionStorage.setItem("pa-hl-f", fails);
-    if (fails >= 10) { localStorage.removeItem(AK); sessionStorage.removeItem("pa-hl-f"); throw new Error("10 yanlış deneme: işlem anahtarı bu cihazdan silindi. Terminali yeniden kur."); }
-    await new Promise(r => setTimeout(r, Math.min(8000, 400 * 2 ** fails))); throw new Error(`Yanlış PIN (${fails}/10)`); }
+    /* v479: kullanıcı isteğiyle 20 deneme (eskiden 10); her yanlışta bekleme artar (en çok 8 sn), son 5 denemede uyarı */
+    if (fails >= MAXF) { localStorage.removeItem(AK); sessionStorage.removeItem("pa-hl-f"); throw new Error(`${MAXF} yanlış deneme: işlem anahtarı bu cihazdan silindi. Terminali yeniden kur.`); }
+    await new Promise(r => setTimeout(r, Math.min(8000, 400 * 2 ** fails))); throw new Error(`Yanlış PIN (${fails}/${MAXF})` + (MAXF - fails <= 5 ? ` · dikkat: ${MAXF - fails} hakkın kaldı, sonra anahtar bu cihazdan silinir` : "")); }
 };
 /* eski (şifresiz) kaydı PIN ile şifrele */
 X.setPin = async pin => { const a = raw(); if (!a) throw new Error("Terminal kurulmadı"); const k = a.enc ? MEM?.key : a.key; if (!k) throw new Error("Önce kilidi aç");

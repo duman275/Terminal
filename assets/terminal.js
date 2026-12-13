@@ -47,7 +47,7 @@ PA.hlAskPin = (msg, isNew) => new Promise(res => {
   let m = $("#pinModal"); if (!m) { m = document.createElement("div"); m.className = "modal"; m.id = "pinModal"; m.style.zIndex = 80; document.body.appendChild(m); }
   m.innerHTML = `<div class="mbox" style="max-width:380px"><b>🔒 ${esc(msg)}</b>
     <input id="pinIn" type="password" class="mt" autocomplete="${isNew ? "new-password" : "current-password"}" inputmode="text" placeholder="PIN / parola" style="width:100%">
-    <p class="sub">İşlem anahtarı bu PIN ile şifreli saklanır; PIN hiçbir yere gönderilmez ve kaydedilmez. Bir kez girince Kilit süresi boyunca tekrar sorulmaz. 10 yanlış denemede anahtar silinir.</p>
+    <p class="sub">İşlem anahtarı bu PIN ile şifreli saklanır; PIN hiçbir yere gönderilmez ve kaydedilmez. Bir kez girince Kilit süresi boyunca tekrar sorulmaz. 20 yanlış denemede anahtar bu cihazdan silinir.</p>
     <div class="row"><button class="btn pri" id="pinOk">Tamam</button><button class="btn" id="pinNo">İptal</button></div></div>`;
   m.hidden = false; const inp = m.querySelector("#pinIn"); setTimeout(() => inp.focus(), 50);
   const done = v => { m.hidden = true; m.innerHTML = ""; res(v); };

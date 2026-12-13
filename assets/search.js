@@ -27,7 +27,7 @@ const box = $("#srch"), inp = $("#srchIn"), res = $("#srchRes"), det = $("#srchD
 let last = null;
 function open(q) { box.hidden = false; document.body.style.overflow = "hidden"; if (q != null) inp.value = q; inp.focus(); inp.select(); if (!det.innerHTML) hint(); }
 function close() { box.hidden = true; document.body.style.overflow = ""; }
-const hint = () => { res.innerHTML = `<div class="sub">Coin adı ya da sembolü (ör. HYPE, pump, Venice), hisse kodu (ör. NVDA, THYAO) veya Solana token adresi yaz.</div>`; };
+const hint = () => { res.innerHTML = `<div class="sub">Coin adı ya da sembolü (ör. HYPE, pump, Venice), hisse kodu (ör. NVDA, THYAO) veya Solana token adresi yaz. Sekme adı da yazabilirsin (ör. Altın, Bot).</div>`; };
 PA.openSearch = open;
 PA.openStock = (sym, mkt) => { open(); showStock(String(sym).toUpperCase(), mkt); };
 document.addEventListener("click", e => { if (e.target.closest("#searchBtn")) PA.loadBist?.(); });
@@ -56,12 +56,25 @@ function stockHits(q) {
   for (const s of PA.live?.us || []) if (s.sym.startsWith(u) && !out.some(o => o.sym === s.sym)) out.push({ t: "stock", mkt: "us", sym: s.sym, name: "Hyperliquid trade[XYZ]", p: s.p, c: s.c24, ccy: "USD", lbl: "ABD" });
   return out.slice(0, 8);
 }
+/* v519: ek sonuç sağlayıcıları (ör. yalnızca sahibin cihazında yüklenen modüller): PA.searchProviders.push(q => [{ sym, name, sub, run }]).
+   Sonuçlar yerelde hesaplanır, hiçbir sunucuya gönderilmez; tıklanınca arama kapanır ve run() çalışır. Ayrıca eşleşen sekmeler listelenir. */
+PA.searchProviders = PA.searchProviders || [];
+let xHits = [];
+function localHits(q) { const n = s => String(s || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").trim(); const x = n(q); xHits = [];
+  if (x.length >= 2) {
+    for (const b of document.querySelectorAll("#tabs button[data-t]")) { const t = b.dataset.t; if (PA.tabHidden?.(t) || b.hidden) continue;   /* Sade modda şeritte gizli sekmeler de Menü'de açılabildiği için listelenir */ const l = (b.textContent || "").trim(); if (n(l).includes(x)) xHits.push({ sym: "Sekme", name: l, sub: "aç", run: () => PA.go?.(t) }); if (xHits.length >= 5) break; }
+    for (const p of PA.searchProviders) { try { for (const h of (p(q) || []).slice(0, 8)) if (h && typeof h.run === "function") xHits.push(h); } catch { } }
+  }
+  return xHits.length ? `<h3>Sekmeler ve komutlar</h3>` + xHits.slice(0, 12).map((h, i) => `<button class="sres" data-sx="${i}"><span class="sres-ph">${esc(String(h.sym || "?").slice(0, 2))}</span><span class="sres-t"><b>${esc(h.name || "")}</b></span><span class="sub">${esc(h.sub || "")}</span></button>`).join("") : ""; }
 async function search(q, enter) {
   if (!q) { hint(); return; }
+  const loc = localHits(q);
+  if (loc) res.innerHTML = loc + '<div class="sub">Aranıyor…</div>';
   await PA.loadBist();
   const my = last = q; det.innerHTML = "";
   const rows = []; const stocks = stockHits(q);
-  res.innerHTML = '<div class="sub">Aranıyor…</div>';
+  if (loc) rows.push(loc);
+  res.innerHTML = (loc || "") + '<div class="sub">Aranıyor…</div>';
   let coins = [], jup = [];
   try {
     if (isSolMint(q)) jup = await get(`https://lite-api.jup.ag/tokens/v2/search?query=${encodeURIComponent(q)}`);
@@ -80,6 +93,7 @@ async function search(q, enter) {
 const item = o => `<button class="sres" data-sr="${esc(o.t)}" data-id="${esc(o.id)}" data-mkt="${esc(o.mkt || "")}">
   ${o.img ? `<img src="${esc(o.img)}" alt="" width="22" height="22" loading="lazy">` : `<span class="sres-ph">${esc((o.sym || "?").slice(0, 2))}</span>`}
   <span class="sres-t"><b>${esc(String(o.sym || "").toUpperCase())}</b> <span class="sub">${esc(o.name || "")}</span></span><span class="sub">${o.sub || ""}</span></button>`;
+res?.addEventListener("click", e => { const x = e.target.closest("[data-sx]"); if (x) { const h = xHits[+x.dataset.sx]; if (h) { close(); try { h.run(); } catch { } } return; } });
 res?.addEventListener("click", e => { const b = e.target.closest("[data-sr]"); if (!b) return; const { sr, id, mkt } = b.dataset;
   res.innerHTML = `<button class="btn sm" id="srBack">← Sonuçlar</button>`; $("#srBack").onclick = () => search(inp.value.trim());
   if (sr === "coin") showCoin(id); else if (sr === "jup") showJup(id); else showStock(id, mkt); });

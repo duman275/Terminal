@@ -64,7 +64,7 @@ function sel(k, list, cur, custom) {
 function status() {
   const ag = X.agent?.();
   if (!ag) return `<div class="qtbar"><span class="qtdot off"></span><span>Bu cihazda terminal kurulu değil</span><button class="btn sm" type="button" data-qtsetup>Kur</button></div>`;
-  if (!ag.unlocked) return `<div class="qtbar qtpin"><span class="qtdot warn"></span><span>Kilitli</span><input class="qtPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><button class="btn pri sm" type="button" data-qtunlock>Aç</button></div>`;
+  if (!ag.unlocked) return `<div class="qtbar qtpin"><span class="qtdot warn"></span><span>Kilitli</span><input class="qtPin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PIN / şifre"><button class="btn pri sm" type="button" data-qtunlock>Aç</button></div>`;
   const left = X.lockLeft?.() || 0;
   return `<div class="qtbar"><span class="qtdot on"></span><span>Hazır</span><span class="sub">· ${ui().confirm === false ? "onaysız" : "onaylı"} · kilit ${left ? Math.ceil(left / 60e3) + " dk" : "açık"}</span></div>`;
 }

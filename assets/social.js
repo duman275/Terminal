@@ -71,6 +71,8 @@ async function notify(key, title, body, cooldownH = 12) {
   if (gate === "quiet" || !("Notification" in window) || Notification.permission !== "granted") return;
   const nu = new URL(location.href.split("#")[0]); nu.searchParams.set("n", String(key).slice(0, 40)); nu.hash = "canli";
   const opts = { body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: key, data: { url: nu.href } };
+  /* v486: uygulama ekrandayken bildirim sessiz (bildirim sesi telefonda açık YouTube/Spotify sesini kısıyordu; ekranda zaten toast var) */
+  if (!document.hidden) opts.silent = true;
   try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await reg.showNotification(title, opts); else new Notification(title, opts); } catch { try { new Notification(title, opts); } catch { } }
 }
 PA.notify = notify;

@@ -72,10 +72,80 @@ const label = b => b.textContent.trim();
 
 function decorate() { for (const b of tabs()) if (!b.querySelector(".ti")) b.insertAdjacentHTML("afterbegin", bico(b.dataset.t, 18)); }
 
+const shortcutKey = "pa-mobile-shortcuts";
+const defaults = BAR.slice(1).map(([id])=>id);
+const shortNames = new Map([...BAR,["haber","Haber"],["ayar","Ayarlar"],["kars","Kıyas"],["zincir","Zincir"],["altin","Emtia"],["likid","Likid."],["opsiyon","Opsiyon"],["oneri","Öneri"],["hisse","Hisse"],["transfer","Akış"],["borsa","Borsa"],["sektor","Sektör"]]);
+function allowedTabs(){
+  return new Map(tabs().filter(b=>visible(b)&&!PA.tabHidden?.(b.dataset.t)).map(b=>[b.dataset.t,b]));
+}
+function readShortcuts(){
+  try {
+    const a=JSON.parse(localStorage.getItem(shortcutKey));
+    if(Array.isArray(a)&&a.length<=4&&a.every(x=>typeof x==="string"))return a;
+  } catch {}
+  return defaults;
+}
+function cleanSlots(ids,map){
+  return [...new Set(ids.filter(id=>id!=="panel"&&map.has(id)))].slice(0,4);
+}
+function renderBar(){
+  const map=allowedTabs(),ids=["panel",...cleanSlots(readShortcuts(),map)];
+  const key=JSON.stringify(ids.map(id=>[id,map.has(id)?label(map.get(id)):""]));
+  if(bar.dataset.layout===key)return;
+  bar.dataset.layout=key;
+  for(const b of bar.querySelectorAll("button:not([aria-haspopup])"))b.remove();
+  for(const id of ids){
+    const b=document.createElement("button"),name=document.createElement("span");
+    const full=map.has(id)?label(map.get(id)):"Panel";
+    b.type="button";b.dataset.bn=id;b.setAttribute("aria-label",full);
+    name.textContent=shortNames.get(id)||full.split(/\s/)[0];
+    b.innerHTML=bico(id,22);b.append(name);
+    bar.insertBefore(b,bar.querySelector("[aria-haspopup]"));
+  }
+}
+function editShortcuts(){
+  const map=allowedTabs(), current=cleanSlots(readShortcuts(),map);
+  const box=sheet.querySelector(".tsbox");
+  box.innerHTML='<div class="tshd"><b>Alt menü</b><button type="button" class="btn" data-back>Vazgeç</button></div><div class="tsresults slot-editor"><p class="sub">Panel ve Menü sabit kalır. Dört kısayola kadar seç. Aynı sekmeyi seçersen iki sıra yer değiştirir.</p><div data-slots></div><p role="status"></p></div><div class="slot-actions"><button type="button" class="btn" data-reset>Varsayılan</button><button type="button" class="btn pri" data-save>Kaydet</button></div>';
+  const selects=[],info=box.querySelector("[role=status]");
+  const names=Array.from(map).filter(([id])=>id!=="panel").sort((a,b)=>label(a[1]).localeCompare(label(b[1]),"tr"));
+  const preview=()=>{
+    const show=selects.filter(s=>s.value).map(s=>shortNames.get(s.value)||s.selectedOptions[0].text);
+    info.textContent=["Panel",...show,"Menü"].join("  ·  ");
+  };
+  for(let i=0;i<4;i++){
+    const line=document.createElement("label"),s=document.createElement("select");
+    line.textContent=String(i+1);s.setAttribute("aria-label",(i+1)+". kısayol");
+    s.add(new Option("Boş bırak",""));
+    for(const [id,b] of names)s.add(new Option(label(b),id));
+    s.value=current[i]||"";selects.push(s);
+    s.onchange=()=>{
+      const j=selects.findIndex(x=>x!==s&&s.value&&x.value===s.value);
+      if(j>=0)selects[j].value=current[i]||"";
+      selects.forEach((x,k)=>current[k]=x.value);preview();
+    };
+    line.append(s);box.querySelector("[data-slots]").append(line);
+  }
+  preview();
+  box.querySelector("[data-back]").onclick=()=>{closeSheet();openSheet();};
+  box.querySelector("[data-reset]").onclick=()=>{
+    const ids=cleanSlots(defaults,allowedTabs());
+    selects.forEach((s,i)=>current[i]=s.value=ids[i]||"");preview();
+  };
+  box.querySelector("[data-save]").onclick=()=>{
+    const ids=cleanSlots(selects.map(s=>s.value),allowedTabs());
+    try{localStorage.setItem(shortcutKey,JSON.stringify(ids));}
+    catch{info.textContent="Depolama kullanılamıyor. Düzen kaydedilmedi.";return;}
+    sync();closeSheet();
+  };
+  box.querySelector("[data-back]").focus({preventScroll:true});
+}
+window.addEventListener("storage",e=>{if(e.key===shortcutKey&&bar){closeSheet();sync();}});
+
 let bar, sheet;
 function build() {
   bar = document.createElement("div"); bar.id = "botNav"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "Ana sekmeler");
-  bar.innerHTML = BAR.map(([t, n]) => `<button type="button" data-bn="${t}">${ico(t, 22)}<span>${n}</span></button>`).join("") + `<button type="button" data-bn="__menu" aria-haspopup="dialog">${ico("menu", 22)}<span>Menü</span></button>`;
+  bar.innerHTML = `<button type="button" data-bn="__menu" aria-haspopup="dialog">${ico("menu", 22)}<span>Menü</span></button>`;
   document.body.appendChild(bar);
   sheet = document.createElement("dialog"); sheet.id = "tabSheet"; sheet.hidden = true; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Tüm sekmeler");
   sheet.oncancel=e=>{e.preventDefault();closeSheet();};
@@ -91,7 +161,7 @@ const groups = [
 const fold = s => s.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").trim();
 const matchTab = (b,q) => fold(label(b)+" "+b.dataset.t).includes(fold(q));
 function sheetHtml() {
-  const cur = PA.curTab?.(), list=tabs().filter(visible), used=new Set();
+  const cur = PA.curTab?.(), list=[...allowedTabs().values()], used=new Set();
   const sections=[...groups,["Diğer",""]].map(([name,ids])=>{
     const arr=list.filter(b=>!used.has(b)&&(!ids||ids.split(" ").includes(b.dataset.t)));
     if(!arr.length)return "";
@@ -101,10 +171,11 @@ function sheetHtml() {
       return '<button type="button" data-ts="'+id+'" '+(id===cur?'class="on" aria-current="page"':'')+'>'+bico(id,21)+'<span>'+PA.esc(label(b))+'</span></button>';
     }).join("")+'</div></div>';
   }).join("");
-  return '<div class="tsbox"><div class="tshd"><b>Sekmeler</b><button type="button" class="btn" data-tsx aria-label="Kapat">✕</button></div><input type="search" placeholder="Sekme ara" aria-label="Sekme ara" enterkeyhint="go"><div class="tsresults">'+sections+'<p role="status" hidden>Uygun sekme bulunamadı.</p></div></div>';
+  return '<div class="tsbox"><div class="tshd"><b>Sekmeler</b><button type="button" class="btn" data-editbar>Alt menüyü düzenle</button><button type="button" class="btn" data-tsx aria-label="Kapat">✕</button></div><input type="search" placeholder="Sekme ara" aria-label="Sekme ara" enterkeyhint="go"><div class="tsresults">'+sections+'<p role="status" hidden>Uygun sekme bulunamadı.</p></div></div>';
 }
 function openSheet(){
   sheet.innerHTML=sheetHtml();
+  sheet.querySelector("[data-editbar]").onclick=editShortcuts;
   sheet.hidden=false;
   sheet.showModal();
   document.documentElement.classList.add("ts-open");
@@ -153,9 +224,10 @@ function go(t) { const b = tabs().find(x => x.dataset.t === t); if (b) b.click()
 function sync() {
   heads();
   const cur = PA.curTab?.(); if (!bar) return;
+  renderBar();
   let inBar = false;
   for (const b of bar.querySelectorAll("[data-bn]")) { const t = b.dataset.bn; if (t === "__menu") continue; const tb = tabs().find(x => x.dataset.t === t);
-    b.hidden = !!tb && !visible(tb); const on = t === cur; b.classList.toggle("on", on); if (on) inBar = true; }
+    b.hidden = !!tb && !visible(tb); const on = t === cur; b.classList.toggle("on", on); if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current"); if (on) inBar = true; }
   const m = bar.querySelector('[data-bn="__menu"]'); const tb = tabs().find(x => x.dataset.t === cur);
   m.classList.toggle("on", !inBar); m.querySelector("span").textContent = "Menü";
   /* platform sekmesi açıksa Menü düğmesinde o sekmenin logosu */
@@ -169,7 +241,7 @@ document.addEventListener("click", e => {
     if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:"start"});}
     return;
   }
-  const bn = e.target.closest("[data-bn]"); if (bn) { if (bn.dataset.bn === "__menu") { sheet.hidden ? openSheet() : closeSheet(); } else { closeSheet(); go(bn.dataset.bn); } return; }
+  const bn = e.target.closest("[data-bn]"); if (bn) { if (bn.dataset.bn === "__menu") { sheet.hidden ? openSheet() : closeSheet(); } else { closeSheet(); if(allowedTabs().has(bn.dataset.bn))go(bn.dataset.bn); } return; }
   const hl = e.target.closest("#homeLink"); if (hl) { e.preventDefault(); closeSheet(); document.querySelectorAll("#sdModal,#assetModal").forEach(m => { if (!m.hidden) m.querySelector("#sdClose,#avClose")?.click(); }); go("panel"); return; }
   const ts = e.target.closest("[data-ts]"); if (ts) { closeSheet(); if(!PA.tabHidden(ts.dataset.ts)) go(ts.dataset.ts); return; }
   if (e.target.closest("[data-tsx]") || e.target === sheet) closeSheet();

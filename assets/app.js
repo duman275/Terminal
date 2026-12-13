@@ -50,6 +50,7 @@ function refreshSections(id){
   if(!root)return;
   for(const b of root.querySelectorAll("[data-section-link]"))b.hidden=!!PA.tabHidden?.(b.dataset.sectionLink);
   if(["cyra","ela","ayar"].includes(id))return;
+  relLinks(id,root);
   let guide=root.querySelector(":scope > .sectionGuide");
   if(guide?.contains(document.activeElement))return;
   const items=[];
@@ -79,6 +80,39 @@ function refreshSections(id){
     else refreshSections(id);
   };
 }
+/* v520: benzer veriler başka sekmelerde de varsa sekmenin başında "İlgili veriler" kısayolları (sekme kodları isteğe bağlı yüklendiği için kart taşımak yerine bağlantı) */
+const REL={
+  gn:[["borsa","Borsa giriş / çıkış ve rezervler"],["zincir","MVRV oranı"],["likid","Türev piyasası"]],
+  borsa:[["gn","Borsa giriş/çıkışı (BTC)"],["transfer",""],["zincir",""]],
+  zincir:[["gn","Maliyet tabanları"],["borsa",""],["oneri","Bileşik skor"]],
+  likid:[["gn","Vadeli: alıcı/satıcı"],["opsiyon","Opsiyon yönleri"],["perp","CEX ve DEX türev piyasası"],["duygu","Hyperliquid kazanan balinaların yönü"]],
+  opsiyon:[["likid","Türev piyasası"],["gn","Dip sinyalleri"]],
+  perp:[["likid","Türev piyasası"],["sektor",""],["airdrop",""]],
+  duygu:[["likid","Binance vadeli: long/short oranları"],["haber","Analist görüşleri"],["gn","Canlı piyasa göstergeleri"]],
+  haber:[["wc",""],["duygu","Topluluk duygu durumu"],["oneri","Bileşik skor"]],
+  hisse:[["kars",""],["altin",""],["sektor",""]],
+  kars:[["hisse","Korelasyon matrisi"],["sektor",""],["canli",""]],
+  canli:[["kars",""],["sektor",""],["likid",""]],
+  sektor:[["perp","Gelir üreten projeler"],["kars",""],["canli",""]],
+  altin:[["hisse","ABD hisseleri ve makro"],["kars",""]],
+  transfer:[["borsa","Önemli transferler"],["zincir",""]],
+  portfoy:[["cuzdan","Cüzdanlarım"],["oneri","Hedef dağılım"]],
+  oneri:[["portfoy",""],["haber","Analist görüşleri"],["zincir",""]],
+  airdrop:[["perp","Emsal değerleme"],["metric",""],["var",""]],
+  wc:[["haber","Analist görüşleri"]]
+};
+const tabName=t=>{const b=document.querySelector(`#tabs button[data-t="${t}"]`);return b?(b.querySelector(".lbl")?.textContent||b.textContent).replace(/\s+/g," ").trim():"";};
+function relLinks(id,root){
+  const L=(REL[id]||[]).filter(([t])=>TABS.includes(t)&&!PA.tabHidden?.(t)&&tabName(t));
+  let box=root.querySelector(":scope > .relLinks");
+  if(!L.length){if(box)box.remove();return;}
+  const key=L.map(x=>x.join(":")).join("|");
+  if(box&&box.dataset.k===key)return;
+  if(!box){box=document.createElement("div");box.className="relLinks";const g=root.querySelector(":scope > .sectionGuide")||root.querySelector(":scope > .tabhd");if(g)g.after(box);else root.prepend(box);}
+  box.dataset.k=key;
+  box.innerHTML='<span>İlgili veriler</span>'+L.map(([t,h])=>`<button type="button" class="btn sm" data-section-link="${t}" data-head="${PA.esc(h)}">${PA.esc(tabName(t))}${h?` <span class="sub">· ${PA.esc(h)}</span>`:""} →</button>`).join("");
+}
+const headOf=(root,h)=>{const f=x=>x.toLocaleLowerCase("tr").replace(/\s+/g," ").trim(),q=f(h);for(const n of root.querySelectorAll("h2,h3")){if(f(n.textContent).startsWith(q)&&n.getClientRects().length)return n;}return null;};
 function jumpToSection(node){
   node.tabIndex=-1;
   node.focus({preventScroll:true});
@@ -92,6 +126,8 @@ document.addEventListener("click",async e=>{
   PA.go(id);
   if(tab!==id)return;
   try{await PA.lazyTab(id);}catch{return;}
+  if(b.dataset.head!==undefined){const root=document.getElementById("t-"+id);if(!b.dataset.head){window.scrollTo({top:0});return;}
+    for(let i=0;i<25&&tab===id;i++){const n=root&&headOf(root,b.dataset.head);if(n){jumpToSection(n);return;}await new Promise(r=>setTimeout(r,200));}return;}
   requestAnimationFrame(()=>{
     const root=document.getElementById("t-"+id),el=document.getElementById(b.dataset.target);
     if(tab===id&&el&&root?.contains(el)&&!PA.tabHidden?.(id))jumpToSection(el);

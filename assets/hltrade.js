@@ -143,6 +143,8 @@ let lastNonce = 0; const nonce = () => (lastNonce = Math.max(Date.now(), lastNon
 /* ---- ajan cüzdan: PIN ile şifreli (PBKDF2 310k + AES-GCM); açık anahtar yalnızca bellekte, 15 dk kullanılmazsa kilitlenir ---- */
 let MEM = null; let fails = 0; const MAXF = 20;
 /* kilit süresi (dk): kullanıcı seçer; varsayılan 8 saat. Süre her işlemde yeniden başlar. */
+/* v482: kullanıcı isteği: kilit süresi 1 yıl; 7 gün seçili cihazlar bir kez 1 yıla çevrilir (lockV), sonra seçilen kalır */
+try { const o = JSON.parse(localStorage.getItem("pa-hl-ui") || "{}"); if ((o.lockV | 0) < 1) { if (o.lockMin === 10080) o.lockMin = 525600; o.lockV = 1; localStorage.setItem("pa-hl-ui", JSON.stringify(o)); } } catch { }
 const lockMs = () => { try { return (+(JSON.parse(localStorage.getItem("pa-hl-ui") || "{}").lockMin) || 480) * 60e3; } catch { return 480 * 60e3; } };
 /* açık oturumu uygulama kapanıp açılınca da hatırla: anahtar, tarayıcının dışa çıkarılamayan (non-extractable) bir AES anahtarıyla
    şifrelenip IndexedDB'de durur; süre dolunca ya da "Şimdi kilitle"de silinir. Depoda açık metin anahtar yoktur. */
@@ -150,11 +152,13 @@ const idb = () => new Promise((res, rej) => { const r = indexedDB.open("pa-hl", 
 const idbDo = async (mode, fn) => { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction("s", mode); const st = tx.objectStore("s"); const q = fn(st); tx.oncomplete = () => res(q?.result); tx.onerror = () => rej(tx.error); }); };
 async function sessSave() { try { if (!MEM) return; const ck = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, ck, new TextEncoder().encode(MEM.key)); await idbDo("readwrite", st => st.put({ ck, iv, ct, addr: MEM.addr, exp: Date.now() + lockMs() }, "sess")); MEM.saved = Date.now(); } catch { } }
-async function sessTouch() { try { if (!MEM || Date.now() - (MEM.saved || 0) < 60e3) return; const v = await idbDo("readonly", st => st.get("sess")); if (v) { v.exp = Date.now() + lockMs(); await idbDo("readwrite", st => st.put(v, "sess")); MEM.saved = Date.now(); } } catch { } }
+async function sessTouch(force) { try { if (!MEM || (!force && Date.now() - (MEM.saved || 0) < 60e3)) return; const v = await idbDo("readonly", st => st.get("sess")); if (v) { v.exp = Date.now() + lockMs(); await idbDo("readwrite", st => st.put(v, "sess")); MEM.saved = Date.now(); } } catch { } }
+/* v482: kilit süresi değişince açık oturumun bitişi hemen yeni süreye göre yazılır (eskiden ancak bir sonraki işlemde güncelleniyordu) */
+X.lockChanged = () => { if (MEM) { MEM.last = Date.now(); sessTouch(true); } };
 async function sessClear() { try { await idbDo("readwrite", st => st.delete("sess")); } catch { } }
 X.ready = (async () => { try { const v = await idbDo("readonly", st => st.get("sess")); const a = JSON.parse(localStorage.getItem(AK) || "null");
   if (!v || !a || v.addr !== a.addr || Date.now() > v.exp) { if (v) await sessClear(); return; }
-  const k = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: v.iv }, v.ck, v.ct)); MEM = { key: k, addr: a.addr, last: Date.now(), saved: Date.now() }; document.dispatchEvent(new Event("hl-lock")); } catch { } })();
+  const k = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: v.iv }, v.ck, v.ct)); MEM = { key: k, addr: a.addr, last: Date.now(), saved: Date.now() }; sessTouch(true); document.dispatchEvent(new Event("hl-lock")); } catch { } })();
 const b64 = u => btoa(String.fromCharCode(...u)); const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function kdf(pin, salt) { const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); }

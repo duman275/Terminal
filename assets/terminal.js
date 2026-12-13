@@ -8,6 +8,8 @@ const { $, esc } = PA; const X = PA.hlx;
 const UK = "pa-hl-ui";
 const U = (() => { try { return { lev: {}, cross: true, confirm: true, slip: 0.01, maxSpread: 0.005, tif: "Gtc", maxUsd: 60000, sizes: [1000, 5000, 10000, 50000], ...JSON.parse(localStorage.getItem(UK) || "{}") }; } catch { return { lev: {}, cross: true, confirm: true, slip: 0.01, sizes: [1000, 5000, 10000, 50000] }; } })();
 const PLK = ["riskPct", "minRR", "maxStop", "slMode", "trendTf", "trendVd"];
+/* v482: kalan kilit süresi okunur (ay/gün/sa/dk) */
+const lkTxt = ms => { const m = Math.ceil(ms / 60e3); return m >= 518400 ? Math.round(m / 525600) + " yıl" : m >= 129600 ? Math.round(m / 43800) + " ay" : m >= 2880 ? Math.round(m / 1440) + " gün" : m >= 120 ? Math.round(m / 60) + " sa" : m + " dk"; };
 const saveU = () => { try { const old = JSON.parse(localStorage.getItem(UK) || "{}"); const u = { ...U }; PLK.forEach(k => delete u[k]); localStorage.setItem(UK, JSON.stringify({ ...old, ...u })); } catch { } };
 /* Koruma: tek işlemde kayıp sınırı (hesabın %'si) ve stop uzaklaştırma uyarısı. Hesap = perp + spot USDC (tek teminatta spot da teminattır). */
 let eqC = { t: 0, v: 0 };
@@ -330,7 +332,7 @@ function renderCard() {
       <select id="hlTo" style="width:auto"><option value="xyz">trade[XYZ]</option><option value="io">Entropi</option><option value="">Hyperliquid</option></select><input id="hlSa" inputmode="decimal" placeholder="USDC" style="width:100px"><button class="btn" ${X.hasWallet() ? "" : "disabled"} id="hlSaGo">Aktar</button></div>
     ${T.msg ? `<div class="note mt">${T.msg}</div>` : ""}
     <h3 class="mt">Güvenlik</h3>
-    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="pill ${a.unlocked ? "warn" : "good"}">${a.unlocked ? `🔓 kilit açık · ${Math.round(X.lockLeft() / 60e3) >= 60 ? Math.round(X.lockLeft() / 36e5) + " sa" : Math.round(X.lockLeft() / 60e3) + " dk"} kaldı` : "🔒 kilitli"}</span>
+    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="pill ${a.unlocked ? "warn" : "good"}">${a.unlocked ? `🔓 kilit açık · ${lkTxt(X.lockLeft())} kaldı` : "🔒 kilitli"}</span>
       ${a.unlocked ? '<button class="btn sm" id="hlLock">Şimdi kilitle</button>' : '<button class="btn sm" id="hlUnlock">Kilidi aç</button>'}<button class="btn sm" id="hlPinSet">${a.sealed ? "PIN değiştir" : "PIN belirle"}</button>
       <button class="btn sm" id="hlExp">Başka tarayıcıya aktar</button>
       <span class="sub">Kilit süresi</span><select id="hlLockMin" style="width:auto">${[[15, "15 dk"], [60, "1 saat"], [480, "8 saat"], [1440, "24 saat"], [10080, "7 gün"], [43200, "30 gün"], [129600, "3 ay"], [262800, "6 ay"], [525600, "1 yıl"]].map(([v, l]) => `<option value="${v}" ${(U.lockMin || 480) === v ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -345,7 +347,7 @@ function renderCard() {
 PA.hlTermRender = () => { const u = X.agent()?.user || PA.hlAcct?.userOf?.(); const st = PA.hlAcct?.accts?.[u]?.st; if (st) { T.st = st; T.at = PA.hlAcct.at; } renderCard(); };
 const say = (m, ok) => { T.msg = `<span class="${ok ? "pos" : "neg"}">${m}</span>`; renderCard(); };
 document.addEventListener("toggle", e => { if (e.target.id === "hlMore") T.moreOpen = e.target.open; }, true);
-document.addEventListener("change", e => { if (e.target.id === "hlLockMin") { U.lockMin = +e.target.value; saveU(); PA.toast?.("Kilit süresi kaydedildi"); }
+document.addEventListener("change", e => { if (e.target.id === "hlLockMin") { U.lockMin = +e.target.value; saveU(); X.lockChanged?.(); PA.toast?.("Kilit süresi kaydedildi: " + (e.target.selectedOptions?.[0]?.text || "")); renderCard(); }
   if (e.target.id === "hlRisk") { U.riskMax = +e.target.value; saveU(); PA.toast?.(`Kayıp sınırı: hesabın %${U.riskMax * 100}'i`); } });
 document.addEventListener("click", async e => {
   const t = e.target; if (!t.closest("#hlTerm, #hlTermTop")) return; const num = id => parseFloat(($(id)?.value || "").replace(",", "."));

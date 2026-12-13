@@ -474,6 +474,8 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 
 **v500:** Cyra'nın konuşma balonu yeni görsel (kırpılmadan), seçicide favorinin yanında; görseller numara yerine adıyla anılır ve adla seçilir; fotoğraf hafızası 156 (ayrıntı gizli depoda `SURUMLER.md`).
 
+**v501:** Cyra'nın yardımcı arkadaşı Ela (yalnızca sahibin cihazında, kendi sekmesi `#t-ela`; raporlar ve müzik/radyo onda, konuşma balonu Cyra'yla ortak); Cyra görünüm seçicisi alt başlıklı kategorilerde (ayrıntı gizli depoda `SURUMLER.md`).
+
 **Cyra ve Vega (v307–v443, gizli):** uygulamanın kişisel yardımcıları (yalnızca sahibin cihazında). Kodları, görselleri, hikâyeleri ve sürüm notları **gizli depoda**: `duman275/Cyra-Vega` (`CLAUDE.md`, `SURUMLER.md`, `assets/`, `icons/brand/`, `tests/cyra-komutlar.js`, `araclar/sifrele.py`). Yeni oturumda `add_repo` ile bağla, önce o deponun CLAUDE.md'sini oku. Açık depoda yalnızca şifreli kopyalar (`assets/priv/*.bin`), yükleyici `assets/privload.js` ve service worker çözücüsü (`sw.js` `PRIV`) durur.
 
 **v444 (Cyra/Vega gizli depoya):** Cyra ve Vega'nın kodu, görselleri, testi ve sürüm notları gizli `duman275/Cyra-Vega` deposuna taşındı; açık depoda şifreli kopyalar `assets/priv/*.bin`. `assets/privload.js` (backup.js'den sonra) yalnızca `pa-ozel-key` olan cihazda içerik anahtarını açar ve modülleri yükler; `sw.js` `PRIV` şifreli dosyayı aynı adreste çözer (CSP değişmedi). Yeni kurulum hiçbir Cyra dosyası istemez (eskiden 33 dosya herkese iniyordu). `scripts/vega.py` `cyra_pub()` `data/cyra_pub.json` (X25519 açık anahtar) yazar. Geçiş: `data/cyra_k.json` gelene kadar düz dosyalar yerinde, service worker onlara düşer.

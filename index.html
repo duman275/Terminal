@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="524">
+<meta name="app-version" content="525">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -920,9 +920,9 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 @media (prefers-reduced-motion:reduce){#cymus .cymeq i,#cymus .cymfab{animation:none!important}}
 @media (min-width:761px){#cymus{bottom:16px;left:auto;right:96px}}
 </style>
-<script src="assets/boot.js?v=524"></script>
-<script src="assets/tasarruf.js?v=524"></script>
-<style>html:not(.private-ready) :is([data-t="cyra"],[data-t="ela"],#cyraSet,#vegaSet,#elaSet,#t-cyra,#t-ela,#cyra,#team510){display:none!important}</style>
+<script src="assets/boot.js?v=525"></script>
+<script src="assets/tasarruf.js?v=525"></script>
+<style>html:not(.private-ready) :is([data-t="cyra"],[data-t="ela"],[data-t="vega"],#t-vega,#cyraSet,#vegaSet,#elaSet,#t-cyra,#t-ela,#cyra,#team510){display:none!important}</style>
 <style>
 #sideFind{display:none}
 #team510>summary{display:flex;align-items:center;gap:10px;min-height:44px;list-style:none}
@@ -1094,6 +1094,69 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 .sectionGuide span{color:var(--muted);font-size:13px;white-space:nowrap}
 section [tabindex="-1"]{scroll-margin-top:12px}
 </style>
+<style>
+#cyra .assistantLinks:not([hidden]){display:flex;flex:none;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line)}
+#cyra .assistantLinks button,#vegaTab .cytvsub button,#elaTab .elaSections button{
+  font:600 13px/1.25 var(--font);flex:1;min-width:0;min-height:40px;border-radius:10px;padding:6px;border:1px solid var(--line);color:var(--ink);background:var(--panel);cursor:pointer}
+#cyra .assistantLinks button{background:var(--chip)}
+#cyra .cymsg,#cytChat,#elaChat,#cytVgC{overscroll-behavior:contain;overflow-wrap:anywhere;min-height:0}
+#cyra .cyb{line-height:1.5;padding:9px 11px}
+#cyra .cyin{background:var(--panel);border-top:1px solid var(--line)}
+#cyra .cyhd .cyib{min-height:38px}
+#cyra .cyin input,#cytForm input,#elaForm input,#cytVgF input{font-size:16px;min-width:0;min-height:44px}
+#cyra .cychips button,.cytquick button{min-height:38px}
+#cytForm .btn,#elaForm .btn,#cytVgF .btn,#cyra .cysend{min-height:44px;min-width:40px}
+#cyraTab .cytnav button{min-width:0;min-height:50px}
+#cyraTab .cytsub button{min-height:40px}
+#elaTab .elaSections{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;border:none}
+#elaTab .elaSections button{white-space:normal!important}
+#elaTab #elaChat{overflow-y:auto;white-space:normal}
+#elaForm+div{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin}
+#elaForm+div button{flex:none;min-height:40px}
+#vegaTab .cytvega,.tabhd img[data-k="vega"]{cursor:zoom-in}
+#vegaTab .cytvgh{display:flex;align-items:center;gap:12px;padding:0 0 10px;border-bottom:1px solid var(--line)}
+#vegaTab .cytvgh img{width:52px;height:52px;object-fit:cover;border-radius:16px}
+#vegaTab #cytVg .cytvgs{white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+#vegaTab #cytVg{overflow-wrap:anywhere;scroll-margin-top:10px}
+#vegaTab #cytVg .cytvsub{grid-template-columns:repeat(4,minmax(0,1fr))}
+#vegaTab #cytVg .cytvsub button{white-space:normal;padding:8px 3px;min-height:44px}
+#vegaTab #cytVg .cytvsub button.on,#elaTab .elaSections button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--ink)}
+#vegaTab .cytvgm,#vegaTab .cytvgu{padding:10px 12px;margin-block:8px}
+#vegaTab .cytquick{display:flex;overflow-x:auto;gap:6px;flex-wrap:nowrap;padding:5px 0 10px}
+#vegaTab .cytquick button{flex:none}
+#vegaTab .cytsec{min-width:0}
+#vegaTab :is(summary,.cytvtk button),#elaTab .elad>summary{min-height:42px;padding-block:9px}
+#t-vega .tabhd img{object-fit:cover;border-radius:50%}
+nav#tabs img.tlogo[data-k="vega"],.tsgrid img.tlogo[data-k="vega"]{border-radius:50%;object-fit:cover}
+.sectionGuide{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:5px 7px 5px 13px}
+.sectionGuide select{font-size:15px;min-width:0;flex:1;background-color:var(--chip);border:1px solid var(--line)}
+.sectionGuide span{font-weight:600;color:var(--ink)}
+@media(max-width:760px){
+ #cyra.on .cypan,#cyra.on.cytop .cypan{height:var(--keyboard-h,min(82dvh,calc(100dvh - var(--bn-h,0px) - 22px - env(safe-area-inset-bottom,0px))));bottom:var(--keyboard-bottom,calc(var(--bn-h,0px) + 8px + env(safe-area-inset-bottom,0px)))}
+ #cyra .cyhd{gap:3px;padding:6px 8px}
+ #cyra .cyhd .cyib{padding:0 5px;min-width:34px}
+ #cyra .cyin{padding:7px 8px}
+ #cyra .cyin input{padding:0 10px}
+ #cyra .cymsg{padding:9px;gap:8px}
+ #cyra .cyb{font-size:14px}
+ #cyra .assistantLinks button{min-height:42px}
+ #vegaTab #cytVg{padding-bottom:12px}
+ #elaTab .elaSections{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #elaTab .elaSections button{grid-column:span 2;min-height:44px}
+ #elaTab .elaSections button:nth-child(n+4){grid-column:span 3}
+ #t-vega .tabhd{display:none}
+ #cyraTab .cytquick,.cytquick{flex-wrap:nowrap;overflow-x:auto}
+ #cyraTab .cytquick button{flex:none}
+ .sectionGuide select{font-size:16px}
+}
+@media(max-width:399px){#vegaTab #cytVg .cytvsub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){
+ #vegaTab #cytVg:has(#cytVgF){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:18px;align-items:start}
+ #vegaTab :is(.cytvgh,.cytvsub){grid-column:1/-1}
+ #vegaTab :is(#cytVgF,.cytquick){grid-column:1}
+ #vegaTab #cytVgC{grid-column:2;grid-row:3/span 3;max-height:60vh;overflow-y:auto}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1116,6 +1179,7 @@ section [tabindex="-1"]{scroll-margin-top:12px}
     <button data-t="panel">Panel</button>
     <button data-t="cyra">Cyra</button>
     <button data-t="ela">Ela</button>
+    <button data-t="vega">Vega</button>
     <button data-t="canli">Canlı akış</button>
     <button data-t="kars">Karşılaştır</button>
     <button data-t="sektor">Sektörler</button>
@@ -1503,6 +1567,7 @@ section [tabindex="-1"]{scroll-margin-top:12px}
   <!-- AIRDROP -->
   <section id="t-cyra" hidden><div id="cyraTab"></div></section>
   <section id="t-ela" hidden><div id="elaTab"></div></section>
+  <section id="t-vega" hidden><div id="vegaTab"></div></section>
 
   <section id="t-airdrop" hidden>
     <div id="st-airdrop" class="stwrap"></div>
@@ -1815,47 +1880,47 @@ section [tabindex="-1"]{scroll-margin-top:12px}
 </div>
 <div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
 <div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
-<script src="assets/core.js?v=524"></script>
-<script src="assets/translate.js?v=524"></script>
-<script src="assets/i18n.js?v=524"></script>
-<script src="assets/mode.js?v=524"></script>
-<script src="assets/ui.js?v=524"></script>
-<script src="assets/titlecase.js?v=524"></script>
-<script src="assets/coinicon.js?v=524"></script>
-<script src="assets/pfcharts.js?v=524"></script>
-<script src="assets/logic.js?v=524"></script>
-<script src="assets/views1.js?v=524"></script>
-<script src="assets/views2.js?v=524"></script>
-<script src="assets/live.js?v=524"></script>
-<script src="assets/flows.js?v=524"></script>
-<script src="assets/strategy.js?v=524"></script>
-<script src="assets/optlive.js?v=524"></script>
-<script src="assets/search.js?v=524"></script>
-<script src="assets/risex.js?v=524"></script>
-<script src="assets/aggtape.js?v=524"></script>
-<script src="assets/livemkt.js?v=524"></script>
-<script src="assets/livechart.js?v=524"></script>
-<script src="assets/social.js?v=524"></script>
-<script src="assets/agents.js?v=524"></script>
-<script src="assets/newsfeed.js?v=524"></script>
-<script src="assets/localagent.js?v=524"></script>
-<script src="assets/hltrade.js?v=524"></script>
-<script src="assets/hlaccount.js?v=524"></script>
-<script src="assets/hlhist.js?v=524"></script>
-<script src="assets/terminal.js?v=524"></script>
-<script src="assets/autobot.js?v=524"></script>
-<script src="assets/claudebot.js?v=524"></script>
-<script src="assets/quick.js?v=524"></script>
-<script src="assets/levels.js?v=524"></script>
-<script src="assets/asset.js?v=524"></script>
-<script src="assets/sondakika.js?v=524"></script>
-<script src="assets/bistlive.js?v=524"></script>
-<script src="assets/watch.js?v=524"></script>
-<script src="assets/ozel.js?v=524"></script>
-<script src="assets/livedata.js?v=524"></script>
-<script src="assets/ratios.js?v=524"></script>
-<script src="assets/app.js?v=524"></script>
-<script src="assets/backup.js?v=524"></script>
-<script src="assets/privload.js?v=524"></script>
+<script src="assets/core.js?v=525"></script>
+<script src="assets/translate.js?v=525"></script>
+<script src="assets/i18n.js?v=525"></script>
+<script src="assets/mode.js?v=525"></script>
+<script src="assets/ui.js?v=525"></script>
+<script src="assets/titlecase.js?v=525"></script>
+<script src="assets/coinicon.js?v=525"></script>
+<script src="assets/pfcharts.js?v=525"></script>
+<script src="assets/logic.js?v=525"></script>
+<script src="assets/views1.js?v=525"></script>
+<script src="assets/views2.js?v=525"></script>
+<script src="assets/live.js?v=525"></script>
+<script src="assets/flows.js?v=525"></script>
+<script src="assets/strategy.js?v=525"></script>
+<script src="assets/optlive.js?v=525"></script>
+<script src="assets/search.js?v=525"></script>
+<script src="assets/risex.js?v=525"></script>
+<script src="assets/aggtape.js?v=525"></script>
+<script src="assets/livemkt.js?v=525"></script>
+<script src="assets/livechart.js?v=525"></script>
+<script src="assets/social.js?v=525"></script>
+<script src="assets/agents.js?v=525"></script>
+<script src="assets/newsfeed.js?v=525"></script>
+<script src="assets/localagent.js?v=525"></script>
+<script src="assets/hltrade.js?v=525"></script>
+<script src="assets/hlaccount.js?v=525"></script>
+<script src="assets/hlhist.js?v=525"></script>
+<script src="assets/terminal.js?v=525"></script>
+<script src="assets/autobot.js?v=525"></script>
+<script src="assets/claudebot.js?v=525"></script>
+<script src="assets/quick.js?v=525"></script>
+<script src="assets/levels.js?v=525"></script>
+<script src="assets/asset.js?v=525"></script>
+<script src="assets/sondakika.js?v=525"></script>
+<script src="assets/bistlive.js?v=525"></script>
+<script src="assets/watch.js?v=525"></script>
+<script src="assets/ozel.js?v=525"></script>
+<script src="assets/livedata.js?v=525"></script>
+<script src="assets/ratios.js?v=525"></script>
+<script src="assets/app.js?v=525"></script>
+<script src="assets/backup.js?v=525"></script>
+<script src="assets/privload.js?v=525"></script>
 </body>
 </html>

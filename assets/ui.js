@@ -4,6 +4,7 @@
 (() => {
 const { $, $$ } = PA;
 const P = {
+  vega: '<circle cx="7" cy="10" r="4"/><circle cx="17" cy="10" r="4"/><path d="M3 10V4l5 2m13 4V4l-5 2M10 14l2 3 2-3M5 15q7 10 14 0"/>',
   ela: '<path d="M4 14a8 8 0 0 1 16 0"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
   cyra: '<circle cx="12" cy="9" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="m19 3 .7 1.6L21 5l-1.3.6L19 7l-.7-1.4L17 5l1.3-.4z"/>',
   panel: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -54,6 +55,7 @@ const BRAND = {
   wc: ["icons/brand/wc.svg"],
   get cyra() { let k = "r2"; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.avIcon || "r2"); } catch { }   /* v438: sekme simgesi ayrı seçilir; v446: varsayılan Cyra 2 */
     return [/^x\d+-\d+$/.test(k) ? `__cyx/${k}.jpg` : /^r\d+$/.test(k) ? `icons/brand/cyra/${k}m.jpg` : `icons/brand/cyra-${["3", "4", "5"].includes(k) ? k : 3}.jpg`]; },
+  vega: ["icons/brand/vega-s.jpg"],
   get ela() { let k = "e1"; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.ela?.slot?.simge || "e1"); } catch { }   /* v503: Ela sekme simgesi kendi fotoğrafı */
     return [/^(e\d+|r\d+)$/.test(k) ? `icons/brand/cyra/${k}t.jpg` : "icons/brand/cyra/e1t.jpg"]; },
   borsa: ["icons/brand/borsa.svg"],
@@ -70,7 +72,8 @@ const tabs = () => $$("#tabs button[data-t]");
 const visible = b => !b.classList.contains("tabhid");
 const label = b => b.textContent.trim();
 
-function decorate() { for (const b of tabs()) if (!b.querySelector(".ti")) b.insertAdjacentHTML("afterbegin", bico(b.dataset.t, 18)); }
+const allowedIcon = id => !["cyra","ela","vega"].includes(id) || PA.isOwner?.();
+function decorate() { for (const b of tabs()) if (allowedIcon(b.dataset.t) && !b.querySelector(".ti")) b.insertAdjacentHTML("afterbegin", bico(b.dataset.t, 18)); }
 
 const shortcutKey = "pa-mobile-shortcuts";
 const defaults = BAR.slice(1).map(([id])=>id);
@@ -153,7 +156,7 @@ function build() {
 }
 const groups = [
   ["Sık kullanılanlar","panel canli portfoy cuzdan bot ayar"],
-  ["Asistanlar","cyra ela ajan"],
+  ["Asistanlar","cyra ela vega ajan"],
   ["Piyasalar","kars sektor altin hisse borsa perp opsiyon"],
   ["Araştırma","haber zincir gn likid transfer duygu oneri airdrop"],
   ["Projeler","wc hype var lighter metric spx"]
@@ -270,7 +273,7 @@ function header() {
 /* her sekmenin başında simge/logo + ad (platformlarda logo, diğerlerinde renkli simge) */
 function heads() {
   for (const tb of tabs()) { const k = tb.dataset.t; const sec = document.getElementById("t-" + k);
-    if (!sec || sec.querySelector(":scope > .tabhd")) continue;
+    if (!allowedIcon(k) || !sec || sec.querySelector(":scope > .tabhd")) continue;
     const ic = BRAND[k] ? bico(k, 22) : `<span class="tabic" style="--c:${COL[k] || "#6366f1"}">${ico(k, 18)}</span>`;
     sec.insertAdjacentHTML("afterbegin", `<div class="tabhd" style="--c:${COL[k] || "var(--accent)"}">${ic}<b>${PA.esc(label(tb))}</b></div>`); }
 }
@@ -279,6 +282,7 @@ function lum() { const c = getComputedStyle(document.body).backgroundColor.match
   const L = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; document.documentElement.classList.toggle("lt-bg", L > 0.55); }
 function init() {
   decorate(); heads(); lum();
+  if(!PA.isOwner?.()) PA.privReady?.then(()=>{decorate(); heads(); sync();});
   new MutationObserver(() => setTimeout(lum, 50)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent"] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => setTimeout(lum, 50)); header(); build(); desktopSearch(); sync();
   setInterval(() => { if (bar && !bar.isConnected) document.body.appendChild(bar); if (sheet && !sheet.isConnected) document.body.appendChild(sheet); }, 2000);

@@ -4,7 +4,7 @@
 "use strict";
 (() => {
 const { $, $$, S, esc } = PA;
-const CORE = ["panel", "cyra", "ela", "canli", "kars", "portfoy", "cuzdan", "bot", "haber", "ayar"];
+const CORE = ["panel", "cyra", "ela", "vega", "canli", "kars", "portfoy", "cuzdan", "bot", "haber", "ayar"];
 /* Panel kartları: anahtar → [başlık, öğeyi bulan seçici, Sade'de varsayılan açık mı] */
 const CARDS = [
   ["pos", "Pozisyonlarım", "#hlPos", true],
@@ -74,11 +74,11 @@ function applyLogo() {
 }
 /* gizlenebilir sekmeler (Panel ve Ayarlar hep görünür); seçim yalnızca bu cihazda */
 /* kişisel sekmeler: sahip olmayan cihazda hiçbir yoldan görünmez (Ayarlar listesinde de yok) */
-const PRIV = ["hype", "spx", "var", "metric", "airdrop", "cyra", "ela"];   /* yalnızca sahibin cihazında görünen sekmeler (yeni kurulumda gizli) */
+const PRIV = ["hype", "spx", "var", "metric", "airdrop", "cyra", "ela", "vega"];   /* yalnızca sahibin cihazında görünen sekmeler (yeni kurulumda gizli) */
 const owner = () => PA.isOwner();
-const hidden = () => { const h = Array.isArray(S.settings.hideTabs) ? S.settings.hideTabs : []; return owner() ? h : [...new Set([...h, ...PRIV])]; };
+const hidden = () => { const h = Array.isArray(S.settings.hideTabs) ? S.settings.hideTabs : []; return owner() ? (PA.views?.vega ? h : [...h,"vega"]) : [...new Set([...h, ...PRIV])]; };
 PA.tabHidden = t => hidden().includes(t);
-const tabList = () => $$("#tabs button[data-t]").map(b => [b.dataset.t, b.textContent.trim()]).filter(([k]) => k !== "panel" && k !== "ayar" && (owner() || !PRIV.includes(k)));
+const tabList = () => $$("#tabs button[data-t]").map(b => [b.dataset.t, b.textContent.trim()]).filter(([k]) => k !== "panel" && k !== "ayar" && (k!=="vega"||!!PA.views?.vega) && (owner() || !PRIV.includes(k)));
 /* Ayarlar → Görünüm kartı */
 function renderBox() {
   const el = $("#modeBox"); if (!el) return; const m = mode();

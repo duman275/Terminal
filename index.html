@@ -1178,6 +1178,66 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
 @media(min-width:1100px){#team510 [data-controls]{position:sticky;top:80px;max-height:70vh;overflow:auto;scrollbar-width:thin}}
 </style>
 <script src="assets/screen.js?v=543"></script>
+<style id="assistant-layout">
+/* Keep all assistant sections visible, including longer Turkish labels. */
+#t-ela #elaTab .elaSections,
+#t-cyra #cyraTab .cytSections {
+  display:grid!important; grid-template-columns:repeat(auto-fit,minmax(min(100%,7.25rem),1fr));
+  gap:6px; padding:2px; border:0; overflow:visible!important;
+}
+#t-ela #elaTab .elaSections button,
+#t-cyra #cyraTab .cytSections button {
+  grid-column:auto; min-width:0; min-height:48px; height:auto;
+  padding:7px 3px; border-radius:12px; border:1px solid var(--line);
+  background:var(--panel); color:var(--ink); font-size:14px; line-height:1.3;
+  white-space:normal!important; overflow-wrap:anywhere;
+}
+#t-cyra #cyraTab .cytSections button>span:last-child {
+  white-space:normal; overflow:visible; text-wrap:balance;
+}
+:is(#t-ela,#t-cyra) :is(#elaTab,#cyraTab) :is(.elaSections,.cytSections) button[aria-pressed="true"] {
+  border-color:var(--accent); box-shadow:inset 0 -3px var(--accent);
+  background:color-mix(in srgb,var(--accent) 13%,var(--panel));
+}
+:is(#elaTab,#cyraTab) :is(button,input):focus-visible {
+  outline:2px solid var(--accent); outline-offset:-3px;
+}
+#elaTab #elaChat {max-height:clamp(160px,46dvh,580px)!important}
+#elaTab #elaChat,#cyraTab #cytChat {line-height:1.5;scroll-padding-block:8px}
+#elaTab #elaForm,#cyraTab #cytForm {
+  align-items:center; gap:6px; padding-top:8px; border-top:1px solid var(--line);
+}
+#elaTab #elaForm input,#cyraTab #cytForm input {
+  width:100%; min-width:0; min-height:46px; border-radius:16px; padding:10px 12px;
+  scroll-margin-block:80px;
+}
+#elaTab #elaForm button,#cyraTab #cytForm button {
+  min-width:44px; min-height:44px; height:auto; border-radius:14px;
+}
+#elaTab #elaForm+div {
+  display:grid!important; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));
+  gap:6px!important; max-height:150px; overflow:auto; padding:2px;
+}
+#elaTab #elaForm+div button {
+  min-height:44px; white-space:normal; overflow-wrap:anywhere; padding:6px;
+}
+@media(max-width:599px){
+  #t-ela #elaTab .elaSections,#t-cyra #cyraTab .cytSections {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #t-cyra #cyraTab .cytSections button {flex-direction:row;gap:5px}
+  #t-cyra #cyraTab .cytSections button>span:last-child {min-width:0}
+  #cyraTab #cytForm:has([data-cytmic]) {display:flex;flex-wrap:wrap}
+  #cyraTab #cytForm:has([data-cytmic]) input {flex:1 0 100%;box-sizing:border-box}
+  #cyraTab #cytForm button[type=submit] {margin-inline-start:auto}
+}
+@media(min-width:410px) and (max-width:899px){
+  #t-ela #elaTab .elaSections {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:600px) and (max-width:899px){
+  #t-cyra #cyraTab .cytSections {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
 </head>
 <body>
 <div class="wrap">

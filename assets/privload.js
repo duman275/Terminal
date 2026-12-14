@@ -4,7 +4,7 @@
    çözüp aynı adreste sunar (CSP script-src 'self' değişmez). Anahtar yoksa hiçbir Cyra dosyası istenmez. */
 "use strict";
 (() => {
-const LIST = ["cyra", "cyrabrief", "cyraplus", "cyramind", "cyraagent", "cyralive", "cyraworld", "cyrahava", "cyracoin", "cyratrend", "cyrapf", "cyramusic", "cyraspot", "cyraradio", "cyrakafa", "cyrabg", "cyrasense", "cyraoracle", "cyramem", "cyrapro", "cyraplan", "cyrasafe", "cyravega", "vegaagent", "cyraduo", "cyrafikir", "cyranobet", "cyrazincir", "cyrafisilti", "cyraws", "cyrascan", "cyragrow", "cyrakredi", "cyrainsan", "cyraindir", "cyrahikaye", "cyraela", "cyrateam", "cyraekip", "cyraduzen", "cyrabulus", "cyratab"];
+const LIST = ["cyra", "cyrabrief", "cyraplus", "cyramind", "cyraagent", "cyralive", "cyraworld", "cyrahava", "cyracoin", "cyratrend", "cyrapf", "cyramusic", "cyraspot", "cyraradio", "cyrakafa", "cyrabg", "cyrasense", "cyraoracle", "cyramem", "cyrapro", "cyraplan", "cyrasafe", "cyravega", "vegaagent", "cyraduo", "cyrafikir", "cyranobet", "cyrazincir", "cyrafisilti", "cyraws", "cyrascan", "cyragrow", "cyrakredi", "cyrainsan", "cyraindir", "cyrahikaye", "cyraela", "cyrateam", "cyraekip", "cyraduzen", "cyrabulus", "cyratab", "cyrarules", "cyracenter"];
 const V = document.querySelector('meta[name="app-version"]')?.content || "";
 const okey = () => { try { return localStorage.getItem("pa-ozel-key") || ""; } catch { return ""; } };
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -44,18 +44,21 @@ async function swReady() {
   return !!navigator.serviceWorker.controller;
 }
 /* Özel sürüm yalnızca doğrulanmış cihazda, sabit sürüm ve SHA-256 denetimiyle yüklenir. */
-const revision = "d05862c46166040243e7da73af2f00f98d31a981";
+const revision = "748000be9307db286a3e49c3f35c86ad0acb9814";
 const digests = {
   "assets/cyratab.js": "wxqnsqFwDbJ/YM66dPeQ+l6JfvzGePzcjj2XwS16jTc=",
   "assets/cyraela.js": "JuKlIQTZE2z/UsBHeWKd3HORsk8MGi9HT49OAX6Yn5g=",
   "assets/cyravega.js": "s8216OjZJNcjwQPCxY+aBLSODK8gwYNbBKk4RoMcSMQ=",
   "assets/cyrabulus.js": "nAWHSRd1kOqyyrRvsM3lSSFA8Icgz8eH1jBPQ2gQITA=",
-  "assets/cyrateam.js": "r+EidBtyU13zq8oZSDqzEogdI9NRaENiMPRnXdaLW6o=",
+  "assets/cyrateam.js": "n69C6QerFT5gtCFd7lpHxULIRaX1pIB2BkeD8vw/+LE=",
   "assets/cyraradio.js": "LoNBjZLL6PFx0G/s7RQw/Bgjrau0vg9cXmOxzUiWKUs=",
   "assets/cyramusic.js": "xyXFAi4lMwXYLrApXHKnvR5/AI/f4iIlgtUxTn8w8Zs=",
   "assets/cyrakafa.js": "KNr62vdYLUSt2x0cAiGGXhsXpDYmvx4lwIaTuzk1tQg=",
   "assets/cyraagent.js": "UJy3PJt6rIcnxYYRjzNgw8IV0sNm+2xAQnWtheBxy40=",
-  "assets/cyralive.js": "zMXI5DxBo5bbkrZLA1Qz5ULEDcl8JNm2ONTiy77/ufQ="
+  "assets/cyralive.js": "zMXI5DxBo5bbkrZLA1Qz5ULEDcl8JNm2ONTiy77/ufQ=",
+  "assets/cyraekip.js": "igkRv6SD9GZgr12FAdMGDEM2vwk36QyNOjM17S6QUF4=",
+  "assets/cyracenter.js": "Jwlmzva6SDPZdDtw7JYYYS08/PQqAOLokXzI94mzNB0=",
+  "assets/cyrarules.js": "CHCEPQIgo0lTgoxK29Yjvq3VgLBMdIAUd/3NmJ4ZgWQ="
 };
 async function installPrivate(auth, files) {
   const {key,tag} = await iget("k");
@@ -70,8 +73,18 @@ async function installPrivate(auth, files) {
     const info=await (await request("")).json();
     if (info.private!==true || info.full_name.toLowerCase()!=="duman275/cyra-vega") throw Error("Özel depo doğrulanamadı");
   }
-  for (const [rel,digest] of Object.entries(digests)) {
+  const previous=await iget("private-release");
+  const jobs=Object.entries(digests);
+  async function installPart([rel,digest]) {
     if (!S.verified()) throw Error("Kilitli");
+    const bytes=previous?.parts?.[rel];
+    if(!files && previous?.tag===tag && bytes && bytes.byteLength<3e6){
+      try{
+        const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:bytes.slice(0,12),additionalData:enc(rel)},key,bytes.slice(12));
+        const raw=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+        if(btoa(String.fromCharCode(...await sha(raw)))===digest){bundle.parts[rel]=bytes;return}
+      }catch{ /* Şifreli önbellek okunamadıysa doğrulanmış kaynaktan al. */ }
+    }
     const file=files ? files.find(f=>f.name===rel.split("/").pop()) : await request("/contents/"+rel+"?ref="+revision);
     if(!file) throw Error("Eksik dosya");
     const raw=await file.arrayBuffer();
@@ -81,6 +94,7 @@ async function installPrivate(auth, files) {
     const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:enc(rel)},key,gzip);
     bundle.parts[rel]=cat(iv,new Uint8Array(ct));
   }
+  for(let i=0;i<jobs.length;i+=2)await Promise.all(jobs.slice(i,i+2).map(installPart));
   if(!S.verified() || !await iput("private-release",bundle)) throw Error("Kayıt başarısız");
 }
 async function loadRelease(){
@@ -93,7 +107,7 @@ async function loadRelease(){
     }
   } catch {}
   const box=document.createElement("details");box.className="card";
-  box.innerHTML='<summary>Özel güncelleme · v532</summary><p>Önceki sürüm etkin. Özel depo bağlantını ayarlayıp sayfayı yenile veya aşağıdaki dosyaları özel sürümden seç.</p><p class="sub"></p><input type="file" multiple accept=".js"><p role="status"></p>';
+  box.innerHTML='<summary>Özel güncelleme · v533</summary><p>Önceki sürüm etkin. Özel depo bağlantını ayarlayıp sayfayı yenile veya aşağıdaki dosyaları özel sürümden seç.</p><p class="sub"></p><input type="file" multiple accept=".js"><p role="status"></p>';
   box.querySelector(".sub").textContent=Object.keys(digests).join(", ");
   box.querySelector("input").onchange=async e=>{
     try{await installPrivate(null,Array.from(e.target.files));location.reload();}
@@ -110,6 +124,7 @@ function inject(ready) {
     document.head.appendChild(lib);
   }
   for (const n of LIST) {
+    if(!ready && ["cyrarules","cyracenter"].includes(n))continue;
 
     const s=document.createElement("script"), rel="assets/"+n+".js";
     s.src=rel+"?v="+V;

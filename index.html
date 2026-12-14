@@ -1222,6 +1222,12 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
   min-height:44px; white-space:normal; overflow-wrap:anywhere; padding:6px;
 }
 @media(max-width:599px){
+  #elaTab #elaChat > div, #cyraTab #cytChat > .cyb, #cyra .cymsg > .cyb,
+  :is(#elaTab,#cyraTab) [data-dialogs] [data-results] details p {
+    font-size:.8125rem; line-height:1.4; overflow-wrap:anywhere;
+  }
+  #cyraTab #cytChat, #cyra .cymsg {gap:6px}
+  #elaTab #elaChat > div {margin-block:4px!important}
   #t-ela #elaTab .elaSections,#t-cyra #cyraTab .cytSections {
     grid-template-columns:repeat(2,minmax(0,1fr));
   }

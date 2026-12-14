@@ -45,10 +45,14 @@ async function decrypt(f, pw) {
   let pt = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub64(f.iv) }, await key(pw, ub64(f.salt)), ub64(f.ct)));
   if (f.z) pt = await unzip(pt); return JSON.parse(td.decode(pt));
 }
-async function restore(d) {
+async function restore(d, pw) {
   if (!d?.ls?.["portfoy-asistani-v2"]) throw new Error("yedekte ana veri yok");
   for (const [k, v] of Object.entries(d.ls)) if (/^(pa-|portfoy-asistani)/.test(k) && !SECRET.has(k) && typeof v === "string") localStorage.setItem(k, v);
+  /* v549: sayfa yenilenene kadar açık modüller (Cyra, portföy) geri yüklenen kayıtların üzerine eski veriyi yazmasın */
+  window.__cyraNoSave = 1; const keep = new Set(Object.keys(d.ls)), set0 = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, x) { if (this === localStorage && keep.has(k)) return; return set0.call(this, k, x); };
   let dn = 0; try { dn = await DEEP.load(d.deep); } catch { }
+  try { await PA.bkRestoreExtra?.(d, pw); } catch { }   /* v549: gizli modül (görseller, toplantı arşivi) */
   PA.toast?.("Yedek geri yüklendi" + (dn ? ` (derin hafıza ${dn} kayıt)` : "") + ", uygulama yenileniyor…"); setTimeout(() => location.reload(), 900);
 }
 const askPw = (msg, check) => { const pw = prompt(msg); if (pw == null) return null; if (check && pw.length < 10) { alert("Parola en az 10 karakter olmalı (depoya konacak dosya bu parolayla korunur)."); return null; } return pw; };
@@ -58,7 +62,7 @@ function download(obj) {
 }
 async function fromFile(file) {
   const f = JSON.parse(await file.text());
-  if (f.cyb) { const pw = askPw("Yedeğin parolası:"); if (pw == null) return; await restore(await decrypt(f, pw)); }
+  if (f.cyb) { const pw = askPw("Yedeğin parolası:"); if (pw == null) return; await restore(await decrypt(f, pw), pw); }
   else throw new Error("şifreli Cybernetic yedeği değil (eski JSON için 'İçe aktar'ı kullan)");
 }
 async function privateRepo() {
@@ -69,10 +73,12 @@ async function privateRepo() {
 }
 async function fromRepo() {
   const api = await privateRepo();
+  if (PA.bkAutoRestore && await PA.bkAutoRestore()) return;   /* v549: otomatik klasörlü yedek (yedek/oto.json) */
   const f = JSON.parse(await (await api.ghRaw("yedek/yedek.json")).text());
   if (!f?.cyb) throw new Error("depoda yedek bulunamadı (yedek/yedek.json)");
-  const pw = askPw(`Depodaki yedek (${f.t || "?"}) bulundu. Parolası:`); if (pw == null) return; await restore(await decrypt(f, pw));
+  const pw = askPw(`Depodaki yedek (${f.t || "?"}) bulundu. Parolası:`); if (pw == null) return; await restore(await decrypt(f, pw), pw);
 }
+PA.bkCollect = collect; PA.bkDecrypt = decrypt; PA.bkRestore = restore; PA.bkKey = key;
 function mount() {
   const host = $("#expOut"); if (!host || $("#bkBox")) return;
   host.insertAdjacentHTML("afterend", `<div id="bkBox" class="mt"><h3>Şifreli tam yedek</h3>
@@ -80,7 +86,8 @@ function mount() {
     <div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn" id="bkSave">Şifreli yedek indir</button>
       <label class="btn" style="margin:0;cursor:pointer">Yedek dosyasından geri yükle<input type="file" id="bkFile" accept="application/json" hidden></label>
       <button class="btn" id="bkRepo">Özel depodan geri yükle</button></div>
-    <p class="sub" id="bkMsg"></p></div>`);
+    <p class="sub" id="bkMsg"></p><div id="bkAuto"></div></div>`);
+  try { PA.bkAutoMount?.(); } catch { }
   const msg = t => { const m = $("#bkMsg"); if (m) m.textContent = t; };
   let last = null;
   $("#bkSave").onclick = async () => { const pw = askPw("Yedek parolası (en az 10 karakter; unutma, kurtarılamaz):", true); if (pw == null) return;

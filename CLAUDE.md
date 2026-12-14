@@ -510,6 +510,10 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 
 **v524:** radyo/müzik çubuğunda ve yüzen balonda radyoyu açan yardımcının (Ela) resmi; radyo komutlarındaki farklı söyleyişler Claude'suz anlaşılır; Kafa Radyo yalnızca Gaziantep 102.7 yayını, diğer Kafa yayınları favorilerden bir kez temizlenir (ayrıntı gizli depoda `SURUMLER.md`).
 
+**v525–v533 (dış araç):** bağımsız Vega sekmesi (`#t-vega`, yalnızca sahibin cihazında), HLS radyo oynatma, cihaz ekran kilidi (`assets/screen.js`, WebAuthn), uyarlanabilir ekip görünümü ve gizli modül güncellemeleri (ayrıntı gizli depoda `SURUMLER.md`).
+
+**v534:** gizli modüller yeniden yalnızca şifreli `assets/priv/*.bin` ile yüklenir (v525–v533'te eklenen GitHub belirteciyle özel depodan indirme yolu ve Panel'deki "Özel güncelleme" kutusu kaldırıldı; v517 kararı); hls.js 1.6.15 `assets/vendor/` altında; Kafa Radyo ikinci sunucu yedeği (ayrıntı gizli depoda `SURUMLER.md`).
+
 **Cyra ve Vega (v307–v443, gizli):** uygulamanın kişisel yardımcıları (yalnızca sahibin cihazında). Kodları, görselleri, hikâyeleri ve sürüm notları **gizli depoda**: `duman275/Cyra-Vega` (`CLAUDE.md`, `SURUMLER.md`, `assets/`, `icons/brand/`, `tests/cyra-komutlar.js`, `araclar/sifrele.py`). Yeni oturumda `add_repo` ile bağla, önce o deponun CLAUDE.md'sini oku. Açık depoda yalnızca şifreli kopyalar (`assets/priv/*.bin`), yükleyici `assets/privload.js` ve service worker çözücüsü (`sw.js` `PRIV`) durur.
 
 **v444 (Cyra/Vega gizli depoya):** Cyra ve Vega'nın kodu, görselleri, testi ve sürüm notları gizli `duman275/Cyra-Vega` deposuna taşındı; açık depoda şifreli kopyalar `assets/priv/*.bin`. `assets/privload.js` (backup.js'den sonra) yalnızca `pa-ozel-key` olan cihazda içerik anahtarını açar ve modülleri yükler; `sw.js` `PRIV` şifreli dosyayı aynı adreste çözer (CSP değişmedi). Yeni kurulum hiçbir Cyra dosyası istemez (eskiden 33 dosya herkese iniyordu). `scripts/vega.py` `cyra_pub()` `data/cyra_pub.json` (X25519 açık anahtar) yazar. Geçiş: `data/cyra_k.json` gelene kadar düz dosyalar yerinde, service worker onlara düşer.

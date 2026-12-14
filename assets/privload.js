@@ -44,7 +44,7 @@ async function swReady() {
   return !!navigator.serviceWorker.controller;
 }
 /* Özel sürüm yalnızca doğrulanmış cihazda, sabit sürüm ve SHA-256 denetimiyle yüklenir. */
-const revision = "9ed83ab956a7b678276512f5cd0f0852758636b9";
+const revision = "c9d6facc8fcae47012917205d4c34d8975d65d79";
 const digests = {
   "assets/cyratab.js": "wxqnsqFwDbJ/YM66dPeQ+l6JfvzGePzcjj2XwS16jTc=",
   "assets/cyraela.js": "JuKlIQTZE2z/UsBHeWKd3HORsk8MGi9HT49OAX6Yn5g=",
@@ -53,7 +53,9 @@ const digests = {
   "assets/cyrateam.js": "qNPNSd6qFYlUpxg4BQ+PfW0xNNyUrpoIdmobJ+BR0n0=",
   "assets/cyraradio.js": "LoNBjZLL6PFx0G/s7RQw/Bgjrau0vg9cXmOxzUiWKUs=",
   "assets/cyramusic.js": "xyXFAi4lMwXYLrApXHKnvR5/AI/f4iIlgtUxTn8w8Zs=",
-  "assets/cyrakafa.js": "KNr62vdYLUSt2x0cAiGGXhsXpDYmvx4lwIaTuzk1tQg="
+  "assets/cyrakafa.js": "KNr62vdYLUSt2x0cAiGGXhsXpDYmvx4lwIaTuzk1tQg=",
+  "assets/cyraagent.js": "0qPKEIsoWou+l3s4UDF+awu8LLk5/PmY10F9RbkCk4A=",
+  "assets/cyralive.js": "zMXI5DxBo5bbkrZLA1Qz5ULEDcl8JNm2ONTiy77/ufQ="
 };
 async function installPrivate(auth, files) {
   const {key,tag} = await iget("k");
@@ -91,7 +93,7 @@ async function loadRelease(){
     }
   } catch {}
   const box=document.createElement("details");box.className="card";
-  box.innerHTML='<summary>Özel güncelleme · v530</summary><p>Önceki sürüm etkin. Özel depo bağlantını ayarlayıp sayfayı yenile veya aşağıdaki dosyaları özel sürümden seç.</p><p class="sub"></p><input type="file" multiple accept=".js"><p role="status"></p>';
+  box.innerHTML='<summary>Özel güncelleme · v531</summary><p>Önceki sürüm etkin. Özel depo bağlantını ayarlayıp sayfayı yenile veya aşağıdaki dosyaları özel sürümden seç.</p><p class="sub"></p><input type="file" multiple accept=".js"><p role="status"></p>';
   box.querySelector(".sub").textContent=Object.keys(digests).join(", ");
   box.querySelector("input").onchange=async e=>{
     try{await installPrivate(null,Array.from(e.target.files));location.reload();}

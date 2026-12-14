@@ -44,13 +44,15 @@ async function swReady() {
   return !!navigator.serviceWorker.controller;
 }
 /* Özel sürüm yalnızca doğrulanmış cihazda, sabit sürüm ve SHA-256 denetimiyle yüklenir. */
-const revision = "182e48fffe203550c0bacd3d9f930102604cce91";
+const revision = "d49d09368377d72d34b6e08a540a471dd332fd50";
 const digests = {
   "assets/cyratab.js": "wxqnsqFwDbJ/YM66dPeQ+l6JfvzGePzcjj2XwS16jTc=",
   "assets/cyraela.js": "JuKlIQTZE2z/UsBHeWKd3HORsk8MGi9HT49OAX6Yn5g=",
   "assets/cyravega.js": "jQ1A2PA8rROzfFgONkcEg0dI24hmY0FJcteHJa5iQNI=",
   "assets/cyrabulus.js": "nAWHSRd1kOqyyrRvsM3lSSFA8Icgz8eH1jBPQ2gQITA=",
-  "assets/cyrateam.js": "qNPNSd6qFYlUpxg4BQ+PfW0xNNyUrpoIdmobJ+BR0n0="
+  "assets/cyrateam.js": "qNPNSd6qFYlUpxg4BQ+PfW0xNNyUrpoIdmobJ+BR0n0=",
+  "assets/cyraradio.js": "LoNBjZLL6PFx0G/s7RQw/Bgjrau0vg9cXmOxzUiWKUs=",
+  "assets/cyramusic.js": "z8erLLJ4e3FIBeqwMVIHKGRWWQwRgVZ/uPd2MGxZABQ="
 };
 async function installPrivate(auth, files) {
   const {key,tag} = await iget("k");
@@ -88,7 +90,7 @@ async function loadRelease(){
     }
   } catch {}
   const box=document.createElement("details");box.className="card";
-  box.innerHTML='<summary>Özel güncelleme · v525</summary><p>Önceki sürüm etkin. Özel depo bağlantını ayarlayıp sayfayı yenile veya aşağıdaki dosyaları özel sürümden seç.</p><p class="sub"></p><input type="file" multiple accept=".js"><p role="status"></p>';
+  box.innerHTML='<summary>Özel güncelleme · v526</summary><p>Önceki sürüm etkin. Özel depo bağlantını ayarlayıp sayfayı yenile veya aşağıdaki dosyaları özel sürümden seç.</p><p class="sub"></p><input type="file" multiple accept=".js"><p role="status"></p>';
   box.querySelector(".sub").textContent=Object.keys(digests).join(", ");
   box.querySelector("input").onchange=async e=>{
     try{await installPrivate(null,Array.from(e.target.files));location.reload();}
@@ -98,6 +100,12 @@ async function loadRelease(){
   return false;
 }
 function inject(ready) {
+  if (ready && window.MediaSource) {
+    const lib = document.createElement("script");
+    lib.async = false;
+    lib.src = "assets/hls.light.min.js?v="+V;
+    document.head.appendChild(lib);
+  }
   for (const n of LIST) {
 
     const s=document.createElement("script"), rel="assets/"+n+".js";

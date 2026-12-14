@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797213193.3460572,
-    47333.0
+    1797268805.552483,
+    46724.0
    ]
   ],
   "ETH": [
    [
-    1797213193.3460572,
-    1464.6
+    1797268805.552483,
+    1444.1
    ]
   ],
   "SOL": [
    [
-    1797213193.3460572,
-    57.248
+    1797268805.552483,
+    56.94
    ]
   ],
   "HYPE": [
    [
-    1797213193.3460572,
-    60.913
+    1797268805.552483,
+    62.264
    ]
   ]
  },
@@ -32,16 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "opt:ETH-323625784": 1796610716.6828785,
-  "news:https://news.google.com/rss/articles/CBMinAFBVV95cUxOcUN0UWNFWXROMThUdUJPbmI4VDNUZzhmWWFhYTVYQ2VWSmNNOGFVUzhLWWQyR3FwOVlRbndnaHRvVS1LT1VDWUNPTS0yaTREQ3Q0NHYwV1hVTGg0bnJQNW5TY3BYWHdBdnFGQTRaYjdBZ2lkc29": 1796610716.6828785,
-  "news:https://news.google.com/rss/articles/CBMiXEFVX3lxTE1Ia0Y1bGV2YUZFYVpSZTN4MTh2OXltdkMyeDVQTHY1NEdLZ0ZCbnhnMzUxaUpPTHdUQXlTWnVNeFpkN3ZNMkp1ajJUeU94dmxqSDAwRGFnbnRrbnVy?oc=5": 1796610716.6828785,
-  "news:https://www.theblock.co/news/regulation/2026-12-04-wall-street-giant-fidelity-files-for-near-and-hyperliquid-etfs-450740": 1796610716.6828785,
-  "news:https://decrypt.co/384602/cathie-woods-ark-buys-37-million-crypto-stocks-bitcoin-etf": 1796610716.6828785,
-  "news:https://www.aa.com.tr/tr/ekonomi/guney-afrikada-limanlara-yonelik-siber-saldiri-nedeniyle-mucbir-sebep-ilan-edildi/4150417": 1796649101.2394633,
-  "news:https://www.aa.com.tr/tr/dunya/yunanistanda-enformasyon-sistemlerine-yonelik-siber-saldiri-nedeniyle-vatandaslara-sifre-degistirme-tavsiyesi/4150241": 1796649101.2394633,
-  "news:https://beincrypto.com/upbit-listing-starknet-sapien-price-impact/": 1796649101.2394633,
-  "news:https://cryptoslate.com/binance-and-coinbase-resume-apecoin-transfers-but-a-9-9-million-exploit-leaves-apechain-users-stranded/": 1796649101.2394633,
-  "news:https://beincrypto.com/ethereum-etfs-record-outflow-streak-bitcoin/": 1796649101.2394633,
   "news:https://www.bloomberght.com/lg-energy-solution-siber-saldirinin-ardindan-uretime-yeniden-basladi-3796992": 1796698858.3864458,
   "news:https://cointelegraph.com/news/bitcoin-regains-ground-investors-weigh-quantum-risks-fed-decision?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796698858.3864458,
   "news:https://decrypt.co/384761/nestle-probes-breach-hackers-demand-80-million-bitcoin-monero": 1796698858.3864458,
@@ -97,7 +87,12 @@
   "news:https://cointelegraph.com/news/australian-pm-to-discuss-wave-of-cyberattacks-with-ai-chiefs-at-g-20?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797213193.3460572,
   "news:https://tr.beincrypto.com/abd-kaldiracli-cip-etfleri-korede-eridi/": 1797213193.3460572,
   "news:https://cryptoslate.com/how-a-bitcoin-etf-can-record-an-inflow-without-a-new-market-purchase/": 1797213193.3460572,
-  "news:https://news.google.com/rss/articles/CBMioAFBVV95cUxNZmNMRkQ3Q2ZZWWd6Z0dfRkxaZXJobXBVbTZsRi1ocFRua1RmSVJmQU12ZmZFZnhyNmFHZHFwWkRKdmliNzRTUmhDcEhiTG1BSTVJcDhkU0xBOHliNXRDcTJXUWdPNkZGOENJYVFKVFd0cWcxNEU": 1797213193.3460572
+  "news:https://news.google.com/rss/articles/CBMioAFBVV95cUxNZmNMRkQ3Q2ZZWWd6Z0dfRkxaZXJobXBVbTZsRi1ocFRua1RmSVJmQU12ZmZFZnhyNmFHZHFwWkRKdmliNzRTUmhDcEhiTG1BSTVJcDhkU0xBOHliNXRDcTJXUWdPNkZGOENJYVFKVFd0cWcxNEU": 1797213193.3460572,
+  "news:https://decrypt.co/385046/morning-minute-washington-turns-ai-on-the-hackers": 1797268805.552483,
+  "news:https://www.aa.com.tr/tr/ekonomi/kripto-piyasasina-yonelik-saldirilarda-2026da-yaklasik-9-milyar-dolar-kayipla-rekor-kirildi/4158612": 1797268805.552483,
+  "news:https://www.bloomberght.com/2027de-kuresel-ekonomiyi-sarsabilecek-8-risk-3797642": 1797268805.552483,
+  "news:https://www.aa.com.tr/tr/ekonomi/ingilterede-iki-sirkete-daha-siber-saldiri-yapildi/4158403": 1797268805.552483,
+  "news:https://www.aa.com.tr/tr/ekonomi/abden-siber-saldirilar-nedeniyle-iranli-3-kisi-ve-bir-kurulusa-yaptirim/4158317": 1797268805.552483
  },
  "x": {
   "intocryptoverse": {
@@ -108,19 +103,19 @@
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797154915.361365
+   "errAt": 1797268805.552483
   },
   "BobLoukas": {
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797154915.361365
+   "errAt": 1797268805.552483
   },
   "efebulduk": {
    "ok": 1796610716.6828785,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1797213193.3460572
+   "errAt": 1797268805.552483
   },
   "Efloud": {
    "ok": 1796610716.6828785,
@@ -138,17 +133,17 @@
    "ok": 1796881430.299811,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797213193.3460572
+   "errAt": 1797268805.552483
   }
  },
- "lastRun": "2026-12-14T01:57:30+00:00",
+ "lastRun": "2026-12-14T17:21:27+00:00",
  "lastSent": [
-  "Haber · BTC, Makro, ETF",
-  "Haber · Hack",
-  "Haber · ETF, Döviz",
-  "Haber · BTC, ETF",
-  "Haber · BTC, HYPE",
-  "2 saatlik haber raporu: 15 haber, ton olumlu"
+  "Haber · BTC, Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik, Döviz",
+  "Haber · Hack, Jeopolitik, Ekonomi",
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "2 saatlik haber raporu: 58 haber, ton olumlu"
  ],
- "xrr": 1
+ "xrr": 4
 }

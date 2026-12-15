@@ -794,7 +794,7 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
   :root{--gap:10px}
   .wrap{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-bottom:calc(var(--bn-h) + 18px + env(safe-area-inset-bottom,0px))}
   .card{padding:13px 12px;border-radius:12px}
-  header{flex-wrap:nowrap;margin-bottom:8px;gap:8px}
+  header{flex-wrap:wrap;margin-bottom:8px;gap:6px}
   header>div:first-child{min-width:0}
   header h1{font-size:18px}
   header h1 img{width:26px;height:26px}
@@ -805,7 +805,7 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
   header #installBtn{width:auto!important;padding:0 10px!important;font-size:12.5px}
   header #ccy{width:auto;padding:7px 6px;font-size:13px;height:38px}
   header>div:first-child{flex:0 0 auto}
-  header>.row{min-width:0;justify-content:flex-end}
+  header>.row{min-width:0;justify-content:flex-end;flex-wrap:wrap;margin-left:auto}
   #homeLink{white-space:nowrap}
   header #svBtn,header #hvChip{width:36px!important;min-width:0!important;height:38px;padding:0!important;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1;font-variant-numeric:tabular-nums}
   header #svBtn .svi,header #hvChip .hvci{font-size:13px;line-height:1}
@@ -984,10 +984,12 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 @media(max-width:380px){
  header h1{font-size:16px}
  header .row{gap:4px}
- header #homeLink .lgw{display:none}
+ header #homeLink{gap:4px!important}
+ header #appLogo{width:23px;height:23px}
+ header #svBtn+#hvChip{margin-left:-4px}
  #botNav button{font-size:10.5px;padding-inline:1px}
 }
-@media(max-width:355px){header #homeLink{font-size:14px}header .row{gap:3px}header #ccy{max-width:57px}}
+@media(max-width:355px){header #homeLink{font-size:14px}header .row{gap:3px}header #svBtn+#hvChip{margin-left:-3px}header #ccy{max-width:57px}}
 @media(prefers-reduced-motion:reduce){#tabSheet,#tabSheet .tsbox{animation:none!important}}
 </style>
 <style>

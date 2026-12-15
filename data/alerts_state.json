@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797268805.552483,
-    46724.0
+    1797343072.0970848,
+    45808.0
    ]
   ],
   "ETH": [
    [
-    1797268805.552483,
-    1444.1
+    1797343072.0970848,
+    1398.0
    ]
   ],
   "SOL": [
    [
-    1797268805.552483,
-    56.94
+    1797343072.0970848,
+    56.271
    ]
   ],
   "HYPE": [
    [
-    1797268805.552483,
-    62.264
+    1797343072.0970848,
+    61.879
    ]
   ]
  },
@@ -32,10 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://www.bloomberght.com/lg-energy-solution-siber-saldirinin-ardindan-uretime-yeniden-basladi-3796992": 1796698858.3864458,
-  "news:https://cointelegraph.com/news/bitcoin-regains-ground-investors-weigh-quantum-risks-fed-decision?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796698858.3864458,
-  "news:https://decrypt.co/384761/nestle-probes-breach-hackers-demand-80-million-bitcoin-monero": 1796698858.3864458,
-  "news:https://www.cnbc.com/2026/12/08/state-department-cybersecurity-hack.html": 1796698858.3864458,
   "news:https://www.aa.com.tr/tr/dunya/avustralyada-posta-sirketine-yonelik-siber-saldirida-5-milyondan-fazla-kisinin-verileri-calindi/4151769": 1796739575.828333,
   "news:https://www.aa.com.tr/tr/dunya/avustralyada-buyuk-perakende-sirketi-siber-saldirinin-ardindan-cevrim-ici-alisverisi-askiya-aldi/4151543": 1796739575.828333,
   "news:https://www.bloomberght.com/siber-saldirilar-gundemden-dusmuyor-iste-son-donemin-one-cikan-ornekleri-3797055": 1796739575.828333,
@@ -92,7 +88,14 @@
   "news:https://www.aa.com.tr/tr/ekonomi/kripto-piyasasina-yonelik-saldirilarda-2026da-yaklasik-9-milyar-dolar-kayipla-rekor-kirildi/4158612": 1797268805.552483,
   "news:https://www.bloomberght.com/2027de-kuresel-ekonomiyi-sarsabilecek-8-risk-3797642": 1797268805.552483,
   "news:https://www.aa.com.tr/tr/ekonomi/ingilterede-iki-sirkete-daha-siber-saldiri-yapildi/4158403": 1797268805.552483,
-  "news:https://www.aa.com.tr/tr/ekonomi/abden-siber-saldirilar-nedeniyle-iranli-3-kisi-ve-bir-kurulusa-yaptirim/4158317": 1797268805.552483
+  "news:https://www.aa.com.tr/tr/ekonomi/abden-siber-saldirilar-nedeniyle-iranli-3-kisi-ve-bir-kurulusa-yaptirim/4158317": 1797268805.552483,
+  "opt:489478841": 1797343072.0970848,
+  "opt:489478843": 1797343072.0970848,
+  "news:https://news.google.com/rss/articles/CBMihgJBVV95cUxQS1FxRTNwTk1ueW5zYlAtT3U1RTFpTUZjVXY2WUZhZWFERGV5TllqMDhfZnZ5c0ZUUWlJNHZSdVBjbW5seGNpV3F1RVlickd1U2ZHRnlScDdFUERVLXNaZm9xX19IOUJjSlo5bFBKUGVQTTNJakQ": 1797343072.0970848,
+  "news:https://tr.beincrypto.com/kripto-para-saldiri-kayiplari-rekor-2026-guvenlik-uzmanlari/": 1797343072.0970848,
+  "news:https://news.google.com/rss/articles/CBMioAFBVV95cUxOYVVaSWZ3eEhyUkhFeVB0bVlrMTc5WldoZ01wcV9fVVVlaGU1aGkxWjJuU1lkZEVxZGlSLWtsTFdYNFBpY2hkT054WXdGM3VGeGJULWt3a2I2amxFWTNQX0lEby1Jb2Nqb0JvRUJ5Z2hZLUJEODR": 1797343072.0970848,
+  "news:https://news.google.com/rss/articles/CBMilwJBVV95cUxQS3FMX3VSWkRjMlBTX25UcV8yRXhYeVlkTVhFbndpYWo3bWJFQTZ0ZlNSeFFmUzJDZFlOdk5fTHRWYWxwQU1xS1kyS1RwNmY5amh1N1VabTdqMVFqR25ZVXdyQkxRUk1iamhiUUE0a2pXODlldVV": 1797343072.0970848,
+  "news:https://beincrypto.com/crypto-hack-losses-record-2026-security-experts/": 1797343072.0970848
  },
  "x": {
   "intocryptoverse": {
@@ -103,7 +106,7 @@
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797268805.552483
+   "errAt": 1797343072.0970848
   },
   "BobLoukas": {
    "ok": 1796881430.299811,
@@ -121,29 +124,33 @@
    "ok": 1796610716.6828785,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797213193.3460572
+   "errAt": 1797343072.0970848
   },
   "benjamincowen": {
    "ok": 1796881430.299811,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797213193.3460572
+   "errAt": 1797343072.0970848
   },
   "metricxyz": {
    "ok": 1796881430.299811,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797268805.552483
+   "errAt": 1797343072.0970848
   }
  },
- "lastRun": "2026-12-14T17:21:27+00:00",
+ "lastRun": "2026-12-15T13:59:30+00:00",
  "lastSent": [
-  "Haber · BTC, Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik, Döviz",
-  "Haber · Hack, Jeopolitik, Ekonomi",
+  "Büyük opsiyon: BTC-26FEB27-40000-P",
+  "Büyük opsiyon: BTC-26FEB27-30000-P",
+  "Efe Bulduk: LIT LONG kapattı",
+  "Efe Bulduk: LIT LONG kapattı",
+  "Haber · Hack, Listeleme, Jeopolitik",
   "Haber · Hack, Jeopolitik",
   "Haber · Hack, Jeopolitik",
-  "2 saatlik haber raporu: 58 haber, ton olumlu"
+  "Haber · Listeleme, Jeopolitik, Döviz",
+  "Haber · Hack, Döviz",
+  "2 saatlik haber raporu: 70 haber, ton karışık"
  ],
- "xrr": 4
+ "xrr": 2
 }

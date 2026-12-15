@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="628">
+<meta name="app-version" content="629">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; media-src 'self' blob: https:; frame-src https://www.tradingview-widget.com https://syndication.twitter.com https://platform.twitter.com https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -923,8 +923,8 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 @media (prefers-reduced-motion:reduce){#cymus .cymeq i,#cymus .cymfab{animation:none!important}}
 @media (min-width:761px){#cymus{bottom:16px;left:auto;right:96px}}
 </style>
-<script src="assets/boot.js?v=628"></script>
-<script src="assets/tasarruf.js?v=628"></script>
+<script src="assets/boot.js?v=629"></script>
+<script src="assets/tasarruf.js?v=629"></script>
 <style>html:not(.private-ready) :is([data-t="cyra"],[data-t="ela"],[data-t="vega"],#t-vega,#cyraSet,#vegaSet,#elaSet,#t-cyra,#t-ela,#cyra,#team510){display:none!important}</style>
 <style>
 #sideFind{display:none}
@@ -1180,7 +1180,7 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
 @media(min-width:900px){#team510 .hubGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1100px){#team510 [data-controls]{position:sticky;top:80px;max-height:70vh;overflow:auto;scrollbar-width:thin}}
 </style>
-<script src="assets/screen.js?v=628"></script>
+<script src="assets/screen.js?v=629"></script>
 <style id="assistant-layout">
 /* Keep all assistant sections visible, including longer Turkish labels. */
 #t-ela #elaTab .elaSections,
@@ -1259,6 +1259,128 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
  #elaTab #enList {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
  #elaTab #enList article {min-width:0;overflow-wrap:anywhere}
  #elaTab #enForm {grid-template-columns:minmax(140px,1fr) 3fr auto;align-items:start}
+}
+/* v629 · İşlem kartları */
+:is(#qtPanel,#qtCuz,.card:has(>#hlTermTop)){min-width:0;container-type:inline-size;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:is(#qtPanel,#qtCuz,#hlTermTop,#hlTerm,#hlTradeWrap) :is(button:not([data-obpx]),input:not([type=checkbox]),select){min-height:44px;min-width:0;max-width:100%}
+:is(#qtPanel,#qtCuz,#hlTradeWrap,#hlTerm) :is(input:not([type=checkbox]),select){font-size:16px}
+:is(#qtPanel,#qtCuz,#hlTradeWrap,#hlTerm) :focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+:is(#qtPanel,#qtCuz) :is(.qthd,.qtpx,.qtchips){flex-wrap:wrap;gap:6px}
+:is(#qtPanel,#qtCuz) .qtchips button{flex:1 0 auto;justify-content:center}
+:is(#qtPanel,#qtCuz) .qtcin[hidden]{display:none}
+:is(#qtPanel,#qtCuz) .qtgrid label{min-width:0;padding:7px 10px 2px;font-size:13px}
+:is(#qtPanel,#qtCuz) .qtgrid select{width:100%;font-weight:700}
+:is(#qtPanel,#qtCuz) .qtstats>div{min-width:0;padding:8px 6px;white-space:normal}
+:is(#qtPanel,#qtCuz) .qtgo{flex-direction:column;gap:2px;min-height:56px}
+:is(#qtPanel,#qtCuz) .qtgo.off{opacity:1;background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+:is(#qtPanel,#qtCuz) .qtgo.off span{color:var(--good)}
+:is(#qtPanel,#qtCuz) .qtgo.s.off span{color:var(--bad)}
+:is(#qtPanel,#qtCuz) :is(.qtwarn,.qttyp,.qtdet summary){font-size:13px;line-height:1.45}
+:is(#qtPanel,#qtCuz,#hlTradeWrap) summary{padding-block:10px}
+#hlTradeWrap{border-top:1px solid var(--line);padding-top:14px}
+#hlTradeWrap .row:has(>[data-hlq]){display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr))}
+#hlTradeWrap [data-hlq]{padding-inline:3px}
+#hlTradeWrap :is(.seg,.row,.tq),#hlTermTop .flex,#hlTerm .row{flex-wrap:wrap;min-width:0;max-width:100%}
+#hlTradeWrap .row:has(>#tUsd)>label{flex-basis:100%;justify-content:flex-end;min-height:44px}
+#hlTradeWrap :is(#tBbo,#tRR:not(:empty)){background:var(--chip);padding:9px;border-radius:10px}
+@container (max-width:480px){
+ :is(.qtgrid,#hlTermTop .grid.g4){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hlTradeWrap .row:has(>[data-hlq]){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #hlTradeWrap .row:has(>#tTp){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))}
+ #hlTradeWrap :is(#tTp,#tSl){width:100%}
+ #hlTradeWrap .seg:has([data-tkind]),#hlTradeWrap .seg:has([data-tcross]){flex:1 0 100%}
+ #hlTradeWrap .seg button{flex:1}
+ #hlTradeWrap .tq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #hlTradeWrap .tq .sub{grid-column:1/-1}
+ #hlTradeWrap .tqb{padding-inline:3px}
+}
+@container (max-width:315px){
+ .qtstats{grid-template-columns:1fr}
+ .qtstats>div{flex-direction:row;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+ #hlTradeWrap .row:has(>#hlMkBtn){flex-wrap:wrap!important}
+ #hlTradeWrap #hlCoin{flex-basis:100%!important}
+}
+/* Grafik, seviye planı ve emir alanları */
+.avgrid.has-trade :is(.avside,.avmain,.avch,#avTrade,#avPlan,#avTrend){min-width:0}
+.avgrid.has-trade :is(#avTrade,#avPlan,#avTrend){container-type:inline-size;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.avgrid.has-trade :is(.avhd,.avside,#avTrade) :is(.seg,.row,.flex){flex-wrap:wrap;min-width:0;max-width:100%}
+.avgrid.has-trade :is(.avhd,.avside,#avTrade) :is(button:not([data-obpx]),input[inputmode]){min-height:44px;min-width:0;max-width:100%}
+.avgrid.has-trade :is(.avhd,.avside,#avTrade) :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.avgrid.has-trade :is(#avTrade,#avPlan) input[inputmode]{font-size:16px}
+.avgrid.has-trade .avch{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#avPlan .seg:has([data-plside]),#avTrade .seg:has([data-tkind]),#avTrade .seg:has([data-tcross]){width:100%;display:flex}
+:is(#avPlan,#avTrade) .seg button{flex:1 0 auto}
+#avTrade .tauto,#avTrade #tRR:not(:empty),#avTrade #tBbo{padding:10px;background:var(--chip);border-radius:12px}
+#avTrade .tauto label,#avPlan .check{min-height:36px}
+#avTrade .tq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;border-top:1px solid var(--line);padding-top:10px}
+#avTrade .tq .sub{grid-column:1/-1;width:auto;font-weight:700;font-size:15px;color:var(--ink)}
+#avTrade .tqb{padding-inline:3px;font-size:15px;min-height:48px}
+#avTrade .row:has(>#tUsd){display:grid;grid-template-columns:minmax(0,1.5fr) 1fr 1fr}
+#avTrade #tUsd{width:100%!important}
+#avTrade .row:has(>#tUsd)>label{grid-column:1/-1;min-height:44px}
+#avTrade .row:has(>#tTp){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+#avTrade :is(#tTp,#tSl){width:100%;font-size:16px}
+#avTrade #tTp{border-inline-start:3px solid var(--good)}
+#avTrade #tSl{border-inline-start:3px solid var(--bad)}
+#avTrade summary{padding-block:10px}
+#avPlan .plcfg label{flex:1 1 220px;justify-content:space-between}
+#avPlan .plcfg input{width:75px}
+#avPlan .plcfg .seg{flex:1 0 100%}
+@container (max-width:520px){
+ #avPlan .pltab:not(.trtab),#avPlan .pltab:not(.trtab) tbody{display:block;width:100%;min-width:0}
+ #avPlan .pltab:not(.trtab) tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);padding:4px;border-bottom:1px solid var(--line)}
+ #avPlan .pltab:not(.trtab) tr:first-child{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;padding:0}
+ #avPlan .pltab:not(.trtab) td{padding:1px 5px;white-space:normal;border:0;font-size:13px;text-align:left}
+ #avPlan .pltab:not(.trtab) td:nth-child(even){text-align:right}
+ #avPlan .pltab:not(.trtab) td:nth-child(2){font-size:16px;font-weight:700}
+ #avPlan .pltab:not(.trtab) td:nth-child(5){grid-column:1/-1;color:var(--muted)}
+ #avPlan .pltab:not(.trtab) td:empty{padding:0}
+ #avPlan .plsl{background:color-mix(in srgb,var(--bad) 7%,transparent)}
+ #avPlan .pltp{background:color-mix(in srgb,var(--good) 6%,transparent)}
+ #avPlan .plsz>div:last-child{grid-column:1/-1}
+ #avTrend .trtab{display:block;overflow-x:auto;max-width:100%;min-width:0}
+ #avTrade .rrcard td{white-space:normal}
+}
+@container (max-width:310px){
+ #avTrade .row:has(>#tUsd){grid-template-columns:1fr 1fr}
+ #avTrade #tUsd{grid-column:1/-1}
+ #avTrade .tq{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#avTrade .row:has(>#tTp){grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+#avTrade .row:has(>#tTp)::before,#avTrade .row:has(>#tTp)::after{font-size:13px;font-weight:600;grid-row:1}
+#avTrade .row:has(>#tTp)::before{content:"Kâr al (TP)";grid-column:1}
+#avTrade .row:has(>#tTp)::after{content:"Zarar durdur (SL)";grid-column:2}
+#avTrade .row:has(>#tTp) input{grid-row:2}
+@container (max-width:335px){
+ #avTrade .row:has(>#tTp){grid-template-columns:minmax(0,1fr)}
+ #avTrade .row:has(>#tTp)::after{grid-area:3/1}
+ #avTrade .row:has(>#tTp) #tTp{grid-area:2/1}
+ #avTrade .row:has(>#tTp) #tSl{grid-area:4/1}
+}
+.avside .planFold{border-top:1px solid var(--line);margin-top:8px}
+.avside #avTrend>.planFold{margin:0;border:0}
+.avside .planFold>summary{cursor:pointer;min-height:44px;padding:11px 0;font-weight:600;font-size:14px}
+.avside .planFold[open]>summary{color:var(--accent)}
+.avside .planFold[open]{padding-bottom:8px}
+#avTrade .tq:has(.tqL) .sub{color:var(--good)}
+#avTrade .tq:has(.tqS) .sub{color:var(--bad)}
+#avTrade .tq .tqb{width:100%}
+@container (max-width:520px){
+ #avPlan .plsz{display:flex;flex-wrap:wrap}
+ #avPlan .plsz>div{flex:1 1 120px}
+ #avPlan .plsz>div:last-child{flex-basis:100%}
+ #avPlan .plsz>div:last-child b{font-size:16px}
+}
+.avIndicators summary{padding:12px 4px;font-weight:600;cursor:pointer}
+.seg:has(>[data-ind]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));gap:5px;width:100%;white-space:normal}
+.seg.seg-sm [data-ind]{min-height:44px;font-size:13px;padding:5px}
+.avch .zctl button{width:34px;height:36px}
+.avch .zctl{gap:4px}
+@container (min-width:700px){
+ .avgrid.has-trade .avIndicators{grid-column:1;grid-row:2}
+ .avgrid.has-trade .avch{grid-row:3}
+ .avgrid.has-trade>#avTrade{grid-row:4}
+ .avgrid.has-trade .avtb{grid-row:5}
 }
 </style>
 </head>
@@ -1984,47 +2106,47 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
 </div>
 <div class="modal" id="sdModal" hidden role="dialog" aria-modal="true" aria-label="Son dakika haberi"><div class="mbox"></div></div>
 <div class="upd" id="updBar" hidden><span>Yeni sürüm hazır.</span> <button class="btn sm pri" id="updBtn">Güncelle</button></div>
-<script src="assets/core.js?v=628"></script>
-<script src="assets/translate.js?v=628"></script>
-<script src="assets/i18n.js?v=628"></script>
-<script src="assets/mode.js?v=628"></script>
-<script src="assets/ui.js?v=628"></script>
-<script src="assets/titlecase.js?v=628"></script>
-<script src="assets/coinicon.js?v=628"></script>
-<script src="assets/pfcharts.js?v=628"></script>
-<script src="assets/logic.js?v=628"></script>
-<script src="assets/views1.js?v=628"></script>
-<script src="assets/views2.js?v=628"></script>
-<script src="assets/live.js?v=628"></script>
-<script src="assets/flows.js?v=628"></script>
-<script src="assets/strategy.js?v=628"></script>
-<script src="assets/optlive.js?v=628"></script>
-<script src="assets/search.js?v=628"></script>
-<script src="assets/risex.js?v=628"></script>
-<script src="assets/aggtape.js?v=628"></script>
-<script src="assets/livemkt.js?v=628"></script>
-<script src="assets/livechart.js?v=628"></script>
-<script src="assets/social.js?v=628"></script>
-<script src="assets/agents.js?v=628"></script>
-<script src="assets/newsfeed.js?v=628"></script>
-<script src="assets/localagent.js?v=628"></script>
-<script src="assets/hltrade.js?v=628"></script>
-<script src="assets/hlaccount.js?v=628"></script>
-<script src="assets/hlhist.js?v=628"></script>
-<script src="assets/terminal.js?v=628"></script>
-<script src="assets/autobot.js?v=628"></script>
-<script src="assets/claudebot.js?v=628"></script>
-<script src="assets/quick.js?v=628"></script>
-<script src="assets/levels.js?v=628"></script>
-<script src="assets/asset.js?v=628"></script>
-<script src="assets/sondakika.js?v=628"></script>
-<script src="assets/bistlive.js?v=628"></script>
-<script src="assets/watch.js?v=628"></script>
-<script src="assets/ozel.js?v=628"></script>
-<script src="assets/livedata.js?v=628"></script>
-<script src="assets/ratios.js?v=628"></script>
-<script src="assets/app.js?v=628"></script>
-<script src="assets/backup.js?v=628"></script>
-<script src="assets/privload.js?v=628"></script>
+<script src="assets/core.js?v=629"></script>
+<script src="assets/translate.js?v=629"></script>
+<script src="assets/i18n.js?v=629"></script>
+<script src="assets/mode.js?v=629"></script>
+<script src="assets/ui.js?v=629"></script>
+<script src="assets/titlecase.js?v=629"></script>
+<script src="assets/coinicon.js?v=629"></script>
+<script src="assets/pfcharts.js?v=629"></script>
+<script src="assets/logic.js?v=629"></script>
+<script src="assets/views1.js?v=629"></script>
+<script src="assets/views2.js?v=629"></script>
+<script src="assets/live.js?v=629"></script>
+<script src="assets/flows.js?v=629"></script>
+<script src="assets/strategy.js?v=629"></script>
+<script src="assets/optlive.js?v=629"></script>
+<script src="assets/search.js?v=629"></script>
+<script src="assets/risex.js?v=629"></script>
+<script src="assets/aggtape.js?v=629"></script>
+<script src="assets/livemkt.js?v=629"></script>
+<script src="assets/livechart.js?v=629"></script>
+<script src="assets/social.js?v=629"></script>
+<script src="assets/agents.js?v=629"></script>
+<script src="assets/newsfeed.js?v=629"></script>
+<script src="assets/localagent.js?v=629"></script>
+<script src="assets/hltrade.js?v=629"></script>
+<script src="assets/hlaccount.js?v=629"></script>
+<script src="assets/hlhist.js?v=629"></script>
+<script src="assets/terminal.js?v=629"></script>
+<script src="assets/autobot.js?v=629"></script>
+<script src="assets/claudebot.js?v=629"></script>
+<script src="assets/quick.js?v=629"></script>
+<script src="assets/levels.js?v=629"></script>
+<script src="assets/asset.js?v=629"></script>
+<script src="assets/sondakika.js?v=629"></script>
+<script src="assets/bistlive.js?v=629"></script>
+<script src="assets/watch.js?v=629"></script>
+<script src="assets/ozel.js?v=629"></script>
+<script src="assets/livedata.js?v=629"></script>
+<script src="assets/ratios.js?v=629"></script>
+<script src="assets/app.js?v=629"></script>
+<script src="assets/backup.js?v=629"></script>
+<script src="assets/privload.js?v=629"></script>
 </body>
 </html>

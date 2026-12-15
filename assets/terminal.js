@@ -90,8 +90,8 @@ PA.tradePanel = (el, markets) => {
         <span class="sub">Kaldıraç</span><button class="btn sm" data-tlev="-1">−</button><b>${lev}x</b><button class="btn sm" data-tlev="1">+</button>
         <div class="seg seg-sm"><button data-tcross="1" class="${U.cross ? "on" : ""}">Çapraz</button><button data-tcross="0" class="${!U.cross ? "on" : ""}">İzole</button></div></div>
       <div class="sub mt" id="tBbo"><span id="tBboP">Emir defteri yükleniyor…</span> · kayma %${PA.num(U.slip * 100, 2)} · ${S.kind === "limit" ? { Gtc: "GTC", Alo: "Post-only", Ioc: "IOC" }[U.tif] : "piyasa"}</div>
-      <details class="mt tobw" id="tObD" ${S.obOpen !== false ? "open" : ""}><summary class="sub">Emir defteri <span id="tObSt"></span></summary><div id="tOb" class="tob"></div></details>
-      <details class="mt" id="tSet" ${S.setOpen ? "open" : ""}><summary class="sub">Emir ayarları: kayma, spread koruması, limit türü</summary>
+      <details class="mt tobw" id="tObD" ${S.obOpen ? "open" : ""}><summary class="sub">Emir defteri <span id="tObSt"></span></summary><div id="tOb" class="tob"></div></details>
+      <details class="mt" id="tSet" ${S.setOpen ? "open" : ""}><summary class="sub">Gelişmiş emir ayarları</summary>
         <div class="row mt" style="gap:6px;align-items:center;flex-wrap:wrap">
           <span class="sub">Kayma (piyasa)</span><input id="tSlip" inputmode="decimal" style="width:70px" value="${PA.num(U.slip * 100, 2)}"><span class="sub">%</span>
           <span class="sub">Maks. spread</span><input id="tMaxSp" inputmode="decimal" style="width:70px" value="${PA.num(U.maxSpread * 100, 2)}"><span class="sub">%</span>
@@ -100,11 +100,11 @@ PA.tradePanel = (el, markets) => {
           ${X.tpslCfg().mode === "limit" ? `<span class="sub">SL limit payı</span><input id="tSlOff" inputmode="decimal" style="width:60px" value="${PA.num((U.slLimOff ?? 0.003) * 100, 2)}"><span class="sub">%</span>` : ""}</div>
         <p class="sub">Kayma: piyasa emrinin en kötü dolum fiyatı (orta fiyattan ± %). Maks. spread: alış-satış farkı bunu aşarsa piyasa emri gönderilmez (ince likiditede kötü dolumu önler). GTC: iptal edilene kadar defterde; Post-only: yalnızca yapıcı (anında dolacaksa iptal, düşük ücret); IOC: hemen dolan kısım, kalanı iptal. TP/SL Limit: tetiklenince limit emir girer (TP tetik fiyatında; SL tetiğin "SL limit payı" kadar ötesinde, hızlı harekette dolabilsin). Pay 0 olursa SL tam tetik fiyatında bekler; fiyat hızla geçerse dolmayabilir.</p></details>
       <div class="tauto mt" id="tAutoBox">${autoRow()}</div>
-      <div class="row mt" style="gap:6px"><input id="tTp" placeholder="TP: fiyat ya da %" style="flex:1" value="${esc(S.tp || "")}"><input id="tSl" placeholder="SL: fiyat ya da %" style="flex:1" value="${esc(S.sl || "")}"></div>
+      <div class="row mt" style="gap:6px"><input id="tTp" aria-label="Kâr al (TP)" placeholder="Fiyat veya %" style="flex:1" value="${esc(S.tp || "")}"><input id="tSl" aria-label="Zarar durdur (SL)" placeholder="Fiyat veya %" style="flex:1" value="${esc(S.sl || "")}"></div>
       <div class="sub" id="tRR" style="margin-top:4px"></div>
       ${S.pv ? pvCard() : ""}
-      <div class="tq mt"><span class="sub">Long</span>${U.sizes.map(n => `<button class="tqb tqL" data-tgo="1|${n}" ${S.busy ? "disabled" : ""}>${k(n)}</button>`).join("")}</div>
-      <div class="tq mt"><span class="sub">Short</span>${U.sizes.map(n => `<button class="tqb tqS" data-tgo="0|${n}" ${S.busy ? "disabled" : ""}>${k(n)}</button>`).join("")}</div>
+      <div class="tq mt"><span class="sub">Long · Tutar ($)</span>${U.sizes.map(n => `<button class="tqb tqL" data-tgo="1|${n}" ${S.busy ? "disabled" : ""}>${k(n)}</button>`).join("")}</div>
+      <div class="tq mt"><span class="sub">Short · Tutar ($)</span>${U.sizes.map(n => `<button class="tqb tqS" data-tgo="0|${n}" ${S.busy ? "disabled" : ""}>${k(n)}</button>`).join("")}</div>
       <div class="row mt" style="gap:6px;align-items:center"><input id="tUsd" inputmode="decimal" placeholder="Özel tutar $" style="width:110px;padding:5px 8px" value="${esc(S.usdTxt || "")}"><button class="tqb tqL" data-tgo="1|x">Long</button><button class="tqb tqS" data-tgo="0|x">Short</button>
         <label class="sub" style="display:flex;gap:4px;align-items:center;margin-left:auto"><input type="checkbox" id="tOne" style="width:auto" ${U.confirm ? "" : "checked"}> onaysız tek tık</label></div>
       <p class="sub">Tutarlar pozisyon büyüklüğüdür (teminat = tutar ÷ kaldıraç; 10k @ ${lev}x ≈ ${PA.usd(10000 / lev, 0)} teminat). TP/SL "%5" yazarsan giriş fiyatına göre hesaplanır; Hyperliquid TP/SL'yi <b>mark fiyatına</b> göre tetikler (son işlem fiyatına değil; kısa iğneler mark'a yansımayabilir). Tetiklenince ${({ mix: "TP limit emirle, SL piyasa emriyle", limit: "ikisi de limit emirle (hızlı harekette SL dolmayabilir!)", market: "ikisi de piyasa emriyle" })[X.tpslCfg().mode]} kapanır.</p>

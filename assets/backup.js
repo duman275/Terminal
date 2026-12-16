@@ -78,7 +78,7 @@ async function fromRepo() {
   if (!f?.cyb) throw new Error("depoda yedek bulunamadı (yedek/yedek.json)");
   const pw = askPw(`Depodaki yedek (${f.t || "?"}) bulundu. Parolası:`); if (pw == null) return; await restore(await decrypt(f, pw), pw);
 }
-PA.bkCollect = collect; PA.bkDecrypt = decrypt; PA.bkRestore = restore; PA.bkKey = key;
+PA.bkRules = { SECRET, CACHE }; PA.bkCollect = collect; PA.bkDecrypt = decrypt; PA.bkRestore = restore; PA.bkKey = key;
 function mount() {
   const host = $("#expOut"); if (!host || $("#bkBox")) return;
   host.insertAdjacentHTML("afterend", `<div id="bkBox" class="mt"><h3>Şifreli tam yedek</h3>

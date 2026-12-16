@@ -243,4 +243,9 @@ def main():
 
 
 if __name__ == "__main__":
+    try:
+        import news_topics
+        news_topics.main()
+    except Exception as exc:
+        print("news_topics", type(exc).__name__, file=sys.stderr)
     sys.exit(main())

@@ -54,7 +54,13 @@ const lsSize = () => { let n = 0; for (let i = 0; i < localStorage.length; i++) 
 async function perm(h, ask) { if (!h) return "yok"; try { const o = { mode: "readwrite" }; let p = await h.queryPermission(o); if (p !== "granted" && ask) p = await h.requestPermission(o); return p; } catch (e) { return "hata"; } }
 async function root(ask) { const h = await kv("dir").catch(() => null); H.perm = await perm(h, ask); if (H.perm !== "granted") return null; return h.getDirectoryHandle(DIR, { create: true }); }
 const sub = (d, ...p) => p.reduce(async (a, n) => (await a).getDirectoryHandle(n, { create: true }), Promise.resolve(d));
-async function write(dir, name, text) { const fh = await dir.getFileHandle(name, { create: true }), w = await fh.createWritable(); await w.write(new Blob([text], { type: "application/json" })); await w.close(); }
+async function write1(dir, name, text) { const fh = await dir.getFileHandle(name, { create: true }), w = await fh.createWritable(); try { await w.write(new Blob([text], { type: "application/json" })); await w.close(); } catch (e) { try { await w.abort(); } catch { } throw e; } }
+const denied = e => /NotAllowed|NoModificationAllowed|Security/.test(e?.name || "") || /permission|denied|not allowed/i.test(e?.message || "");
+async function write(dir, name, text) { try { return await write1(dir, name, text); }
+  catch (e) { if (!denied(e)) throw e;
+    /* v668: Android bazen eski dosyanın üzerine yazmayı reddediyor: dosyayı silip yeniden yaz; yine olmazsa izin düştü say */
+    try { await dir.removeEntry(name); return await write1(dir, name, text); }
+    catch (e2) { H.perm = "yazılamadı"; const x = new Error("Klasöre yazma izni düştü (" + name + "). “Klasör iznini ver”e dokun; düzelmezse “Klasörü değiştir” ile aynı klasörü yeniden seç."); x.name = "izin"; throw x; } } }
 async function read(dir, name) { try { return await (await (await dir.getFileHandle(name)).getFile()).text(); } catch { return null; } }
 async function fileSize(dir, name) { try { return (await (await dir.getFileHandle(name)).getFile()).size; } catch { return 0; } }
 const findDir = async h => { try { return await h.getDirectoryHandle(DIR); } catch { return h.name === DIR ? h : null; } };
@@ -189,11 +195,18 @@ async function manualSave() {
   if (!k) { const pw = askPw("Dosya parolası (en az 8 karakter):", true); if (pw == null) return; salt = crypto.getRandomValues(new Uint8Array(16)); k = await derive(pw, salt); }
   const o = collect(); o.deep = await (PA.cyraDeepIO?.dump?.() || []); const txt = await seal(o, k, salt), name = "cybernetic-hafiza-" + new Date().toISOString().slice(0, 10) + ".json";
   const file = new File([txt], name, { type: "application/json" });
-  try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: "Cybernetic hafıza" }); }
-    else { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
-    st.manAt = Date.now(); H.st = st; await saveSt(); msg("Dosya hazır: " + name + " (" + fmtB(txt.length) + ")."); } catch (e) { if (e.name !== "AbortError") msg("Kaydedilemedi: " + e.message); }
-  draw();
+  st.manAt = Date.now(); H.st = st; await saveSt();
+  /* v668: şifreleme saniyeler sürebilir; telefon paylaşım penceresini yalnızca taze dokunuşla açar ("Permission denied").
+     Dosya hazır olunca kendi düğmeleri çıkar: dokununca hemen paylaşılır/indirilir. */
+  H.file = file; draw(); readyFile();
 }
+function dl(file) { const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60e3); }
+function readyFile() { const f = H.file, box = $("#hfFile"); if (!box) return; if (!f) { box.innerHTML = ""; return; }
+  const canSh = !!navigator.canShare?.({ files: [f] });
+  box.innerHTML = `<div class="sub" style="color:var(--good)">Dosya hazır: ${esc(f.name)} (${fmtB(f.size)}). Kaydetmek için dokun:</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${canSh ? `<button class="btn" id="hfShare">Paylaş / Dosyalara kaydet</button>` : ""}<button class="btn" id="hfDl">İndir</button></div>`;
+  const sh = $("#hfShare"); if (sh) sh.onclick = async () => { try { await navigator.share({ files: [f], title: "Cybernetic hafıza" }); msg("Paylaşıldı: " + f.name); }
+    catch (e) { if (e.name === "AbortError") return; dl(f); msg("Paylaşım açılamadı (" + (e.name === "NotAllowedError" ? "telefon izin vermedi" : e.message) + "); dosya indirildi: İndirilenler klasörü."); } };
+  const d = $("#hfDl"); if (d) d.onclick = () => { dl(f); msg("İndirildi: " + f.name + " (İndirilenler klasörü)."); }; }
 async function wipeAll() {
   const w = prompt("Bu telefondaki TÜM uygulama verileri silinecek (portföy, ayarlar, botlar, işlem anahtarı, yardımcı hafızaları, veritabanları). Geri alınamaz.\nOnaylamak için SİL yaz:");
   if ((w || "").trim().toLocaleUpperCase("tr") !== "SİL") return msg("Silme iptal edildi.");
@@ -247,11 +260,12 @@ async function draw() {
     <h3 class="mt">Elle silme</h3>
     <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="hfWipe" style="color:var(--bad)">Tüm uygulama verilerini sil</button></div>
     <div class="sub">Veriler yalnızca sen bu düğmeyle (ya da klasördeki dosyaları dosya yöneticisinden) silersen gider.</div>
-    <p class="sub" id="hfMsg">${esc(H.msg || "")}</p>`;
+    <div id="hfFile"></div><p class="sub" id="hfMsg">${esc(H.msg || "")}</p>`;
   const b = (id, f) => { const e = $(id); if (e) e.onclick = f; };
   b("#hfSet", setup); b("#hfRes", () => restoreFrom()); b("#hfMan", manualSave); b("#hfWipe", wipeAll);
-  b("#hfNowBtn", async () => { msg("Kaydediliyor…"); const r = await run("elle", true); msg(r.r === "ok" ? "Kaydedildi." : r.r === "aynı" ? "Değişiklik yok, güncel." : "Kaydedilemedi: " + (r.e || r.r)); });
+  b("#hfNowBtn", async () => { await perm(h, true); msg("Kaydediliyor…"); const r = await run("elle", true); msg(r.r === "ok" ? "Kaydedildi." : r.r === "aynı" ? "Değişiklik yok, güncel." : "Kaydedilemedi: " + (r.e || r.r)); });
   b("#hfPerm", async () => { H.perm = await perm(h, true); if (H.perm === "granted") { msg("İzin verildi, kaydediliyor…"); await run("izin", false); } else draw(); });
+  readyFile();
   b("#hfPers", async () => { try { const ok = await navigator.storage.persist(); msg(ok ? "Kalıcı depolama açıldı." : "Tarayıcı şimdilik vermedi (uygulamayı ana ekrana ekleyince genelde verir)."); } catch { } draw(); });
 }
 

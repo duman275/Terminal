@@ -177,7 +177,7 @@ async function restoreFrom(h) {
     try { d = await open(f, key); } catch { return msg("Parola yanlış."); }
     msg("Geri yükleniyor…"); let n = 0;
     try { const idb = await dir.getDirectoryHandle("idb"); for await (const [, x] of idb.entries()) if (x.kind === "directory") { try { n += await loadDb(x, key); } catch (e) { console.warn("hafıza idb", e); } } } catch { }
-    await kv("dir", h); await kv("key", key); H.st = { salt: f.salt, since: Date.now(), sig: "" }; await saveSt();
+    await kv("dir", h); await kv("key", key); H.st = { salt: f.salt, since: Date.now(), sig: "", restAt: Date.now(), restOf: f.t || "" }; await saveSt();
     try { await navigator.storage?.persist?.(); } catch { }
     if (n) PA.toast?.(`Veritabanları geri yüklendi (${n} kayıt)`);
     await PA.bkRestore(d, pw);   /* localStorage + derin hafıza, sonra sayfa yenilenir */
@@ -222,6 +222,7 @@ async function draw() {
     <div class="sub">Uygulamanın kendi hafızası telefonun depolamasında, senin seçtiğin klasörde durur. Tarayıcı verileri silinse bile bu klasördeki dosyalar kalır; <b>Klasörden geri yükle</b> ile her şey geri gelir. Dosyalar parolanla şifrelidir, elle silmedikçe saklanır.</div>
     <h3 class="mt">Uygulama hafızası (klasör)</h3>
     <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">${stat}</div>
+    ${on && st.restAt && (!st.at || st.at < st.restAt) ? `<div class="sub" style="margin-top:6px;color:var(--good)">✓ Klasörden geri yüklendi: <b>${fmtT(st.restAt)}</b>${st.restOf ? " (dosya tarihi " + esc(st.restOf) + ")" : ""}. Kayıt birkaç saniye içinde yeniden başlar.</div>` : ""}
     ${on ? `<div class="sub" style="margin-top:6px">Son kayıt: <b>${fmtT(st.at)}</b>${st.size ? " · ana dosya " + fmtB(st.size) : ""} · veritabanları: ${Object.keys(st.dbs || {}).length} (${fmtT(st.idbAt)})${st.why ? " · " + esc(st.why) : ""}</div>
       <div class="sub">Değişiklik oldukça birkaç dakikada bir ve uygulamadan çıkarken kaydeder; veritabanları (fotoğraf, müzik, belgeler) 6 saatte bir. Her günün kopyası <code>gunluk/</code> klasöründe ${KEEP_DAYS} gün durur.</div>` : ""}
     ${H.err ? `<div class="sub" style="color:var(--warn)">${esc(H.err)}</div>` : ""}

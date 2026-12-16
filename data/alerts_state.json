@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797404602.0901873,
-    44176.0
+    1797444027.8902743,
+    42648.0
    ]
   ],
   "ETH": [
    [
-    1797404602.0901873,
-    1387.6
+    1797444027.8902743,
+    1314.4
    ]
   ],
   "SOL": [
    [
-    1797404602.0901873,
-    55.198
+    1797444027.8902743,
+    53.095
    ]
   ],
   "HYPE": [
    [
-    1797404602.0901873,
-    62.7789
+    1797444027.8902743,
+    62.258
    ]
   ]
  },
@@ -32,16 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "opt:485661729": 1796827619.2659817,
-  "opt:485661730": 1796827619.2659817,
-  "opt:485661980": 1796827619.2659817,
-  "opt:485661981": 1796827619.2659817,
-  "opt:485662630": 1796827619.2659817,
-  "opt:485662631": 1796827619.2659817,
-  "news:https://beincrypto.com/abu-dhabi-crypto-etf-grayscale-adx/": 1796827619.2659817,
-  "news:https://cryptoslate.com/wall-street-is-buying-bitcoins-historic-crash-but-the-fed-could-ruin-the-rebound/": 1796827619.2659817,
-  "news:https://decrypt.co/384859/binance-hack-pushed-crypto-up-the-agenda-says-global-watchdog-fatf": 1796827619.2659817,
-  "news:https://beincrypto.com/cloudflare-stock-drops-fake-hack-rumors/": 1796827619.2659817,
   "news:https://www.aa.com.tr/tr/dunya/avustralyanin-en-buyuk-bankalarindan-birinin-cevrim-ici-hizmetleri-siber-saldiri-nedeniyle-kesintiye-ugradi/4153552": 1796881430.299811,
   "news:https://decrypt.co/384900/cloudflare-stock-slides-bitcoin-quantum-fud": 1796881430.299811,
   "news:https://decrypt.co/384794/anthropic-openai-found-flaw-in-weaker-version-of-elliptic-curve-cryptography-report": 1796881430.299811,
@@ -92,7 +82,11 @@
   "news:https://cryptoslate.com/nearly-20-million-xrp-left-franklin-templetons-etf-holdings-and-their-destination-remains-unclear/": 1797404602.0901873,
   "news:https://bitcoinmagazine.com/videos/stonexs-mark-palmer-mstr-435-buy-rating-intact-sees-significant-rebound-in-2027": 1797404602.0901873,
   "news:https://bitcoinmagazine.com/videos/lyn-alden-on-bitcoin-ai-hackings-threat-to-markets": 1797404602.0901873,
-  "news:https://news.google.com/rss/articles/CBMivwFBVV95cUxOOXo3bXBDSmlpdUxFd1JfZHZ2cHppZUpyRHNoelFreDNiT0owT1lINUhaSzdMNUFTZ1Z6T0hrcUVZVGpFeXd2QmtFRmoxdDZNOU15SkhpRkZ4cF8wa3F3Nld1ZHJXR0hMOEx3NVh4WVFDWlY3bkt": 1797404602.0901873
+  "news:https://news.google.com/rss/articles/CBMivwFBVV95cUxOOXo3bXBDSmlpdUxFd1JfZHZ2cHppZUpyRHNoelFreDNiT0owT1lINUhaSzdMNUFTZ1Z6T0hrcUVZVGpFeXd2QmtFRmoxdDZNOU15SkhpRkZ4cF8wa3F3Nld1ZHJXR0hMOEx3NVh4WVFDWlY3bkt": 1797404602.0901873,
+  "news:https://tr.beincrypto.com/certik-2027-icin-daha-genis-guvenlik-onlemleri-cagrisi/": 1797444027.8902743,
+  "news:https://www.cnbc.com/2026/12/16/nvidia-chips-stolen-tractor-trailers.html": 1797444027.8902743,
+  "news:https://www.theblock.co/news/ecosystems/2026-12-16-initia-hit-with-3-5-million-exploit-third-attack-in-less-two-months-455821": 1797444027.8902743,
+  "news:https://www.bbc.co.uk/news/articles/c8vg2xz9lwz0o?at_medium=RSS&at_campaign=rss": 1797444027.8902743
  },
  "x": {
   "intocryptoverse": {
@@ -103,13 +97,13 @@
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797343072.0970848
+   "errAt": 1797444027.8902743
   },
   "BobLoukas": {
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797404602.0901873
+   "errAt": 1797444027.8902743
   },
   "efebulduk": {
    "ok": 1796610716.6828785,
@@ -127,25 +121,22 @@
    "ok": 1796881430.299811,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797343072.0970848
+   "errAt": 1797444027.8902743
   },
   "metricxyz": {
    "ok": 1796881430.299811,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797404602.0901873
+   "errAt": 1797444027.8902743
   }
  },
- "lastRun": "2026-12-16T07:05:46+00:00",
+ "lastRun": "2026-12-16T18:02:12+00:00",
  "lastSent": [
-  "Büyük opsiyon: BTC-25DEC26-45000-C",
-  "Büyük opsiyon: BTC-25DEC26-50000-C",
-  "Haber · Hack, Jeopolitik",
-  "Haber · ETF, Listeleme",
-  "Haber · BTC, Hack",
-  "Haber · BTC, Hack",
-  "Haber · Makro, ETF, Merkez Bankası",
-  "2 saatlik haber raporu: 47 haber, ton karışık"
+  "Haber · Hack, Döviz",
+  "Haber · Hack, Siyaset",
+  "Haber · Hack",
+  "Haber · Hack",
+  "2 saatlik haber raporu: 55 haber, ton karışık"
  ],
- "xrr": 0
+ "xrr": 3
 }

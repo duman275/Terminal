@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797343072.0970848,
-    45808.0
+    1797404602.0901873,
+    44176.0
    ]
   ],
   "ETH": [
    [
-    1797343072.0970848,
-    1398.0
+    1797404602.0901873,
+    1387.6
    ]
   ],
   "SOL": [
    [
-    1797343072.0970848,
-    56.271
+    1797404602.0901873,
+    55.198
    ]
   ],
   "HYPE": [
    [
-    1797343072.0970848,
-    61.879
+    1797404602.0901873,
+    62.7789
    ]
   ]
  },
@@ -32,16 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://www.aa.com.tr/tr/dunya/avustralyada-posta-sirketine-yonelik-siber-saldirida-5-milyondan-fazla-kisinin-verileri-calindi/4151769": 1796739575.828333,
-  "news:https://www.aa.com.tr/tr/dunya/avustralyada-buyuk-perakende-sirketi-siber-saldirinin-ardindan-cevrim-ici-alisverisi-askiya-aldi/4151543": 1796739575.828333,
-  "news:https://www.bloomberght.com/siber-saldirilar-gundemden-dusmuyor-iste-son-donemin-one-cikan-ornekleri-3797055": 1796739575.828333,
-  "news:https://www.bloomberght.com/abd-disisleri-bakanligi-nin-kuresel-odeme-sistemine-siber-saldiri-3797019": 1796739575.828333,
-  "news:https://cointelegraph.com/news/qivalis-euro-stablecoin-rollout-ethereum-partners?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796739575.828333,
-  "news:https://news.google.com/rss/articles/CBMilgFBVV95cUxQeUNGcU1QS1oycUZlUC1vSHV5WFZ5d0dKaG9SZDlOdjloMEhPVkdia1BMSl9PdW9UTVZnc1QxLUlBT1dYWVlGRm5TR2ljRHdOTE1UTGp4ME5pNHV5WXFTNVhuYzQ0RVJldFVjQUhPUU1BNjFwTTB": 1796779300.898217,
-  "news:https://cointelegraph.com/news/crypto-hacks-nearly-triple-ai-hunt-security-flaws-immunefi?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796779300.898217,
-  "news:https://www.bloomberght.com/altin-etf-lerinde-para-girisi-serisi-sona-erdi-3797070": 1796779300.898217,
-  "news:https://decrypt.co/384815/eth-hype-btc-silver-nvda-most-traded-perps-on-decrypt": 1796779300.898217,
-  "news:https://cryptoslate.com/bitcoin-etf-investors-are-sitting-on-30-billion-in-losses-but-fidelity-just-drew-a-wave-of-fresh-money/": 1796779300.898217,
   "opt:485661729": 1796827619.2659817,
   "opt:485661730": 1796827619.2659817,
   "opt:485661980": 1796827619.2659817,
@@ -95,7 +85,14 @@
   "news:https://tr.beincrypto.com/kripto-para-saldiri-kayiplari-rekor-2026-guvenlik-uzmanlari/": 1797343072.0970848,
   "news:https://news.google.com/rss/articles/CBMioAFBVV95cUxOYVVaSWZ3eEhyUkhFeVB0bVlrMTc5WldoZ01wcV9fVVVlaGU1aGkxWjJuU1lkZEVxZGlSLWtsTFdYNFBpY2hkT054WXdGM3VGeGJULWt3a2I2amxFWTNQX0lEby1Jb2Nqb0JvRUJ5Z2hZLUJEODR": 1797343072.0970848,
   "news:https://news.google.com/rss/articles/CBMilwJBVV95cUxQS3FMX3VSWkRjMlBTX25UcV8yRXhYeVlkTVhFbndpYWo3bWJFQTZ0ZlNSeFFmUzJDZFlOdk5fTHRWYWxwQU1xS1kyS1RwNmY5amh1N1VabTdqMVFqR25ZVXdyQkxRUk1iamhiUUE0a2pXODlldVV": 1797343072.0970848,
-  "news:https://beincrypto.com/crypto-hack-losses-record-2026-security-experts/": 1797343072.0970848
+  "news:https://beincrypto.com/crypto-hack-losses-record-2026-security-experts/": 1797343072.0970848,
+  "opt:490092738": 1797404602.0901873,
+  "opt:490092739": 1797404602.0901873,
+  "news:https://www.bloomberght.com/sigorta-devi-metlife-siber-saldirinin-ardindan-veri-ihlalini-dogruladi-3797797": 1797404602.0901873,
+  "news:https://cryptoslate.com/nearly-20-million-xrp-left-franklin-templetons-etf-holdings-and-their-destination-remains-unclear/": 1797404602.0901873,
+  "news:https://bitcoinmagazine.com/videos/stonexs-mark-palmer-mstr-435-buy-rating-intact-sees-significant-rebound-in-2027": 1797404602.0901873,
+  "news:https://bitcoinmagazine.com/videos/lyn-alden-on-bitcoin-ai-hackings-threat-to-markets": 1797404602.0901873,
+  "news:https://news.google.com/rss/articles/CBMivwFBVV95cUxOOXo3bXBDSmlpdUxFd1JfZHZ2cHppZUpyRHNoelFreDNiT0owT1lINUhaSzdMNUFTZ1Z6T0hrcUVZVGpFeXd2QmtFRmoxdDZNOU15SkhpRkZ4cF8wa3F3Nld1ZHJXR0hMOEx3NVh4WVFDWlY3bkt": 1797404602.0901873
  },
  "x": {
   "intocryptoverse": {
@@ -112,19 +109,19 @@
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797268805.552483
+   "errAt": 1797404602.0901873
   },
   "efebulduk": {
    "ok": 1796610716.6828785,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1797268805.552483
+   "errAt": 1797404602.0901873
   },
   "Efloud": {
    "ok": 1796610716.6828785,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797343072.0970848
+   "errAt": 1797404602.0901873
   },
   "benjamincowen": {
    "ok": 1796881430.299811,
@@ -136,21 +133,19 @@
    "ok": 1796881430.299811,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797343072.0970848
+   "errAt": 1797404602.0901873
   }
  },
- "lastRun": "2026-12-15T13:59:30+00:00",
+ "lastRun": "2026-12-16T07:05:46+00:00",
  "lastSent": [
-  "Büyük opsiyon: BTC-26FEB27-40000-P",
-  "Büyük opsiyon: BTC-26FEB27-30000-P",
-  "Efe Bulduk: LIT LONG kapattı",
-  "Efe Bulduk: LIT LONG kapattı",
-  "Haber · Hack, Listeleme, Jeopolitik",
+  "Büyük opsiyon: BTC-25DEC26-45000-C",
+  "Büyük opsiyon: BTC-25DEC26-50000-C",
   "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "Haber · Listeleme, Jeopolitik, Döviz",
-  "Haber · Hack, Döviz",
-  "2 saatlik haber raporu: 70 haber, ton karışık"
+  "Haber · ETF, Listeleme",
+  "Haber · BTC, Hack",
+  "Haber · BTC, Hack",
+  "Haber · Makro, ETF, Merkez Bankası",
+  "2 saatlik haber raporu: 47 haber, ton karışık"
  ],
- "xrr": 2
+ "xrr": 0
 }

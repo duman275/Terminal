@@ -1,154 +1,158 @@
 {
- "updated": "2026-12-15T08:00:00+03:00",
- "summary": "BTC ~46,4 bin $, ETH ~1.424 $ (14 Ara gece); dünkü rapora göre ikisi de ~%3 geriledi. BTC haftayı 47.587 $'dan kapatıp 10 hafta sonra ilk haftalık artıyı yazdı ama pazartesi ABD'de yapay zekâ/çip satışıyla (S&P 500 −%1,16, Nasdaq −%1,18, Nvidia 52 haftanın dibinde, VIX 24,7) yeniden baskı gördü; DXY 105,9 ile 52 haftanın zirvesinde, 10 yıllık faiz %4,86. Fed'in 9 Aralık artırımından sonra Waller 2027'de 2–3 artırım daha işaret etti, piyasa Ocak artırımını yüksek olasılıkla fiyatlıyor. Spot BTC ETF'leri 7–11 Ara haftasını +571 Mn $ ile kapatıp altı haftalık çıkış serisini bitirdi, ancak Cuma −197 Mn $ çıkış vardı; Strategy 500 BTC aldı. Deribit Mart ima medyanı 46,0'dan 44,4 bin $'a indi, ATM IV %60,2'ye çıktı ve put primi arttı; zincir üstü değerleme dip bölgesinde (MVRV 0,94, gerçekleşmiş fiyat 50,9 bin $), 5 Aralık dibi (42,8 bin $) korunuyor. Bugün ABD ÜFE, yarın perakende satış, 18 Aralık üçlü vade; Lighter'da 27 Aralık'ta 500 Mn LIT kilidi açılıyor.",
+ "updated": "2026-12-16T08:00:00+03:00",
+ "summary": "BTC ~44,3–44,6 bin $, ETH ~1.380–1.390 $ (16 Ara gece); dünkü rapora göre BTC ~%4, ETH ~%2,5 geriledi, 15 Ara gün içinde 43,7 bin $ görüldü ve 5 Ara dibi (42,8 bin $) hâlâ korunuyor. Sebep şahin Fed: çekirdek ÜFE aylık +%0,4 ile beklentinin iki katı geldi, NY Fed'den Williams ek artırım gerektiğini söyledi; piyasa 26–27 Ocak'ta +25 bp'yi ~%70–85 olasılıkla fiyatlıyor. S&P 500 %1,3 düşüşle 6.893'e, Dow 786 puanla 47.714'e indi (2026 kazancı silindi), Nvidia 119 $ ile Mayıs 2025'ten beri en düşükte; DXY 105,8, VIX 25,4. Spot BTC ETF'lerinden pazartesi −289 Mn $ çıktı (3. gün), 24 saatte ~730 Mn $ likidasyon oldu, Korku & Açgözlülük 5'e indi. Deribit'te Mart ima medyanı 44,4'ten 42,2 bin $'a indi, IV %65'e ve put primi (çarpıklık 9,1) yükseldi; kârdaki Hyperliquid balinaları BTC/ETH'de short. Değerleme dip bölgesinde (MVRV ~0,87, fiyat/200H 0,65) ama trend dönmedi; öngörülerin bazları aşağı çekildi. BIST 100 10.897 ile yatay.",
  "stance": {
-  "score": -0.3,
+  "score": -0.35,
   "label": "Savunmada kal; yalnızca küçük, kaldıraçsız kademeli alım",
-  "rationale": "Değerleme dip bölgesinde (MVRV 0,94, fiyat gerçekleşmiş fiyatın (50,9 bin $) altında, fiyat/200H ~0,70, Puell 0,76) ve 42,8 bin $ dibi korunuyor; benzer MVRV dönemlerinde 6 aylık medyan getiri olumlu. Buna karşılık BTC dünden %3 düştü, Mart opsiyon ima medyanı 44,4 bin $'a geriledi, 90/110 çarpıklık 7,1'den 8,0'a çıktı (put primi arttı), Fed 2027 için 2–3 artırım daha işaret ediyor, DXY 52 haftanın zirvesinde ve BTC–S&P korelasyonu (60 g ~0,50) hâlâ yüksek; yapay zekâ hisselerindeki satış risk iştahını bastırıyor. Analistler: Cowen kademeli alımda ama zayıflığın Aralık sonu–Ocak'a sarkabileceğini, 40 bin $'ın yeniden görülebileceğini söylüyor; Alden Fed'in bono alımını küçük, olumlu bir likidite dönüşü sayıyor; Loukas 'erken döngü başarısızlığı ya da geç silkeleme dibi' ikileminde; Efe Bulduk'un 14 Ara Erken Uyarı yayını fiyatlanmamış makro risklere (Fed, Oracle kredi riski, özel kredi) dikkat çekiyor. Görüş −0,25'ten −0,30'a indi: gerçekleşmiş fiyat geri alınmadan ve makro rüzgâr dönmeden savunma sürüyor."
+  "rationale": "Değerleme derin dip bölgesinde: MVRV ~0,87 (gerçekleşmiş fiyat ~50,8 bin $), fiyat/200H 0,65, Mayer 0,64, hash ribbon madenci teslimiyetini gösteriyor; 42,8 bin $ dibi korunuyor. Buna karşı makro rüzgâr sertleşti: çekirdek ÜFE sıcak, Williams ve Cook ek artırım istiyor, Ocak artırımı büyük olasılıkla fiyatlı, DXY 52 haftanın zirvesine yakın, ABD hisseleri yapay zekâ/çip satışıyla düşüyor; BTC ETF çıkışları yeniden başladı. Opsiyonlarda ima medyanları spotun altına indi, IV ve put primi arttı, kârdaki balinalar short. Analistler: Cowen kısa vadede Aralık sonu–Ocak başına kadar zayıflık ve 40 bin $ testi bekliyor ama risk metriği ~0,09 olduğu için 46 bin $ altında alım yapıyor; Loukas 'bitmedi ama güç yasası da değil' diyerek Ocak'a kadar zayıflık görüşünü koruyor; Alden Fed'in küçük bono alımını 'kademeli baskı' dönüşü sayıyor (orta vadede olumlu, kısa vadede etkisi sınırlı); Efe Bulduk'un 14 Ara Erken Uyarı yayını fiyatlanmamış makro risklere dikkat çekiyor. Görüş −0,30'dan −0,35'e indi: gerçekleşmiş fiyat geri alınmadan ve Fed/dolar baskısı gevşemeden savunma sürüyor."
  },
  "forecasts": [
   {
    "asset": "BTC",
    "horizon": "3 ay",
-   "date": "2027-03-15",
-   "bear": 30000,
-   "base": 46500,
-   "bull": 59000,
-   "pBear": 29,
-   "pBase": 48,
+   "date": "2027-03-16",
+   "bear": 28500,
+   "base": 45000,
+   "bull": 57500,
+   "pBear": 30,
+   "pBase": 47,
    "pBull": 23,
-   "note": "İma dağılımı (26FEB–26MAR ara değeri): p10 ~30,4 / p50 ~44,6 / p90 ~65,4 bin $, IV ~%60, put primi yükseliyor. Benzer MVRV dönemlerinde 90 gün medyanı +%3,5 (≈48 bin $), q10 −%19. Ara seçim sonrası Q1 geçmişi karışık (+%161 / −%24 / +%11 / +%73). Değerleme dip bölgesinde ama fiyat gerçekleşmiş fiyatın altında ve trend dönmedi. Dünden fark: spot −%3, ima medyanı 1,6 bin $ düştü; baz 47,5'ten 46,5 bin $'a, boğa 60'tan 59 bin $'a indi, ayı olasılığı 28'den 29'a çıktı."
+   "note": "İma ara değeri (26FEB–26MAR): p10 ~28,0 / p50 ~42,4 / p90 ~64,2 bin $, IV ~%65 (dün ~%60); 90/110 çarpıklık 9,1, put primi artıyor. Tüm geçmişte 90 gün medyanı +%9,9, q10 −%29,8 (bugün benzer-MVRV filtresi boş geldi). Ara seçim sonrası 90 gün getirileri −%31 / −%14 / +%54. MVRV ~0,87, fiyat gerçekleşmiş fiyatın (~50,8 bin $) altında: değerleme dipte ama trend dönmedi, kârdaki balinalar short; Cowen 40 bin $ testi olası diyor. Dünden fark: spot −%4, ima medyanı ~2,2 bin $ düştü; baz 46,5'ten 45 bin $'a, boğa 59'dan 57,5 bin $'a, ayı 30'dan 28,5 bin $'a indi; ayı olasılığı 29'dan 30'a çıktı."
   },
   {
    "asset": "BTC",
    "horizon": "Mart 2027 vadesi",
    "date": "2027-03-26",
-   "bear": 30000,
-   "base": 46500,
-   "bull": 61000,
-   "pBear": 29,
-   "pBase": 47,
+   "bear": 28000,
+   "base": 45000,
+   "bull": 59500,
+   "pBear": 30,
+   "pBase": 46,
    "pBull": 24,
-   "note": "Deribit 26MAR27: vadeli 46.681 $, p10 29.549 / p25 35.830 / p50 44.386 / p75 54.986 / p90 66.674 $, IV %60,2, 90/110 çarpıklık 8,0 (dün 7,1). P/C 0,65 call ağırlıklı, max pain 62 bin $ (hedef değildir). Baz, analog medyanı ve gerçekleşmiş fiyata (50,9 bin $) dönüş eğilimi nedeniyle ima medyanının biraz üzerinde. Dünden fark: baz 47,5'ten 46,5 bin $'a, boğa 62'den 61 bin $'a, ayı 30,5'ten 30 bin $'a indi."
+   "note": "Deribit 26MAR27: vadeli 44.716 $, p10 27.297 / p25 33.555 / p50 42.205 / p75 53.084 / p90 65.254 $, IV %64,9 (dün %60,2), çarpıklık 9,1 (dün 8,0). P/C 0,66, max pain 60 bin $ (hedef değildir). Baz, gerçekleşmiş fiyata dönüş eğilimi nedeniyle ima medyanının biraz üzerinde; ayı, trend düşüşü (~34 bin $) ve geçmiş −%77–85 düşüşlere göre ima p10 civarında. Dünden fark: baz 46,5'ten 45 bin $'a, boğa 61'den 59,5 bin $'a, ayı 30'dan 28 bin $'a indi; ayı olasılığı 29'dan 30'a çıktı."
   },
   {
    "asset": "BTC",
    "horizon": "6 ay",
-   "date": "2027-06-15",
-   "bear": 26500,
-   "base": 48000,
-   "bull": 70000,
-   "pBear": 27,
-   "pBase": 46,
+   "date": "2027-06-16",
+   "bear": 25000,
+   "base": 46500,
+   "bull": 68000,
+   "pBear": 28,
+   "pBase": 45,
    "pBull": 27,
-   "note": "25JUN27 ima dağılımı: p10 25.184 / p50 43.124 / p90 73.845 $, IV %57,8. Benzer MVRV dönemlerinde 180 gün medyanı +%49, yükseliş olasılığı %74; döngü analojisinde dipten 6 ay sonra genellikle toparlanma var. Buna karşı geçmiş −%77–85 düşüş ve trend düşüşü (~34 bin $) daha derin bir dip riskini açık tutuyor. Baz, ima medyanı ile analog medyanı arasında. Dünden fark: baz 49'dan 48 bin $'a, boğa 71'den 70 bin $'a, ayı 27'den 26,5 bin $'a indi; olasılıklar aynı."
+   "note": "25JUN27 ima dağılımı: p10 22.814 / p50 40.761 / p90 72.827 $, IV %62,5 (dün %57,8). Tüm geçmişte 180 gün medyanı +%32, q10 −%39; ara seçim sonrası 180 gün getirileri −%33 / +%75 / +%72 ve geçmiş döngülerde dipten sonraki 6 ayda genellikle toparlanma var. Karşı tarafta zirveden dibe süre (435 gün) geçmiş döngüleri aştı, Q4 −%47 ile 2018'den kötü; daha derin dip riski (~34 bin $ trend, dengeli fiyat 35,5 bin $) açık. Dünden fark: baz 48'den 46,5 bin $'a, boğa 70'ten 68 bin $'a, ayı 26,5'ten 25 bin $'a indi; ayı olasılığı 27'den 28'e çıktı."
   },
   {
    "asset": "ETH",
    "horizon": "3 ay",
-   "date": "2027-03-15",
-   "bear": 860,
-   "base": 1400,
-   "bull": 1900,
-   "pBear": 29,
-   "pBase": 47,
+   "date": "2027-03-16",
+   "bear": 830,
+   "base": 1360,
+   "bull": 1850,
+   "pBear": 30,
+   "pBase": 46,
    "pBull": 24,
-   "note": "İma ara değeri (26FEB–26MAR): p10 ~890 / p50 ~1.355 / p90 ~2.060 $, IV ~%66. ETH MVRV 0,78, zirveden −%69,6; benzer dönemlerde 90 gün medyanı +%14,6, q10 −%29. ETH, BTC'den daha yüksek beta ile hareket ediyor. Dünden fark: spot −%3,6; baz 1.450'den 1.400 $'a, boğa 1.970'ten 1.900 $'a, ayı 890'dan 860 $'a indi."
+   "note": "İma ara değeri (26FEB–26MAR): p10 ~847 / p50 ~1.316 / p90 ~2.047 $, IV ~%69 (dün ~%66). ETH zirveden −%71. Tüm geçmişte 90 gün medyanı +%8,1, q10 −%38,9. Kârdaki 17 Hyperliquid balinası ETH'de short, long yok; ETH ETF'lerinde çıkış 11 haftadır sürüyor. Dünden fark: spot −%2,5; baz 1.400'den 1.360 $'a, boğa 1.900'den 1.850 $'a, ayı 860'tan 830 $'a indi; ayı olasılığı 29'dan 30'a çıktı."
   },
   {
    "asset": "ETH",
    "horizon": "Mart 2027 vadesi",
    "date": "2027-03-26",
-   "bear": 850,
-   "base": 1400,
-   "bull": 1950,
-   "pBear": 29,
-   "pBase": 46,
+   "bear": 820,
+   "base": 1360,
+   "bull": 1900,
+   "pBear": 30,
+   "pBase": 45,
    "pBull": 25,
-   "note": "Deribit ETH 26MAR27: vadeli 1.432 $, p10 860 / p50 1.347 / p90 2.109 $, IV %66,4. P/C 0,44, güçlü call ağırlığı; max pain 2.000 $. Baz, analog yukarı eğilimi nedeniyle ima medyanının biraz üzerinde. Dünden fark: baz 1.450'den 1.400 $'a, boğa 2.000'den 1.950 $'a, ayı 870'ten 850 $'a indi."
+   "note": "Deribit ETH 26MAR27: vadeli 1.398 $, p10 822 / p50 1.309 / p90 2.083 $, IV %69,2 (dün %66,4). P/C 0,43, güçlü call ağırlığı; max pain 2.000 $ (hedef değildir). Baz, analog yukarı eğilimi nedeniyle ima medyanının biraz üzerinde. Dünden fark: baz 1.400'den 1.360 $'a, boğa 1.950'den 1.900 $'a, ayı 850'den 820 $'a indi; ayı olasılığı 29'dan 30'a çıktı."
   },
   {
    "asset": "ETH",
    "horizon": "6 ay",
-   "date": "2027-06-15",
-   "bear": 730,
-   "base": 1430,
-   "bull": 2200,
-   "pBear": 28,
-   "pBase": 45,
+   "date": "2027-06-16",
+   "bear": 700,
+   "base": 1380,
+   "bull": 2150,
+   "pBear": 29,
+   "pBase": 44,
    "pBull": 27,
-   "note": "25JUN27 ima dağılımı: p10 699 / p50 1.288 / p90 2.375 $, IV %65,7, P/C 0,55. Benzer dönemlerde 180 gün getiri pozitif eğilimli ama ETH'nin kuyruk riski BTC'den büyük. Dünden fark: baz 1.480'den 1.430 $'a, boğa 2.260'tan 2.200 $'a, ayı 760'tan 730 $'a indi; ayı olasılığı 1 puan arttı."
+   "note": "25JUN27 ima dağılımı: p10 664 / p50 1.248 / p90 2.347 $, IV %68,0. Tüm geçmişte 180 gün medyanı +%16,4, q10 −%52,6: ETH'nin kuyruk riski BTC'den büyük. Baz, ima medyanı ile analog medyanı arasında. Dünden fark: baz 1.430'dan 1.380 $'a, boğa 2.200'den 2.150 $'a, ayı 730'dan 700 $'a indi; ayı olasılığı 28'den 29'a çıktı, baz olasılığı 45'ten 44'e indi."
   }
  ],
  "analysts": [
   {
    "id": "cowen",
    "name": "Benjamin Cowen",
-   "date": "2026-12-10",
+   "date": "2026-12-15",
    "stance": 0,
-   "summary": "Son 72 saatte erişilebilir yeni paylaşım bulunamadı. 13 Aralık tarihli ikincil bir haber, Cowen'ın BTC'nin Aralık sonu–Ocak başına kadar baskı altında kalabileceğini ve toparlanmadan önce 40 bin $'ı yeniden test edebileceğini söylediğini aktarıyor (orijinal paylaşım doğrulanamadı). En yeni haberler 9 Ara civarı: risk metriği 0,1'in altına inince ilk dip sinyalini aldığını, 46 bin $ altında kademeli alıma (DCA) başladığını, 30 bin $ ve altına inerse almaya devam edeceğini söylüyor; dibi tutturmaya çalışmıyor. Faiz yolunun piyasanın sandığından kötüye gidebileceğini, zayıflığın Ocak'a sarkabileceğini düşünüyor. 3 Ara X paylaşımı: BTC'nin yıl sonuna kadar zayıf kalması, gerçekleşmiş ve dengeli fiyatın (~37 bin $) gündeme gelmesi olası. Uzun vadede yapıcı, kısa vadede temkinli.",
+   "summary": "13–15 Ara haberleri görüşünü aktarıyor (X'te bu aralığa ait doğrudan bağlantılı paylaşım bulunamadı; en yeni X paylaşımı 9 Ara): satış baskısı Aralık sonu–Ocak başına kadar sürebilir, toparlanmadan önce 40 bin $ testi olası, 2026 '2018'in daha kötü bir versiyonu'. Zincir üstü risk metriği ~0,09 (dip bölgesi) olduğu için 46 bin $'ın altında alım yaptı ve kademeli alıma devam ediyor; ara seçim yılı takvimine göre olası dip Aralık sonu–Ocak ortası. 15 Ara'da Satoshi'nin coinlerinin dondurulması fikrine karşı uyardı. Kısa vadede olumsuz, uzun vadede alıcı.",
    "sources": [
     {
-     "title": "CryptoDaily: BTC Could Revisit $40,000 Before Any Recovery, Cowen Warns (Ara 2026)",
+     "title": "CryptoDaily: BTC 40 bin $'ı yeniden görebilir (13 Ara)",
      "url": "https://cryptodaily.co.uk/2026/12/btc-could-revisit-40-000-before-any-recovery-analyst-benjamin-cowen-warns"
     },
     {
-     "title": "Benzinga: Bitcoin Bear Benjamin Cowen Turns Buyer (9 Ara)",
-     "url": "https://www.benzinga.com/crypto/cryptocurrency/26/12/64012299/bitcoin-bear-benjamin-cowen-turns-buyer-hard-to-be-overly-bearish"
+     "title": "KuCoin: Cowen 46 bin $'ın altında alım",
+     "url": "https://www.kucoin.com/news/flash/bitcoin-bear-benjamin-cowen-buys-btc-below-46k-amid-on-chain-bottom-signals"
     },
     {
-     "title": "BeInCrypto: Stop Trying to Call the Bitcoin Bottom",
-     "url": "https://beincrypto.com/benjamin-cowen-bitcoin-bottom-dca/"
+     "title": "BeInCrypto: Satoshi coinlerinin dondurulması (15 Ara)",
+     "url": "https://beincrypto.com/freezing-satoshi-coins-bitcoin-ownership"
     },
     {
-     "title": "X @benjamincowen (3 Ara)",
-     "url": "https://x.com/benjamincowen/status/2128360507723940344"
+     "title": "Mitrade: Cowen, BTC Temmuz dibini kırdı (1 Ara)",
+     "url": "https://www.mitrade.com/insights/news/live-news/article-3-2286911-20261201"
     }
    ]
   },
   {
    "id": "alden",
    "name": "Lyn Alden",
-   "date": "2026-12-12",
+   "date": "2026-12-13",
    "stance": 1,
-   "summary": "Son 72 saatte erişilebilir yeni paylaşım bulunamadı. 11-12 Ara: Fed'in Aralık ortası–Ocak ortası 10 Mr $ hazine bonosu alımını 4 ay düz bilançodan sonra kademeli bir yön değişimi ('gradual print') olarak görüyor. Tek başına BTC'ye etkisini çok sınırlı buluyor, son dönemde sıkılaşan likiditenin BTC için olumsuz olduğunu hatırlatıyor. 10 ve 12 Ara'da iki YouTube röportajı yayımlandı ('5% Bonds vs Bitcoin and Gold', 'Everyone Who Owns Bitcoin Needs To Hear This Before 2027'); içerikleri doğrudan izlenemedi. 4 Ara Daily Bell: zincir üstü veriler BTC'nin dibe yakın olduğunu söylüyor, hızlı ralli değil dalgalı seyir bekliyor. 50 bin $ altı onu şaşırtır, ama 40 binler ihtimali arttı. Mali baskınlık (fiscal dominance) tezini sürdürüyor.",
+   "summary": "13 Ara: Aralık bülteni yayında (maliye ve para durumu, devletin halka açık şirketlere artan müdahalesi). 11 Ara: Fed'in Aralık ortası–Ocak ortası 10 Mr $'lık bono alımını, miktarı küçük olsa da 4 ay düz bilançodan sonra 'kademeli baskı geri döndü' sinyali olarak gördü. BTC'ye tek başına etkisini sınırlı buluyor; gevşeyen likiditeyi orta vadede destekleyici sayıyor. Ana tezi değişmedi: klasik QE değil, yavaş ve sinsi para basımı.",
    "sources": [
     {
-     "title": "X @LynAldenContact (11 Ara)",
+     "title": "X: Aralık bülteni (13 Ara)",
+     "url": "https://x.com/LynAldenContact/status/2132221107587461135"
+    },
+    {
+     "title": "X: Fed bono alımı (11 Ara)",
      "url": "https://x.com/LynAldenContact/status/2131507018225602668"
     },
     {
-     "title": "Cryptonews.net: Lyn Alden – The Fed's $10 Billion Purchase Signals a Shift in Liquidity (12 Ara)",
-     "url": "https://cryptonews.net/news/bitcoin/33892120/"
+     "title": "Bitcoin Sistemi: Fed'in 10 Mr $ alımı",
+     "url": "https://en.bitcoinsistemi.com/lyn-alden-the-fed-s-10-billion-purchase-signals-a-shift-in-liquidity/"
     },
     {
-     "title": "YouTube: Lyn Alden: 5% Bonds vs Bitcoin and Gold (10 Ara)",
-     "url": "https://www.youtube.com/watch?v=QmRHweHdCTE"
-    },
-    {
-     "title": "YouTube: Lyn Alden: Everyone Who Owns Bitcoin Needs To Hear This Before 2027 (12 Ara)",
-     "url": "https://www.youtube.com/watch?v=Zz-WByTW59Y"
-    },
-    {
-     "title": "Daily Bell: Can Bitcoin Hold $50K? Lyn Alden Revisits Her Bottom Call (4 Ara)",
-     "url": "https://thedailybell.com/all-articles/exclusive-interviews/can-bitcoin-hold-50k-lyn-alden-revisits-her-bottom-call/"
+     "title": "TFTC: Bitcoin's Mildest Bear Market Yet (25 Kas)",
+     "url": "https://www.tftc.io/lyn-alden-bitcoin-mildest-bear-market-transcript"
     }
    ]
   },
   {
    "id": "loukas",
    "name": "Bob Loukas",
-   "date": "2026-12-04",
+   "date": "2026-12-14",
    "stance": -1,
-   "summary": "Son 72 saatte erişilebilir yeni paylaşım bulunamadı. Son teyitli görüş 4 Aralık: fiyat yaz diplerinin altına indi. Senaryolar iki: erken döngü başarısızlığı (dip, ardından çok aylık ralli, sonra zor yıllar) ya da Kasım/Aralık penceresinde geç silkeleme dibi ('çok iyi giriş'). 79,6 bin $ üzerinde 45 gün kalma şartı tutmadı.",
+   "summary": "14 Ara (X): 'Bitcoin bitti' paylaşımına yanıt: 'Bitmedi, hem de hiç. Ama güç yasası da değil; 17 milyon $'a gitmiyor, dünyayı düzeltmiyor; değeri zamanla kanıtla oluşur.' 11 Ara: Ledger eleştirisi; habere göre doların yakında zirve yapıp 6 haftalık döngü düşüşüne girmesini bekliyor. 3 Ara: 'hiç satmam' diyen maksimalistlerin satmasını tipik dip işareti saydı ama çabuk çözülmeyeceğini yazdı. Kasım'daki 'döngü tepesi, Ocak'a kadar zayıflık' görüşü ve 'erken döngü başarısızlığı ya da geç silkeleme dibi' ikilemi sürüyor.",
    "sources": [
     {
-     "title": "CoinCentral (4–5 Ara 2026)",
-     "url": "https://coincentral.com/bitcoin-breaks-below-summer-lows-as-analyst-warns-of-potential-four-year-cycle-failure/"
+     "title": "X (14 Ara)",
+     "url": "https://x.com/BobLoukas/status/2132610313065300465"
     },
     {
-     "title": "edgeX: Loukas, 79,6 bin $ üzerinde 45 gün şartı (Eki 2026)",
-     "url": "https://pro.edgex.exchange/en-US/news/article/bitcoin-45-day-uptrend-window-79600"
+     "title": "X (11 Ara)",
+     "url": "https://x.com/BobLoukas/status/2131423350991851614"
+    },
+    {
+     "title": "X (3 Ara)",
+     "url": "https://x.com/BobLoukas/status/2128475711526650152"
+    },
+    {
+     "title": "CoinCentral: döngü başarısızlığı uyarısı (4 Ara)",
+     "url": "https://coincentral.com/bitcoin-breaks-below-summer-lows-as-analyst-warns-of-potential-four-year-cycle-failure/"
     }
    ]
   },
@@ -157,61 +161,53 @@
    "name": "Efe Bulduk",
    "date": "2026-12-14",
    "stance": 0,
-   "summary": "Yeni içerik: 14 Ara Erken Uyarı #15, temması 'Fiyatlanmayan Risk'. Fed noktaları (17/18 üye 2027'de 2–3 artış, Ocak artışı olasılığı %78), Oracle kredi riski (CDS >400 bp), özel kredi fonlarında %26 iskonto, Nvidia, petrol, doğal gaz ve TCMB işleniyor. Makroda temkinli bir risk uyarısı. Winning Circle canlı cüzdanında (14 Ara 21:33 UTC) elle açılmış 5x BTC long sürüyor: giriş ~55.460 $, işaret ~46.450 $, gerçekleşmemiş zarar ~−772 $. Cüzdan 48,9 bin $ (+%22,2). Küçük ve zararda bir BTC long ile şahin makro görüş bir arada, bu yüzden duruş nötr. Son 72 saatte yeni X paylaşımı arama motorlarında bulunamadı. Not: bir ayna site X adını @TheBullduck gösteriyor, doğrulanmadı.",
+   "summary": "Son 72 saatte X paylaşımı bulunamadı (en yeni 3 Ara: kuantum/kriptografi korkusunun BTC biriktirenler için fırsat olduğunu yazdı). 14 Ara'da Winning Circle 'Erken Uyarı #15' yayınlandı; tema 'Fiyatlanmayan Risk': Fed noktaları (2027'de artış), Oracle kredi riski, özel kredi fonlarında iskonto, Nvidia, petrol, doğal gaz, TCMB. Canlı cüzdanda ~55,5 bin $ ortalamalı BTC long pozisyonu zararda (uygulama verisi, 16 Ara).",
    "sources": [
     {
      "title": "YouTube: Erken Uyarı #15 (14 Ara)",
      "url": "https://www.youtube.com/watch?v=qcn7M1HjaiE"
     },
     {
-     "title": "Winning Circle canlı cüzdan",
-     "url": "https://www.winningcircle.io/canlicuzdan"
+     "title": "X (3 Ara)",
+     "url": "https://x.com/efebulduk/status/2128516102808375715"
     },
     {
-     "title": "Substack @efebulduk",
-     "url": "https://substack.com/@efebulduk"
+     "title": "WinningCircle Canlı Cüzdan",
+     "url": "https://www.winningcircle.io/canlicuzdan"
     }
    ]
   },
   {
    "id": "efloud",
    "name": "Efloud",
-   "date": "2026-11-21",
+   "date": "2026-12-03",
    "stance": null,
-   "summary": "Son 72 saatte erişilebilir yeni paylaşım bulunamadı. Kasım 2026 tarihli doğrulanabilir bir X paylaşımı bulunamadı (X içeriği arama motorlarında sınırlı). Bulunabilen en yeni paylaşım 13 Ağustos 2026: OKX Türkiye ile hazırladığı raporda BTC, ETH, ETH/BTC ve USDT.D için yüksek ve düşük zaman dilimli analiz paylaştı. Bilinen yaklaşımı: BTC için kısa (LTF) ve uzun (HTF) zaman dilimli teknik analiz, destek/direnç seviyeleri ve BTC dominansı takibi; yatırım tarafında spot DCA'yı (düzenli alım) tercih ettiğini paylaşmıştı. Güncel seviyeleri için X hesabına bak.",
+   "summary": "Son 72 saatte erişilebilir yeni paylaşım bulunamadı. Bulunabilen en yeni içerik, 3 Ara civarında OKX TR'de yayımlanan Haftalık Araştırma Raporu #51 (BTC direnç, ETH destek, dominans, zincir üstü); somut seviyeler aramada görünmedi. X içeriği arama motorlarında görünmüyor.",
    "sources": [
     {
-     "title": "Efloud: Sabit yatırım yolculuğu (DCA)",
-     "url": "https://x.com/Efloud/status/1947982078538101096"
+     "title": "OKX TR X: Rapor #51 duyurusu",
+     "url": "https://x.com/OKXTurkiye/status/2128826628931207511"
     },
     {
-     "title": "Efloud: $BTC analizi",
-     "url": "https://x.com/Efloud/status/1886319105482866796"
-    },
-    {
-     "title": "OKX TR haftalık rapor",
-     "url": "https://tr.okx.com/en/learn/haftalik-arastirma-raporu-9"
-    },
-    {
-     "title": "Efloud – X (13.08.2026)",
-     "url": "https://x.com/Efloud/status/2087965484201418879"
+     "title": "OKX TR Learn",
+     "url": "https://tr.okx.com/en/learn"
     }
    ]
   },
   {
    "id": "metric",
    "name": "Metric (resmi hesap)",
-   "date": "2026-12-06",
+   "date": "2026-12-10",
    "stance": null,
-   "summary": "Son 72 saatte erişilebilir yeni paylaşım bulunamadı. Bu Metric puan dönemi 16 Ara 12:00 UTC'de bitiyor, puanlar 17 Ara'da dağıtılacak. Son 96 saatte resmi hesaptan token ya da puan kuralı değişikliği bulunamadı (X indekslenmiyor). Haftalık 1 Mn puan sürüyor; bu dönem 9 Aralık 12:00 UTC'de biter, dağıtım 10 Aralık. 7 g protokol hacmi ~1,92 Mr $ (5 Aralık sıralama verisi) → ~1.920 $/puan (geçen hafta ~1.710 $). Token açıklanmadı.",
+   "summary": "Son 72 saatte erişilebilir yeni paylaşım bulunamadı. En yeni bulunan (10 Ara): 4. hafta puan programı tamamlandı, 1.000.000 puan dağıtıldı, haftada 1,8 Mn+ swap. Bu dönem 16 Ara 12:00 UTC'de bitiyor, puanlar 17 Ara'da dağıtılacak. Token ya da TGE duyurusu yok.",
    "sources": [
     {
-     "title": "Metric (@metricxyz) X",
+     "title": "Metric X profili",
      "url": "https://x.com/metricxyz"
     },
     {
-     "title": "airdrops.io: Metric",
-     "url": "https://airdrops.io/metric/"
+     "title": "Coinlaunch: Metric",
+     "url": "https://coinlaunch.space/projects/metric/"
     }
    ]
   }
@@ -360,192 +356,209 @@
    "call": "BTC yeni yükseliş trendini kanıtlamak için 23 Ekim'den itibaren 45 gün 79,6 bin $ üzerinde kalmalı",
    "outcome": "miss",
    "source": "https://pro.edgex.exchange/en-US/news/article/bitcoin-45-day-uptrend-window-79600"
+  },
+  {
+   "analyst": "cowen",
+   "date": "2026-12",
+   "call": "Toparlanmadan önce BTC 40 bin $'ı yeniden test eder (Aralık sonu–Ocak başı)",
+   "outcome": "open",
+   "source": "https://cryptodaily.co.uk/2026/12/btc-could-revisit-40-000-before-any-recovery-analyst-benjamin-cowen-warns"
   }
  ],
  "news": [
   {
-   "title": "Kasım ÜFE bugün; Ekim'de yıllık %6,5",
-   "url": "https://www.bls.gov/opub/ted/2026/producer-price-index-up-6-5-percent-for-the-year-ended-october-2026.htm",
-   "source": "BLS",
+   "title": "Bitcoin hisse satışı ve ETF çıkışlarıyla 44.000 $'a geriledi",
+   "url": "https://www.theblock.co/news/markets/2026-12-15-bitcoin-slides-44000-etf-outflows-455411",
+   "source": "The Block",
+   "date": "2026-12-15",
+   "tags": [
+    "kripto",
+    "abd"
+   ],
+   "summary": "BTC 9 günün en düşüğüne indi. Spot BTC ETF'lerinden pazartesi 289 Mn $ çıktı (3. gün). Şahin Fed beklentisi ve yıl sonu vergi zararı satışları baskı yapıyor."
+  },
+  {
+   "title": "Çekirdek ÜFE aylık %0,4 ile beklentinin iki katı; manşet −%0,1",
+   "url": "https://invezz.com/news/2026/12/15/us-ppi-falls-0-1-in-november-on-cheaper-gasoline-but-core-ppi-accelerates/",
+   "source": "Invezz",
    "date": "2026-12-15",
    "tags": [
     "makro",
     "abd"
    ],
-   "summary": "Ekim nihai talep ÜFE'si aylık +%0,3, yıllık +%6,5. Kasım verisi 15 Ara 08:30 ET'de. Yüksek gelirse Ocak artırımı beklentisi güçlenir."
+   "summary": "Yıllık manşet ÜFE %6,3'ten %5,7'ye indi (benzin ucuzladı), ama çekirdek hızlandı; Ocak'ta Fed artırımı beklentisini güçlendirdi."
   },
   {
-   "title": "Yapay zekâ satışı pazartesi de sürdü: S&P 500 −%1,16, Nasdaq −%1,18, Nvidia 52 haftanın dibinde",
-   "url": "https://virginiabusiness.com/wall-street-falls-nvidia-export-concerns-chip-stocks/",
-   "source": "Virginia Business / Reuters",
-   "date": "2026-12-14",
-   "tags": [
-    "abd"
-   ],
-   "summary": "Çip hisseleri önceki haftanın satışının ardından baskı altında kaldı. Nvidia'da ihracat denetimi soruşturması, gecikmeli 10-Q'daki finansman riski ve Nscale'in veri merkezi inşaatını durdurması etkili oldu. Lutnick, çiplerin yasaklı pazarlara ulaşması konusunda Senato'da ifade verecek."
-  },
-  {
-   "title": "Oracle bilançosu 14 Aralık kapanışından sonra: yapay zekâ borçlanması kaygısı odakta",
-   "url": "https://finance.yahoo.com/markets/live/stock-market-today-monday-december-14-dow-sp-500-nasdaq-ai-trade-151411918.html",
-   "source": "Yahoo Finance",
-   "date": "2026-12-14",
-   "tags": [
-    "abd"
-   ],
-   "summary": "Piyasa Oracle'ın yapay zekâ yatırımlarını aşırı borçla finanse ettiğinden endişeli. Nvidia gün içindeki %2'lik kazancını silerek ekside kapandı. Oracle sonucu henüz doğrulanmadı."
-  },
-  {
-   "title": "Strategy 7–13 Aralık'ta 500 BTC aldı; Saylor: 'Dots don't panic'",
-   "url": "https://www.theblock.co/news/business/2026-12-14-dots-dont-panic-michael-saylor-strategy-bitcoin-ends-nine-week-losing-streak-455132",
-   "source": "The Block",
-   "date": "2026-12-14",
-   "tags": [
-    "kripto"
-   ],
-   "summary": "Ortalama 47.590 $'dan ~23,8 Mn $'lık alım, MSTR hisse satış programıyla finanse edildi. Toplam varlık ~853,5 bin BTC, gerçekleşmemiş zarar ~24 Mr $. Aynı bildirimde ~307 Mn $ STRC tercihli hisse geri alımı var. Alım hızı geçmişe göre çok düşük."
-  },
-  {
-   "title": "BTC dokuz haftalık düşüş serisini bitirdi, ama 2013'ten beri en kötü Aralık yolunda",
-   "url": "https://cointelegraph.com/markets/worst-december-13-years-three-things-know-bitcoin-this-week",
-   "source": "Cointelegraph",
-   "date": "2026-12-14",
-   "tags": [
-    "kripto"
-   ],
-   "summary": "BTC haftayı 47.587 $'dan kapattı: 10 hafta sonra ilk haftalık artı. Dokuz haftada değerinin ~%46'sını kaybetti. Gündemde merkez bankası artış beklentileri var. Sayfa bu ortamdan açılamadı, bilgiler arama özetinden."
-  },
-  {
-   "title": "Erken Uyarı #15 'Fiyatlanmayan Risk': Fed noktaları 2027'de 2–3 artış gösteriyor",
-   "url": "https://www.youtube.com/watch?v=qcn7M1HjaiE",
-   "source": "Winning Circle (YouTube)",
-   "date": "2026-12-14",
+   "title": "Williams: ek faiz artırımları gerekli, %2 hedefi 2029'dan önce zor",
+   "url": "https://longbridge.com/en/news/308877710",
+   "source": "Longbridge",
+   "date": "2026-12-15",
    "tags": [
     "makro",
-    "abd",
+    "abd"
+   ],
+   "summary": "NY Fed başkanı 2027'de daha fazla sıkılaştırma sinyali verdi; piyasa Ocak artırımını yüksek olasılıkla fiyatlıyor."
+  },
+  {
+   "title": "Dow 2026 kazancını sildi: S&P 500 −%1,3, Nasdaq −%0,9",
+   "url": "https://www.kotakneo.com/news/global-markets/dow-tumbles-786-points-as-nvidia-slides-and-fed-rate-hike-fears-push-wall-street-into-negative-territory/",
+   "source": "Kotak Neo",
+   "date": "2026-12-15",
+   "tags": [
+    "abd"
+   ],
+   "summary": "Dow 786 puan düşüşle 47.713,51'e indi, 5. gün üst üste geriledi; 11 sektörün hepsi ekside. Oracle bilanço sonrası ~%10 yükseldi."
+  },
+  {
+   "title": "Nvidia %3,6 düştü, Mayıs 2025'ten beri en düşük kapanış",
+   "url": "https://www.tradingkey.com/news/market-movers/262350143-market-movers-nvda-20261215",
+   "source": "TradingKey",
+   "date": "2026-12-15",
+   "tags": [
+    "abd"
+   ],
+   "summary": "NVDA 119,2 $'dan kapandı; Çin ihracat kaygısı ve yapay zekâ harcaması şüphesi. AMD ve Broadcom çip satışına direndi."
+  },
+  {
+   "title": "Kripto: BTC 45 bin $'ın, ETH 1.400 $'ın altında; likidasyon 728 Mn $",
+   "url": "https://coingape.com/crypto-price-today-btc-crashes-back-under-45k-eth-below-1400-as-liquidations-hit-728m/",
+   "source": "CoinGape",
+   "date": "2026-12-15",
+   "tags": [
+    "kripto"
+   ],
+   "summary": "Kaldıraçlı long pozisyonlar silindi; ETH'de günlük düşüş %7–8'e ulaştı."
+  },
+  {
+   "title": "Kripto piyasasında aşırı korku derinleşiyor: endeks 5",
+   "url": "https://www.fxstreet.com/cryptocurrencies/news/crypto-today-bitcoin-ethereum-xrp-decline-persist-amid-extreme-fear-market-sentiment-202612151005",
+   "source": "FXStreet",
+   "date": "2026-12-15",
+   "tags": [
+    "kripto"
+   ],
+   "summary": "Korku & Açgözlülük endeksi 6'dan 5'e indi."
+  },
+  {
+   "title": "Spot Ether ETF'lerinde 46,5 Mn $ çıkış; yılbaşından beri −1,63 Mr $",
+   "url": "https://en.bloomingbit.io/feed/news/126606",
+   "source": "Bloomingbit",
+   "date": "2026-12-15",
+   "tags": [
+    "kripto"
+   ],
+   "summary": "Art arda ikinci gün çıkış; Ether fonlarındaki haftalık çıkış serisi 11 haftaya uzadı."
+  },
+  {
+   "title": "BIST 100 günü %0,08 artışla 10.896,56'dan kapattı",
+   "url": "https://www.aa.com.tr/tr/ekonomi/borsa-gunu-yukselisle-tamamladi/4160144",
+   "source": "Anadolu Ajansı",
+   "date": "2026-12-15",
+   "tags": [
     "bist"
    ],
-   "summary": "Fed faizi %4,00–4,25'e çıkardı, 17/18 üye 2027'de 2–3 artış daha bekliyor, Ocak artışı olasılığı %78. Oracle'ın notu BBB, ama tahvili 74 sentten işlem görüyor, CDS 400 bp üstünde. Halka açık özel kredi fonlarında ortalama %26 iskonto var. Bölüm Nvidia, petrol, doğal gaz ve TCMB'yi de ele alıyor."
+   "summary": "Bankacılık −%0,97, iletişim +%2,58, işlem hacmi 113,6 Mr TL. Direnç 11.000/11.100, destek 10.800/10.700."
   },
   {
-   "title": "Trump: ABD İran'a karşı yeniden saldırıya geçebilir",
-   "url": "https://www.cnbc.com/2026/12/14/trump-iran-war-hormuz-oil-.html",
-   "source": "CNBC",
-   "date": "2026-12-14",
-   "tags": [
-    "makro",
-    "abd"
-   ],
-   "summary": "Savaş onuncu ayında. Trump, operasyonları kısıtlayan savunma yasasını veto edeceğini söyledi. Petrol ve Hürmüz riski piyasalarda ek bir belirsizlik."
-  },
-  {
-   "title": "BTC hafta sonunu 47–48 bin $ bandında yatay geçirdi; korku endeksi 6",
-   "url": "https://www.kucoin.com/news/articles/crypto-daily-market-report-december-14-2026",
-   "source": "KuCoin",
-   "date": "2026-12-14",
-   "tags": [
-    "kripto"
-   ],
-   "summary": "Rapor BTC'yi ~47.606 $ gösteriyor. Tepeler giderek alçalıyor ve kısa vadede satış baskısı artıyor. Korku & Açgözlülük endeksi 6 (aşırı korku). Sayfa bu ortamdan açılamadı, bilgiler arama özetinden alındı."
-  },
-  {
-   "title": "BTC 13 Aralık'ı ~47.610 $'dan kapattı (gün içi 47.469–48.674 $)",
-   "url": "https://www.investing.com/crypto/bitcoin/historical-data",
-   "source": "Investing.com",
-   "date": "2026-12-13",
-   "tags": [
-    "kripto"
-   ],
-   "summary": "Günlük tabloya göre 12 ve 13 Aralık'ta işlemler ~46,9–48,7 bin $ aralığında kaldı."
-  },
-  {
-   "title": "Bu hafta: ÜFE, perakende satış, öncü PMI ve 2026'nın son üçlü vadesi",
-   "url": "https://finviz.com/news/432447/the-week-ahead-inflation-data-final-triple-witching-of-2026",
-   "source": "Finviz",
-   "date": "2026-12-13",
-   "tags": [
-    "makro",
-    "abd"
-   ],
-   "summary": "15 Ara ÜFE ve Empire State. 16 Ara perakende satış, sanayi üretimi, S&P öncü PMI ve NAHB. 18 Ara üçlü vade. Oracle ve Micron bilançoları da izleniyor."
-  },
-  {
-   "title": "Hyperliquid: 30 günde ~99 Mn $ gelirin tamamı geri alıma gitti, Destek Fonu arzın %5'ini tutuyor",
-   "url": "https://castlelabs.io/research/hyperliquid",
-   "source": "Castle Labs",
-   "date": "2026-12-13",
+   "title": "HYPE dört saatte %3,6 yükselerek 61,31 $'a çıktı",
+   "url": "https://www.tokenpost.com/news/investing/75482",
+   "source": "Tokenpost",
+   "date": "2026-12-15",
    "tags": [
     "perp"
    ],
-   "summary": "11 Ara'ya kadar 30 gün: ~99 Mn $ gelir, yıllık ~%8,1 geri alım getirisi. Destek Fonu 13 Ara'da 50,2 Mn HYPE tutuyordu (~2,99 Mr $, HYPE 59,49 $)."
+   "summary": "HYPE genel piyasayı izliyor; Arthur Hayes'in yeniden HYPE aldığı (~3 Mn $) bildirildi."
   },
   {
-   "title": "Spot BTC ETF'leri altı haftalık çıkış serisini kırdı: haftalık +571 Mn $, Cuma yine çıkış",
-   "url": "https://theblock.co/news/markets/2026-12-12-bitcoin-etfs-snap-six-week-outflow-streak-with-571-million-weekly-inflow-despite-friday-losses-455042",
-   "source": "The Block",
-   "date": "2026-12-12",
-   "tags": [
-    "kripto",
-    "abd"
-   ],
-   "summary": "7-11 Ara haftasında spot BTC ETF'lerine net 571,3 Mn $ girdi. 11 Ara'da FBTC öncülüğünde ~197 Mn $ çıkış oldu; Aralık'ta şimdiye kadar net −804 Mn $."
-  },
-  {
-   "title": "11 Ara: BTC ve ETH ETF'lerinde çıkış, SOL ETF'lerine 11 Mn $ giriş",
-   "url": "https://www.kucoin.com/news/flash/bitcoin-and-ethereum-etfs-see-outflows-solana-gains-11m-inflows-on-dec-11",
-   "source": "KuCoin News",
-   "date": "2026-12-12",
+   "title": "Cowen: BTC toparlanmadan önce 40.000 $'ı yeniden görebilir",
+   "url": "https://cryptodaily.co.uk/2026/12/btc-could-revisit-40-000-before-any-recovery-analyst-benjamin-cowen-warns",
+   "source": "CryptoDaily",
+   "date": "2026-12-13",
    "tags": [
     "kripto"
    ],
-   "summary": "ETH ETF'leri −42,37 Mn $ (yalnızca TETH girişte), SOL ETF'leri +11,02 Mn $. Kripto ETF'leri içinde altcoinlere rotasyon. BTC rakamı (−77 Mn $) diğer kaynaklardan farklı."
+   "summary": "Satış baskısının Aralık sonu–Ocak başına kadar sürebileceğini, 2026'nın '2018'in daha kötü bir versiyonu' olduğunu söylüyor."
   },
   {
-   "title": "Fed artırımı sonrası Fidelity FBTC'den 121,4 Mn $ çıkış; ETF'ler günde −197 Mn $",
-   "url": "https://beincrypto.com/fidelity-bitcoin-etf-outflows-fed-hike/",
-   "source": "BeInCrypto",
+   "title": "Noel opsiyon vadesinde aşağı yön primi",
+   "url": "https://cryptoslate.com/bitcoins-8-6-billion-christmas-options-expiry-carries-a-downside-premium/",
+   "source": "CryptoSlate",
+   "date": "2026-12-13",
+   "tags": [
+    "kripto"
+   ],
+   "summary": "Deribit 25 Aralık vadesi ~9–10 Mr $; spotun %20 altındaki put'lar benzer call'lardan ~32 IV puanı pahalı."
+  },
+  {
+   "title": "Cook: 'Yeterince sıkılaştırmadık'",
+   "url": "https://247wallst.com/investing/2026/12/12/we-havent-done-enough-feds-lisa-cook-wants-more-rate-hikes/",
+   "source": "247wallst",
    "date": "2026-12-12",
    "tags": [
-    "kripto",
+    "makro",
     "abd"
    ],
-   "summary": "FBTC 7–9 Aralık'ta 769 Mn $ toplamıştı. Fed'in 9 Aralık'taki oy birliğiyle 25 bp artırımı sonrası akış tersine döndü. Haftalık net giriş ~571 Mn $ ile artıda kaldı. Sonraki Fed kararı 27 Ocak."
+   "summary": "9 Aralık'taki artırımdan (%4,00–4,25) iki gün sonra daha fazla artırım istedi."
+  },
+  {
+   "title": "Extended XTEN için 7,5 Mn $'lık geri alım ve yakım programı",
+   "url": "https://cryptobriefing.com/extended-xten-buyback-burn-budget",
+   "source": "Crypto Briefing",
+   "date": "2026-12-09",
+   "tags": [
+    "perp",
+    "airdrop"
+   ],
+   "summary": "Doğrulayıcı koltukları için yapılan 1,25 Mn $'lık alımdan sonra ~6,25 Mn $ kaldı; alınan XTEN yakılacak, arz 1 Mr ile sabit."
   }
  ],
  "airdrops": [
   {
    "id": "variational",
-   "date": "2026-12-15",
-   "update": "Yeni resmi duyuru yok. TGE 2026 4. çeyrek, gün belirsiz; ilk tur son tarihi açıklanmadı, kayıt 27 Şub 2027'ye kadar açık. Toplayıcıların 'OpenZeppelin denetimi' iddiası resmi denetim sayfasında yok, doğrulanmadı. Lighter ön piyasasında VAR 0,929 $ (14 Ara; FDV ~0,93 Mr $, 1 Mr arz varsayımıyla). Zincir ölçümüne göre (resmi değil) hazine 16,16 Mn $. Giriş 12 Ara 44 Bin $, 13 Ara 39 Bin $, 14 Ara ~65 Bin $; 7 günlük ortalama ~74 Bin $/gün.",
+   "date": "2026-12-16",
+   "update": "Yeni resmi duyuru yok. TGE hedefi hâlâ 2026 4. çeyrek, gün açıklanmadı. Kayıt 27 Şub 2027'ye kadar Omni'de açık, ilk tur son tarihi açıklanmadı. Genesis airdrop arzın %32'si, TGE'de tamamı serbest. Lighter ön piyasasında en son 0,929 $ (14 Ara), FDV ~0,93 Mr $ (1 Mr arz varsayımı); ~4 hafta önceki 1,58 $'dan ~%41 aşağıda. Blockworks analistinin adil değer tahmini ~167 Mn $. Sahte VAR sözleşmelerine dikkat.",
    "sources": [
     {
-     "title": "BitcoinWorld: VAR airdrop kaydı",
-     "url": "https://bitcoinworld.co.in/variational-var-airdrop-registration/"
+     "title": "CoinGabbar: VAR airdrop 2026",
+     "url": "https://www.coingabbar.com/en/var-airdrop-2026-token-claim-process-and-2027-deadline"
     },
     {
-     "title": "Variational Docs: Audits",
-     "url": "https://docs.variational.io/technical-documentation/audits"
+     "title": "KuCoin: Lighter VAR ön piyasa",
+     "url": "https://www.kucoin.com/news/insight/LIT/6aff2de09278e40007d8b152"
+    },
+    {
+     "title": "KuCoin: VAR FDV analisti",
+     "url": "https://www.kucoin.com/news/flash/analyst-variational-s-1-5b-fdv-valuation-may-be-overly-optimistic"
     }
    ]
   },
   {
    "id": "metric",
-   "date": "2026-12-15",
-   "update": "Değişiklik yok. Token ya da TGE duyurusu yok, puanların nakit değeri yok. Dönem 16 Ara 12:00 UTC'de bitiyor, puanlar 17 Ara'da dağıtılacak.",
+   "date": "2026-12-16",
+   "update": "Token ya da TGE duyurusu yok, puanların nakit değeri yok. 4. hafta (10 Ara) 1.000.000 puan dağıtıldı; bu dönem bugün 12:00 UTC'de kapanıyor, dağıtım 17 Ara'da. Metric Exchange (METRIC) farklı bir proje.",
    "sources": [
     {
      "title": "CoinLaunch: Metric",
      "url": "https://coinlaunch.space/projects/metric/"
+    },
+    {
+     "title": "Bitrue: Metric airdrop rehberi",
+     "url": "https://www.bitrue.com/blog/metric-airdrop-guide"
     }
    ]
   },
   {
    "id": "risex",
-   "date": "2026-12-15",
-   "update": "Değişiklik yok. Ignite Sezon 1'de haftada 200 bin puan dağıtılıyor (bugün 14:00 UTC). Program en geç 2027 2. çeyrekte bitiyor. Token ya da dönüşüm oranı açıklanmadı.",
+   "date": "2026-12-16",
+   "update": "Değişiklik yok. Ignite Sezon 1'de haftada 200 Bin puan (Salı 14:00 UTC); sonraki dağıtım 22 Ara. Sezon en geç 2027 2. çeyrekte bitiyor, yöntem açık değil; token ya da dönüşüm oranı açıklanmadı.",
    "sources": [
     {
      "title": "RISE docs: Points",
      "url": "https://docs.risechain.com/docs/risex/rewards/points"
+    },
+    {
+     "title": "RISE blog: Ignite",
+     "url": "https://blog.risechain.com/rise-points-season-1-ignite-everything-you-need-to-know/"
     }
    ]
   },
@@ -614,152 +627,84 @@
  ],
  "events": [
   {
-   "date": "2026-12-15",
-   "title": "RISEx haftalık puan dağıtımı (14:00 UTC)"
-  },
-  {
-   "date": "2026-12-15",
-   "title": "ABD Kasım ÜFE (beklenti yıllık %5,8, çekirdek %5,0) ve Empire State imalat endeksi"
+   "date": "2026-12-16",
+   "title": "Metric puan dönemi sonu (12:00 UTC)"
   },
   {
    "date": "2026-12-16",
-   "title": "Metric puan dönemi sonu (Çarşamba 12:00 UTC)"
-  },
-  {
-   "date": "2026-12-16",
-   "title": "ABD Kasım perakende satış, sanayi üretimi, öncü PMI"
+   "title": "ABD Kasım perakende satış (16:30 UTC+3), sanayi üretimi, öncü PMI"
   },
   {
    "date": "2026-12-17",
-   "title": "TCMB PPK toplantı özeti"
+   "title": "Metric haftalık puan dağıtımı"
+  },
+  {
+   "date": "2026-12-17",
+   "title": "TCMB PPK toplantı özeti (faiz %36)"
+  },
+  {
+   "date": "2026-12-17",
+   "title": "ECB (+25 bp ile %2,75 bekleniyor) ve BoE faiz kararları"
   },
   {
    "date": "2026-12-17",
    "title": "Micron mali 2027 1. çeyrek bilançosu (kapanıştan sonra)"
   },
   {
-   "date": "2026-12-17",
-   "title": "ECB ve BoE faiz kararları (bu hafta; ikisinin de artırması bekleniyor)"
+   "date": "2026-12-18",
+   "title": "ABD üçlü vade (çeyreklik opsiyon/vadeli), BoJ kararı, Michigan tüketici güveni nihai (doğrula)"
   },
   {
    "date": "2026-12-18",
-   "title": "ABD çeyreklik opsiyon/vadeli vadesi (üçlü cadılar günü) (doğrula)"
+   "title": "Jumper (JUMP) airdrop talebinin son günü"
   },
   {
-   "date": "2026-12-18",
-   "title": "Michigan tüketici güveni Aralık kesin verisi (doğrula)"
-  },
-  {
-   "date": "2026-12-18",
-   "title": "ABD üçlü vade (2026'nın son), BoJ kararı, Michigan tüketici güveni (nihai)"
+   "date": "2026-12-22",
+   "title": "RISEx haftalık puan dağıtımı (14:00 UTC)"
   },
   {
    "date": "2026-12-24",
-   "title": "NYSE/Nasdaq erken kapanış 18:00 UTC (13:00 ET)"
+   "title": "NYSE/Nasdaq erken kapanış 13:00 ET (21:00 UTC+3)"
   },
   {
    "date": "2026-12-25",
-   "title": "ABD borsaları kapalı (Noel); Deribit çeyreklik vade (BTC P/C 0,75, max pain ~65 bin $)"
+   "title": "ABD borsaları kapalı (Noel); Deribit çeyreklik vade (~9–10 Mr $ BTC opsiyonu)"
   },
   {
    "date": "2026-12-27",
-   "title": "Lighter: 500 Mn LIT ekip/yatırımcı kilit açılışı (sonra 3 yıl doğrusal)"
-  },
-  {
-   "date": "2026-12-29",
-   "title": "LIT doğrusal kilit açılışı, haftada ~3,19 Mn LIT (DefiLlama; doğrula)"
+   "title": "Lighter: ekip/yatırımcı LIT bekleme süresi biter, 3 yıllık doğrusal açılım başlar (~3,2 Mn LIT/hafta, tahmin)"
   },
   {
    "date": "2026-12-30",
-   "title": "FOMC Aralık tutanakları (karardan 3 hafta sonra; doğrula)"
+   "title": "FOMC Aralık tutanakları (doğrula)"
   },
   {
    "date": "2026-12-31",
-   "title": "Variational TGE için Q4 2026 hedefinin sonu (doğrula)"
-  },
-  {
-   "date": "2026-12-31",
-   "title": "Variational TGE için 2026 4. çeyrek hedefinin son günü (doğrula)"
+   "title": "Variational VAR TGE için 2026 4. çeyrek hedefinin son günü (doğrula)"
   },
   {
    "date": "2027-01-01",
    "title": "ABD borsaları kapalı (Yılbaşı)"
   },
   {
-   "date": "2027-01-03",
-   "title": "Yeni ABD Kongresi göreve başlar; bütçe pazarlığı yeni dengeyle sürer (doğrula)"
-  },
-  {
-   "date": "2027-01-05",
-   "title": "TÜİK Aralık 2026 enflasyonu (doğrula)"
-  },
-  {
    "date": "2027-01-06",
-   "title": "Hyperliquid aylık ekip HYPE dağıtımı (doğrula)"
+   "title": "Hyperliquid kilit açılışı: 9,92 Mn HYPE (arzın %1'i, ekip)"
   },
   {
    "date": "2027-01-08",
-   "title": "ABD Aralık tarım dışı istihdam (doğrula)"
-  },
-  {
-   "date": "2027-01-13",
-   "title": "ABD Aralık TÜFE (doğrula)"
-  },
-  {
-   "date": "2027-01-14",
-   "title": "ABD Aralık ÜFE (BLS)"
-  },
-  {
-   "date": "2027-01-14",
-   "title": "Fed'in 10 Mr $ bono alım döneminin sonu (doğrula)"
-  },
-  {
-   "date": "2027-01-18",
-   "title": "ABD borsaları kapalı (Martin Luther King Günü)"
+   "title": "ABD Aralık istihdam raporu (doğrula)"
   },
   {
    "date": "2027-01-21",
-   "title": "TCMB PPK faiz kararı (2027'nin ilk toplantısı)"
-  },
-  {
-   "date": "2027-01-21",
-   "title": "TCMB 2027'nin ilk PPK kararı (14:00)"
-  },
-  {
-   "date": "2027-01-24",
-   "title": "24X National Exchange gece seansı için son tarih olarak anılıyor (doğrula)"
-  },
-  {
-   "date": "2027-01-26",
-   "title": "FOMC toplantısı (26-27 Ocak)"
+   "title": "TCMB faiz kararı"
   },
   {
    "date": "2027-01-27",
-   "title": "FOMC kararı (26-27 Ocak); nokta grafiği medyanı 2027'de 2-3 artırım gösteriyor; Warsh'ın yeni iletişim stratejisi açıklaması bekleniyor (doğrula)"
-  },
-  {
-   "date": "2027-01-27",
-   "title": "FOMC toplantısı (tahmini; Fed 2027 takvimine göre kontrol edilmeli)"
-  },
-  {
-   "date": "2027-01-28",
-   "title": "TCMB PPK toplantı özeti"
-  },
-  {
-   "date": "2027-01-29",
-   "title": "ABD 4. çeyrek İstihdam Maliyet Endeksi (BLS)"
-  },
-  {
-   "date": "2027-02-11",
-   "title": "TCMB Enflasyon Raporu 2027-I"
-  },
-  {
-   "date": "2027-02-15",
-   "title": "ABD borsaları kapalı (Başkanlar Günü)"
+   "title": "FOMC kararı (26–27 Oca; piyasa +25 bp'yi yüksek olasılıkla fiyatlıyor)"
   },
   {
    "date": "2027-02-27",
-   "title": "Variational VAR airdrop kaydı son günü (00:00 UTC)"
+   "title": "Variational VAR airdrop kaydı kapanır (00:00 UTC)"
   },
   {
    "date": "2027-03-17",
@@ -792,9 +737,33 @@
  ],
  "xPosts": [
   {
+   "handle": "BobLoukas",
+   "date": "2026-12-14",
+   "text": "Bitmedi, hem de hiç. Ama güç yasası da değil, hiç olmadı. Kolay kazancı aldık. 17 milyon $'a gitmiyor, dünyayı düzeltmiyor; değeri zamanla kanıtla oluşur.",
+   "url": "https://x.com/BobLoukas/status/2132610313065300465"
+  },
+  {
+   "handle": "MustStopMurad",
+   "date": "2026-12-14",
+   "text": "Yavaş ve istikrarlı olmak her zaman en hızlı yoldur. (yanıt dizisinde)",
+   "url": "https://x.com/MustStopMurad/status/2132438236484018553"
+  },
+  {
+   "handle": "LynAldenContact",
+   "date": "2026-12-13",
+   "text": "Aralık bülteni yayında: maliye ve para politikası güncellemesi, devletin halka açık şirketlere artan müdahalesi.",
+   "url": "https://x.com/LynAldenContact/status/2132221107587461135"
+  },
+  {
+   "handle": "BobLoukas",
+   "date": "2026-12-11",
+   "text": "Neredeyse 2027 ve insanlar hâlâ Ledger kullanıyor.",
+   "url": "https://x.com/BobLoukas/status/2131423350991851614"
+  },
+  {
    "handle": "LynAldenContact",
    "date": "2026-12-11",
-   "text": "Fed Aralık ortası–Ocak ortası için 10 Mr $ hazine bonosu alımı açıkladı; miktar küçük ama 4 ay düz bilançonun ardından kademeli bir yön değişimi.",
+   "text": "Fed Aralık ortası–Ocak ortası için 10 Mr $'lık bono alımı açıkladı. Miktar önemsiz ama 4 ay düz bilançonun ardından yön değişimi: kademeli baskı geri döndü.",
    "url": "https://x.com/LynAldenContact/status/2131507018225602668"
   },
   {
@@ -907,33 +876,26 @@
   }
  ],
  "spx": {
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "score": -0.4,
   "label": "Tutucular biriktiriyor, fiyat düşen trendde",
-  "summary": "Uygulama verisine göre (14 Ara 21:36 UTC) SPX 0,234 $, piyasa değeri ~218 Mn $. 7 günde −%8,4, 30 günde −%19,1, zirveden −%89,7. Borsa bakiyesi 110,1 Mn SPX (dolaşımın ~%11,8'i): 12 Aralık'taki +4,7 Mn'lık sıçramadan sonra yatay, yeni giriş ya da çıkış yok. En büyük 40 tutucunun 29'u 90 gündür satmadı, 18'i hiç satmadı. Grup 30 günde net +9,5 Mn, 90 günde net +16,6 Mn SPX biriktirdi, ortanca tutma ~794 gün. Murad'a bağlanan cüzdanlardaki 29,96 Mn SPX (~7,0 Mn $) 90 gündür hareketsiz. Murad'ın son 72 saate ait doğrulanabilir paylaşımı ve yeni bir topluluk memi bulunamadı.",
+  "summary": "Uygulama verisine göre (16 Ara 00:55 UTC) SPX 0,2367 $, piyasa değeri ~220 Mn $; 7 günde −%7,8, 30 günde −%21,8, zirveden −%89,6. Borsa bakiyesi 107,3 Mn SPX'e indi (12 Ara'daki 110,2 Mn'dan −2,9 Mn, borsadan çıkış). En büyük 40 tutucu 30 günde net +9,0 Mn, 90 günde +16,4 Mn SPX biriktirdi; Murad'a bağlanan cüzdanlardaki ~29,96 Mn SPX 90 gündür hareketsiz. Murad'ın son 72 saatte bulunabilen tek paylaşımı 14 Ara'daki kısa 'yavaş ve istikrarlı' yanıtı; yeni bir topluluk memi bulunamadı.",
   "bulls": [
-   "Büyük tutucular biriktiriyor: ilk 40'ın 30 günlük net alımı +9,5 Mn, 90 günlüğü +16,6 Mn SPX (uygulama verisi, 14 Ara).",
-   "Murad cüzdanları (~29,96 Mn SPX) hiç hareket etmedi, dağıtım işareti yok.",
-   "ETH tarafında tutucu sayısı artıyor (21 Kas 49.794 → 14 Ara 49.959). 12 Aralık'tan beri borsaya yeni giriş yok."
+   "Büyük tutucular biriktiriyor: ilk 40'ın 30 günlük net alımı +9,0 Mn SPX (uygulama verisi).",
+   "Borsa bakiyesi 4 günde ~2,9 Mn SPX azaldı: satış için borsaya giriş yok.",
+   "Murad 14 Ara'da 'yavaş ve istikrarlı en hızlı yoldur' diyerek sabır mesajını sürdürdü (x.com/MustStopMurad/status/2132438236484018553)."
   ],
   "bears": [
-   "Fiyat 7 günde −%8,4, 30 günde −%19, yılda −%58. CMC AI 11 Ara'da günlük −%8,4 gösterdi, 0,255 $ artık direnç.",
-   "Borsalarda ~110 Mn SPX (dolaşımın %11,8'i) var ve 12 Aralık'taki giriş geri çekilmedi.",
-   "SOL tarafında tutucu kaybı sürüyor (82.429 → 82.075). CoinGecko topluluk oylarının %67'si düşüş bekliyor, BTC aşırı korkudayken memecoinlere risk iştahı zayıf."
+   "Fiyat düşen trendde: 30 günde −%21,8, zirveden −%89,6.",
+   "Memecoin sektörü ve BTC aşırı korkuda; risk iştahı zayıf (FXStreet, 15 Ara).",
+   "Tutucu sayısı Solana tarafında aylardır azalıyor; ilgi büyük ölçüde Murad'a bağlı."
   ],
-  "shitposts": [
-   {
-    "handle": "Hodl_fm",
-    "date": "2026-11-18",
-    "text": "JUST IN: MURAD SAY THAT SPX6900 WILL BECOME THE BIGGEST CRYPTO ASSET IN THE WORLD (eski; son 72 saatte yeni mem bulunamadı)",
-    "url": "https://x.com/Hodl_fm/status/2122987425970737488"
-   }
-  ],
+  "shitposts": [],
   "murad": [
    {
-    "date": "2026-12-15",
-    "text": "Son 72 saatte doğrulanabilir yeni paylaşım bulunamadı (iki sorgu, X içeriği indekslenmiyor). Zincirde Murad cüzdanları 90 gündür hareketsiz.",
-    "url": "https://x.com/MustStopMurad"
+    "date": "2026-12-14",
+    "text": "Yavaş ve istikrarlı olmak her zaman en hızlı yoldur. (yanıt dizisinde)",
+    "url": "https://x.com/MustStopMurad/status/2132438236484018553"
    }
   ],
   "targets": [
@@ -956,16 +918,16 @@
   ],
   "sources": [
    {
-    "title": "Uygulama verisi: data/spx.json (14 Ara)",
-    "url": "https://duman275.github.io/Terminal/data/spx.json"
+    "title": "Murad X (14 Ara)",
+    "url": "https://x.com/MustStopMurad/status/2132438236484018553"
    },
    {
-    "title": "CMC AI: SPX6900 fiyat analizi",
-    "url": "https://coinmarketcap.com/cmc-ai/spx6900/price-analysis/"
+    "title": "DiarioBitcoin: SPX6900 11 Ara teknik görünüm",
+    "url": "https://www.diariobitcoin.com/analisis/spx6900-retrocede-ante-senales-tecnicas-debiles-el-11-de-diciembre-de-2026/"
    },
    {
-    "title": "Investor10: SPX6900 (12 Ara ~0,23 $)",
-    "url": "https://investor10.com/cryptocurrencies/spx6900/"
+    "title": "The Crypto Basic: Murad, SPX tutucuları (6 Kas)",
+    "url": "https://thecryptobasic.com/2026/11/06/murad-says-spx6900-holders-are-acting-like-early-bitcoin-winners-with-extreme-buy-and-hold-conviction/"
    }
   ]
  },
@@ -1012,81 +974,85 @@
  },
  "sentiment": {
   "kripto": {
-   "score": -0.5,
-   "label": "Aşırı korku, ilk haftalık artı",
-   "summary": "BTC 10 hafta sonra ilk kez haftayı artıda kapattı (47.587 $) ve ETF'ler haftalık +571 Mn $ topladı. Ama 14 Ara gecesi fiyat ~46,4 bin $'a geri çekildi, Aralık 2013'ten beri en kötüsü olma yolunda, Fed noktaları 2027'de daha fazla artışa işaret ediyor. Strategy'nin alımı sembolik (500 BTC).",
+   "score": -0.7,
+   "label": "Aşırı korku, satış sürüyor",
+   "summary": "Korku & Açgözlülük endeksi 5'e indi. BTC 44 bin $ civarında, ETH 1.400 $'ın altında, 24 saatte ~730 Mn $ likidasyon; BTC ETF çıkışları yeniden başladı. Analistler yıl sonuna kadar zayıflık bekliyor ama dip sinyalleri (Cowen'ın risk metriği, maksimalist satışı) konuşulmaya başlandı.",
    "sources": [
     {
-     "title": "Cointelegraph (14 Ara)",
-     "url": "https://cointelegraph.com/markets/worst-december-13-years-three-things-know-bitcoin-this-week"
+     "title": "FXStreet (15 Ara)",
+     "url": "https://www.fxstreet.com/cryptocurrencies/news/crypto-today-bitcoin-ethereum-xrp-decline-persist-amid-extreme-fear-market-sentiment-202612151005"
     },
     {
-     "title": "FinanceFeeds ETF",
-     "url": "https://financefeeds.com/bitcoin-etfs-lose-197-million-on-friday-but-end-six-week-outflow-streak-with-571-million-in-weekly-inflows/"
+     "title": "The Block (15 Ara)",
+     "url": "https://www.theblock.co/news/markets/2026-12-15-bitcoin-slides-44000-etf-outflows-455411"
     },
     {
-     "title": "The Block Strategy",
-     "url": "https://www.theblock.co/news/business/2026-12-14-dots-dont-panic-michael-saylor-strategy-bitcoin-ends-nine-week-losing-streak-455132"
+     "title": "CoinGape (15 Ara)",
+     "url": "https://coingape.com/crypto-price-today-btc-crashes-back-under-45k-eth-below-1400-as-liquidations-hit-728m/"
     }
    ]
   },
   "memecoin": {
-   "score": -0.5,
+   "score": -0.6,
    "label": "Durgun, kayıplar sürüyor",
-   "summary": "Uygulama verisine göre (14 Ara) 7 günlük değişim: DOGE −%5,2, SHIB −%4,0, PEPE −%2,7, SPX −%8,4. 30 günde DOGE −%22, SHIB −%19. Son 72 saatte memecoin katalizörü ya da topluluk heyecanı haberi bulunamadı.",
+   "summary": "DOGE 0,0448 $ ile kayıplara öncülük ediyor, PEPE yatay; SPX 7 günde −%7,8, 30 günde −%21,8. Belirgin bir katalizör ya da topluluk heyecanı yok.",
    "sources": [
     {
-     "title": "Uygulama verisi: data/spx.json memes",
-     "url": "https://duman275.github.io/Terminal/data/spx.json"
+     "title": "FXStreet (15 Ara)",
+     "url": "https://www.fxstreet.com/analysis/bitcoin-bleeds-below-44-000-as-gold-holds-3-700-and-g20-shakes-markets-202612151009"
+    },
+    {
+     "title": "ETHNews: memecoin piyasası",
+     "url": "https://ethnews.com/meme-coin-analysis-why-pepes-recovery-outpaces-doge-and-shib/"
     }
    ]
   },
   "abd": {
-   "score": -0.4,
-   "label": "Şahin Fed, kredi ve jeopolitik risk",
-   "summary": "Fed faizi %4,00–4,25'e çıkardı, 17/18 üye 2027'de 2–3 artış daha görüyor ve Ocak artışı olasılığı %78. Oracle'ın kredi riski, özel kredi fonlarındaki iskonto ve İran savaşı belirsizliği tonu olumsuz tutuyor. Bu hafta ÜFE, perakende satış ve 18 Ara üçlü vade izlenecek.",
+   "score": -0.5,
+   "label": "Şahin Fed, hisseler geri çekiliyor",
+   "summary": "S&P 500 iki günde ~%2,5 düştü (15 Ara 6.893), Dow 2026 kazancını sildi, Nvidia 119 $'a indi. Sıcak çekirdek ÜFE ve Williams'ın artırım sinyali; JPMorgan ve Jefferies 2027 S&P hedeflerini kırptı. Oracle bilançosu tek olumlu nokta.",
    "sources": [
     {
-     "title": "YouTube: Erken Uyarı #15",
-     "url": "https://www.youtube.com/watch?v=qcn7M1HjaiE"
+     "title": "Kotak Neo (15 Ara)",
+     "url": "https://www.kotakneo.com/news/global-markets/dow-tumbles-786-points-as-nvidia-slides-and-fed-rate-hike-fears-push-wall-street-into-negative-territory/"
     },
     {
-     "title": "CNBC: Trump İran (14 Ara)",
-     "url": "https://www.cnbc.com/2026/12/14/trump-iran-war-hormuz-oil-.html"
+     "title": "TheStreet (15 Ara)",
+     "url": "https://pro.thestreet.com/stock-market-today/2026-12-15"
     },
     {
-     "title": "Finviz: Week ahead",
-     "url": "https://finviz.com/news/432447/the-week-ahead-inflation-data-final-triple-witching-of-2026"
+     "title": "Invezz: ÜFE (15 Ara)",
+     "url": "https://invezz.com/news/2026/12/15/us-ppi-falls-0-1-in-november-on-cheaper-gasoline-but-core-ppi-accelerates/"
     }
    ]
   },
   "bist": {
-   "score": -0.3,
-   "label": "İki haftalık kayıp, faiz sabit",
-   "summary": "BIST 100 7–11 Ara haftasını −%1,34 ile 10.775,95'te kapattı. Üst üste ikinci haftalık kayıp, hisselerin 79'u düştü. TCMB faizi %36'da tuttu ve küresel belirsizliğe dikkat çekti. 14–15 Ara için kapanış verisi bulunamadı.",
+   "score": 0.1,
+   "label": "Yatay, dirençte bekleyiş",
+   "summary": "BIST 100 15 Ara'da 10.896,56 ile +%0,08 kapadı (önceki gün +%1,04); bankalar zayıf. 11.000 direnci, 10.800 desteği izleniyor; küresel satış BIST'e sınırlı yansıdı. TCMB PPK özeti 17 Ara'da.",
    "sources": [
     {
-     "title": "Endeks24",
-     "url": "https://www.endeks24.com/bist-100-haftayi-yuzde-1-34-dususle-kapatti-100-hissenin-79-u-geriledi"
+     "title": "AA (15 Ara)",
+     "url": "https://www.aa.com.tr/tr/ekonomi/borsa-gunu-yukselisle-tamamladi/4160144"
+    },
+    {
+     "title": "CNBC-e (15 Ara)",
+     "url": "https://www.cnbce.com/borsa/borsa-gunu-yukselisle-kapadi-15-aralik-2026-h44048"
     }
    ]
   },
   "airdrop": {
-   "score": -0.1,
-   "label": "Talepler sürüyor, sonrası zayıf",
-   "summary": "PREDICT TGE'si 11 Ara'da yapıldı, Jumper JUMP talebi 18 Ara'ya kadar açık. Ayı piyasasında yeni tokenlerin performansı zayıf, Hyperliquid geri alımı da hacimle düştü. Metric'te token yok, haftalık puan dönemi 16 Ara'da bitiyor.",
+   "score": -0.2,
+   "label": "Talep son tarihleri, ılımlı ilgi",
+   "summary": "Jumper talebi 18 Ara'da, StandX ve Extended talepleri yıl sonunda kapanıyor. VAR TGE günü hâlâ açıklanmadı, ön piyasa fiyatı dört haftada ~%41 düştü. Metric haftalık dönemi bugün bitiyor. Düşen piyasada yeni tokenlar baskıda.",
    "sources": [
     {
-     "title": "KuCoin: Jumper JUMP",
+     "title": "CryptoTicker 51. hafta",
+     "url": "https://cryptoticker.io/en/crypto-airdrops-week-51-2026-jumper-standx-deadlines"
+    },
+    {
+     "title": "KuCoin: Jumper",
      "url": "https://www.kucoin.com/news/flash/jumper-allocates-50m-jump-tokens-to-7-748-top-users-in-airdrop"
-    },
-    {
-     "title": "KuCoin: PREDICT TGE",
-     "url": "https://www.kucoin.com/news/flash/predict-tge-and-first-season-airdrop-to-open-on-december-11"
-    },
-    {
-     "title": "BitcoinWorld: HYPE geri alımı −%93",
-     "url": "https://bitcoinworld.co.in/hyperliquid-hype-buybacks-plunge-93/"
     }
    ]
   }
@@ -1094,365 +1060,185 @@
  "agentReports": [
   {
    "agent": "makro",
-   "date": "2026-12-15",
-   "title": "Şahin Fed ve rekora yakın dolar baskısı sürüyor; ÜFE bugün, perakende satış yarın, BTC 46 bin $'ın altına yakın",
-   "summary": "Pazartesi (14 Ara) ABD endeksleri yine düştü: S&P 500 6.984,58 (−%1,16), Nasdaq 23.308,75 (−%1,18), VIX 24,72. DXY 105,92 ile 52 haftalık zirvesine (105,96) dayandı, 10 yıllık faiz %4,86 (markets.json, 14 Ara 21:14 UTC). Fed'in 9 Aralık'taki +25 bp artırımından (%4,00-4,25) sonra Waller, projeksiyonların 2027'de 2-3 artırım daha gösterdiğini söyledi; PIMCO Ocak'ta bir artırım ve Mart riski bekliyor. Spot BTC ETF'leri 7-11 Ara haftasını +571 Mn $ ile kapatıp altı haftalık çıkış serisini kırdı, ama Cuma (11 Ara) yeniden çıkış oldu ve ay başından beri net ~−804 Mn $. Bugün 08:30 ET'de Kasım ÜFE açıklanıyor (Ekim yıllık %6,5, bu bir enflasyon riski). Yarın perakende satış var; tahmin benzin kaynaklı zayıf bir artış.",
+   "date": "2026-12-16",
+   "title": "Şahin Fed ve güçlü dolar baskısı sürüyor; bugün perakende satış, yarın ECB/BoE",
+   "summary": "S&P 500 6.893'e (−%1,3), Nasdaq 23.106'ya indi, VIX 25,4, DXY 105,8, 10 yıllık %4,84. Fed 9 Ara'da bandı %4,00–4,25'e çıkardı; Cook 'yeterince sıkılaştırmadık', Williams 'ek artırımlar gerekli' dedi. Çekirdek ÜFE aylık +%0,4 ile beklentinin iki katı. Tahmin piyasaları Ocak artırımını ~%70+ olasılıkla fiyatlıyor. Kasım istihdamı −6 bin; stagflasyon riski artıyor.",
    "bullets": [
-    "Not: 12 Aralık 2026 Cumartesi, 15 Aralık Salı. Son iki seans 11 Ara (Cuma) ve 14 Ara (Pazartesi). '12 Ara kapanışı' diye bir seans yok.",
-    "Hisse senetleri (markets.json, 14 Ara): S&P 500 6.984,58 (günlük −%1,16, haftalık −%3,29, aylık −%7,63), Nasdaq 23.308,75 (günlük −%1,18, 3 ayda −%11). VIX 24,72 (+%6,4). S&P 7.000'in altına indi. Oracle bilançosunun (14 Ara) piyasa tepkisine dair 2026 haberi bulunamadı.",
-    "Dolar ve faiz: DXY 105,92 (günlük +%0,4, haftalık +%1,23; 52 haftalık zirve 105,96). 10 yıllık faiz %4,859. Altın 3.682 $ (−%1,65), petrol 77,5 $ (haftalık −%5). Güçlü dolar risk varlıklarına baskı yapmaya devam ediyor.",
-    "Fed: 9 Ara'da +25 bp ile bant %4,00-4,25 oldu (Vanguard, PIMCO). Waller, Newsquawk özetine göre projeksiyonların 2027'de 2-3 artırım daha gerektirdiğini söyledi (konuşmanın tarihi doğrulanamadı). PIMCO temel senaryosu: Ocak'ta +25 bp, Mart riski, sonra uzun bekleme. 9 Aralık sonrasında başka bir Fed konuşması bulunamadı.",
-    "ÜFE (15 Ara, 08:30 ET / 16:30 UTC+3): Ekim'de nihai talep ÜFE'si aylık +%0,3, yıllık +%6,5 (BLS). Kasım için konsensüs bulunamadı. Çin'in Kasım ÜFE'si yıllık +%5,3; küresel üretici enflasyonu yüksek.",
-    "Perakende satış (16 Ara): RBC manşet için ~+%0,1 aylık bekliyor; Kasım'da benzin fiyatı %11'den fazla düştüğü için rakam baskılanacak (sayfa tarihi belirsiz). CNBC/NRF Retail Monitor (10 Ara) oto ve benzin hariç satışların aylık +%0,19, yıllık +%3,4 arttığını gösterdi. Resmi konsensüs bulunamadı.",
-    "Spot BTC ETF: 7-11 Ara haftası net +571,3 Mn $ ile altı haftalık çıkış serisi bitti (The Block, 12 Ara). 11 Ara için kaynaklar ayrışıyor: −197,2 Mn $ (FBTC −121,4 Mn $; Coinotag/The Block) ya da −77,34 Mn $ (KuCoin). Aralık'ta 11 Ara'ya kadar net −804,2 Mn $, Kasım −6,2 Mr $. 14 Ara verisi bulunamadı.",
-    "ETH ve SOL ETF (11 Ara): spot ETH ETF'leri −42,37 Mn $ (yalnızca TETH girişte), SOL ETF'leri +11,02 Mn $. Kripto içinde altcoin ETF'lerine rotasyon var (KuCoin/UEEX, ikincil kaynak).",
-    "BTC: 46.429 $ (−%3,0 gün, −%27,6 ay; 52 haftalık dip 40.864 $), markets.json. 11 Ara'da Fed artırım beklentisiyle %4,4 düşüp 45.685 $'a indi (CoinStats). Decrypt'e göre RSI 29,8 ile aşırı satımdaydı.",
-    "Piyasa yapısı: Nasdaq ve NYSE Arca 6 Ara'dan beri 23/5 işlemde. Gece seansı 21:00-04:00 ET, günlük ara 20:00-21:00 ET (Jones Day, Cooley, Nasdaq). SEC analizine göre gece hacmi günlük hacmin yalnızca ~%0,9'u. Tatil günlerinde gece seansının nasıl işleyeceğine dair belge bulunamadı.",
-    "Tatil takvimi: 24 Ara (Perşembe) NYSE/Nasdaq 13:00 ET'de erken kapanır, 25 Ara (Cuma) ve 1 Oca (Cuma) kapalı. NYSE standart takvimine göre; 2026'ya özel duyuru bulunamadı (doğrula). Tatil haftasında düşük likidite ve ETF çıkışı riski var.",
-    "Cowen: bulunan son haber ~1 Ara'da (Mitrade) BTC'nin Temmuz dibini kırdığını yazıyor. Ara seçim yılı verisine göre dip, Şükran Günü'nden ortalama ~48 gün sonra geliyor; bu da 2026 sonu ile Ocak 2027 ortasına denk düşüyor, ama Cowen bunu kesin dip çağrısı saymıyor. Benzinga, onun 'en şahin an'da dip ihtimaline ve 2018 Aralık benzetmesine değindiğini aktarıyor (tarih belirsiz). 13-15 Ara tarihli yeni bir paylaşım bulunamadı. (Dikkat: TD Cowen'ın 11 Ara'daki 2027 BTC hedef indirimi ayrı bir kurum.)",
-    "Alden: bu aramada dünkü raporda geçen 10-12 Ara paylaşımlarından (Fed'in 10 Mr $ bono alımı = likidite 'tesisatı', klasik QE değil; 'yavaş baskı' tezi) daha yeni bir şey bulunamadı. lynalden.com Aralık bülteni de bulunamadı."
+    "Fed: 9 Ara +25 bp; Waller 2027'de 2–3 artırım daha, PIMCO Ocak'ta +25 bp bekliyor.",
+    "Kalshi/Polymarket'te Ocak'ta sabit kalma olasılığı ~%26–27 (9–10 Ara).",
+    "Spot BTC ETF: 7–11 Ara haftası +571 Mn $, ama 11 Ara'dan sonra çıkış; pazartesi −289 Mn $. Aralık'ta net eksi, Kasım −6,2 Mr $ (rekor).",
+    "ECB'nin 17 Ara'da %2,75'e artırması bekleniyor; küresel sıkılaşma likiditeyi daraltıyor.",
+    "Tatil: 24 Ara erken kapanış 13:00 ET, 25 Ara ve 1 Oca kapalı; düşük hacim sert hareketleri büyütebilir.",
+    "Cowen ve Alden için makro tarafta son 72 saatte doğrudan yeni içerik bulunamadı; haber ajanı daha yeni paylaşımlar buldu."
    ],
    "sources": [
     {
-     "title": "BLS: Producer Price Index (PPI) ana sayfa / takvim",
-     "url": "https://www.bls.gov/ppi/"
+     "title": "Federal Reserve: FOMC basın toplantısı 9 Ara 2026",
+     "url": "https://federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
     },
     {
-     "title": "BLS TED: PPI up 6.5 percent for the year ended October 2026",
-     "url": "https://www.bls.gov/opub/ted/2026/producer-price-index-up-6-5-percent-for-the-year-ended-october-2026.htm"
+     "title": "247wallst: Cook daha fazla artırım istiyor",
+     "url": "https://247wallst.com/investing/2026/12/12/we-havent-done-enough-feds-lisa-cook-wants-more-rate-hikes/"
     },
     {
-     "title": "NBS China: Industrial Producer Price Indexes in November 2026",
-     "url": "https://www.stats.gov.cn/english/PressRelease/202612/t20261210_1966055.html"
+     "title": "Unusual Whales: Kalshi Ocak olasılıkları",
+     "url": "https://unusualwhales.com/news/fed-january-hold-odds-fall-kalshi-2026-12-10"
     },
     {
-     "title": "The Block: Bitcoin ETFs snap six-week outflow streak with $571 million weekly inflow (12 Ara 2026)",
+     "title": "The Block: BTC ETF haftalık giriş",
      "url": "https://theblock.co/news/markets/2026-12-12-bitcoin-etfs-snap-six-week-outflow-streak-with-571-million-weekly-inflow-despite-friday-losses-455042"
     },
     {
-     "title": "Coinotag: Fidelity FBTC led $197.2 million Bitcoin ETF outflows Friday",
-     "url": "https://en.coinotag.com/fidelity-fbtc-led-197-2-million-bitcoin-btc-etf-outflows-friday"
+     "title": "Korea Times: Kasım istihdamı",
+     "url": "https://www.koreatimes.co.kr/world/20261205/us-suffers-surprise-job-losses-in-november-but-labor-market-not-unraveling"
     },
     {
-     "title": "KuCoin: Bitcoin and Ethereum ETFs See Outflows, Solana Gains $11M Inflows on Dec 11",
-     "url": "https://www.kucoin.com/news/flash/bitcoin-and-ethereum-etfs-see-outflows-solana-gains-11m-inflows-on-dec-11"
+     "title": "FXStreet: ECB anketi",
+     "url": "https://www.fxstreet.com/news//economists-agree-ecb-will-hike-rates-to-275-in-december-reuters-poll-shows-202611121202"
     },
     {
-     "title": "UEEX: SOL spot ETFs saw net inflows on Dec. 11, BTC and ETH outflows",
-     "url": "https://blog.ueex.com/etf-flows-sol-spot-etfs-saw-net-inflows-on-dec-11-while-btc-and-eth-spot-etfs-saw-net-outflows/"
-    },
-    {
-     "title": "Newsquawk: Fed's Waller says SEP shows two or three further hikes in 2027",
-     "url": "https://www.newsquawk.com/headlines/feds-waller-voter-asked-why-he-supported-a-25bps-rate-hike-says-sep-shows-fed-needs-to-hike-two-or-three-further-times-in-2027-decision-kept-market-pricing-where-it-should-be"
-    },
-    {
-     "title": "PIMCO: A hawkish Fed meets a peaking economy",
-     "url": "https://www.pimco.com/ae/en/insights/a-hawkish-fed-meets-a-peaking-economy"
-    },
-    {
-     "title": "Vanguard: Why the Fed can succeed with fewer rate hikes",
-     "url": "https://corporate.vanguard.com/content/corporatesite/us/en/corp/articles/why-fed-can-succeed-fewer-rate-hikes.html"
-    },
-    {
-     "title": "RBC: Retail momentum to continue with help from lower gas prices",
-     "url": "https://www.rbc.com/en/economics/us-week-ahead/retail-momentum-to-continue-with-help-from-lower-gas-prices/"
-    },
-    {
-     "title": "NRF: CNBC/NRF Retail Monitor November",
-     "url": "https://nrf.com/media-center/press-releases/cnbc-nrf-retail-monitor-shows-sales-grew-again-in-november-as-thanksgiving-weekend-saw-record-turnout"
-    },
-    {
-     "title": "CoinStats: Bitcoin drops 4.4% to $45,685 as Fed projects two more 2027 hikes",
-     "url": "https://coinstats.app/news/b5c16f3852a63b469d700426d868c0a95db263fdd1b8e23367fe0d39515d3647_Bitcoin-price-drops-44-to-45685-as-Fed-projects-two-more-2027-hikes/"
-    },
-    {
-     "title": "Jones Day: NYSE and Nasdaq move to 23-hour trading day",
-     "url": "https://www.jonesday.com/de/insights/2026/09/nyse-and-nasdaq-move-to-23hour-trading-day-overnight-session-is-an-evolution-but-not-yet-a-revolution"
-    },
-    {
-     "title": "Loeb & Loeb: Nasdaq's 23/5 trading is now live (Aralık 2026)",
-     "url": "https://www.loeb.com/en/insights/passle/2026/12/nasdaqs-235-trading-is-now-live-what-asiabased-nasdaqlisted-companies-need-to-know"
-    },
-    {
-     "title": "Mitrade: Benjamin Cowen highlights how Bitcoin broke its July low (1 Ara 2026)",
-     "url": "https://www.mitrade.com/insights/news/live-news/article-3-2286911-20261201"
-    },
-    {
-     "title": "BeInCrypto: When will Bitcoin price bottom out? Benjamin Cowen predicts",
-     "url": "https://beincrypto.com/bitcoin-bear-market-bottom-benjamin-cowen-prediction"
-    },
-    {
-     "title": "BitRSS: Lyn Alden: the Fed's $10 billion purchase signals a shift in liquidity",
-     "url": "https://bitrss.com/lyn-alden-the-fed-s-10-billion-purchase-signals-a-shift-in-liquidity-281880"
+     "title": "Nasdaq: tatil işlem saatleri",
+     "url": "https://www.nasdaq.com/holiday-trading-hours"
     }
    ]
   },
   {
    "agent": "dongu_opsiyon",
-   "date": "2026-12-15",
-   "title": "BTC 46,4 bin $'a geriledi; ima medyanları spotun altında, değerleme dip bölgesinde ama dip teyidi yok",
-   "summary": "BTC ~46,4 bin $, ETH ~1.424 $ (Deribit perp, markets.json 14 Ara 21:14 UTC). Dünkü rapora göre BTC −%3, ETH −%3,6. 5 Aralık dibi (42.835 $) korunuyor; zirveden 433. gün ve −%61,8. Bu, geçmiş döngülerin 364–406 günlük zirveden dibe süresini aştı. Zincir üstünde değerleme dip bölgesinde: MVRV 0,937, fiyat gerçekleşmiş fiyatın (50,9 bin $) altında, fiyat/200H 0,695, Puell 0,76, madenci teslimiyeti sürüyor. Deribit ima medyanları spotun altında: 26MAR27 p50 44,4 bin $ (dün 46,0), ATM IV %60,2 (dün %58,8). 90/110 çarpıklık 7,1'den 8,0'a çıktı, yani put primi biraz daha arttı. Loukas'ın 4 Aralık'tan sonra doğrulanabilir yeni görüşü yok. Öngörüler fiyat ve ima dağılımına göre aşağı çekildi: BTC baz senaryosu 3 ay ve Mart için 47,5'ten 46,5 bin $'a, ETH bazı 1.450'den 1.400 $'a.",
+   "date": "2026-12-16",
+   "title": "BTC 44,3 bin $: ima medyanları spotun altında, IV ve put primi yükseliyor, balinalar short",
+   "summary": "BTC ~44,3–44,5 bin $, ETH ~1.385 $; 5 Ara dibi (42.835 $) korunuyor. Zirveden 435 gün, −%64,5; geçmiş döngülerin zirve–dip süresi (364–406 gün) aşıldı. MVRV ~0,87, fiyat/200H 0,646, Mayer 0,64, hash ribbon madenci teslimiyeti. Deribit Mart ima medyanı 42,2 bin $ (dün 44,4), ATM IV %64,9, çarpıklık 9,1. Öngörü bazları aşağı çekildi.",
    "bullets": [
-    "Fiyat (markets.json, Deribit perp): BTC 46.402 $, ETH 1.424 $. Dün 47,9 bin $ / 1.477 $ idi. Haberlere göre BTC Fed kararından (9 Ara) sonra 50 bin $ altında kalıp 46 bin $ civarına indi.",
-    "Döngü konumu: zirve 6 Eki 2025 (124.824 $), dip şimdilik 5 Ara 2026 (42.835 $, −%65,7). Geçmiş döngülerde düşüş −%77 ile −%85 arasında; trend düşüşü −%72,75 (~34 bin $). Modelin dip penceresi 5 Eki–16 Kas'tı, geçti; dip fiyat aralığı 19,3–34,0 bin $ ve buraya inilmedi.",
-    "Deribit 26MAR27 (BTC): vadeli 46.681 $, ATM IV %60,2, p10 29.549 / p25 35.830 / p50 44.386 / p75 54.986 / p90 66.674 $. P/C OI 0,65, max pain 62 bin $ (hedef değildir). 26FEB27: p50 44.868 $, IV %60,0.",
-    "3 ay ara değeri (15 Mar, ≈26FEB–26MAR): p10 ~30,4 / p50 ~44,6 / p90 ~65,4 bin $. 25JUN27: vadeli 47.094 $, IV %57,8, p10 25.184 / p50 43.124 / p90 73.845 $.",
-    "18 Ara vadesi (BTC): OI ~32,1 bin BTC (call 18,2 bin, put 13,9 bin), P/C 0,76, max pain 51 bin $, IV %61,2, çarpıklık 25,5. İma aralığı p10 42,9 / p90 50,0 bin $.",
-    "25 Ara vadesi (BTC): OI ~210,7 bin BTC (call 117,5 bin, put 93,2 bin), P/C 0,79, max pain 62 bin $, IV %61,0, çarpıklık 18,1, ima aralığı p10 40,4 / p90 52,7 bin $. Kısa vadede put'lar hâlâ pahalı.",
-    "ETH 26MAR27: vadeli 1.432 $, IV %66,4, p10 860 / p50 1.347 / p90 2.109 $, P/C 0,44, max pain 2.000 $. ETH 25JUN27: p10 699 / p50 1.288 / p90 2.375 $. ETH 25 Ara: P/C 0,45, max pain 1.900 $, IV %65,5.",
-    "Benzer MVRV dönemleri, BTC (5 dönem, n=634): 90 gün medyan +%3,5 (q10 −%18,9, q90 +%88,7); 180 gün medyan +%49 (q10 −%19,9); 365 gün yükseliş olasılığı %96. ETH (MVRV 0,78, zirveden −%69,6): 90 gün medyan +%14,6, q10 −%29.",
-    "Ara seçim yılı: 2026 Q4'te şimdiye kadar −%43 (2018: −%44,2, 2014: −%17,6, 2022: −%15). Ara seçim sonrası Q1: 2011 +%161, 2015 −%24, 2019 +%11, 2023 +%73. Seçimden sonraki 3 dönemde dip 13–71 gün içinde geldi; 3 Kasım'a göre bu Kasım ortası–Ocak ortası demek.",
-    "Zincir üstü: borsa arzı 30 günde −%9,2, aktif adres 30 günde +%7,2, Pi Cycle farkı −%49, Mayer 0,68. Glassnode'a göre 4 Aralık'ta kapanış bu döngüde ilk kez gerçekleşmiş fiyatın altında; 5 Aralık'taki ~7 Mr $'lık gerçekleşen zararın ~%70'i kısa vadeli sahiplerden.",
-    "Dünden değişen: spot −%3; Mart ima medyanı 46,0'dan 44,4 bin $'a; IV ve put primi biraz yükseldi; benzer dönem 90 gün medyanı +%3,9'dan +%3,5'e. Öngörülerde baz senaryolar yaklaşık 1 bin $ aşağı çekildi, ayı olasılığı 1 puan arttı."
+    "26MAR27: p10 27,3 / p50 42,2 / p90 65,3 bin $; 25JUN27: p10 22,8 / p50 40,8 / p90 72,8 bin $.",
+    "25 Ara vadesi: IV %70, 90/110 çarpıklık 22,3, ima aralığı 38,3–51,1 bin $.",
+    "Kârdaki ilk 40 Hyperliquid hesabı: BTC'de 15 short (~210 Mn $) / 2 long, ETH'de 17 short, long yok.",
+    "Borsa bakiyesi (Coin Metrics) 7–14 Ara arasında ~−%11; yeniden sınıflandırma olabilir.",
+    "Mevsimsellik: 2026 Q4 şimdiye kadar −%47 (2018'den kötü), Aralık −%25,6.",
+    "Dosyadaki Puell değeri 0 geldi (veri hatası), yorumda kullanılmadı."
    ],
    "sources": [
     {
-     "title": "The Block: K33, döngü dibinin geçen haftaki satışta görüldüğünü düşünüyor (9 Ara 2026)",
-     "url": "https://theblock.co/news/markets/2026-12-09-bitcoin-likely-hit-cycle-low-in-last-weeks-selloff-k33-says-as-price-rebounds-toward-50000-ahead-of-fed-decision-452605"
+     "title": "Kitco: BTC %7 düştü (11 Ara)",
+     "url": "https://www.kitco.com/opinion/2026-12-11/bitcoin-drops-7-ether-holds-better-thursdays-selloff"
     },
     {
-     "title": "The Block: Analistler yıl sonu görünümünde bölünmüş (8 Ara 2026)",
-     "url": "https://theblock.co/news/markets/2026-12-08-analysts-split-on-bitcoin-outlook-as-year-end-rally-hopes-meet-warnings-of-further-losses-451245"
-    },
-    {
-     "title": "CryptoSlate: 8,6 Mr $'lık Noel vadesinde aşağı yön primi (Ara 2026)",
+     "title": "CryptoSlate: Noel vadesinde aşağı yön primi",
      "url": "https://cryptoslate.com/bitcoins-8-6-billion-christmas-options-expiry-carries-a-downside-premium/"
     },
     {
-     "title": "Mitrade/NewsBTC: Opsiyonlar 47 bin $ yakınında hâlâ aşağı yön korumasını tercih ediyor (7 Ara 2026)",
-     "url": "https://www.mitrade.com/insights/news/live-news/article-3-2298954-20261207"
-    },
-    {
-     "title": "Phemex: 25 Ara vadesi öncesi put primleri yükseldi; DVOL Haziran 2022'den beri en yüksek (Ara 2026)",
+     "title": "Phemex: 25 Ara vadesi öncesi put primleri",
      "url": "https://phemex.com/news/article/91b-bitcoin-options-expiry-looms-dec-25-as-put-premiums-surge-after-price-plunge-105825"
     },
     {
-     "title": "Cointelegraph: Hawkish Fed toplantısıyla BTC 50 bin $'ı kaybetti (Ara 2026)",
-     "url": "https://cointelegraph.com/news/bitcoin-loses-50k-all-hawkish-fed-meeting-stock-futures"
-    },
-    {
-     "title": "CryptoSlate: Glassnode, uzun vadeli sahipler cumartesi zararlarının ~üçte biri (5 Ara 2026)",
-     "url": "https://cryptoslate.com/long-term-bitcoin-holders-accounted-for-nearly-a-third-of-saturdays-on-chain-losses/"
-    },
-    {
-     "title": "TechFlow: Glassnode haftalık raporu, fiyat gerçekleşmiş fiyatın altında (Ara 2026)",
-     "url": "https://techflowpost.com/en-US/article/36051/glassnode-glassnode-164"
-    },
-    {
-     "title": "PrimeXBT: BTC son üç ara seçimden 13–71 gün sonra dip yaptı",
-     "url": "https://primexbt.com/news/bitcoin-has-bottomed-13-to-71-days-after-the-last-three-u-s-midterms/"
-    },
-    {
-     "title": "CoinCentral: Loukas, dört yıllık döngü başarısızlığı uyarısı (4–5 Ara 2026)",
+     "title": "CoinCentral: Loukas döngü başarısızlığı uyarısı",
      "url": "https://coincentral.com/bitcoin-breaks-below-summer-lows-as-analyst-warns-of-potential-four-year-cycle-failure/"
     }
    ]
   },
   {
    "agent": "airdrop_perp",
-   "date": "2026-12-15",
-   "title": "Perp DEX'ler: VAR'da tarih hâlâ yok, hazine girişi düşük; LIT kilit açılışına 12 gün kaldı",
-   "summary": "Son 24–72 saatte Variational, Metric ve RISEx'ten yeni resmi duyuru bulunamadı. VAR TGE hâlâ yalnızca '2026 4. çeyrek' olarak duruyor, ilk kayıt son tarihi de açıklanmadı. Lighter ön piyasasında VAR 0,929 $ (14 Ara, 24 sa −%2,3); 1 Mr arz varsayımıyla FDV ~0,93 Mr $. Zincir ölçümüne göre (resmi değil) hazine 16,16 Mn $. Hazineye günlük giriş 12–13 Ara'da 39–44 Bin $'a indi, 14 Ara'da ~65 Bin $ oldu. Hyperliquid Destek Fonu alımlarının 3–8 Ara arasında %93 düştüğü haberinden sonra yeni veri yok. Lighter'da 27–30 Ara'daki ekip/yatırımcı kilit açılışı en yakın arz riski. Hacim ve gelir soğuduğu için perp DEX görünümü hafif olumsuz.",
+   "date": "2026-12-16",
+   "title": "VAR'da TGE günü yok, Extended geri alım bütçesi açıkladı, LIT kilit açılışına 11 gün",
+   "summary": "Variational, Metric ve RISEx'ten yeni resmi duyuru yok; VAR TGE hâlâ '2026 4. çeyrek', yeni Omni hazine raporu yok. Extended XTEN için 7,5 Mn $'lık geri alım/yakım bütçesi onaylandı. HYPE 60–65 $ bandında, Arthur Hayes'in alımı bildirildi. Lighter'ın 27 Ara'daki kilit açılışı en yakın arz riski. Aşırı korku ortamında perp hacmi ve geri alımlar soğudu.",
    "bullets": [
-    "Variational: kesin TGE günü yok; resmi hedef 2026 4. çeyrek, yani en geç 31 Ara. Kayıt ve şartlar 1 Ara'dan 27 Şub 2027 00:00 UTC'ye kadar Omni'de açık. TGE'de dağıtılacak ilk tur için son tarih hâlâ açıklanmadı. Bazı toplayıcı siteler 'OpenZeppelin denetimi çıktı, TGE yakın' diyor. Ancak Variational'ın resmi denetim sayfasında yalnızca Spearbit (Mart 2025) ve Zellic (Kasım 2024) denetimleri var, bu iddia doğrulanamadı. Sahte 'VAR airdrop' e-postaları dolaşıyor; kayıt yalnızca Omni uygulamasından yapılmalı.",
-    "VAR ön piyasa: Lighter'da 0,929 $ (14 Ara; 13 Ara 0,955 $). 24 sa hacim ~80 Bin $, OI ~2,25 Mn $. 1 Mr arz varsayımıyla FDV ~929 Mn $; toplam arz resmi olarak teyit edilmedi. Hyperliquid para:VAR fiyatı bu oturumdan okunamadı (api.hyperliquid.xyz bu ortamda kapalı) ve doğrulanmadı.",
-    "Variational hazinesi (zincir ölçümü, resmi değil; 14 Ara 21:28 UTC): 16,16 Mn $. Günlük giriş: 8 Ara 83 Bin, 9 Ara 128 Bin, 10 Ara 92 Bin, 11 Ara 68 Bin, 12 Ara 44 Bin, 13 Ara 39 Bin, 14 Ara (gün içi) ~65 Bin $. 7 günlük ortalama ~74 Bin $/gün; %20 pay varsayımıyla bu ~371 Bin $/gün makas demek. Yıllık hazine girişi ~27 Mn $, ~0,93 Mr $ FDV ile F/K ≈ 34x (önceki gün ~32x). Yeni resmi iki haftalık rapor yok, sonuncusu 13 Kasım'a kadar olan dönemi kapsıyor.",
-    "Metric (metric.xyz): token ya da TGE duyurusu yok, puanların nakit değeri yok. Haftalık dönem 16 Ara 12:00 UTC'de bitiyor, dağıtım 17 Ara'da. Toplayıcılar haftalık puan miktarında çelişiyor (1 Mn ↔ 500 Bin); uygulamanın kendi ölçümü 1 Mn. Ayrıca Metric Exchange (metric.exchange, METRIC tokenı) farklı bir projedir.",
-    "RISEx: Ignite Sezon 1 sürüyor (20 Tem 2026'da başladı). Haftada 200 bin puan dağıtılıyor, bugünkü dağıtım 15 Ara 14:00 UTC. Sezon en geç 2027 2. çeyrekte bitiyor. Token, kod adı ya da dönüşüm oranı açıklanmadı.",
-    "Hyperliquid: Blockmetric verisine göre Destek Fonu'nun HYPE alımı 3 Ara'da 22,7 Mn $, 8 Ara'da ~1,5 Mn $ (−%93). Kaynaklar düşüşü stratejiye değil işlem hacmindeki çöküşe bağlıyor. Fon ~49–50 Mn HYPE tutuyor (arzın ~%5'i). HYPE ~63 $ (10 Ara civarı), Eylül zirvesinin ~%40 altında; bu oturum için güncel fiyat doğrulanmadı. 10 Ara'dan sonra yeni HIP-3 ya da geri alım haberi bulunamadı.",
-    "Lighter: 500 Mn LIT'lik ekip/yatırımcı kilidi 27 Ara'da açılıyor (Tokenomist; takipçilere göre 27–30 Ara). Ardından haftada ~3,2 Mn LIT doğrusal açılım geliyor. Lansmandan beri 20,65 Mn LIT geri alındı. LIT 1,93 $ (11 Ara, 7 g −%22). 16 Kas'ta iki piyasa yapıcı hesabından API anahtarı sızıntısıyla 15,5 Mn $ çalındı. Gate LIT yatırmalarını 2–7 Ara arasında durdurdu; yeniden açıldığı doğrulanmadı.",
-    "Aster ve Backpack: son 72 saatte doğrulanmış yeni haber yok. Aster için son kayıt 9 Ara'daki AOS-1 spot genişlemesi (−0,25 bps yapıcı ücreti; kaynak tek site, doğrulanmadı). Backpack BP için Aralık 2026 haberi bulunamadı."
+    "VAR ön piyasa 0,929 $ (14 Ara), FDV ~0,93 Mr $; hazine girişine göre F/K ~34x, Blockworks adil değer tahmini ~167 Mn $.",
+    "Variational brüt makas son resmi raporda (13 Kas'a kadar) 4,91 Mn $, zirve 7,37 Mn $ (2 Eki); düşüş sürüyor.",
+    "Hyperliquid Destek Fonu günlük alımı 3 Ara 22,7 Mn $ → 8 Ara 1,5 Mn $; sonraki kilit açılışı 6 Oca (9,92 Mn HYPE).",
+    "Lighter: 27 Ara'dan sonra ilk hafta ~3,2 Mn LIT açılması bekleniyor; net arz pozitife dönebilir.",
+    "FDV/yıllık ücret: Lighter ~24x < Hyperliquid ~42x < Aster ~45x.",
+    "CFTC'nin 24/7 türev masa toplantısı 15 Ara'da yapıldı; sonuç haberi yok."
    ],
    "sources": [
     {
-     "title": "KuCoin: Variational $VAR TGE 2026 4. çeyrek, %32 genesis airdrop",
-     "url": "https://www.kucoin.com/news/flash/variational-announces-var-token-tge-in-q4-2026-with-32-genesis-airdrop"
+     "title": "Tokenpost: HYPE 61,31 $",
+     "url": "https://www.tokenpost.com/news/investing/75482"
     },
     {
-     "title": "BitcoinWorld: VAR airdrop kaydı, Şubat 2027 son tarih",
-     "url": "https://bitcoinworld.co.in/variational-var-airdrop-registration/"
+     "title": "Crypto Briefing: Extended XTEN geri alım",
+     "url": "https://cryptobriefing.com/extended-xten-buyback-burn-budget"
     },
     {
-     "title": "Variational Docs: Audits",
-     "url": "https://docs.variational.io/technical-documentation/audits"
+     "title": "Tokenomist: LIT Aralık kilit açılışı",
+     "url": "https://www.tokenomist.ai/research/lighter-lit-tokenomics-robinhood-hype-a-real-burn-and-the-december-2026-cliff-2"
     },
     {
-     "title": "Variational Docs: $VAR Token",
-     "url": "https://docs.variational.io/token"
+     "title": "OKX Orbit: HYPE geri alımı",
+     "url": "https://www.okx.com/en-us/orbit/insight/hype-rebounded-3-5-why-didnt-the-buyback-catch-it-95354858235296"
+    },
+    {
+     "title": "CoinGabbar: VAR airdrop 2026",
+     "url": "https://www.coingabbar.com/en/var-airdrop-2026-token-claim-process-and-2027-deadline"
     },
     {
      "title": "RISE docs: Points",
      "url": "https://docs.risechain.com/docs/risex/rewards/points"
-    },
-    {
-     "title": "Decrypt: RISEx Ignite Season 1",
-     "url": "https://decrypt.co/374238/risex-launches-ignite-season-1-points-program-following-3b-in-volume-during-the-early-access-phase"
-    },
-    {
-     "title": "CoinLaunch: Metric",
-     "url": "https://coinlaunch.space/projects/metric/"
-    },
-    {
-     "title": "CryptoDaily: HYPE 63 $'a düştü, geri alımlar %93 azaldı (Ara 2026)",
-     "url": "https://cryptodaily.co.uk/2026/12/hype-falls-to-63-as-hyperliquid-buybacks-plunge-93-on-thinner-trading-volume"
-    },
-    {
-     "title": "Crypto Briefing: Destek Fonu 24 sa'te 19,8 Mn $ HYPE aldı",
-     "url": "https://cryptobriefing.com/hyperliquid-assistance-fund-buys-hype/"
-    },
-    {
-     "title": "Tokenomist: LIT tokenomiği ve Aralık 2026 kilidi",
-     "url": "https://www.tokenomist.ai/research/lighter-lit-tokenomics-robinhood-hype-a-real-burn-and-the-december-2026-cliff-2"
-    },
-    {
-     "title": "BitcoinWorld: Lighter 20,65 Mn LIT geri aldı, fiyat 2 $ altında",
-     "url": "https://bitcoinworld.co.in/lighter-lit-buyback-token-below-2/"
-    },
-    {
-     "title": "EconoTimes: Gate LIT yatırmalarını 7 Ara'ya kadar durdurdu",
-     "url": "https://econotimes.com/Gate-Suspends-Lighter-LIT-Deposits-Until-Dec-7-After-Security-Incident-1782444"
-    },
-    {
-     "title": "Crypto Briefing: Lighter güvenlik olayı, çekimler durdu",
-     "url": "https://cryptobriefing.com/lighter-suspends-withdrawals-security-incident/"
-    },
-    {
-     "title": "edgeX News: Aster AOS-1 spot genişlemesi",
-     "url": "https://pro.edgex.exchange/en-US/news/article/aster-spot-expansion-maker-rebates-downtrend"
     }
    ]
   },
   {
    "agent": "hisse",
-   "date": "2026-12-15",
-   "title": "Yapay zekâ satışı pazartesi de sürdü (S&P −%1,16, NVDA −%3); BIST 100 +%1 tepki verdi; TCMB %36'da, PPK özeti 17 Aralık'ta",
-   "summary": "Tarih notu: 12 Aralık Cumartesiydi, seans yoktu; 15 Aralık seansı henüz kapanmadı. Bu yüzden son kapanış 14 Aralık Pazartesi. O gün ABD'de yapay zekâ ve çip satışı sürdü. markets.json'a göre S&P 500 −%1,16 ile 6.984,58'e, Nasdaq −%1,18 ile 23.308,75'e indi. VIX 24,72'ye çıktı (+%6,4). Nvidia'daki baskının sebepleri: Huang'ın ihracat denetimi soruşturması, gecikmeli 10-Q'daki finansman riski ve Nvidia destekli Nscale'in veri merkezi inşaatını durdurması. Oracle bilançosu kapanıştan sonra bekleniyordu. BIST 100 aynı gün +%1,04 ile 10.888'e yükseldi ama bankalar ekside kaldı (−%0,48). Bu kapanışı doğrulayan bir haber bulamadım. TCMB 10 Aralık'ta faizi %36'da tuttu, toplantı özeti 17 Aralık'ta yayımlanacak. Kasım TÜFE yıllık %30,08'e çıktı. BTC'nin 60 günlük kayan korelasyonu S&P ile 0,66'dan 0,50'ye, altınla 0,48'den 0,19'a düştü. Yani kripto, hisse riskine bağlı kalırken altınla ilişkisi kopmuş durumda.",
+   "date": "2026-12-16",
+   "title": "Sıcak çekirdek ÜFE: S&P −%1,3, Nvidia −%3,6; Oracle +%10; BIST 100 yatay",
+   "summary": "15 Ara'da ABD'de 11 sektörün hepsi düştü; S&P 500 6.893, Nasdaq 23.106 (yıl başından eksi), Dow 47.714 (2026 kazancı silindi). Nvidia 119,2 $ ile Mayıs 2025'ten beri en düşükte; Oracle bilanço sonrası ~%10 yükseldi. BIST 100 10.896,56 (+%0,08), bankalar −%0,97. TCMB faizi %36'da tuttu, PPK özeti 17 Ara. BTC–S&P 60 günlük korelasyonu 0,66'dan 0,50'ye indi ama düşüşte bağ sürüyor.",
    "bullets": [
-    "ABD, 14 Ara kapanışı (markets.json, Yahoo verisi): S&P 500 6.984,58 (gün −%1,16 / hafta −%3,29 / ay −%7,63), Nasdaq 23.308,75 (−%1,18 / −%2,17 / −%7,27), VIX 24,72, ABD 10 yıllık faiz %4,86, DXY 105,92 (52 haftanın zirvesi), altın 3.681,8 $ (gün −%1,65, yıl başından −%15).",
-    "Nvidia 123,62 $ (gün −%3,07, ay −%24, 52 haftanın dibinde). Haber kaynakları günlük düşüşü −%1,1 ile −%1,8 arasında veriyor, rakam kaynağa göre değişiyor. Yahoo'ya göre hisse gün içindeki %2'lik kazancını sildi. Sebepler: Huang'ın Çin bağlantılı bir yöneticiyle ilişkisi nedeniyle ihracat denetimi şüphesi, gecikmeli 10-Q'da yapay zekâ finansman riski, Nscale'in Batı Virjinya veri merkezi inşaatını finansman yüzünden durdurması. Ticaret Bakanı Lutnick, gelişmiş çiplerin yasaklı pazarlara nasıl ulaştığı konusunda Senato'da ifade verecek.",
-    "Mag7 (14 Ara, markets.json): Meta −%4,03, Microsoft −%2,66 (ay −%18), Apple −%1,77, Alphabet −%0,84 (hafta −%7,4), Amazon +%0,35, Tesla +%3,84. Broadcom günde −%0,76 ama haftada +%12,2.",
-    "Oracle bilançosu 14 Aralık kapanışından sonra bekleniyordu. Piyasada Oracle'ın yapay zekâ yatırımlarını aşırı borçla finanse ettiği kaygısı var. Sonuç ve hissenin kapanış sonrası tepkisi henüz doğrulanmadı.",
-    "Kripto hisseleri (14 Ara): MSTR 59,05 $ (gün −%1,8, ay −%47, 52 haftanın dibinde), COIN 94,69 $ (gün −%2,9, ay −%26), IBIT ay −%32, CRCL ay −%30.",
-    "BIST 100 (markets.json, 14 Ara): 10.888,30 (gün +%1,04, hafta −%0,31, ay −%6,7, 3 ay −%24,7). BIST 30 +%0,86, BIST Banka −%0,48 (ay −%17,4). Öne çıkanlar: BİM +%3,3, Şişecam +%2,5, Turkcell +%2,3; AKBNK −%1,1. Son doğrulanmış haber kapanışları: 8 Ara 10.665,30, 9 Ara 10.812,17 (+%1,38), 11 Ara 10.775,95 (hafta −%1,34).",
-    "Yabancı akışı: Kasımda net ~286–288 Mn $ alım vardı (Vakıf Yatırım, Borsagündem). Aralıkta ise yabancı payı geriliyor: İş Yatırım verisine göre 5 Aralık haftasında genel pay −0,40 puan, bankalarda −3,01 puan (%41,95). Hisse adedi bazında yabancı payı %15,57 ile tarihî düşük bölgede.",
-    "TCMB (10 Ara): politika faizi %36'da sabit, beklentiyle uyumlu. Karar metni enflasyonun ana eğilimindeki gerilemeye, zayıf iç talebe, artan küresel belirsizliğe ve zayıflayan risk iştahına dikkat çekti. 17 Aralık'ta toplantı özeti yayımlanacak (yeni bir karar değil). Sonraki karar 21 Ocak 2027, saat 14:00.",
-    "Enflasyon (TÜİK, 3 Ara): Kasım TÜFE aylık %1,11, yıllık %30,08 (Ekim'de %29,77). Yıllık enflasyon yeniden %30'un üzerine çıktı ve TCMB'nin yukarı güncellediği 2026 hedefini aştı. Kira ve konut %39,8, eğitim %48,4. ENAG yıllık %44,57, İTO İstanbul %32,32.",
-    "USD/TRY 51,22 (markets.json, gün +%0,14, ay +%1,9, yıl başından +%19,3). Kur 52 haftanın zirvesinde, kontrollü değer kaybı sürüyor. 12 Aralık serbest piyasa: 51,19/51,21 (Mynet).",
-    "Korelasyon değişimi (markets.json): BTC–S&P'nin 60 günlük kayan korelasyonu 23 Kasım'da 0,66'ydı, 8 Aralık'ta 0,50'ye indi. BTC–altın 27 Kasım'da 0,48'di, 11 Aralık'ta 0,19 (4 Aralık'ta 0,17'ye düşmüştü). BTC–BIST ($) 0,24'ten 0,11'e geriledi. 90 günlük pencerede BTC–Nasdaq 0,56, BTC–altın 0,23; 180 günlükte 0,45 ve 0,38. Altınla bağ son 1 ayda belirgin biçimde koptu. BTC (−%47) ve altın (−%15) yıl başından beri birlikte düşüyor, ama günlük ortak hareket kalmadı. Hisse riskine (MSTR 0,83, COIN 0,79) bağlılık ise sürüyor.",
-    "Bu hafta ABD'de: 15 Aralık ÜFE (beklenti yıllık %5,8, çekirdek %5,0) ve Empire State; 16 Aralık Kasım perakende satışları ve öncü PMI'lar; 18 Aralık üçlü vade ve BoJ kararı. ECB ve BoE de bu hafta karar veriyor; ECB, BoE ve BoJ'nin faiz artırması bekleniyor. Fed 9 Aralık'ta faizi %4,00–4,25'e çıkarmıştı."
+    "Mag7: Apple −%1,5, Microsoft −%1,38 (ay −%19), Alphabet −%1,5; COIN −%4,6, MSTR −%3,9, CRCL −%6,0.",
+    "USD/TRY 51,25; TCMB anketinde yıl sonu kur beklentisi 51,68, TÜFE beklentisi %29,93.",
+    "Kasım TÜFE yıllık %30,08; sonraki faiz kararı 21 Oca 2027.",
+    "BTC–altın korelasyonu 0,48'den 0,19'a, BTC–BIST ($) 0,24'ten 0,13'e indi."
    ],
    "sources": [
     {
-     "title": "Yahoo Finance: Stock market today, Monday December 14 (AI trade, Oracle in focus) — 2026-12-14",
-     "url": "https://finance.yahoo.com/markets/live/stock-market-today-monday-december-14-dow-sp-500-nasdaq-ai-trade-151411918.html"
+     "title": "Kotak Neo: Dow 786 puan düştü",
+     "url": "https://www.kotakneo.com/news/global-markets/dow-tumbles-786-points-as-nvidia-slides-and-fed-rate-hike-fears-push-wall-street-into-negative-territory/"
     },
     {
-     "title": "Virginia Business: Wall Street falls with chip stocks; AI concerns linger — 2026-12-14",
-     "url": "https://virginiabusiness.com/wall-street-falls-nvidia-export-concerns-chip-stocks/"
+     "title": "TradingKey: NVDA 15 Ara",
+     "url": "https://www.tradingkey.com/news/market-movers/262350143-market-movers-nvda-20261215"
     },
     {
-     "title": "Crypto Briefing: Nvidia shares slide as Wall Street closes lower on AI worries — 2026-12-14",
-     "url": "https://cryptobriefing.com/nvidia-shares-fall-ai-concerns-wall-street/"
+     "title": "Motley Fool: Oracle",
+     "url": "https://fool.com/investing/2026/12/15/why-oracle-stock-is-up-today"
     },
     {
-     "title": "Morningstar: US stocks fall as tech selloff spreads — 2026-12-14",
-     "url": "https://www.morningstar.com/markets/us-stocks-fall-tech-selloff-spreads-across-market"
+     "title": "AA: Borsa günü yükselişle tamamladı",
+     "url": "https://www.aa.com.tr/tr/ekonomi/borsa-gunu-yukselisle-tamamladi/4160144"
     },
     {
-     "title": "CNBC-e: Borsa günü yükselişle kapadı (9 Aralık 2026)",
-     "url": "https://www.cnbce.com/borsa/borsa-gunu-yukselisle-kapadi-9-aralik-2026-h43611"
-    },
-    {
-     "title": "Endeks24: BIST 100 haftayı %1,34 düşüşle kapattı — 2026-12-11",
-     "url": "https://www.endeks24.com/bist-100-haftayi-yuzde-1-34-dususle-kapatti-100-hissenin-79-u-geriledi"
-    },
-    {
-     "title": "QNB Invest: TCMB Aralık faiz kararı, politika faizi %36'da sabit — 2026-12-10",
-     "url": "https://www.qnbinvest.com.tr/investodak/qnbarastirma/tcmb-aralik-ayi-faiz-kararini-acikladi-politika-faizi-36da-sabit-tutuldu"
-    },
-    {
-     "title": "NTV: Merkez Bankası yılın son faiz kararını açıkladı — 2026-12-10",
-     "url": "https://www.ntv.com.tr/ntvpara/merkez-bankasi-yilin-son-faiz-kararini-acikladi-1754874"
-    },
-    {
-     "title": "Halkarz: TÜİK Kasım enflasyonu aylık %1,11, yıllık %30,08 — 2026-12-03",
-     "url": "https://halkarz.com/haberler/tuik-acikladi-kasimda-enflasyon-aylik-yuzde-1-nokta-11-yillik-yuzde-otuz-oldu/"
-    },
-    {
-     "title": "SBB: 2026 Kasım tüketici ve üretici fiyat gelişmeleri — 2026-12-03",
-     "url": "https://www.sbb.gov.tr/2026-yili-kasim-ayi-tuketici-ve-uretici-fiyat-gelismeleri/"
-    },
-    {
-     "title": "Foreks: Kasım 2026 yabancı işlemleri (Vakıf Yatırım) — 2026-12-10",
-     "url": "https://www.foreks.com/haber/detay/6b1a61d802cc4f6e734a0448/FRKS/tr/analiz-kasim-2026-yabanci-islemleri-verileri-degerlendirmesi-vakif-yatirim-10-12-26/"
-    },
-    {
-     "title": "Para Ajansı: İş Yatırım, BIST'te yabancı payı haftalık 0,40 puan geriledi — 2026-12-05",
-     "url": "https://paraajansi.com.tr/amp/ekonomi/is-yatirim-bistte-yabanci-payi-haftalik-040-puan-geriledi-22232350"
-    },
-    {
-     "title": "Mynet: 12 Aralık 2026 dolar kuru — 2026-12-12",
-     "url": "https://finans.mynet.com/haber/detay/doviz/12-aralik-2026-dolar-bugun-kac-tl-serbest-piyasa-dolar-kuru/586460/"
-    },
-    {
-     "title": "Newsquawk: Week in focus 14–18 Dec 2026 — 2026-12-11",
-     "url": "https://www.newsquawk.com/headlines/week-in-focus---14-18th-dec-2026-highlights-include-ecb-boe-boj-us-ppi-us-retail-sales-china-activity-data-and-japanese-inflation"
-    },
-    {
-     "title": "Investrade: Weekly event calendar 14–18 Dec 2026 — 2026-12-11",
-     "url": "https://investrade.com/weekly-event-calendar-12-14-2026-12-18-2026"
-    },
-    {
-     "title": "Mitrade/Bitwise: Bitcoin gained more on days Nasdaq-100 was flat — 2026-12-03",
-     "url": "https://www.mitrade.com/insights/news/live-news/article-3-2292403-20261203"
-    },
-    {
-     "title": "data/markets.json (Yahoo Finance; korelasyonlar) — 2026-12-14T21:14Z",
-     "url": "https://duman275.github.io/Terminal/data/markets.json"
+     "title": "Borsagündem: TCMB anketi",
+     "url": "https://www.borsagundem.com.tr/tcmb-anketinde-yil-sonu-enflasyon-beklentisi-geriledi-2027-faiz-ve-dolar-tahmini-yukseldi"
     }
    ]
   },
   {
    "agent": "haber",
-   "date": "2026-12-15",
-   "title": "BTC 10 hafta sonra ilk haftalık artıda ama Fed şahin; korku sürüyor, memecoinler ve SPX zayıf",
-   "summary": "BTC, dokuz haftalık düşüş serisini haftayı 47.587 $'dan kapatarak bitirdi (CoinMarketCap). Uygulamanın Efe cüzdan verisinde 14 Ara 21:33 UTC işaret fiyatı ~46.450 $; Aralık, 2013'ten beri en kötü Aralık olma yolunda. Spot BTC ETF'leri haftayı +571 Mn $ net girişle kapattı ve altı haftalık çıkış serisi bitti, ama Cuma günü −197 Mn $ çıkış vardı. Strategy 7–13 Ara arasında ortalama 47.590 $'dan 500 BTC aldı (~853,5 bin BTC). Bu küçük alımın yanında ~24 Mr $ gerçekleşmemiş zarar duruyor. Makro taraf baskılı: Fed faizi %4,00–4,25'e çıkardı, 18 üyeden 17'si 2027'de 2–3 artış daha bekliyor ve Ocak artışı olasılığı %78 (Erken Uyarı #15). Analistlerden son 72 saatte doğrulanabilir yeni X paylaşımı bulunamadı; tek yeni içerik Efe Bulduk/Winning Circle'ın 14 Ara tarihli Erken Uyarı #15 yayını.",
+   "date": "2026-12-16",
+   "title": "Aşırı korku: BTC 44 bin $'ın altında, analistler kısa vadede temkinli, uzun vadede sakin",
+   "summary": "BTC 15 Ara'da 43.679 $'a kadar indi; ETF çıkışı (−289 Mn $), ~730 Mn $ likidasyon, Korku & Açgözlülük 5. Cowen yıl sonuna kadar zayıflık ve 40 bin $ testi bekliyor ama 46 bin $ altında alıyor; Loukas 'bitmedi ama güç yasası da değil' diyor; Alden Fed'in küçük bono alımını 'kademeli baskı' dönüşü sayıyor. SPX6900'de büyük tutucular biriktiriyor, borsa bakiyesi düşüyor.",
    "bullets": [
-    "BTC haftalık kapanış 47.587 $: 10 hafta sonra ilk haftalık artı (~+%2,5). Gün içi 14 Ara gecesi ~46,4 bin $ (uygulama verisi, Efe cüzdanı işaret fiyatı).",
-    "ETF: hafta +571,3 Mn $ net giriş, altı haftalık çıkış serisi (~7,78 Mr $) bitti. Cuma 11 Ara −197 Mn $ (FBTC başı çekti).",
-    "Strategy 500 BTC aldı (ort. 47.590 $, ~23,8 Mn $), Saylor 13 Ara'da 'Dots don't panic' yazdı. Ayrıca ~307 Mn $ STRC tercihli hisse geri aldı.",
-    "Fed: 18 üyenin 17'si 2027'de 2–3 artış daha görüyor, CME'ye göre Ocak artışı olasılığı %78, piyasa 2029'a kadar indirim fiyatlamıyor (Erken Uyarı #15).",
-    "Bu hafta: ÜFE ve Empire (15 Ara), perakende satış ve öncü PMI (16 Ara), yılın son üçlü vadesi (18 Ara), Metric puan dönemi bitişi (16 Ara 12:00 UTC).",
-    "Hyperliquid Destek Fonu alımları 3 Ara'da 22,7 Mn $ iken 8 Ara'da 1,5 Mn $'a indi (−%93, hacim düşüşü).",
-    "Airdrop: Jumper JUMP talep penceresi 11–18 Ara (UTC+8). PREDICT TGE'si 11 Ara'da yapıldı. Metric'in tokenı yok.",
-    "BIST 100 7–11 Ara haftasını −%1,34 ile 10.775,95'te kapattı (ikinci haftalık kayıp, 79/100 hisse düştü). TCMB faizi %36'da sabit tuttu.",
-    "SPX 0,234 $, piyasa değeri 218 Mn $, 7 günde −%8,4. Borsa bakiyesi 110,1 Mn (dolaşımın %11,8'i). İlk 40 tutucu 30 günde net +9,5 Mn SPX biriktirdi. Murad'a bağlanan cüzdanlarda (29,96 Mn SPX) hareket yok.",
-    "X içeriği arama motorlarında neredeyse hiç indekslenmiyor. Cowen, Alden, Loukas, Efloud, Metric ve Murad için son 72 saatte doğrulanabilir yeni paylaşım bulunamadı, bağlantı uydurulmadı."
+    "Spot ETH ETF'lerinde çıkış 11 haftadır sürüyor, yılbaşından beri −1,63 Mr $.",
+    "JPMorgan ve Jefferies 2027 S&P 500 hedeflerini kırptı.",
+    "Jumper (JUMP) talep süresi 18 Ara'da bitiyor; StandX ve Extended talepleri yıl sonunda.",
+    "Efloud ve Metric resmi hesabından son 72 saatte erişilebilir paylaşım bulunamadı; X sayfaları bu ortamdan açılamadı, paylaşımlar arama dizininden."
    ],
    "sources": [
     {
-     "title": "The Block: Strategy 500 BTC aldı, BTC dokuz haftalık düşüş serisini bitirdi (14 Ara)",
-     "url": "https://www.theblock.co/news/business/2026-12-14-dots-dont-panic-michael-saylor-strategy-bitcoin-ends-nine-week-losing-streak-455132"
+     "title": "The Block: BTC 44 bin $ (15 Ara)",
+     "url": "https://www.theblock.co/news/markets/2026-12-15-bitcoin-slides-44000-etf-outflows-455411"
     },
     {
-     "title": "Cointelegraph: 13 yılın en kötü Aralık'ı mı? (14 Ara)",
-     "url": "https://cointelegraph.com/markets/worst-december-13-years-three-things-know-bitcoin-this-week"
+     "title": "FXStreet: aşırı korku",
+     "url": "https://www.fxstreet.com/cryptocurrencies/news/crypto-today-bitcoin-ethereum-xrp-decline-persist-amid-extreme-fear-market-sentiment-202612151005"
     },
     {
-     "title": "FinanceFeeds: BTC ETF'leri haftalık +571 Mn $",
-     "url": "https://financefeeds.com/bitcoin-etfs-lose-197-million-on-friday-but-end-six-week-outflow-streak-with-571-million-in-weekly-inflows/"
+     "title": "Bob Loukas X (14 Ara)",
+     "url": "https://x.com/BobLoukas/status/2132610313065300465"
     },
     {
-     "title": "YouTube: Erken Uyarı #15 (14 Ara)",
-     "url": "https://www.youtube.com/watch?v=qcn7M1HjaiE"
+     "title": "Lyn Alden X (13 Ara)",
+     "url": "https://x.com/LynAldenContact/status/2132221107587461135"
     },
     {
-     "title": "Endeks24: BIST 100 haftayı −%1,34 kapattı",
-     "url": "https://www.endeks24.com/bist-100-haftayi-yuzde-1-34-dususle-kapatti-100-hissenin-79-u-geriledi"
-    },
-    {
-     "title": "Fortune: BTC fiyatı 11 Ara 2026",
-     "url": "https://fortune.com/article/price-of-bitcoin-12-11-2026/"
+     "title": "CryptoTicker: 51. hafta airdropları",
+     "url": "https://cryptoticker.io/en/crypto-airdrops-week-51-2026-jumper-standx-deadlines"
     }
    ]
   }

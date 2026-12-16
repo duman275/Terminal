@@ -627,3 +627,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v463:** Cyra kendi gelişimi, uzmanlığı (matematik, finans mühendisliği), entelektüel merakı ve ekonomi için sırayla web'den öğrenir (günde en çok 3); uzman ve entelektüel kişilik (ayrıntı gizli depoda `SURUMLER.md`).
 
 **v510:** Sahip görünümü doğrulanmış anahtar gerektirir. Şifreli tam yedek yalnızca özel depoya kaydedilir. Açık depoya yedek koyma. Eski v229–230 yönergeleri geçersizdir. Sürüm ve servis çalışanı birlikte güncellenir.
+
+**v648** · Yardımcıların fotoğraf arama ve konuşma takibi iyileştirildi. Şifreli modüller güncellendi.

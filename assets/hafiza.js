@@ -122,6 +122,7 @@ async function loadDb(dir, key) {
 }
 
 /* ---- kaydet ---- */
+const WHY = { kurulum: "kurulumda kaydedildi", elle: "elle kaydedildi", izin: "izin verilince kaydedildi", "açılış": "açılışta kaydedildi", "düzenli": "otomatik kaydedildi", "çıkış": "çıkarken kaydedildi" };
 async function run(why, full) {
   if (H.busy) return { r: "meşgul" }; H.busy = true;
   try {
@@ -223,7 +224,7 @@ async function draw() {
     <h3 class="mt">Uygulama hafızası (klasör)</h3>
     <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">${stat}</div>
     ${on && st.restAt && (!st.at || st.at < st.restAt) ? `<div class="sub" style="margin-top:6px;color:var(--good)">✓ Klasörden geri yüklendi: <b>${fmtT(st.restAt)}</b>${st.restOf ? " (dosya tarihi " + esc(st.restOf) + ")" : ""}. Kayıt birkaç saniye içinde yeniden başlar.</div>` : ""}
-    ${on ? `<div class="sub" style="margin-top:6px">Son kayıt: <b>${fmtT(st.at)}</b>${st.size ? " · ana dosya " + fmtB(st.size) : ""} · veritabanları: ${Object.keys(st.dbs || {}).length} (${fmtT(st.idbAt)})${st.why ? " · " + esc(st.why) : ""}</div>
+    ${on ? `<div class="sub" style="margin-top:6px">Son kayıt: <b>${fmtT(st.at)}</b>${st.size ? " · ana dosya " + fmtB(st.size) : ""} · veritabanları: ${Object.keys(st.dbs || {}).length} (${fmtT(st.idbAt)})${st.why ? " · " + esc(WHY[st.why] || st.why) : ""}</div>
       <div class="sub">Değişiklik oldukça birkaç dakikada bir ve uygulamadan çıkarken kaydeder; veritabanları (fotoğraf, müzik, belgeler) 6 saatte bir. Her günün kopyası <code>gunluk/</code> klasöründe ${KEEP_DAYS} gün durur.</div>` : ""}
     ${H.err ? `<div class="sub" style="color:var(--warn)">${esc(H.err)}</div>` : ""}
     <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">

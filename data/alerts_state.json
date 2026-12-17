@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797512151.4538448,
-    45641.0
+    1797532015.1548867,
+    46168.9
    ]
   ],
   "ETH": [
    [
-    1797512151.4538448,
-    1441.2
+    1797532015.1548867,
+    1484.7
    ]
   ],
   "SOL": [
    [
-    1797512151.4538448,
-    56.906
+    1797532015.1548867,
+    58.118
    ]
   ],
   "HYPE": [
    [
-    1797512151.4538448,
-    65.384
+    1797532015.1548867,
+    65.61
    ]
   ]
  },
@@ -91,7 +91,15 @@
   "news:https://decrypt.co/385134/crypto-hack-losses-hit-record-9-6b-in-2026-as-binance-heist-dominates-certik": 1797512151.4538448,
   "news:https://decrypt.co/385072/ai-hackers-exploit-microsoft-flaw-breach-nasa-government": 1797512151.4538448,
   "news:https://tr.beincrypto.com/a16z-buyuk-fikirler-2027-yapay-zeka-ajanalari/": 1797512151.4538448,
-  "news:https://cryptoslate.com/initias-token-jumps-more-than-25-in-a-day-despite-a-third-hack-in-eight-weeks/": 1797512151.4538448
+  "news:https://cryptoslate.com/initias-token-jumps-more-than-25-in-a-day-despite-a-third-hack-in-eight-weeks/": 1797512151.4538448,
+  "24h:BTC:2026-12-17:u": 1797532015.1548867,
+  "24h:ETH:2026-12-17:u": 1797532015.1548867,
+  "opt:491503137": 1797532015.1548867,
+  "opt:491503138": 1797532015.1548867,
+  "news:https://www.bloomberght.com/guney-kore-de-iki-bankaya-siber-saldiri-iddiasi-3798136": 1797532015.1548867,
+  "news:https://cointelegraph.com/news/bitcoin-reclaims-45k-tech-stocks-rally-ecb-raises-rates?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797532015.1548867,
+  "news:https://cryptoslate.com/drifts-comeback-fails-as-victims-of-its-285-million-hack-face-one-cent-on-the-dollar/": 1797532015.1548867,
+  "news:https://cointelegraph.com/news/crypto-theft-hits-record-10b-2026-ai-security-threats-chainalysis?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797532015.1548867
  },
  "x": {
   "intocryptoverse": {
@@ -102,7 +110,7 @@
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797512151.4538448
+   "errAt": 1797532015.1548867
   },
   "BobLoukas": {
    "ok": 1796881430.299811,
@@ -118,27 +126,34 @@
   },
   "Efloud": {
    "ok": 1797486507.040805,
-   "n": 100
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1797532015.1548867
   },
   "benjamincowen": {
    "ok": 1797486507.040805,
-   "n": 100
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1797532015.1548867
   },
   "metricxyz": {
    "ok": 1797486507.040805,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797512151.4538448
+   "errAt": 1797532015.1548867
   }
  },
- "lastRun": "2026-12-17T12:57:31+00:00",
+ "lastRun": "2026-12-17T18:28:30+00:00",
  "lastSent": [
-  "Haber · Hack, Ekonomi",
+  "BTC 24 saatte +8.2%",
+  "ETH 24 saatte +12.4%",
+  "Büyük opsiyon: BTC-25JUN27-30000-P",
+  "Büyük opsiyon: BTC-29JAN27-36000-P",
+  "Haber · Hack, Jeopolitik",
+  "Haber · BTC, ETF, Merkez Bankası",
+  "Haber · Hack, Döviz",
   "Haber · Hack",
-  "Haber · Hack",
-  "Haber · Hack",
-  "Haber · Hack",
-  "2 saatlik haber raporu: 78 haber, ton karışık"
+  "2 saatlik haber raporu: 56 haber, ton karışık"
  ],
- "xrr": 4
+ "xrr": 2
 }

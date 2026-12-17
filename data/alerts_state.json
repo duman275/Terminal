@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797486507.040805,
-    44962.0
+    1797512151.4538448,
+    45641.0
    ]
   ],
   "ETH": [
    [
-    1797486507.040805,
-    1401.8
+    1797512151.4538448,
+    1441.2
    ]
   ],
   "SOL": [
    [
-    1797486507.040805,
-    55.5657
+    1797512151.4538448,
+    56.906
    ]
   ],
   "HYPE": [
    [
-    1797486507.040805,
-    65.512
+    1797512151.4538448,
+    65.384
    ]
   ]
  },
@@ -86,7 +86,12 @@
   "opt:490980703": 1797486507.040805,
   "news:https://cointelegraph.com/news/drift-frozen-crypto-assets-recovery-efforts-velocity?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797486507.040805,
   "news:https://bitcoinmagazine.com/news/justice-department-emergency-alert-system": 1797486507.040805,
-  "news:https://bitcoinmagazine.com/videos/why-bitcoin-is-the-cybersecurity-highground": 1797486507.040805
+  "news:https://bitcoinmagazine.com/videos/why-bitcoin-is-the-cybersecurity-highground": 1797486507.040805,
+  "news:https://beincrypto.com/a16z-big-ideas-2027-ai-agents/": 1797512151.4538448,
+  "news:https://decrypt.co/385134/crypto-hack-losses-hit-record-9-6b-in-2026-as-binance-heist-dominates-certik": 1797512151.4538448,
+  "news:https://decrypt.co/385072/ai-hackers-exploit-microsoft-flaw-breach-nasa-government": 1797512151.4538448,
+  "news:https://tr.beincrypto.com/a16z-buyuk-fikirler-2027-yapay-zeka-ajanalari/": 1797512151.4538448,
+  "news:https://cryptoslate.com/initias-token-jumps-more-than-25-in-a-day-despite-a-third-hack-in-eight-weeks/": 1797512151.4538448
  },
  "x": {
   "intocryptoverse": {
@@ -97,17 +102,19 @@
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797444027.8902743
+   "errAt": 1797512151.4538448
   },
   "BobLoukas": {
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797444027.8902743
+   "errAt": 1797512151.4538448
   },
   "efebulduk": {
    "ok": 1797486507.040805,
-   "n": 95
+   "n": 95,
+   "err": "HTTPError",
+   "errAt": 1797512151.4538448
   },
   "Efloud": {
    "ok": 1797486507.040805,
@@ -119,21 +126,19 @@
   },
   "metricxyz": {
    "ok": 1797486507.040805,
-   "n": 20
+   "n": 20,
+   "err": "HTTPError",
+   "errAt": 1797512151.4538448
   }
  },
- "lastRun": "2026-12-17T05:50:07+00:00",
+ "lastRun": "2026-12-17T12:57:31+00:00",
  "lastSent": [
-  "Haber · Hack, Döviz",
-  "Haber · BTC, Hack",
-  "Haber · BTC, Hack",
-  "2 saatlik haber raporu: 33 haber, ton karışık",
-  "@benjamincowen yeni paylaşım",
-  "@benjamincowen yeni paylaşım",
-  "@metricxyz yeni paylaşım",
-  "@metricxyz yeni paylaşım",
-  "@metricxyz yeni paylaşım",
-  "@metricxyz yeni paylaşım"
+  "Haber · Hack, Ekonomi",
+  "Haber · Hack",
+  "Haber · Hack",
+  "Haber · Hack",
+  "Haber · Hack",
+  "2 saatlik haber raporu: 78 haber, ton karışık"
  ],
- "xrr": 1
+ "xrr": 4
 }

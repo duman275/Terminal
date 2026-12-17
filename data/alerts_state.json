@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797532015.1548867,
-    46168.9
+    1797547839.0856977,
+    45797.0
    ]
   ],
   "ETH": [
    [
-    1797532015.1548867,
-    1484.7
+    1797547839.0856977,
+    1475.48
    ]
   ],
   "SOL": [
    [
-    1797532015.1548867,
-    58.118
+    1797547839.0856977,
+    57.393
    ]
   ],
   "HYPE": [
    [
-    1797532015.1548867,
-    65.61
+    1797547839.0856977,
+    63.938
    ]
   ]
  },
@@ -32,11 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://www.bloomberght.com/ingiltere-de-isci-partisi-ne-siber-saldiri-3797350": 1796941993.4676657,
-  "news:https://www.aa.com.tr/tr/dunya/abd-siber-komutanliginin-iki-aginin-siber-saldiriya-ugradigi-one-suruldu/4155017": 1796941993.4676657,
-  "news:https://www.bloomberght.com/abd-siber-komutanligi-nin-iki-agina-siber-saldiri-iddiasi-3797376": 1796941993.4676657,
-  "news:https://news.google.com/rss/articles/CBMiywFBVV95cUxOQ1BaSWdXSU45dkd2YUJETzhaVzc3V1FodjFaeEVORnhfN05RZGRMeUx4S05zVlB0ZU9YVUlON3o4UHZRUXJwa001YlROOWVWNDhPLUJmMFBDR3NPa0FLdFA5UnFTQVJNTTNvRDZmVU4yVTlIRmZ": 1796941993.4676657,
-  "news:https://news.google.com/rss/articles/CBMidkFVX3lxTFAyaFZ0VDh5eG12OGF3V196c0NqMzc3RlZiVUhmd3BmLVA2dE5Mb1FWT283QTBDTVh3MTBYM09Jbzd5UU5nb0NuR2lUUlBlYmxRWXBBLUdxUHY2aG05NWVuUjF4OFRvOE4zUU5FS01QdjdGeGwtYVE": 1796941993.4676657,
   "news:https://www.aa.com.tr/tr/dunya/singapurda-havalimani-sirketine-yonelik-siber-saldirinin-ardindan-guvenligin-guclendirilmesi-talimati/4155580": 1796990731.385046,
   "news:https://cointelegraph.com/news/ledger-bitcoin-taproot-flaw-patched-november?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796990731.385046,
   "news:https://www.theblock.co/news/business/2026-12-10-nestle-confirms-data-breach-hackers-demand-80-million-bitcoin-monero-454288": 1796990731.385046,
@@ -99,7 +94,11 @@
   "news:https://www.bloomberght.com/guney-kore-de-iki-bankaya-siber-saldiri-iddiasi-3798136": 1797532015.1548867,
   "news:https://cointelegraph.com/news/bitcoin-reclaims-45k-tech-stocks-rally-ecb-raises-rates?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797532015.1548867,
   "news:https://cryptoslate.com/drifts-comeback-fails-as-victims-of-its-285-million-hack-face-one-cent-on-the-dollar/": 1797532015.1548867,
-  "news:https://cointelegraph.com/news/crypto-theft-hits-record-10b-2026-ai-security-threats-chainalysis?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797532015.1548867
+  "news:https://cointelegraph.com/news/crypto-theft-hits-record-10b-2026-ai-security-threats-chainalysis?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797532015.1548867,
+  "news:https://decrypt.co/385319/brazil-mercado-bitcoin-reopens-crypto-withdrawals-six-weeks-after-hack": 1797547839.0856977,
+  "news:https://cryptoslate.com/crypto-firms-take-nearly-five-hours-to-disclose-major-hacks-in-a-record-9-6-billion-year-for-theft/": 1797547839.0856977,
+  "news:https://cointelegraph.com/magazine/north-korean-hackers-record-8b-haul-ai-ipos-could-hit-crypto-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797547839.0856977,
+  "news:https://news.google.com/rss/articles/CBMia0FVX3lxTE1LUFoyYjIwUXdPWk45bmFMOVN6RzRrVG9vbE5UNkZNZXViWFJ6bUg5UmJsSzdTZll3UXNLNGRaMk5SeEo4bU5PMzRfRmM5LXNORFhiOG9iT19hMlVaa0lzeWZMT29LM2txMng4?oc=5": 1797547839.0856977
  },
  "x": {
   "intocryptoverse": {
@@ -116,19 +115,19 @@
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797512151.4538448
+   "errAt": 1797547839.0856977
   },
   "efebulduk": {
    "ok": 1797486507.040805,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1797512151.4538448
+   "errAt": 1797547839.0856977
   },
   "Efloud": {
    "ok": 1797486507.040805,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797532015.1548867
+   "errAt": 1797547839.0856977
   },
   "benjamincowen": {
    "ok": 1797486507.040805,
@@ -140,20 +139,17 @@
    "ok": 1797486507.040805,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797532015.1548867
+   "errAt": 1797547839.0856977
   }
  },
- "lastRun": "2026-12-17T18:28:30+00:00",
+ "lastRun": "2026-12-17T22:52:14+00:00",
  "lastSent": [
-  "BTC 24 saatte +8.2%",
-  "ETH 24 saatte +12.4%",
-  "Büyük opsiyon: BTC-25JUN27-30000-P",
-  "Büyük opsiyon: BTC-29JAN27-36000-P",
-  "Haber · Hack, Jeopolitik",
-  "Haber · BTC, ETF, Merkez Bankası",
-  "Haber · Hack, Döviz",
+  "Efe Bulduk: ANTHROPIC SHORT 1x açtı",
+  "Haber · BTC, ETH, Hack",
+  "Haber · BTC, Hack",
   "Haber · Hack",
-  "2 saatlik haber raporu: 56 haber, ton karışık"
+  "Haber · HYPE, ETF",
+  "2 saatlik haber raporu: 48 haber, ton karışık"
  ],
- "xrr": 2
+ "xrr": 0
 }

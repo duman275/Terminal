@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797444027.8902743,
-    42648.0
+    1797486507.040805,
+    44962.0
    ]
   ],
   "ETH": [
    [
-    1797444027.8902743,
-    1314.4
+    1797486507.040805,
+    1401.8
    ]
   ],
   "SOL": [
    [
-    1797444027.8902743,
-    53.095
+    1797486507.040805,
+    55.5657
    ]
   ],
   "HYPE": [
    [
-    1797444027.8902743,
-    62.258
+    1797486507.040805,
+    65.512
    ]
   ]
  },
@@ -32,10 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://www.aa.com.tr/tr/dunya/avustralyanin-en-buyuk-bankalarindan-birinin-cevrim-ici-hizmetleri-siber-saldiri-nedeniyle-kesintiye-ugradi/4153552": 1796881430.299811,
-  "news:https://decrypt.co/384900/cloudflare-stock-slides-bitcoin-quantum-fud": 1796881430.299811,
-  "news:https://decrypt.co/384794/anthropic-openai-found-flaw-in-weaker-version-of-elliptic-curve-cryptography-report": 1796881430.299811,
-  "news:https://tr.beincrypto.com/zcash-etf-girisleri-piyasa-degeri-payi/": 1796881430.299811,
   "news:https://www.bloomberght.com/ingiltere-de-isci-partisi-ne-siber-saldiri-3797350": 1796941993.4676657,
   "news:https://www.aa.com.tr/tr/dunya/abd-siber-komutanliginin-iki-aginin-siber-saldiriya-ugradigi-one-suruldu/4155017": 1796941993.4676657,
   "news:https://www.bloomberght.com/abd-siber-komutanligi-nin-iki-agina-siber-saldiri-iddiasi-3797376": 1796941993.4676657,
@@ -86,7 +82,11 @@
   "news:https://tr.beincrypto.com/certik-2027-icin-daha-genis-guvenlik-onlemleri-cagrisi/": 1797444027.8902743,
   "news:https://www.cnbc.com/2026/12/16/nvidia-chips-stolen-tractor-trailers.html": 1797444027.8902743,
   "news:https://www.theblock.co/news/ecosystems/2026-12-16-initia-hit-with-3-5-million-exploit-third-attack-in-less-two-months-455821": 1797444027.8902743,
-  "news:https://www.bbc.co.uk/news/articles/c8vg2xz9lwz0o?at_medium=RSS&at_campaign=rss": 1797444027.8902743
+  "news:https://www.bbc.co.uk/news/articles/c8vg2xz9lwz0o?at_medium=RSS&at_campaign=rss": 1797444027.8902743,
+  "opt:490980703": 1797486507.040805,
+  "news:https://cointelegraph.com/news/drift-frozen-crypto-assets-recovery-efforts-velocity?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797486507.040805,
+  "news:https://bitcoinmagazine.com/news/justice-department-emergency-alert-system": 1797486507.040805,
+  "news:https://bitcoinmagazine.com/videos/why-bitcoin-is-the-cybersecurity-highground": 1797486507.040805
  },
  "x": {
   "intocryptoverse": {
@@ -106,37 +106,34 @@
    "errAt": 1797444027.8902743
   },
   "efebulduk": {
-   "ok": 1796610716.6828785,
-   "n": 95,
-   "err": "HTTPError",
-   "errAt": 1797404602.0901873
+   "ok": 1797486507.040805,
+   "n": 95
   },
   "Efloud": {
-   "ok": 1796610716.6828785,
-   "n": 100,
-   "err": "HTTPError",
-   "errAt": 1797404602.0901873
+   "ok": 1797486507.040805,
+   "n": 100
   },
   "benjamincowen": {
-   "ok": 1796881430.299811,
-   "n": 100,
-   "err": "HTTPError",
-   "errAt": 1797444027.8902743
+   "ok": 1797486507.040805,
+   "n": 100
   },
   "metricxyz": {
-   "ok": 1796881430.299811,
-   "n": 20,
-   "err": "HTTPError",
-   "errAt": 1797444027.8902743
+   "ok": 1797486507.040805,
+   "n": 20
   }
  },
- "lastRun": "2026-12-16T18:02:12+00:00",
+ "lastRun": "2026-12-17T05:50:07+00:00",
  "lastSent": [
   "Haber · Hack, Döviz",
-  "Haber · Hack, Siyaset",
-  "Haber · Hack",
-  "Haber · Hack",
-  "2 saatlik haber raporu: 55 haber, ton karışık"
+  "Haber · BTC, Hack",
+  "Haber · BTC, Hack",
+  "2 saatlik haber raporu: 33 haber, ton karışık",
+  "@benjamincowen yeni paylaşım",
+  "@benjamincowen yeni paylaşım",
+  "@metricxyz yeni paylaşım",
+  "@metricxyz yeni paylaşım",
+  "@metricxyz yeni paylaşım",
+  "@metricxyz yeni paylaşım"
  ],
- "xrr": 3
+ "xrr": 1
 }

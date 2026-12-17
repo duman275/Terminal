@@ -1,6 +1,132 @@
 {
- "asOf": 1797469330,
+ "asOf": 1797493471,
  "items": [
+  {
+   "t": 1797491500,
+   "topic": "dunya",
+   "title": "\"Made in EU\" görüşmesi için gözler Brüksel'de. Türkiye neden tepki gösteriyor?",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-made-in-eu-gorusmesi-icin-gozler-brukselde-turkiye-neden-tepki-gosteriyor-1755928"
+  },
+  {
+   "t": 1797491400,
+   "topic": "dunya",
+   "title": "ABD'de ulusal parkların halka açık alanlarında silah taşınabilecek",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abdde-ulusal-parklarin-halka-acik-alanlarinda-silah-tasinabilecek-966891.html"
+  },
+  {
+   "t": 1797491016,
+   "topic": "spor",
+   "title": "Beşiktaş Fuzul, Basketbol Avrupa Ligi'nde yarın Kızılyıldız'a konuk olacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/besiktas-fuzul-basketbol-avrupa-liginde-yarin-kizilyildiza-konuk-olacak/4162188"
+  },
+  {
+   "t": 1797490680,
+   "topic": "dunya",
+   "title": "Brent petrolün varili 88,13 dolardan işlem görüyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/brent-petrolun-varili-8813-dolardan-islem-goruyor-966889.html"
+  },
+  {
+   "t": 1797490332,
+   "topic": "spor",
+   "title": "Süper Lig'de 16. haftanın perdesi yarın açılacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/super-ligde-16-haftanin-perdesi-yarin-acilacak/4162179"
+  },
+  {
+   "t": 1797490111,
+   "topic": "dunya",
+   "title": "ABD eyaletlerinden yapay zeka devlerine toplu dava. \"Olağanüstü tehlike\" uyarısı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abd-eyaletlerinden-yapay-zeka-devlerine-toplu-dava-olaganustu-tehlike-uyarisi-1755923"
+  },
+  {
+   "t": 1797489974,
+   "topic": "spor",
+   "title": "Anadolu Efes, Basketbol Avrupa Ligi'nde yarın Armani Olimpia Milan'ı ağırlayacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/anadolu-efes-basketbol-avrupa-liginde-yarin-armani-olimpia-milani-agirlayacak/4162171"
+  },
+  {
+   "t": 1797488397,
+   "topic": "spor",
+   "title": "Fenerbahçe, Süper Lig'de yarın Kasımpaşa'ya konuk olacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-super-ligde-yarin-kasimpasaya-konuk-olacak/4162147"
+  },
+  {
+   "t": 1797487980,
+   "topic": "dunya",
+   "title": "DSÖ, Gazze'de akaryakıt sıkıntısının sağlık tesislerini elektriksiz bıraktığını açıkladı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/dso-gazzede-akaryakit-sikintisinin-saglik-tesislerini-elektriksiz-biraktigini-acikladi-966881.html"
+  },
+  {
+   "t": 1797486420,
+   "topic": "dunya",
+   "title": "UKMTO: Hürmüz Boğazı'nda bir tanker kaynağı belirsiz mühimmatla vuruldu",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/ukmto-hurmuz-bogazinda-bir-tanker-kaynagi-belirsiz-muhimmatla-vuruldu-966880.html"
+  },
+  {
+   "t": 1797482880,
+   "topic": "teknoloji",
+   "title": "Küçük bir mavi nokta: Hubble başka bir galakside bir yıldızın patlama anını görüntüledi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/bilim-teknoloji/kucuk-bir-mavi-nokta-hubble-baska-bir-galakside-bir-yildizin-patlama-anini-goruntuledi-966877.html"
+  },
+  {
+   "t": 1797482340,
+   "topic": "teknoloji",
+   "title": "NASA'nın Roman Uzay Teleskobu 3 milyar yıldır süren kozmik çarpışmayı görüntüledi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/bilim-teknoloji/nasanin-roman-uzay-teleskobu-3-milyar-yildir-suren-kozmik-carpismayi-goruntuledi-966876.html"
+  },
+  {
+   "t": 1797481980,
+   "topic": "dunya",
+   "title": "Bilim insanları aşırı sıcakta cildi 12 santigrat dereceye kadar soğutan bir kumaş geliştirdi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/bilim-insanlari-asiri-sicakta-cildi-12-santigrat-dereceye-kadar-sogutan-bir-kumas-gelistirdi-966875.html"
+  },
+  {
+   "t": 1797481800,
+   "topic": "dunya",
+   "title": "Bilim insanları yaşlanan kemikleri yeniden gençleştirmenin bir yolunu bulmuş olabilir",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/bilim-insanlari-yaslanan-kemikleri-yeniden-genclestirmenin-bir-yolunu-bulmus-olabilir-966874.html"
+  },
+  {
+   "t": 1797481560,
+   "topic": "dunya",
+   "title": "Bir uzaylı Dünya'yı nasıl görür? NASA inceledi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/bir-uzayli-dunyayi-nasil-gorur-nasa-inceledi-966873.html"
+  },
+  {
+   "t": 1797481140,
+   "topic": "dunya",
+   "title": "Araştırmacılara göre yapay zeka ajanları ev adresinden gizli ilişkilere kadar her şeyi ortaya çıkarabiliyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/arastirmacilara-gore-yapay-zeka-ajanlari-ev-adresinden-gizli-iliskilere-kadar-her-seyi-ortaya-cikarabiliyor-966872.html"
+  },
+  {
+   "t": 1797480960,
+   "topic": "dunya",
+   "title": "Trump'ın adını değiştirmeye çalıştığı Lake Ontario, Kanada'da 2026'nın kelimesi seçildi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/trumpin-adini-degistirmeye-calistigi-lake-ontario-kanadada-2026nin-kelimesi-secildi-966871.html"
+  },
+  {
+   "t": 1797480720,
+   "topic": "dunya",
+   "title": "Kanada'da kan donduran bulgu: Ormanda 2 binden fazla mezar olabileceği açıklandı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/kanadada-kan-donduran-bulgu-ormanda-2-binden-fazla-mezar-olabilecegi-aciklandi-966870.html"
+  },
   {
    "t": 1797465199,
    "topic": "dunya",
@@ -322,13 +448,6 @@
    "title": "Herkes bu videoyu konuşuyor. GPT-6.3 Astra, parmak hareketlerinden şifreyi tespit edebilir mi?",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/teknoloji/herkes-bu-videoyu-konusuyor-gpt-63-astra-parmak-hareketlerinden-sifreyi-tespit-edebilir-mi-1755777"
-  },
-  {
-   "t": 1797402660,
-   "topic": "spor",
-   "title": "Trabzonspor, Konferans Ligi'nde Kızılyıldız deplasmanında",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/spor/trabzonspor-konferans-liginde-kizilyildiz-deplasmaninda-966730.html"
   }
  ]
 }

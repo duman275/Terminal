@@ -1,6 +1,62 @@
 {
- "asOf": 1797454844,
+ "asOf": 1797469330,
  "items": [
+  {
+   "t": 1797465199,
+   "topic": "dunya",
+   "title": "Zelenski, Putin'in Moskova davetini reddetti",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/zelenski-putinin-moskova-davetini-reddetti-1755882"
+  },
+  {
+   "t": 1797460620,
+   "topic": "dunya",
+   "title": "BM Genel Kurulu, Filistin'in kendi kaderini tayin etme hakkını kabul etti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/bm-genel-kurulu-filistinin-kendi-kaderini-tayin-etme-hakkini-kabul-etti-966850.html"
+  },
+  {
+   "t": 1797458499,
+   "topic": "teknoloji",
+   "title": "Siber güvenlikte yapay zeka yarışı. Google, Gemini Titanium'u tanıttı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/teknoloji/siber-guvenlikte-yapay-zeka-yarisi-google-gemini-titaniumu-tanitti-1755880"
+  },
+  {
+   "t": 1797457620,
+   "topic": "dunya",
+   "title": "İsrail'de yeni hükümetten işgal altındaki Batı Şeria'da 3 bin 104 yasa dışı konut inşasına onay",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/israilde-yeni-hukumetten-isgal-altindaki-bati-seriada-3-bin-104-yasa-disi-konut-insasina-onay-966848.html"
+  },
+  {
+   "t": 1797457500,
+   "topic": "dunya",
+   "title": "Katil İsrail ordusu Cenin Mülteci Kampı arazilerinin 93 dönümüne el koydu",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/katil-israil-ordusu-cenin-multeci-kampi-arazilerinin-93-donumune-el-koydu-966847.html"
+  },
+  {
+   "t": 1797456903,
+   "topic": "spor",
+   "title": "Vincenzo Italiano'dan taraftarlara çağrı: Siz bizim için çok önemlisiniz",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/vincenzo-italianodan-taraftarlara-cagri-siz-bizim-icin-cok-onemlisiniz/4162041"
+  },
+  {
+   "t": 1797456136,
+   "topic": "dunya",
+   "title": "Tom Barrack'ın görev süresi uzatıldı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/tom-barrackin-gorev-suresi-uzatildi-1755877"
+  },
+  {
+   "t": 1797455902,
+   "topic": "dunya",
+   "title": "Irak'ta İran destekli milislere karşı adım. Başbakan Zeydi orduya talimat verdi",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/irakta-iran-destekli-milislere-karsi-adim-basbakan-zeydi-orduya-talimat-verdi-1755875"
+  },
   {
    "t": 1797454380,
    "topic": "dunya",
@@ -191,6 +247,13 @@
    "url": "https://www.aa.com.tr/tr/spor/fenerbahce-tarfin-almanyanin-munih-kentinde-yarin-maccabi-tel-avivi-agirlayacak/4161011"
   },
   {
+   "t": 1797412579,
+   "topic": "spor",
+   "title": "Fenerbahçe Tarfin, Almanya'nın Münih kentinde Maccabi Tel Aviv'i ağırlayacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-tarfin-almanyanin-munih-kentinde-maccabi-tel-avivi-agirlayacak/4161011"
+  },
+  {
    "t": 1797412400,
    "topic": "dunya",
    "title": "Yeni sistem devreye alınıyor. BBC nasıl finanse edilecek?",
@@ -210,6 +273,13 @@
    "title": "Fenerbahçe Medicana, CEV Şampiyonlar Ligi'nde yarın Numia Vero Volley'e konuk olacak",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/fenerbahce-medicana-cev-sampiyonlar-liginde-yarin-numia-vero-volleye-konuk-olacak/4160971"
+  },
+  {
+   "t": 1797410940,
+   "topic": "spor",
+   "title": "Fenerbahçe Medicana, CEV Şampiyonlar Ligi'nde Numia Vero Volley'e konuk olacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-medicana-cev-sampiyonlar-liginde-numia-vero-volleye-konuk-olacak/4160971"
   },
   {
    "t": 1797409985,

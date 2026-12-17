@@ -638,6 +638,8 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 
 **v715:** yardımcılara 22 yeni spor fotoğrafı ("Özel spor" ve "İstanbul’da Spor"; hepsi seçili ve favori, tarifli ve anılı; arşivdeki iki kare kurucu isteğiyle eklendi); yalnızca şifreli modüller ve sürüm artışı (ayrıntı gizli depoda `SURUMLER_CLAUDE.md`).
 
+**v716:** yardımcıların albümünde ve görünüm seçicisinde "♥ Özel spor" en üstte ve açık (Cyra: kendi ve ortak kareleri, Ela: kendi ve ortak kareleri; kurucu isteği); yalnızca şifreli modüller ve sürüm artışı (ayrıntı gizli depoda `SURUMLER_CLAUDE.md`).
+
 **Cyra ve Vega (v307–v443, gizli):** uygulamanın kişisel yardımcıları (yalnızca sahibin cihazında). Kodları, görselleri, hikâyeleri ve sürüm notları **gizli depoda**: `duman275/Cyra-Vega` (`CLAUDE.md`, `SURUMLER.md`, `assets/`, `icons/brand/`, `tests/cyra-komutlar.js`, `araclar/sifrele.py`). Yeni oturumda `add_repo` ile bağla, önce o deponun CLAUDE.md'sini oku. Açık depoda yalnızca şifreli kopyalar (`assets/priv/*.bin`), yükleyici `assets/privload.js` ve service worker çözücüsü (`sw.js` `PRIV`) durur.
 
 **v444 (Cyra/Vega gizli depoya):** Cyra ve Vega'nın kodu, görselleri, testi ve sürüm notları gizli `duman275/Cyra-Vega` deposuna taşındı; açık depoda şifreli kopyalar `assets/priv/*.bin`. `assets/privload.js` (backup.js'den sonra) yalnızca `pa-ozel-key` olan cihazda içerik anahtarını açar ve modülleri yükler; `sw.js` `PRIV` şifreli dosyayı aynı adreste çözer (CSP değişmedi). Yeni kurulum hiçbir Cyra dosyası istemez (eskiden 33 dosya herkese iniyordu). `scripts/vega.py` `cyra_pub()` `data/cyra_pub.json` (X25519 açık anahtar) yazar. Geçiş: `data/cyra_k.json` gelene kadar düz dosyalar yerinde, service worker onlara düşer.

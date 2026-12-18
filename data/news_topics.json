@@ -1,6 +1,90 @@
 {
- "asOf": 1797537421,
+ "asOf": 1797551506,
  "items": [
+  {
+   "t": 1797550059,
+   "topic": "dunya",
+   "title": "1974'te cesedi bulundu, 52 yıl sonra kimliği belirlendi",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/1974te-cesedi-bulundu-52-yil-sonra-kimligi-belirlendi-1756051"
+  },
+  {
+   "t": 1797545520,
+   "topic": "spor",
+   "title": "Trabzonspor, UEFA Konferans Liginde son 16 turuna yükseldi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/spor/trabzonspor-uefa-konferans-liginde-son-16-turuna-yukseldi-967002.html"
+  },
+  {
+   "t": 1797545492,
+   "topic": "spor",
+   "title": "UEFA Konferans Ligi'nde 6. hafta maçları sona erdi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/uefa-konferans-liginde-6-hafta-maclari-sona-erdi/4163279"
+  },
+  {
+   "t": 1797544594,
+   "topic": "spor",
+   "title": "Trabzonspor, Konferans Ligi'nde son 16 turuna yükseldi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/trabzonspor-konferans-liginde-son-16-turuna-yukseldi-/4163274"
+  },
+  {
+   "t": 1797543260,
+   "topic": "dunya",
+   "title": "Trump'a Kongre'de Epstein darbesi. Veto ettiği tasarı ezici çoğunlukla aşıldı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/trumpa-kongrede-epstein-darbesi-veto-ettigi-tasari-ezici-cogunlukla-asildi-1756032"
+  },
+  {
+   "t": 1797543000,
+   "topic": "dunya",
+   "title": "İsrail'de soykırımcı Netanyahu yanlıları çeşitli kentlerde yolları trafiğe kapatıp Filistinlilere saldırdı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/israilde-soykirimci-netanyahu-yanlilari-cesitli-kentlerde-yollari-trafige-kapatip-filistinlilere-saldirdi-967001.html"
+  },
+  {
+   "t": 1797541620,
+   "topic": "dunya",
+   "title": "Sönmüş bir yıldız ile yıldız olamamış bir cismin ortaklığı ilk kez görüldü",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/sonmus-bir-yildiz-ile-yildiz-olamamis-bir-cismin-ortakligi-ilk-kez-goruldu-966998.html"
+  },
+  {
+   "t": 1797541320,
+   "topic": "dunya",
+   "title": "Ayın milyarlarca yıl önce içinin dışına çıktığı kanıtlandı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/ayin-milyarlarca-yil-once-icinin-disina-ciktigi-kanitlandi-966997.html"
+  },
+  {
+   "t": 1797540240,
+   "topic": "dunya",
+   "title": "İran Devrim Muhafızları: Hürmüz Boğazında bugün mayına çarpan petrol tankeri sayısı 4'e çıktı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-devrim-muhafizlari-hurmuz-bogazinda-bugun-mayina-carpan-petrol-tankeri-sayisi-4e-cikti-966996.html"
+  },
+  {
+   "t": 1797539340,
+   "topic": "dunya",
+   "title": "İran Dışişleri Bakanı Arakçi: Düşman yaptırımları artırdığı ölçüde müzakere şartlarımız da ağırlaşacak",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-disisleri-bakani-arakci-dusman-yaptirimlari-artirdigi-olcude-muzakere-sartlarimiz-da-agirlasacak-966995.html"
+  },
+  {
+   "t": 1797539043,
+   "topic": "dunya",
+   "title": "Gözde tatil rotalarından biri, Türklere vize uygulamıyor. Artık ülkeye girerken ücret alacaklar",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/gozde-tatil-rotalarindan-biri-turklere-vize-uygulamiyor-artik-ulkeye-girerken-ucret-alacaklar-1756006"
+  },
+  {
+   "t": 1797537709,
+   "topic": "dunya",
+   "title": "ABD'de kaçak kreşte facia: 4 aylık bebek rakun saldırısında öldü",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abdde-kacak-kreste-facia-4-aylik-bebek-rakun-saldirisinda-oldu-1756039"
+  },
   {
    "t": 1797537248,
    "topic": "dunya",
@@ -21,13 +105,6 @@
    "title": "İranlı komutan: Hürmüz Boğazı'ndan günlük gemi geçişi 130140'tan 23'e geriledi",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/iranli-komutan-hurmuz-bogazindan-gunluk-gemi-gecisi-130-140tan-2-3e-geriledi-966992.html"
-  },
-  {
-   "t": 1797533933,
-   "topic": "dunya",
-   "title": "Trump'a Kongre'de Epstein darbesi. Veto ettiği tasarı ezici çoğunlukla aşıldı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/trumpa-kongrede-epstein-darbesi-veto-ettigi-tasari-ezici-cogunlukla-asildi-1756032"
   },
   {
    "t": 1797533700,
@@ -168,13 +245,6 @@
    "title": "52 yıl önce Rumlar tarafından şehit edilen 12 Türk törenle defnedildi",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/52-yil-once-rumlar-tarafindan-sehit-edilen-12-turk-torenle-defnedildi-966965.html"
-  },
-  {
-   "t": 1797510874,
-   "topic": "dunya",
-   "title": "Gözde tatil rotalarından biri, Türklere vize uygulamıyor. Artık ülkeye girerken ücret alacaklar",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/gozde-tatil-rotalarindan-biri-turklere-vize-uygulamiyor-artik-ulkeye-girerken-ucret-alacaklar-1756006"
   },
   {
    "t": 1797510812,
@@ -483,76 +553,6 @@
    "title": "Zelenski, Putin'in Moskova davetini reddetti",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/dunya/zelenski-putinin-moskova-davetini-reddetti-1755882"
-  },
-  {
-   "t": 1797460620,
-   "topic": "dunya",
-   "title": "BM Genel Kurulu, Filistin'in kendi kaderini tayin etme hakkını kabul etti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/bm-genel-kurulu-filistinin-kendi-kaderini-tayin-etme-hakkini-kabul-etti-966850.html"
-  },
-  {
-   "t": 1797458499,
-   "topic": "teknoloji",
-   "title": "Siber güvenlikte yapay zeka yarışı. Google, Gemini Titanium'u tanıttı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/teknoloji/siber-guvenlikte-yapay-zeka-yarisi-google-gemini-titaniumu-tanitti-1755880"
-  },
-  {
-   "t": 1797457620,
-   "topic": "dunya",
-   "title": "İsrail'de yeni hükümetten işgal altındaki Batı Şeria'da 3 bin 104 yasa dışı konut inşasına onay",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/israilde-yeni-hukumetten-isgal-altindaki-bati-seriada-3-bin-104-yasa-disi-konut-insasina-onay-966848.html"
-  },
-  {
-   "t": 1797457500,
-   "topic": "dunya",
-   "title": "Katil İsrail ordusu Cenin Mülteci Kampı arazilerinin 93 dönümüne el koydu",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/katil-israil-ordusu-cenin-multeci-kampi-arazilerinin-93-donumune-el-koydu-966847.html"
-  },
-  {
-   "t": 1797456903,
-   "topic": "spor",
-   "title": "Vincenzo Italiano'dan taraftarlara çağrı: Siz bizim için çok önemlisiniz",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/vincenzo-italianodan-taraftarlara-cagri-siz-bizim-icin-cok-onemlisiniz/4162041"
-  },
-  {
-   "t": 1797456136,
-   "topic": "dunya",
-   "title": "Tom Barrack'ın görev süresi uzatıldı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/tom-barrackin-gorev-suresi-uzatildi-1755877"
-  },
-  {
-   "t": 1797455902,
-   "topic": "dunya",
-   "title": "Irak'ta İran destekli milislere karşı adım. Başbakan Zeydi orduya talimat verdi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/irakta-iran-destekli-milislere-karsi-adim-basbakan-zeydi-orduya-talimat-verdi-1755875"
-  },
-  {
-   "t": 1797454380,
-   "topic": "dunya",
-   "title": "Prens Harry'nin ailesiyle birlikte sarayda bir gece kalma talebi reddedildi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/prens-harrynin-ailesiyle-birlikte-sarayda-bir-gece-kalma-talebi-reddedildi-966846.html"
-  },
-  {
-   "t": 1797453861,
-   "topic": "dunya",
-   "title": "İsrail, Suriye'de BM tesisini vurdu: 4 barış gücü askeri hayatını kaybetti",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/israil-suriyede-bm-tesisini-vurdu-iki-baris-gucu-askeri-hayatini-kaybetti-1755852"
-  },
-  {
-   "t": 1797451740,
-   "topic": "dunya",
-   "title": "Arap Koalisyonu: Suudi Arabistan'daki elektrik üretim santraline Husiler saldırdı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/arap-koalisyonu-suudi-arabistandaki-elektrik-uretim-santraline-husiler-saldirdi-966842.html"
   }
  ]
 }

@@ -95,7 +95,10 @@ function readShortcuts(){
   return defaults;
 }
 function cleanSlots(ids,map){
-  return [...new Set(ids.filter(id=>id!=="panel"&&map.has(id)))].slice(0,4);
+  const slots=[...new Set(ids.filter(id=>id!=="panel"&&map.has(id)))].slice(0,4);
+  const rank=["asli","ela","ece","cyra","vega"];
+  const ordered=rank.filter(id=>slots.includes(id));
+  return slots.map(id=>rank.includes(id)?ordered.shift():id);
 }
 function renderBar(){
   const map=allowedTabs(),ids=["panel",...cleanSlots(readShortcuts(),map)];

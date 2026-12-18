@@ -382,7 +382,7 @@ $("#reset").onclick = e => { const b = e.target; if (!b.dataset.confirm) { b.dat
   const fresh = PA.defaultState(); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, fresh); save(); applyTheme(); b.textContent = "Sıfırla"; delete b.dataset.confirm; render(); };
 
 /* ---- Önbelleği temizle: yalnızca yeniden indirilebilen veriler (kişisel veri, ayar, bot, işlem anahtarı kalır) ---- */
-const JUNK = /^(pa-coinimg|pa-tr$|pa-logo-miss|pa-i18n|pa-mt-hist|pa-rialto-lb|pa-gn-bg|portfoy-asistani-live$)/;
+const JUNK = /^(pa-cyrx-cache$|pa-coinimg|pa-tr$|pa-logo-miss|pa-i18n|pa-mt-hist|pa-rialto-lb|pa-gn-bg|portfoy-asistani-live$)/;
 const junkKeys = () => { try { return Object.keys(localStorage).filter(k => JUNK.test(k) || (k === "portfoy-asistani-v1" && localStorage.getItem("portfoy-asistani-v2"))); } catch { return []; } };
 async function cacheInfo() { const el = $("#clrInfo"); if (!el) return; let b = 0; for (const k of junkKeys()) b += (k.length + (localStorage.getItem(k) || "").length) * 2;
   let sw = 0; try { const e = await navigator.storage?.estimate?.(); sw = e?.usageDetails?.caches || 0; } catch { }

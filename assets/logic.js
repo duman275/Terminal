@@ -39,11 +39,14 @@ async function rpcBatch(ch, calls) { const out = new Array(calls.length).fill(nu
 const hexToNum = (h, dec) => { try { return Number(BigInt(h && h !== "0x" ? h : "0x0")) / 10 ** dec; } catch { return 0; } };
 /* Metric havuzlarındaki tokenlar (adres, sembol, ondalık, fiyat): zincir başına 30 dk önbellek */
 const MT = {};
-async function metricTokens(cid) { if (MT[cid] && Date.now() - MT[cid].at < 30 * 60e3) return MT[cid].m; const m = {};
+function metricTokens(cid) { const c = MT[cid]; if (c && Date.now() - c.at < 30 * 60e3) return c.p;   /* aynı anda taranan cüzdanlar tek isteği paylaşır */
+  const p = metricTokens0(cid); MT[cid] = { at: Date.now(), p }; return p; }
+async function metricTokens0(cid) { const m = {};
   try { let off = 0; for (let n = 0; n < 4 && off != null; n++) { const d = await getJSON(`https://api.metric.xyz/public/v1/evm/metadata?chainIds=${cid}&include24h=false&sortBy=tvl&count=500&offset=${off}`);
       for (const p of d.data || []) for (const k of [0, 1]) { const a = (p["token" + k] || "").toLowerCase(); if (!a || m[a]) continue; m[a] = { sym: p[`token${k}Symbol`], dec: +p[`token${k}Decimals`] || 18, px: +p[`token${k}FiatPrice`] || null, img: p[`token${k}LogoUrl`] }; }
       off = d.nextOffset ?? null; } } catch { }
-  MT[cid] = { at: Date.now(), m }; return m; }
+  if (!Object.keys(m).length) setTimeout(() => { if (MT[cid]?.at < Date.now() - 60e3) delete MT[cid]; }, 120e3);   /* boş geldiyse 2 dk sonra yeniden denenebilir */
+  return m; }
 const STB = new Set(["USDC", "USDT", "USDG", "USD1", "USDE", "DAI", "FDUSD", "PYUSD", "USDS", "USDT0"]);
 
 PA.metricTokens = metricTokens;

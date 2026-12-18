@@ -3,7 +3,7 @@
 (() => {
 const { $, $$, S, M } = PA; const V = PA.views;
 const save = PA.save; const today = () => new Date().toLocaleDateString("tr-TR");
-const TABS = ["panel", "cyra", "ela", "vega", "canli", "kars", "sektor", "altin", "portfoy", "cuzdan", "bot", "haber", "wc", "hype", "var", "lighter", "metric", "spx", "zincir", "gn", "borsa", "likid", "transfer", "opsiyon", "perp", "airdrop", "hisse", "duygu", "ajan", "oneri", "ayar"];
+const TABS = ["panel", "asli", "ela", "cyra", "vega", "canli", "kars", "sektor", "altin", "portfoy", "cuzdan", "bot", "haber", "wc", "hype", "var", "lighter", "metric", "spx", "zincir", "gn", "borsa", "likid", "transfer", "opsiyon", "perp", "airdrop", "hisse", "duygu", "ajan", "oneri", "ayar"];
 let tab = "panel";
 
 /* Kullanıcı bir kutuya yazarken sayfayı yeniden çizme (yoksa dokunduğu kutu silinir ve klavye boşa yazar);
@@ -64,7 +64,7 @@ function refreshSections(id){
   const root=document.getElementById("t-"+id);
   if(!root)return;
   for(const b of root.querySelectorAll("[data-section-link]"))b.hidden=!!PA.tabHidden?.(b.dataset.sectionLink);
-  if(["cyra","ela","vega","ayar"].includes(id))return;
+  if(["cyra","ela","asli","vega","ayar"].includes(id))return;
   relLinks(id,root);
   let guide=root.querySelector(":scope > .sectionGuide");
   if(guide?.contains(document.activeElement))return;

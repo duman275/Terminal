@@ -1,6 +1,202 @@
 {
- "asOf": 1797573140,
+ "asOf": 1797599951,
  "items": [
+  {
+   "t": 1797599700,
+   "topic": "dunya",
+   "title": "Rusya'nın Şikotan Adası'nın doğusunda 7,2 büyüklüğünde deprem",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/rusyanin-sikotan-adasinin-dogusunda-72-buyuklugunde-deprem-967097.html"
+  },
+  {
+   "t": 1797599580,
+   "topic": "dunya",
+   "title": "Terörist İsrail, Batı Şeria'da yasa dışı yerleşimlere karşı düzenlenen gösteriye müdahale etti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/terorist-israil-bati-seriada-yasa-disi-yerlesimlere-karsi-duzenlenen-gosteriye-mudahale-etti-967096.html"
+  },
+  {
+   "t": 1797598042,
+   "topic": "dunya",
+   "title": "SON DAKİKA: Avrupa Birliği'nde \"Made in EU\" görüşmeleri askıya alındı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abde-made-in-eu-gorusmeleri-askiya-alindi-1756164"
+  },
+  {
+   "t": 1797596100,
+   "topic": "dunya",
+   "title": "Anthropic CEO'su, yapay zekaya ilişkin kararların özel şirketlere bırakılmaması gerektiğini belirtti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/anthropic-ceosu-yapay-zekaya-iliskin-kararlarin-ozel-sirketlere-birakilmamasi-gerektigini-belirtti-967084.html"
+  },
+  {
+   "t": 1797595650,
+   "topic": "dunya",
+   "title": "Çinli turistler akın ediyor. Ziyaretçi sayısı beşe katlandı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/cinli-turistler-akin-ediyor-ziyaretci-sayisi-bese-katlandi-1756157"
+  },
+  {
+   "t": 1797594840,
+   "topic": "dunya",
+   "title": "İran, Basra Körfezi'nde gemiden gemiye petrol aktarımı yapan tankerlerin daha sıkı takip edileceğini açıkladı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-basra-korfezinde-gemiden-gemiye-petrol-aktarimi-yapan-tankerlerin-daha-siki-takip-edilecegini-acikladi-967081.html"
+  },
+  {
+   "t": 1797594120,
+   "topic": "dunya",
+   "title": "Kaya oyuğunda bulunan altın yüzük 17'nci yüzyıldan çıktı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/kaya-oyugunda-bulunan-altin-yuzuk-17nci-yuzyildan-cikti-967078.html"
+  },
+  {
+   "t": 1797592899,
+   "topic": "dunya",
+   "title": "Dünyanın en eski restoranında fırın 300 yıldır sönmedi. \"Şehre bombalar yağarken bile açıktı\"",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/dunyanin-en-eski-restoraninda-firin-300-yildir-sonmedi-sehre-bombalar-yagarken-bile-acikti-1756153"
+  },
+  {
+   "t": 1797592543,
+   "topic": "spor",
+   "title": "Ziraat Türkiye Kupası'nda son 16 turu kuraları 25 Aralık Cuma günü çekilecek",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/ziraat-turkiye-kupasinda-son-16-turu-kuralari-25-aralik-cuma-gunu-cekilecek/4163695"
+  },
+  {
+   "t": 1797592020,
+   "topic": "dunya",
+   "title": "Atinada F35 şoku devam ediyor: Büyük fiyasko yaşadık",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/atinada-f-35-soku-devam-ediyor-buyuk-fiyasko-yasadik-967075.html"
+  },
+  {
+   "t": 1797591155,
+   "topic": "spor",
+   "title": "Türkiye Hızlı ve Yıldırım Satranç Şampiyonası Bursa'da başladı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/turkiye-hizli-ve-yildirim-satranc-sampiyonasi-bursada-basladi/4163665"
+  },
+  {
+   "t": 1797590527,
+   "topic": "dunya",
+   "title": "İngiltere'de yüz yıllık Lordlar Kamarası neden lağvediliyor?",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-ingilterede-yuz-yillik-lordlar-kamarasi-neden-lagvediliyor-1756141"
+  },
+  {
+   "t": 1797586620,
+   "topic": "dunya",
+   "title": "İran'da enerji arzındaki sorunlar elektrik kesintileriyle günlük yaşamı ve işletmeleri olumsuz etkiliyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iranda-enerji-arzindaki-sorunlar-elektrik-kesintileriyle-gunluk-yasami-ve-isletmeleri-olumsuz-etkiliyor-967069.html"
+  },
+  {
+   "t": 1797586320,
+   "topic": "dunya",
+   "title": "Fransa'da Yahudi okullarının öğrencilerini İsrail ordusuna yardıma gönderdiği iddiası soruşturuluyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/fransada-yahudi-okullarinin-ogrencilerini-israil-ordusuna-yardima-gonderdigi-iddiasi-sorusturuluyor-967068.html"
+  },
+  {
+   "t": 1797585139,
+   "topic": "dunya",
+   "title": "300 akademisyenin hedefinde Türk matematikçi Levent Alpöge var. \"Hapse atılsın\"",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/300-akademisyenin-hedefinde-turk-matematikci-levent-alpoge-var-hapse-atilsin-1756131"
+  },
+  {
+   "t": 1797584520,
+   "topic": "dunya",
+   "title": "ABD'de Musk ve SpaceXSI'a bir kişinin kumar bağımlılığı ve intihara sürüklenmesi nedeniyle dava açıldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abdde-musk-ve-spacexsia-bir-kisinin-kumar-bagimliligi-ve-intihara-suruklenmesi-nedeniyle-dava-acildi-967066.html"
+  },
+  {
+   "t": 1797584400,
+   "topic": "dunya",
+   "title": "İran, ABD'nin deniz ablukasına karşı Hürmüz Boğazı'nda ticari gemilere yönelik saldırılarını artırdı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-abdnin-deniz-ablukasina-karsi-hurmuz-bogazinda-ticari-gemilere-yonelik-saldirilarini-artirdi-967065.html"
+  },
+  {
+   "t": 1797582971,
+   "topic": "spor",
+   "title": "Kano federasyonundan \"suyun şakası olmaz\" uyarısı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/kano-federasyonundan-suyun-sakasi-olmaz-uyarisi/4163514"
+  },
+  {
+   "t": 1797582024,
+   "topic": "spor",
+   "title": "Türk satrancının başına dünya çapında bir isim gelecek",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/turk-satrancinin-basina-dunya-capinda-bir-isim-gelecek/4163484"
+  },
+  {
+   "t": 1797581584,
+   "topic": "dunya",
+   "title": "Hindistan'daki maden kazasında 42 işçi hayatını kaybetti, umutlar azalıyor",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-hindistandaki-maden-kazasinda-42-isci-hayatini-kaybetti-umutlar-azaliyor-1756113"
+  },
+  {
+   "t": 1797581161,
+   "topic": "spor",
+   "title": "Galatasaray ile Alanyaspor 21. randevuda",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/galatasaray-ile-alanyaspor-21-randevuda/4163459"
+  },
+  {
+   "t": 1797580899,
+   "topic": "spor",
+   "title": "Teknik direktör Okan Buruk, Süper Lig'de 200. galibiyetinin peşinde",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/teknik-direktor-okan-buruk-super-ligde-200-galibiyetinin-pesinde/4163442"
+  },
+  {
+   "t": 1797577812,
+   "topic": "spor",
+   "title": "Adem Bona'lı 76ers, NBA'de 4 maç sonra kazandı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/adem-bonali-76ers-nbade-4-mac-sonra-kazandi/4163380"
+  },
+  {
+   "t": 1797577736,
+   "topic": "dunya",
+   "title": "ABD'de 72 yıl sonra bir ilk. Nüfus artışı durma noktasına geldi",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abdde-72-yil-sonra-bir-ilk-nufus-artisi-durma-noktasina-geldi-1756104"
+  },
+  {
+   "t": 1797576240,
+   "topic": "teknoloji",
+   "title": "TÜBİTAK, popüler bilim dergilerinin bayilerce dağıtım ve satışı için ihale yapacak",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/bilim-teknoloji/tubitak-populer-bilim-dergilerinin-bayilerce-dagitim-ve-satisi-icin-ihale-yapacak-967037.html"
+  },
+  {
+   "t": 1797575151,
+   "topic": "dunya",
+   "title": "Finalden finale üniversiteye gidiyorlar, üç farklı şirkette çalışan da var. \"Vibeschooling\" nedir?",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/finalden-finale-universiteye-gidiyorlar-uc-farkli-sirkette-calisan-da-var-vibeschooling-nedir-1756092"
+  },
+  {
+   "t": 1797574638,
+   "topic": "spor",
+   "title": "Galatasaray, Süper Lig'de yarın Alanyaspor'u ağırlayacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/galatasaray-super-ligde-yarin-alanyasporu-agirlayacak/4163345"
+  },
+  {
+   "t": 1797574319,
+   "topic": "spor",
+   "title": "Futbolda haftanın programı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/futbolda-haftanin-programi/4163340"
+  },
   {
    "t": 1797571320,
    "topic": "dunya",
@@ -308,265 +504,6 @@
    "title": "Rapor: Fransa'daki gösterilerde polis şiddeti vakalarının neredeyse yarısı lise öğrencileriyle ilgili",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/rapor-fransadaki-gosterilerde-polis-siddeti-vakalarinin-neredeyse-yarisi-lise-ogrencileriyle-ilgili-966970.html"
-  },
-  {
-   "t": 1797513480,
-   "topic": "teknoloji",
-   "title": "HAVELSAN, yerli teknolojileri ilkokul öğrencileriyle buluşturdu",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/bilim-teknoloji/havelsan-yerli-teknolojileri-ilkokul-ogrencileriyle-bulusturdu-966968.html"
-  },
-  {
-   "t": 1797512574,
-   "topic": "spor",
-   "title": "NBA ile Katar Spor Yatırımları arasında sezon öncesi hazırlık maçı anlaşması",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/nba-ile-katar-spor-yatirimlari-arasinda-sezon-oncesi-hazirlik-maci-anlasmasi/4162788"
-  },
-  {
-   "t": 1797511140,
-   "topic": "dunya",
-   "title": "52 yıl önce Rumlar tarafından şehit edilen 12 Türk törenle defnedildi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/52-yil-once-rumlar-tarafindan-sehit-edilen-12-turk-torenle-defnedildi-966965.html"
-  },
-  {
-   "t": 1797510812,
-   "topic": "dunya",
-   "title": "TikTok'a rekor ceza: \"Kumar makinesi gibi çalışıyor\"",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/tiktoka-rekor-ceza-kumar-makinesi-gibi-calisiyor-1756002"
-  },
-  {
-   "t": 1797509520,
-   "topic": "dunya",
-   "title": "İran ordusu: Hürmüz Boğazı'nda ABD'ye ait MQM170 tipi İHA düşürüldü",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-ordusu-hurmuz-bogazinda-abdye-ait-mqm-170-tipi-iha-dusuruldu-966960.html"
-  },
-  {
-   "t": 1797508942,
-   "topic": "dunya",
-   "title": "Made in EU nedir, Türkiye neden tepki gösteriyor",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-made-in-eu-nedir-turkiye-neden-tepki-gosteriyor-1755928"
-  },
-  {
-   "t": 1797508800,
-   "topic": "dunya",
-   "title": "AB, bağımlılık yaratması nedeniyle TikTok'a 1,91 milyar euro para cezası verdi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/ab-bagimlilik-yaratmasi-nedeniyle-tiktoka-191-milyar-euro-para-cezasi-verdi-966958.html"
-  },
-  {
-   "t": 1797507420,
-   "topic": "kultur",
-   "title": "Panorama Konya Müzesi'nde 13. yüzyıla görsel yolculuk",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/kultur-sanat/panorama-konya-muzesinde-13-yuzyila-gorsel-yolculuk-966957.html"
-  },
-  {
-   "t": 1797506040,
-   "topic": "dunya",
-   "title": "İsrail'in Gazze'de evsiz bıraktığı Filistinlilerin çadır kampları sular altında kaldı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/israilin-gazzede-evsiz-biraktigi-filistinlilerin-cadir-kamplari-sular-altinda-kaldi-966949.html"
-  },
-  {
-   "t": 1797504794,
-   "topic": "dunya",
-   "title": "Kanada Başbakanı'na 100 dolar ceza. \"CEO ile dostluğunu açıklamadı\"",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/kanada-basbakanina-100-dolar-ceza-ceo-ile-dostlugunu-aciklamadi-1755982"
-  },
-  {
-   "t": 1797504765,
-   "topic": "dunya",
-   "title": "Kayyuma devredilmişti. İngiliz market zinciri iflastan son anda kurtarıldı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-kayyuma-devredilmisti-ingiliz-market-zinciri-iflastan-son-anda-kurtarildi-1755983"
-  },
-  {
-   "t": 1797504660,
-   "topic": "dunya",
-   "title": "Yunan muhalefeti, İsrail bağlantılı dinleme skandalının arkasında Başbakan'ın olduğunu ileri sürdü",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/yunan-muhalefeti-israil-baglantili-dinleme-skandalinin-arkasinda-basbakanin-oldugunu-ileri-surdu-966945.html"
-  },
-  {
-   "t": 1797504480,
-   "topic": "dunya",
-   "title": "İran: Hürmüz Boğazı'nın doğusunda 2 petrol tankerinde patlama meydana geldi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-hurmuz-bogazinin-dogusunda-2-petrol-tankerinde-patlama-meydana-geldi-966946.html"
-  },
-  {
-   "t": 1797503760,
-   "topic": "dunya",
-   "title": "Gazze'de fırtına ve sağanak nedeniyle 18 Filistinli hayatını kaybetti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/gazzede-firtina-ve-saganak-nedeniyle-18-filistinli-hayatini-kaybetti-966944.html"
-  },
-  {
-   "t": 1797503640,
-   "topic": "kultur",
-   "title": "Bu hafta 3 film sinemaseverlerle buluşacak",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/kultur-sanat/bu-hafta-3-film-sinemaseverlerle-bulusacak-966943.html"
-  },
-  {
-   "t": 1797503373,
-   "topic": "dunya",
-   "title": "Senato onayladı. ABD'de Çin menşeli araçlara 2042'ye kadar yasak geliyor",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/senato-onayladi-abdde-cin-menseli-araclara-2042ye-kadar-yasak-geliyor-1755964"
-  },
-  {
-   "t": 1797502860,
-   "topic": "dunya",
-   "title": "Kanada'da verem bakterisine karşı etkili yeni antibiyotik keşfedildi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/kanadada-verem-bakterisine-karsi-etkili-yeni-antibiyotik-kesfedildi-966939.html"
-  },
-  {
-   "t": 1797501978,
-   "topic": "spor",
-   "title": "Guardiola, Filistin spor kulübü Lajee Celtic'in formasını giyerek tanıtımına destek verdi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/guardiola-filistin-spor-kulubu-lajee-celticin-formasini-giyerek-tanitimina-destek-verdi/4162513"
-  },
-  {
-   "t": 1797501480,
-   "topic": "kultur",
-   "title": "Kolossai Antik Kenti'nde 2 bin yıllık koku şişesi bulundu",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/kultur-sanat/kolossai-antik-kentinde-2-bin-yillik-koku-sisesi-bulundu-966932.html"
-  },
-  {
-   "t": 1797500819,
-   "topic": "dunya",
-   "title": "Daha fazla Epstein belgesi açıklanmasına Trump'tan veto",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-daha-fazla-epstein-belgesi-aciklanmasina-trumptan-veto-1755971"
-  },
-  {
-   "t": 1797500542,
-   "topic": "dunya",
-   "title": "Yılbaşı öncesi havacılık sektöründen uyarı. Uçuşlar aksayabilir",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-yilbasi-oncesi-havacilik-sektorunden-uyari-ucuslar-aksayabilir-1755960"
-  },
-  {
-   "t": 1797499973,
-   "topic": "spor",
-   "title": "Hakan Çalhanoğlu'ndan Arda Güler ve Kenan Yıldız için Ballon d'Or beklentisi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/hakan-calhanoglundan-arda-guler-ve-kenan-yildiz-icin-ballon-dor-beklentisi/4162452"
-  },
-  {
-   "t": 1797498876,
-   "topic": "spor",
-   "title": "Süper Lig'de 16. hafta maçlarında görev alacak hakemler açıklandı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/super-ligde-16-hafta-maclarinda-gorev-alacak-hakemler-aciklandi/4162420"
-  },
-  {
-   "t": 1797497479,
-   "topic": "spor",
-   "title": "Milli para atlet Fatma Damla Aydın'ın hayali Los Angeles'ta altın madalya kazanmak",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/-milli-para-atlet-fatma-damla-aydinin-hayali-los-angelesta-altin-madalya-kazanmak/4162347"
-  },
-  {
-   "t": 1797497220,
-   "topic": "kultur",
-   "title": "Mevlana'nın Gel çağrısı, 753 yıl sonra da Konya'da yankılanıyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/kultur-sanat/mevlananin-gel-cagrisi-753-yil-sonra-da-konyada-yankilaniyor-966919.html"
-  },
-  {
-   "t": 1797497177,
-   "topic": "dunya",
-   "title": "Suriye'de BM yerleşkesini vuran İsrail'den \"topçu ateşi\" kararı. Türkiye'den sert tepki",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-suriyede-bm-yerleskesini-vuran-israilden-topcu-atesi-karari-turkiyeden-sert-tepki-1755954"
-  },
-  {
-   "t": 1797495410,
-   "topic": "spor",
-   "title": "NBA'de Rockets, Alperen Şengün'ün 15 sayısıyla Bucks'ı 122-111 yendi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/nbade-rockets-alperen-sengunun-15-sayisiyla-bucksi-122-111-yendi/4162291"
-  },
-  {
-   "t": 1797494620,
-   "topic": "spor",
-   "title": "Fenerbahçe ile Kasımpaşa, Süper Lig'de yarın 47. kez rakip olacak",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-ile-kasimpasa-super-ligde-yarin-47-kez-rakip-olacak/4162267"
-  },
-  {
-   "t": 1797491500,
-   "topic": "dunya",
-   "title": "\"Made in EU\" görüşmesi için gözler Brüksel'de. Türkiye neden tepki gösteriyor?",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-made-in-eu-gorusmesi-icin-gozler-brukselde-turkiye-neden-tepki-gosteriyor-1755928"
-  },
-  {
-   "t": 1797491400,
-   "topic": "dunya",
-   "title": "ABD'de ulusal parkların halka açık alanlarında silah taşınabilecek",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/abdde-ulusal-parklarin-halka-acik-alanlarinda-silah-tasinabilecek-966891.html"
-  },
-  {
-   "t": 1797491016,
-   "topic": "spor",
-   "title": "Beşiktaş Fuzul, Basketbol Avrupa Ligi'nde yarın Kızılyıldız'a konuk olacak",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/besiktas-fuzul-basketbol-avrupa-liginde-yarin-kizilyildiza-konuk-olacak/4162188"
-  },
-  {
-   "t": 1797490680,
-   "topic": "dunya",
-   "title": "Brent petrolün varili 88,13 dolardan işlem görüyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/brent-petrolun-varili-8813-dolardan-islem-goruyor-966889.html"
-  },
-  {
-   "t": 1797490332,
-   "topic": "spor",
-   "title": "Süper Lig'de 16. haftanın perdesi yarın açılacak",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/super-ligde-16-haftanin-perdesi-yarin-acilacak/4162179"
-  },
-  {
-   "t": 1797490111,
-   "topic": "dunya",
-   "title": "ABD eyaletlerinden yapay zeka devlerine toplu dava. \"Olağanüstü tehlike\" uyarısı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abd-eyaletlerinden-yapay-zeka-devlerine-toplu-dava-olaganustu-tehlike-uyarisi-1755923"
-  },
-  {
-   "t": 1797489974,
-   "topic": "spor",
-   "title": "Anadolu Efes, Basketbol Avrupa Ligi'nde yarın Armani Olimpia Milan'ı ağırlayacak",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/anadolu-efes-basketbol-avrupa-liginde-yarin-armani-olimpia-milani-agirlayacak/4162171"
-  },
-  {
-   "t": 1797488397,
-   "topic": "spor",
-   "title": "Fenerbahçe, Süper Lig'de yarın Kasımpaşa'ya konuk olacak",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-super-ligde-yarin-kasimpasaya-konuk-olacak/4162147"
-  },
-  {
-   "t": 1797487980,
-   "topic": "dunya",
-   "title": "DSÖ, Gazze'de akaryakıt sıkıntısının sağlık tesislerini elektriksiz bıraktığını açıkladı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/dso-gazzede-akaryakit-sikintisinin-saglik-tesislerini-elektriksiz-biraktigini-acikladi-966881.html"
   }
  ]
 }

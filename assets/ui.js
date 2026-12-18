@@ -5,6 +5,7 @@
 const { $, $$ } = PA;
 const P = {
   vega: '<circle cx="7" cy="10" r="4"/><circle cx="17" cy="10" r="4"/><path d="M3 10V4l5 2m13 4V4l-5 2M10 14l2 3 2-3M5 15q7 10 14 0"/>',
+  ece: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
   asli: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
   ela: '<path d="M4 14a8 8 0 0 1 16 0"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
   cyra: '<circle cx="12" cy="9" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="m19 3 .7 1.6L21 5l-1.3.6L19 7l-.7-1.4L17 5l1.3-.4z"/>',
@@ -39,7 +40,7 @@ const P = {
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
 };
 /* her sekmenin kendi rengi (simgeler renkli) */
-const COL = { panel: "#6366f1", cyra: "#22c3d6", ela: "#a8843f", asli: "#8b5cf6", vega: "#f97316", canli: "#ef4444", kars: "#f43f5e", sektor: "#0ea5e9", altin: "#eab308", portfoy: "#8b5cf6", cuzdan: "#f59e0b", bot: "#14b8a6", haber: "#3b82f6", zincir: "#06b6d4",
+const COL = { panel: "#6366f1", cyra: "#22c3d6", ela: "#a8843f", asli: "#8b5cf6", ece: "#3b82f6", vega: "#f97316", canli: "#ef4444", kars: "#f43f5e", sektor: "#0ea5e9", altin: "#eab308", portfoy: "#8b5cf6", cuzdan: "#f59e0b", bot: "#14b8a6", haber: "#3b82f6", zincir: "#06b6d4",
   likid: "#f97316", transfer: "#10b981", opsiyon: "#a855f7", perp: "#0ea5e9", airdrop: "#ec4899", hisse: "#22c55e", duygu: "#eab308",
   ajan: "#d946ef", oneri: "#f59e0b", ayar: "#64748b", hype: "#2dd4bf", var: "#3b82f6", lighter: "#a3a3a3", metric: "#38bdf8", spx: "#eab308", wc: "#22c55e", borsa: "#f97316", gn: "#10b981", menu: "currentColor" };
 PA.tabColor = k => COL[k] || "#6366f1";
@@ -59,6 +60,8 @@ const BRAND = {
   vega: ["icons/brand/vega-s.jpg"],
   get asli() { let k = ""; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.asli?.slot?.simge || ""); } catch { }   /* Aslı: orijinal fotoğrafları gelene kadar kendi renginde rozet */
     return [/^a\d+$/.test(k) ? `icons/brand/cyra/${k}t.jpg` : "icons/brand/cyraasli.svg"]; },
+  get ece() { let k = ""; try { k = String(JSON.parse(localStorage.getItem("pa-ece") || "{}").simge || ""); } catch { }   /* Ece: 4 saatlik görsel döngüsü (cyraece.js) */
+    return [/^b\d+$/.test(k) ? `icons/brand/cyra/${k}t.jpg` : "icons/brand/cyraece.svg"]; },
   get ela() { let k = "e1"; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.ela?.slot?.simge || "e1"); } catch { }   /* v503: Ela sekme simgesi kendi fotoğrafı */
     return [/^(e\d+|r\d+)$/.test(k) ? `icons/brand/cyra/${k}t.jpg` : "icons/brand/cyra/e1t.jpg"]; },
   borsa: ["icons/brand/borsa.svg"],
@@ -75,7 +78,7 @@ const tabs = () => $$("#tabs button[data-t]");
 const visible = b => !b.classList.contains("tabhid");
 const label = b => b.textContent.trim();
 
-const allowedIcon = id => !["cyra","ela","asli","vega"].includes(id) || PA.isOwner?.();
+const allowedIcon = id => !["cyra","ela","asli","ece","vega"].includes(id) || PA.isOwner?.();
 function decorate() { for (const b of tabs()) if (allowedIcon(b.dataset.t) && !b.querySelector(".ti")) b.insertAdjacentHTML("afterbegin", bico(b.dataset.t, 18)); }
 
 const shortcutKey = "pa-mobile-shortcuts";
@@ -159,7 +162,7 @@ function build() {
 }
 const groups = [
   ["Sık kullanılanlar","panel canli portfoy cuzdan bot ayar"],
-  ["Asistanlar","asli ela cyra vega ajan"],
+  ["Asistanlar","asli ela ece cyra vega ajan"],
   ["Piyasalar","kars sektor altin hisse borsa perp opsiyon"],
   ["Araştırma","haber zincir gn likid transfer duygu oneri airdrop"],
   ["Projeler","wc hype var lighter metric spx"]

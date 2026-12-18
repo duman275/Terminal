@@ -40,7 +40,7 @@ const P = {
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
 };
 /* her sekmenin kendi rengi (simgeler renkli) */
-const COL = { panel: "#6366f1", cyra: "#22c3d6", ela: "#a8843f", asli: "#8b5cf6", ece: "#3b82f6", vega: "#f97316", canli: "#ef4444", kars: "#f43f5e", sektor: "#0ea5e9", altin: "#eab308", portfoy: "#8b5cf6", cuzdan: "#f59e0b", bot: "#14b8a6", haber: "#3b82f6", zincir: "#06b6d4",
+const COL = { panel: "#6366f1", cyra: "#22c3d6", ela: "#3eb489", asli: "#8b5cf6", ece: "#3b82f6", vega: "#f97316", canli: "#ef4444", kars: "#f43f5e", sektor: "#0ea5e9", altin: "#eab308", portfoy: "#8b5cf6", cuzdan: "#f59e0b", bot: "#14b8a6", haber: "#3b82f6", zincir: "#06b6d4",
   likid: "#f97316", transfer: "#10b981", opsiyon: "#a855f7", perp: "#0ea5e9", airdrop: "#ec4899", hisse: "#22c55e", duygu: "#eab308",
   ajan: "#d946ef", oneri: "#f59e0b", ayar: "#64748b", hype: "#2dd4bf", var: "#3b82f6", lighter: "#a3a3a3", metric: "#38bdf8", spx: "#eab308", wc: "#22c55e", borsa: "#f97316", gn: "#10b981", menu: "currentColor" };
 PA.tabColor = k => COL[k] || "#6366f1";

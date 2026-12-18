@@ -200,7 +200,7 @@ def wallet(addr, names, marks):
 
 def wallet_cfg():
     """Takip edilen cüzdanlar: RISEX_WALLETS gizli ayarı ("0xadres:etiket, 0xadres2") ya da yerel data/risex_wallets.json.
-    Adresler depoya yazılmaz; sonuçlar her cüzdanın kendi adresinden türetilen anahtarla şifrelenir (yalnızca adresi bilen çözebilir)."""
+    Takip sonuçları sahibin X25519 açık anahtarına şifrelenir."""
     env = os.environ.get("RISEX_WALLETS", "").strip()
     if env:
         # biçimden bağımsız: "0xadres:etiket, ...", "0xadres,etiket" ya da her satırda bir cüzdan; etiket adresten sonraki metin
@@ -220,34 +220,43 @@ def wallet_cfg():
         return []
 
 
-def _key(addr):
-    import hashlib
-    a = addr.lower().encode()
-    return hashlib.sha256(b"quantico-risex|" + a).digest(), hashlib.sha256(b"quantico-risex-id|" + a).hexdigest()[:24]
-
-
-def encrypt_wallets(ws):
-    try:
-        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-    except Exception:
-        print("risex: cryptography paketi yok; cüzdan verisi yazılmadı (açık metin yazılmaz)", file=sys.stderr)
-        return previous_enc()
+def seal_wallets(records, *, legacy=False):
+    """Seal the complete list to the owner's existing X25519 public key."""
     import base64
-    out = []
-    for w in ws:
-        k, wid = _key(w["address"])
-        iv = os.urandom(12)
-        ct = AESGCM(k).encrypt(iv, json.dumps(w, ensure_ascii=False, separators=(",", ":")).encode(), None)
-        out.append({"id": wid, "iv": base64.b64encode(iv).decode(), "ct": base64.b64encode(ct).decode()})
-    return out
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    def pub(name):
+        with open(os.path.join(ROOT, "data", name)) as f:
+            return json.load(f)["pub"]
+    recipient = pub("cyra_k.json")
+    if recipient != pub("cyra_pub.json"):
+        raise ValueError("RISEX alıcı anahtarları uyuşmuyor")
+    public = X25519PublicKey.from_public_bytes(base64.b64decode(recipient, validate=True))
+    ephemeral = X25519PrivateKey.generate()
+    eph = ephemeral.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+    context = b"cybernetic/risex/wallets/v2"
+    key = HKDF(algorithm=hashes.SHA256(), length=32, salt=eph, info=context).derive(ephemeral.exchange(public))
+    iv = os.urandom(12)
+    body = json.dumps({"legacy" if legacy else "rows": records}, separators=(",", ":")).encode()
+    ct = AESGCM(key).encrypt(iv, body, context)
+    def b64(x):
+        return base64.b64encode(x).decode("ascii")
+    return [{"v": 2, "eph": b64(eph), "iv": b64(iv), "ct": b64(ct)}]
 
 
 def previous_enc():
-    """Cüzdan listesi olmayan ortamda (ör. 15 dakikalık iş) önceki şifreli cüzdan verisini koru."""
     try:
-        return json.load(open(OUT)).get("walletsEnc") or []
-    except Exception:
+        with open(OUT) as f:
+            rows = json.load(f).get("walletsEnc", [])
+    except FileNotFoundError:
         return []
+    if not rows or (len(rows) == 1 and rows[0].get("v") == 2):
+        return rows
+    if not all(set(x) == {"id", "iv", "ct"} for x in rows):
+        raise ValueError("Bilinmeyen RISEX kayıt biçimi")
+    return seal_wallets(rows, legacy=True)
 
 
 def main():
@@ -274,19 +283,21 @@ def main():
             ws.append(x)
         except Exception as e:  # noqa
             print("risex cüzdan hata", (w.get("label") and "etiketli cüzdan") or "cüzdan", type(e).__name__, file=sys.stderr)   # adres kayda yazılmaz (Actions kayıtları herkese açık)
-    # ücret oranı: bağlı cüzdanların hacim ağırlıklı gerçek ücret oranı (maker+taker karışımı), yoksa %0,02
-    fv = sum(w["stats"]["volume"] for w in ws); ff = sum(w["stats"]["fees"] for w in ws)
-    fr = ff / fv if fv > 1e5 else 0.0002
+    # Public estimates must not disclose the configured wallets' fees.
+    fr = 0.0002
+    if len(ws) != len(cfg):
+        raise RuntimeError("Eksik RISEX verisi, önceki kayıt korundu")
     out = {
         "asOf": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "source": "api.rise.trade, DefiLlama",
         "totals": {"vol24h": vol24, "oi": oi, "tvl": tv, "markets": len(mk), "vol30d": d30, "volAll": sum(v for _, v in hist),
                    "feeRate": fr, "fees30dEst": d30 * fr, "feesAnnEst": d30 * fr * 12.17, "traders": n_traders,
                    "crypto": sum(1 for m in mk if m["cat"] == "crypto"), "rwa": sum(1 for m in mk if m["cat"] != "crypto")},
         "markets": mk, "volumeHistory": hist, "tvlHistory": tvh, "topTraders": top, "whales": wh, "points": points(), "wallets": [],
-        "walletsEnc": encrypt_wallets(ws) if ws else previous_enc(),
+        "walletsEnc": seal_wallets(ws) if ws else previous_enc(),
     }
-    with open(OUT, "w") as fh:
+    with open(OUT + ".tmp", "w") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
+    os.replace(OUT + ".tmp", OUT)
     print("risex", len(mk), "piyasa, 24s hacim", round(vol24), "OI", round(oi), "TVL", tv, "cüzdan", len(ws), file=sys.stderr)
     return out
 

@@ -90,7 +90,7 @@ Telefon ve bilgisayardaki veriler ayrı tutulur; taşımak için Ayarlar → Dı
 Depoyu kopyalayan herkes boş bir uygulamayla başlar; başkasının cüzdanı, varlıkları ya da airdrop puanları görünmez.
 
 - **Kişisel veriler yalnızca senin tarayıcında durur:** portföy varlıkları, işlemler, cüzdan adresleri, airdrop puanları, analist işaretlemeleri ve ayarlar tarayıcının yerel deposunda (localStorage) saklanır, depoya ya da sunucuya gönderilmez. Başka cihaza taşımak için Ayarlar → Dışa aktar / İçe aktar.
-- **Sunucuda taranan RISEx cüzdanları şifrelidir:** adresler depoda değil, GitHub gizli ayarında (`RISEX_WALLETS`) durur. Sonuçlar her cüzdanın adresinden türetilen anahtarla şifrelenip yayınlanır; uygulama yalnızca o adresi kendi "Cüzdanlarım" listesinde tutan cihazda çözer.
+- **RISEx cüzdan gizliliği.** Takip listesi GitHub gizli ayarında (`RISEX_WALLETS`) tutulur. v781 ile sonuçlar tek pakette X25519, HKDF-SHA256 ve AES-256-GCM ile korunur. Cihazda Ayarlar bölümündeki mevcut özel anahtar gerekir. Adresler yalnızca gösterilecek cüzdanları seçer. Eski Git geçmişi ve indirilmiş kopyalar bu korumaya dahil değildir.
 - **İsteğe bağlı gizli ayarlar** (Settings → Secrets and variables → Actions):
   - `COINALYZE_KEY`: türev verileri (açık pozisyon, fonlama, likidasyon geçmişi).
   - `RISEX_WALLETS`: `0xadres:etiket, 0xadres2:etiket2` biçiminde takip edilecek RISEx cüzdanları.

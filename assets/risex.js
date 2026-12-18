@@ -9,22 +9,78 @@ const R = () => M.risex;
 const air = () => S.airdrops.find(a => a.id === "risex");
 PA.risexQ = ""; PA.risexMk = "crypto"; PA.risexHist = 40;
 
-/* ---- şifreli cüzdan verisi: yalnızca bu cihazda kayıtlı adreslerle çözülür ---- */
+/* ---- şifreli cüzdan verisi: özel anahtar ve yerel adres seçimi ---- */
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const sha = async t => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
 const hex = u => [...u].map(b => b.toString(16).padStart(2, "0")).join("");
 const myAddrs = () => [...new Set([...Object.keys(air()?.walletPts || {}), ...(S.wallets || []).map(w => w.address || w.addr || ""), PA.risexQ]
   .map(a => String(a || "").trim().toLowerCase()).filter(a => /^0x[0-9a-f]{40}$/.test(a)))];
-let unlockSig = "";
+const bytes = t => new TextEncoder().encode(t);
+function ownerSecret() {
+  try { return localStorage.getItem("pa-ozel-key") || ""; } catch { return ""; }
+}
+async function openWallets(e, secret, addrs) {
+  if (!secret || e.v !== 2) throw Error("Kilitli");
+  const api = crypto.subtle, ctx = bytes("cybernetic/risex/wallets/v2");
+  const seed = await sha("quantico-cyra-x|" + secret);
+  const pk = new Uint8Array([...b64("MC4CAQAwBQYDK2VuBCIEIA=="), ...seed]);
+  const priv = await api.importKey("pkcs8", pk, "X25519", false, ["deriveBits"]);
+  const eph = b64(e.eph);
+  const pub = await api.importKey("raw", eph, "X25519", false, []);
+  const shared = await api.deriveBits({name:"X25519", public:pub}, priv, 256);
+  const material = await api.importKey("raw", shared, "HKDF", false, ["deriveKey"]);
+  const key = await api.deriveKey({name:"HKDF", hash:"SHA-256", salt:eph, info:ctx}, material,
+    {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const raw = await api.decrypt({name:"AES-GCM", iv:b64(e.iv), additionalData:ctx}, key, b64(e.ct));
+  const data = JSON.parse(new TextDecoder().decode(raw));
+  if (data.rows) return data.rows.filter(w => addrs.includes(w.address.toLowerCase()));
+  // Only accept legacy data inside an authenticated v2 envelope.
+  const rows = [];
+  for (const a of addrs) {
+    const id = hex(await sha("quantico-risex-id|" + a)).slice(0,24);
+    const old = data.legacy.find(x => x.id === id);
+    if (!old) continue;
+    const inner = await api.importKey("raw", await sha("quantico-risex|" + a), "AES-GCM", false, ["decrypt"]);
+    const w = JSON.parse(new TextDecoder().decode(await api.decrypt({name:"AES-GCM", iv:b64(old.iv)}, inner, b64(old.ct))));
+    if (w.address.toLowerCase() === a) rows.push(w);
+  }
+  return rows;
+}
+let unlockSig = "", current, epoch = 0, lockMessage = "";
+function clearPrivate() {
+  epoch++; unlockSig = ""; lockMessage = "";
+  if (current) current.wallets = [];
+  if (R()) R().wallets = [];
+}
+window.addEventListener("storage", e => {
+  if (!e.key || e.key === "pa-ozel-key") { clearPrivate(); PA.renderRisex(); }
+});
+document.addEventListener("click", e => {
+  if (e.target.closest?.("#ozelDel,#ozelSave")) {
+    clearPrivate(); setTimeout(() => PA.renderRisex(), 0);
+  }
+}, true);
 async function unlock() {
-  const r = R(); if (!r) return false; r.wallets = r.wallets || []; const enc = r.walletsEnc || []; if (!enc.length || !crypto?.subtle) return false;
-  const addrs = myAddrs(); const sig = addrs.join() + "|" + (r.asOf || "") ; if (sig === unlockSig) return false; unlockSig = sig;
-  const ws = [];
-  for (const a of addrs) { const id = hex(await sha("quantico-risex-id|" + a)).slice(0, 24); const e = enc.find(x => x.id === id); if (!e) continue;
-    try { const key = await crypto.subtle.importKey("raw", await sha("quantico-risex|" + a), "AES-GCM", false, ["decrypt"]);
-      const w = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.iv) }, key, b64(e.ct))));
-      const lab = (S.settings.risexLabels || {})[a]; if (lab) w.label = lab; ws.push(w); } catch { } }
-  r.wallets = ws; return true;
+  const r = R(), secret = ownerSecret(), addrs = myAddrs(), e = r.walletsEnc?.[0];
+  const sig = JSON.stringify([addrs,e?.iv,e?.eph,!!secret]);
+  if (current === r && sig === unlockSig) return false;
+  clearPrivate(); current = r; unlockSig = sig;
+  const run = epoch;
+  if (!e) return false;
+  if (!secret) { lockMessage = "Cüzdan ayrıntıları için Ayarlar bölümünden özel anahtarı gir."; return false; }
+  try {
+    const rows = await openWallets(e, secret, addrs);
+    if (run !== epoch || R() !== r || ownerSecret() !== secret) return false;
+    for (const w of rows) {
+      const label = S.settings.risexLabels?.[w.address.toLowerCase()];
+      if (label) w.label = label;
+    }
+    Object.defineProperty(r, "wallets", {value:rows, enumerable:false, writable:true, configurable:true});
+  } catch {
+    if (run !== epoch || R() !== r) return false;
+    lockMessage = "Cüzdan verisi açılamadı. Özel anahtarı ve tarayıcı desteğini kontrol et.";
+  }
+  return true;
 }
 
 /* ---- puan hesapları ---- */
@@ -45,7 +101,7 @@ function protocol(r) {
     <div class="stat"><div class="k">TVL</div><div class="v sm">${PA.big(t.tvl)}</div><div class="d">DefiLlama</div></div>
     <div class="stat"><div class="k">24s hacim</div><div class="v sm">${PA.big(t.vol24h)}</div><div class="d">30g ${PA.big(t.vol30d)} · toplam ${PA.big(t.volAll)}</div></div>
     <div class="stat"><div class="k">Açık pozisyon (OI)</div><div class="v sm">${PA.big(t.oi)}</div><div class="d">OI / TVL ${t.tvl ? PA.num(t.oi / t.tvl, 2) + "x" : "—"}</div></div>
-    <div class="stat"><div class="k">Tahmini ücret geliri</div><div class="v sm">${PA.big(t.fees30dEst)} <span class="sub">/ 30g</span></div><div class="d">yıllık ≈ ${PA.big(t.feesAnnEst)} · ortalama ücret %${PA.num(t.feeRate * 100, 3)}</div></div>
+    <div class="stat"><div class="k">Tahmini ücret geliri</div><div class="v sm">${PA.big(t.fees30dEst)} <span class="sub">/ 30g</span></div><div class="d">yıllık ≈ ${PA.big(t.feesAnnEst)} · varsayılan ücret %${PA.num(t.feeRate * 100, 3)}</div></div>
   </div>
   <div class="grid g4 mt">
     <div class="stat"><div class="k">İşlem yapan cüzdan</div><div class="v sm">${PA.num(t.traders, 0)}</div><div class="d">sıralamadaki toplam</div></div>
@@ -54,7 +110,7 @@ function protocol(r) {
     <div class="stat"><div class="k">Puan haftası</div><div class="v sm">${esc(r.points?.epoch || "—")}</div><div class="d">${r.points?.distributionAt ? "dağıtım " + dt(r.points.distributionAt * 1000) : ""}</div></div>
   </div>
   <div class="grid mt"><div><div id="rxVolChart"></div></div><div><div id="rxTvlChart"></div></div></div>
-  <p class="sub">Ücret geliri tahminidir: günlük hacim × bağlı cüzdanlarının gerçek ortalama ücret oranı. RISEx'in tokeni yok; geri alım/yakım verisi TGE sonrası eklenecek.</p>`;
+  <p class="sub">Gelir tahmininde işlem hacminin %0,02’si ücret kabul edilir. RISEx'in tokeni yok; geri alım/yakım verisi TGE sonrası eklenecek.</p>`;
 }
 
 function valuation() {
@@ -129,7 +185,7 @@ function lookup() {
   return `<div class="note mt">Bu adres günlük takip listesinde değil. RISEx verisi tarayıcıya kapalı olduğu için yalnızca takip listesindeki cüzdanların ayrıntısı uygulamada görünür.
     Hemen bakmak için: <a href="https://risescreener.com/address/${esc(q)}" target="_blank" rel="noopener">RiseScreener'da aç</a> · <a href="https://explorer.risechain.com/address/${esc(q)}" target="_blank" rel="noopener">RISE Explorer</a>.
     Kalıcı takip için: aşağıdaki "Cüzdanlarım" alanına ekle ve adresi GitHub deposunda <span class="mono">RISEX_WALLETS</span> gizli ayarına yaz (Settings → Secrets and variables → Actions).
-    Sunucu verisi şifreli yayınlanır; yalnızca adresi bilen cihaz çözebilir.</div>`;
+    Cüzdan ayrıntılarını açmak için cihazda özel anahtar gerekir.</div>`;
 }
 
 function marketsTbl(r) {
@@ -158,6 +214,7 @@ PA.renderRisex = () => {
   box.innerHTML = `${protocol(r)}
     ${valuation()}
     <h3 class="mt">Cüzdan sorgula</h3>
+    <div class="sub" role="status">${esc(lockMessage)}</div>
     <div class="row" style="flex-wrap:nowrap"><input id="rxQ" placeholder="0x… RISEx cüzdan adresi" value="${esc(PA.risexQ)}" autocomplete="off" style="flex:1"><button class="btn" id="rxGo">Sorgula</button></div>
     <div class="row mt">${r.wallets.map(w => `<button class="btn sm" data-rxq="${esc(w.address)}">${esc(w.label || short(w.address))}</button>`).join("")}</div>
     <div id="rxLookup">${lookup()}</div>

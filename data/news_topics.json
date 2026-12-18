@@ -1,6 +1,34 @@
 {
- "asOf": 1797618165,
+ "asOf": 1797632724,
  "items": [
+  {
+   "t": 1797630360,
+   "topic": "dunya",
+   "title": "New York'ta sokak çöktü, binalar boşaltıldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/new-yorkta-sokak-coktu-binalar-bosaltildi-967129.html"
+  },
+  {
+   "t": 1797628680,
+   "topic": "dunya",
+   "title": "Hamas: Eisenkot hükümeti Gazzelilere yönelik öldürme ve abluka politikasını sürdürüyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/hamas-eisenkot-hukumeti-gazzelilere-yonelik-oldurme-ve-abluka-politikasini-surduruyor-967126.html"
+  },
+  {
+   "t": 1797627058,
+   "topic": "dunya",
+   "title": "Bakan Bolat’tan \"Made in EU\" açıklaması. \"Avrupa’da 250 bin istihdam kaybolabilir\"",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/bakan-bolattan-made-in-eu-aciklamasi-avrupada-250-bin-istihdam-kaybolabilir-1756191"
+  },
+  {
+   "t": 1797623700,
+   "topic": "dunya",
+   "title": "BM'den İsrail'in Lübnan'dan çekilmesi kararı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/bmden-israilin-lubnandan-cekilmesi-karari-967123.html"
+  },
   {
    "t": 1797617100,
    "topic": "dunya",
@@ -49,6 +77,13 @@
    "title": "İsrail'de Netanyahu'nun sokak çağrısı. Eisenkot: Kanlı bir bedele mal olabilir",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/dunya/israilde-netanyahunun-sokak-cagrisi-eisenkot-kanli-bir-bedele-mal-olabilir-1756178"
+  },
+  {
+   "t": 1797607500,
+   "topic": "dunya",
+   "title": "'Çocukları okul gezisi adı altında İsrail ordusuna desteğe gönderdiler'",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/cocuklari-okul-gezisi-adi-altinda-israil-ordusuna-destege-gonderdiler-967109.html"
   },
   {
    "t": 1797607088,
@@ -399,104 +434,6 @@
    "title": "ABD yasaklıyor, Çin yeni yollar buluyor: Çip savaşında yeni cephe",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/dunya/abd-yasakliyor-cin-yeni-yollar-buluyor-cip-savasinda-yeni-cephe-1756038"
-  },
-  {
-   "t": 1797545520,
-   "topic": "spor",
-   "title": "Trabzonspor, UEFA Konferans Liginde son 16 turuna yükseldi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/spor/trabzonspor-uefa-konferans-liginde-son-16-turuna-yukseldi-967002.html"
-  },
-  {
-   "t": 1797545492,
-   "topic": "spor",
-   "title": "UEFA Konferans Ligi'nde 6. hafta maçları sona erdi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/uefa-konferans-liginde-6-hafta-maclari-sona-erdi/4163279"
-  },
-  {
-   "t": 1797544594,
-   "topic": "spor",
-   "title": "Trabzonspor, Konferans Ligi'nde son 16 turuna yükseldi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/trabzonspor-konferans-liginde-son-16-turuna-yukseldi-/4163274"
-  },
-  {
-   "t": 1797543260,
-   "topic": "dunya",
-   "title": "Trump'a Kongre'de Epstein darbesi. Veto ettiği tasarı ezici çoğunlukla aşıldı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/trumpa-kongrede-epstein-darbesi-veto-ettigi-tasari-ezici-cogunlukla-asildi-1756032"
-  },
-  {
-   "t": 1797543000,
-   "topic": "dunya",
-   "title": "İsrail'de soykırımcı Netanyahu yanlıları çeşitli kentlerde yolları trafiğe kapatıp Filistinlilere saldırdı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/israilde-soykirimci-netanyahu-yanlilari-cesitli-kentlerde-yollari-trafige-kapatip-filistinlilere-saldirdi-967001.html"
-  },
-  {
-   "t": 1797541620,
-   "topic": "dunya",
-   "title": "Sönmüş bir yıldız ile yıldız olamamış bir cismin ortaklığı ilk kez görüldü",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/sonmus-bir-yildiz-ile-yildiz-olamamis-bir-cismin-ortakligi-ilk-kez-goruldu-966998.html"
-  },
-  {
-   "t": 1797541320,
-   "topic": "dunya",
-   "title": "Ayın milyarlarca yıl önce içinin dışına çıktığı kanıtlandı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/ayin-milyarlarca-yil-once-icinin-disina-ciktigi-kanitlandi-966997.html"
-  },
-  {
-   "t": 1797540240,
-   "topic": "dunya",
-   "title": "İran Devrim Muhafızları: Hürmüz Boğazında bugün mayına çarpan petrol tankeri sayısı 4'e çıktı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-devrim-muhafizlari-hurmuz-bogazinda-bugun-mayina-carpan-petrol-tankeri-sayisi-4e-cikti-966996.html"
-  },
-  {
-   "t": 1797539340,
-   "topic": "dunya",
-   "title": "İran Dışişleri Bakanı Arakçi: Düşman yaptırımları artırdığı ölçüde müzakere şartlarımız da ağırlaşacak",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-disisleri-bakani-arakci-dusman-yaptirimlari-artirdigi-olcude-muzakere-sartlarimiz-da-agirlasacak-966995.html"
-  },
-  {
-   "t": 1797539043,
-   "topic": "dunya",
-   "title": "Gözde tatil rotalarından biri, Türklere vize uygulamıyor. Artık ülkeye girerken ücret alacaklar",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/gozde-tatil-rotalarindan-biri-turklere-vize-uygulamiyor-artik-ulkeye-girerken-ucret-alacaklar-1756006"
-  },
-  {
-   "t": 1797537709,
-   "topic": "dunya",
-   "title": "ABD'de kaçak kreşte facia: 4 aylık bebek rakun saldırısında öldü",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abdde-kacak-kreste-facia-4-aylik-bebek-rakun-saldirisinda-oldu-1756039"
-  },
-  {
-   "t": 1797536823,
-   "topic": "dunya",
-   "title": "Rusya'nın savaş faturası kabarıyor: 223 milyar dolar",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/rusyanin-savas-faturasi-kabariyor-223-milyar-dolar-1756037"
-  },
-  {
-   "t": 1797535500,
-   "topic": "dunya",
-   "title": "İranlı komutan: Hürmüz Boğazı'ndan günlük gemi geçişi 130140'tan 23'e geriledi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iranli-komutan-hurmuz-bogazindan-gunluk-gemi-gecisi-130-140tan-2-3e-geriledi-966992.html"
-  },
-  {
-   "t": 1797533700,
-   "topic": "dunya",
-   "title": "Putin, NATO'nun tehdit oluşturduğu bölgelere asker konuşlandıracaklarını söyledi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/putin-natonun-tehdit-olusturdugu-bolgelere-asker-konuslandiracaklarini-soyledi-966991.html"
   }
  ]
 }

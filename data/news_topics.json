@@ -1,6 +1,139 @@
 {
- "asOf": 1797599951,
+ "asOf": 1797618165,
  "items": [
+  {
+   "t": 1797617100,
+   "topic": "dunya",
+   "title": "Ukrayna: ABD ve Rusya'yla üçlü müzakereler yılbaşı tatillerinden sonra devam edebilir",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/ukrayna-abd-ve-rusyayla-uclu-muzakereler-yilbasi-tatillerinden-sonra-devam-edebilir-967119.html"
+  },
+  {
+   "t": 1797616067,
+   "topic": "spor",
+   "title": "Türk Telekom, İngiliz basketbolcu Akwasi Yeboah'ı kadrosuna kattı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/turk-telekom-ingiliz-basketbolcu-akwasi-yeboahi-kadrosuna-katti/4164150"
+  },
+  {
+   "t": 1797615240,
+   "topic": "dunya",
+   "title": "Ateşkese rağmen katil İsrail, Gazze'de çocukları öldürmeye devam ediyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/ateskese-ragmen-katil-israil-gazzede-cocuklari-oldurmeye-devam-ediyor-967117.html"
+  },
+  {
+   "t": 1797611658,
+   "topic": "spor",
+   "title": "Yusuf Dikeç ve Buğra Selimzade, Avrupa Şampiyonlar Ligi'nde bronz madalya kazandı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/yusuf-dikec-ve-bugra-selimzade-avrupa-sampiyonlar-liginde-bronz-madalya-kazandi/4164093"
+  },
+  {
+   "t": 1797609964,
+   "topic": "spor",
+   "title": "Gaziantep FK Başkanı Yılmaz, görevinden istifa etti",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/gaziantep-fk-baskani-yilmaz-gorevinden-istifa-etti/4164069"
+  },
+  {
+   "t": 1797608287,
+   "topic": "spor",
+   "title": "Milli yelkenci Artun Şenol, Gençler Dünya Şampiyonası'nda altın madalya kazandı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/milli-yelkenci-artun-senol-gencler-dunya-sampiyonasinda-altin-madalya-kazandi/4164050"
+  },
+  {
+   "t": 1797607757,
+   "topic": "dunya",
+   "title": "İsrail'de Netanyahu'nun sokak çağrısı. Eisenkot: Kanlı bir bedele mal olabilir",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/israilde-netanyahunun-sokak-cagrisi-eisenkot-kanli-bir-bedele-mal-olabilir-1756178"
+  },
+  {
+   "t": 1797607088,
+   "topic": "spor",
+   "title": "Samsunspor, ligin ikinci yarısına umutla bakıyor",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/samsunspor-ligin-ikinci-yarisina-umutla-bakiyor/4164028"
+  },
+  {
+   "t": 1797605235,
+   "topic": "spor",
+   "title": "Galatasaray, Muşspor'u Esenler'de konuk edecek",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/galatasaray-mussporu-esenlerde-konuk-edecek/4163983"
+  },
+  {
+   "t": 1797603540,
+   "topic": "dunya",
+   "title": "Irak Başbakanı: Irak'ta bundan sonra bağımsız veya kendi başına hareket eden silahlı gruplara yer olmayacak",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/irak-basbakani-irakta-bundan-sonra-bagimsiz-veya-kendi-basina-hareket-eden-silahli-gruplara-yer-olmayacak-967105.html"
+  },
+  {
+   "t": 1797603120,
+   "topic": "dunya",
+   "title": "İngiltere Dışişleri Bakanı: İran'la savaşın 2027'nin başında sona ermesi gerekiyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/ingiltere-disisleri-bakani-iranla-savasin-2027nin-basinda-sona-ermesi-gerekiyor-967103.html"
+  },
+  {
+   "t": 1797602009,
+   "topic": "spor",
+   "title": "Galatasaraylı futbolculara Gençlerbirliği ilgisi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/galatasarayli-futbolculara-genclerbirligi-ilgisi/4163916"
+  },
+  {
+   "t": 1797601811,
+   "topic": "dunya",
+   "title": "SON DAKİKA: Avrupa Birliği'nde \"Made in EU\" görüşmeleri askıya alındı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abde-made-in-eu-gorusmeleri-askiya-alindi-1756164"
+  },
+  {
+   "t": 1797601613,
+   "topic": "dunya",
+   "title": "Japonya'da 7,2 büyüklüğünde deprem",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/japonyada-72-buyuklugunde-deprem-1756170"
+  },
+  {
+   "t": 1797601553,
+   "topic": "spor",
+   "title": "Samsunspor Teknik Direktörü Bjelica'dan transfer açıklaması",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/samsunspor-teknik-direktoru-bjelicadan-transfer-aciklamasi/4163901"
+  },
+  {
+   "t": 1797601007,
+   "topic": "spor",
+   "title": "UEFA, yılın erkek ve kadın hakemi ödüllerinin aday listesini açıkladı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/uefa-yilin-erkek-ve-kadin-hakemi-odullerinin-aday-listesini-acikladi/4163888"
+  },
+  {
+   "t": 1797600439,
+   "topic": "dunya",
+   "title": "1974'te cesedi bulundu, 52 yıl sonra kimliği belirlendi",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/1974te-cesedi-bulundu-52-yil-sonra-kimligi-belirlendi-1756051"
+  },
+  {
+   "t": 1797600431,
+   "topic": "dunya",
+   "title": "Trump'tan 2028 için Vance-Rubio formülü",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/trump-2028-icin-isaret-etti-secime-birlikte-girseler-harika-olur-1756053"
+  },
+  {
+   "t": 1797600411,
+   "topic": "dunya",
+   "title": "İki pilotun öldüğü kazada skandal. Kule personeli mesaiyi erken bırakmış",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/iki-pilotun-oldugu-kazada-skandal-kule-personeli-mesaiyi-erken-birakmis-1756055"
+  },
   {
    "t": 1797599700,
    "topic": "dunya",
@@ -14,13 +147,6 @@
    "title": "Terörist İsrail, Batı Şeria'da yasa dışı yerleşimlere karşı düzenlenen gösteriye müdahale etti",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/terorist-israil-bati-seriada-yasa-disi-yerlesimlere-karsi-duzenlenen-gosteriye-mudahale-etti-967096.html"
-  },
-  {
-   "t": 1797598042,
-   "topic": "dunya",
-   "title": "SON DAKİKA: Avrupa Birliği'nde \"Made in EU\" görüşmeleri askıya alındı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abde-made-in-eu-gorusmeleri-askiya-alindi-1756164"
   },
   {
    "t": 1797596100,
@@ -268,32 +394,11 @@
    "url": "https://www.trthaber.com/haber/dunya/rihannanin-evine-ates-acmakla-suclanan-kadin-chatgptden-tavsiye-aldi-967014.html"
   },
   {
-   "t": 1797561696,
-   "topic": "dunya",
-   "title": "İki pilotun öldüğü kazada skandal. Kule personeli mesaiyi erken bırakmış",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/iki-pilotun-oldugu-kazada-skandal-kule-personeli-mesaiyi-erken-birakmis-1756055"
-  },
-  {
    "t": 1797557238,
    "topic": "dunya",
    "title": "ABD yasaklıyor, Çin yeni yollar buluyor: Çip savaşında yeni cephe",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/dunya/abd-yasakliyor-cin-yeni-yollar-buluyor-cip-savasinda-yeni-cephe-1756038"
-  },
-  {
-   "t": 1797554633,
-   "topic": "dunya",
-   "title": "Trump'tan 2028 için Vance-Rubio formülü",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/trump-2028-icin-isaret-etti-secime-birlikte-girseler-harika-olur-1756053"
-  },
-  {
-   "t": 1797550059,
-   "topic": "dunya",
-   "title": "1974'te cesedi bulundu, 52 yıl sonra kimliği belirlendi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/1974te-cesedi-bulundu-52-yil-sonra-kimligi-belirlendi-1756051"
   },
   {
    "t": 1797545520,
@@ -392,118 +497,6 @@
    "title": "Putin, NATO'nun tehdit oluşturduğu bölgelere asker konuşlandıracaklarını söyledi",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/putin-natonun-tehdit-olusturdugu-bolgelere-asker-konuslandiracaklarini-soyledi-966991.html"
-  },
-  {
-   "t": 1797531300,
-   "topic": "dunya",
-   "title": "BM, Suriye'nin güneyindeki yerleşkesine yönelik saldırı için soruşturma başlattı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/bm-suriyenin-guneyindeki-yerleskesine-yonelik-saldiri-icin-sorusturma-baslatti-966987.html"
-  },
-  {
-   "t": 1797529511,
-   "topic": "spor",
-   "title": "İspanyol futbolunun gelişimi için son 5 yılda 49 kulübe 1 milyar 883 milyon 400 bin avro aktarıldı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/ispanyol-futbolunun-gelisimi-icin-son-5-yilda-49-kulube-1-milyar-883-milyon-400-bin-avro-aktarildi/4163101"
-  },
-  {
-   "t": 1797527136,
-   "topic": "spor",
-   "title": "Profesyonel lig maçlarında Abdullah Kiğılı için saygı duruşunda bulunulacak",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/profesyonel-lig-maclarinda-abdullah-kigili-icin-saygi-durusunda-bulunulacak/4163067"
-  },
-  {
-   "t": 1797527100,
-   "topic": "dunya",
-   "title": "İran Cumhurbaşkanı Pezeşkiyan: İran'ı ne savaş ne barış durumundan çıkarmak istiyoruz",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-cumhurbaskani-pezeskiyan-irani-ne-savas-ne-baris-durumundan-cikarmak-istiyoruz-966985.html"
-  },
-  {
-   "t": 1797526823,
-   "topic": "dunya",
-   "title": "BM askerlerinin öldürülmesi sonrası 75 ülkeden İsrail'e ortak çağrı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/bm-askerlerinin-oldurulmesi-sonrasi-75-ulkeden-israile-ortak-cagri-1756027"
-  },
-  {
-   "t": 1797526740,
-   "topic": "dunya",
-   "title": "BM Genel Sekreteri Guterres, Suriye'deki BM yerleşkesinin vurulmasını en güçlü şekilde kınadı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/bm-genel-sekreteri-guterres-suriyedeki-bm-yerleskesinin-vurulmasini-en-guclu-sekilde-kinadi-966984.html"
-  },
-  {
-   "t": 1797525997,
-   "topic": "spor",
-   "title": "Rize'de \"Türkiye Sportif Yetenek Taraması ve Spora Yönlendirme Programı\" toplantısı yapıldı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/rizede-turkiye-sportif-yetenek-taramasi-ve-spora-yonlendirme-programi-toplantisi-yapildi/4163048"
-  },
-  {
-   "t": 1797524460,
-   "topic": "dunya",
-   "title": "Hamas: İsrail, Gazze'deki sağlık sistemine yönelik kasten boğma politikasını sürdürüyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/hamas-israil-gazzedeki-saglik-sistemine-yonelik-kasten-bogma-politikasini-surduruyor-966983.html"
-  },
-  {
-   "t": 1797523080,
-   "topic": "dunya",
-   "title": "Fransa'daki özel Yahudi okullarının öğrencilerini İsrail ordusuna yardıma gönderdiği iddia edildi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/fransadaki-ozel-yahudi-okullarinin-ogrencilerini-israil-ordusuna-yardima-gonderdigi-iddia-edildi-966981.html"
-  },
-  {
-   "t": 1797522652,
-   "topic": "spor",
-   "title": "Erzurum 2028 Avrupa Üniversiteler Kış Oyunları'na ev sahipliği yapmaya hazırlanıyor",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/erzurum-2028-avrupa-universiteler-kis-oyunlarina-ev-sahipligi-yapmaya-hazirlaniyor/4162991"
-  },
-  {
-   "t": 1797521340,
-   "topic": "kultur",
-   "title": "Dünya Türk Dili Ailesi Günü programı düzenlendi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/kultur-sanat/dunya-turk-dili-ailesi-gunu-programi-duzenlendi-966980.html"
-  },
-  {
-   "t": 1797520680,
-   "topic": "dunya",
-   "title": "BM'ye üye 75 ülkeden İsrail'e Suriye'nin güneyinde 1974 anlaşmasına tam olarak uyma çağrısı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/bmye-uye-75-ulkeden-israile-suriyenin-guneyinde-1974-anlasmasina-tam-olarak-uyma-cagrisi-966979.html"
-  },
-  {
-   "t": 1797519240,
-   "topic": "dunya",
-   "title": "İşgalci İsrail ordusu Lübnan'ın güneyinde bir okulu patlayıcılarla yıktı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/isgalci-israil-ordusu-lubnanin-guneyinde-bir-okulu-patlayicilarla-yikti-966978.html"
-  },
-  {
-   "t": 1797516720,
-   "topic": "spor",
-   "title": "Maçlardan önce Abdullah Kiğılı için saygı duruşunda bulunulacak",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/spor/maclardan-once-abdullah-kigili-icin-saygi-durusunda-bulunulacak-966972.html"
-  },
-  {
-   "t": 1797516413,
-   "topic": "dunya",
-   "title": "Avrupa Parlamentosu \"Made in EU\" düzenlemesi için AB üyeleriyle müzakerelere onay verdi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/avrupa-parlamentosu-made-in-eu-duzenlemesi-icin-ab-uyeleriyle-muzakerelere-onay-verdi-1755988"
-  },
-  {
-   "t": 1797515580,
-   "topic": "dunya",
-   "title": "Rapor: Fransa'daki gösterilerde polis şiddeti vakalarının neredeyse yarısı lise öğrencileriyle ilgili",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/rapor-fransadaki-gosterilerde-polis-siddeti-vakalarinin-neredeyse-yarisi-lise-ogrencileriyle-ilgili-966970.html"
   }
  ]
 }

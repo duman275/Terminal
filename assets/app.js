@@ -83,10 +83,13 @@ function refreshSections(id){
     const head=root.querySelector(":scope > .tabhd");
     if(head)head.after(guide);else root.prepend(guide);
   }
-  guide.hidden=false;
+  if(guide.hidden)guide.hidden=false;
   const picker=guide.querySelector("select");
-  picker.replaceChildren(new Option(items.length+" başlık arasından seç",""));
-  items.forEach(([name],i)=>picker.add(new Option(name,i)));
+  const names=JSON.stringify(items.map(x=>x[0]));
+  if(picker._names!==names){
+    picker.replaceChildren(new Option(items.length+" başlık arasından seç",""),...items.map(([name],i)=>new Option(name,i)));
+    picker._names=names;
+  }
   picker.onchange=()=>{
     if(picker.value==="")return;
     const h=items[Number(picker.value)]?.[1];
@@ -151,11 +154,18 @@ document.addEventListener("click",async e=>{
 
 function go(t, push = true) {
   if (!TABS.includes(t) || (PA.tabHidden ? PA.tabHidden(t) : (S.settings.hideTabs || []).includes(t))) t = "panel"; tab = t;
-  $$("#tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === t); if (b.dataset.t === t) b.scrollIntoView({ block: "nearest", inline: "nearest" }); });
-  $$("section[id^=t-]").forEach(s => s.hidden = s.id !== "t-" + t);
+  const nav = $("#tabs");
+  const active = nav.querySelector('button[data-t="'+t+'"]');
+  for (const b of nav.querySelectorAll("button.on")) if(b!==active)b.classList.remove("on");
+  active?.classList.add("on");
+  $$("section[id^=t-]").forEach(s => { const hide = s.id !== "t-" + t; if (s.hidden !== hide) s.hidden = hide; });
   if (push && location.hash !== "#" + t) history.replaceState(null, "", "#" + t);
   render();
-  requestAnimationFrame(()=>refreshSections(t));
+  requestAnimationFrame(()=>{
+    if(tab!==t)return;
+    if(active && nav.scrollWidth>nav.clientWidth)active.scrollIntoView({block:"nearest",inline:"nearest"});
+    refreshSections(t);
+  });
   if(!lzOk(t))PA.lazyTab(t).then(()=>requestAnimationFrame(()=>refreshSections(t)),()=>{});
 }
 const ACCENTS = [["", "Turkuaz", "#14b8a6"], ["mor", "Mor", "#8b5cf6"], ["civit", "Çivit mavisi", "#4f46e5"], ["mavi", "Mavi (Variational)", "#3d7bff"], ["turuncu", "Turuncu", "#f97316"], ["yesil", "Yeşil", "#22c55e"], ["siyah", "Siyah", "#000"], ["beyaz", "Beyaz", "#fff"], ["fume", "Füme", "#4b5058"], ["gece", "Gece baskısı", "#2dd4bf"], ["kagit", "Kâğıt (göz dostu)", "#e9dcc0"], ["adacayi", "Adaçayı (göz dostu)", "#a9c2a4"], ["los", "Loş (göz dostu)", "#3a4049"], ["gecemavi", "Gece mavisi (göz dostu)", "#2f3d57"]];

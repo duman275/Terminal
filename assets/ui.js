@@ -60,7 +60,7 @@ const BRAND = {
   vega: ["icons/brand/vega-s.jpg"],
   get asli() { let k = ""; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.asli?.slot?.simge || ""); } catch { }   /* Aslı: orijinal fotoğrafları gelene kadar kendi renginde rozet */
     return [/^a\d+$/.test(k) ? `icons/brand/cyra/${k}t.jpg` : "icons/brand/cyraasli.svg"]; },
-  get ece() { let k = ""; try { k = String(JSON.parse(localStorage.getItem("pa-ece") || "{}").simge || ""); } catch { }   /* Ece: 4 saatlik görsel döngüsü (cyraece.js) */
+  get ece() { if(PA.cyraEce?.img)return [PA.cyraEce.img("simge","t")]; let k = ""; try { k = String(JSON.parse(localStorage.getItem("pa-ece") || "{}").simge || ""); } catch { }   /* Ece: 4 saatlik görsel döngüsü (cyraece.js) */
     return [/^b\d+$/.test(k) ? `icons/brand/cyra/${k}t.jpg` : "icons/brand/cyraece.svg"]; },
   get ela() { let k = "e1"; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.ela?.slot?.simge || "e1"); } catch { }   /* v503: Ela sekme simgesi kendi fotoğrafı */
     return [/^(e\d+|r\d+)$/.test(k) ? `icons/brand/cyra/${k}t.jpg` : "icons/brand/cyra/e1t.jpg"]; },
@@ -248,9 +248,9 @@ function sync() {
   renderBar();
   let inBar = false;
   for (const b of bar.querySelectorAll("[data-bn]")) { const t = b.dataset.bn; if (t === "__menu") continue; const tb = tabs().find(x => x.dataset.t === t);
-    b.hidden = !!tb && !visible(tb); const on = t === cur; b.classList.toggle("on", on); if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current"); if (on) inBar = true; }
+    const hide=!!tb && !visible(tb); if(b.hidden!==hide)b.hidden=hide; const on = t === cur; b.classList.toggle("on", on); if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current"); if (on) inBar = true; }
   const m = bar.querySelector('[data-bn="__menu"]'); const tb = tabs().find(x => x.dataset.t === cur);
-  m.classList.toggle("on", !inBar); m.querySelector("span").textContent = "Menü";
+  m.classList.toggle("on", !inBar); if(m.querySelector("span").textContent!=="Menü")m.querySelector("span").textContent="Menü";
   /* platform sekmesi açıksa Menü düğmesinde o sekmenin logosu */
   const mk = !inBar && BRAND[cur] ? cur : "menu";
   if (m.dataset.ik !== mk) { m.dataset.ik = mk; m.querySelector(".ti")?.remove(); m.insertAdjacentHTML("afterbegin", mk === "menu" ? ico("menu", 22) : bico(mk, 22)); }
@@ -282,7 +282,7 @@ function header() {
 /* her sekmenin başında simge/logo + ad (platformlarda logo, diğerlerinde renkli simge) */
 function heads() {
   for (const tb of tabs()) { const k = tb.dataset.t; const sec = document.getElementById("t-" + k);
-    if (!allowedIcon(k) || !sec || sec.querySelector(":scope > .tabhd")) continue;
+    if (!allowedIcon(k) || !sec || Array.from(sec.children).some(n=>n.classList.contains("tabhd"))) continue;
     const ic = BRAND[k] ? bico(k, 22) : `<span class="tabic" style="--c:${COL[k] || "#6366f1"}">${ico(k, 18)}</span>`;
     sec.insertAdjacentHTML("afterbegin", `<div class="tabhd" style="--c:${COL[k] || "var(--accent)"}">${ic}<b>${PA.esc(label(tb))}</b></div>`); }
 }
@@ -291,11 +291,11 @@ function lum() { const c = getComputedStyle(document.body).backgroundColor.match
   const L = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; document.documentElement.classList.toggle("lt-bg", L > 0.55); }
 function init() {
   decorate(); heads(); lum();
-  if(!PA.isOwner?.()) PA.privReady?.then(()=>{decorate(); heads(); sync();});
+  if(!PA.isOwner?.()) PA.privReady?.then(()=>{decorate(); sync();});
   new MutationObserver(() => setTimeout(lum, 50)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent"] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => setTimeout(lum, 50)); header(); build(); desktopSearch(); sync();
   setInterval(() => { if (bar && !bar.isConnected) document.body.appendChild(bar); if (sheet && !sheet.isConnected) document.body.appendChild(sheet); }, 2000);
-  const nav = $("#tabs"); if (nav) new MutationObserver(() => { decorate(); heads(); sync(); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
+  const nav = $("#tabs"); if (nav) new MutationObserver(() => { decorate(); sync(); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

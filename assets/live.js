@@ -88,7 +88,18 @@ async function refreshVisible() {
   try { await loadCat(sub, true); renderLive(); } catch { }
 }
 PA.refreshVisible = refreshVisible;
-const persist = () => { try { localStorage.setItem("portfoy-asistani-live", JSON.stringify({ at: L.cgAt, crypto: L.crypto, cat: L.cat })); } catch { } };
+let cacheTimer = null;
+function flushQuotes() {
+  if (cacheTimer === null) return;
+  clearTimeout(cacheTimer);
+  cacheTimer = null;
+  try { localStorage.setItem("portfoy-asistani-live", JSON.stringify({ at: L.cgAt, crypto: L.crypto, cat: L.cat })); } catch { }
+}
+const persist = () => {
+  if (cacheTimer === null) cacheTimer = setTimeout(flushQuotes, 1200);
+};
+window.addEventListener("pagehide", flushQuotes);
+document.addEventListener("visibilitychange", () => { if (document.hidden) flushQuotes(); });
 PA.loadCat = loadCat;
 
 /* Önceki listeyi cihazdan yükle (CoinGecko hız sınırında bile liste boş kalmasın) */
@@ -281,20 +292,39 @@ function renderStrip() {
   const items = STRIP.map(s => { const c = all.find(x => x.sym === s); const x = L.px[s] && Date.now() - L.px[s].at < 120000 ? L.px[s] : c ? { p: c.price, c24: c.c24 } : null; return x ? [s, x] : null; }).filter(Boolean);
   const sp = L.us.find(x => x.coin === "xyz:SP500"), nq = L.us.find(x => x.coin === "xyz:XYZ100"), au = L.us.find(x => x.coin === "xyz:GOLD"), ut = L.px.__USDTRY;
   const extra = [sp && ["S&P 500", { p: sp.p, c24: sp.c24 }], nq && ["Nasdaq 100", { p: nq.p, c24: nq.c24 }], au && ["Altın", { p: au.p, c24: au.c24 }], ut && ["USD/TRY", { p: ut.p, c24: ut.c24, tl: 1 }]].filter(Boolean);
-  const html = [...items.map(([s, x]) => [s, x, 1]), ...extra].map(([s, x, cr]) => `<span class="lv-chip">${cr ? PA.coinIcon({ sym: s, kind: "crypto" }, 15) + " " : ""}<b>${esc(s)}</b> <span class="mono">${x.tl ? PA.num(x.p, 3) : fmtP(x.p)}</span> <span class="${PA.cls(x.c24)}">${PA.pct(x.c24, 2)}</span></span>`).join("");
+  const rows = [...items.map(([s,x])=>[s,x,1]),...extra].map(([s,x,cr])=>({
+    s, cr, price:x.tl ? PA.num(x.p,3) : fmtP(x.p), cls:PA.cls(x.c24), change:PA.pct(x.c24,2)
+  }));
+  const now = Date.now(), track = el.querySelector(".lv-track");
+  // Preserve both scrolling copies and their decoded icons during quote changes.
+  if (track && rows.length && now-track._mAt < 30000 &&
+      track._rows?.length===rows.length && rows.every((r,i)=>r.s===track._rows[i].s && r.cr===track._rows[i].cr) &&
+      [...track.children].every(cp=>cp.children.length===rows.length*track._rep)) {
+    rows.forEach((r,i)=>{
+      const old=track._rows[i];
+      if(r.price===old.price && r.change===old.change && r.cls===old.cls)return;
+      for(const copy of track.children)for(let j=i;j<copy.children.length;j+=rows.length){
+        const change=copy.children[j].lastElementChild;
+        if(r.price!==old.price)change.previousElementSibling.textContent=r.price;
+        if(r.change!==old.change)change.textContent=r.change;
+        if(r.cls!==old.cls)change.className=r.cls;
+      }
+    });
+    track._rows=rows;
+    return;
+  }
+  const html=rows.map(({s,cr,price,cls,change})=>`<span class="lv-chip">${cr ? PA.coinIcon({sym:s,kind:"crypto"},15)+" " : ""}<b>${esc(s)}</b> <span class="mono">${price}</span> <span class="${cls}">${change}</span></span>`).join("");
   /* kayan şerit: iki özdeş kopya yan yana, iz %50 kayınca başa sarar (kesintisiz). İz öğesi korunur, yalnızca içerik güncellenir; fiyat yenilenirken kayma sıfırlanmaz */
   let tr = el.querySelector(".lv-track");
   if (!tr) { el.innerHTML = `<div class="lv-track"><div class="lv-copy"></div><div class="lv-copy" aria-hidden="true"></div></div>`; tr = el.querySelector(".lv-track"); }
-  const cp = tr.children; el.hidden = !html;
-  /* içerik aynıysa hiçbir şey ölçülmez/yazılmaz; değişince genişlik bir kez ölçülür */
-  if (tr._src === html) return; tr._src = html;
-  /* ölçüm (yerleşim hesabı) yalnızca öğe sayısı değişince ya da 30 sn'de bir; aradaki fiyat yenilemeleri ölçümsüz yazılır */
-  const n = (html.match(/lv-chip/g) || []).length, now = Date.now(), measure = tr._n !== n || now - (tr._mAt || 0) > 30e3;
-  if (!measure) { const one = html.repeat(tr._rep || 1); PA.setHTML(cp[0], one); PA.setHTML(cp[1], one); return; }
-  tr._n = n; tr._mAt = now; let one = html; PA.setHTML(cp[0], one);
+  const cp = tr.children;
+  if(el.hidden!==!html)el.hidden=!html;
+  tr._rows=rows; tr._mAt=now;
+  let one=html;
+  cp[0].innerHTML=one;
   /* geniş ekranda liste şeritten kısaysa tekrarla (kayarken sonda boşluk kalmasın) */
-  const cw0 = cp[0].scrollWidth, ew = el.clientWidth; tr._rep = html && cw0 && cw0 < ew ? Math.ceil(ew / cw0) : 1; if (tr._rep > 1) { one = html.repeat(tr._rep); PA.setHTML(cp[0], one); }
-  PA.setHTML(cp[1], one);
+  const cw0 = cp[0].scrollWidth, ew = el.clientWidth; tr._rep = html && cw0 && cw0 < ew ? Math.ceil(ew / cw0) : 1; if (tr._rep > 1) { one = html.repeat(tr._rep); cp[0].innerHTML=one; }
+  cp[1].innerHTML=one;
   /* hız sabit (~45 px/sn); içerik genişliği değişince süre güncellenir */
   const w = cp[0].scrollWidth; if (w && Math.abs((tr._w || 0) - w) > 20) { tr._w = w; tr.style.setProperty("--dur", Math.max(20, w / 45).toFixed(1) + "s"); }
 }

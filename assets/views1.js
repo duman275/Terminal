@@ -43,16 +43,16 @@ V.panel = () => {
     ["BTC dominansı", M.calc?.dom ? "%" + M.calc.dom.toFixed(1) : "—", M.calc?.mc != null ? `Toplam piyasa <span class="${PA.cls(M.calc.mc)}">${PA.pct(M.calc.mc)}</span>` : ""],
     ["Bileşik skor", (r.composite * 100).toFixed(0), r.composite > 0.25 ? '<span class="pos">Risk-açık</span>' : r.composite < -0.25 ? '<span class="neg">Savunmacı</span>' : "Nötr"],
   ];
-  $("#kpis").innerHTML = k.map(([a, b, c]) => `<div class="card stat"><div class="k">${a}</div><div class="v">${b}</div><div class="d">${c}</div></div>`).join("");
+  $("#kpis").__set = k.map(([a, b, c]) => `<div class="card stat"><div class="k">${a}</div><div class="v">${b}</div><div class="d">${c}</div></div>`).join("");
 
-  $("#intelCard").innerHTML = I ? `<div class="flex"><h2>Claude günlük özeti</h2><span class="sub">${PA.ago(I.updated)} güncellendi</span></div>
+  $("#intelCard").__set = I ? `<div class="flex"><h2>Claude günlük özeti</h2><span class="sub">${PA.ago(I.updated)} güncellendi</span></div>
       ${I.stance ? `<div class="flex" style="margin:4px 0 8px"><span class="pill ${I.stance.score > 0.15 ? "good" : I.stance.score < -0.15 ? "bad" : ""}">${esc(I.stance.label)}</span><span class="sub">skor ${(I.stance.score * 100).toFixed(0)}</span></div>` : ""}
       <p class="lead">${esc(I.summary || "")}</p>
       ${I.stance?.rationale ? `<p class="sub">${esc(I.stance.rationale)}</p>` : ""}
       ${(I.events || []).length ? `<h3 style="margin-top:12px">Yaklaşan olaylar</h3><div class="evlist">${I.events.slice(0, 6).map(e => `<div><b>${PA.fmtDate(e.date)}</b> ${esc(e.title)}</div>`).join("")}</div>` : ""}`
     : `<h2>Claude günlük özeti</h2><div class="sub">Henüz günlük özet yok. Zamanlanmış Claude görevi her sabah data/intel.json dosyasını günceller.</div>`;
 
-  $("#fcPanel").innerHTML = `<div class="flex"><h2>BTC öngörü karşılaştırması</h2><a href="#opsiyon" class="sub">Döngü & opsiyon →</a></div>${PA.forecastTable("BTC")}`;
+  $("#fcPanel").__set = `<div class="flex"><h2>BTC öngörü karşılaştırması</h2><a href="#opsiyon" class="sub">Döngü & opsiyon →</a></div>${PA.forecastTable("BTC")}`;
 
   if (M.btc) {
     const data = M.btc.map(p => [p[0], p[1]]); const closes = data.map(d => d[1]); const e = PA.emaSeries(closes, 147);
@@ -67,7 +67,7 @@ V.panel = () => {
   } else $("#btcChart").innerHTML = '<div class="sub">Grafik verisi alınamadı.</div>';
 
   const groups = {}; r.sigs.forEach(s => (groups[s.group] = groups[s.group] || []).push(s));
-  $("#signals").innerHTML = Object.entries(groups).map(([g, a]) => `<div class="glabel">${g}</div>${a.map(sigRow).join("")}`).join("") || '<div class="sub">Yükleniyor…</div>';
+  $("#signals").__set = Object.entries(groups).map(([g, a]) => `<div class="glabel">${g}</div>${a.map(sigRow).join("")}`).join("") || '<div class="sub">Yükleniyor…</div>';
 
   const c = r.c;
   const m = (v, l) => `<div class="mrow"><div class="flex"><span>${l}</span><b class="${PA.cls(v)}">${v == null ? "Girilmedi" : (v * 100).toFixed(0)}</b></div>${PA.meter(v == null ? null : (v + 1) / 2)}</div>`;

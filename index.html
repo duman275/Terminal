@@ -480,7 +480,7 @@ img.tlogo[data-k="cyra"],img.tlogo[data-k="ela"]{-webkit-touch-callout:none;-web
 .cyhd{flex:none;display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}.cyhd>*{flex:none}.cyhd>.sub{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cyhd [data-cy=close]{font-size:16px;min-width:34px;font-weight:700}@media (max-width:440px){.cyhd>.sub{display:none}.cyhd{gap:4px;padding:8px 8px}.cyhd .btn.sm{padding-left:7px;padding-right:7px}}@media (max-width:350px){.cyhd [data-cy=clear]{display:none}}
 .cymsg{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain;min-height:120px}
 .cyb{max-width:92%;padding:8px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
-img.tlogo[data-k="cyra"],img.tlogo[data-k="ela"]{border-radius:50%;object-fit:cover}
+img.tlogo[data-k="cyra"],img.tlogo[data-k="ela"],img.tlogo[data-k="asli"],img.tlogo[data-k="ece"]{border-radius:50%;object-fit:cover}
 /* v388: Cyra portresi sekme düğmelerinde büyük (yüz 22 px çizgi simge boyutunda küçük kalıyordu) */
 /* v391: Menü düğmelerinde her simge 30 px'lik eşit kutuda, içerik dikeyde ortada (Cyra portresi 30 px, diğer simgeler 24 px + 3 px boşluk) */
 .tsgrid button{justify-content:center}
@@ -488,8 +488,8 @@ img.tlogo[data-k="cyra"],img.tlogo[data-k="ela"]{border-radius:50%;object-fit:co
 .tsgrid button img.tlogo[data-k="cyra"]{width:30px!important;height:30px!important;margin:0;box-shadow:0 0 0 1.5px color-mix(in srgb,#22d3ee 55%,transparent)}
 nav#tabs img.tlogo[data-k="cyra"]{width:26px!important;height:26px!important;margin:-2px 0;box-shadow:0 0 0 1.5px color-mix(in srgb,#22d3ee 55%,transparent)}
 .tabhd img.tlogo[data-k="cyra"]{width:30px;height:30px}
-.tsgrid button img.tlogo[data-k="ela"]{width:30px!important;height:30px!important;margin:0;box-shadow:0 0 0 1.5px color-mix(in srgb,#f472b6 55%,transparent)}
-nav#tabs img.tlogo[data-k="ela"]{width:26px!important;height:26px!important;margin:-2px 0;box-shadow:0 0 0 1.5px color-mix(in srgb,#f472b6 55%,transparent)}
+.tsgrid button img.tlogo[data-k="ela"]{width:30px!important;height:30px!important;margin:0;box-shadow:0 0 0 1.5px color-mix(in srgb,#a8843f 55%,transparent)}
+nav#tabs img.tlogo[data-k="ela"]{width:26px!important;height:26px!important;margin:-2px 0;box-shadow:0 0 0 1.5px color-mix(in srgb,#a8843f 55%,transparent)}
 .tabhd img.tlogo[data-k="ela"]{width:30px;height:30px}
 /* Cyra sekmesi v372: sohbet öncelikli düzen */
 #cyraTab .cythead{display:flex;gap:10px;align-items:center;margin-bottom:10px}
@@ -925,7 +925,7 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 </style>
 <script src="assets/boot.js?v=759"></script>
 <script src="assets/tasarruf.js?v=759"></script>
-<style>html:not(.private-ready) :is([data-t="cyra"],[data-t="ela"],[data-t="vega"],#t-vega,#cyraSet,#vegaSet,#elaSet,#t-cyra,#t-ela,#cyra,#team510){display:none!important}</style>
+<style>html:not(.private-ready) :is([data-t="cyra"],[data-t="ela"],[data-t="vega"],#t-vega,#cyraSet,#vegaSet,#elaSet,#asliSet,#eceSet,#t-cyra,:is(#t-ela,#t-asli),#t-asli,#t-ece,[data-t="asli"],[data-t="ece"],#cyra,#team510){display:none!important}</style>
 <style>
 #sideFind{display:none}
 #team510>summary{display:flex;align-items:center;gap:10px;min-height:44px;list-style:none}
@@ -1101,23 +1101,23 @@ section [tabindex="-1"]{scroll-margin-top:12px}
 </style>
 <style>
 #cyra .assistantLinks:not([hidden]){display:flex;flex:none;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line)}
-#cyra .assistantLinks button,#vegaTab .cytvsub button,#elaTab .elaSections button{
+#cyra .assistantLinks button,#vegaTab .cytvsub button,:is(#elaTab,#asliTab) :is(.elaSections,.asliSections) button{
   font:600 13px/1.25 var(--font);flex:1;min-width:0;min-height:40px;border-radius:10px;padding:6px;border:1px solid var(--line);color:var(--ink);background:var(--panel);cursor:pointer}
 #cyra .assistantLinks button{background:var(--chip)}
-#cyra .cymsg,#cytChat,#elaChat,#cytVgC{overscroll-behavior:contain;overflow-wrap:anywhere;min-height:0}
+#cyra .cymsg,#cytChat,:is(#elaChat,#asliChat),#cytVgC{overscroll-behavior:contain;overflow-wrap:anywhere;min-height:0}
 #cyra .cyb{line-height:1.5;padding:9px 11px}
 #cyra .cyin{background:var(--panel);border-top:1px solid var(--line)}
 #cyra .cyhd .cyib{min-height:38px}
-#cyra .cyin input,#cytForm input,#elaForm input,#cytVgF input{font-size:16px;min-width:0;min-height:44px}
+#cyra .cyin input,#cytForm input,:is(#elaForm,#asliForm) input,#cytVgF input{font-size:16px;min-width:0;min-height:44px}
 #cyra .cychips button,.cytquick button{min-height:38px}
-#cytForm .btn,#elaForm .btn,#cytVgF .btn,#cyra .cysend{min-height:44px;min-width:40px}
+#cytForm .btn,:is(#elaForm,#asliForm) .btn,#cytVgF .btn,#cyra .cysend{min-height:44px;min-width:40px}
 #cyraTab .cytnav button{min-width:0;min-height:50px}
 #cyraTab .cytsub button{min-height:40px}
-#elaTab .elaSections{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;border:none}
-#elaTab .elaSections button{white-space:normal!important}
-#elaTab #elaChat{overflow-y:auto;white-space:normal}
-#elaForm+div{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin}
-#elaForm+div button{flex:none;min-height:40px}
+:is(#elaTab,#asliTab) :is(.elaSections,.asliSections){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;border:none}
+:is(#elaTab,#asliTab) :is(.elaSections,.asliSections) button{white-space:normal!important}
+:is(#elaTab,#asliTab) :is(#elaChat,#asliChat){overflow-y:auto;white-space:normal}
+:is(#elaForm,#asliForm)+div{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin}
+:is(#elaForm,#asliForm)+div button{flex:none;min-height:40px}
 #vegaTab .cytvega,.tabhd img[data-k="vega"]{cursor:zoom-in}
 #vegaTab .cytvgh{display:flex;align-items:center;gap:12px;padding:0 0 10px;border-bottom:1px solid var(--line)}
 #vegaTab .cytvgh img{width:52px;height:52px;object-fit:cover;border-radius:16px}
@@ -1125,12 +1125,12 @@ section [tabindex="-1"]{scroll-margin-top:12px}
 #vegaTab #cytVg{overflow-wrap:anywhere;scroll-margin-top:10px}
 #vegaTab #cytVg .cytvsub{grid-template-columns:repeat(4,minmax(0,1fr))}
 #vegaTab #cytVg .cytvsub button{white-space:normal;padding:8px 3px;min-height:44px}
-#vegaTab #cytVg .cytvsub button.on,#elaTab .elaSections button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--ink)}
+#vegaTab #cytVg .cytvsub button.on,:is(#elaTab,#asliTab) :is(.elaSections,.asliSections) button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--ink)}
 #vegaTab .cytvgm,#vegaTab .cytvgu{padding:10px 12px;margin-block:8px}
 #vegaTab .cytquick{display:flex;overflow-x:auto;gap:6px;flex-wrap:nowrap;padding:5px 0 10px}
 #vegaTab .cytquick button{flex:none}
 #vegaTab .cytsec{min-width:0}
-#vegaTab :is(summary,.cytvtk button),#elaTab .elad>summary{min-height:42px;padding-block:9px}
+#vegaTab :is(summary,.cytvtk button),:is(#elaTab,#asliTab) .elad>summary{min-height:42px;padding-block:9px}
 #t-vega .tabhd img{object-fit:cover;border-radius:50%}
 nav#tabs img.tlogo[data-k="vega"],.tsgrid img.tlogo[data-k="vega"]{border-radius:50%;object-fit:cover}
 .sectionGuide{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:5px 7px 5px 13px}
@@ -1146,9 +1146,9 @@ nav#tabs img.tlogo[data-k="vega"],.tsgrid img.tlogo[data-k="vega"]{border-radius
  #cyra .cyb{font-size:14px}
  #cyra .assistantLinks button{min-height:42px}
  #vegaTab #cytVg{padding-bottom:12px}
- #elaTab .elaSections{grid-template-columns:repeat(6,minmax(0,1fr))}
- #elaTab .elaSections button{grid-column:span 2;min-height:44px}
- #elaTab .elaSections button:nth-child(n+4){grid-column:span 3}
+ :is(#elaTab,#asliTab) :is(.elaSections,.asliSections){grid-template-columns:repeat(6,minmax(0,1fr))}
+ :is(#elaTab,#asliTab) :is(.elaSections,.asliSections) button{grid-column:span 2;min-height:44px}
+ :is(#elaTab,#asliTab) :is(.elaSections,.asliSections) button:nth-child(n+4){grid-column:span 3}
  #t-vega .tabhd{display:none}
  #cyraTab .cytquick,.cytquick{flex-wrap:nowrap;overflow-x:auto}
  #cyraTab .cytquick button{flex:none}
@@ -1183,12 +1183,12 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
 <script src="assets/screen.js?v=759"></script>
 <style id="assistant-layout">
 /* Keep all assistant sections visible, including longer Turkish labels. */
-#t-ela #elaTab .elaSections,
+:is(#t-ela,#t-asli) :is(#elaTab,#asliTab) :is(.elaSections,.asliSections),
 #t-cyra #cyraTab .cytSections {
   display:grid!important; grid-template-columns:repeat(auto-fit,minmax(min(100%,7.25rem),1fr));
   gap:6px; padding:2px; border:0; overflow:visible!important;
 }
-#t-ela #elaTab .elaSections button,
+:is(#t-ela,#t-asli) :is(#elaTab,#asliTab) :is(.elaSections,.asliSections) button,
 #t-cyra #cyraTab .cytSections button {
   grid-column:auto; min-width:0; min-height:48px; height:auto;
   padding:7px 3px; border-radius:12px; border:1px solid var(--line);
@@ -1198,40 +1198,40 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
 #t-cyra #cyraTab .cytSections button>span:last-child {
   white-space:normal; overflow:visible; text-wrap:balance;
 }
-:is(#t-ela,#t-cyra) :is(#elaTab,#cyraTab) :is(.elaSections,.cytSections) button[aria-pressed="true"] {
+:is(#t-ela,#t-asli,#t-cyra) :is(#elaTab,#asliTab,#cyraTab) :is(.elaSections,.asliSections,.cytSections) button[aria-pressed="true"] {
   border-color:var(--accent); box-shadow:inset 0 -3px var(--accent);
   background:color-mix(in srgb,var(--accent) 13%,var(--panel));
 }
-:is(#elaTab,#cyraTab) :is(button,input):focus-visible {
+:is(#elaTab,#asliTab,#cyraTab) :is(button,input):focus-visible {
   outline:2px solid var(--accent); outline-offset:-3px;
 }
-#elaTab #elaChat {max-height:clamp(160px,46dvh,580px)!important}
-#elaTab #elaChat,#cyraTab #cytChat {line-height:1.5;scroll-padding-block:8px}
-#elaTab #elaForm,#cyraTab #cytForm {
+:is(#elaTab,#asliTab) :is(#elaChat,#asliChat) {max-height:clamp(160px,46dvh,580px)!important}
+:is(#elaTab,#asliTab) :is(#elaChat,#asliChat),#cyraTab #cytChat {line-height:1.5;scroll-padding-block:8px}
+:is(#elaTab,#asliTab) :is(#elaForm,#asliForm),#cyraTab #cytForm {
   align-items:center; gap:6px; padding-top:8px; border-top:1px solid var(--line);
 }
-#elaTab #elaForm input,#cyraTab #cytForm input {
+:is(#elaTab,#asliTab) :is(#elaForm,#asliForm) input,#cyraTab #cytForm input {
   width:100%; min-width:0; min-height:46px; border-radius:16px; padding:10px 12px;
   scroll-margin-block:80px;
 }
-#elaTab #elaForm button,#cyraTab #cytForm button {
+:is(#elaTab,#asliTab) :is(#elaForm,#asliForm) button,#cyraTab #cytForm button {
   min-width:44px; min-height:44px; height:auto; border-radius:14px;
 }
-#elaTab #elaForm+div {
+:is(#elaTab,#asliTab) :is(#elaForm,#asliForm)+div {
   display:grid!important; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));
   gap:6px!important; max-height:150px; overflow:auto; padding:2px;
 }
-#elaTab #elaForm+div button {
+:is(#elaTab,#asliTab) :is(#elaForm,#asliForm)+div button {
   min-height:44px; white-space:normal; overflow-wrap:anywhere; padding:6px;
 }
 @media(max-width:599px){
-  #elaTab #elaChat > div, #cyraTab #cytChat > .cyb, #cyra .cymsg > .cyb,
-  :is(#elaTab,#cyraTab) [data-dialogs] [data-results] details p {
+  :is(#elaTab,#asliTab) :is(#elaChat,#asliChat) > div, #cyraTab #cytChat > .cyb, #cyra .cymsg > .cyb,
+  :is(#elaTab,#asliTab,#cyraTab) [data-dialogs] [data-results] details p {
     font-size:.8125rem; line-height:1.4; overflow-wrap:anywhere;
   }
   #cyraTab #cytChat, #cyra .cymsg {gap:6px}
-  #elaTab #elaChat > div {margin-block:4px!important}
-  #t-ela #elaTab .elaSections,#t-cyra #cyraTab .cytSections {
+  :is(#elaTab,#asliTab) :is(#elaChat,#asliChat) > div {margin-block:4px!important}
+  :is(#t-ela,#t-asli) :is(#elaTab,#asliTab) :is(.elaSections,.asliSections),#t-cyra #cyraTab .cytSections {
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
   #t-cyra #cyraTab .cytSections button {flex-direction:row;gap:5px}
@@ -1241,24 +1241,24 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
   #cyraTab #cytForm button[type=submit] {margin-inline-start:auto}
 }
 @media(min-width:410px) and (max-width:899px){
-  #t-ela #elaTab .elaSections {grid-template-columns:repeat(3,minmax(0,1fr))}
+  :is(#t-ela,#t-asli) :is(#elaTab,#asliTab) :is(.elaSections,.asliSections) {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(min-width:600px) and (max-width:899px){
   #t-cyra #cyraTab .cytSections {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 </style>
 <style id="assistant-organizer">
-#elaTab #enForm :is(select,textarea,button),#elaTab #enSearch {width:100%;min-width:0;min-height:44px;font-size:16px}
-#elaTab #enForm textarea {min-height:88px;padding:10px;resize:vertical}
-#elaTab [data-en] {white-space:normal;max-width:100%;margin:3px 4px 3px 0}
-:is(#elaTab,#cyraTab) [data-dialogs] summary {padding-block:12px;cursor:pointer}
+:is(#elaTab,#asliTab) :is(#enForm,#asEnForm) :is(select,textarea,button),:is(#elaTab,#asliTab) :is(#enSearch,#asEnSearch) {width:100%;min-width:0;min-height:44px;font-size:16px}
+:is(#elaTab,#asliTab) :is(#enForm,#asEnForm) textarea {min-height:88px;padding:10px;resize:vertical}
+:is(#elaTab,#asliTab) :is([data-en],[data-asen]) {white-space:normal;max-width:100%;margin:3px 4px 3px 0}
+:is(#elaTab,#asliTab,#cyraTab) [data-dialogs] summary {padding-block:12px;cursor:pointer}
 @media(min-width:900px){
- #elaTab {max-width:1120px;margin-inline:auto}
- #elaTab [aria-label="Ela bölümleri"] {grid-template-columns:repeat(4,minmax(0,1fr))!important}
- #elaTab #elaChat {max-height:clamp(360px,58dvh,740px)!important}
- #elaTab #enList {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
- #elaTab #enList article {min-width:0;overflow-wrap:anywhere}
- #elaTab #enForm {grid-template-columns:minmax(140px,1fr) 3fr auto;align-items:start}
+ :is(#elaTab,#asliTab) {max-width:1120px;margin-inline:auto}
+ :is(#elaTab,#asliTab) :is([aria-label="Ela bölümleri"],[aria-label="Aslı bölümleri"]) {grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ :is(#elaTab,#asliTab) :is(#elaChat,#asliChat) {max-height:clamp(360px,58dvh,740px)!important}
+ :is(#elaTab,#asliTab) :is(#enList,#asEnList) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+ :is(#elaTab,#asliTab) :is(#enList,#asEnList) article {min-width:0;overflow-wrap:anywhere}
+ :is(#elaTab,#asliTab) :is(#enForm,#asEnForm) {grid-template-columns:minmax(140px,1fr) 3fr auto;align-items:start}
 }
 /* v629 · İşlem kartları */
 :is(#qtPanel,#qtCuz,.card:has(>#hlTermTop)){min-width:0;container-type:inline-size;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -1403,8 +1403,10 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
   <div id="liveStrip" class="live-strip" hidden aria-label="Canlı fiyatlar"></div>
   <nav id="tabs" aria-label="Sekmeler">
     <button data-t="panel">Panel</button>
-    <button data-t="cyra">Cyra</button>
+    <button data-t="asli">Aslı</button>
     <button data-t="ela">Ela</button>
+    <button data-t="ece">Ece</button>
+    <button data-t="cyra">Cyra</button>
     <button data-t="vega">Vega</button>
     <button data-t="canli">Canlı akış</button>
     <button data-t="kars">Karşılaştır</button>
@@ -1793,6 +1795,8 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
   <!-- AIRDROP -->
   <section id="t-cyra" hidden><div id="cyraTab"></div></section>
   <section id="t-ela" hidden><div id="elaTab"></div></section>
+  <section id="t-asli" hidden><div id="asliTab"></div></section>
+  <section id="t-ece" hidden><div id="eceTab"></div></section>
   <section id="t-vega" hidden><div id="vegaTab"></div></section>
 
   <section id="t-airdrop" hidden>
@@ -2011,13 +2015,19 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
   <section id="t-ayar" hidden>
     <p class="sub setintro">Bir başlığa dokun, ayrıntısı açılsın.</p>
     <div class="setlist">
-      <details class="card setsec" id="cyraSet" hidden><summary><span class="si" style="--c:#ec4899">👩</span><span class="st"><b>Cyra</b><span class="sub">Görsel, ses, Claude, hafıza · <span id="cyNow"></span></span></span></summary><div class="sb">
+      <details class="card setsec" id="cyraSet" hidden><summary><span class="si" style="--c:#22c3d6">👩</span><span class="st"><b>Cyra</b><span class="sub">Görsel, ses, Claude, hafıza · <span id="cyNow"></span></span></span></summary><div class="sb">
         <div id="cyraBox"></div>
       </div></details>
-      <details class="card setsec" id="elaSet" hidden><summary><span class="si" style="--c:#f472b6">👩</span><span class="st"><b>Ela</b><span class="sub"><span id="elNow">görsel, öğrenme, mesajlar</span></span></span></summary><div class="sb">
+      <details class="card setsec" id="elaSet" hidden><summary><span class="si" style="--c:#a8843f">👩</span><span class="st"><b>Ela</b><span class="sub"><span id="elNow">görsel, öğrenme, mesajlar</span></span></span></summary><div class="sb">
         <div id="elaSetBox"></div>
       </div></details>
-      <details class="card setsec" id="vegaSet" hidden><summary><span class="si" style="--c:#8b5cf6">🦉</span><span class="st"><b>Vega</b><span class="sub"><span id="vgNow">ses, işler, sağlık</span></span></span></summary><div class="sb">
+      <details class="card setsec" id="asliSet" hidden><summary><span class="si" style="--c:#8b5cf6">👱‍♀️</span><span class="st"><b>Aslı</b><span class="sub"><span id="asNow">görsel, öğrenme, mesajlar</span></span></span></summary><div class="sb">
+        <div id="asliSetBox"></div>
+      </div></details>
+      <details class="card setsec" id="eceSet" hidden><summary><span class="si" style="--c:#3b82f6">👩‍💻</span><span class="st"><b>Ece</b><span class="sub"><span id="ecNow">görsel, öğrenme, mesajlar</span></span></span></summary><div class="sb">
+        <div id="eceSetBox"></div>
+      </div></details>
+      <details class="card setsec" id="vegaSet" hidden><summary><span class="si" style="--c:#f97316">🦉</span><span class="st"><b>Vega</b><span class="sub"><span id="vgNow">ses, işler, sağlık</span></span></span></summary><div class="sb">
         <div id="vegaBox"></div>
       </div></details>
       <details class="card setsec"><summary><span class="si sil" style="--c:#6366f1"><img id="setLogo" src="icons/cyb.png" alt="Cybernetic"></span><span class="st"><b>Görünüm</b><span class="sub">Sade/Pro, sekmeler, tema, simge · <span id="thNow"></span></span></span></summary><div class="sb">

@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797581567.524458,
-    44783.0
+    1797606147.16351,
+    44800.0
    ]
   ],
   "ETH": [
    [
-    1797581567.524458,
-    1430.6
+    1797606147.16351,
+    1464.6
    ]
   ],
   "SOL": [
    [
-    1797581567.524458,
-    55.5
+    1797606147.16351,
+    55.545
    ]
   ],
   "HYPE": [
    [
-    1797581567.524458,
-    63.0682
+    1797606147.16351,
+    63.8324
    ]
   ]
  },
@@ -32,10 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://www.aa.com.tr/tr/dunya/singapurda-havalimani-sirketine-yonelik-siber-saldirinin-ardindan-guvenligin-guclendirilmesi-talimati/4155580": 1796990731.385046,
-  "news:https://cointelegraph.com/news/ledger-bitcoin-taproot-flaw-patched-november?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1796990731.385046,
-  "news:https://www.theblock.co/news/business/2026-12-10-nestle-confirms-data-breach-hackers-demand-80-million-bitcoin-monero-454288": 1796990731.385046,
-  "news:https://cryptoslate.com/chainflip-could-need-3-6-billion-in-swaps-to-raise-enough-fees-to-cover-its-12-6-million-hack/": 1796990731.385046,
   "news:https://tr.beincrypto.com/bill-gates-haftalik-yapay-zeka-siber-saldirilar-kongre/": 1797054693.6607547,
   "news:https://www.aa.com.tr/tr/ekonomi/abden-siber-saldirilarin-gida-ve-saglik-sektorlerinde-olusturdugu-riske-karsi-uyari/4155680": 1797054693.6607547,
   "news:https://www.aa.com.tr/tr/dunya/abdde-maryland-siber-saldirilar-nedeniyle-acil-durum-ilan-eden-ilk-eyalet-oldu/4156404": 1797054693.6607547,
@@ -106,7 +102,12 @@
   "news:https://www.aa.com.tr/tr/dunya/abd-disisleri-bakanligi-siber-saldiri-endisesiyle-bazi-cevrim-ici-sistemlerini-kapatti/4163328": 1797581567.524458,
   "news:https://beincrypto.com/bitcoin-etf-slump-mirrors-qqq-2002/": 1797581567.524458,
   "news:https://tr.beincrypto.com/bitcoin-etf-dususu-qqq-2002-yansitiyor/": 1797581567.524458,
-  "news:https://decrypt.co/385250/justice-department-ai-powered-hack-microsoft-flaw": 1797581567.524458
+  "news:https://decrypt.co/385250/justice-department-ai-powered-hack-microsoft-flaw": 1797581567.524458,
+  "news:https://www.bloomberght.com/market-zincirine-siber-saldiri-ciftciyi-vurdu-3798261": 1797606147.16351,
+  "news:https://www.theblock.co/news/regulation/2026-12-18-fbi-tradertraitor-fake-company-north-korean-thefts-456080": 1797606147.16351,
+  "news:https://cryptoslate.com/bitcoin-etfs-bleed-1-15-billion-in-six-days-as-ethereum-attracts-fresh-capital/": 1797606147.16351,
+  "news:https://cointelegraph.com/news/commodity-markets-split-24-trading-crypto-platforms-gain-ground?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797606147.16351,
+  "news:https://news.google.com/rss/articles/CBMiX0FVX3lxTFBlOE80T3RnMm5mTlBubUN5X3lLUllGZWF3VHNVTW40UTQ3YkhuNjdPT0RPT0daSUZLdkpMZGhxUWJqVzZSaUloVzVzV2dOaDRwWXFnX3VFWFVYX0lHTXdn?oc=5": 1797606147.16351
  },
  "x": {
   "intocryptoverse": {
@@ -117,19 +118,19 @@
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797559980.080509
+   "errAt": 1797606147.16351
   },
   "BobLoukas": {
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797559980.080509
+   "errAt": 1797606147.16351
   },
   "efebulduk": {
    "ok": 1797486507.040805,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1797581567.524458
+   "errAt": 1797606147.16351
   },
   "Efloud": {
    "ok": 1797486507.040805,
@@ -147,16 +148,17 @@
    "ok": 1797486507.040805,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797581567.524458
+   "errAt": 1797606147.16351
   }
  },
- "lastRun": "2026-12-18T08:14:36+00:00",
+ "lastRun": "2026-12-18T15:07:23+00:00",
  "lastSent": [
   "Haber · Hack, Jeopolitik",
-  "Haber · BTC, Makro, ETF",
-  "Haber · BTC, Makro, ETF",
   "Haber · Hack",
-  "2 saatlik haber raporu: 81 haber, ton olumlu"
+  "Haber · BTC, ETH, ETF",
+  "Haber · HYPE, Emtia",
+  "Haber · SPX, Döviz",
+  "2 saatlik haber raporu: 71 haber, ton karışık"
  ],
- "xrr": 1
+ "xrr": 4
 }

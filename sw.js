@@ -1,12 +1,28 @@
 /* Quantico service worker: uygulama kabuğunu önbelleğe alır (çevrimdışı açılış),
    günlük veriyi önce ağdan dener, dış API'lere dokunmaz. */
-const VERSION = "pa-v752";
+const VERSION = "pa-v753";
 const SHELL = ["./", "index.html", "version.json", "manifest.webmanifest", "assets/screen.js", "assets/boot.js", "assets/tasarruf.js", "assets/core.js", "assets/translate.js", "assets/i18n.js", "assets/mode.js", "assets/ui.js", "assets/titlecase.js", "assets/coinicon.js", "assets/pfcharts.js", "assets/logic.js", "assets/views1.js", "assets/views2.js", "assets/live.js", "assets/flows.js", "assets/strategy.js", "assets/optlive.js", "assets/search.js", "assets/efe.js", "assets/ratios.js", "assets/compare.js", "assets/sectors.js", "assets/altin.js", "assets/cexflow.js", "assets/gncq.js", "icons/brand/borsa.svg", "assets/livedata.js", "assets/watch.js", "icons/brand/metric.svg", "icons/brand/risex.svg", "icons/brand/wc.svg", "assets/wc.js", "assets/risex.js", "assets/chains.js", "assets/pro.js", "assets/realized.js", "assets/liqmap.js", "assets/aggtape.js", "assets/transfers.js", "assets/metric.js", "assets/livechart.js", "assets/optdeep.js", "assets/deeponchain.js", "assets/deepwhales.js", "assets/deepderivs.js", "assets/livederivs.js", "assets/livemkt.js", "assets/hype.js", "assets/var.js", "assets/rialto.js", "assets/radar.js", "assets/perpecon.js", "assets/lighter.js", "assets/spx.js", "assets/newsfeed.js", "assets/localagent.js", "assets/spx2.js", "assets/spx3.js", "assets/spx4.js", "assets/social.js", "assets/agents.js", "assets/vendor/anthropic-sdk-1.6.0.mjs", "assets/hltrade.js", "assets/hlaccount.js", "assets/hlhist.js", "assets/terminal.js", "assets/autobot.js", "assets/claudebot.js", "assets/quick.js", "assets/levels.js", "assets/asset.js", "assets/sondakika.js", "assets/bistlive.js", "assets/ozel.js", "assets/app.js", "assets/backup.js", "assets/hafiza.js", "assets/privload.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png", "icons/cyb.png", "icons/cyb-tq.png", "icons/cyb-bz.png", "icons/cyb-mor.png", "icons/cyb-md.png", "icons/cyb-zm.png", "icons/cyb-apple.png", "manifest-cyb.webmanifest", "icons/q-turkuaz.svg", "icons/q-turkuaz-sade.svg", "icons/q-indigo.svg", "icons/q-indigo-sade.svg", "icons/q-eski.png", "manifest-q-indigo.webmanifest", "manifest-q-indigo-sade.webmanifest", "manifest-q-turkuaz.webmanifest", "manifest-q-turkuaz-sade.webmanifest", "manifest-q-eski.webmanifest"];
 /* v444: Cyra/Vega dosyaları açık depoda yalnızca şifreli (assets/priv/*.bin). İçerik anahtarı yalnızca özel anahtarın bulunduğu
    cihazda IndexedDB'de (privload.js koyar, dışa çıkarılamaz). Anahtar yoksa 404 (yeni kurulum bu dosyaları hiç istemez). */
 const PRIV = /\/(assets\/(?:cyra\w*|vegaagent)\.js|icons\/brand\/(?:cyra[^/]*|vega[^/]*|cyra\/[^/]+))$/;
 const pIdb = () => new Promise((res, rej) => { const r = indexedDB.open("pa-priv", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-const pRead = async name => { const d = await pIdb(); return new Promise(res => { const q = d.transaction("kv").objectStore("kv").get(name); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); };
+// Share the connection only across overlapping reads. Never cache a key or a transaction.
+let openingDB, activeReads = 0;
+async function pRead(name) {
+  activeReads++;
+  const pending = openingDB ||= pIdb();
+  let db;
+  try {
+    db = await pending;
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction("kv"), q = tx.objectStore("kv").get(name);
+      tx.onabort = () => reject(tx.error);
+      tx.oncomplete = () => resolve(q.result || null);
+    });
+  } finally {
+    if (--activeReads === 0) { openingDB = null; db?.close(); }
+  }
+}
 const pKey = async () => (await pRead("k"))?.key;
 const pType = p => /\.js$/.test(p) ? "text/javascript; charset=utf-8" : /\.png$/.test(p) ? "image/png" : /\.svg$/.test(p) ? "image/svg+xml" : "image/jpeg";
 async function priv(req, url, rel) {
@@ -19,7 +35,7 @@ async function priv(req, url, rel) {
     if (!r) { try { r = await fetch(bu, { cache: "no-cache" }); if (r.ok) await c.put(bu, r.clone()); else r = null; } catch { r = null; } if (!r) r = await c.match(bu, { ignoreSearch: true }); }
     if (!r) throw 0;
     const buf = new Uint8Array(await r.arrayBuffer());
-    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12), additionalData: new TextEncoder().encode(rel) }, key, buf.slice(12));
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.subarray(0, 12), additionalData: new TextEncoder().encode(rel) }, key, buf.subarray(12));
     const body = await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).blob();
     return new Response(body, { headers: { "Content-Type": pType(rel), "Cache-Control": "no-store" } });
   } catch { return new Response("", { status: 404, headers: {"Cache-Control":"no-store"} }); }

@@ -35,7 +35,7 @@ const IND = { vol: "Hacim", sma20: "SMA 20", sma50: "SMA 50", sma200: "SMA 200",
 const IKEY = "pa-ind"; let ISEL = (() => { try { return new Set(JSON.parse(localStorage.getItem(IKEY)) || ["vol", "sma20", "sma50", "rsi"]); } catch { return new Set(["vol", "sma20", "sma50", "rsi"]); } })();
 PA.indSel = () => ISEL;
 PA.indBar = key => `<div class="seg seg-sm" style="flex-wrap:wrap">${Object.entries(IND).map(([k, l]) => `<button data-ind="${k}" data-indk="${key || ""}" class="${ISEL.has(k) ? "on" : ""}">${l}</button>`).join("")}</div>`;
-const IND_CB = new Set(); PA.onInd = f => IND_CB.add(f);
+const IND_CB = new Set(); PA.onInd = f => IND_CB.add(f); PA.offInd = f => IND_CB.delete(f);
 document.addEventListener("click", e => { const b = e.target.closest("[data-ind]"); if (!b) return; const k = b.dataset.ind; ISEL.has(k) ? ISEL.delete(k) : ISEL.add(k);
   try { localStorage.setItem(IKEY, JSON.stringify([...ISEL])); } catch { } document.querySelectorAll(`[data-ind="${k}"]`).forEach(x => x.classList.toggle("on", ISEL.has(k))); IND_CB.forEach(f => { try { f(); } catch { } }); });
 const sma = (a, n) => a.map((_, i) => i + 1 < n ? null : a.slice(i + 1 - n, i + 1).reduce((s, x) => s + x, 0) / n);

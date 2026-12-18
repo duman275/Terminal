@@ -11,7 +11,21 @@ let tab = "panel";
 const editing = PA.editing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !/^(button|range|checkbox|radio|submit)$/.test(a.type) && !!a.closest("section, .modal"); };
 let pending = false;
 document.addEventListener("focusout", () => setTimeout(() => { if (pending && !editing()) { pending = false; render(); } }, 350));
-PA.renderSoon = () => setTimeout(() => { if (editing()) pending = true; else render(); }, 300);
+// Coalesce dashboard refreshes, but leave polling and alert delivery running.
+let refreshTimer = null, backgroundDirty = false;
+function flushDashboard() {
+  refreshTimer = null;
+  if (document.hidden) { backgroundDirty = true; return; }
+  backgroundDirty = false;
+  render();
+}
+PA.renderSoon = () => {
+  if (document.hidden) { backgroundDirty = true; return; }
+  if (refreshTimer === null) refreshTimer = setTimeout(flushDashboard, 300);
+};
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && backgroundDirty) PA.renderSoon();
+});
 /* Sekmeye özel kod ve veri yalnızca sekme açılınca yüklenir (açılış hafifler). Sıra index.html'deki eski sırayla aynı. */
 const LZ = { zincir: ["chains", "pro", "realized", "deeponchain"], gn: ["gncq"], borsa: ["cexflow"], likid: ["liqmap", "deepderivs", "livederivs"],
   transfer: ["transfers"], opsiyon: ["optdeep"], duygu: ["deepwhales"], sektor: ["sectors"], altin: ["altin"], kars: ["compare"], wc: ["efe", "wc"], haber: ["efe"],
@@ -28,6 +42,7 @@ PA.lazyTab = t => lzP[t] || (lzP[t] = (async () => {
   for (const k of Object.keys(PA.viewHooks)) if (V[k]) PA.viewHooks[k].splice(0).forEach(f => { try { f(); } catch (e) { console.error(e); } });
 })().catch(e => { delete lzP[t]; PA.toast?.("Sekme yüklenemedi: " + e.message); throw e; }));
 const render = () => { if (editing()) { pending = true; return; }
+  clearTimeout(refreshTimer); refreshTimer = null; backgroundDirty = false; pending = false;
   PA.renderTabFlows?.(tab);
   if (!lzOk(tab)) { const t = tab; PA.lazyTab(t).then(() => { if (tab === t) render(); }, () => { }); if (!V[tab] || LZ[tab]?.length) return; }
   try { V[tab](); if (tab === "haber") { PA.renderAnalystSummary?.(); PA.renderX?.(); } if (tab === "wc") { PA.renderEfe?.(); PA.renderWc?.(); } if (tab === "opsiyon") PA.renderOptLive?.(); if (tab === "ayar") PA.renderAlerts?.(); } catch (e) { console.error(e); } if (tab !== "duygu") PA.renderStrategy?.(tab); };
@@ -423,10 +438,21 @@ applyTheme(); $("#ccy").value = S.settings.ccy; tKindUpd(); PA.liveStart(); PA.f
   await Promise.all([PA.loadMarket(), PA.scanAllWallets()]);
   if (S.wallets.length) await PA.loadMarket();
   stamp(); render();
-  if (PA.isOwner()) setTimeout(() => ["metric", "airdrop", "hype", "var", "spx"].reduce((p, t) => p.then(() => PA.lazyTab(t)).catch(() => { }), Promise.resolve()), 4000);
+  if (PA.isOwner()) {
+    const tabs = ["metric", "airdrop", "hype", "var", "spx"];
+    const warm = async () => {
+      if (!tabs.length || !PA.isOwner()) return;
+      if (document.hidden) { document.addEventListener("visibilitychange", warm, {once:true}); return; }
+      if (!editing() && !navigator.scheduling?.isInputPending?.()) {
+        try { await PA.lazyTab(tabs.shift()); } catch {}
+      }
+      if (tabs.length) setTimeout(warm, 1000);
+    };
+    setTimeout(warm, 4000);
+  }
   if (!$("#pTarget").value) { const p = M.prices.bitcoin?.usd; if (p) { $("#pTarget").value = Math.round(p * 1.25 / 1000) * 1000; if (tab === "opsiyon") PA.calcProb(); } }
 })();
-setInterval(async () => { await PA.loadMarket(); stamp(); render(); }, 5 * 60 * 1000);
-setInterval(async () => { await PA.scanAllWallets(); render(); }, 15 * 60 * 1000);
-setInterval(async () => { await PA.loadDaily(); render(); }, 60 * 60 * 1000);
+setInterval(async () => { await PA.loadMarket(); stamp(); PA.renderSoon(); }, 5 * 60 * 1000);
+setInterval(async () => { await PA.scanAllWallets(); PA.renderSoon(); }, 15 * 60 * 1000);
+setInterval(async () => { await PA.loadDaily(); PA.renderSoon(); }, 60 * 60 * 1000);
 })();

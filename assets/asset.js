@@ -91,7 +91,7 @@ PA.assetView = (el, a) => {
   const dg = p => p == null ? 2 : p >= 1000 ? 1 : p >= 1 ? 2 : p >= 0.01 ? 4 : 6;
   el.innerHTML = `<div id="avHead"><span class="sub">${esc(a.s)} piyasaları aranıyor…</span></div>`;
   function draw() {
-    if (st.dead) return; st.lastD = Date.now(); const mp = st.px[st.main?.id]; const d = dg(mp); const ch = st.prev && mp ? (mp / st.prev - 1) * 100 : null;
+    if (st.dead || document.hidden) return; st.lastD = Date.now(); const mp = st.px[st.main?.id]; const d = dg(mp); const ch = st.prev && mp ? (mp / st.prev - 1) * 100 : null;
     const head = el.querySelector("#avHead"); if (head) head.innerHTML = mp == null ? '<span class="sub">Fiyat bekleniyor…</span>' :
       `<b style="font-size:20px">${PA.usd(mp, d)}</b> ${ch != null ? `<span class="${PA.cls(ch)}">${PA.pct(ch, 2)}</span> <span class="sub">dünkü kapanışa göre</span>` : ""} <span class="pill good">canlı</span> <span class="sub">${esc(st.main?.name || "")}</span>`;
     const tb = el.querySelector("#avTbl"); if (tb) tb.innerHTML = `<tr><th>Piyasa</th><th class="r">Son fiyat</th><th class="r">Fark</th><th class="r">İşlem / hacim</th><th class="r">Son işlem</th></tr>` +
@@ -110,7 +110,7 @@ PA.assetView = (el, a) => {
         const tp = /take profit/i.test(o.orderType || ""); L.push({ p: +o.triggerPx, c: tp ? "#0ea5e9" : "#a855f7", l: (tp ? "TP " : "SL ") + PA.usd(+o.triggerPx, dg(+o.triggerPx)), tag: true, fit: true, edge: true }); } }
     for (const o of (A.orders || []).filter(o => coins.has(o.coin) && !o.isTrigger && !o.reduceOnly)) L.push({ p: +o.limitPx, c: "#64748b", l: `Limit ${o.side === "B" ? "al" : "sat"} ${o.sz}`, fit: true });
     return L; };
-  const soon = () => { if (st.raf) return; const w = Math.max(0, 800 - (Date.now() - (st.lastD || 0))); st.raf = setTimeout(() => requestAnimationFrame(() => { st.raf = 0; draw(); }), w); };
+  const soon = () => { if (st.dead || document.hidden || st.raf || st.frame) return; const w = Math.max(0, 800 - (Date.now() - (st.lastD || 0))); st.raf = setTimeout(() => { st.raf = 0; st.frame = requestAnimationFrame(() => { st.frame = 0; draw(); }); }, w); };
   function onTrade(v, px, usd, side) {
     if (st.dead || !(px > 0)) return; st.px[v.id] = px; st.at[v.id] = Date.now(); st.cnt[v.id] = (st.cnt[v.id] || 0) + 1; st.vol[v.id] = (st.vol[v.id] || 0) + (usd || 0);
     const ms = RES[st.res][0]; let k = st.c[st.c.length - 1];   // yeni mum yalnızca son mumun süresi dolunca (haftalık mum pazartesi başlar)
@@ -118,7 +118,24 @@ PA.assetView = (el, a) => {
       if (v === st.main) { k.h = Math.max(k.h, px); k.l = Math.min(k.l, px); k.c = px; } k.v += usd || 0; k[side] = (k[side] || 0) + (usd || 0); }
     soon();
   }
-  async function loadC() { if (!st.main) return; try { st.c = (await candles(st.main, st.res)).slice(-300); } catch { st.c = []; } if (st.c.length && st.px[st.main.id] == null) st.px[st.main.id] = st.c[st.c.length - 1].c; draw(); }
+  let generation = 0;
+  async function loadC() {
+    if (st.dead || !st.main) return;
+    const id = ++generation;
+    let data;
+    try { data = (await candles(st.main, st.res)).slice(-300); } catch { data = []; }
+    if (st.dead || id !== generation) return;
+    st.c = data;
+    if (data.length && st.px[st.main.id] == null) st.px[st.main.id] = data[data.length - 1].c;
+    draw();
+  }
+  function selectPeriod(e) {
+    const b = e.target.closest("[data-avr]");
+    if (st.dead || !b || st.res === b.dataset.avr) return;
+    st.res = b.dataset.avr;
+    el.querySelectorAll("[data-avr]").forEach(x => x.classList.toggle("on", x === b));
+    loadC();
+  }
   (async () => {
     st.V = await venues(a); if (st.dead) return; st.V.forEach(v => { if (v.px) st.px[v.id] = v.px; });
     st.main = st.V.find(v => v.id.startsWith("hl")) || st.V.find(v => v.id === "bnf") || st.V.find(v => v.id === "bns") || st.V[0];
@@ -129,18 +146,28 @@ PA.assetView = (el, a) => {
       <div class="scroll mt avtb"><table class="compact" style="min-width:440px" id="avTbl"></table></div></div>
       ${hasT ? '<div class="mt card" id="avTrade" style="padding:10px"></div>' : ""}</div></div>
       <p class="sub">${st.V.length} piyasa, anlık işlem akışı (WebSocket). Mumlar ${esc(st.main.name)}'den; "Fark" ana piyasaya göre fiyat farkı. ${a.k === "us" ? "ABD hisseleri DEX'lerde 7/24 işlem görür; seans dışında fiyat beklentiyi yansıtır." : ""}</p>`;
-    el.addEventListener("click", e => { const b = e.target.closest("[data-avr]"); if (!b) return; st.res = b.dataset.avr; el.querySelectorAll("[data-avr]").forEach(x => x.classList.toggle("on", x === b)); loadC(); });
+    el.addEventListener("click", selectPeriod);
     if (el.querySelector("#avPlan") && PA.levelPlan) st.plan = PA.levelPlan(el, st, { candles: r => candles(st.main, r), dg,
       setRes: r => { if (st.res === r) return; st.res = r; el.querySelectorAll("[data-avr]").forEach(x => x.classList.toggle("on", x.dataset.avr === r)); loadC(); }, redraw: () => draw() });
     const tEl = el.querySelector("#avTrade"); if (tEl && PA.tradePanel) st.trade = PA.tradePanel(tEl, st.V.filter(v => v.id.startsWith("hl")).map(v => ({ coin: v.coin, name: v.name })));
-    await loadC();
+    await loadC(); if (st.dead) return;
     if (st.main.id.startsWith("hl")) { const d = await post({ type: "candleSnapshot", req: { coin: st.main.coin, interval: "1d", startTime: Date.now() - 3 * 864e5, endTime: Date.now() } }).catch(() => []); st.prev = d.length > 1 ? +d[d.length - 2].c : null; }
     else if (st.main.id === "bnf" || st.main.id === "bns") { const u = st.main.id === "bnf" ? "https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=" : "https://api.binance.com/api/v3/ticker/24hr?symbol="; const d = await ok(u + st.main.sym); st.prev = d ? +d.lastPrice / (1 + +d.priceChangePercent / 100) : null; }
+    if (st.dead) return;
     for (const v of st.V) connect(v, (px, usd, side) => onTrade(v, px, usd, side), st.ws);
     draw(); st.tick = setInterval(draw, 1000);
   })();
   const onInd = () => draw(); PA.onInd?.(onInd); window.addEventListener("resize", onInd);
-  return { close() { st.dead = true; st.trade?.close(); clearInterval(st.tick); clearInterval(st.plan?.iv); st.plan?.off?.(); st.ws.forEach(w => { w.onclose = null; clearInterval(w._p); try { w.close(); } catch { } }); window.removeEventListener("resize", onInd); } };
+  document.addEventListener("visibilitychange", onInd);
+  return { close() {
+    if (st.dead) return;
+    st.dead = true;
+    el.removeEventListener("click", selectPeriod);
+    document.removeEventListener("visibilitychange", onInd);
+    PA.offInd?.(onInd);
+    clearTimeout(st.raf);
+    if (st.frame) cancelAnimationFrame(st.frame);
+    st.trade?.close(); clearInterval(st.tick); clearInterval(st.plan?.iv); st.plan?.off?.(); st.ws.forEach(w => { w.onopen = w.onmessage = w.onclose = null; clearInterval(w._p); try { w.close(); } catch { } }); window.removeEventListener("resize", onInd); } };
 };
 
 /* Uygulamanın her yerinden: data-asset="k|SEMBOL" olan öğeye dokununca canlı varlık penceresi */

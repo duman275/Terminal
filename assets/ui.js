@@ -5,8 +5,8 @@
 const { $, $$ } = PA;
 const P = {
   vega: '<circle cx="7" cy="10" r="4"/><circle cx="17" cy="10" r="4"/><path d="M3 10V4l5 2m13 4V4l-5 2M10 14l2 3 2-3M5 15q7 10 14 0"/>',
-  asli: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
   ece: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  asli: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
   ela: '<path d="M4 14a8 8 0 0 1 16 0"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
   cyra: '<circle cx="12" cy="9" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="m19 3 .7 1.6L21 5l-1.3.6L19 7l-.7-1.4L17 5l1.3-.4z"/>',
   panel: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -60,8 +60,8 @@ const BRAND = {
   vega: ["icons/brand/vega-s.jpg"],
   get asli() { let k = ""; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.asli?.slot?.simge || ""); } catch { }   /* Aslı: orijinal fotoğrafları gelene kadar kendi renginde rozet */
     return [/^a\d+$/.test(k) ? `icons/brand/cyra/${k}t.jpg` : "icons/brand/cyraasli.svg"]; },
-  get ece() { let k = ""; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.ece?.slot?.simge || ""); } catch { }
-    return [/^c\d+$/.test(k) ? `icons/brand/cyra/${k}t.jpg` : "icons/brand/cyraece.svg"]; },
+  get ece() { let k = ""; try { k = String(JSON.parse(localStorage.getItem("pa-ece") || "{}").simge || ""); } catch { }   /* Ece: 4 saatlik görsel döngüsü (cyraece.js) */
+    return [/^b\d+$/.test(k) ? `icons/brand/cyra/${k}t.jpg` : "icons/brand/cyraece.svg"]; },
   get ela() { let k = "e1"; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.ela?.slot?.simge || "e1"); } catch { }   /* v503: Ela sekme simgesi kendi fotoğrafı */
     return [/^(e\d+|r\d+)$/.test(k) ? `icons/brand/cyra/${k}t.jpg` : "icons/brand/cyra/e1t.jpg"]; },
   borsa: ["icons/brand/borsa.svg"],
@@ -95,7 +95,10 @@ function readShortcuts(){
   return defaults;
 }
 function cleanSlots(ids,map){
-  return [...new Set(ids.filter(id=>id!=="panel"&&map.has(id)))].slice(0,4);
+  const slots=[...new Set(ids.filter(id=>id!=="panel"&&map.has(id)))].slice(0,4);
+  const rank=["asli","ela","ece","cyra","vega"];
+  const ordered=rank.filter(id=>slots.includes(id));
+  return slots.map(id=>rank.includes(id)?ordered.shift():id);
 }
 function renderBar(){
   const map=allowedTabs(),ids=["panel",...cleanSlots(readShortcuts(),map)];

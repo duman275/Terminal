@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797606147.16351,
-    44800.0
+    1797623235.2230418,
+    45632.0
    ]
   ],
   "ETH": [
    [
-    1797606147.16351,
-    1464.6
+    1797623235.2230418,
+    1499.9
    ]
   ],
   "SOL": [
    [
-    1797606147.16351,
-    55.545
+    1797623235.2230418,
+    57.845
    ]
   ],
   "HYPE": [
    [
-    1797606147.16351,
-    63.8324
+    1797623235.2230418,
+    65.1415
    ]
   ]
  },
@@ -107,7 +107,10 @@
   "news:https://www.theblock.co/news/regulation/2026-12-18-fbi-tradertraitor-fake-company-north-korean-thefts-456080": 1797606147.16351,
   "news:https://cryptoslate.com/bitcoin-etfs-bleed-1-15-billion-in-six-days-as-ethereum-attracts-fresh-capital/": 1797606147.16351,
   "news:https://cointelegraph.com/news/commodity-markets-split-24-trading-crypto-platforms-gain-ground?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797606147.16351,
-  "news:https://news.google.com/rss/articles/CBMiX0FVX3lxTFBlOE80T3RnMm5mTlBubUN5X3lLUllGZWF3VHNVTW40UTQ3YkhuNjdPT0RPT0daSUZLdkpMZGhxUWJqVzZSaUloVzVzV2dOaDRwWXFnX3VFWFVYX0lHTXdn?oc=5": 1797606147.16351
+  "news:https://news.google.com/rss/articles/CBMiX0FVX3lxTFBlOE80T3RnMm5mTlBubUN5X3lLUllGZWF3VHNVTW40UTQ3YkhuNjdPT0RPT0daSUZLdkpMZGhxUWJqVzZSaUloVzVzV2dOaDRwWXFnX3VFWFVYX0lHTXdn?oc=5": 1797606147.16351,
+  "news:https://decrypt.co/385371/north-korean-hackers-posed-as-crypto-firm-cita-lab-to-target-devops-staff-fbi": 1797623235.2230418,
+  "news:https://news.google.com/rss/articles/CBMizAFBVV95cUxQZVRSXzZETE9kOUtfRk9wNVFTMjdnY3J2b0dLRjBXUXVDNVRSZ190RnUzdGlOOXBhX2YxNTRSOFNuTW5YakpKMDlzY1ZjdzRSZ05RU3FTb05PUjVUNzhjSDcwb2Zra2JmRzlvU3p5SmxqQi0xUzJ": 1797623235.2230418,
+  "news:https://news.google.com/rss/articles/CBMijgFBVV95cUxOSzk3N1Q0WXZnRGx5YUNkS29RQkp6TDBKX0EwZXVROHV2enYwVU9ydDhJSDBLMERkTEIzS2dfRDM3Z3kzR2tJbjhhWmZ0MGo4T1JnMDhLNGVWeWQzV3hSbDBJVzl6by16T3FSYjRqZjZRakNhQVM": 1797623235.2230418
  },
  "x": {
   "intocryptoverse": {
@@ -115,10 +118,8 @@
    "n": 0
   },
   "LynAldenContact": {
-   "ok": 1796881430.299811,
-   "n": 101,
-   "err": "HTTPError",
-   "errAt": 1797606147.16351
+   "ok": 1797623235.2230418,
+   "n": 101
   },
   "BobLoukas": {
    "ok": 1796881430.299811,
@@ -133,32 +134,30 @@
    "errAt": 1797606147.16351
   },
   "Efloud": {
-   "ok": 1797486507.040805,
-   "n": 100,
-   "err": "HTTPError",
-   "errAt": 1797581567.524458
+   "ok": 1797623235.2230418,
+   "n": 100
   },
   "benjamincowen": {
-   "ok": 1797486507.040805,
-   "n": 100,
-   "err": "HTTPError",
-   "errAt": 1797581567.524458
+   "ok": 1797623235.2230418,
+   "n": 100
   },
   "metricxyz": {
-   "ok": 1797486507.040805,
-   "n": 20,
-   "err": "HTTPError",
-   "errAt": 1797606147.16351
+   "ok": 1797623235.2230418,
+   "n": 20
   }
  },
- "lastRun": "2026-12-18T15:07:23+00:00",
+ "lastRun": "2026-12-18T19:50:41+00:00",
  "lastSent": [
-  "Haber · Hack, Jeopolitik",
-  "Haber · Hack",
-  "Haber · BTC, ETH, ETF",
-  "Haber · HYPE, Emtia",
-  "Haber · SPX, Döviz",
-  "2 saatlik haber raporu: 71 haber, ton karışık"
+  "Haber · Hack, Listeleme",
+  "Haber · HYPE, ETF",
+  "Haber · HYPE, ETF",
+  "2 saatlik haber raporu: 41 haber, ton karışık",
+  "@benjamincowen yeni paylaşım",
+  "@benjamincowen yeni paylaşım",
+  "@benjamincowen yeni paylaşım",
+  "@benjamincowen yeni paylaşım",
+  "@LynAldenContact yeni paylaşım",
+  "@metricxyz yeni paylaşım"
  ],
- "xrr": 4
+ "xrr": 2
 }

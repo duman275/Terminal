@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797547839.0856977,
-    45797.0
+    1797559980.080509,
+    45074.0
    ]
   ],
   "ETH": [
    [
-    1797547839.0856977,
-    1475.48
+    1797559980.080509,
+    1445.54
    ]
   ],
   "SOL": [
    [
-    1797547839.0856977,
-    57.393
+    1797559980.080509,
+    55.967
    ]
   ],
   "HYPE": [
    [
-    1797547839.0856977,
-    63.938
+    1797559980.080509,
+    62.927
    ]
   ]
  },
@@ -98,7 +98,11 @@
   "news:https://decrypt.co/385319/brazil-mercado-bitcoin-reopens-crypto-withdrawals-six-weeks-after-hack": 1797547839.0856977,
   "news:https://cryptoslate.com/crypto-firms-take-nearly-five-hours-to-disclose-major-hacks-in-a-record-9-6-billion-year-for-theft/": 1797547839.0856977,
   "news:https://cointelegraph.com/magazine/north-korean-hackers-record-8b-haul-ai-ipos-could-hit-crypto-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797547839.0856977,
-  "news:https://news.google.com/rss/articles/CBMia0FVX3lxTE1LUFoyYjIwUXdPWk45bmFMOVN6RzRrVG9vbE5UNkZNZXViWFJ6bUg5UmJsSzdTZll3UXNLNGRaMk5SeEo4bU5PMzRfRmM5LXNORFhiOG9iT19hMlVaa0lzeWZMT29LM2txMng4?oc=5": 1797547839.0856977
+  "news:https://news.google.com/rss/articles/CBMia0FVX3lxTE1LUFoyYjIwUXdPWk45bmFMOVN6RzRrVG9vbE5UNkZNZXViWFJ6bUg5UmJsSzdTZll3UXNLNGRaMk5SeEo4bU5PMzRfRmM5LXNORFhiOG9iT19hMlVaa0lzeWZMT29LM2txMng4?oc=5": 1797547839.0856977,
+  "news:https://tr.beincrypto.com/mercado-bitcoin-49m-hack-sonrasi-kripto-para-cekimlerini-yeniden-acti/": 1797559980.080509,
+  "news:https://cointelegraph.com/news/block-agrees-to-964m-penalty-over-cash-app-anti-money-laundering-failures?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797559980.080509,
+  "news:https://beincrypto.com/mercado-bitcoin-restores-crypto-withdrawals-after-49m-hack/": 1797559980.080509,
+  "news:https://beincrypto.com/us-state-department-systems-offline-security-incident/": 1797559980.080509
  },
  "x": {
   "intocryptoverse": {
@@ -109,13 +113,13 @@
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797532015.1548867
+   "errAt": 1797559980.080509
   },
   "BobLoukas": {
    "ok": 1796881430.299811,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797547839.0856977
+   "errAt": 1797559980.080509
   },
   "efebulduk": {
    "ok": 1797486507.040805,
@@ -133,23 +137,22 @@
    "ok": 1797486507.040805,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797532015.1548867
+   "errAt": 1797559980.080509
   },
   "metricxyz": {
    "ok": 1797486507.040805,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797547839.0856977
+   "errAt": 1797559980.080509
   }
  },
- "lastRun": "2026-12-17T22:52:14+00:00",
+ "lastRun": "2026-12-18T02:14:33+00:00",
  "lastSent": [
-  "Efe Bulduk: ANTHROPIC SHORT 1x açtı",
-  "Haber · BTC, ETH, Hack",
+  "Haber · BTC, Hack, Jeopolitik",
   "Haber · BTC, Hack",
-  "Haber · Hack",
-  "Haber · HYPE, ETF",
-  "2 saatlik haber raporu: 48 haber, ton karışık"
+  "Haber · BTC, Hack",
+  "Haber · Hack, Ekonomi",
+  "2 saatlik haber raporu: 21 haber, ton karışık"
  ],
- "xrr": 0
+ "xrr": 3
 }

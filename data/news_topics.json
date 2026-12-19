@@ -1,6 +1,195 @@
 {
- "asOf": 1797663469,
+ "asOf": 1797687263,
  "items": [
+  {
+   "t": 1797685272,
+   "topic": "dunya",
+   "title": "Litvanya'da kaçak sigara yüklü balonlar Ryanair uçağına çarptı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/litvanyada-kacak-sigara-yuklu-balonlar-ryanair-ucagina-carpti-1756315"
+  },
+  {
+   "t": 1797685261,
+   "topic": "dunya",
+   "title": "Maduro bahsi, Amerikan askerinin başını yaktı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/maduro-bahsi-amerikan-askerinin-basini-yakti-1756206"
+  },
+  {
+   "t": 1797685202,
+   "topic": "dunya",
+   "title": "Trump'tan Küba'ya yeni tehdit. \"İki yıl dolmadan çok çarpıcı bir gelişme yaşanacak\"",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/trumptan-kubaya-yeni-tehdit-iki-yil-dolmadan-cok-carpici-bir-gelisme-yasanacak-1756204"
+  },
+  {
+   "t": 1797684945,
+   "topic": "spor",
+   "title": "UEFA'dan Olimpik Marsilya'ya \"bir turnuvadan men\" cezası",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/uefadan-olimpik-marsilyaya-bir-turnuvadan-men-cezasi/4164614"
+  },
+  {
+   "t": 1797684767,
+   "topic": "dunya",
+   "title": "Fransa sağında sürpriz. Cumhurbaşkanlığı yarışında üçüncü sıraya yükseldi",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-fransa-saginda-surpriz-cumhurbaskanligi-yarisinda-ucuncu-siraya-yukseldi-1756314"
+  },
+  {
+   "t": 1797684306,
+   "topic": "dunya",
+   "title": "İsrailli eski bakan, Filistinlilerin mecliste temsil edilmesinin yasaklanmasını istedi",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/israilli-eski-bakan-filistinlilerin-mecliste-temsil-edilmesinin-yasaklanmasini-istedi-1756309"
+  },
+  {
+   "t": 1797684288,
+   "topic": "dunya",
+   "title": "ABD'den İsrail'e 7 milyar dolarlık silah satışı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abdden-israile-7-milyar-dolarlik-silah-satisi-1756308"
+  },
+  {
+   "t": 1797683634,
+   "topic": "dunya",
+   "title": "Macron evine 1 milyon euroluk tadilat yaptırmış",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/macron-evine-1-milyon-euroluk-tadilat-yaptirmis-1756306"
+  },
+  {
+   "t": 1797683597,
+   "topic": "spor",
+   "title": "Konyaspor, sahasında Eyüpspor'u tek golle mağlup etti",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/konyaspor-sahasinda-eyupsporu-tek-golle-maglup-etti/4164606"
+  },
+  {
+   "t": 1797683592,
+   "topic": "dunya",
+   "title": "Fransa'da silah fabrikasında yangın çıktı, 4 kişi yaralandı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/fransada-silah-fabrikasinda-yangin-cikti-4-kisi-yaralandi-1756307"
+  },
+  {
+   "t": 1797682667,
+   "topic": "dunya",
+   "title": "ABD Senatosu'nda İran savaşı hesaplaşması. Trump'a karşı soruşturma yolda",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abd-senatosunda-iran-savasi-hesaplasmasi-trumpa-karsi-sorusturma-yolda-1756301"
+  },
+  {
+   "t": 1797682140,
+   "topic": "dunya",
+   "title": "İran Genelkurmay Başkanından ABD halkına: Yeni çatışmada çocuklarınızın hayatı tehlikeye girecek",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-genelkurmay-baskanindan-abd-halkina-yeni-catismada-cocuklarinizin-hayati-tehlikeye-girecek-967170.html"
+  },
+  {
+   "t": 1797680580,
+   "topic": "dunya",
+   "title": "İran hava durumu nedeniyle Hürmüz Boğazını gemi trafiğine kapattı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-hava-durumu-nedeniyle-hurmuz-bogazini-gemi-trafigine-kapatti-967168.html"
+  },
+  {
+   "t": 1797680312,
+   "topic": "dunya",
+   "title": "Japonya'da \"mega deprem\" uyarısı. 7 eyalet alarma geçti",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/japonyada-mega-deprem-uyarisi-7-eyalet-alarma-gecti-1756286"
+  },
+  {
+   "t": 1797679157,
+   "topic": "spor",
+   "title": "Arda Turan'a \"2'si ertelemeli 5 maç\" ceza",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/arda-turana-2si-ertelemeli-5-mac-ceza/4164561"
+  },
+  {
+   "t": 1797675960,
+   "topic": "kultur",
+   "title": "Hat sanatının 555 yıllık mirası dijital erişime açıldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/kultur-sanat/hat-sanatinin-555-yillik-mirasi-dijital-erisime-acildi-967164.html"
+  },
+  {
+   "t": 1797675840,
+   "topic": "dunya",
+   "title": "Yapay zeka engeline takılan hastalar randevu yerine acile koşuyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/yapay-zeka-engeline-takilan-hastalar-randevu-yerine-acile-kosuyor-967163.html"
+  },
+  {
+   "t": 1797673954,
+   "topic": "teknoloji",
+   "title": "OpenAI'dan itiraf: \"Kendi yapay zekamızı kontrol edemiyoruz\"",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/teknoloji/openaidan-itiraf-kendi-yapay-zekamizi-kontrol-edemiyoruz-1756268"
+  },
+  {
+   "t": 1797670829,
+   "topic": "spor",
+   "title": "Beşiktaş ile Çaykur Rizespor ligde 49. randevuda",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/besiktas-ile-caykur-rizespor-ligde-49-randevuda/4164482"
+  },
+  {
+   "t": 1797669922,
+   "topic": "spor",
+   "title": "Beşiktaş Kulübü divan kurulu toplantısı başladı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/besiktas-kulubu-divan-kurulu-toplantisi-basladi/4164474"
+  },
+  {
+   "t": 1797669900,
+   "topic": "dunya",
+   "title": "İran: Hürmüz Boğazında 2 petrol tankeri mayına çarparak patladı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-hurmuz-bogazinda-2-petrol-tankeri-mayina-carparak-patladi-967155.html"
+  },
+  {
+   "t": 1797669060,
+   "topic": "dunya",
+   "title": "ABD'de hava trafik kontrolünde yapay zeka dönemi gündemde",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abdde-hava-trafik-kontrolunde-yapay-zeka-donemi-gundemde-967154.html"
+  },
+  {
+   "t": 1797668700,
+   "topic": "dunya",
+   "title": "Yapay zeka gençlerin iş fırsatlarını daraltıyor: Giriş seviyesi alımlar düştü",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/yapay-zeka-genclerin-is-firsatlarini-daraltiyor-giris-seviyesi-alimlar-dustu-967152.html"
+  },
+  {
+   "t": 1797668280,
+   "topic": "dunya",
+   "title": "Satürn'ün uydusu Titan'da yaşamın temel yapı taşı ilk kez keşfedildi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/saturnun-uydusu-titanda-yasamin-temel-yapi-tasi-ilk-kez-kesfedildi-967151.html"
+  },
+  {
+   "t": 1797667860,
+   "topic": "dunya",
+   "title": "Bilim insanları zaman algısını yöneten beyin kimyasalını bulmuş olabilir",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/bilim-insanlari-zaman-algisini-yoneten-beyin-kimyasalini-bulmus-olabilir-967148.html"
+  },
+  {
+   "t": 1797665995,
+   "topic": "spor",
+   "title": "Beşiktaş, Süper Lig'de yarın Çaykur Rizespor'u ağırlayacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/besiktas-super-ligde-yarin-caykur-rizesporu-agirlayacak/4164411"
+  },
+  {
+   "t": 1797665880,
+   "topic": "dunya",
+   "title": "Anthropic, Claude'un yapay zeka araştırmalarına yönelik güvenlik sınırlarını genişletti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/anthropic-claudeun-yapay-zeka-arastirmalarina-yonelik-guvenlik-sinirlarini-genisletti-967143.html"
+  },
   {
    "t": 1797662840,
    "topic": "dunya",
@@ -37,13 +226,6 @@
    "url": "https://www.trthaber.com/haber/dunya/googlein-yapay-zeka-arastirmacisi-yapay-zeka-cernobili-uyarisiyla-istifa-etti-967138.html"
   },
   {
-   "t": 1797654674,
-   "topic": "dunya",
-   "title": "Maduro bahsi, Amerikan askerinin başını yaktı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/maduro-bahsi-amerikan-askerinin-basini-yakti-1756206"
-  },
-  {
    "t": 1797650040,
    "topic": "dunya",
    "title": "Anthropic'in piyasa değeri 2 trilyon doları aştı",
@@ -63,13 +245,6 @@
    "title": "Çin, Yaogan sınıfı yer gözlem uydusunu fırlattı",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/cin-yaogan-sinifi-yer-gozlem-uydusunu-firlatti-967132.html"
-  },
-  {
-   "t": 1797645195,
-   "topic": "dunya",
-   "title": "Trump'tan Küba'ya yeni tehdit. \"İki yıl dolmadan çok çarpıcı bir gelişme yaşanacak\"",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/trumptan-kubaya-yeni-tehdit-iki-yil-dolmadan-cok-carpici-bir-gelisme-yasanacak-1756204"
   },
   {
    "t": 1797642182,
@@ -273,188 +448,6 @@
    "title": "UEFA, yılın erkek ve kadın hakemi ödüllerinin aday listesini açıkladı",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/uefa-yilin-erkek-ve-kadin-hakemi-odullerinin-aday-listesini-acikladi/4163888"
-  },
-  {
-   "t": 1797600439,
-   "topic": "dunya",
-   "title": "1974'te cesedi bulundu, 52 yıl sonra kimliği belirlendi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/1974te-cesedi-bulundu-52-yil-sonra-kimligi-belirlendi-1756051"
-  },
-  {
-   "t": 1797600431,
-   "topic": "dunya",
-   "title": "Trump'tan 2028 için Vance-Rubio formülü",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/trump-2028-icin-isaret-etti-secime-birlikte-girseler-harika-olur-1756053"
-  },
-  {
-   "t": 1797600411,
-   "topic": "dunya",
-   "title": "İki pilotun öldüğü kazada skandal. Kule personeli mesaiyi erken bırakmış",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/iki-pilotun-oldugu-kazada-skandal-kule-personeli-mesaiyi-erken-birakmis-1756055"
-  },
-  {
-   "t": 1797599700,
-   "topic": "dunya",
-   "title": "Rusya'nın Şikotan Adası'nın doğusunda 7,2 büyüklüğünde deprem",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/rusyanin-sikotan-adasinin-dogusunda-72-buyuklugunde-deprem-967097.html"
-  },
-  {
-   "t": 1797599580,
-   "topic": "dunya",
-   "title": "Terörist İsrail, Batı Şeria'da yasa dışı yerleşimlere karşı düzenlenen gösteriye müdahale etti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/terorist-israil-bati-seriada-yasa-disi-yerlesimlere-karsi-duzenlenen-gosteriye-mudahale-etti-967096.html"
-  },
-  {
-   "t": 1797596100,
-   "topic": "dunya",
-   "title": "Anthropic CEO'su, yapay zekaya ilişkin kararların özel şirketlere bırakılmaması gerektiğini belirtti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/anthropic-ceosu-yapay-zekaya-iliskin-kararlarin-ozel-sirketlere-birakilmamasi-gerektigini-belirtti-967084.html"
-  },
-  {
-   "t": 1797595650,
-   "topic": "dunya",
-   "title": "Çinli turistler akın ediyor. Ziyaretçi sayısı beşe katlandı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/cinli-turistler-akin-ediyor-ziyaretci-sayisi-bese-katlandi-1756157"
-  },
-  {
-   "t": 1797594840,
-   "topic": "dunya",
-   "title": "İran, Basra Körfezi'nde gemiden gemiye petrol aktarımı yapan tankerlerin daha sıkı takip edileceğini açıkladı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-basra-korfezinde-gemiden-gemiye-petrol-aktarimi-yapan-tankerlerin-daha-siki-takip-edilecegini-acikladi-967081.html"
-  },
-  {
-   "t": 1797594120,
-   "topic": "dunya",
-   "title": "Kaya oyuğunda bulunan altın yüzük 17'nci yüzyıldan çıktı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/kaya-oyugunda-bulunan-altin-yuzuk-17nci-yuzyildan-cikti-967078.html"
-  },
-  {
-   "t": 1797592899,
-   "topic": "dunya",
-   "title": "Dünyanın en eski restoranında fırın 300 yıldır sönmedi. \"Şehre bombalar yağarken bile açıktı\"",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/dunyanin-en-eski-restoraninda-firin-300-yildir-sonmedi-sehre-bombalar-yagarken-bile-acikti-1756153"
-  },
-  {
-   "t": 1797592543,
-   "topic": "spor",
-   "title": "Ziraat Türkiye Kupası'nda son 16 turu kuraları 25 Aralık Cuma günü çekilecek",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/ziraat-turkiye-kupasinda-son-16-turu-kuralari-25-aralik-cuma-gunu-cekilecek/4163695"
-  },
-  {
-   "t": 1797592020,
-   "topic": "dunya",
-   "title": "Atinada F35 şoku devam ediyor: Büyük fiyasko yaşadık",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/atinada-f-35-soku-devam-ediyor-buyuk-fiyasko-yasadik-967075.html"
-  },
-  {
-   "t": 1797591155,
-   "topic": "spor",
-   "title": "Türkiye Hızlı ve Yıldırım Satranç Şampiyonası Bursa'da başladı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/turkiye-hizli-ve-yildirim-satranc-sampiyonasi-bursada-basladi/4163665"
-  },
-  {
-   "t": 1797590527,
-   "topic": "dunya",
-   "title": "İngiltere'de yüz yıllık Lordlar Kamarası neden lağvediliyor?",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-ingilterede-yuz-yillik-lordlar-kamarasi-neden-lagvediliyor-1756141"
-  },
-  {
-   "t": 1797586620,
-   "topic": "dunya",
-   "title": "İran'da enerji arzındaki sorunlar elektrik kesintileriyle günlük yaşamı ve işletmeleri olumsuz etkiliyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iranda-enerji-arzindaki-sorunlar-elektrik-kesintileriyle-gunluk-yasami-ve-isletmeleri-olumsuz-etkiliyor-967069.html"
-  },
-  {
-   "t": 1797586320,
-   "topic": "dunya",
-   "title": "Fransa'da Yahudi okullarının öğrencilerini İsrail ordusuna yardıma gönderdiği iddiası soruşturuluyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/fransada-yahudi-okullarinin-ogrencilerini-israil-ordusuna-yardima-gonderdigi-iddiasi-sorusturuluyor-967068.html"
-  },
-  {
-   "t": 1797585139,
-   "topic": "dunya",
-   "title": "300 akademisyenin hedefinde Türk matematikçi Levent Alpöge var. \"Hapse atılsın\"",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/300-akademisyenin-hedefinde-turk-matematikci-levent-alpoge-var-hapse-atilsin-1756131"
-  },
-  {
-   "t": 1797584520,
-   "topic": "dunya",
-   "title": "ABD'de Musk ve SpaceXSI'a bir kişinin kumar bağımlılığı ve intihara sürüklenmesi nedeniyle dava açıldı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/abdde-musk-ve-spacexsia-bir-kisinin-kumar-bagimliligi-ve-intihara-suruklenmesi-nedeniyle-dava-acildi-967066.html"
-  },
-  {
-   "t": 1797584400,
-   "topic": "dunya",
-   "title": "İran, ABD'nin deniz ablukasına karşı Hürmüz Boğazı'nda ticari gemilere yönelik saldırılarını artırdı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-abdnin-deniz-ablukasina-karsi-hurmuz-bogazinda-ticari-gemilere-yonelik-saldirilarini-artirdi-967065.html"
-  },
-  {
-   "t": 1797582971,
-   "topic": "spor",
-   "title": "Kano federasyonundan \"suyun şakası olmaz\" uyarısı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/kano-federasyonundan-suyun-sakasi-olmaz-uyarisi/4163514"
-  },
-  {
-   "t": 1797582024,
-   "topic": "spor",
-   "title": "Türk satrancının başına dünya çapında bir isim gelecek",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/turk-satrancinin-basina-dunya-capinda-bir-isim-gelecek/4163484"
-  },
-  {
-   "t": 1797581584,
-   "topic": "dunya",
-   "title": "Hindistan'daki maden kazasında 42 işçi hayatını kaybetti, umutlar azalıyor",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-hindistandaki-maden-kazasinda-42-isci-hayatini-kaybetti-umutlar-azaliyor-1756113"
-  },
-  {
-   "t": 1797581161,
-   "topic": "spor",
-   "title": "Galatasaray ile Alanyaspor 21. randevuda",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/galatasaray-ile-alanyaspor-21-randevuda/4163459"
-  },
-  {
-   "t": 1797580899,
-   "topic": "spor",
-   "title": "Teknik direktör Okan Buruk, Süper Lig'de 200. galibiyetinin peşinde",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/teknik-direktor-okan-buruk-super-ligde-200-galibiyetinin-pesinde/4163442"
-  },
-  {
-   "t": 1797577812,
-   "topic": "spor",
-   "title": "Adem Bona'lı 76ers, NBA'de 4 maç sonra kazandı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/adem-bonali-76ers-nbade-4-mac-sonra-kazandi/4163380"
-  },
-  {
-   "t": 1797577736,
-   "topic": "dunya",
-   "title": "ABD'de 72 yıl sonra bir ilk. Nüfus artışı durma noktasına geldi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abdde-72-yil-sonra-bir-ilk-nufus-artisi-durma-noktasina-geldi-1756104"
   }
  ]
 }

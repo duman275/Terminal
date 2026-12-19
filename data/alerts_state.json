@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797677189.6966932,
-    47034.3
+    1797695793.34457,
+    47292.1
    ]
   ],
   "ETH": [
    [
-    1797677189.6966932,
-    1566.0
+    1797695793.34457,
+    1563.03
    ]
   ],
   "SOL": [
    [
-    1797677189.6966932,
-    60.02
+    1797695793.34457,
+    60.312
    ]
   ],
   "HYPE": [
    [
-    1797677189.6966932,
-    66.267
+    1797695793.34457,
+    65.924
    ]
   ]
  },
@@ -109,7 +109,8 @@
   "news:https://cryptoslate.com/aaves-6000-eth-windfall-from-decembers-crash-could-help-erase-debt-from-an-april-exploit/": 1797637314.7136338,
   "news:https://decrypt.co/385400/crypto-thefts-record-10-billion-2026-north-korea": 1797637314.7136338,
   "24h:ETH:2026-12-19:u": 1797656603.7020915,
-  "news:https://www.bbc.co.uk/news/articles/cmwy599l73edo?at_medium=RSS&at_campaign=rss": 1797677189.6966932
+  "news:https://www.bbc.co.uk/news/articles/cmwy599l73edo?at_medium=RSS&at_campaign=rss": 1797677189.6966932,
+  "news:https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss": 1797695793.34457
  },
  "x": {
   "intocryptoverse": {
@@ -118,17 +119,21 @@
   },
   "LynAldenContact": {
    "ok": 1797656603.7020915,
-   "n": 101
+   "n": 101,
+   "err": "HTTPError",
+   "errAt": 1797695793.34457
   },
   "BobLoukas": {
    "ok": 1797656603.7020915,
-   "n": 101
+   "n": 101,
+   "err": "HTTPError",
+   "errAt": 1797695793.34457
   },
   "efebulduk": {
    "ok": 1797486507.040805,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1797677189.6966932
+   "errAt": 1797695793.34457
   },
   "Efloud": {
    "ok": 1797623235.2230418,
@@ -146,14 +151,14 @@
    "ok": 1797656603.7020915,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797677189.6966932
+   "errAt": 1797695793.34457
   }
  },
- "lastRun": "2026-12-19T10:50:10+00:00",
+ "lastRun": "2026-12-19T16:00:58+00:00",
  "lastSent": [
-  "SPX borsalara ÇIKIŞ: 9.3 Mn SPX",
+  "SPX borsalara GİRİŞ: 9.3 Mn SPX",
   "Haber · Hack",
-  "2 saatlik haber raporu: 22 haber, ton karışık"
+  "2 saatlik haber raporu: 28 haber, ton karışık"
  ],
- "xrr": 1
+ "xrr": 4
 }

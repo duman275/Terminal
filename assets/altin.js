@@ -40,7 +40,14 @@ const A = PA.altin = { tg: null, tgAt: 0, tgUpd: "", base: {}, px: {}, pxAt: {},
 let cfg = { p: "CEYREKALTIN", n: 1 }; try { cfg = { ...cfg, ...JSON.parse(localStorage.getItem("pa-altin") || "{}") }; } catch { }
 const saveCfg = () => { try { localStorage.setItem("pa-altin", JSON.stringify(cfg)); } catch { } };
 const on = () => PA.curTab?.() === "altin" && !document.hidden;
-const getj = (u, o) => PA.getJSON(u, { cache: "no-store", ...(o || {}) });
+/* v835: her isteğe 8 sn zaman aşımı (telefonda takılan istek "meşgul" bayrağını kilitleyip veriyi dakikalarca durduruyordu) */
+const getj = (u, o) => { const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 8000);
+  return PA.getJSON(u, { cache: "no-store", ...(o || {}), signal: ac.signal }).finally(() => clearTimeout(t)); };
+/* son değerler cihazda: sekme açılınca beklemeden gösterilir, canlı veri gelince yenilenir */
+const CK = "pa-altin-son";
+try { const c = JSON.parse(localStorage.getItem(CK) || "null"); if (c && Date.now() - c.t < 3 * 864e5) { A.tg = c.tg || null; A.tgUpd = c.tg?.Update_Date || ""; Object.assign(A.px, c.px || {}); Object.assign(A.prev, c.prev || {}); A.usd = c.usd || 0; A.usdPrev = c.usdPrev || 0; A.fromCache = true; } } catch { }
+let ckAt = 0, ckTg = null; const saveCk = () => { if (Date.now() - ckAt < 30e3 && ckTg === A.tg) return; if (!A.tg && !A.px.GOLD) return; ckAt = Date.now(); ckTg = A.tg; try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), tg: A.tg, px: A.px, prev: A.prev, usd: A.usd, usdPrev: A.usdPrev })); } catch { } };
+const wkend = () => { const d = new Date(Date.now() + 3 * 36e5); const g = d.getUTCDay(); return g === 6 || g === 0; };
 const NF = {}; const fx = (v, d) => (NF[d] || (NF[d] = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d }))).format(v);
 const tl = (v, d = 2) => v > 0 ? fx(v, d) + " ₺" : "—";
 const usd = (v, d = 2) => v > 0 ? "$" + fx(v, d) : "—";
@@ -56,7 +63,7 @@ async function loadTg() {
   try { const d = await getj(TG + "?t=" + Math.floor(Date.now() / 30e3)); if (!d?.GRA) return;
     A.tg = d; A.tgAt = Date.now();
     if (d.Update_Date !== A.tgUpd) { A.tgUpd = d.Update_Date; A.base = {}; }   // yeni çarşı verisi: anlık çarpan sıfırlanır
-    A.tgErr = ""; } catch (e) { A.tgErr = "Kapalıçarşı verisi alınamadı"; } }
+    A.tgErr = ""; } catch (e) { A.tgErr = A.tg ? "" : "Kapalıçarşı verisi alınamadı"; A.tgAt = Date.now() - 50e3; } }
 async function loadUsd() {
   try { const t = (await getj(OKX)).data?.[0]; if (t?.last) { A.usd = +t.last; A.usdAt = Date.now(); A.usdPrev = +t.open24h || A.usdPrev; } } catch { } }
 async function loadCtx() {
@@ -72,10 +79,10 @@ async function loadCandles() {
 /* ---- canlı: Hyperliquid bbo ---- */
 function wsOpen() {
   if (A.ws && A.ws.readyState <= 1) return;
-  try { const ws = A.ws = new WebSocket(WSU);
-    ws.onopen = () => { A.fails = 0; for (const [s] of COM) ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "bbo", coin: "xyz:" + s } }));
-      ws._p = setInterval(() => { try { ws.send('{"method":"ping"}'); } catch { } }, 30e3); };
-    ws.onmessage = m => { if (ws !== A.ws) return; let d; try { d = JSON.parse(m.data); } catch { return; }
+  try { const ws = A.ws = new WebSocket(WSU); A.wsAt = Date.now();
+    ws.onopen = () => { A.fails = 0; A.wsMsg = Date.now(); for (const [s] of COM) ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "bbo", coin: "xyz:" + s } }));
+      ws._p = setInterval(() => { try { ws.send('{"method":"ping"}'); } catch { } }, 20e3); };
+    ws.onmessage = m => { if (ws !== A.ws) return; A.wsMsg = Date.now(); let d; try { d = JSON.parse(m.data); } catch { return; }
       if (d.channel !== "bbo") return; const q = d.data?.bbo; if (!q?.[0] || !q?.[1]) return;
       const s = String(d.data.coin).replace(/^xyz:/, ""); A.px[s] = (+q[0].px + +q[1].px) / 2; A.pxAt[s] = Date.now(); A.dirty = true; };
     ws.onclose = () => { clearInterval(ws._p); if (A.ws !== ws) return; A.ws = null; A.fails++; setTimeout(() => { if (on()) wsOpen(); }, Math.min(60e3, 2000 * 2 ** Math.min(5, A.fails))); };
@@ -137,7 +144,7 @@ function draw() {
   set('[data-al="prim"]', th && has ? `Ons × dolar/TL ÷ 31,10 = <b>${tl(th)}</b> (saf altının gram değeri) · çarşıda has altın ${tl(has)} → fark <b class="${cls(has / th - 1)}">${pc((has / th - 1) * 100)}</b>. Fark büyükse çarşı ons'tan pahalı/ucuz demektir.` : "");
   const ageS = T ? Math.max(0, (now - Date.parse(A.tgUpd.replace(" ", "T") + "+03:00")) / 1000) : null;
   const liveOk = now - (A.pxAt.GOLD || 0) < 15e3;
-  set('[data-al="st"]', liveOk ? "anlık" : "bekleniyor"); set('[data-al="dot"]', ""); set('[data-al="dot2"]', "");
+  set('[data-al="st"]', (liveOk ? "anlık" : A.fromCache && A.px.GOLD ? "son kayıtlı değer · canlı bekleniyor" : "bekleniyor") + (wkend() ? " · hafta sonu: piyasalar kapalı, fiyat az değişir" : "")); set('[data-al="dot"]', ""); set('[data-al="dot2"]', "");
   for (const d of ["dot", "dot2"]) { const el = A.el[`[data-al="${d}"]`]; if (el) el.classList.toggle("off", !liveOk); }
   set('[data-al="tgSt"]', A.tgErr ? `<span class="neg">${esc(A.tgErr)}</span>` : T ? `çarşı verisi ${ageS < 90 ? "az önce" : Math.round(ageS / 60) + " dk önce"} · ${esc(trIso(Date.now() - ageS * 1000).slice(11, 16))} UTC+3` : "yükleniyor…");
   for (const [k] of PROD) {
@@ -168,11 +175,14 @@ setInterval(() => {
   if (!on()) { if (A.ws && !A.offAt) A.offAt = Date.now(); if (A.offAt && Date.now() - A.offAt > 60e3) { wsClose(); A.offAt = 0; } return; }
   A.offAt = 0; tick++; const now = Date.now();
   wsOpen();
+  /* bağlantı açık görünüp susmuşsa (telefon uykudan dönünce sık olur) yeniden bağlan */
+  if (A.ws && A.ws.readyState === 1 && now - (A.wsMsg || now) > 45e3) { try { A.ws.close(); } catch { } }
+  if (A.ws && A.ws.readyState === 0 && now - (A.wsAt || now) > 12e3) { try { A.ws.close(); } catch { } }
   if (now - A.usdAt > 3000 && !A.usdBusy) { A.usdBusy = true; loadUsd().finally(() => { A.usdBusy = false; A.dirty = true; }); }
   if (now - A.tgAt > 60e3 && !A.tgBusy) { A.tgBusy = true; loadTg().finally(() => { A.tgBusy = false; A.dirty = true; }); }
   if (now - A.ctxAt > 30e3 && !A.ctxBusy) { A.ctxBusy = true; loadCtx().finally(() => { A.ctxBusy = false; A.dirty = true; }); }
   if (now - A.cdAt > 5 * 60e3 && !A.cdBusy) { A.cdBusy = true; loadCandles().finally(() => { A.cdBusy = false; }); }
-  if (A.dirty || A.chartDirty || tick % 5 === 0) { A.dirty = false; try { draw(); } catch (e) { console.error(e); } }
+  if (A.dirty || A.chartDirty || tick % 5 === 0) { A.dirty = false; saveCk(); try { draw(); } catch (e) { console.error(e); } }
 }, 1000);
 document.addEventListener("change", e => { const t = e.target; if (t.matches?.('[data-al="cp"]')) { cfg.p = t.value; saveCfg(); A.dirty = true; } });
 document.addEventListener("input", e => { const t = e.target; if (t.matches?.('[data-al="cn"]')) { cfg.n = t.value; saveCfg(); A.dirty = true; } });

@@ -755,3 +755,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v510:** Sahip görünümü doğrulanmış anahtar gerektirir. Şifreli tam yedek yalnızca özel depoya kaydedilir. Açık depoya yedek koyma. Eski v229–230 yönergeleri geçersizdir. Sürüm ve servis çalışanı birlikte güncellenir.
 
 **v648** · Yardımcıların fotoğraf arama ve konuşma takibi iyileştirildi. Şifreli modüller güncellendi.
+
+**v835 (Altın sekmesi gecikmesi):** isteklerde zaman aşımı yoktu; telefonda takılan bir istek (Kapalıçarşı/OKX/Hyperliquid) "meşgul" bayrağını kilitliyor, o veri bir daha hiç istenmiyordu (kullanıcı 3 dk bekledi). Artık her istek 8 sn'de kesilir, Kapalıçarşı hatasında 10 sn sonra yeniden denenir; WebSocket açık görünüp 45 sn susarsa ya da 12 sn'de açılamazsa yeniden bağlanır (ping 20 sn). Son değerler `localStorage["pa-altin-son"]`'da (3 gün; kişisel veri değil), sekme açılınca beklemeden "son kayıtlı değer" olarak gösterilir. Hafta sonu durum satırında "piyasalar kapalı, fiyat az değişir". Playwright: ilk Kapalıçarşı isteği asılı → 20 sn'de veri geldi (eskiden hiç), ağ kapalıyken önbellekten anında.

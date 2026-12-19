@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797695793.34457,
-    47292.1
+    1797709898.17968,
+    47034.0
    ]
   ],
   "ETH": [
    [
-    1797695793.34457,
-    1563.03
+    1797709898.17968,
+    1548.1
    ]
   ],
   "SOL": [
    [
-    1797695793.34457,
-    60.312
+    1797709898.17968,
+    59.879
    ]
   ],
   "HYPE": [
    [
-    1797695793.34457,
-    65.924
+    1797709898.17968,
+    66.3298
    ]
   ]
  },
@@ -110,7 +110,8 @@
   "news:https://decrypt.co/385400/crypto-thefts-record-10-billion-2026-north-korea": 1797637314.7136338,
   "24h:ETH:2026-12-19:u": 1797656603.7020915,
   "news:https://www.bbc.co.uk/news/articles/cmwy599l73edo?at_medium=RSS&at_campaign=rss": 1797677189.6966932,
-  "news:https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss": 1797695793.34457
+  "news:https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss": 1797695793.34457,
+  "news:https://www.theblock.co/news/defi/2026-12-19-gala-games-hacker-nets-4-5-million-in-exploit-that-researcher-links-to-recent-fusionist-attack-456215": 1797709898.17968
  },
  "x": {
   "intocryptoverse": {
@@ -121,7 +122,7 @@
    "ok": 1797656603.7020915,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797695793.34457
+   "errAt": 1797709898.17968
   },
   "BobLoukas": {
    "ok": 1797656603.7020915,
@@ -139,26 +140,26 @@
    "ok": 1797623235.2230418,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797677189.6966932
+   "errAt": 1797709898.17968
   },
   "benjamincowen": {
    "ok": 1797656603.7020915,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797677189.6966932
+   "errAt": 1797709898.17968
   },
   "metricxyz": {
    "ok": 1797656603.7020915,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797695793.34457
+   "errAt": 1797709898.17968
   }
  },
- "lastRun": "2026-12-19T16:00:58+00:00",
+ "lastRun": "2026-12-19T19:56:44+00:00",
  "lastSent": [
-  "SPX borsalara GİRİŞ: 9.3 Mn SPX",
-  "Haber · Hack",
-  "2 saatlik haber raporu: 28 haber, ton karışık"
+  "Murad SPX SATTI/TAŞIDI: -10.78 Mn SPX",
+  "Haber · ETH, Hack",
+  "2 saatlik haber raporu: 23 haber, ton karışık"
  ],
- "xrr": 4
+ "xrr": 2
 }

@@ -1,6 +1,34 @@
 {
- "asOf": 1797632724,
+ "asOf": 1797644379,
  "items": [
+  {
+   "t": 1797642182,
+   "topic": "dunya",
+   "title": "Avrupa Birliği'nde \"Made in EU\" görüşmeleri askıya alındı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abde-made-in-eu-gorusmeleri-askiya-alindi-1756164"
+  },
+  {
+   "t": 1797640804,
+   "topic": "dunya",
+   "title": "Plastik silahlı CEO suikastında ilk karar açıklandı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/plastik-silahli-ceo-suikastinda-ilk-karar-aciklandi-1756203"
+  },
+  {
+   "t": 1797636682,
+   "topic": "spor",
+   "title": "İstanbul Başakşehir, Süper Lig'de bugün Erzurumspor FK ile karşılaşacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/istanbul-basaksehir-super-ligde-bugun-erzurumspor-fk-ile-karsilasacak/4164323"
+  },
+  {
+   "t": 1797633896,
+   "topic": "dunya",
+   "title": "İntihar mı, cinayet mi? Iraklı Türkmen siyasetçinin oğlu arabasında ölü bulundu",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/intihar-mi-cinayet-mi-irakli-turkmen-siyasetcinin-oglu-arabasinda-olu-bulundu-1756201"
+  },
   {
    "t": 1797630360,
    "topic": "dunya",
@@ -23,11 +51,46 @@
    "url": "https://www.ntv.com.tr/dunya/bakan-bolattan-made-in-eu-aciklamasi-avrupada-250-bin-istihdam-kaybolabilir-1756191"
   },
   {
+   "t": 1797625544,
+   "topic": "spor",
+   "title": "Hull City hakkında stat teminatlı kredi aldığı iddiasıyla soruşturma başlatıldı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/hull-city-hakkinda-stat-teminatli-kredi-aldigi-iddiasiyla-sorusturma-baslatildi/4164263"
+  },
+  {
+   "t": 1797623909,
+   "topic": "spor",
+   "title": "Anadolu Efes, sahasında Armani Olimpia Milan'a 77-72 mağlup oldu",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/anadolu-efes-sahasinda-armani-olimpia-milana-77-72-maglup-oldu/4164233"
+  },
+  {
    "t": 1797623700,
    "topic": "dunya",
    "title": "BM'den İsrail'in Lübnan'dan çekilmesi kararı",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/bmden-israilin-lubnandan-cekilmesi-karari-967123.html"
+  },
+  {
+   "t": 1797620654,
+   "topic": "spor",
+   "title": "Amed Sportif Faaliyetler, sahasında Göztepe'yi mağlup etti",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/amed-sportif-faaliyetler-sahasinda-goztepeyi-maglup-etti/4164215"
+  },
+  {
+   "t": 1797620233,
+   "topic": "spor",
+   "title": "Fenerbahçe, Kasımpaşa'ya 2 puan bıraktı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-kasimpasaya-2-puan-birakti/4164203"
+  },
+  {
+   "t": 1797619345,
+   "topic": "spor",
+   "title": "Trabzonspor, sahasında Galatasaray MCT Technic'i mağlup etti",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/trabzonspor-sahasinda-galatasaray-mct-technici-maglup-etti/4164189"
   },
   {
    "t": 1797617100,
@@ -119,13 +182,6 @@
    "title": "Galatasaraylı futbolculara Gençlerbirliği ilgisi",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/galatasarayli-futbolculara-genclerbirligi-ilgisi/4163916"
-  },
-  {
-   "t": 1797601811,
-   "topic": "dunya",
-   "title": "SON DAKİKA: Avrupa Birliği'nde \"Made in EU\" görüşmeleri askıya alındı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abde-made-in-eu-gorusmeleri-askiya-alindi-1756164"
   },
   {
    "t": 1797601613,
@@ -427,13 +483,6 @@
    "title": "Rihanna'nın evine ateş açmakla suçlanan kadın ChatGPT'den tavsiye aldı",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/rihannanin-evine-ates-acmakla-suclanan-kadin-chatgptden-tavsiye-aldi-967014.html"
-  },
-  {
-   "t": 1797557238,
-   "topic": "dunya",
-   "title": "ABD yasaklıyor, Çin yeni yollar buluyor: Çip savaşında yeni cephe",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abd-yasakliyor-cin-yeni-yollar-buluyor-cip-savasinda-yeni-cephe-1756038"
   }
  ]
 }

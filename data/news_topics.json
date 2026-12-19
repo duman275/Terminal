@@ -1,6 +1,48 @@
 {
- "asOf": 1797687263,
+ "asOf": 1797702756,
  "items": [
+  {
+   "t": 1797699120,
+   "topic": "dunya",
+   "title": "İran: Hürmüz Boğazı'nın doğusunda iki petrol tankerinde patlama meydana geldi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-hurmuz-bogazinin-dogusunda-iki-petrol-tankerinde-patlama-meydana-geldi-967186.html"
+  },
+  {
+   "t": 1797697980,
+   "topic": "dunya",
+   "title": "Japonya, Ukrayna'ya 3,5 milyar dolarlık destek sağlayacak",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/japonya-ukraynaya-35-milyar-dolarlik-destek-saglayacak-967185.html"
+  },
+  {
+   "t": 1797697469,
+   "topic": "spor",
+   "title": "A Milli Kadın Hentbol Takımı'nın Dünya Şampiyonası Elemeleri'ndeki rakibi İsveç oldu",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/a-milli-kadin-hentbol-takiminin-dunya-sampiyonasi-elemelerindeki-rakibi-isvec-oldu/4164710"
+  },
+  {
+   "t": 1797693900,
+   "topic": "dunya",
+   "title": "İtalya'da göçmen botu kayalıklara çarptı: 19 kişi hayatını kaybetti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/italyada-gocmen-botu-kayaliklara-carpti-19-kisi-hayatini-kaybetti-967183.html"
+  },
+  {
+   "t": 1797688680,
+   "topic": "dunya",
+   "title": "El Nino'nun etkisiyle atmosferdeki karbondioksit artış hızı rekor seviyeye ulaştı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/el-ninonun-etkisiyle-atmosferdeki-karbondioksit-artis-hizi-rekor-seviyeye-ulasti-967177.html"
+  },
+  {
+   "t": 1797688534,
+   "topic": "spor",
+   "title": "İstanbul Başakşehir ile Erzurumspor FK 1-1 berabere kaldı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/istanbul-basaksehir-ile-erzurumspor-fk-1-1-berabere-kaldi/4164643"
+  },
   {
    "t": 1797685272,
    "topic": "dunya",
@@ -343,111 +385,6 @@
    "title": "Ukrayna: ABD ve Rusya'yla üçlü müzakereler yılbaşı tatillerinden sonra devam edebilir",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/ukrayna-abd-ve-rusyayla-uclu-muzakereler-yilbasi-tatillerinden-sonra-devam-edebilir-967119.html"
-  },
-  {
-   "t": 1797616067,
-   "topic": "spor",
-   "title": "Türk Telekom, İngiliz basketbolcu Akwasi Yeboah'ı kadrosuna kattı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/turk-telekom-ingiliz-basketbolcu-akwasi-yeboahi-kadrosuna-katti/4164150"
-  },
-  {
-   "t": 1797615240,
-   "topic": "dunya",
-   "title": "Ateşkese rağmen katil İsrail, Gazze'de çocukları öldürmeye devam ediyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/ateskese-ragmen-katil-israil-gazzede-cocuklari-oldurmeye-devam-ediyor-967117.html"
-  },
-  {
-   "t": 1797611658,
-   "topic": "spor",
-   "title": "Yusuf Dikeç ve Buğra Selimzade, Avrupa Şampiyonlar Ligi'nde bronz madalya kazandı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/yusuf-dikec-ve-bugra-selimzade-avrupa-sampiyonlar-liginde-bronz-madalya-kazandi/4164093"
-  },
-  {
-   "t": 1797609964,
-   "topic": "spor",
-   "title": "Gaziantep FK Başkanı Yılmaz, görevinden istifa etti",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/gaziantep-fk-baskani-yilmaz-gorevinden-istifa-etti/4164069"
-  },
-  {
-   "t": 1797608287,
-   "topic": "spor",
-   "title": "Milli yelkenci Artun Şenol, Gençler Dünya Şampiyonası'nda altın madalya kazandı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/milli-yelkenci-artun-senol-gencler-dunya-sampiyonasinda-altin-madalya-kazandi/4164050"
-  },
-  {
-   "t": 1797607757,
-   "topic": "dunya",
-   "title": "İsrail'de Netanyahu'nun sokak çağrısı. Eisenkot: Kanlı bir bedele mal olabilir",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/israilde-netanyahunun-sokak-cagrisi-eisenkot-kanli-bir-bedele-mal-olabilir-1756178"
-  },
-  {
-   "t": 1797607500,
-   "topic": "dunya",
-   "title": "'Çocukları okul gezisi adı altında İsrail ordusuna desteğe gönderdiler'",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/cocuklari-okul-gezisi-adi-altinda-israil-ordusuna-destege-gonderdiler-967109.html"
-  },
-  {
-   "t": 1797607088,
-   "topic": "spor",
-   "title": "Samsunspor, ligin ikinci yarısına umutla bakıyor",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/samsunspor-ligin-ikinci-yarisina-umutla-bakiyor/4164028"
-  },
-  {
-   "t": 1797605235,
-   "topic": "spor",
-   "title": "Galatasaray, Muşspor'u Esenler'de konuk edecek",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/galatasaray-mussporu-esenlerde-konuk-edecek/4163983"
-  },
-  {
-   "t": 1797603540,
-   "topic": "dunya",
-   "title": "Irak Başbakanı: Irak'ta bundan sonra bağımsız veya kendi başına hareket eden silahlı gruplara yer olmayacak",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/irak-basbakani-irakta-bundan-sonra-bagimsiz-veya-kendi-basina-hareket-eden-silahli-gruplara-yer-olmayacak-967105.html"
-  },
-  {
-   "t": 1797603120,
-   "topic": "dunya",
-   "title": "İngiltere Dışişleri Bakanı: İran'la savaşın 2027'nin başında sona ermesi gerekiyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/ingiltere-disisleri-bakani-iranla-savasin-2027nin-basinda-sona-ermesi-gerekiyor-967103.html"
-  },
-  {
-   "t": 1797602009,
-   "topic": "spor",
-   "title": "Galatasaraylı futbolculara Gençlerbirliği ilgisi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/galatasarayli-futbolculara-genclerbirligi-ilgisi/4163916"
-  },
-  {
-   "t": 1797601613,
-   "topic": "dunya",
-   "title": "Japonya'da 7,2 büyüklüğünde deprem",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/japonyada-72-buyuklugunde-deprem-1756170"
-  },
-  {
-   "t": 1797601553,
-   "topic": "spor",
-   "title": "Samsunspor Teknik Direktörü Bjelica'dan transfer açıklaması",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/samsunspor-teknik-direktoru-bjelicadan-transfer-aciklamasi/4163901"
-  },
-  {
-   "t": 1797601007,
-   "topic": "spor",
-   "title": "UEFA, yılın erkek ve kadın hakemi ödüllerinin aday listesini açıkladı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/uefa-yilin-erkek-ve-kadin-hakemi-odullerinin-aday-listesini-acikladi/4163888"
   }
  ]
 }

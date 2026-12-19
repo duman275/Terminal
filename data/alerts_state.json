@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797709898.17968,
-    47034.0
+    1797721307.3866012,
+    47136.0
    ]
   ],
   "ETH": [
    [
-    1797709898.17968,
-    1548.1
+    1797721307.3866012,
+    1561.7
    ]
   ],
   "SOL": [
    [
-    1797709898.17968,
-    59.879
+    1797721307.3866012,
+    60.222
    ]
   ],
   "HYPE": [
    [
-    1797709898.17968,
-    66.3298
+    1797721307.3866012,
+    66.376
    ]
   ]
  },
@@ -32,11 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://tr.beincrypto.com/fidelity-bitcoin-etf-para-cikisi-fed-faiz-artisi/": 1797113083.4788184,
-  "news:https://www.aa.com.tr/tr/ekonomi/avrupada-odeme-sistemlerinde-kesintilere-karsi-tedbirler-yogunlasti/4156538": 1797113083.4788184,
-  "news:https://www.aa.com.tr/tr/dunya/ingiltere-atom-enerjisi-kurumuna-siber-saldiri-duzenlendi/4156962": 1797113083.4788184,
-  "news:https://www.aa.com.tr/tr/dunya/cekyada-siber-saldiri-nedeniyle-kamu-hizmetlerine-getirilen-erisim-kisitlamalari-suruyor/4156813": 1797113083.4788184,
-  "news:https://www.bloomberght.com/ingiltere-atom-enerjisi-kurumu-na-siber-saldiri-3797542": 1797113083.4788184,
   "news:https://cointelegraph.com/news/hylo-offers-10-bounty-to-recover-funds-after-986m-solana-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797154915.361365,
   "news:https://decrypt.co/384992/free-ai-tool-china-hackers-artex-crowdstrike": 1797154915.361365,
   "news:https://news.google.com/rss/articles/CBMi0AFBVV95cUxONHNrNU9MMzQwODJYVTh0dDAzcjJSdmUzMDhqdTJqUEE2WjJwNnN4NUtYYTBkV0FwTk4zNnZLRjNFM0dXUDZqNEt5cEUxb0swWWdncDBSUnM1TUZjYkI5ZVp1end4UDBpS3pMUjVFYmthb25jNjE": 1797154915.361365,
@@ -128,19 +123,19 @@
    "ok": 1797656603.7020915,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797695793.34457
+   "errAt": 1797721307.3866012
   },
   "efebulduk": {
    "ok": 1797486507.040805,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1797695793.34457
+   "errAt": 1797721307.3866012
   },
   "Efloud": {
    "ok": 1797623235.2230418,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797709898.17968
+   "errAt": 1797721307.3866012
   },
   "benjamincowen": {
    "ok": 1797656603.7020915,
@@ -152,14 +147,14 @@
    "ok": 1797656603.7020915,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797709898.17968
+   "errAt": 1797721307.3866012
   }
  },
- "lastRun": "2026-12-19T19:56:44+00:00",
+ "lastRun": "2026-12-19T23:04:41+00:00",
  "lastSent": [
-  "Murad SPX SATTI/TAŞIDI: -10.78 Mn SPX",
-  "Haber · ETH, Hack",
-  "2 saatlik haber raporu: 23 haber, ton karışık"
+  "SPX borsalara ÇIKIŞ: 106.2 Mn SPX",
+  "Murad SPX SATTI/TAŞIDI: -10.25 Mn SPX",
+  "2 saatlik haber raporu: 9 haber, ton olumsuz"
  ],
- "xrr": 2
+ "xrr": 0
 }

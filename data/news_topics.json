@@ -1,6 +1,90 @@
 {
- "asOf": 1797702756,
+ "asOf": 1797716390,
  "items": [
+  {
+   "t": 1797715683,
+   "topic": "dunya",
+   "title": "Netanyahu'nun çağrısıyla sokaklar yine karıştı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/netanyahunun-cagrisiyla-sokaklar-yine-karisti-1756343"
+  },
+  {
+   "t": 1797715320,
+   "topic": "dunya",
+   "title": "Anthropic'ten yapay zeka geliştirilmesine güvenlik freni",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/anthropicten-yapay-zeka-gelistirilmesine-guvenlik-freni-967201.html"
+  },
+  {
+   "t": 1797714300,
+   "topic": "dunya",
+   "title": "Kaçak sigara balonları yolcu uçağına çarptı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/kacak-sigara-balonlari-yolcu-ucagina-carpti-967199.html"
+  },
+  {
+   "t": 1797713808,
+   "topic": "dunya",
+   "title": "ABD basınından Sırbistan iddiası. \"ABD istihbaratı patlamalardan Rus istihbaratını sorumlu tutuyor\"",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abd-basinindan-sirbistan-iddiasi-abd-istihbarati-patlamalardan-rus-istihbaratini-sorumlu-tutuyor-1756341"
+  },
+  {
+   "t": 1797710746,
+   "topic": "dunya",
+   "title": "Fransa'da gösteriler sürüyor. Yağma girişimleri ve polis müdahalesi",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-fransada-gosteriler-suruyor-yagma-girisimleri-ve-polis-mudahalesi-1756340"
+  },
+  {
+   "t": 1797709413,
+   "topic": "dunya",
+   "title": "Orta Doğu'da cepheler kapanacak mı? İsrail basını: Trump ve ekibi planlama yapıyor",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/orta-doguda-cepheler-kapanacak-mi-israil-basini-trump-ve-ekibi-planlama-yapiyor-1756338"
+  },
+  {
+   "t": 1797708060,
+   "topic": "dunya",
+   "title": "ABD istihbaratı: Sırbistan'daki patlamadan Rusya sorumlu",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abd-istihbarati-sirbistandaki-patlamadan-rusya-sorumlu-967196.html"
+  },
+  {
+   "t": 1797706984,
+   "topic": "spor",
+   "title": "A Milli Kadın Basketbol Takımı'nın ilk kaptanı Feriha Çamlıbel Altınoğlu vefat etti",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/a-milli-kadin-basketbol-takiminin-ilk-kaptani-feriha-camlibel-altinoglu-vefat-etti/4164785"
+  },
+  {
+   "t": 1797706800,
+   "topic": "spor",
+   "title": "Galatasaray son dakikada 2 puan kaybetti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/spor/galatasaray-son-dakikada-2-puan-kaybetti-967193.html"
+  },
+  {
+   "t": 1797705420,
+   "topic": "dunya",
+   "title": "Haydut İsrail bir haftada 230'dan fazla Filistinliyi gözaltına aldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/haydut-israil-bir-haftada-230dan-fazla-filistinliyi-gozaltina-aldi-967192.html"
+  },
+  {
+   "t": 1797703860,
+   "topic": "dunya",
+   "title": "Netanyahu'ya Araplara karşı sokağı terörize ediyor suçlaması",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/netanyahuya-araplara-karsi-sokagi-terorize-ediyor-suclamasi-967189.html"
+  },
+  {
+   "t": 1797699393,
+   "topic": "spor",
+   "title": "Galatasaray, konuk ettiği Corendon Alanyaspor karşısında son dakikada 2 puan kaybetti",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/galatasaray-konuk-ettigi-corendon-alanyaspor-karsisinda-son-dakikada-2-puan-kaybetti/4164728"
+  },
   {
    "t": 1797699120,
    "topic": "dunya",
@@ -322,69 +406,6 @@
    "title": "New York'ta sokak çöktü, binalar boşaltıldı",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/new-yorkta-sokak-coktu-binalar-bosaltildi-967129.html"
-  },
-  {
-   "t": 1797628680,
-   "topic": "dunya",
-   "title": "Hamas: Eisenkot hükümeti Gazzelilere yönelik öldürme ve abluka politikasını sürdürüyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/hamas-eisenkot-hukumeti-gazzelilere-yonelik-oldurme-ve-abluka-politikasini-surduruyor-967126.html"
-  },
-  {
-   "t": 1797627058,
-   "topic": "dunya",
-   "title": "Bakan Bolat’tan \"Made in EU\" açıklaması. \"Avrupa’da 250 bin istihdam kaybolabilir\"",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/bakan-bolattan-made-in-eu-aciklamasi-avrupada-250-bin-istihdam-kaybolabilir-1756191"
-  },
-  {
-   "t": 1797625544,
-   "topic": "spor",
-   "title": "Hull City hakkında stat teminatlı kredi aldığı iddiasıyla soruşturma başlatıldı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/hull-city-hakkinda-stat-teminatli-kredi-aldigi-iddiasiyla-sorusturma-baslatildi/4164263"
-  },
-  {
-   "t": 1797623909,
-   "topic": "spor",
-   "title": "Anadolu Efes, sahasında Armani Olimpia Milan'a 77-72 mağlup oldu",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/anadolu-efes-sahasinda-armani-olimpia-milana-77-72-maglup-oldu/4164233"
-  },
-  {
-   "t": 1797623700,
-   "topic": "dunya",
-   "title": "BM'den İsrail'in Lübnan'dan çekilmesi kararı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/bmden-israilin-lubnandan-cekilmesi-karari-967123.html"
-  },
-  {
-   "t": 1797620654,
-   "topic": "spor",
-   "title": "Amed Sportif Faaliyetler, sahasında Göztepe'yi mağlup etti",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/amed-sportif-faaliyetler-sahasinda-goztepeyi-maglup-etti/4164215"
-  },
-  {
-   "t": 1797620233,
-   "topic": "spor",
-   "title": "Fenerbahçe, Kasımpaşa'ya 2 puan bıraktı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-kasimpasaya-2-puan-birakti/4164203"
-  },
-  {
-   "t": 1797619345,
-   "topic": "spor",
-   "title": "Trabzonspor, sahasında Galatasaray MCT Technic'i mağlup etti",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/trabzonspor-sahasinda-galatasaray-mct-technici-maglup-etti/4164189"
-  },
-  {
-   "t": 1797617100,
-   "topic": "dunya",
-   "title": "Ukrayna: ABD ve Rusya'yla üçlü müzakereler yılbaşı tatillerinden sonra devam edebilir",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/ukrayna-abd-ve-rusyayla-uclu-muzakereler-yilbasi-tatillerinden-sonra-devam-edebilir-967119.html"
   }
  ]
 }

@@ -5,6 +5,8 @@ const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8')
 let requests=0, reads=0, locked=false, offline=false, full=false
 const saved=new Map()
 const cache={
+  async keys(){return [...saved.keys()]},
+  async delete(k){return saved.delete(k)},
   async match(k){return saved.get(k)?.clone()},
   async put(k,r){if(full)throw Error('quota'); saved.set(k,r)}
 }
@@ -28,4 +30,13 @@ locked=true;assert.equal((await get()).status,404)
 locked=false;saved.clear();assert.equal((await get()).status,404)
 offline=false;full=true;assert.equal(await (await get()).text(),'demo')
 assert.equal(saved.size,0)
+full=false
+for(const [limit,size] of [[192,100],[48,140000]]){
+  saved.clear()
+  await Promise.all(Array.from({length:limit+1},(_,i)=>ctx.storePhoto(cache,'photo'+i,new ArrayBuffer(size))))
+  assert(saved.size<=limit && saved.has('photo'+limit))
+  assert(!saved.has('photo0'))
+}
+await ctx.storePhoto(cache,'oversize',new ArrayBuffer(524289))
+assert(!saved.has('oversize'))
 console.log('Cache OK')

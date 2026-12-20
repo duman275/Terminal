@@ -412,17 +412,41 @@ const junkKeys = () => { try { return Object.keys(localStorage).filter(k => JUNK
 async function cacheInfo() { const el = $("#clrInfo"); if (!el) return; let b = 0; for (const k of junkKeys()) b += (k.length + (localStorage.getItem(k) || "").length) * 2;
   let sw = 0; try { const e = await navigator.storage?.estimate?.(); sw = e?.usageDetails?.caches || 0; } catch { }
   el.textContent = `önbellek ~${PA.num((b + sw) / 1048576, 1)} MB`; }
-if ($("#clrCache")) { $("#clrCache").onclick = async () => { const ks = junkKeys(); ks.forEach(k => { try { localStorage.removeItem(k); } catch { } });
-    try { document.cookie.split(";").forEach(c => { const n = c.split("=")[0].trim(); if (n) document.cookie = n + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"; }); } catch { }
-    try { for (const k of await caches.keys()) await caches.delete(k); } catch { }
-    PA.toast(`Önbellek temizlendi (${ks.length} kayıt)`); setTimeout(() => location.reload(), 900); };
+// Only discard replaceable application caches. Preserve sessions, shares and private keys.
+async function cleanTemporary(manual) {
+  const names = globalThis.caches ? await caches.keys().catch(() => []) : [];
+  for (const name of names) {
+    const match = /^pa-v(\d+)(-photo|-thumb)?$/.exec(name);
+    if (match && (+match[1] < MY_V || (manual && +match[1] === MY_V && match[2])))
+      await caches.delete(name);
+  }
+  for (const pair of document.cookie.split(";")) {
+    const name = pair.split("=")[0].trim();
+    if (!/^pa-(?:coinimg|logo-miss|i18n|cyrx-cache|tr)(?:-[\w-]+)?$/.test(name)) continue;
+    for (const path of new Set(["/",new URL(".",location.href).pathname]))
+      document.cookie = name+"=; Max-Age=0; Path="+path;
+  }
+}
+if ($("#clrCache")) { $("#clrCache").onclick = async e => {
+    const btn=e.currentTarget;
+    btn.disabled=true;
+    try {
+      const keys=junkKeys();
+      for (const k of keys) localStorage.removeItem(k);
+      await cleanTemporary(true);
+      await cacheInfo();
+      PA.toast("Geçici görseller ve önbellek temizlendi.");
+    } catch { PA.toast("Bazı geçici dosyalar temizlenemedi."); }
+    finally {btn.disabled=false;}
+  };
   document.addEventListener("click", e => { if (e.target.closest('[data-tab="ayar"]')) setTimeout(cacheInfo, 300); }); setTimeout(cacheInfo, 3000); }
 
 /* ---- Sürüm kontrolü: yeni sürüm yayınlanınca uyar, bir kez kendiliğinden yenile ---- */
 const MY_V = +document.querySelector('meta[name="app-version"]')?.content || 0;
+setTimeout(()=>cleanTemporary(false).catch(()=>{}),4500);
 async function hardReload() {
   try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch { }
-  try { for (const k of await caches.keys()) await caches.delete(k); } catch { }
+
   location.reload();
 }
 async function checkVersion() {
@@ -439,7 +463,12 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferr
 $("#installBtn").onclick = async () => { if (!deferredPrompt) return go("ayar"); deferredPrompt.prompt(); const r = await deferredPrompt.userChoice; deferredPrompt = null; $("#installBtn").hidden = true; if (r.outcome === "accepted") PA.toast("Uygulama yükleniyor"); };
 window.addEventListener("appinstalled", () => { $("#installBtn").hidden = true; PA.toast("Uygulama ana ekrana eklendi"); });
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => { });
-let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 250); });
+// Keyboard and address bar motion change height on mobile, not layout width.
+let rz, layoutWidth=innerWidth;
+window.addEventListener("resize", () => {
+  clearTimeout(rz);
+  if (innerWidth !== layoutWidth) rz=setTimeout(()=>{layoutWidth=innerWidth;PA.renderSoon();},250);
+});
 /* ---- Açılış ---- */
 (() => { const d = new Date(); d.setMonth(2); d.setDate(26); if (d < new Date()) d.setFullYear(d.getFullYear() + 1); $("#pDate").value = d.toISOString().slice(0, 10); })();
 applyTheme(); $("#ccy").value = S.settings.ccy; tKindUpd(); PA.liveStart(); PA.flowsStart(); PA.alertsStart(); PA.optLiveStart?.(); go(location.hash.slice(1) || "panel", false);
@@ -448,18 +477,6 @@ applyTheme(); $("#ccy").value = S.settings.ccy; tKindUpd(); PA.liveStart(); PA.f
   await Promise.all([PA.loadMarket(), PA.scanAllWallets()]);
   if (S.wallets.length) await PA.loadMarket();
   stamp(); render();
-  if (PA.isOwner()) {
-    const tabs = ["metric", "airdrop", "hype", "var", "spx"];
-    const warm = async () => {
-      if (!tabs.length || !PA.isOwner()) return;
-      if (document.hidden) { document.addEventListener("visibilitychange", warm, {once:true}); return; }
-      if (!editing() && !navigator.scheduling?.isInputPending?.()) {
-        try { await PA.lazyTab(tabs.shift()); } catch {}
-      }
-      if (tabs.length) setTimeout(warm, 1000);
-    };
-    setTimeout(warm, 4000);
-  }
   if (!$("#pTarget").value) { const p = M.prices.bitcoin?.usd; if (p) { $("#pTarget").value = Math.round(p * 1.25 / 1000) * 1000; if (tab === "opsiyon") PA.calcProb(); } }
 })();
 setInterval(async () => { await PA.loadMarket(); stamp(); PA.renderSoon(); }, 5 * 60 * 1000);

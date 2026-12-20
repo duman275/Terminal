@@ -1,6 +1,6 @@
 /* Quantico service worker: uygulama kabuğunu önbelleğe alır (çevrimdışı açılış),
    günlük veriyi önce ağdan dener, dış API'lere dokunmaz. */
-const VERSION = "pa-v863";
+const VERSION = "pa-v864";
 const SHELL = ["./", "index.html", "version.json", "manifest.webmanifest", "assets/screen.js", "assets/boot.js", "assets/tasarruf.js", "assets/core.js", "assets/translate.js", "assets/i18n.js", "assets/mode.js", "assets/ui.js", "assets/titlecase.js", "assets/coinicon.js", "assets/pfcharts.js", "assets/logic.js", "assets/views1.js", "assets/views2.js", "assets/live.js", "assets/flows.js", "assets/strategy.js", "assets/optlive.js", "assets/search.js", "assets/efe.js", "assets/ratios.js", "assets/compare.js", "assets/sectors.js", "assets/altin.js", "assets/cexflow.js", "assets/gncq.js", "icons/brand/borsa.svg", "assets/livedata.js", "assets/watch.js", "icons/brand/metric.svg", "icons/brand/risex.svg", "icons/brand/wc.svg", "assets/wc.js", "assets/risex.js", "assets/chains.js", "assets/pro.js", "assets/realized.js", "assets/liqmap.js", "assets/aggtape.js", "assets/transfers.js", "assets/metric.js", "assets/livechart.js", "assets/optdeep.js", "assets/deeponchain.js", "assets/deepwhales.js", "assets/deepderivs.js", "assets/livederivs.js", "assets/livemkt.js", "assets/hype.js", "assets/var.js", "assets/rialto.js", "assets/radar.js", "assets/perpecon.js", "assets/lighter.js", "assets/spx.js", "assets/newsfeed.js", "assets/localagent.js", "assets/spx2.js", "assets/spx3.js", "assets/spx4.js", "assets/social.js", "assets/agents.js", "assets/vendor/anthropic-sdk-1.6.0.mjs", "assets/hltrade.js", "assets/hlaccount.js", "assets/hlhist.js", "assets/terminal.js", "assets/autobot.js", "assets/claudebot.js", "assets/quick.js", "assets/levels.js", "assets/asset.js", "assets/sondakika.js", "assets/bistlive.js", "assets/ozel.js", "assets/app.js", "assets/backup.js", "assets/hafiza.js", "assets/privload.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png", "icons/cyb.png", "icons/cyb-tq.png", "icons/cyb-bz.png", "icons/cyb-mor.png", "icons/cyb-md.png", "icons/cyb-zm.png", "icons/cyb-apple.png", "manifest-cyb.webmanifest", "icons/q-turkuaz.svg", "icons/q-turkuaz-sade.svg", "icons/q-indigo.svg", "icons/q-indigo-sade.svg", "icons/q-eski.png", "manifest-q-indigo.webmanifest", "manifest-q-indigo-sade.webmanifest", "manifest-q-turkuaz.webmanifest", "manifest-q-turkuaz-sade.webmanifest", "manifest-q-eski.webmanifest"];
 /* v444: Cyra/Vega dosyaları açık depoda yalnızca şifreli (assets/priv/*.bin). İçerik anahtarı yalnızca özel anahtarın bulunduğu
    cihazda IndexedDB'de (privload.js koyar, dışa çıkarılamaz). Anahtar yoksa 404 (yeni kurulum bu dosyaları hiç istemez). */
@@ -24,12 +24,43 @@ async function pRead(name) {
   }
 }
 const pKey = async () => (await pRead("k"))?.key;
+const shellPaths = new Set(SHELL.map(path=>new URL(path,self.registration.scope).pathname));
 const pType = p => /\.js$/.test(p) ? "text/javascript; charset=utf-8" : /\.png$/.test(p) ? "image/png" : /\.svg$/.test(p) ? "image/svg+xml" : "image/jpeg";
 // Only encrypted bytes are shared. Every request still obtains its own key.
 const pendingPrivate = new Map();
-function encryptedAsset(bu, cacheFirst) {
+// Keep replaceable ciphertext separate from offline scripts and user data.
+// At most 192 x 128 KiB small photos and 48 x 512 KiB large photos.
+const photoQueues = new Map();
+function storePhoto(cache, url, raw) {
+  const limit = raw.byteLength <= 131072 ? 192 : 48;
+  if (raw.byteLength > 524288) return;
+  const previous = photoQueues.get(limit) || Promise.resolve();
+  const next = previous.then(async () => {
+    const keys = await cache.keys();
+    if (keys.length >= limit) {
+      await Promise.all(keys.slice(0, keys.length - limit + 12).map(k => cache.delete(k)));
+    }
+    await cache.put(url, new Response(raw));
+  }).catch(() => {});
+  photoQueues.set(limit, next);
+  return next;
+}
+async function photoBytes(bu) {
+  const small = await caches.open(VERSION+"-thumb").catch(()=>null);
+  const large = await caches.open(VERSION+"-photo").catch(()=>null);
+  const hit = await small?.match(bu) || await large?.match(bu);
+  if (hit) return hit.arrayBuffer();
+  const response = await fetch(bu, {cache:"no-store"});
+  if (!response.ok) throw Error("photo unavailable");
+  const raw = await response.arrayBuffer();
+  const cache = raw.byteLength <= 131072 ? small : large;
+  if (cache) await storePhoto(cache, bu, raw);
+  return raw;
+}
+function encryptedAsset(bu, cacheFirst, photo) {
   if (pendingPrivate.has(bu)) return pendingPrivate.get(bu);
   const job = (async () => {
+    if (photo) return photoBytes(bu);
     const cache = await caches.open(VERSION).catch(() => null);
     const hit = cacheFirst && await cache?.match(bu);
     if (hit) return hit.arrayBuffer();
@@ -54,7 +85,7 @@ async function priv(req, url, rel) {
     const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("cyrapriv|" + rel)))].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
     const bu = new URL("assets/priv/" + h + ".bin" + url.search, self.registration.scope).href;
     // Image URLs usually have no query. VERSION already scopes their cache.
-    const buf = new Uint8Array(await encryptedAsset(bu, !!url.search || rel.startsWith("icons/")));
+    const buf = new Uint8Array(await encryptedAsset(bu, !!url.search, rel.startsWith("icons/")));
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.subarray(0, 12), additionalData: new TextEncoder().encode(rel) }, key, buf.subarray(12));
     const body = await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).blob();
     return new Response(body, { headers: { "Content-Type": pType(rel), "Cache-Control": "no-store" } });
@@ -72,8 +103,8 @@ async function cyx(id) {
   } catch { const rel = "icons/brand/cyra/r13m.jpg", fu = new URL(rel, self.registration.scope); return priv(new Request(fu.href), fu, rel); }
 }
 
-self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(path => new Request(new URL(path,self.registration.scope),{cache:"reload"})))).then(() => self.skipWaiting())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^pa-v\d+(-(thumb|photo))?$/.test(k) && parseInt(k.slice(4),10) < Number(VERSION.slice(4))).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   /* v457: Paylaş menüsünden görsel (ör. ChatGPT'de üretilen) → yalnızca bu cihazdaki önbelleğe, sonra uygulama açılır (Cyra alır) */
@@ -86,6 +117,15 @@ self.addEventListener("fetch", e => {
     if (n) q.set("cyimg", String(n));
     return Response.redirect("./?" + q.toString() + "#panel", 303); })()); return; }
   if (e.request.method !== "GET" || url.origin !== location.origin) return;           // dış API'ler: doğrudan ağ
+  if (url.pathname.endsWith("/version.json")) {
+    e.respondWith(fetch(e.request).catch(() => caches.match("version.json")));
+    return;
+  }
+  // The installed shell already contains the unversioned copy for this release.
+  if (url.search === "?v=" + VERSION.slice(4) && shellPaths.has(url.pathname)) {
+    e.respondWith(caches.open(VERSION).then(async c => (await c.match(url.origin+url.pathname)) || fetch(e.request)));
+    return;
+  }
   const cx = url.pathname.match(/\/__cyx\/(x\d+-\d+t?)\.jpg$/);
   if (cx) { e.respondWith(cyx(cx[1])); return; }
   const pm = url.pathname.match(PRIV);
@@ -101,7 +141,11 @@ self.addEventListener("fetch", e => {
     e.respondWith(caches.open(VERSION).then(x => x.match(e.request).then(m => m || fetch(e.request).then(r => { if (r.ok) x.put(e.request, r.clone()); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })))));
     return;
   }
-  e.respondWith(fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" }).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(e.request, c)); return r; })   // kabuk: her seferinde sunucuyla doğrula (eski sürüm kalmasın)
+  if (url.search) {
+    e.respondWith(fetch(e.request).catch(async () => (await caches.match(e.request,{ignoreSearch:true})) || (e.request.mode==="navigate" ? caches.match("index.html") : Response.error())));
+    return;
+  }
+  e.respondWith(fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" }).then(r => { if(r.ok){const c = r.clone(); caches.open(VERSION).then(x => x.put(e.request, c)).catch(()=>{});} return r; })   // kabuk: her seferinde sunucuyla doğrula (eski sürüm kalmasın)
     .catch(() => caches.match(e.request, { ignoreSearch: true }).then(m => m || caches.match("index.html"))));
 });
 

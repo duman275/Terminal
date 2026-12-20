@@ -1,6 +1,34 @@
 {
- "asOf": 1797724850,
+ "asOf": 1797745063,
  "items": [
+  {
+   "t": 1797743893,
+   "topic": "dunya",
+   "title": "Suikast girişimine uğramıştı. Artık kurşun geçirmez camın arkasından konuşuyor",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-suikast-girisimine-ugramisti-artik-kursun-gecirmez-camin-arkasindan-konusuyor-1756355"
+  },
+  {
+   "t": 1797743281,
+   "topic": "dunya",
+   "title": "Netanyahu'nun çağrısıyla sokaklar yine karıştı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/netanyahunun-cagrisiyla-sokaklar-yine-karisti-1756343"
+  },
+  {
+   "t": 1797740410,
+   "topic": "dunya",
+   "title": "NATO'dan yeni savaş ihtimaline hazırlık uyarısı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/natodan-yeni-savas-ihtimaline-hazirlik-uyarisi-1756351"
+  },
+  {
+   "t": 1797735448,
+   "topic": "dunya",
+   "title": "Küba'dan Trump'a rest: İşgalci için cehenneme dönüşür",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/kubadan-trumpa-rest-isgalci-icin-cehenneme-donusur-1756350"
+  },
   {
    "t": 1797718800,
    "topic": "dunya",
@@ -14,13 +42,6 @@
    "title": "Eli kanlı Netanyahu'nun siyasi enkazında protesto nöbeti",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/eli-kanli-netanyahunun-siyasi-enkazinda-protesto-nobeti-967204.html"
-  },
-  {
-   "t": 1797715683,
-   "topic": "dunya",
-   "title": "Netanyahu'nun çağrısıyla sokaklar yine karıştı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/netanyahunun-cagrisiyla-sokaklar-yine-karisti-1756343"
   },
   {
    "t": 1797715620,
@@ -371,41 +392,6 @@
    "title": "Googleın yapay zeka araştırmacısı 'Yapay Zeka Çernobili' uyarısıyla istifa etti",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/googlein-yapay-zeka-arastirmacisi-yapay-zeka-cernobili-uyarisiyla-istifa-etti-967138.html"
-  },
-  {
-   "t": 1797650040,
-   "topic": "dunya",
-   "title": "Anthropic'in piyasa değeri 2 trilyon doları aştı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/anthropicin-piyasa-degeri-2-trilyon-dolari-asti-967134.html"
-  },
-  {
-   "t": 1797649620,
-   "topic": "dunya",
-   "title": "İsrail'in yıktığı tarihi Kemaliye Medresesi'nin duvarı eğitim çadırlarının üzerine çöktü",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/israilin-yiktigi-tarihi-kemaliye-medresesinin-duvari-egitim-cadirlarinin-uzerine-coktu-967133.html"
-  },
-  {
-   "t": 1797649440,
-   "topic": "dunya",
-   "title": "Çin, Yaogan sınıfı yer gözlem uydusunu fırlattı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/cin-yaogan-sinifi-yer-gozlem-uydusunu-firlatti-967132.html"
-  },
-  {
-   "t": 1797642182,
-   "topic": "dunya",
-   "title": "Avrupa Birliği'nde \"Made in EU\" görüşmeleri askıya alındı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abde-made-in-eu-gorusmeleri-askiya-alindi-1756164"
-  },
-  {
-   "t": 1797640804,
-   "topic": "dunya",
-   "title": "Plastik silahlı CEO suikastında ilk karar açıklandı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/plastik-silahli-ceo-suikastinda-ilk-karar-aciklandi-1756203"
   }
  ]
 }

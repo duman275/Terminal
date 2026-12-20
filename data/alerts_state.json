@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797794527.9187226,
-    46867.4
+    1797809426.7800553,
+    46342.0
    ]
   ],
   "ETH": [
    [
-    1797794527.9187226,
-    1552.2
+    1797809426.7800553,
+    1537.3
    ]
   ],
   "SOL": [
    [
-    1797794527.9187226,
-    60.373
+    1797809426.7800553,
+    59.3
    ]
   ],
   "HYPE": [
    [
-    1797794527.9187226,
-    66.954
+    1797809426.7800553,
+    66.792
    ]
   ]
  },
@@ -104,7 +104,9 @@
   "news:https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss": 1797695793.34457,
   "news:https://www.theblock.co/news/defi/2026-12-19-gala-games-hacker-nets-4-5-million-in-exploit-that-researcher-links-to-recent-fusionist-attack-456215": 1797709898.17968,
   "news:https://www.aa.com.tr/tr/dunya/avustralyada-perakende-zincirleri-aldi-ve-kmart-siber-guvenlik-ihlallerinden-etkilendi/4164874": 1797753780.510734,
-  "news:https://news.google.com/rss/articles/CBMidkFVX3lxTE05bFliMWk1d0dMbWt0SWhLQXFhQ0pIeFF2ZFMtZjV1dUh5cTBWbTh5UmlOU1pJMVlzQ3ZVRmxGMzNuTWtHdnNwQlBuS3d2SkxnN1d0QW45TW44ZmhKRk1KRVZGNWhxYjRpd0dFeWRvcURwNjRyVVE": 1797753780.510734
+  "news:https://news.google.com/rss/articles/CBMidkFVX3lxTE05bFliMWk1d0dMbWt0SWhLQXFhQ0pIeFF2ZFMtZjV1dUh5cTBWbTh5UmlOU1pJMVlzQ3ZVRmxGMzNuTWtHdnNwQlBuS3d2SkxnN1d0QW45TW44ZmhKRk1KRVZGNWhxYjRpd0dFeWRvcURwNjRyVVE": 1797753780.510734,
+  "news:https://www.theblock.co/news/defi/2026-12-20-attacker-mints-two-septillion-fake-doge-on-doge-gay-bridge-walks-off-with-5-million-456245": 1797809426.7800553,
+  "news:https://news.google.com/rss/articles/CBMi5gFBVV95cUxQaC1JQm1jVEo5UkZEVkMwX2kxSEZLTnFEdlBJNW9KQU5xZTdYdlQ2dUE1SlNqNHdmbGtZTUx5TzVMOWZZRkRBdUh1QUJuWmwzbEhWX1J6SEFvZFhhQTRZQUdmS0M3SkkzNlZuUE03SnloOWNXN2I": 1797809426.7800553
  },
  "x": {
   "intocryptoverse": {
@@ -119,17 +121,21 @@
   },
   "BobLoukas": {
    "ok": 1797776989.4089096,
-   "n": 101
+   "n": 101,
+   "err": "HTTPError",
+   "errAt": 1797809426.7800553
   },
   "efebulduk": {
    "ok": 1797776989.4089096,
-   "n": 95
+   "n": 95,
+   "err": "HTTPError",
+   "errAt": 1797809426.7800553
   },
   "Efloud": {
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797794527.9187226
+   "errAt": 1797809426.7800553
   },
   "benjamincowen": {
    "ok": 1797753780.510734,
@@ -141,12 +147,14 @@
    "ok": 1797776989.4089096,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797794527.9187226
+   "errAt": 1797809426.7800553
   }
  },
- "lastRun": "2026-12-20T19:24:19+00:00",
+ "lastRun": "2026-12-20T23:32:44+00:00",
  "lastSent": [
-  "2 saatlik haber raporu: 29 haber, ton karışık"
+  "Haber · Hack",
+  "Haber · HYPE, ETF",
+  "2 saatlik haber raporu: 9 haber, ton olumlu"
  ],
- "xrr": 2
+ "xrr": 0
 }

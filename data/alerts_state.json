@@ -2,42 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797721307.3866012,
-    47136.0
-   ],
-   [
-    1797731692.5713713,
-    47031.0
+    1797753780.510734,
+    46505.0
    ]
   ],
   "ETH": [
    [
-    1797721307.3866012,
-    1561.7
-   ],
-   [
-    1797731692.5713713,
-    1564.9
+    1797753780.510734,
+    1550.11
    ]
   ],
   "SOL": [
    [
-    1797721307.3866012,
-    60.222
-   ],
-   [
-    1797731692.5713713,
-    60.065
+    1797753780.510734,
+    59.6736
    ]
   ],
   "HYPE": [
    [
-    1797721307.3866012,
-    66.376
-   ],
-   [
-    1797731692.5713713,
-    66.701
+    1797753780.510734,
+    66.046
    ]
   ]
  },
@@ -122,7 +106,9 @@
   "24h:ETH:2026-12-19:u": 1797656603.7020915,
   "news:https://www.bbc.co.uk/news/articles/cmwy599l73edo?at_medium=RSS&at_campaign=rss": 1797677189.6966932,
   "news:https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss": 1797695793.34457,
-  "news:https://www.theblock.co/news/defi/2026-12-19-gala-games-hacker-nets-4-5-million-in-exploit-that-researcher-links-to-recent-fusionist-attack-456215": 1797709898.17968
+  "news:https://www.theblock.co/news/defi/2026-12-19-gala-games-hacker-nets-4-5-million-in-exploit-that-researcher-links-to-recent-fusionist-attack-456215": 1797709898.17968,
+  "news:https://www.aa.com.tr/tr/dunya/avustralyada-perakende-zincirleri-aldi-ve-kmart-siber-guvenlik-ihlallerinden-etkilendi/4164874": 1797753780.510734,
+  "news:https://news.google.com/rss/articles/CBMidkFVX3lxTE05bFliMWk1d0dMbWt0SWhLQXFhQ0pIeFF2ZFMtZjV1dUh5cTBWbTh5UmlOU1pJMVlzQ3ZVRmxGMzNuTWtHdnNwQlBuS3d2SkxnN1d0QW45TW44ZmhKRk1KRVZGNWhxYjRpd0dFeWRvcURwNjRyVVE": 1797753780.510734
  },
  "x": {
   "intocryptoverse": {
@@ -142,35 +128,34 @@
    "errAt": 1797731692.5713713
   },
   "efebulduk": {
-   "ok": 1797486507.040805,
-   "n": 95,
-   "err": "HTTPError",
-   "errAt": 1797721307.3866012
+   "ok": 1797753780.510734,
+   "n": 95
   },
   "Efloud": {
-   "ok": 1797623235.2230418,
-   "n": 100,
-   "err": "HTTPError",
-   "errAt": 1797721307.3866012
+   "ok": 1797753780.510734,
+   "n": 100
   },
   "benjamincowen": {
-   "ok": 1797656603.7020915,
-   "n": 100,
-   "err": "HTTPError",
-   "errAt": 1797731692.5713713
+   "ok": 1797753780.510734,
+   "n": 100
   },
   "metricxyz": {
-   "ok": 1797656603.7020915,
-   "n": 20,
-   "err": "HTTPError",
-   "errAt": 1797731692.5713713
+   "ok": 1797753780.510734,
+   "n": 20
   }
  },
- "lastRun": "2026-12-20T01:56:46+00:00",
+ "lastRun": "2026-12-20T08:05:04+00:00",
  "lastSent": [
-  "Murad SPX ALDI: +10.78 Mn SPX",
-  "Murad SPX ALDI: +10.25 Mn SPX",
-  "2 saatlik haber raporu: 9 haber, ton karışık"
+  "Murad SPX SATTI/TAŞIDI: -8.93 Mn SPX",
+  "Haber · Hack, Jeopolitik",
+  "Haber · HYPE, Jeopolitik, Döviz",
+  "2 saatlik haber raporu: 28 haber, ton karışık",
+  "@benjamincowen yeni paylaşım",
+  "@benjamincowen yeni paylaşım",
+  "@benjamincowen yeni paylaşım",
+  "@benjamincowen yeni paylaşım",
+  "@benjamincowen yeni paylaşım",
+  "@metricxyz yeni paylaşım"
  ],
- "xrr": 3
+ "xrr": 1
 }

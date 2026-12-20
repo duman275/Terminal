@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T08:05:04+00:00",
+ "updated": "2026-12-20T14:32:04+00:00",
  "posts": [
   {
    "id": "metricxyz:2134333667832955009",
@@ -1664,6 +1664,1392 @@
  "news": {
   "items": [
    {
+    "t": 1797776520,
+    "src": "Google Haberler: Jeopolitik TR",
+    "title": "DSÖ Genel Direktörü Tedros, Ebola merkez üssü Doğu Kongo'da insani ateşkes çağrısı yaptı - Euronews.com",
+    "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPQjJ3a0U5eWhGR0g5QXJvUngzRnFqTnZlUlNJTjBOX2NyN0ZiQWM5ZW1JdU5RVk9XMFRDeXhKcXVKOFQ2dTNtQTRsbEVUdjlDdGFaZEM3aGtNM2haOVhPR05lVzRkTFhTd2NnZGpTcklGWGNHREVJbUxlSjlnam50VU92YVE5bHZMQmRxYXVadGY2bE56WVByLUF5S2dWLWNjbEZCR1BHam5jZzdHc1Boa19tUlRuQngwZlpYdXRB?oc=5",
+    "desc": "DSÖ Genel Direktörü Tedros, Ebola merkez üssü Doğu Kongo'da insani ateşkes çağrısı yaptı Euronews.com",
+    "tags": [
+     "Jeopolitik",
+     "Döviz"
+    ],
+    "tone": 0,
+    "score": 4,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797776100,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "Binance Restricts KuCoin Transactions After EU Sanctions - Briefs Finance",
+    "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNcDZYSTVCVnBSTW1HWmFhMDFQczBlUFlpZktDd2gzazJ0b0ZITXdBQnkwZ0NnbGxqZm5HcXVadHVodjAzQlQtQzYxSzY2SlNieXFUc29uOVB5Y1ZsOEdldDJ2anc2S0czdWRNUGdYcUJhUU5IbTl4SnkzbmJzUkRZbUZncmMzd29PeDlyNw?oc=5",
+    "desc": "Binance Restricts KuCoin Transactions After EU Sanctions Briefs Finance",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797775785,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "Opinion | Free trade, not tariffs, made the South Carolina miracle - The Washington Post",
+    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNWVFXLXExRkF2QnEtMXpmaWlqWnQ0azJZVjAzMlluVXlYbHFydS1iV0J1U0xUWmloMFM3cGxSRVYzU1piZ0xjZUowckdEYWlqQ2NTQmtOendOVThTbS1VQlhiazBqX1RuQ3N1YVhaMjgzVjhsclkyX0I1Q29GZWtGRy1leENKbV9ONlU2MnU2ZXlQUHd1YnNibnl4dC1uUmJVTUJxUA?oc=5",
+    "desc": "Opinion | Free trade, not tariffs, made the South Carolina miracle The Washington Post",
+    "tags": [
+     "Ekonomi"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797775745,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "Iran orders government shutdown on Tuesday to save energy as U.S. sanctions tighten - CBS News",
+    "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNaWQzYlViS2FELUZ4WkpGZ3lkaXI0QndDSXRJVlFYbFRYdjFmVWpCR0x4dXZ1M1hqM2tTLWFXMTBTZDZ6SkVJM0hiOE1IeVY3TmVBUHZTV1Z2M0wwUjVQRHJSeU1IdElDVVZHOWZ3dGVjTkZwMUdUa21ELXdnai1hTlhMTTFLUQ?oc=5",
+    "desc": "Iran orders government shutdown on Tuesday to save energy as U.S. sanctions tighten CBS News",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797775464,
+    "src": "Al Jazeera",
+    "title": "Fire kills furniture factory workers in India",
+    "url": "https://www.aljazeera.com/video/newsfeed/2026/12/20/fire-kills-furniture-factory-workers-in-india?traffic_source=rss",
+    "desc": "Fire kills furniture factory workers in India",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797775400,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "sanctions polo Portugal - European Interest",
+    "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxOY3QzQlBnSWpUVjE3bmMxajBmZGFkNHF1cnVkX1Y3OHdadTgtWEtYNXk4TFh3Q1hxLXdsUHVRN0l0M2JuX1JtUG5xMUM0aXIybTVxOVpIZ1hkNV9PRkkydVlGYV9UNEpRdEY0UTdMb3h4MVZLNXBqY1ZONzdnODl1bmY3dHFHd2hiMTV4X09ET005eGRFcEV1ZlVVWHVXZ2ZNQ3NiTVowMVN3UGNmRWY4OHA1S1BoMEw1WFo5X2lTYXVUOVkzZUhabTVSSloyUks2Nmw4Z1FUc3pQcWRXLWxzWA?oc=5",
+    "desc": "sanctions polo Portugal European Interest",
+    "tags": [
+     "Jeopolitik",
+     "Döviz"
+    ],
+    "tone": 0,
+    "score": 4,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797775270,
+    "src": "AA Dünya",
+    "title": "Kathimerini gazetesi: ABD Başkanı Trump, Türkiye'nin F-35 programına dönüşünün hızlanmasını istiyor",
+    "url": "https://www.aa.com.tr/tr/dunya/kathimerini-gazetesi-abd-baskani-trump-turkiyenin-f-35-programina-donusunun-hizlanmasini-istiyor/4165209",
+    "desc": "Kathimerini gazetesi, ABD Başkanı Donald Trump'ın, Türkiye'nin F-35 programına dönüşünü hızlandırmaya çalıştığını yazdı.",
+    "tags": [
+     "Siyaset"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797775200,
+    "src": "Cointelegraph",
+    "title": "How the fight against financial crime is helping criminals",
+    "url": "https://cointelegraph.com/opinion/how-the-fight-against-financial-crime-is-helping-criminals?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+    "desc": "A leaked address and a Bitcoin balance can make someone a target for violent crime, and UK tax officials should explain how they’re addressing that risk.",
+    "tags": [
+     "BTC"
+    ],
+    "tone": 1,
+    "score": 1,
+    "lang": "en",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797774952,
+    "src": "AA Dünya",
+    "title": "Irak kara sularında petrol tankerine İHA saldırısı",
+    "url": "https://www.aa.com.tr/tr/dunya/irak-kara-sularinda-petrol-tankerine-iha-saldirisi/4165203",
+    "desc": "Irak kara sularında demirli SHT2 adlı petrol tankeri, kaynağı henüz belirlenemeyen bir insansız hava aracının (İHA) saldırısına uğradı.",
+    "tags": [
+     "Jeopolitik",
+     "Emtia"
+    ],
+    "tone": 0,
+    "score": 4,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797774947,
+    "src": "Google Haberler: Jeopolitik TR",
+    "title": "Brezilya'dan savaş uçağı hamlesi: Filosuna 16 Gripen daha katıyor - İlke Haber Ajansı",
+    "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQRUMxdUFwYmFrd05aOVIycmE0Ry1Md1BLOGhnSURiSjYzNW9TS1dkSTltSGtveDA3RVluLWl5N2dGUTd6Y1A2M3paWnBTSHExOHJFN1BHS3VCT055QnZkUzk2Vm93T2lQOXlxb2xJTGkzZ0I1cDAwVFJpLUNUTGp2VFFQc283MUo2VFFDN0tSUnplMmhzVnlDRXJB?oc=5",
+    "desc": "Brezilya'dan savaş uçağı hamlesi: Filosuna 16 Gripen daha katıyor İlke Haber Ajansı",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797774343,
+    "src": "Google Haberler: Jeopolitik TR",
+    "title": "Türk savaş uçakları Kıbrıs'ın güneyinde: Bakanlık açıklama yaptı - Son Dakika",
+    "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOdFoxYkJJTWNqSlJzWXBBZXZCR3daNVdldXp1MXNBekltR3lRbERzLTRoaEJyNW1VaUVoRE9RMklHY1ZGUmRVNXVnRTczUXNzTTJLYnpYV3MzOThmWWVpVWVqbFNQVFFsREdiX3VnenUyeG9BUEo2aXh6MXdBeWt0LUR1ZzZrT3phbEE0UGd0UnowcW55a1BrRGxmQdIBmAFBVV95cUxPZWZMd1VQYS1kYkRWbTRrZElwY1AwMm1jR1c5RnRyMFRpdTJFQklyUDNZbE9xS1JQTk1QLWU1MXJ2Xy1LTVJ4ZDN3dmJaM2pTZHlteUJhRnpiUTI3VDVsblBVUjhwUVoxZlEta2g5MUlzU29rYXNxTDJfUGp0dXpoVGhUVUUtemk3bXhLR3ExRWhnMUwzc01kSg?oc=5",
+    "desc": "Türk savaş uçakları Kıbrıs'ın güneyinde: Bakanlık açıklama yaptı Son Dakika",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797773987,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "Pope Leo welcomes Christmas ceasefire in Ukraine - Crux: Covering all things Catholic",
+    "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPSk9hbnY1WHdsbm91Z0hVN01BamlEU2NnSzUyZjhocm50alNEckxPMUNpakhDRFpXaXJERTZNWVV5SGo1SWpGWWpUZi1WRDRyWThfMnRydVN2Tzg0d2lJblNUUnpadkhVLUlISE0wa2cza0tOSDhsM1kxeEpQMEM3WDRNOHczaWljdEJFRXBGbDJFa3dRN0E?oc=5",
+    "desc": "Pope Leo welcomes Christmas ceasefire in Ukraine Crux: Covering all things Catholic",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797773736,
+    "src": "Al Jazeera",
+    "title": "US border security chief vows to ramp up ICE arrests next year",
+    "url": "https://www.aljazeera.com/video/newsfeed/2026/12/20/us-border-security-chief-vows-to-ramp-up-ice-arrests-next-year?traffic_source=rss",
+    "desc": "US ‘border czar’ Tom Homan has vowed to intensify the ICE-led immigration crackdown in the new year.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797773679,
+    "src": "Benjamin Cowen (YouTube)",
+    "title": "Michael Saylor × Benjamin Cowen: Closing 1-on-1 - ITC Conference 2026",
+    "url": "https://www.youtube.com/watch?v=N9aNyK85_mA",
+    "desc": "",
+    "tags": [
+     "Analist"
+    ],
+    "tone": 0,
+    "score": 3,
+    "lang": "en",
+    "cat": "analist"
+   },
+   {
+    "t": 1797773509,
+    "src": "AA Dünya",
+    "title": "İran'da enerji tasarrufu kapsamında tüm kamu kurumları salı günü tatil edildi",
+    "url": "https://www.aa.com.tr/tr/dunya/iranda-enerji-tasarrufu-kapsaminda-tum-kamu-kurumlari-sali-gunu-tatil-edildi/4165182",
+    "desc": "İran'da enerji tasarrufu amacıyla salı günü ülke genelindeki tüm kamu kurumları ve devlet dairelerinin tatil edildiği bildirildi.",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797773378,
+    "src": "Google Haberler: Jeopolitik TR",
+    "title": "Türkiye'den savaş mağduru öğrencilere eğitim desteği: Gazze'den Sudan'a dayanışma - A Haber",
+    "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPc0JWd3FDZl9DWjlHY2xlRTY4a3JiRmVOZzFVMG9XX1U1MDl3MGR6ak5DaTM1QTlNdGIyZmNUS1AzeE1BdzJiX1YtQ3c5TC10X0ZobUZIUlV4ZUtUZ0RManBqd2pDLUdYcUlLc1laNTZ5LTlLNnhYYmJDT0h6QkNHeVc3OVdwaW8zVjVxYndWU2JEZHVIeGFJUmF5VkZja19uVmNiNmx2aE45WTBwWDNXN2JQQWUtRWtBbVNmRkhrWDBkNk9i?oc=5",
+    "desc": "Türkiye'den savaş mağduru öğrencilere eğitim desteği: Gazze'den Sudan'a dayanışma A Haber",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797773194,
+    "src": "CNBC Dünya piyasaları",
+    "title": "Iran-backed Houthis strike Jeddah gas company, Saudi-led coalition says",
+    "url": "https://www.cnbc.com/2026/12/20/houthis-strike-saudi-gas-company.html",
+    "desc": "The coalition said the drone struck liquefied petroleum gas company Khazeen in the western Saudi Arabian port city of Jeddah.",
+    "tags": [
+     "Jeopolitik",
+     "Emtia"
+    ],
+    "tone": 0,
+    "score": 4,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797773065,
+    "src": "Al Jazeera",
+    "title": "Arsenal vs Manchester United LIVE: Premier League",
+    "url": "https://www.aljazeera.com/sports/liveblog/2026/12/20/arsenal-vs-manchester-united-live-english-premier-league?traffic_source=rss",
+    "desc": "Follow updates, with live buildup and team news coverage from our text commentary stream as Bruno Fernandes headlines.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797772877,
+    "src": "AA Dünya",
+    "title": "Lübnan’da Hizbullah destekçileri, Beyrut’ta on binlerce kişinin katılımıyla hükümet karşıtı gösteri düzenledi",
+    "url": "https://www.aa.com.tr/tr/dunya/lubnan-da-hizbullah-destekcileri-beyrut-ta-on-binlerce-kisinin-katilimiyla-hukumet-karsiti-gosteri-duzenledi/4165168",
+    "desc": "Lübnan’da Hizbullah destekçilerinin 1 Aralık’tan bu yana sürdürdüğü hükümet karşıtı gösterilerin 20. gününde, başkent Beyrut’ta on binlerce kişinin katıldığı protesto düzenlendi.",
+    "tags": [
+     "Siyaset"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797772801,
+    "src": "AA Dünya",
+    "title": "Irak’ta sınır güvenliği için ordunun saha liderliğinde ortak operasyon merkezi kurulması kararlaştırıldı",
+    "url": "https://www.aa.com.tr/tr/dunya/irak-ta-sinir-guvenligi-icin-ordunun-saha-liderliginde-ortak-operasyon-merkezi-kurulmasi-kararlastirildi/4165164",
+    "desc": "Irak Başbakanı Ali ez-Zeydi, ülkenin uluslararası sınırlarının güvenliğinin sağlanması ve federal güçler ile IKBY'ye bağlı Peşmerge güçleri arasındaki koordinasyonun artırılması amacıyla siyasi liderlerle anlaşmaya varıldığını açıkladı.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797772515,
+    "src": "Google Haberler: Jeopolitik TR",
+    "title": "Singapur’un ilk F-35B savaş uçağı üretim hattından çıktı - Defensehere",
+    "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNSXp4dERjdmlwVTNKeFgzR2N5d1ZYUDRMa3V3TDJnbzgzZkxhWGdkZHUtdXpYOUdwb0I4eFBocVI2eVBDQTkzXzdqcGM4WExXMnRLdXhuMlNOeEtQLWlGSWVoNHBzUEx3ZXNEU05UaUt4S05iRTNWczZ2eHh2TnNfNWpnTWg2UHhsSkxF?oc=5",
+    "desc": "Singapur’un ilk F-35B savaş uçağı üretim hattından çıktı Defensehere",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797772428,
+    "src": "Al Jazeera",
+    "title": "Trump admin moves to deport Somali refugees: Why has it raised alarm?",
+    "url": "https://www.aljazeera.com/news/2026/12/20/trump-admin-moves-to-deport-somali-refugees-why-has-it-raised-alarm?traffic_source=rss",
+    "desc": "The move could affect more than 4,400 Somalis who entered the country as refugees, according to the White House.",
+    "tags": [
+     "Siyaset"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797772326,
+    "src": "CryptoSlate",
+    "title": "Metaplanet fell 371,104 voting rights short of quorum. Which votes still count?",
+    "url": "https://cryptoslate.com/metaplanet-fell-371104-voting-rights-short-of-quorum-which-votes-still-count/",
+    "desc": "A missed quorum delayed a vote that could expand capacity for class-share dividends and buybacks at the Bitcoin treasury company. Read the full story on CryptoSlate Understand the crypto stories that matter and what to watch next. Get The Catalyst in your inbox",
+    "tags": [
+     "BTC",
+     "Makro"
+    ],
+    "tone": 0,
+    "score": 2,
+    "lang": "en",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797772283,
+    "src": "BBC Dünya",
+    "title": "Maldives says it has documents showing historic claim to Chagos Islands",
+    "url": "https://www.bbc.co.uk/news/articles/cjvggrk1g2vgo?at_medium=RSS&at_campaign=rss",
+    "desc": "Its government releases documents dating back to the 16th Century it says support the historic claim.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797772118,
+    "src": "CNBC Dünya piyasaları",
+    "title": "Airlines bet on the rich like never before to fuel profits for years to come",
+    "url": "https://www.cnbc.com/2026/12/18/airlines-premium-seats-coach-cabins.html",
+    "desc": "Airlines including United and Delta say premium travel is the key to steady profits in the future.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797771944,
+    "src": "Al Jazeera",
+    "title": "Russian attacks on Zaporizhzhia kill 4; Ukraine attacks Crimea bridge again",
+    "url": "https://www.aljazeera.com/news/2026/12/20/russian-attacks-on-zaporizhzhia-kill-4-ukraine-attacks-crimea-bridge-again?traffic_source=rss",
+    "desc": "Zelenskyy says Russia struck targets in seven regions overnight, including the railway in the southern city of Nikopol.",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 1,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797771840,
+    "src": "Google Haberler: Jeopolitik TR",
+    "title": "MSB duyurdu: Türk savaş uçaklarından Kıbrıs'ın güneyinde uçuş - Ekonomim",
+    "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxObC1DWGNqcUVLQnR3dFhwRUljUFJCSXBEQmJaWWpybVBnQWd3RWxhUlhkY3BkQ1J6WkpfTzNsX3dYOG1NZVp0RHJHWU1yVzBXb3d5ZkU5SVlzaDZabDFrNWRGdF9qWDIyYTdJelVXWGZfbldpLTdLVlNNZlhIajFuY3JkWEwwdjRXQUpKdXRjT05jRFZBYk5rZF8tU2FobWVsVDFMLTNMRVlqWDk0cTlmV2k3dHlLbEdaclFrV3luWGI?oc=5",
+    "desc": "MSB duyurdu: Türk savaş uçaklarından Kıbrıs'ın güneyinde uçuş Ekonomim",
+    "tags": [
+     "Jeopolitik",
+     "Ekonomi"
+    ],
+    "tone": 0,
+    "score": 4,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797771680,
+    "src": "Al Jazeera",
+    "title": "India cricket board says funds recovered after bank cyberattack",
+    "url": "https://www.aljazeera.com/sports/2026/12/20/india-cricket-board-says-funds-recovered-after-bank-cyberattack?traffic_source=rss",
+    "desc": "Bank of Maharashtra reverses 39.2 million rupees debited from its account during the attack.",
+    "tags": [],
+    "tone": -1,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797771601,
+    "src": "CNBC Dünya piyasaları",
+    "title": "Running shoes are booming. Wall Street isn't sold",
+    "url": "https://www.cnbc.com/2026/12/20/running-shoe-sales-on-deckers-stock.html",
+    "desc": "Running has been a bright spot in the footwear industry, but the stocks of some companies seeing growth in the category have lagged this year.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797771469,
+    "src": "AA Dünya",
+    "title": "Papa, Rusya-Ukrayna Savaşı'nda yılbaşı dönemi için duyurulan ateşkesin daimi olmasını umuyor",
+    "url": "https://www.aa.com.tr/tr/dunya/papa-rusya-ukrayna-savasinda-yilbasi-donemi-icin-duyurulan-ateskesin-daimi-olmasini-umuyor/4165150",
+    "desc": "Vatikan Devlet Başkanı Papa 14. Leo, Rusya ve Ukrayna arasında yaklaşan Noel Yortusu dolayısıyla yapılan ateşkes duyurusunun, daimi bir ateşkese ve adil, kalıcı bir barışa ulaşılmasını sağlayacak diyaloğa kapı aralamasını ümit ettiğini söyledi.",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797771400,
+    "src": "Google Haberler: Jeopolitik TR",
+    "title": "MSB açıkladı: Savaş jetleri Kıbrıs Adası'nın güneyinde eğitim uçuşu yaptı - Halk TV",
+    "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOTG0xZFpDdmVGX001dVl4UFd5aGRsX1MxWXJPbVlUOWlhczI3Q3lHN3N4NUxJZ1VsOE8tQ0NjaU9mUV8yLXpneGNsQmdlX0phMGJFUVNTNlRyWm9IRmFDR3FSUS1STlF4cTZIYXNZVXFGZ0hPQnB1UG91cGRqeWMtTVhaWVRJR3JvLXhramgybkVta2x5YWIzQmdfUURvMkU4YUQ1enpUUXAzSWczX0xN?oc=5",
+    "desc": "MSB açıkladı: Savaş jetleri Kıbrıs Adası'nın güneyinde eğitim uçuşu yaptı Halk TV",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797771180,
+    "src": "Google Haberler: Kripto",
+    "title": "Bitcoin için 160 bin dolarlık tahmin: Analist tarih verdi - Dünya Gazetesi",
+    "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQeEU2dmhtaUFRbmE5ZUFFeHBIZzlfZUg5RklVYzFyNFhBdmlmTG9teVhBcFNfQ2pZWUtiT2wxc1dfQklIMUxRZHlTbDhwWDNxN0M2V0w0QjkxWDlwOFFTMm14dm9BWkM1VUdiOTl3dmdJSlY5amRScDNsNzlWbTllTHNsV21DM1lCRkF5SVMwN0NaaEh1aV9BSE5ONTVyVTdVM1dvZmp3bHZ0X2lZZkdZWg?oc=5",
+    "desc": "Bitcoin için 160 bin dolarlık tahmin: Analist tarih verdi Dünya Gazetesi",
+    "tags": [
+     "BTC",
+     "Döviz"
+    ],
+    "tone": 0,
+    "score": 2,
+    "lang": "tr",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797770801,
+    "src": "Al Jazeera",
+    "title": "Eisenkot’s Gaza strategy mixes Trump diplomacy with renewed war threats",
+    "url": "https://www.aljazeera.com/news/2026/12/20/eisenkots-gaza-strategy-mixes-trump-diplomacy-with-renewed-war-threats?traffic_source=rss",
+    "desc": "Before talks with US president, Israel’s new prime minister says troops will remain entrenched in Gaza.",
+    "tags": [
+     "Jeopolitik",
+     "Siyaset"
+    ],
+    "tone": 0,
+    "score": 4,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797770745,
+    "src": "CNBC Dünya piyasaları",
+    "title": "Dividend investing trounced the S&P 500 this year. Here's your income shopping list for 2027",
+    "url": "https://www.cnbc.com/2026/12/20/dividend-stocks-to-watch-2027.html",
+    "desc": "Dividend-paying stocks can offer robust returns and solid portfolio income to cushion market bumps.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797770564,
+    "src": "BeInCrypto",
+    "title": "Experts are Not Optimistic About Gold Price in 2027. Here’s Why",
+    "url": "https://beincrypto.com/gold-2027-outlook-robin-brooks/",
+    "desc": "Gold’s 2027 trajectory is drawing sharper scrutiny as hawkish policy collides with debt fears. In a Substack note, economist Robin J. Brooks argued bullion will struggle above $4,000. Markets face a direct test. Does real-rate pressure cap gold, or can official demand lift it? Go",
+    "tags": [
+     "Emtia"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797770564,
+    "src": "BeInCrypto TR",
+    "title": "Uzmanlar 2027 Altın Fiyatı İçin Umutlu Değil: Sebebi Ne?",
+    "url": "https://tr.beincrypto.com/altin-2027-gorunumu-robin-brooks/",
+    "desc": "Altının 2027 yolculuğu yakından izleniyor. Şahin para politikası ile artan borç endişeleri çarpışıyor. Ekonomist Robin J. Brooks, Substack’te yayınladığı notunda, altının 4.000 dolar üzerinde tutunmakta zorlanacağını savundu. Piyasalarda doğrudan bir test var. Gerçek faizlerdeki ",
+    "tags": [
+     "Makro",
+     "Ekonomi",
+     "Emtia",
+     "Döviz"
+    ],
+    "tone": 0,
+    "score": 4,
+    "lang": "tr",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797769991,
+    "src": "Al Jazeera",
+    "title": "Drone attack in Sudan kills 13 civilians, rights group says",
+    "url": "https://www.aljazeera.com/news/2026/12/20/drone-attack-in-sudan-kills-13-civilians-rights-group-says?traffic_source=rss",
+    "desc": "Emergency Lawyers blames Sudan’s army for deadly drone attack on displacement camp football field in Nyala.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797769920,
+    "src": "Google Haberler: Jeopolitik TR",
+    "title": "KESK'ten TBMM önünde protesto: 'Yoksulluk, yolsuzluk, savaş bütçesine hayır!' - Evrensel",
+    "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQZnVpSmcxU1JsTXhCdEVESU03SmpVV01EN3QyY1hXVjNUdGl4WTU3OGxpR0FzS3JUYVY2WjJueFV2TldlUEFZQzI1SGVCS2JpOWI5U2EwSmpBaXhEdjhKUXJ1Y0VmdnB2R0NJZVFubjdDdnhEM29PR1QwRjdFNmwyMGRJdG5Ddi1yU3VfR0FIMlp0SnFXd0tvc1RDZGptZExxU3lJS2dTQlJ3dm1ta1BJ?oc=5",
+    "desc": "KESK'ten TBMM önünde protesto: 'Yoksulluk, yolsuzluk, savaş bütçesine hayır!' Evrensel",
+    "tags": [
+     "Jeopolitik",
+     "Ekonomi"
+    ],
+    "tone": 0,
+    "score": 4,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797769889,
+    "src": "Al Jazeera",
+    "title": "Algerian goalkeeper praised for helping collapsed opponent",
+    "url": "https://www.aljazeera.com/video/newsfeed/2026/12/20/algerian-goalkeeper-praised-for-helping-collapsed-opponent?traffic_source=rss",
+    "desc": "Algerian goalkeeper praised for helping collapsed opponent",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797769759,
+    "src": "AA Dünya",
+    "title": "Suriye ve Polonya diplomatik ilişkileri büyükelçilik düzeyine yükseltti",
+    "url": "https://www.aa.com.tr/tr/dunya/suriye-ve-polonya-diplomatik-iliskileri-buyukelcilik-duzeyine-yukseltti/4165137",
+    "desc": "Suriye ve Polonya 14 yıl aradan sonra Polonya'nın Şam Büyükelçiliğinin yeniden açılması ve iki ülke arasındaki diplomatik ilişkilerin büyükelçilik düzeyine yükseltilmesi konusunda mutabık kaldı.",
+    "tags": [],
+    "tone": 1,
+    "score": 0,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797769202,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "Kyrgyzstan bows to EU's crypto sanctions pressure, Ukraine says - The Kyiv Independent",
+    "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNZzZkWUt3WVRwZlNtS0FHSnJiZzYyanI4MXFhY2M3dWVCOEtvbTBKbnR0SzhDYU5EbUtxRlNiVml6Z3dYVmJKaGRWSVQyaU1BQ2t1cVJSN1pteHg0ak82YzlYNFpvQnhWaU02MmVTWERfVnU5VXpJZjloN3B6dW80clA5NTlzTEFUT2NYWEhqT3JpWVRS?oc=5",
+    "desc": "Kyrgyzstan bows to EU's crypto sanctions pressure, Ukraine says The Kyiv Independent",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797769179,
+    "src": "Google Haberler: Jeopolitik TR",
+    "title": "MSB paylaştı! Türk savaş uçaklarından Akdeniz ve Kıbrıs semalarında eğitim uçuşu - Sabah",
+    "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOVUJaTkxIQ3hwNGRSNXVqMFlpSUxwZW5XS0l2YTgwVkUyRUNKQzZ4NFEzS2VYb0I0WGlGTGljajZCRjZPMVpDZnJabENYeUhDUkJ1Qm1pamx0dnJpX1hMSmVCTm03WUVGV2llQllrZE04azBsSjZSOWwtN3liMi1NWGFLbWRFNU9Ud0NpZURSUEFrSUlqcXIxUklMaDFXSjY1aUZyY2RpcGx1S1lvQzdMSk42N3FyTXNwbEHSAbwBQVVfeXFMTnZBeHVaV29zdHNZYUQ4M1dsRDNCd3M3T2w5MDctdGwwcjFTT0s4aEg3bzhVQ0Jjd2NJczlZOVBsZFMxYTJWa2NDQkxBWTlXQVZJVEw1azRtd2g0b0NRVkUyVm9NWnhqSTlyVU95UjZza3BPYzl3M3hScVdHZGVDMjFXVG42R2hzMGdLOEZ1SnYtUXBrVzZ1QVVSTVRPdHIyaTNUaVRRQmk2YWk0MWxfTVVsdTJLMFE2ZmRocjA?oc=5",
+    "desc": "MSB paylaştı! Türk savaş uçaklarından Akdeniz ve Kıbrıs semalarında eğitim uçuşu Sabah",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797769133,
+    "src": "AA Dünya",
+    "title": "İsrail ordusu, işgal altındaki Batı Şeria ve Doğu Kudüs'te 76 Filistinliyi gözaltına aldı",
+    "url": "https://www.aa.com.tr/tr/dunya/israil-ordusu-isgal-altindaki-bati-seria-ve-dogu-kuduste-76-filistinliyi-gozaltina-aldi/4165131",
+    "desc": "İsrail ordusu, işgal altındaki Batı Şeria ile Doğu Kudüs'e düzenlediği baskınlarda 76 Filistinliyi gözaltına aldı.",
+    "tags": [
+     "Jeopolitik",
+     "Emtia"
+    ],
+    "tone": 0,
+    "score": 4,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797768751,
+    "src": "CryptoSlate",
+    "title": "Binance said it covered balances after the hack. Its last withdrawal freeze ended 14 days later",
+    "url": "https://cryptoslate.com/binance-said-it-covered-balances-after-the-hack-its-last-withdrawal-freeze-ended-14-days-later/",
+    "desc": "Binance says it committed company funds to back affected balances after the Oct. 29 breach, and it reopened withdrawals in phases. Read the full story on CryptoSlate Understand the crypto stories that matter and what to watch next. Get The Catalyst in your inbox",
+    "tags": [
+     "Hack"
+    ],
+    "tone": -1,
+    "score": 6,
+    "lang": "en",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797768487,
+    "src": "Bloomberg HT",
+    "title": "Çiftçiden borçlara faizsiz 1 yıl erteleme talebi",
+    "url": "https://www.bloomberght.com/ciftciden-borclara-faizsiz-1-yil-erteleme-talebi-3798327",
+    "desc": "Türkiye Ziraat Odaları Birliği (TZOB) Genel Başkanı Şemsi Bayraktar, çiftçi borçlarının 1 yıl faizsiz olarak ertelenmesini talep etti.",
+    "tags": [
+     "Makro"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797768486,
+    "src": "Al Jazeera",
+    "title": "How severe is Iran’s energy crisis as winter sets in?",
+    "url": "https://www.aljazeera.com/news/2026/12/20/how-severe-is-irans-energy-crisis-as-winter-sets-in?traffic_source=rss",
+    "desc": "Iran's president calls to conserve energy as parts of country faced subzero temperature over the weekend.",
+    "tags": [
+     "Jeopolitik",
+     "Siyaset"
+    ],
+    "tone": 0,
+    "score": 4,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797768290,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "Pope welcomes Christmas initiatives of Cuba prisoner release and Russia ceasefire in Ukraine - Bozeman Daily Chronicle",
+    "url": "https://news.google.com/rss/articles/CBMipgJBVV95cUxNbDJpSlNrV2RiRTBKNU91VmJGZWtBT01Xa0czRElSWTZybG9hM1dDZnd1ZDVodmZDZXlmNUJJUGV1SDgxWDdFT0Jva1NpM0dwSDJWQ29FZW5HUldjVWplZnR5SmxIQUlRYWZOdE90M3l5cWZ4aTBkU204RWRzVnl1NkRIN3pRd2dJb0FYdzFEOTZpV2ZOQUwzNXpaZ2ZXRzNZSkpyNENsVmxlb1duNVF2blg4Sk1TWmxVVzhlMmFnbGswZk1vMzQ4eVVrN0Z0T1pjTmJEdW5tTkpmZEdCRkZJTHVzUmVZcjRmZ1g0ODBlUFk2S3Z0bGlHUTgxR2ZzV2xybXI1Nm9FT1R3NHUxQWJ1UmNzY3hWdExZaUl4cHVRZkh3dTEyYUE?oc=5",
+    "desc": "Pope welcomes Christmas initiatives of Cuba prisoner release and Russia ceasefire in Ukraine Bozeman Daily Chronicle",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797767580,
+    "src": "Cointelegraph",
+    "title": "Microsoft accelerates post-quantum encryption development: Reuters",
+    "url": "https://cointelegraph.com/news/microsoft-speeds-up-post-quantum-encryption-overhaul-reuters?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+    "desc": "Microsoft ​will advance its transition ​to hybrid cryptography to end-2027 from 2029.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797767334,
+    "src": "AA Ekonomi",
+    "title": "Ankara-Eskişehir YHT Hattı'na ekolojik köprü kuruldu",
+    "url": "https://www.aa.com.tr/tr/ekonomi/ankara-eskisehir-yht-hattina-ekolojik-kopru-kuruldu/4165115",
+    "desc": "Ulaştırma ve Altyapı Bakanı Abdulkadir Uraloğlu, Ankara-Eskişehir Yüksek Hızlı Tren (YHT) Hattı'nın 393. kilometresinde ikinci ekolojik köprünün yapımının tamamlandığını bildirdi.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797766678,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "Israeli Attacks Kill At Least 12 Palestinians in Gaza despite Ceasefire - Tasnim",
+    "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQWDlqNjVEaXU5Y0NnQ0pqdXFqeTVZZkRHLXN3VWMxbW9EVElRSWlGWU9DMFdEa0tiMUFCWlhQaDJrMGpjaGpSaGVWcGFqaUdBYktuUHlpOVhlMHNmbkZPMUpnckxlZDdJT0FrZ1FDdUFVN2JETFZodkw3b1o0UHh2Q3N5WmJmdHdfYlR6NGJxbzh5eE1fLUJ1S2loanhUYUgzeFhJM2I1cy0wUWVFV2EzYlY1OFF3Rm1yZG1lRVh6dzlKQdIBxwFBVV95cUxNaG1YUEVkc1d3cllDUEtMRjFBM2pwQ0t2MVNyUEEwRmlfUm41YTBLQTFuTmJFZkRjbEZNdnVySGJuQXlwcjVLYWp0ekJ5cG01ZlJWZ2xFQnpqd0xTRWhZaTFHdXhFLVNyeERrSkgzOU8wVm9wai1zd3hXVFFhVk1mQmJLdnBva1JBemcxa3lxWXFyRnBiNzNNYWxvTElfai1USUlHN3BiVWhEOUNNWks0NmZQXzJoM0s2eTJSOUtjcHpETzRYOXlF?oc=5",
+    "desc": "Israeli Attacks Kill At Least 12 Palestinians in Gaza despite Ceasefire Tasnim",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797766534,
+    "src": "AA Dünya",
+    "title": "İran'da araçta meydana gelen patlamada 2 kişi hayatını kaybetti",
+    "url": "https://www.aa.com.tr/tr/dunya/iranda-aracta-meydana-gelen-patlamada-2-kisi-hayatini-kaybetti-/4165103",
+    "desc": "Nedeni henüz belirlenemeyen patlamanın \"suikast\" olma ihtimali üzerinde duruluyor.",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797766345,
+    "src": "BBC Dünya",
+    "title": "Jordan executes three men over deadly church shooting",
+    "url": "https://www.bbc.co.uk/news/articles/cw144zz42exeo?at_medium=RSS&at_campaign=rss",
+    "desc": "They were executed alongside six others in what is the country's biggest mass execution in nearly a decade.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797765777,
+    "src": "Al Jazeera",
+    "title": "Hezbollah rallies near government HQ as Lebanon power struggle intensifies",
+    "url": "https://www.aljazeera.com/news/2026/12/20/hezbollah-rallies-near-government-hq-as-lebanon-power-struggle-intensifies?traffic_source=rss",
+    "desc": "Hezbollah Secretary-General Naim Qassem strikes defiant tone in televised address as supporters flood central Beirut.",
+    "tags": [],
+    "tone": -1,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797765763,
+    "src": "Al Jazeera",
+    "title": "Weakened but not finished? Lebanon grapples with Hezbollah’s future",
+    "url": "https://www.aljazeera.com/news/2026/12/20/weakened-but-not-finished-lebanon-grapples-with-hezbollahs-future?traffic_source=rss",
+    "desc": "Supporters say Hezbollah has filled the state's void, but critics argue the group has undermined state efforts.",
+    "tags": [],
+    "tone": -1,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797765129,
+    "src": "CryptoSlate",
+    "title": "BlackRock’s Bitcoin ETF drew $19 million. The other 11 had $6 million in net outflows",
+    "url": "https://cryptoslate.com/blackrocks-bitcoin-etf-drew-19-million-the-other-11-had-6-million-in-net-outflows/",
+    "desc": "The group recorded a $12.6 million net inflow Friday, with BlackRock leading the four funds that posted net inflows. Read the full story on CryptoSlate Understand the crypto stories that matter and what to watch next. Get The Catalyst in your inbox",
+    "tags": [
+     "BTC",
+     "ETF"
+    ],
+    "tone": 1,
+    "score": 4,
+    "lang": "en",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797764880,
+    "src": "Google Haberler: Jeopolitik TR",
+    "title": "5,7'lik depremde market savaş alanına döndü - Habertürk",
+    "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQYkFBYUxCb0NNNElkWHFoYTJfM3BMczlIRzJrOXY1SzNlYWFqOUJHc3hKRnpSd3lJdGRLWkNSeWQ0T3VLWGk0azBXczJwREItNVJHSjRvSzBxaG80b3YtWmo2ZmxMTWozdjI0azVKYk44UlFBMWJadjZNT2c4ZkRXbW5fWlg2NkxNUXQ3dW5fTnpHS3NVRmM5Q0dpSmtNUGVQbGRIS1VB?oc=5",
+    "desc": "5,7'lik depremde market savaş alanına döndü Habertürk",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797764465,
+    "src": "Google Haberler: Jeopolitik TR",
+    "title": "Savaş ve şiddetin izleri: Karadağ Ulusal Tiyatrosu’nun gösterisi Muammer Karaca Tiyatrosu’nda - İlke TV",
+    "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQNi1QWVg0eFBQdDJXSEg5dS1kbUM4bHAxMXFfSU1RZVNTMGRITXFINENsd0dGQjVvOE9NZl9ZNkd2V0xlelFnNWloazh0MjVkWVpYdlcyYjRpQ3FQd19QRU1HQWZYVEx1bVViNEdqMkFuNEtTUWRvOXdwS2gwZ2Y0SU0wN0hBd2RBTHJUMy1FY0xLdDdiQU9YVkd3czJXYkZhMTlYaG5TSDgzUWdGaUdqUHdBcw?oc=5",
+    "desc": "Savaş ve şiddetin izleri: Karadağ Ulusal Tiyatrosu’nun gösterisi Muammer Karaca Tiyatrosu’nda İlke TV",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797764400,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "Caught between a ceasefire and Israeli fire, a Lebanese village waits to rebuild - Los Angeles Times",
+    "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQWm1lOVNJSE5VcXN2ZU1LWURVNE82WkpkU0FyaEFyUU53SUVRcEpUeGdJRGhnUE5oV3FJakJScG9HNTVOUnNkN1NoSExQTkhyNDFSNWNlZnNnd09iT3o1a3ZIR1l6MDByMHJ2UGZrNXg4cUQxLU51eVN4Qmx2OGtWc3dHZHJPRkxraVFPUURheG1zX0Rxb3FsU0FyeWVHRERzR1JnS1ZjcWZFZXozZTE5UVZvbWZyNFZxQkh5akRLbWM2UzA?oc=5",
+    "desc": "Caught between a ceasefire and Israeli fire, a Lebanese village waits to rebuild Los Angeles Times",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": -1,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797764365,
+    "src": "Al Jazeera",
+    "title": "New Zealand eye drought-breaking victory in second Test against Australia",
+    "url": "https://www.aljazeera.com/sports/2026/12/20/new-zealand-eye-drought-breaking-victory-in-second-test-against-australia?traffic_source=rss",
+    "desc": "Australia would need to complete a record chase of 351 in the fourth innings to snatch an improbable win.",
+    "tags": [],
+    "tone": 2,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797763102,
+    "src": "Al Jazeera",
+    "title": "Pakistan and India summon diplomats over border incident",
+    "url": "https://www.aljazeera.com/news/2026/12/20/pakistan-and-india-summon-diplomats-over-border-incident?traffic_source=rss",
+    "desc": "Islamabad rejects New Delhi’s claims of cross-border infiltration, claims Indian forces fired on an unarmed civilian.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797762886,
+    "src": "Al Jazeera",
+    "title": "JD Vance booed and heckled at conservative conference in Arizona",
+    "url": "https://www.aljazeera.com/video/newsfeed/2026/12/20/jd-vance-booed-and-heckled-at-conservative-conference-in-arizona?traffic_source=rss",
+    "desc": "US Vice President JD Vance was heckled at the conservative ‘AmericaFest’ conference in Arizona.",
+    "tags": [
+     "Siyaset"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797761911,
+    "src": "Google Haberler: Jeopolitik TR",
+    "title": "Duran Kalkan: 'Avrupa ateşkes ilanı için bize salon vermedi' - Artı Gerçek",
+    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOOUdfamtLQktzWDZFalk3dTZsX3piWXJYVmxfcjN1TXNSQ3VFaVoxd05pRzVhemJnYzd3U0FXUG90d01DNVlZRnR3TzVUeWNWVi1wcDNBVl9vZ3VyakFtaEZ1ODZBN2h0S29OS0hHQ195V3VjRVhfaHRDdGk3YXlaR0Nad21LaHNabS01Z0ZGV3FMVUtRbURkUC1CNG5xQQ?oc=5",
+    "desc": "Duran Kalkan: 'Avrupa ateşkes ilanı için bize salon vermedi' Artı Gerçek",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797761889,
+    "src": "Bloomberg HT",
+    "title": "Wall Street'in büyük hayal kırıklığı: Çin hisseleri",
+    "url": "https://www.bloomberght.com/wall-street-in-buyuk-hayal-kirikligi-cin-hisseleri-3798326",
+    "desc": "JPMorgan, Goldman Sachs ve Morgan Stanley'nin 2026 yılına yüzde 20'ye varan ralli beklentisiyle girdiği Çin borsasında, MSCI China Endeksi yüzde 23, CSI 300 Endeksi ise yüzde 14 değer kaybederek küresel piyasaların en kötü performans gösterenleri arasında yer aldı.",
+    "tags": [
+     "Emtia"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797761872,
+    "src": "Google Haberler: Jeopolitik TR",
+    "title": "İsrail savaş uçakları Gazze'deki Nusayrat Mülteci Kampı'nda bir mahalleyi yerle bir etti - Anadolu Ajansı",
+    "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPR3JWQUIwcE1ROUszN1lCem91b2V6VmNnTmFjU3g5c2VEQ1FNd1hVbEN3b0l4WXg3WTJqTFNvYjhHTjhYR2xTWjRlbUdaMk5GTGFCa0s2MlQ2ZTBqV05XUFhaRlVnVG9lbXhhSGhFWVVybzlPMWhjNnBCT1I1RmdQQ04xaGN0cHUwN3VTN3d4ZnU1NGRjcG5jX3hfY3lCWmJLeDNGRTM2eTViUlhqSERfYUdjQzI3MFVtMHR3RWU0UjlDdw?oc=5",
+    "desc": "İsrail savaş uçakları Gazze'deki Nusayrat Mülteci Kampı'nda bir mahalleyi yerle bir etti Anadolu Ajansı",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797761774,
+    "src": "BeInCrypto",
+    "title": "Bitcoin Records Biggest Quantum Migration, Exposure Falls Below 30%",
+    "url": "https://beincrypto.com/bitcoin-quantum-exposure-record-migration-below-30/",
+    "desc": "The share of Bitcoin exposed to potential quantum attacks has fallen below 30% following the largest migration of its kind in Bitcoin’s history. In just over two weeks, roughly $77 billion worth of Bitcoin has moved out of the category considered vulnerable to future quantum comp",
+    "tags": [
+     "BTC"
+    ],
+    "tone": 1,
+    "score": 1,
+    "lang": "en",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797761774,
+    "src": "BeInCrypto TR",
+    "title": "Bitcoin’da Tarihi Göç: Pozisyon %30’un Altına Geriledi",
+    "url": "https://tr.beincrypto.com/bitcoin-kuantum-pozisyon-rekor-goc-30un-altinda/",
+    "desc": "Bitcoin’un potansiyel kuantum saldırılarına maruz kalan kısmı, tarihinin en büyük taşınma işleminin ardından ilk kez %30’un altına düştü. Sadece iki hafta içinde, yaklaşık 77 milyar dolar değerinde Bitcoin, gelecekteki kuantum bilgisayarlara karşı savunmasız kabul edilen kategori",
+    "tags": [
+     "BTC",
+     "Jeopolitik",
+     "Emtia",
+     "Döviz"
+    ],
+    "tone": -1,
+    "score": 6,
+    "lang": "tr",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797761705,
+    "src": "Google Haberler: Kripto",
+    "title": "Bitcoin ETF'lerdeki 902 milyon dolar çıkışla baskı altında - Borsatek",
+    "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1aZk9xdm4tdnlwRTdHVG5rN0dGbXFQSWRxUk4xMEZVanlFUkcweU1neDRhaFpHb1V3VnVjUTJTaEI0TzZIbnpLVEZxR2gzYkxLR3pYRGdyTVkzeEhmRmRFUmgxMDRfamZFYUNDeXphN3ZmME9vXzdv?oc=5",
+    "desc": "Bitcoin ETF'lerdeki 902 milyon dolar çıkışla baskı altında Borsatek",
+    "tags": [
+     "BTC",
+     "ETF",
+     "Emtia",
+     "Döviz"
+    ],
+    "tone": 0,
+    "score": 6,
+    "lang": "tr",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797761109,
+    "src": "Al Jazeera",
+    "title": "Huge storm threatening Christmas travel on US East Coast: What to know",
+    "url": "https://www.aljazeera.com/news/2026/12/20/huge-storm-threatening-xmas-travels-in-us-east-coast-what-to-know?traffic_source=rss",
+    "desc": "Severe weather is sweeping across the United States, increasing the risk of travel disruptions over the holiday period.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797760863,
+    "src": "Al Jazeera",
+    "title": "War and poverty put pregnant women’s lives at risk in Yemen",
+    "url": "https://www.aljazeera.com/features/2026/12/20/war-and-poverty-put-pregnant-womens-lives-at-risk-in-yemen?traffic_source=rss",
+    "desc": "As conflict intensifies and economic challenges persist, many women are unable to access prenatal care.",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797760741,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "Ukraine frontline mayor calls on families to flee during Christmas ceasefire - Arab News",
+    "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOakRoUFVmSGVscFRHYUhMbEFROEs4VmNoY203ZWl0WXVwanJaa1JMZ2NRbEJKV1lCb1lwak93S0xUT21QdUFZbjN3OTV1ZkU0Z2JDd0R0blp6Q1lnaHJYUVhoeWtiZ1ZTcnpaX2ZtcTRnbUxGZXdJZzB4Mi1iejJlRE5RSVo4QzhwUUVFZWFfY01JYmM1cVV3cFZSQmpNNms2QXRkVjJEREh3WXdqdy1qRXpYM1hyZw?oc=5",
+    "desc": "Ukraine frontline mayor calls on families to flee during Christmas ceasefire Arab News",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797760616,
+    "src": "AA Dünya",
+    "title": "İsrail'deki hükümet karşıtı protestolarda 45 gösterici gözaltına alındı, 43 polis yaralandı",
+    "url": "https://www.aa.com.tr/tr/dunya/israildeki-hukumet-karsiti-protestolarda-45-gosterici-gozaltina-alindi-43-polis-yaralandi/4165034",
+    "desc": "İsrail'de eski Başbakan Binyamin Netanyahu'nun çağrısıyla dün gece düzenlenen hükümet karşıtı protestolarda 45 aşırı sağcı gösterici gözaltına alındı, 43 polis yaralandı.",
+    "tags": [
+     "Jeopolitik",
+     "Siyaset"
+    ],
+    "tone": 0,
+    "score": 4,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797760063,
+    "src": "AA Ekonomi",
+    "title": "Güneydoğu Anadolu'nun hububat ihracatı 11 ayda 3,3 milyar dolara ulaştı",
+    "url": "https://www.aa.com.tr/tr/ekonomi/guneydogu-anadolunun-hububat-ihracati-11-ayda-3-3-milyar-dolara-ulasti/4165033",
+    "desc": "Güneydoğu Anadolu Bölgesi'nin hububat, bakliyat, yağlı tohumlar ve mamulleri ihracatı, yılın 11 ayında geçen yılın aynı dönemine göre yüzde 3,9 artarak 3,3 milyar dolara ulaştı.",
+    "tags": [
+     "Döviz"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797759600,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "Iran sanctions hit 12 firms, 1 ship - Oil & Gas Middle East",
+    "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE85Q2dGLS1pYVpzNUdIVXJqUlJKNGVGNy1tVDkwM3hQWDA5YXFtZlpIZDB2anFmbExlb0otNmtDbGJEOHc3TzJuOEpnbEJzSHhaN1cza1hjdkNmTjNSY0RTU3ZTTnZjc0RVT1BwTEF3Zk9oZFdrNlE5OXhrWTM4ZzQ?oc=5",
+    "desc": "Iran sanctions hit 12 firms, 1 ship Oil & Gas Middle East",
+    "tags": [
+     "Jeopolitik",
+     "Emtia"
+    ],
+    "tone": 0,
+    "score": 4,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797759538,
+    "src": "Al Jazeera",
+    "title": "In Sheikh Jarrah, the Palestinians’ uphill battle to stay is never over",
+    "url": "https://www.aljazeera.com/news/2026/12/20/in-sheikh-jarrah-the-palestinians-uphill-battle-to-stay-is-never-over?traffic_source=rss",
+    "desc": "Five years after a global campaign stalled evictions in East Jerusalem neighbourhood, the state and settlers are back.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797759428,
+    "src": "BBC Dünya",
+    "title": "Iran bans sale of GTA 6 over violence and nudity",
+    "url": "https://www.bbc.co.uk/news/articles/ckddd77d0769o?at_medium=RSS&at_campaign=rss",
+    "desc": "The country's gaming regulator says it also features \"unconventional relationships\" unsuitable for children.",
+    "tags": [
+     "Düzenleme",
+     "Jeopolitik"
+    ],
+    "tone": -1,
+    "score": 4,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797758788,
+    "src": "AA Dünya",
+    "title": "ABD Dışişleri Bakanı Rubio, Orta Doğu'da diplomatik çözüm arayışlarının sürdüğünü belirtti",
+    "url": "https://www.aa.com.tr/tr/dunya/abd-disisleri-bakani-rubio-orta-doguda-diplomatik-cozum-arayislarinin-surdugunu-belirtti/4165020",
+    "desc": "ABD Dışişleri Bakanı Marco Rubio, Orta Doğu'da diplomatik çözüm arayışlarının sürdüğünü belirterek, İsrail ile Lübnan arasında kalıcı barış sağlanması ve Suriye ile barış anlaşması yapılması \"ihtimali\" olduğunu söyledi.",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797758673,
+    "src": "Al Jazeera",
+    "title": "Saudi-led coalition says Houthi drone hits Jeddah gas facility",
+    "url": "https://www.aljazeera.com/news/2026/12/20/saudi-led-coalition-says-houthi-drone-hits-jeddah-gas-facility?traffic_source=rss",
+    "desc": "Khazeen gas company attacked hours after Houthis warned they would target Saudi Red Sea ports.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797758513,
+    "src": "AA Ekonomi",
+    "title": "Zeytinyağı sektörü tarihi rekolte öncesi ihracat ve depolamaya odaklandı",
+    "url": "https://www.aa.com.tr/tr/ekonomi/zeytinyagi-sektoru-tarihi-rekolte-oncesi-ihracat-ve-depolamaya-odaklandi/4165018",
+    "desc": "Bu sezon tarihi rekoltelerinden birine ulaşmaya hazırlanan Türk zeytinyağı sektörü, yüksek hasılatın sağlıklı yönetilebilmesi için ihracat pazarlarının genişletilmesi ve modern depolama altyapısının güçlendirilmesine yöneldi.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797758501,
+    "src": "Bloomberg HT",
+    "title": "Otomotiv sektöründen 'Made in Europe' için koordinasyon mesajı",
+    "url": "https://www.bloomberght.com/otomotiv-sektorunden-made-in-europe-icin-koordinasyon-mesaji-3798325",
+    "desc": "Otomotiv Endüstrisi İhracatçıları Birliği (OİB), Otomotiv Sanayii Derneği (OSD) ve Taşıt Araçları Tedarik Sanayicileri Derneği'nin (TAYSAD) ortak açıklamasında, kamu ve özel sektör arasındaki güçlü koordinasyonun devamının \"Made in EU\" sürecinin başarısı açısından belirleyici old",
+    "tags": [
+     "Döviz"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797758418,
+    "src": "Al Jazeera",
+    "title": "Belgian students protest police brutality and tuition fees",
+    "url": "https://www.aljazeera.com/video/newsfeed/2026/12/20/belgian-students-protest-police-brutality-and-tuition-fees?traffic_source=rss",
+    "desc": "Belgian students protest police brutality and tuition fees",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797758304,
+    "src": "Al Jazeera",
+    "title": "Wawrinka bids farewell to tennis in doubles exhibition with Federer",
+    "url": "https://www.aljazeera.com/sports/2026/12/20/wawrinka-bids-farewell-to-tennis-in-doubles-exhibition-with-federer?traffic_source=rss",
+    "desc": "The Swiss pair teamed up to play Andy Murray and Gael Monfils to raise money for charity.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797757739,
+    "src": "Al Jazeera",
+    "title": "Rhetoric vs reality: Israel’s new PR offensive",
+    "url": "https://www.aljazeera.com/video/the-listening-post/2026/12/20/rhetoric-vs-reality-israels-new-pr-offensive?traffic_source=rss",
+    "desc": "Israel’s new government tries to rehabilitate the state’s image as violence against Palestinians continues.",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 1,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797757500,
+    "src": "Cointelegraph",
+    "title": "Ethereum wallets should be quantum-safe without moving funds in 2027",
+    "url": "https://cointelegraph.com/news/ethereum-wallets-should-be-quantum-safe-without-moving-funds-in-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+    "desc": "Developers have scheduled two upgrades for the Hegótá fork next year",
+    "tags": [
+     "ETH"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797757495,
+    "src": "Al Jazeera",
+    "title": "Cyberattack hits Australia’s Home Affairs Department",
+    "url": "https://www.aljazeera.com/news/2026/12/20/cyberattack-hits-australias-home-affairs-department?traffic_source=rss",
+    "desc": "Department says it is \"responding ​to a cyber incident affecting a limited number of non-core online services\".",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797757375,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "US advances USD 6 billion arms sales to Israel as Gaza ceasefire faces strain - The Federal",
+    "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQWVRKTHZvMGpDSS16aDIwc3FqQ1NwOFlQcmdnZGFPcE15bXVuV0N0bFNuT19EeDBUNlpZMnk1MGl0V3lVMVNyVmFLUDlvOWJvZU4wWnBmTTM4X091X1BFckZxQ2dORXF6a0lWaXVrbU5oVW5xX2VsWUJfUGdrV2xqX1FBa1hUZGk3LXhYZkNxY0xpWnR4WklGYlh1V3VWbkZJN0JfbWJJQmZvay1IalE4bVZkSVV3SmZKOTRyQjVRbUF4bWVna0pTblZB?oc=5",
+    "desc": "US advances USD 6 billion arms sales to Israel as Gaza ceasefire faces strain The Federal",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797756969,
+    "src": "Bloomberg HT",
+    "title": "Pezeşkiyan'dan petrol için alternatif rota çıkışı",
+    "url": "https://www.bloomberght.com/pezeskiyan-dan-petrol-icin-alternatif-rota-cikisi-3798324",
+    "desc": "İran Cumhurbaşkanı Mesud Pezeşkiyan \"Petrol ihracatı engellenirse alternatif güzergahlardan ihracatı sürdüreceğiz\" ifadelerini kullandı.",
+    "tags": [
+     "Jeopolitik",
+     "Siyaset",
+     "Emtia"
+    ],
+    "tone": 0,
+    "score": 5,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797756407,
+    "src": "AA Ekonomi",
+    "title": "Avrasya Tüneli'nden ülke ekonomisine 10 yılda 3,1 milyar dolarlık katkı",
+    "url": "https://www.aa.com.tr/tr/ekonomi/avrasya-tunelinden-ulke-ekonomisine-10-yilda-3-1-milyar-dolarlik-katki/4164999",
+    "desc": "Ulaştırma ve Altyapı Bakanı Abdulkadir Uraloğlu, İstanbul'un Avrupa ve Anadolu yakalarını birbirine bağlayan Avrasya Tüneli'nin 10 yılda ülke ekonomisine 3,1 milyar dolarlık katkı sağladığını bildirdi.",
+    "tags": [
+     "Ekonomi",
+     "Döviz"
+    ],
+    "tone": 0,
+    "score": 2,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797756378,
+    "src": "AA Dünya",
+    "title": "İran Cumhurbaşkanı Pezeşkiyan: Petrol ihracatı engellenirse alternatif güzergahlardan ihracatı sürdüreceğiz",
+    "url": "https://www.aa.com.tr/tr/dunya/iran-cumhurbaskani-pezeskiyan-petrol-ihracati-engellenirse-alternatif-guzergahlardan-ihracati-surdurecegiz/4164997",
+    "desc": "İran Cumhurbaşkanı Mesud Pezeşkiyan, ülkesinin petrol ihracatının deniz yoluyla engellenmesi halinde alternatif güzergahlar üzerinden ihracatı sürdüreceklerini söyledi.",
+    "tags": [
+     "Jeopolitik",
+     "Siyaset",
+     "Emtia"
+    ],
+    "tone": 0,
+    "score": 5,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797755431,
+    "src": "CryptoSlate",
+    "title": "Coinbase could withhold 24% of your Bitcoin sale even if you sell at a loss",
+    "url": "https://cryptoslate.com/coinbase-could-block-your-first-bitcoin-sale-of-2027/",
+    "desc": "Selling Bitcoin on Coinbase could become much more complicated for some Americans next year, even those who've used the exchange for years. Starting Jan. 1, 2027, new federal tax rules will require crypto brokers to collect money from certain customers when they sell their digita",
+    "tags": [
+     "BTC"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797755204,
+    "src": "AA Dünya",
+    "title": "İran \"GTA 6\" oyununun satışına yasak getirdi",
+    "url": "https://www.aa.com.tr/tr/dunya/iran-gta-6-oyununun-satisina-yasak-getirdi/4164985",
+    "desc": "İran'da, şiddet, cinsel içerik ve uyuşturucu kullanımı gibi unsurlar barındırdığı gerekçesiyle Grand Theft Auto VI (GTA 6) adlı video oyununun internet siteleri ve mağazalar üzerinden satış ve dağıtımı yasaklandı.",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797755077,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "US Expands Sanctions on Iran’s Petroleum and Petrochemical Trade - Egypt Oil & Gas",
+    "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOVmpqQ0NNa2publ9oVmNfR0NMMUJURDJQVElSSXlpYVd4ZHdzVlpkUmNyWHNvUExnSUNzZTB4aldWNl83S25xNWJuVnJYc3k2bG9EYlZaTzhUa0ZJc2cwVUpIenE4RXQteDMyd2FRN053QVFGam1iWGZFOGF5aC14VmtzX0lzWE9PZE9nWG5pSDBVSE5YaVd3d3NB?oc=5",
+    "desc": "US Expands Sanctions on Iran’s Petroleum and Petrochemical Trade Egypt Oil & Gas",
+    "tags": [
+     "Jeopolitik",
+     "Emtia"
+    ],
+    "tone": 0,
+    "score": 4,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797755002,
+    "src": "AA Dünya",
+    "title": "Rusya: Ukrayna, Kırım Köprüsü'ne saldırı düzenledi",
+    "url": "https://www.aa.com.tr/tr/dunya/rusya-ukrayna-kirim-koprusune-saldiri-duzenledi/4164982",
+    "desc": "Rusya'nın yasa dışı ilhak ettiği Kırım'ın sözde yönetim başkanı Sergey Aksyonov, Ukrayna ordusunun Kırım Köprüsü'ne insansız hava araçları (İHA) ve füzelerle saldırı düzenlediğini söyledi.",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797754745,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "US govt agrees to refund tariffs to smaller importers - chinadailyhk",
+    "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBxelRiX1F4R1U0RWZBa3Z3enJiQjd6OXhzS3dadGFSaW9WNmhCU0w0R1RlMzB6eUllMUpJTFlZWmpBWldLeVVzakVycjF0WG5zdUpoMlZLczg?oc=5",
+    "desc": "US govt agrees to refund tariffs to smaller importers chinadailyhk",
+    "tags": [
+     "Ekonomi"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797754428,
+    "src": "AA Ekonomi",
+    "title": "Süt ürünlerinde 2027 hedefi Uzak Doğu, Afrika ve Latin Amerika pazarları",
+    "url": "https://www.aa.com.tr/tr/ekonomi/sut-urunlerinde-2027-hedefi-uzak-dogu-afrika-ve-latin-amerika-pazarlari/4164976",
+    "desc": "SETBİR Yönetim Kurulu Başkanı Fatma Can Sağlık, 2027'de mevcut pazarları korumanın yanı sıra, Uzak Doğu, Güneydoğu Asya, Afrika ve Latin Amerika gibi büyüme potansiyeli yüksek bölgelerde daha güçlü konuma ulaşmayı amaçladıklarını bildirdi.",
+    "tags": [
+     "Ekonomi"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797754374,
+    "src": "AA Dünya",
+    "title": "Tunus sineması devrimle değişti, siyasi ve ekonomik engelleri aşmaya çalışıyor",
+    "url": "https://www.aa.com.tr/tr/dunya/tunus-sinemasi-devrimle-degisti-siyasi-ve-ekonomik-engelleri-asmaya-calisiyor/4164974",
+    "desc": "Tunus'ta 17 Aralık 2010'da başlayan ve 2011'de devrimle sonuçlanan halk hareketi, siyasi ve toplumsal yaşamın yanı sıra sinemada da değişimlere yol açarken, sektör ifade özgürlüğündeki ilerlemeye rağmen finansman ve yapım sorunları yaşıyor.",
+    "tags": [
+     "Ekonomi"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797754359,
+    "src": "AA Dünya",
+    "title": "Melania Trump'tan, hakkında Epstein dosyalarıyla ilgili iddiada bulunan Kongre üyesine tepki",
+    "url": "https://www.aa.com.tr/tr/dunya/melania-trumptan-hakkinda-epstein-dosyalariyla-ilgili-iddiada-bulunan-kongre-uyesine-tepki/4164973",
+    "desc": "ABD Başkanı Donald Trump'ın eşi Melania Trump, Jeffrey Epstein'e ilişkin dosyalarda kendisi hakkında \"utanç verici içerik olduğunu\" öne süren Cumhuriyetçi Temsilciler Meclisi üyesi Thomas Massie'nin sözlerine tepki gösterdi.",
+    "tags": [
+     "Siyaset"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797754019,
+    "src": "AA Ekonomi",
+    "title": "Hava yolu sektörüne 24 yılda 35,1 milyar dolar yatırım",
+    "url": "https://www.aa.com.tr/tr/ekonomi/hava-yolu-sektorune-24-yilda-35-1-milyar-dolar-yatirim/4164968",
+    "desc": "Ulaştırma ve Altyapı Bakanı Abdulkadir Uraloğlu, 2003'ten bugüne kadar Türkiye'nin hava yolu sektörüne 35,1 milyar dolar tutarında yatırım yaptıklarını ve yapmaya devam edeceklerini belirtti.",
+    "tags": [
+     "Döviz"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797754009,
+    "src": "AA Ekonomi",
+    "title": "Ayakkabı yan sanayisinde gelecek yıl katma değerli üretim öne çıkacak",
+    "url": "https://www.aa.com.tr/tr/ekonomi/ayakkabi-yan-sanayisinde-gelecek-yil-katma-degerli-uretim-one-cikacak/4164967",
+    "desc": "Türk ayakkabı yan sanayisi, gelecek yıl üretim ve ihracat artışının katma değeri yüksek ve yenilikçi taban teknolojileri sunan ürün gruplarında yoğunlaşmasını beklerken enerji verimliliği sağlayan üretim teknolojilerinde dönüşüm öngörüyor.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797753895,
+    "src": "AA Dünya",
+    "title": "Kıbrıs'ta \"Kanlı Noel\"in tanıkları 63 yıl önce Türklere yönelik saldırıları anlattı",
+    "url": "https://www.aa.com.tr/tr/dunya/kibrista-kanli-noelin-taniklari-63-yil-once-turklere-yonelik-saldirilari-anlatti/4164965",
+    "desc": "Kıbrıs'ta Rumlar tarafından 63 yıl önce Türklere yönelik \"Kanlı Noel\" saldırılarının tanıkları, yaşadıkları o günleri anlattı.",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797753795,
+    "src": "AA Ekonomi",
+    "title": "Türkiye rüzgar enerjisi sektörü için 2027, yeni yatırımların hayata geçirileceği bir yıl olacak",
+    "url": "https://www.aa.com.tr/tr/ekonomi/turkiye-ruzgar-enerjisi-sektoru-icin-2027-yeni-yatirimlarin-hayata-gecirilecegi-bir-yil-olacak/4164960",
+    "desc": "TÜREB Başkanı İbrahim Erden, Türkiye rüzgar enerjisi sektöründe 2027'nin karasal projelerin yatırıma dönüşmesi ve deniz üstü rüzgar enerjisinde ilk ihale sürecinin başlamasıyla yatırım yılı olmasını beklediklerini belirtti.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797753791,
+    "src": "AA Ekonomi",
+    "title": "Küresel iş gücü piyasası yapay zeka ve yeşil dönüşümle yeniden şekilleniyor",
+    "url": "https://www.aa.com.tr/tr/ekonomi/kuresel-is-gucu-piyasasi-yapay-zeka-ve-yesil-donusumle-yeniden-sekilleniyor/4164959",
+    "desc": "Küresel iş gücü piyasası yapay zeka ve yeşil dönüşüm ekseninde yeniden şekillenirken klasik ofis işlerinin yerini yüksek teknoloji ve veri uzmanlığına dayalı mesleklerin alacağı öngörülüyor.",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
     "t": 1797753728,
     "src": "AA Ekonomi",
     "title": "Fed'e ilişkin beklentiler ve küresel büyüme endişeleriyle emtia piyasasında yön arayışı hakim oldu",
@@ -1842,6 +3228,20 @@
     "cat": "makro"
    },
    {
+    "t": 1797750985,
+    "src": "Google Haberler: Jeopolitik",
+    "title": "The Secretary-General Condemns Continued Israeli Aggression and Ceasefire Violations in the Gaza Strip - Organisation of Islamic Cooperation — OIC",
+    "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTFBqbEItc2JXSlR4Ui1Va2lvSThJNF9GVnBNVVYwSDJKZVlrck0zZi0wNzVIV29GeDJwa3p0bERaMjQyT24wYldWX0hqemE?oc=5",
+    "desc": "The Secretary-General Condemns Continued Israeli Aggression and Ceasefire Violations in the Gaza Strip Organisation of Islamic Cooperation — OIC",
+    "tags": [
+     "Jeopolitik"
+    ],
+    "tone": 0,
+    "score": 1,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
     "t": 1797750700,
     "src": "AA Dünya",
     "title": "İsrail'in ateşkese rağmen Gazze'ye düzenlediği saldırıda 2 Filistinli hayatını kaybetti",
@@ -1852,6 +3252,21 @@
     ],
     "tone": 0,
     "score": 1,
+    "lang": "tr",
+    "cat": "makro"
+   },
+   {
+    "t": 1797750700,
+    "src": "AA Dünya",
+    "title": "İsrail savaş uçakları Gazze'deki Nusayrat Mülteci Kampı'nda bir mahalleyi yerle bir etti",
+    "url": "https://www.aa.com.tr/tr/dunya/israil-savas-ucaklari-gazzedeki-nusayrat-multeci-kampinda-bir-mahalleyi-yerle-bir-etti/4164924",
+    "desc": "İsrail savaş uçakları, abluka altındaki Gazze Şeridi'nin orta kesimindeki Nusayrat Mülteci Kampı'nda bir mahalleyi bombalayarak yıktı.",
+    "tags": [
+     "Jeopolitik",
+     "Emtia"
+    ],
+    "tone": 0,
+    "score": 4,
     "lang": "tr",
     "cat": "makro"
    },
@@ -1934,6 +3349,21 @@
     "src": "Google Haberler: Kripto",
     "title": "Bitcoin kaç dolar oldu? 20 Aralık 2026 kripto para fiyatları - Manşet Haber",
     "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPNmtwT2tWNGc4ZXZwenJoamR6dmYwcHBzbGFRWjB1ZlBLX1daZ3pBeEltbXpwcTNIZVJaX1pSZkl3VnFSd1o3RVNuZjFNaVk1S0s3Z2NzWUg0TVU3cTUyZ0FmdUF5UXo3aTFGODh4U2pKMnRQUDZjdGdVWU84MXBTTWVHcUx5U18wdjB5YS1uNFdvdkU?oc=5",
+    "desc": "Bitcoin kaç dolar oldu? 20 Aralık 2026 kripto para fiyatları Manşet Haber",
+    "tags": [
+     "BTC",
+     "Döviz"
+    ],
+    "tone": 0,
+    "score": 2,
+    "lang": "tr",
+    "cat": "kripto"
+   },
+   {
+    "t": 1797748560,
+    "src": "Google Haberler: Kripto",
+    "title": "Bitcoin kaç dolar oldu? 20 Aralık 2026 kripto para fiyatları - Manşet Haber",
+    "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOUXVXYXFLTEpHRG9hbDkydTFESU9JcVRDZWx0RFJRTUR2LVZLcTRPeG9VY2ktMlZ3ZV9ROUl3TzZyYzZzZWg3c1FtajdGVlVyeEF3ZHZnVWdNdlB2WkJYbUZDSDhMc1J1NXB1NFEwcVFDbHl4TkVaRHZKdi1NaEIwVHJfUDRBYW81MTU3aTExd19Sd1FxVnc?oc=5",
     "desc": "Bitcoin kaç dolar oldu? 20 Aralık 2026 kripto para fiyatları Manşet Haber",
     "tags": [
      "BTC",
@@ -2524,6 +3954,18 @@
     "title": "This family share a home with young offenders - and say it's tougher than regular prison",
     "url": "https://www.bbc.co.uk/news/articles/cjy5x549lenro?at_medium=RSS&at_campaign=rss",
     "desc": "Can some young men be stopped from reoffending if they experience family life rather than prison life?",
+    "tags": [],
+    "tone": 0,
+    "score": 0,
+    "lang": "en",
+    "cat": "makro"
+   },
+   {
+    "t": 1797727233,
+    "src": "BBC Ekonomi",
+    "title": "I asked an AI bot to make my phone calls. Here's what happened",
+    "url": "https://www.bbc.co.uk/news/articles/cm0eve81dlxro?at_medium=RSS&at_campaign=rss",
+    "desc": "AI bots are making phone calls on behalf of humans in their millions - but there's a warning.",
     "tags": [],
     "tone": 0,
     "score": 0,
@@ -9770,1453 +11212,111 @@
     "score": 1,
     "lang": "tr",
     "cat": "bist"
-   },
-   {
-    "t": 1797608296,
-    "src": "Al Jazeera",
-    "title": "Argentine lawmaker tears UK flag during Falklands debate",
-    "url": "https://www.aljazeera.com/video/newsfeed/2026/12/18/argentine-lawmaker-tears-uk-flag-during-falklands-debate?traffic_source=rss",
-    "desc": "An Argentine opposition lawmaker and Falklands war veteran, Aldo Leiva, tore up the UK flag in parliament.",
-    "tags": [
-     "Jeopolitik",
-     "Siyaset"
-    ],
-    "tone": 0,
-    "score": 4,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797608123,
-    "src": "Bloomberg HT",
-    "title": "TUSAF'tan lisanslı depolardaki ürün eksikliğine ilişkin açıklama",
-    "url": "https://www.bloomberght.com/tusaf-tan-lisansli-depolardaki-urun-eksikligine-iliskin-aciklama-3798273",
-    "desc": "TUSAF, lisanslı depolarda ürünlerin korunması ve eksiksiz teslim edilmesi sorumluluğunun depo işletmelerine ait olduğunu belirtti. Federasyon, kötü niyetli uygulamaların tespitine yönelik denetimleri desteklediklerini ve süreçte üzerlerine düşen sorumluluğu yerine getirmeye hazır",
-    "tags": [],
-    "tone": -1,
-    "score": 0,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797608040,
-    "src": "Google Haberler: Borsa İstanbul",
-    "title": "Borsa İstanbul'da para girişi ve çıkışının yoğun olduğu hisseler - borsagundem.com.tr",
-    "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPbG94YXg3eXFFWGc1RFNReWpVMkxjRGozUzVYSE85Rk9COWpzUFJ2dzVocXh4RXR5WUxobXVIUy1oM0R5cGFMM1dNRFJJWUFVVnFuZVVkckJVa0ZPaUtVa0RkbkNRQTBXN2V6bWtXM0YzVERUX0E0Yll5MU42QmlBeHRza0traTRGLUk1NjA0SWZRMTI0NC1YamxleGNoTUk?oc=5",
-    "desc": "Borsa İstanbul'da para girişi ve çıkışının yoğun olduğu hisseler borsagundem.com.tr",
-    "tags": [
-     "BIST"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "bist"
-   },
-   {
-    "t": 1797608027,
-    "src": "Al Jazeera",
-    "title": "WHO chief urges end to conflict complicating Congo’s bid to beat Ebola",
-    "url": "https://www.aljazeera.com/news/2026/12/18/who-chief-urges-end-to-conflict-complicating-congos-bid-to-beat-ebola?traffic_source=rss",
-    "desc": "Attacks on health centres and displacement hinder efforts to contain outbreak, which has killed more than 6,600 people.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797607879,
-    "src": "Google Haberler: Borsa İstanbul",
-    "title": "Borsa günü yükselişle tamamladı - Uzmanpara",
-    "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOa2tzdDhuWWVMZXY4b3JDRVlHUmoyNUJiNHc5dk1XbmRSU25qVjVRb0s4dmlZX3RBUnhwYncwMW1YakpkeGtsMmpNU3VOa2hGRnE1V2hwanZIMzdkdmFYRHRDS2psSXN2OE01b243LTVRVnB3dlQ5Q3FwUEEwOTB1SXc0Z2liTFVVdW13?oc=5",
-    "desc": "Borsa günü yükselişle tamamladı Uzmanpara",
-    "tags": [],
-    "tone": 1,
-    "score": 0,
-    "lang": "tr",
-    "cat": "bist"
-   },
-   {
-    "t": 1797607665,
-    "src": "Bloomberg HT",
-    "title": "ABD'de tüketici güveni 10 ayın zirvesine çıktı",
-    "url": "https://www.bloomberght.com/abd-de-tuketici-guveni-10-ayin-zirvesine-cikti-3798270",
-    "desc": "ABD'de Michigan Üniversitesi tüketici güven endeksi, Aralık'ta 56,4'e yükselerek beklentileri aştı ve son 10 ayın en yüksek seviyesine ulaştı.",
-    "tags": [],
-    "tone": 1,
-    "score": 0,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797607350,
-    "src": "Google Haberler: Hyperliquid",
-    "title": "Hyperliquid's Bitcoin whales have held net short positions for 86 days, CryptoQuant says - TradingView",
-    "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNTk9SUElkaGx0bW9GWmxhNU16Qm9UOEFHbFlfNDRGbXEyMEJ4MVlqMmd6X2h2Rl85c1A5aEkwOFFEWjJCRldISWVDRnlBZFBKc1JEYndqU05ITlJmek5Uc0F6bG1wMW9NX01wSlM5cEJodEU2eFUxOE44cGNiWUZJRjZyT1k0MXF0Wmg3dkk4eGllNjNqQmJJYzY5TTlTNk9QQ2pTbXZ3ajBoeFhPYXJFOU9ZM3QzWjk2WW1fZHFCNUtxRGg0cVJCOVBqZXRNdE1UWmNSWFk1MThVTUZJWUJiQUtmTW9JSHM?oc=5",
-    "desc": "Hyperliquid's Bitcoin whales have held net short positions for 86 days, CryptoQuant says TradingView",
-    "tags": [
-     "BTC",
-     "HYPE"
-    ],
-    "tone": 0,
-    "score": 4,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797606974,
-    "src": "AA Ekonomi",
-    "title": "HASAT 2026 Büyük Final ve Gala Programı düzenlendi",
-    "url": "https://www.aa.com.tr/tr/ekonomi/hasat-2026-buyuk-final-ve-gala-programi-duzenlendi/4164026",
-    "desc": "\"Türkiye'nin Teknoloji Hasadı\" temasıyla gerçekleştirilen, girişimleri yatırımcılarla, kurumlarla ve ekosistem paydaşlarıyla buluşturan HASAT 2026'nın Büyük Final ve Gala Programı yapıldı.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797606923,
-    "src": "CNBC Dünya piyasaları",
-    "title": "An eerie similarity to 1929 emerges as markets head toward record-breaking options expiry",
-    "url": "https://www.cnbc.com/2026/12/18/an-eerie-similarity-to-1929-emerges-as-markets-head-toward-record-breaking-options-expiry.html",
-    "desc": "",
-    "tags": [],
-    "tone": 1,
-    "score": 0,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797606720,
-    "src": "Google Haberler: Borsa İstanbul",
-    "title": "Borsa günü yükselişle kapadı (18 Aralık 2026) - CNBC-e",
-    "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQV1c3ZUtwdzJuQkYwbWhEdnVKQWtBWk5YSFpud1BSeGFUVGZDUjY3T2lKN0w1TnVzVVNoSkpkbmJBZHRFUkYxenpBZHBWX1VLQVdjcnNOMkcxclQtckkzLW8yc1l4WGJ3ZDBXNGdjV1dYdFM4dmNLVnhOTHVWWVJvVHFNVGY?oc=5",
-    "desc": "Borsa günü yükselişle kapadı (18 Aralık 2026) CNBC-e",
-    "tags": [],
-    "tone": 1,
-    "score": 0,
-    "lang": "tr",
-    "cat": "bist"
-   },
-   {
-    "t": 1797606678,
-    "src": "Bloomberg HT",
-    "title": "Fitch, Vestel'in kredi notunu yükseltti",
-    "url": "https://www.bloomberght.com/fitch-vestel-in-kredi-notunu-yukseltti-3798269",
-    "desc": "Fitch Ratings, Vestel Elektronik'in uzun vadeli yerel ve yabancı para cinsinden kredi notlarını \"C\" seviyesinden \"CCC\" seviyesine yükseltti.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797606604,
-    "src": "AA Ekonomi",
-    "title": "Savunma Sanayii Başkanı Görgün: Sanayimiz, yeni teknolojiler için büyük bir pazar",
-    "url": "https://www.aa.com.tr/tr/ekonomi/savunma-sanayii-baskani-gorgun-sanayimiz-yeni-teknolojiler-icin-buyuk-bir-pazar/4164020",
-    "desc": "Savunma Sanayii Başkanı Görgün, \"Sanayimiz, yeni teknolojiler için başlı başına büyük bir pazar. Tüm büyük sanayi kuruluşlarımızdan ve yatırımcılarımızdan AR-GE harcamalarını artırmalarını ve teknoloji talebi üretmelerini beklemekteyiz.\" dedi.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797606492,
-    "src": "Google Haberler: Kripto",
-    "title": "Bitcoin: Ünlü Kripto Fenomeni 107 Bitcoin’i Nasıl Kaybetti? - BeInCrypto",
-    "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9yQ3F2SVVDcTN4dDlmWG9ET3pOU1JYb1Nua1JHdFZtVDRkd3ZsamZYRVhXT3ZxVzBPOV93RjdXUnM2Mm5US1BTUlJSRVhYamVZZElIVEFRa3ZwR3pVN0VGRVNJV2ROcDJOQi1Ud3ZzTXN5dzJoX2lYem5TNA?oc=5",
-    "desc": "Bitcoin: Ünlü Kripto Fenomeni 107 Bitcoin’i Nasıl Kaybetti? BeInCrypto",
-    "tags": [
-     "BTC"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797606420,
-    "src": "Google Haberler: Jeopolitik",
-    "title": "Tariffs high on the priority list for Congressional Democrats in January - Marketplace.org",
-    "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOb0k3OWlHYzVGOThQdmJBbDluRzNNMFJRX2ZSOG1tZ0M0MTBsVmJIVHBkT1hsQ0IwZ2FjQzAxNFQtQmlmMS1aQmZKaUlVdVFjYWRFbWZESGRBUlBpMzFYbTlVcy1EdE9rRE1XYVJaT21kZUJRWlljbmFTWm5qM0VBSGRSRHNudlpjLVNzc2k4ZWxrODA2LXY5VWs4NA?oc=5",
-    "desc": "Tariffs high on the priority list for Congressional Democrats in January Marketplace.org",
-    "tags": [
-     "Siyaset",
-     "Ekonomi"
-    ],
-    "tone": 0,
-    "score": 2,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797606169,
-    "src": "Google Haberler: Fed ve enflasyon",
-    "title": "The Fed is rethinking how it signals interest rates. What could replace the ‘dot plot’? - CNBC",
-    "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQdmRJaW9UUG41RjV1eGVILVQ4UlU2Y1F4ZmNYQVNTbE94dzNsZnJsbGI1d2sxREt3QklGeGJzRDExZlhBOWdlUlhKZlY5eE9mc3ZMa3U2dm5RaWFnXzlZMGtpd0xYOHRFQXRBcXppUExSZWhzVDlCSzRQVWZ6SW1VaTVlek1kcmvSAYwBQVVfeXFMUDBpeFB3bExJMGk0bm1PNkpTZERzQ0lxRHJLdnRjMFlUeFRzczBRNlFhUjRXQ001WVFKUEtnTGt3R0p4ejJCT2VJMkF5N01EYVJ3TjRMYmwwZUNCdm9jazZGWkczcW42TTNKR0FQcm0wN1NJeDByNGRNQnBIeGZaY1NSOGh5a3NsQUU1MVg?oc=5",
-    "desc": "The Fed is rethinking how it signals interest rates. What could replace the ‘dot plot’? CNBC",
-    "tags": [
-     "Makro",
-     "Merkez Bankası"
-    ],
-    "tone": 0,
-    "score": 4,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797606002,
-    "src": "CryptoSlate",
-    "title": "Bitcoin needs to reclaim $45,250 for some efficient miners to cover electricity costs",
-    "url": "https://cryptoslate.com/bitcoin-needs-to-reclaim-45250-for-some-efficient-miners-to-cover-electricity-costs/",
-    "desc": "At Dec. 18 mining revenue, a rig rated at 15 J/TH and paying 6 cents per kilowatt-hour needs Bitcoin near $45,250 if fees and difficulty hold steady. Read the full story on CryptoSlate Understand the crypto stories that matter and what to watch next. Get The Catalyst in your inbo",
-    "tags": [
-     "BTC"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797605903,
-    "src": "Google Haberler: Jeopolitik",
-    "title": "A Maryland Hat Retailer Faces Bankruptcy After Nearly 50 Years as Tariffs and Other Costs Mount - www.inc.com",
-    "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNRllWQVhTUDN6RmR3bFB0RVU0QnZ6MXVpaGRaZ2FmSHVvOTRXUkRSNWg0VUJwdnVnMHlnYmFodHFZcjBMMWxnM0FPdGlSZU9mYVFSRGE3TTFId3BXdHI1NlNWSC1Ydjk0SFBPTlJ2S1BVVDh0SWtvZEM1MG40R3J0Mm9RTXRMQ2MwV3c2Z0hKdjU5Z0x4Y3JQV1Q3d0YySW5RRHgxVkhIYzdPLVpuQl9QeTN6WFY3cmhlcGlZakMyY3g2cHNCRkJYSlExcjNPNVBLMFpZ?oc=5",
-    "desc": "A Maryland Hat Retailer Faces Bankruptcy After Nearly 50 Years as Tariffs and Other Costs Mount www.inc.com",
-    "tags": [
-     "Ekonomi"
-    ],
-    "tone": -1,
-    "score": 1,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797605745,
-    "src": "Al Jazeera",
-    "title": "Shipwreck off Italy’s Lampedusa kills at least 15 migrants",
-    "url": "https://www.aljazeera.com/news/2026/12/18/shipwreck-off-italys-lampedusa-kills-at-least-15-migrants?traffic_source=rss",
-    "desc": "Dinghy with 49 aboard set off from Libya before hitting rocks off the Italian island.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797605558,
-    "src": "AA Ekonomi",
-    "title": "Bakan Kacır, AB'nin Sanayi Hızlandırma Yasası'nın Avrupa'nın rekabet gücünü kaybettiği için gündeme geldiğini söyledi",
-    "url": "https://www.aa.com.tr/tr/ekonomi/bakan-kacir-abnin-sanayi-hizlandirma-yasasinin-avrupanin-rekabet-gucunu-kaybettigi-icin-gundeme-geldigini-soyledi/4163988",
-    "desc": "Bakan Kacır, AB'nin Sanayi Hızlandırma Yasası'na ilişkin, \"Bu, Avrupa, sanayide ve teknolojide küresel rakiplerine karşı gücünü kaybettiği için gündeme gelmiş bir konudur. Dolayısıyla mesele Türkiye'nin zayıflaması meselesi asla değildir.\" dedi.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797605361,
-    "src": "Bitcoin Magazine",
-    "title": "VanEck Says Bitcoin Whale Buying Is Address Migration, Not Accumulation",
-    "url": "https://bitcoinmagazine.com/news/vaneck-says-bitcoin-whale-buying",
-    "desc": "Bitcoin Magazine VanEck Says Bitcoin Whale Buying Is Address Migration, Not Accumulation VanEck’s ChainCheck read 1.01 million BTC of aged coins moving in 30 days as a shift to newer address types, and Matthew Sigel said a chart of whale accumulation was “Not accumulation.” This ",
-    "tags": [
-     "BTC"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797605346,
-    "src": "Al Jazeera",
-    "title": "Marseille ordered to play European games in empty stadium over fan violence",
-    "url": "https://www.aljazeera.com/sports/2026/12/18/marseille-ordered-to-play-european-games-in-empty-stadium-over-fan-violence?traffic_source=rss",
-    "desc": "French club also handed a one-competition ban from European tournaments, suspended for a two-year probationary period.",
-    "tags": [
-     "Döviz"
-    ],
-    "tone": -1,
-    "score": 1,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797605345,
-    "src": "Google Haberler: Kripto",
-    "title": "Bitcoin’de zarar 400 milyar doları aştı: Piyasada yeni satış dalgası endişesi - Para Analiz",
-    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQZDZMUkdrUnppWVZNVFpHQmJwOHVoQTgzNGNtU3ZhaUNtOF8yTWduMWM5Skp1MHYzRHBGV09EQmtsakpMVUt5eHBDc2ZqMTRZNXUzck1NY1NNeVNDdkYwdXpOclR3RER6bkkxN3E3Rmd6cVg2b3RCY0F4dnhIRW16VmpJdlMyS1RONDBkclhCcGRDbnMyMXBkV2xhbzlOOXNPQnpnRnlid2hMRmlOajA3NXdn?oc=5",
-    "desc": "Bitcoin’de zarar 400 milyar doları aştı: Piyasada yeni satış dalgası endişesi Para Analiz",
-    "tags": [
-     "BTC",
-     "Döviz"
-    ],
-    "tone": 0,
-    "score": 2,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797605182,
-    "src": "Al Jazeera",
-    "title": "Al Jazeera tracks growth of Israeli weapons factories overseas",
-    "url": "https://www.aljazeera.com/video/newsfeed/2026/12/18/al-jazeera-tracks-growth-of-israeli-weapons-factories-overseas?traffic_source=rss",
-    "desc": "Al Jazeera tracks growth of Israeli weapons factories overseas.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797605112,
-    "src": "Google Haberler: Hyperliquid",
-    "title": "Hyperliquid Prioritizes Post-Quantum Cryptography Upgrade, Plans Technical Proposal for Q1 2027 - TradingView",
-    "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxNZjNBV0FvWi10aG5UUjRMN1N3X0s1Nk9rdnNnZlNCNm40ZC1GbVZKS0NxX1RkcGJQekxFaXJzVERkRnRqdVFiTkJRZmozN2xkSHMtb19xVktPcGpaZGxRVU96b1U2NXJHYV9ZT1NQTThjTWFuRG0tamJQaVdjLTF6T1hLQ29Zc1lzdDFnbUpzYmZ3dHZ4c09Sb3p0WU1nYm8zaS1fZzR5ZEhmVzJKcmFxbzhual9Tc2VhZ2V0VDkyR2hEN2hWaHkxNndBVXZEMHZ2dHJwVlNleF84dGtTTlhzc1lxenN2LU5rNzc4Z0FR?oc=5",
-    "desc": "Hyperliquid Prioritizes Post-Quantum Cryptography Upgrade, Plans Technical Proposal for Q1 2027 TradingView",
-    "tags": [
-     "HYPE"
-    ],
-    "tone": 0,
-    "score": 3,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797605063,
-    "src": "BBC Dünya",
-    "title": "Ukraine strikes Russian bridge to Crimea, Russia says",
-    "url": "https://www.bbc.co.uk/news/articles/cvglrr7804rro?at_medium=RSS&at_campaign=rss",
-    "desc": "Train services were temporarily suspended, Russia's transport ministry said, but the extent of the damage is unclear.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797605036,
-    "src": "Cointelegraph",
-    "title": "Here’s what happened in crypto today",
-    "url": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-    "desc": "Need to know what happened in crypto today? Here is the latest news on daily trends and events impacting Bitcoin price, blockchain, DeFi, Web3 and crypto regulation.",
-    "tags": [
-     "BTC",
-     "Düzenleme"
-    ],
-    "tone": 0,
-    "score": 2,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797605034,
-    "src": "BBC Dünya",
-    "title": "US man who faced nine execution dates told by judge he can walk free from court",
-    "url": "https://www.bbc.co.uk/news/articles/cmkgvvgqwwwno?at_medium=RSS&at_campaign=rss",
-    "desc": "Richard Glossip was convicted of murder in 1997 and his battle to prove his innocence had received celebrity backing.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797604980,
-    "src": "CNBC Dünya piyasaları",
-    "title": "Micron offers year-end reassurance on AI buildout. But skepticism remains",
-    "url": "https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html",
-    "desc": "Micron predicted that year-over-year revenue will almost triple in the current quarter and suggested that there's no slowdown in sight.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797604828,
-    "src": "Google Haberler: Fed ve enflasyon",
-    "title": "Treasury Yield Curve Flattens as Markets React to Inflation, Fed Hike - WSJ",
-    "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQN0w2Zmg5RlE0Q2lzZlZVaFJ0XzNmVFFZWnM2aFA3dE5nU1pSanpLS1hURGExMGNtbEVRT1oweGlzN3NZVWN3bUlYMFBvZFVpSzZncDRnWW5JZk1SU2RSc3laVTZ6QTZTVHREMnJ5Rl9zU3NiYjhNdXRnaE9aQ0tQYzVMOTVlLVBCZ3U1a19TS1V1Y3pJa2tvelJOVERVMGhpdC1FVkgwZkpLM0FNQlhTWXE4c1VZUVVtYmp3UFYwVmQ?oc=5",
-    "desc": "Treasury Yield Curve Flattens as Markets React to Inflation, Fed Hike WSJ",
-    "tags": [
-     "Makro",
-     "Merkez Bankası"
-    ],
-    "tone": 0,
-    "score": 4,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797604748,
-    "src": "Google Haberler: Jeopolitik TR",
-    "title": "Tribün olaylarının bedeli ağır oldu! UEFA'dan iki kulübe birden şok yaptırım - NTVSpor",
-    "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPOUxMVzVtYnpxbmJheGIyWHk1MUJ0MEtBMURERjJNY25nR3Y4akpjOVJXT09HTnRYeU8yOFFLanFRYzdpb0E1ZFNuREFldlNsREdBTTZlWUxMSGJkNVJlbUdlbjFLNXJGT1pyeVdLRWtXRE1KQnJyS3FxZFBIb1g0TDNaUmJuNnA5bUhnMVFLRk9iYjFRWTJmLTd0aHNNSV9WOF9CMjNUMTV0RVlFcm5XdWxqdWkzN0pmbTgw0gHAAUFVX3lxTE1PM3R5MDVNVElJQjdaN2sxWGVXNll0SmpTcllCMU9TVFhwcDFUazlHN0lFMUJKMVd4NHpsQUpDbUNQWUlYWW9YLUt0Q3V5SjI4WVpkdTJyaEhEbkJQNDdXZ3ljTlRFT1A2bml3RE1DU29RUGdKa0ZWN0l0UVNKSXJyeWJrQ0d6Z1NjWWFPY1FHc2tueDVvVGE5NkNhV2VXQUV3VzhFd3dWTnQxN2VFU2VUNjRJemlHc1FCSnVLWjQ4NQ?oc=5",
-    "desc": "Tribün olaylarının bedeli ağır oldu! UEFA'dan iki kulübe birden şok yaptırım NTVSpor",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797604564,
-    "src": "Google Haberler: Kripto",
-    "title": "Bitcoin'de kritik bölge: 40 bin dolar neden önemli? - Son Dakika",
-    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNZ001UVBlZXBvMGNicUwyQUlwSmZmdnJ0Q0MtYnNnbHUzTkswcnhZZE1IRWdKZHo3MF81NjNlWWhWR1pqYzJab1Y2SFJqZlB6WENqbEVVNnBzN1lLX0N0dWlMc0lHTlNWYVpQMW94ekZmSkZmRGpUSklNZDZ3MTBWQ1pUZzRGcWNyOE1JeHBsTlF4NllOWDZSZkZPSm5ncV9kUi12TtIBmgFBVV95cUxNSnBGMTYzWVY4eTdmTkNFVk9wWEFmaXY5TGZGcHB5bERmYjFaN01CcTZWM2JtUXhTTmtWdFR6WlphdHhTeWNrY2ZZTDdObGJNUFUyNV9xTk8taGJ5dkdIMzJMYVVKRUI3TDVpOTZyVlp0RGg1M1ZXT0hQUnU3d2YzazlOWExJMnR1ODFKUWIzT19KR3JNb1hNU2JB?oc=5",
-    "desc": "Bitcoin'de kritik bölge: 40 bin dolar neden önemli? Son Dakika",
-    "tags": [
-     "BTC",
-     "Döviz"
-    ],
-    "tone": 0,
-    "score": 2,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797604531,
-    "src": "Cointelegraph",
-    "title": "Bitget secures Dubai license for spot and margin crypto trading",
-    "url": "https://cointelegraph.com/news/bitget-receives-full-vasp-license-dubais-vara?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-    "desc": "Bitget plans to offer eligible UAE residents margin trading with up to 5x leverage once it receives the necessary operational approval.",
-    "tags": [],
-    "tone": 1,
-    "score": 0,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797604342,
-    "src": "Google Haberler: Fed ve enflasyon",
-    "title": "New York Fed President Williams says AI-driven inflation likely will require higher interest rates - CNBC",
-    "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNanE5U2Z3UzFSckVnenRBdXV1RzRXOEg1X3FVZlhPQ3FRS2xHOW5qcG85OGE0Vm91X0liVGxHTGZUb0VIRjRCVXZiTllBVndfYnUwdW9IR2VjbVIzT3czenp3LUdXckdNSmhuQlBtWTVmSUNmOVN6TlJkSzJIU2M5UGhwd9IBiAFBVV95cUxOZzJwVlRWdGJqRlZFVzVmNHdNNnMwcUd5c3JtTmZ6WnJheGQ1TXp2WU1ZSDZzTnUyOXUtbkEzcTd5Z2tmOWJQbEtXdHR2Zkl2VzBmUFBWc2N5M2xqWk91WHBBVUwxcjNyMnZIMkUzVWp1bnF4YWg2MHNlMlhUNUdNQmRpU1FCbXdO?oc=5",
-    "desc": "New York Fed President Williams says AI-driven inflation likely will require higher interest rates CNBC",
-    "tags": [
-     "Makro",
-     "Merkez Bankası",
-     "Siyaset"
-    ],
-    "tone": 0,
-    "score": 5,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797604139,
-    "src": "BeInCrypto",
-    "title": "Record $7.6 Trillion Options Expiry Hides a Big S&P 500 Test Right After Christmas",
-    "url": "https://beincrypto.com/record-options-expiration-december-31-risk/",
-    "desc": "A record $7.6 trillion options expiration settles Friday, but Morgan Stanley data puts the bigger stock risk on December 31. The post Record $7.6 Trillion Options Expiry Hides a Big S&P 500 Test Right After Christmas appeared first on BeInCrypto .",
-    "tags": [],
-    "tone": 1,
-    "score": 0,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797604139,
-    "src": "BeInCrypto TR",
-    "title": "Rekor 7,6 trilyon Dolar’lık opsiyon vadesi: S&P 500 için Noel sonrası büyük sınav",
-    "url": "https://tr.beincrypto.com/rekor-vadeli-islem-sozlesmesi-sonu-31-aralik-risk/",
-    "desc": "Rekor seviyede 7,6 trilyon dolarlık opsiyon vadesi Cuma günü gerçekleşiyor, ancak Morgan Stanley verileri asıl hisse senedi riskinin 31 Aralık'ta olduğunu gösteriyor. Rekor 7,6 trilyon Dolar’lık opsiyon vadesi: S&P 500 için Noel sonrası büyük sınav maddesi ilk BeInCrypto web site",
-    "tags": [
-     "Döviz"
-    ],
-    "tone": 1,
-    "score": 1,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797604080,
-    "src": "Google Haberler: Kripto",
-    "title": "Kripto para hırsızlığında rekor: Kim suçlanıyor - Odatv",
-    "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxObVZvVUVtSDBKT0dtS2FtUzFjTV9IdVhmdWxfOEtSVlZpSFVmSF94SnVxa2p6TGVNQ2UtQlgwUGlKNGhsLTVvQm5oMlFXeTJxMzJlMXZzaU5fY2pEOF9jUGN6ZC03WlQ5dms5QjUwc09XbVowOEhIaU4ycWtZbFhDNUxPd2xwZVNLb1l4N1VEMWYtVE1rWXV1b3ZBNUVEVzNKd0RFWjlBUQ?oc=5",
-    "desc": "Kripto para hırsızlığında rekor: Kim suçlanıyor Odatv",
-    "tags": [],
-    "tone": 1,
-    "score": 0,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797603743,
-    "src": "Al Jazeera",
-    "title": "Garbage piles up in Beirut amid Hezbollah protests",
-    "url": "https://www.aljazeera.com/video/newsfeed/2026/12/18/garbage-piles-up-in-beirut-amid-hezbollah-protests?traffic_source=rss",
-    "desc": "Political tensions between Hezbollah and the Lebanese government have triggered a garbage crisis in Beirut.",
-    "tags": [],
-    "tone": -1,
-    "score": 0,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797603697,
-    "src": "BBC Dünya",
-    "title": "US fans enjoy 'Dunesday' as blockbuster films released on same day",
-    "url": "https://www.bbc.co.uk/news/videos/cqzjrjyk3ze9o?at_medium=RSS&at_campaign=rss",
-    "desc": "The box office showdown pits Avengers: Doomsday against Dune: Part Three, in a clash reminiscent of 2023's 'Barbenheimer'.",
-    "tags": [],
-    "tone": 1,
-    "score": 0,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797603682,
-    "src": "BeInCrypto",
-    "title": "How a Crypto Influencer Says He Lost 107 Bitcoin",
-    "url": "https://beincrypto.com/how-crypto-influencer-lost-107-bitcoin/",
-    "desc": "Crypto influencer Pushpendra Singh says a client once paid him about 107 Bitcoin for a software job. He never spent any of it, because he lost access to the wallet. At today’s prices, that stash would be worth roughly $4.7 million. Singh is a Hindi-language crypto educator and a ",
-    "tags": [
-     "BTC"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797603682,
-    "src": "BeInCrypto TR",
-    "title": "Bitcoin: Ünlü Kripto Fenomeni 107 Bitcoin’i Nasıl Kaybetti?",
-    "url": "https://tr.beincrypto.com/kripto-para-influenceri-107-bitcoin-kaybetti/",
-    "desc": "Kripto para fenomeni Pushpendra Singh, bir müşterisinin ona yazılım işi karşılığında yaklaşık 107 Bitcoin ödediğini söylüyor. Singh bu Bitcoin’lere hiç dokunmamış: Çünkü cüzdanına erişimini kaybetmiş. Bugünkü fiyatlarla bu yığın yaklaşık 4,7 milyon dolar değerinde! Singh, Hintçe ",
-    "tags": [
-     "BTC",
-     "Döviz"
-    ],
-    "tone": 0,
-    "score": 2,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797603600,
-    "src": "Google Haberler: Jeopolitik",
-    "title": "Saddle makers feel the squeeze of the economy - Marketplace.org",
-    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOSlRiQk9wTnMxaE1KMkpRZndSUUY2WTRFeWZya1ZpWHp5d01Cdkt2TEcwRW1rWUNpa2tqZXNrdFN0bDI0dmJkQVpONW1TNEZyYThEU0RCTjZyMWwtcG1qWVk0cmltaHpuM1pEb1AwY3lvc21WT1owYS04SlBNaEVxQWhiNllhNlk0Ym1GbnhJZkQxOFVUVUF6cnJSamJTZw?oc=5",
-    "desc": "Saddle makers feel the squeeze of the economy Marketplace.org",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797603578,
-    "src": "AA Dünya",
-    "title": "NYT: ABD'de Rihanna'nın evine silahlı saldırı düzenleyen şüpheli ChatGPT'den yardım aldı",
-    "url": "https://www.aa.com.tr/tr/dunya/nyt-abdde-rihannanin-evine-silahli-saldiri-duzenleyen-supheli-chatgptden-yardim-aldi/4163951",
-    "desc": "Dünyaca ünlü pop şarkıcısı Rihanna'nın ABD'nin California eyaletindeki evine ateş açan zanlının, saldırı öncesi yapay zeka sohbet robotu ChatGPT'ye danıştığı öne sürüldü.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797603514,
-    "src": "Google Haberler: Türkiye ekonomi",
-    "title": "Rusya Merkez Bankası Başkanı'ndan enflasyon riski uyarısı - Bloomberght",
-    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPYnpZZC1JQjhZRE53cWtlMVdXRWxTUjZJa0tYWF9kR2RZSm02ckR6eTdJMUdBb0M5cDhzYzBEN3NDbGVJaHB3MzlKZXZGeW5nS05YVXlhUHJJNkhVdVA2dFZTcVVRcTFqRTFNQUQ2VjNKdUVEYWdkM3E0WEM3WkxGcmZGQmtyeFVqYWw5NjhUMERZazVvakx0TGVRLVFsZw?oc=5",
-    "desc": "Rusya Merkez Bankası Başkanı'ndan enflasyon riski uyarısı Bloomberght",
-    "tags": [
-     "Makro",
-     "Merkez Bankası",
-     "Jeopolitik"
-    ],
-    "tone": -1,
-    "score": 5,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797603513,
-    "src": "Al Jazeera",
-    "title": "IPL vs PSL: The battle for cricket’s biggest stars",
-    "url": "https://www.aljazeera.com/video/newsfeed/2026/12/18/ipl-vs-psl-the-battle-for-crickets-biggest-stars?traffic_source=rss",
-    "desc": "The Pakistan Super League is attracting major international cricket stars with lucrative deals.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797603445,
-    "src": "Bloomberg HT",
-    "title": "Rusya Merkez Bankası Başkanı'ndan enflasyon riski uyarısı",
-    "url": "https://www.bloomberght.com/rusya-merkez-bankasi-baskani-ndan-2027-de-faiz-artisi-sinyali-3798264",
-    "desc": "Rusya Merkez Bankası Başkanı Elvira Nabiullina, enflasyonda yavaşlama belirtileri görülmemesi halinde 2027 boyunca politika faizini düşürme imkanlarının kalmayabileceğini, faizi artırmaları gerekebileceğini söyledi.",
-    "tags": [
-     "Makro",
-     "Merkez Bankası",
-     "Jeopolitik"
-    ],
-    "tone": -2,
-    "score": 5,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797603382,
-    "src": "Al Jazeera",
-    "title": "Liverpool vs Tottenham Hotspur: Premier League – Predictions, teams, form",
-    "url": "https://www.aljazeera.com/sports/2026/12/18/liverpool-vs-tottenham-hotspur-premier-league-predictions-teams-form?traffic_source=rss",
-    "desc": "Fresh off reaching the League Cup semifinal, fourth-placed Liverpool host 12th-placed Spurs in the Premier League.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797603336,
-    "src": "Google Haberler: Jeopolitik TR",
-    "title": "Zelenskiy'den ateşkes mesajı: Karadeniz de kapsama alınacak - Foreks.com",
-    "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPNDFFWTFIMDdKdzhIaW9XUWNXdDdVRjloVjI2T0lwNUV4cDlWeDJIUmkxYTQyNG54S0lpeE9SOXFtUk82WHhzR2JNX240OUI2TDlleE5GWDZDS2VCQUdpZTd3bURPS09TUU1xNE5mR2JUYkJWREJ3S3lJZHJVWjN0MXpTMXRaY18tQ1p4eDJyUl9KQWJkczBzSzQweTRIZFFjYWRKYjRWTEVtdGJXVXJiMWpNTjVNZWtFQ2JGNGtZa056MDYtTU40R2tXdU1HcGI5TGxiRFJn?oc=5",
-    "desc": "Zelenskiy'den ateşkes mesajı: Karadeniz de kapsama alınacak Foreks.com",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797603243,
-    "src": "Bloomberg HT",
-    "title": "ABD'nin cari açığında sert artış",
-    "url": "https://www.bloomberght.com/abd-nin-cari-aciginda-sert-artis-3798263",
-    "desc": "ABD'de cari işlemler açığı, yılın üçüncü çeyreğinde yüzde 39 artarak 361,4 milyar dolara yükseldi.",
-    "tags": [
-     "Döviz"
-    ],
-    "tone": 2,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797603060,
-    "src": "Google Haberler: Kripto",
-    "title": "Bitcoin için 2027 tahminleri - Forbes Türkiye",
-    "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5mY0V2elQ0enB6SXhHV3pQbzdibFhIekdaNUJ0dnBOVm1vcHg1MFdMczgtS0dFZVJCakN2R0Y1WV9qbk1xcmNDbjI2STE1dU5xUnZHVkZFclkwY3R4ZVRJUy1mREUzYWN3ZGI3R1NaYw?oc=5",
-    "desc": "Bitcoin için 2027 tahminleri Forbes Türkiye",
-    "tags": [
-     "BTC"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797602864,
-    "src": "AA Ekonomi",
-    "title": "AB ülkeleri \"Made in EU\" ve otomotiv düzenlemelerinde uzlaşamadı",
-    "url": "https://www.aa.com.tr/tr/ekonomi/ab-ulkeleri-made-in-eu-ve-otomotiv-duzenlemelerinde-uzlasamadi/4163935",
-    "desc": "AB ülkeleri, 2035'ten sonra içten yanmalı motorlu araçların satışına hangi koşullarda izin verileceğini düzenleyen ve Avrupa'da üretilen otomobillere öncelik verilmesini amaçlayan \"Made in EU\" (AB'de üretilmiştir) düzenlemesi konusunda uzlaşamadı.",
-    "tags": [
-     "Düzenleme"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797602848,
-    "src": "AA Ekonomi",
-    "title": "TUSAF'tan lisanslı depoculuk faaliyetlerinde tespit edilen ürün eksikliğine ilişkin açıklama",
-    "url": "https://www.aa.com.tr/tr/ekonomi/tusaftan-lisansli-depoculuk-faaliyetlerinde-tespit-edilen-urun-eksikligine-iliskin-aciklama/4163934",
-    "desc": "TUSAF, lisanslı depoculuk sisteminin sağlıklı ve güvenilir şekilde sürdürülebilmesi adına, kötü niyetli uygulamalarda bulunan işletmelerin tespit edilmesine yönelik her türlü inceleme ve denetimi desteklediklerini bildirdi.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797602745,
-    "src": "CNBC Dünya piyasaları",
-    "title": "Brent oil holds near $90 as Iranian tanker attacks spread beyond Strait of Hormuz",
-    "url": "https://www.cnbc.com/2026/12/18/oil-prices-brent-wti-crude-iran-war.html",
-    "desc": "Oil prices were mixed on Friday but remained on track for weekly gains of more than 5% as a surge in tanker attacks renewed concerns about supply disruptions.",
-    "tags": [
-     "Jeopolitik",
-     "Emtia"
-    ],
-    "tone": 2,
-    "score": 4,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797602640,
-    "src": "Google Haberler: Kripto",
-    "title": "Citi'den Bitcoin için 2027 senaryosu - Ekonomim",
-    "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPRG41d1hqSTl0V202dHhuWmYzdlFqZzFDdFowVFh6dWg5OW0xblRfRmw5bEpLdFBRNWxkZjdEd0hTb2QzRXBnQUFKVVhrd1hhRTczSEtXWFRUQnJHdjlPN3htYUpLZjduN0VwSGpNWUlUMDNmZGd4NENMTkRWaGRhVDVoSVZhQWZIZzlDWmxlUWtxVDVBZTJiSA?oc=5",
-    "desc": "Citi'den Bitcoin için 2027 senaryosu Ekonomim",
-    "tags": [
-     "BTC",
-     "Ekonomi"
-    ],
-    "tone": 0,
-    "score": 2,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797602637,
-    "src": "Bitcoin Magazine",
-    "title": "Bitcoin Price Falls Below $44,000 as Micron Slides and Bank of Japan Hikes Rates",
-    "url": "https://bitcoinmagazine.com/markets/bitcoin-price-falls-below-44000-as-micron",
-    "desc": "Bitcoin Magazine Bitcoin Price Falls Below $44,000 as Micron Slides and Bank of Japan Hikes Rates The bitcoin price fell to $43,773.67 at 8:36 a.m. ET Friday, its lowest level since Wednesday evening, as Micron shares dropped 6.7% in premarket trading after its results and Strate",
-    "tags": [
-     "BTC",
-     "Merkez Bankası"
-    ],
-    "tone": -1,
-    "score": 4,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797602558,
-    "src": "Bloomberg HT",
-    "title": "Market zincirine siber saldırı çiftçiyi vurdu",
-    "url": "https://www.bloomberght.com/market-zincirine-siber-saldiri-ciftciyi-vurdu-3798261",
-    "desc": "Avustralya'nın en büyük süpermarket zinciri Woolworths'a yönelik siber saldırı, gıda tedarik zincirini çökertti. Market rafları boş kalırken çiftçilerin elinde tonlarca ürün birikti. Bir aile işletmesi 10 bin litre sütü dökmek zorunda kaldı.",
-    "tags": [
-     "Hack",
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 9,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797602556,
-    "src": "Bloomberg HT",
-    "title": "Rusya'dan yabancı yatırımcı hisselerinin 'rızasız' alımına izin",
-    "url": "https://www.bloomberght.com/rusya-dan-yabanci-yatirimci-hisselerinin-rizasiz-alimina-izin-3798260",
-    "desc": "Rusya, şirketlerde yüzde 95'in üzerinde paya sahip Rusya'da yerleşik ortakların, yabancı yatırımcılara ait hisseleri bu yatırımcıların rızası olmadan satın almasına izin verdi.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": -1,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797602505,
-    "src": "BBC Dünya",
-    "title": "German states back commission to assess possible AfD ban",
-    "url": "https://www.bbc.co.uk/news/articles/cm7022219kl4o?at_medium=RSS&at_campaign=rss",
-    "desc": "Twelve of Germany's 16 states have backed the move to examine whether a ban on the AfD would be possible under the constitution.",
-    "tags": [],
-    "tone": -1,
-    "score": 0,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797602454,
-    "src": "Google Haberler: Kripto",
-    "title": "Bitcoin’de kuantum riski: Ünlü yatırımcı ya 300 bin dolar ya sıfır diyor - İndigo Dergisi",
-    "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE0zT21XSTZNcDhtcjdRMkRMS2I2aVpXRGwtV0dMWHI3bVd3enZQV0c0dnBlZVpZSzdVWUhuTV9mZHdtWEVEWjFXSW50SmpHU3lsNjlqQjRURk8wTDN0bzU0Q2ZLdG5tb3c?oc=5",
-    "desc": "Bitcoin’de kuantum riski: Ünlü yatırımcı ya 300 bin dolar ya sıfır diyor İndigo Dergisi",
-    "tags": [
-     "BTC",
-     "Döviz"
-    ],
-    "tone": 0,
-    "score": 2,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797602400,
-    "src": "The Block",
-    "title": "Standard Chartered sticks with bullish Arbitrum outlook despite crypto selloff",
-    "url": "https://www.theblock.co/news/markets/2026-12-18-standard-chartered-sticks-with-bullish-arbitrum-outlook-despite-crypto-selloff-456108",
-    "desc": "Standard Chartered's Geoffrey Kendrick maintained his bullish view on Arbitrum despite recently slashing his bitcoin price forecasts.",
-    "tags": [
-     "BTC"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797602400,
-    "src": "The Block",
-    "title": "Bittensor moves validators to post-quantum signatures, can activate emergency switch in under five minutes",
-    "url": "https://www.theblock.co/news/ecosystems/2026-12-18-bittensor-moves-validators-to-post-quantum-signatures-can-activate-emergency-switch-in-under-five-minutes-456121",
-    "desc": "Bittensor can restrict transfers using legacy signatures within minutes of a governance decision, its co-founder said.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797602274,
-    "src": "Google Haberler: Kripto",
-    "title": "Strategy hissesi neden düşüyor? - Investing.com Türkiye",
-    "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNeVJkM0RQUW4waXctTzRvWXNweWNEd29JMWs2SGpvbjc4aV90M2RwM1kyOXFRUTVsVnZqZE5Ob0xiYW5pbDJMbGtjb29Ic1V4dDd1VE5pRk5kd21fSzVBSnE2ZVViQUU3c2J4NGZOSHYtOURWckpnTVozRlV3cnJGTDYtV1B1WUM3ci1qYnZjY0JXMk5QMnc?oc=5",
-    "desc": "Strategy hissesi neden düşüyor? Investing.com Türkiye",
-    "tags": [],
-    "tone": -1,
-    "score": 0,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797602261,
-    "src": "Google Haberler: Kripto",
-    "title": "AB, Kırgızistan’a İlk Ülke Çapında Kripto Para Yasağını Uyguladı - Bitcoin News",
-    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPQ0V3UFNRbzZockxBcXVCbXAyT0d4T1ZTMUlSTkszaG9FczBiUFNWMzZ3d1hXM25qelhlSjJ4Qmo0amdFR3RWX3h5ZmtzY0dUaVNUMjA5a0xsaFdyOEotalVxdVF5WGhpUS01NE12VUY4cjBjaFVfWTZSOW5oUUZpOEJpZ0VPWGNSR1gxVE5WMktXT1RnM0hDTUxhOTE4SUUwQ01kcndYOFQ4M1RuaUVqNGJR?oc=5",
-    "desc": "AB, Kırgızistan’a İlk Ülke Çapında Kripto Para Yasağını Uyguladı Bitcoin News",
-    "tags": [
-     "BTC"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797602209,
-    "src": "BeInCrypto",
-    "title": "Bitcoin Stuck in a Range? Bitrue AI Has Something Special for Traders",
-    "url": "https://beincrypto.com/bitcoin-stuck-in-range-bitrue-ai/",
-    "desc": "Bitcoin stuck in a range? Bitrue AI has something special for traders: bot fees cut by 66.7% and up to 1,000 USDT for new users. Bitrue AI strategies also recorded an 83.57% win rate this week, according to Bitrue. The Bitrue AI Trading Challenge runs on global cryptocurrency exc",
-    "tags": [
-     "BTC"
-    ],
-    "tone": 1,
-    "score": 1,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797602160,
-    "src": "Google Haberler: Türkiye ekonomi",
-    "title": "Yapay zeka ABD'de nötr faiz tartışmasını büyütüyor - Ekonomim",
-    "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPTmd6VkFMSnppS3BtY1hEclI4bEtoU1NDdjJBRHpVYkxJNjRrUUxzQU1RWnUxbHVrd3BxX09jUVQwTDV6Qm5PcENNejM1aDRDSU9CaFRnYTgwMTl3M25yOUFVTjk1Z3FWc2tnUXFfNElGNi02eG1vRy1Uc18tUXNSYlByaDBxTExBSkZTZXctWXdjTWJiblRnTTRVRG00SDlPV0FEUk9EMA?oc=5",
-    "desc": "Yapay zeka ABD'de nötr faiz tartışmasını büyütüyor Ekonomim",
-    "tags": [
-     "Makro",
-     "Ekonomi"
-    ],
-    "tone": 1,
-    "score": 2,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797602092,
-    "src": "Al Jazeera",
-    "title": "Baby’s death in Gaza highlights Israel’s restrictions on essential supplies",
-    "url": "https://www.aljazeera.com/video/newsfeed/2026/12/18/babys-death-in-gaza-highlights-israels-restrictions-on-essential-supplies?traffic_source=rss",
-    "desc": "One-month-old Rajaa Abu Hatab is the third Palestinian child to die from extreme cold in Gaza this winter.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797602090,
-    "src": "Bitcoin Magazine",
-    "title": "JPMorgan Says Bitcoin Positioning Turns Bearish on Quantum Fears as Dimon Sets July Target",
-    "url": "https://bitcoinmagazine.com/news/jpmorgan-says-bitcoin-positioning-bearish",
-    "desc": "Bitcoin Magazine JPMorgan Says Bitcoin Positioning Turns Bearish on Quantum Fears as Dimon Sets July Target JPMorgan analysts said bitcoin positioning gauges reached record bearish levels amid quantum fears, before Reuters reported that CEO Jamie Dimon told bank CEOs the bank tar",
-    "tags": [
-     "BTC"
-    ],
-    "tone": -1,
-    "score": 1,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797602049,
-    "src": "BeInCrypto",
-    "title": "Oil Prices Surge Above $80 as Iran Strikes Eight Tankers",
-    "url": "https://beincrypto.com/oil-prices-above-80-iran-tankers/",
-    "desc": "Oil prices topped $80 after 8 tankers were hit in a day, striking the routes that keep Gulf crude flowing to buyers. The post Oil Prices Surge Above $80 as Iran Strikes Eight Tankers appeared first on BeInCrypto .",
-    "tags": [
-     "Jeopolitik",
-     "Emtia"
-    ],
-    "tone": 1,
-    "score": 4,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797602049,
-    "src": "BeInCrypto TR",
-    "title": "Petrol fiyatı 80 Dolar’ı aştı: İran sekiz tankere saldırdı",
-    "url": "https://tr.beincrypto.com/petrol-fiyatlari-80-dolar-iran-tankerleri/",
-    "desc": "Sekiz tankerin bir günde vurulmasının ardından petrol fiyatları 80 doların üzerine çıktı, Körfez ham petrolünü alıcılara ulaştıran rotalar hedef alındı. Petrol fiyatı 80 Dolar’ı aştı: İran sekiz tankere saldırdı maddesi ilk BeInCrypto web sitesinde görüldü.",
-    "tags": [
-     "Jeopolitik",
-     "Emtia",
-     "Döviz"
-    ],
-    "tone": 0,
-    "score": 5,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797601992,
-    "src": "Google Haberler: Jeopolitik",
-    "title": "New York Fed Pres. John Williams: Expect easing energy, tariffs factors will help cool inflation - CNBC",
-    "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPTER4WXM5RDFGR05IN2JtWjU1NVZFVlRZMmlRcVpzR0NHZkRnLXNNZ2ZCbjBUWmpSb2lQdEpBWGF2OVJkM3pKQ1h5dWVLT3R4ai0tTzd5YUhzV1k3a3ZzcVZvdWZ2cHRkYVhXQWI0Y3IxSk9iV29IUi1LUlRTM3lseUVZcmx3c3hPNS1hXzFPRXE0Y3lISkNJMlVpMDdwcC1EOVFNRjlXVWxHTUVrWVlJNG9Pem9VcFUzTUc3UVFDWTA0VlJrX2JadW9XVnFxeVdfV3c?oc=5",
-    "desc": "New York Fed Pres. John Williams: Expect easing energy, tariffs factors will help cool inflation CNBC",
-    "tags": [
-     "Makro",
-     "Merkez Bankası",
-     "Ekonomi"
-    ],
-    "tone": 0,
-    "score": 5,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797601982,
-    "src": "Google Haberler: Kripto",
-    "title": "10 yıldır suskun kalan Bitcoin balinası 650 BTC taşıdı - COINTURK",
-    "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNUEI4NkRRQWVaNU5yTERHdFNlTjdBUEx3S01EOW9qR2NVLVJxN21uR1NlcV8tRlpCR08zeS15aEsyd0VCTlczXzZxUmk0OC1qMXlNd2Nmc19pQjNmMlpBRE1zWEZqU1NTNkRTZ3FpdER2QWFxSlhWM3dwVGp2c2l6Q2R3?oc=5",
-    "desc": "10 yıldır suskun kalan Bitcoin balinası 650 BTC taşıdı COINTURK",
-    "tags": [
-     "BTC"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797601929,
-    "src": "AA Ekonomi",
-    "title": "Yeni ve klasik otomobiller Doğu Anadolu Otoshow Fuarı'nda görücüye çıktı",
-    "url": "https://www.aa.com.tr/tr/ekonomi/yeni-ve-klasik-otomobiller-dogu-anadolu-otoshow-fuarinda-gorucuye-cikti/4163911",
-    "desc": "Erzurum'da, birçok yeni ve klasik model aracın sergilendiği \"Doğu Anadolu Erzurum Otoshow Fuarı\"nın açılışı yapıldı.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797601907,
-    "src": "Cointelegraph",
-    "title": "World Liberty Financial agrees to pay $36.5K in Justin Sun legal costs",
-    "url": "https://cointelegraph.com/news/world-liberty-pay-365k-justin-sun-legal-fees?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-    "desc": "The Tron founder sought nearly $264,000 in sanctions after World Liberty Financial failed to disclose its ownership ties to the UAE.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797601826,
-    "src": "CryptoSlate",
-    "title": "Bitcoin ETFs bleed $1.15 billion in six days as Ethereum attracts fresh capital",
-    "url": "https://cryptoslate.com/bitcoin-etfs-bleed-1-15-billion-in-six-days-as-ethereum-attracts-fresh-capital/",
-    "desc": "BlackRock’s ETHA took in almost all of Thursday’s net Ether ETF inflow, while the firm’s Bitcoin fund posted net withdrawals. Read the full story on CryptoSlate Understand the crypto stories that matter and what to watch next. Get The Catalyst in your inbox",
-    "tags": [
-     "BTC",
-     "ETH",
-     "ETF"
-    ],
-    "tone": 1,
-    "score": 5,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797601753,
-    "src": "CNBC Dünya piyasaları",
-    "title": "Nvidia is making AI cloud providers police their customers’ customers, documents show",
-    "url": "https://www.cnbc.com/2026/12/18/nvidia-ai-cloud-compliance.html",
-    "desc": "Nvidia is now asking cloud providers to report known or suspected violations of export controls, according to documents seen by CNBC.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797601635,
-    "src": "Google Haberler: Kripto",
-    "title": "Bitcoin’de kuantum tehdidine karşı yeni plan: Kritik özellik kaldırıldı - Paratic Haber",
-    "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQMU1zZmo1VEUyc1N3SEFROFFETXRQNHR2blNDa2FDaW1tel95b0lONXR2UndobFB2azVLWlNUUlVVeFE1YlRsVDVmMy1ZTkprNDJrM0NPem50VklkZlhnb3ZKX0Ntc2VFWWlBbml2SmRDaEU5dHdQQlhMMzdzdXRsZzhoTzVMSkdxcThodlBDY3JzRVpE?oc=5",
-    "desc": "Bitcoin’de kuantum tehdidine karşı yeni plan: Kritik özellik kaldırıldı Paratic Haber",
-    "tags": [
-     "BTC"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797601557,
-    "src": "Al Jazeera",
-    "title": "Israel strike on peacekeepers in Syria: What the investigation shows so far",
-    "url": "https://www.aljazeera.com/news/2026/12/18/israel-strike-on-peacekeepers-in-syria-what-the-investigation-shows-so-far?traffic_source=rss",
-    "desc": "Syria has pushed back on claims that the strike was a 'mistake', pointing to hundreds of recent Israeli incursions.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797601282,
-    "src": "AA Dünya",
-    "title": "İsrail ordusu ile Filistin topraklarını gasbeden İsrailliler biri yaşlı 2 Filistinliyi darbetti",
-    "url": "https://www.aa.com.tr/tr/dunya/israil-ordusu-ile-filistin-topraklarini-gasbeden-israilliler-biri-yasli-2-filistinliyi-darbetti/4163893",
-    "desc": "İsrail ordusu ile Filistin topraklarını gasbeden İsrailliler, işgal altındaki Batı Şeria’nın kuzeyindeki Selfit ve Nablus kentlerinde 2 Filistinliyi darbetti.",
-    "tags": [
-     "Jeopolitik",
-     "Emtia"
-    ],
-    "tone": 0,
-    "score": 4,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797601207,
-    "src": "Bloomberg HT",
-    "title": "Made in Europe için kritik toplantı iptal edildi",
-    "url": "https://www.bloomberght.com/made-in-europe-icin-kritik-toplanti-iptal-edildi-3798259",
-    "desc": "Avrupa Birliği (AB) üye ülkeleri, iklim hedeflerindeki derin görüş ayrılıkları ve küresel ticaret ortaklıklarının zarar görmesi endişeleri nedeniyle otomotiv sektörünün geleceğine ilişkin ortak bir zeminde buluşamadı.",
-    "tags": [
-     "Döviz"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797601134,
-    "src": "AA Dünya",
-    "title": "İsrail Başbakanı Eisenkot: \"En büyük önceliğimiz, İran'ın nükleer silah edinmesini önlemek\"",
-    "url": "https://www.aa.com.tr/tr/dunya/israil-basbakani-eisenkot-en-buyuk-onceligimiz-iranin-nukleer-silah-edinmesini-onlemek/4163890",
-    "desc": "İsrail Başbakanı Gadi Eisenkot, \"En büyük önceliklerinin, İran'ın nükleer silah edinmesini önlemek olduğunu\" söyledi.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797601096,
-    "src": "Al Jazeera",
-    "title": "Why Iran is demanding compensation from five Arab countries over Iran war",
-    "url": "https://www.aljazeera.com/news/2026/12/18/why-iran-is-demanding-compensation-from-five-arab-countries-over-iran-war?traffic_source=rss",
-    "desc": "Tehran has also warned it will act against any country supporting the US naval blockade of its ports.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 1,
-    "score": 1,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797601002,
-    "src": "Google Haberler: Jeopolitik",
-    "title": "The US mid-term election and Trump's \"excess capacity\" tariff scam - Peterson Institute for International Economics",
-    "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNS0ZCdkJVNnc2SXY4Vm51bVNOYUs3dXVCV2c0Q3dOYmF6ZVExdFhtTDFNYk1XM0xvRklVUl90UlBwRmsxVEdMTFdUbjdpQTRpbFdQVHBHOVhSYWx6ay1LYmtCa2FVNXVkYl9fMUZJdGFsaEdTWE9QNHBaZ2JkVjdqdk0yek1EeWtYNlVvcm5FdFRzNFRBNXBWcUx0RWRnRFhuenJPVUhhYzlTSnNNcU1J?oc=5",
-    "desc": "The US mid-term election and Trump's \"excess capacity\" tariff scam Peterson Institute for International Economics",
-    "tags": [
-     "Siyaset",
-     "Ekonomi"
-    ],
-    "tone": 0,
-    "score": 2,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797600717,
-    "src": "AA Dünya",
-    "title": "İsrailli analistlere göre Arapları hedef alan şiddet, Netanyahu'nun Eisenkot hükümetini devirme çabasının parçası",
-    "url": "https://www.aa.com.tr/tr/dunya/israilli-analistlere-gore-araplari-hedef-alan-siddet-netanyahunun-eisenkot-hukumetini-devirme-cabasinin-parcasi/4163881",
-    "desc": "İsrailli analistler, eski Başbakan Binyamin Netanyahu'nun destekçilerinin Gadi Eisenkot hükümetine karşı gösterilerde Arap vatandaşları hedef alan şiddet eylemlerini, Netanyahu'nun hükümeti devirme çabalarının bir parçası olarak değerlendirdi.",
-    "tags": [
-     "Jeopolitik",
-     "Siyaset"
-    ],
-    "tone": 0,
-    "score": 4,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797600604,
-    "src": "Google Haberler: Kripto",
-    "title": "Bitcoin 44 bin doların altına indi - Son Dakika",
-    "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQaENxTEhGU3ZlM09wN1lTaUUteG84OEpwOXQ4N21VNDJGb01neGhtVnBfTk95QnZIUXpoNGQxd1JVekJKU2JqUVVGNWo0cjZtMXBiNk9BaVZxT0JtYVRMRW5SaGp5NW9GT0g3MWJRNmh2cDloYUt6WXRveXFCb1U1TXJVTUFHMXhMUm1fOFJ3S1VCZ9IBhwFBVV95cUxON0FvMk5KT01TRU5oMTZQekVVQXRrT2l6WFlxS21jR1N4WG9sOTczV1djT1hzdzdoTzZmRThJTjBsUnhVd18yRXpCUWFxNEdyWDd4N0F3VGhlT0dJSmR3djM2TFRFZGVIRHdtRklSa3hSNDJqMk9qWWVJQ3FsQkU1N2dBWXY2ZWs?oc=5",
-    "desc": "Bitcoin 44 bin doların altına indi Son Dakika",
-    "tags": [
-     "BTC",
-     "Emtia",
-     "Döviz"
-    ],
-    "tone": 0,
-    "score": 3,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797600436,
-    "src": "Al Jazeera",
-    "title": "Israeli forces fire stun grenades at Al Jazeera crew",
-    "url": "https://www.aljazeera.com/video/newsfeed/2026/12/18/israeli-forces-fire-stun-grenades-at-al-jazeera-crew?traffic_source=rss",
-    "desc": "Israeli forces fire stun grenades at Al Jazeera crew",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797600435,
-    "src": "Bloomberg HT",
-    "title": "Putin'den yapay zeka mesajı",
-    "url": "https://www.bloomberght.com/putin-den-yapay-zeka-mesaji-3798257",
-    "desc": "Rusya Devlet Başkanı Vladimir Putin, yapay zeka gibi ileri teknolojilerin kullanımının küresel rekabet gücünü korumanın tek yolu haline geldiğini kaydetti.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797600388,
-    "src": "Google Haberler: Fed ve enflasyon",
-    "title": "Bank of Japan raises rates to 31-year high, signals more hikes as yen risks mount - Reuters",
-    "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNcUZ2RDNfcXZPbkpRem55UzRlSEpneTh0T3JTem02dnRpcXJRMmllY2FlZGc4RG9yeWhzenFocERYdUc5X1h0ZnhaU0hsay1lUFV0UHcxYnhLWFdWMWZBUWd2ZjNTQ09vcXRITVVVYm9pWGMzZW5kNDQzZXpYcmpzM3Q5RlhJTS1FU2NhVU5uTmFmQjFDVjBTWW0yMk5fUzQ?oc=5",
-    "desc": "Bank of Japan raises rates to 31-year high, signals more hikes as yen risks mount Reuters",
-    "tags": [
-     "Merkez Bankası",
-     "Döviz"
-    ],
-    "tone": -1,
-    "score": 4,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797600304,
-    "src": "AA Dünya",
-    "title": "Peru'da meydana gelen heyelanda hayatını kaybedenlerin sayısı 19'a çıktı",
-    "url": "https://www.aa.com.tr/tr/dunya/peruda-meydana-gelen-heyelanda-hayatini-kaybedenlerin-sayisi-19a-cikti/4163868",
-    "desc": "Peru'nun güneyindeki Huancavelica bölgesinde 16 Aralık'ta meydana gelen heyelanda hayatını kaybedenlerin sayısı 19'a yükseldi, 15 kişi kayboldu.",
-    "tags": [],
-    "tone": 1,
-    "score": 0,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797600272,
-    "src": "CNBC Dünya piyasaları",
-    "title": "What’s next for Nvidia after Lutnick’s grilling in Congress",
-    "url": "https://www.cnbc.com/2026/12/18/whats-next-nvidia-lutnick-congress.html",
-    "desc": "Nvidia shares rose nearly 12% on Thursday, their biggest daily gain since Jensen Huang’s return as chief executive was announced in November.",
-    "tags": [
-     "Siyaset"
-    ],
-    "tone": 1,
-    "score": 1,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797600267,
-    "src": "AA Ekonomi",
-    "title": "60 saniyede ekonomide bugün (18 Aralık 2026)",
-    "url": "https://www.aa.com.tr/tr/ekonomi/60-saniyede-ekonomide-bugun-18-aralik-2026/4163866",
-    "desc": "Bir bakışta ekonomide günün gelişmeleri. Halkbank’ın katkılarıyla…",
-    "tags": [
-     "Ekonomi"
-    ],
-    "tone": -1,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797599957,
-    "src": "BeInCrypto",
-    "title": "Largest Solana Treasury Reports $548 Million Annual Loss as Rivals Sell or Restructure",
-    "url": "https://beincrypto.com/solana-largest-treasury-reports-548-million-loss-sol/",
-    "desc": "Forward Industries reported a preliminary $548 million net loss for fiscal 2026 ended September 30. Digital-asset losses and impairment charges drove the drop as SOL weakened. Meanwhile, peers chose different paths across public markets. Consequently, some trimmed SOL holdings, w",
-    "tags": [
-     "SOL",
-     "Makro"
-    ],
-    "tone": 0,
-    "score": 2,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797599957,
-    "src": "BeInCrypto TR",
-    "title": "Solana Vakfı'nda Büyük Kayıp: Yıllık 548 milyon Dolar zarar",
-    "url": "https://tr.beincrypto.com/solana-en-buyuk-hazine-548-milyon-zarar-acikladi-sol/",
-    "desc": "Forward Industries, 30 Eylül’de sona eren 2026 mali yılında ön raporuna göre 548 milyon dolar net zarar açıklıyor. Dijital varlıklardaki kayıplar ve değer düşüklüğü giderleri, SOL’un zayıflamasıyla birlikte bilanço üzerindeki baskıyı artırıyor. Bu arada, rakip şirketler halka açı",
-    "tags": [
-     "SOL",
-     "Döviz"
-    ],
-    "tone": -2,
-    "score": 2,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797599916,
-    "src": "Decrypt",
-    "title": "North Korean Hackers Posed as Crypto Firm 'CITA Lab' to Target DevOps Staff: FBI",
-    "url": "https://decrypt.co/385371/north-korean-hackers-posed-as-crypto-firm-cita-lab-to-target-devops-staff-fbi",
-    "desc": "The FBI said North Korea's TraderTraitor used fake job listings and \"code review tests\" to plant malware and steal crypto from companies.",
-    "tags": [
-     "Hack",
-     "Listeleme"
-    ],
-    "tone": -1,
-    "score": 11,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797599670,
-    "src": "AA Dünya",
-    "title": "Rusya'nın Şikotan Adası açıklarında 7,1 büyüklüğünde deprem",
-    "url": "https://www.aa.com.tr/tr/dunya/rusyanin-sikotan-adasi-aciklarinda-7-1-buyuklugunde-deprem/4163842",
-    "desc": "Rusya'nın Şikotan Adası'nın doğusunda 7,1 büyüklüğünde deprem meydana geldi.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797599263,
-    "src": "Decrypt",
-    "title": "Morning Minute: Anthropic Offers $100M to Test Claude’s Biology Ideas",
-    "url": "https://decrypt.co/385368/morning-minute-anthropic-offers-100m-to-test-claudes-biology-ideas",
-    "desc": "The AI discoveries are branching into biology, but this round won’t be taking scientists’ jobs—in fact the opposite.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797598860,
-    "src": "Bing Haberler: Metric",
-    "title": "Why you shouldn't trust every CAPTCHA you see",
-    "url": "http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b25c5757a7147dc919a6949111100f1&url=https%3a%2f%2fwww.engadget.com%2f2344784%2fwhy-you-shouldnt-trust-every-captcha%2f&c=11690128832397608912&mkt=en-us",
-    "desc": "CAPTCHA (an acronym for Completely Automated Public Turing Test to Tell Computers and Humans Apart) is a security mechanism that some websites use to distinguish humans from bots. It helps protect ...",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797598817,
-    "src": "AA Dünya",
-    "title": "Putin küresel rekabet için yapay zeka kullanımının şart olduğunu söyledi",
-    "url": "https://www.aa.com.tr/tr/dunya/putin-kuresel-rekabet-icin-yapay-zeka-kullaniminin-sart-oldugunu-soyledi/4163827",
-    "desc": "Rusya Devlet Başkanı Vladimir Putin, yapay zeka gibi ileri teknolojilerin kullanımının küresel rekabet gücünü korumanın tek yolu haline geldiğini kaydetti.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797598572,
-    "src": "AA Ekonomi",
-    "title": "Hazineden gelecek yıla ilişkin piyasa yapıcılığı kriterlerinde düzenleme",
-    "url": "https://www.aa.com.tr/tr/ekonomi/hazineden-gelecek-yila-iliskin-piyasa-yapiciligi-kriterlerinde-duzenleme/4163823",
-    "desc": "Hazine ve Maliye Bakanlığı, 2027 yılına ilişkin piyasa yapıcı kriterlerinde düzenleme yaptı.",
-    "tags": [
-     "Düzenleme"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797598558,
-    "src": "Decrypt",
-    "title": "Why Bitcoin's $40K Zone Is 'A Level to Watch Rather Than a Line to Defend'",
-    "url": "https://decrypt.co/385365/why-bitcoins-40k-zone-is-a-level-to-watch-rather-than-a-line-to-defend",
-    "desc": "Large buyers are lining up below Bitcoin's recent lows, Glassnode said, and far fewer holders are dumping coins at a loss than two weeks ago.",
-    "tags": [
-     "BTC"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797598163,
-    "src": "BBC Dünya",
-    "title": "Justin Timberlake tells documentary he was abused as a toddler",
-    "url": "https://www.bbc.co.uk/news/articles/cw05334vvlv8o?at_medium=RSS&at_campaign=rss",
-    "desc": "A TV series about the pop star and actor says the abuse took place at a Baptist day care centre.",
-    "tags": [],
-    "tone": 0,
-    "score": 0,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797598111,
-    "src": "BeInCrypto",
-    "title": "3 Stocks Ride on SpaceX's Sunday Launch, and TD Cowen Still Sees 47% Upside",
-    "url": "https://beincrypto.com/td-cowen-spacex-target-starship-catch/",
-    "desc": "TD Cowen keeps a $224 SpaceX target before Starship's second catch try, flags Rocket Lab, and Seaport lifts Tesla to $483. The post 3 Stocks Ride on SpaceX's Sunday Launch, and TD Cowen Still Sees 47% Upside appeared first on BeInCrypto .",
-    "tags": [],
-    "tone": 1,
-    "score": 0,
-    "lang": "en",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797598111,
-    "src": "BeInCrypto TR",
-    "title": "SpaceX’ın Pazar Fırlatması: 3 Hisse Yükselişte, TD Cowen %47 Artış Bekliyor",
-    "url": "https://tr.beincrypto.com/td-cowen-spacex-hedef-starship-yakalama/",
-    "desc": "TD Cowen, Starship’in ikinci yakalama denemesi öncesi SpaceX için 224 dolarlık hedefini korudu, Rocket Lab’e dikkat çekti ve Seaport, Tesla hedefini 483 dolara yükseltti. SpaceX’ın Pazar Fırlatması: 3 Hisse Yükselişte, TD Cowen %47 Artış Bekliyor maddesi ilk BeInCrypto web sitesi",
-    "tags": [
-     "Döviz"
-    ],
-    "tone": 2,
-    "score": 1,
-    "lang": "tr",
-    "cat": "kripto"
-   },
-   {
-    "t": 1797597564,
-    "src": "Google Haberler: Fed ve enflasyon",
-    "title": "What would a rate hike by the Federal Reserve mean? - Equitable Growth",
-    "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOWEM0WjIyd21nS0VVbm5fTm42SUJOczE2V1dBZWJkUFBCNDEyUjJPQ0l4X0F0Mm5BZWdueEp1d2k5M25henJsYTdGbjBPT2tJZmYyRklEaXhRajZraDJtdjI1eDdsRGlJcFR3Q25aSXhnbEZZSDk4RUV2bjE1VnBXYzhIVXZpQXU4MGc?oc=5",
-    "desc": "What would a rate hike by the Federal Reserve mean? Equitable Growth",
-    "tags": [
-     "Makro",
-     "Merkez Bankası"
-    ],
-    "tone": 0,
-    "score": 4,
-    "lang": "en",
-    "cat": "makro"
-   },
-   {
-    "t": 1797597531,
-    "src": "AA Dünya",
-    "title": "İsrail ordusunun Gazze ve Lübnan'daki saldırılarında oyun kumandası kullandığı ortaya çıktı",
-    "url": "https://www.aa.com.tr/tr/dunya/israil-ordusunun-gazze-ve-lubnandaki-saldirilarinda-oyun-kumandasi-kullandigi-ortaya-cikti/4163810",
-    "desc": "İsrail ordusunun Gazze ve Lübnan'daki saldırılarında kullandığı insansız hava araçları (İHA) ile zırhlı buldozerleri, piyasada satılan standart oyun kumandalarıyla yönettiği bildirildi.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797597483,
-    "src": "AA Dünya",
-    "title": "Rusya: Ukrayna'nın ulaşım ve enerji altyapı tesislerine saldırılar düzenledik",
-    "url": "https://www.aa.com.tr/tr/dunya/rusya-ukraynanin-ulasim-ve-enerji-altyapi-tesislerine-saldirilar-duzenledik/4163809",
-    "desc": "Rusya Savunma Bakanlığı, Ukrayna'nın ulaşım ve enerji altyapı tesislerine saldırılar düzenlediklerini bildirdi.",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
-   },
-   {
-    "t": 1797597473,
-    "src": "Google Haberler: Jeopolitik TR",
-    "title": "Hristodulidis: 10 Türk şirketinin AB'nin Rusya yaptırım listesine alınmasında rol oynadık - gdh dijital",
-    "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQU0xLaVc2TDBrV1B1VU5wcW1DbzBHRVBSS3o2T25BSWpKNDJra3d0QUt1ODhPYy1ZbFgweVdIZTc3dDd3LWdDRkhid0ZIcTI2MV9hc3VVeTRHVnloQ3FiNk9VdnRhcGxYakc4Vll2MWhHS1p5dFY1VzBTb0cxZHZDdXhlVTkzdkZvVWlScUhSa250ZHc2anV0WVhMZHdWNGdjZ1BvbF9vR3pNSzFhTmdrQ1BQWlBCZmpYVnBJYkxrMENic0xNOHV0Tg?oc=5",
-    "desc": "Hristodulidis: 10 Türk şirketinin AB'nin Rusya yaptırım listesine alınmasında rol oynadık gdh dijital",
-    "tags": [
-     "Jeopolitik"
-    ],
-    "tone": 0,
-    "score": 1,
-    "lang": "tr",
-    "cat": "makro"
    }
   ],
   "digests": [
+   {
+    "t": 1797777105,
+    "n": 38,
+    "tone": 0.03,
+    "label": "karışık",
+    "topics": [
+     [
+      "Jeopolitik",
+      18
+     ],
+     [
+      "Döviz",
+      4
+     ],
+     [
+      "Ekonomi",
+      4
+     ],
+     [
+      "Siyaset",
+      4
+     ],
+     [
+      "Emtia",
+      4
+     ],
+     [
+      "BTC",
+      3
+     ],
+     [
+      "Makro",
+      2
+     ],
+     [
+      "Analist",
+      1
+     ]
+    ],
+    "top": [
+     {
+      "title": "DSÖ Genel Direktörü Tedros, Ebola merkez üssü Doğu Kongo'da insani ateşkes çağrısı yaptı - Euronews.com",
+      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPQjJ3a0U5eWhGR0g5QXJvUngzRnFqTnZlUlNJTjBOX2NyN0ZiQWM5ZW1JdU5RVk9XMFRDeXhKcXVKOFQ2dTNtQTRsbEVUdjlDdGFaZEM3aGtNM2haOVhPR05lVzRkTFhTd2NnZGpTcklGWGNHREVJbUxlSjlnam50VU92YVE5bHZMQmRxYXVadGY2bE56WVByLUF5S2dWLWNjbEZCR1BHam5jZzdHc1Boa19tUlRuQngwZlpYdXRB?oc=5",
+      "src": "Google Haberler: Jeopolitik TR",
+      "tags": [
+       "Jeopolitik",
+       "Döviz"
+      ],
+      "t": 1797776520
+     },
+     {
+      "title": "sanctions polo Portugal - European Interest",
+      "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxOY3QzQlBnSWpUVjE3bmMxajBmZGFkNHF1cnVkX1Y3OHdadTgtWEtYNXk4TFh3Q1hxLXdsUHVRN0l0M2JuX1JtUG5xMUM0aXIybTVxOVpIZ1hkNV9PRkkydVlGYV9UNEpRdEY0UTdMb3h4MVZLNXBqY1ZONzdnODl1bmY3dHFHd2hiMTV4X09ET005eGRFcEV1ZlVVWHVXZ2ZNQ3NiTVowMVN3UGNmRWY4OHA1S1BoMEw1WFo5X2lTYXVUOVkzZUhabTVSSloyUks2Nmw4Z1FUc3pQcWRXLWxzWA?oc=5",
+      "src": "Google Haberler: Jeopolitik",
+      "tags": [
+       "Jeopolitik",
+       "Döviz"
+      ],
+      "t": 1797775400
+     },
+     {
+      "title": "Irak kara sularında petrol tankerine İHA saldırısı",
+      "url": "https://www.aa.com.tr/tr/dunya/irak-kara-sularinda-petrol-tankerine-iha-saldirisi/4165203",
+      "src": "AA Dünya",
+      "tags": [
+       "Jeopolitik",
+       "Emtia"
+      ],
+      "t": 1797774952
+     },
+     {
+      "title": "Iran-backed Houthis strike Jeddah gas company, Saudi-led coalition says",
+      "url": "https://www.cnbc.com/2026/12/20/houthis-strike-saudi-gas-company.html",
+      "src": "CNBC Dünya piyasaları",
+      "tags": [
+       "Jeopolitik",
+       "Emtia"
+      ],
+      "t": 1797773194
+     },
+     {
+      "title": "MSB duyurdu: Türk savaş uçaklarından Kıbrıs'ın güneyinde uçuş - Ekonomim",
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxObC1DWGNqcUVLQnR3dFhwRUljUFJCSXBEQmJaWWpybVBnQWd3RWxhUlhkY3BkQ1J6WkpfTzNsX3dYOG1NZVp0RHJHWU1yVzBXb3d5ZkU5SVlzaDZabDFrNWRGdF9qWDIyYTdJelVXWGZfbldpLTdLVlNNZlhIajFuY3JkWEwwdjRXQUpKdXRjT05jRFZBYk5rZF8tU2FobWVsVDFMLTNMRVlqWDk0cTlmV2k3dHlLbEdaclFrV3luWGI?oc=5",
+      "src": "Google Haberler: Jeopolitik TR",
+      "tags": [
+       "Jeopolitik",
+       "Ekonomi"
+      ],
+      "t": 1797771840
+     },
+     {
+      "title": "Eisenkot’s Gaza strategy mixes Trump diplomacy with renewed war threats",
+      "url": "https://www.aljazeera.com/news/2026/12/20/eisenkots-gaza-strategy-mixes-trump-diplomacy-with-renewed-war-threats?traffic_source=rss",
+      "src": "Al Jazeera",
+      "tags": [
+       "Jeopolitik",
+       "Siyaset"
+      ],
+      "t": 1797770801
+     }
+    ]
+   },
    {
     "t": 1797753884,
     "n": 28,
@@ -13512,92 +13612,10 @@
       "t": 1797106250
      }
     ]
-   },
-   {
-    "t": 1797054906,
-    "n": 10,
-    "tone": 0.0,
-    "label": "karışık",
-    "topics": [
-     [
-      "Jeopolitik",
-      6
-     ],
-     [
-      "Siyaset",
-      2
-     ],
-     [
-      "BTC",
-      1
-     ],
-     [
-      "Makro",
-      1
-     ]
-    ],
-    "top": [
-     {
-      "title": "Ateşkes açıklamasının ardından Zelenski'den Trump'a Ukrayna'ya davet - BirGün Gazetesi",
-      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNcDRaSlRUYm9PMkNoY1ZkYUxqREJDZjlxQ1VzUFVTX2VaRVZ1S3Q2a3V2cjNLX3ZEMmwtWGNyT21BN3NTRksxaVlLOWhudUhuQ0oyM1owalhmSnA3TFhRQ3Q5aElzQngydFV2MDdGV0hTdUd3MkxLMC1aZ2FQTFhJU0wzMnFid1NJZlRYLUhpR3dmRnpPMGxpMFd3RmNFSGNmVXFQSmZfUQ?oc=5",
-      "src": "Google Haberler: Jeopolitik TR",
-      "tags": [
-       "Jeopolitik",
-       "Siyaset"
-      ],
-      "t": 1797049980
-     },
-     {
-      "title": "Russia, Ukraine agree to Trump-mediated holiday ceasefires",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/12/russia-ukraine-agree-to-trump-mediated-holiday-ceasefires?traffic_source=rss",
-      "src": "Al Jazeera",
-      "tags": [
-       "Jeopolitik",
-       "Siyaset"
-      ],
-      "t": 1797048340
-     },
-     {
-      "title": "Pakistan, Çin'den beşinci nesil J-35 savaş uçağı tedarik edecek - gdh dijital",
-      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNOHlvdTMwdG5MRkozOHFnRjZpVTJIdGlqcEdEV1Jad1EtVzVzRWZWb2VtOVh6WDJUSTZjNFJWQXhvTmZmb3R6RnBZTUR5RGsxb3pwejFRWWFRUXI0LWRYcXpzN0lJYU1tQmNVR1A1aXZ4Wm5acVYxM0I2RFcxZmZDZlhNMUVfN3hqY0x5OXBDR0dOMS1hVXVmcmdheGF5MkdtX1ZyYXBR?oc=5",
-      "src": "Google Haberler: Jeopolitik TR",
-      "tags": [
-       "Jeopolitik"
-      ],
-      "t": 1797054746
-     },
-     {
-      "title": "Ledger confirms Bitcoin app flaw, BitGo CEO on a Satoshi coin dump, and more",
-      "url": "https://www.theblock.co/newsletters/the-daily/2026-12-12-ledger-confirms-bitcoin-app-flaw-bitgo-ceo-a-satoshi-coin-dump-more-crypto-news-455016",
-      "src": "The Block",
-      "tags": [
-       "BTC"
-      ],
-      "t": 1797054000
-     },
-     {
-      "title": "Perihan Savaş hastanelik oldu - Gün Haber",
-      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBxLXo1YjFEN3N0VUttWklocURaSHlQWE92ODc2SG8zV0NtQ0oxTG9sVThuQzRDbUYxLXBaMzg5aUJaRWdUamwxVTAxeWw1YkxhdWRFYzFMd21KSHdWMUladExrak9SX3hpdmd2amFjckttTE5iMjZpNnBvVQ?oc=5",
-      "src": "Google Haberler: Jeopolitik TR",
-      "tags": [
-       "Jeopolitik"
-      ],
-      "t": 1797052020
-     },
-     {
-      "title": "Why Israel’s closure of UNRWA schools continues despite UN demands",
-      "url": "https://www.aljazeera.com/news/2026/12/12/why-israels-closure-of-unrwa-schools-continues-despite-un-demands?traffic_source=rss",
-      "src": "Al Jazeera",
-      "tags": [
-       "Jeopolitik"
-      ],
-      "t": 1797050931
-     }
-    ]
    }
   ],
-  "lastDigest": 1797753884,
-  "updated": "2026-12-20T08:04:44Z",
+  "lastDigest": 1797777105,
+  "updated": "2026-12-20T14:31:45Z",
   "sources": [
    "CoinDesk",
    "Cointelegraph",

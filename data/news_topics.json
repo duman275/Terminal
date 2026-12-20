@@ -1,6 +1,90 @@
 {
- "asOf": 1797764837,
+ "asOf": 1797783547,
  "items": [
+  {
+   "t": 1797783290,
+   "topic": "dunya",
+   "title": "Kripto milyarderi kendi şehrini kuruyor. Vergi ödemeyecek, kendi yasaları olacak",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/kripto-milyarderi-kendi-sehrini-kuruyor-vergi-odemeyecek-kendi-yasalari-olacak-1756460"
+  },
+  {
+   "t": 1797776760,
+   "topic": "dunya",
+   "title": "İran'da enerji tasarrufu kapsamında tüm kamu kurumları salı günü tatil edildi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iranda-enerji-tasarrufu-kapsaminda-tum-kamu-kurumlari-sali-gunu-tatil-edildi-967248.html"
+  },
+  {
+   "t": 1797776700,
+   "topic": "dunya",
+   "title": "Soykırımcı İsrail'in yardım girişini kısıtladığı Gazze'de bir bebek daha soğuktan hayatını kaybetti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/soykirimci-israilin-yardim-girisini-kisitladigi-gazzede-bir-bebek-daha-soguktan-hayatini-kaybetti-967247.html"
+  },
+  {
+   "t": 1797775061,
+   "topic": "spor",
+   "title": "Samsunspor, sahasında Gaziantep FK ile 1-1 berabere kaldı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/samsunspor-sahasinda-gaziantep-fk-ile-1-1-berabere-kaldi/4165204"
+  },
+  {
+   "t": 1797774925,
+   "topic": "dunya",
+   "title": "İran'da enerji tasarrufu için kamu kurumları yine tatil edildi",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/iranda-enerji-tasarrufu-icin-kamu-kurumlari-yine-tatil-edildi-1756455"
+  },
+  {
+   "t": 1797773728,
+   "topic": "dunya",
+   "title": "Hizbullah: Lübnan'daki sokak gösterileri hedefine ulaşılana kadar sürecek",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/hizbullah-lubnandaki-sokak-gosterileri-hedefine-ulasilana-kadar-surecek-1756452"
+  },
+  {
+   "t": 1797773460,
+   "topic": "dunya",
+   "title": "İşgalci İsrail ordusu, Batı Şeria ve Doğu Kudüs'te 76 Filistinliyi gözaltına aldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/isgalci-israil-ordusu-bati-seria-ve-dogu-kuduste-76-filistinliyi-gozaltina-aldi-967244.html"
+  },
+  {
+   "t": 1797771755,
+   "topic": "dunya",
+   "title": "İran'da iki araçta patlama. Teknoloji şirketi müdürü ve şoförü hayatını kaybetti",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/iranda-iki-aracta-patlama-teknoloji-sirketi-muduru-ve-soforu-hayatini-kaybetti-1756438"
+  },
+  {
+   "t": 1797771382,
+   "topic": "dunya",
+   "title": "Yunanistan'daki İsrail bağlantılı dinleme skandalında yeni iddia",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/yunanistandaki-israil-baglantili-dinleme-skandalinda-yeni-iddia-1756445"
+  },
+  {
+   "t": 1797768408,
+   "topic": "teknoloji",
+   "title": "Dünyanın ilk hibrit itkili füzesi. Haluk Görgün: F1'in uçuşlu testlerini başarıyla sürdürüyoruz",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/teknoloji/dunyanin-ilk-hibrit-itkili-fuzesi-haluk-gorgun-f1in-ucuslu-testlerini-basariyla-surduruyoruz-1756439"
+  },
+  {
+   "t": 1797765911,
+   "topic": "spor",
+   "title": "Trendyol Süper Lig'in 16. haftasında Gençlerbirliği, Arca Çorum FK'yi yendi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/trendyol-super-ligin-16-haftasinda-genclerbirligi-arca-corum-fkyi-yendi/4165093"
+  },
+  {
+   "t": 1797763800,
+   "topic": "dunya",
+   "title": "Rusya: Ukrayna, Kırım Köprüsü'ne saldırı düzenledi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/rusya-ukrayna-kirim-koprusune-saldiri-duzenledi-967233.html"
+  },
   {
    "t": 1797763674,
    "topic": "dunya",
@@ -252,132 +336,6 @@
    "title": "A Milli Kadın Hentbol Takımı'nın Dünya Şampiyonası Elemeleri'ndeki rakibi İsveç oldu",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/a-milli-kadin-hentbol-takiminin-dunya-sampiyonasi-elemelerindeki-rakibi-isvec-oldu/4164710"
-  },
-  {
-   "t": 1797693900,
-   "topic": "dunya",
-   "title": "İtalya'da göçmen botu kayalıklara çarptı: 19 kişi hayatını kaybetti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/italyada-gocmen-botu-kayaliklara-carpti-19-kisi-hayatini-kaybetti-967183.html"
-  },
-  {
-   "t": 1797688680,
-   "topic": "dunya",
-   "title": "El Nino'nun etkisiyle atmosferdeki karbondioksit artış hızı rekor seviyeye ulaştı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/el-ninonun-etkisiyle-atmosferdeki-karbondioksit-artis-hizi-rekor-seviyeye-ulasti-967177.html"
-  },
-  {
-   "t": 1797688534,
-   "topic": "spor",
-   "title": "İstanbul Başakşehir ile Erzurumspor FK 1-1 berabere kaldı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/istanbul-basaksehir-ile-erzurumspor-fk-1-1-berabere-kaldi/4164643"
-  },
-  {
-   "t": 1797685272,
-   "topic": "dunya",
-   "title": "Litvanya'da kaçak sigara yüklü balonlar Ryanair uçağına çarptı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/litvanyada-kacak-sigara-yuklu-balonlar-ryanair-ucagina-carpti-1756315"
-  },
-  {
-   "t": 1797685261,
-   "topic": "dunya",
-   "title": "Maduro bahsi, Amerikan askerinin başını yaktı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/maduro-bahsi-amerikan-askerinin-basini-yakti-1756206"
-  },
-  {
-   "t": 1797685202,
-   "topic": "dunya",
-   "title": "Trump'tan Küba'ya yeni tehdit. \"İki yıl dolmadan çok çarpıcı bir gelişme yaşanacak\"",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/trumptan-kubaya-yeni-tehdit-iki-yil-dolmadan-cok-carpici-bir-gelisme-yasanacak-1756204"
-  },
-  {
-   "t": 1797684945,
-   "topic": "spor",
-   "title": "UEFA'dan Olimpik Marsilya'ya \"bir turnuvadan men\" cezası",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/uefadan-olimpik-marsilyaya-bir-turnuvadan-men-cezasi/4164614"
-  },
-  {
-   "t": 1797684767,
-   "topic": "dunya",
-   "title": "Fransa sağında sürpriz. Cumhurbaşkanlığı yarışında üçüncü sıraya yükseldi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-fransa-saginda-surpriz-cumhurbaskanligi-yarisinda-ucuncu-siraya-yukseldi-1756314"
-  },
-  {
-   "t": 1797684306,
-   "topic": "dunya",
-   "title": "İsrailli eski bakan, Filistinlilerin mecliste temsil edilmesinin yasaklanmasını istedi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/israilli-eski-bakan-filistinlilerin-mecliste-temsil-edilmesinin-yasaklanmasini-istedi-1756309"
-  },
-  {
-   "t": 1797684288,
-   "topic": "dunya",
-   "title": "ABD'den İsrail'e 7 milyar dolarlık silah satışı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abdden-israile-7-milyar-dolarlik-silah-satisi-1756308"
-  },
-  {
-   "t": 1797683634,
-   "topic": "dunya",
-   "title": "Macron evine 1 milyon euroluk tadilat yaptırmış",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/macron-evine-1-milyon-euroluk-tadilat-yaptirmis-1756306"
-  },
-  {
-   "t": 1797683597,
-   "topic": "spor",
-   "title": "Konyaspor, sahasında Eyüpspor'u tek golle mağlup etti",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/konyaspor-sahasinda-eyupsporu-tek-golle-maglup-etti/4164606"
-  },
-  {
-   "t": 1797683592,
-   "topic": "dunya",
-   "title": "Fransa'da silah fabrikasında yangın çıktı, 4 kişi yaralandı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/fransada-silah-fabrikasinda-yangin-cikti-4-kisi-yaralandi-1756307"
-  },
-  {
-   "t": 1797682667,
-   "topic": "dunya",
-   "title": "ABD Senatosu'nda İran savaşı hesaplaşması. Trump'a karşı soruşturma yolda",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abd-senatosunda-iran-savasi-hesaplasmasi-trumpa-karsi-sorusturma-yolda-1756301"
-  },
-  {
-   "t": 1797682140,
-   "topic": "dunya",
-   "title": "İran Genelkurmay Başkanından ABD halkına: Yeni çatışmada çocuklarınızın hayatı tehlikeye girecek",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-genelkurmay-baskanindan-abd-halkina-yeni-catismada-cocuklarinizin-hayati-tehlikeye-girecek-967170.html"
-  },
-  {
-   "t": 1797680580,
-   "topic": "dunya",
-   "title": "İran hava durumu nedeniyle Hürmüz Boğazını gemi trafiğine kapattı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-hava-durumu-nedeniyle-hurmuz-bogazini-gemi-trafigine-kapatti-967168.html"
-  },
-  {
-   "t": 1797680312,
-   "topic": "dunya",
-   "title": "Japonya'da \"mega deprem\" uyarısı. 7 eyalet alarma geçti",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/japonyada-mega-deprem-uyarisi-7-eyalet-alarma-gecti-1756286"
-  },
-  {
-   "t": 1797679157,
-   "topic": "spor",
-   "title": "Arda Turan'a \"2'si ertelemeli 5 maç\" ceza",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/arda-turana-2si-ertelemeli-5-mac-ceza/4164561"
   }
  ]
 }

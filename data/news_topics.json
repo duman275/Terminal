@@ -1,19 +1,124 @@
 {
- "asOf": 1797745063,
+ "asOf": 1797764837,
  "items": [
+  {
+   "t": 1797763674,
+   "topic": "dunya",
+   "title": "Ekvador'da sel felaketi: 11 ölü, 12 kayıp",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/ekvadorda-sel-felaketi-11-olu-12-kayip-1756426"
+  },
+  {
+   "t": 1797763652,
+   "topic": "dunya",
+   "title": "İşte gelecekte en çok aranacak meslekler",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-iste-gelecekte-en-cok-aranacak-meslekler-1756422"
+  },
+  {
+   "t": 1797761820,
+   "topic": "dunya",
+   "title": "Hamas'tan uluslararası topluma İsrail'in Gazze'deki öldürme politikalarını durdurun çağrısı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/hamastan-uluslararasi-topluma-israilin-gazzedeki-oldurme-politikalarini-durdurun-cagrisi-967228.html"
+  },
+  {
+   "t": 1797760490,
+   "topic": "dunya",
+   "title": "Netanyahu'nun çağrısıyla sokaklar yine karıştı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/netanyahunun-cagrisiyla-sokaklar-yine-karisti-1756343"
+  },
+  {
+   "t": 1797759483,
+   "topic": "dunya",
+   "title": "Canlı yayında muhabirin cep telefonunu çaldı, kendi yüzünü yayına verdi",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/canli-yayinda-muhabirin-cep-telefonunu-caldi-kendi-yuzunu-yayina-verdi-1756408"
+  },
+  {
+   "t": 1797757597,
+   "topic": "spor",
+   "title": "Milli basketbolcu Ömer Faruk Yurtseven, NBA G League'de 31 sayıyla oynadı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/milli-basketbolcu-omer-faruk-yurtseven-nba-g-leaguede-31-sayiyla-oynadi/4165012"
+  },
+  {
+   "t": 1797757260,
+   "topic": "dunya",
+   "title": "Katil İsrail'in Gazze'ye düzenlediği saldırılarda 11 Filistinli daha hayatını kaybetti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/katil-israilin-gazzeye-duzenledigi-saldirilarda-11-filistinli-daha-hayatini-kaybetti-967223.html"
+  },
+  {
+   "t": 1797756023,
+   "topic": "spor",
+   "title": "Dijital spor HADO ile buluşturulan çocuklar milli takım hedefiyle yetiştiriliyor",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/dijital-spor-hado-ile-bulusturulan-cocuklar-milli-takim-hedefiyle-yetistiriliyor/4164991"
+  },
+  {
+   "t": 1797755443,
+   "topic": "dunya",
+   "title": "Eleştirmenler beğenmemişti. \"Avengers: Doomsday\" ilk gününde rekor kırdı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/elestirmenler-begenmemisti-avengers-doomsday-ilk-gununde-rekor-kirdi-1756398"
+  },
+  {
+   "t": 1797753840,
+   "topic": "dunya",
+   "title": "Malezya'da siber saldırı: Bankalar işlem limiti getirdi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/malezyada-siber-saldiri-bankalar-islem-limiti-getirdi-967216.html"
+  },
+  {
+   "t": 1797751620,
+   "topic": "dunya",
+   "title": "Hindistan'da çocukların sosyal medya kullanımına yaş sınırlaması getirilmesi önerildi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/hindistanda-cocuklarin-sosyal-medya-kullanimina-yas-sinirlamasi-getirilmesi-onerildi-967215.html"
+  },
+  {
+   "t": 1797751511,
+   "topic": "spor",
+   "title": "NBA'de Dallas Mavericks, Cooper Flagg'in 48 sayı attığı maçı kazandı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/nbade-dallas-mavericks-cooper-flaggin-48-sayi-attigi-maci-kazandi/4164932"
+  },
+  {
+   "t": 1797749256,
+   "topic": "dunya",
+   "title": "Irak'ın ardından İran da GTA 6'yı yasakladı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/irakin-ardindan-iran-da-gta-6yi-yasakladi-1756380"
+  },
+  {
+   "t": 1797749100,
+   "topic": "dunya",
+   "title": "Kanada'da siber saldırıdan yaklaşık 350 bin kişinin etkilendiği tahmin ediliyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/kanadada-siber-saldiridan-yaklasik-350-bin-kisinin-etkilendigi-tahmin-ediliyor-967209.html"
+  },
+  {
+   "t": 1797746805,
+   "topic": "spor",
+   "title": "Trabzonspor ile Kocaelispor 43. randevuda",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/trabzonspor-ile-kocaelispor-43-randevuda/4164893"
+  },
+  {
+   "t": 1797746783,
+   "topic": "dunya",
+   "title": "Ürdün'de dokuz kişi idam edildi. 2017'den bu yana en büyük toplu infaz",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/urdunde-dokuz-kisi-idam-edildi-2017den-bu-yana-en-buyuk-toplu-infaz-1756369"
+  },
   {
    "t": 1797743893,
    "topic": "dunya",
    "title": "Suikast girişimine uğramıştı. Artık kurşun geçirmez camın arkasından konuşuyor",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/dunya/galeri-suikast-girisimine-ugramisti-artik-kursun-gecirmez-camin-arkasindan-konusuyor-1756355"
-  },
-  {
-   "t": 1797743281,
-   "topic": "dunya",
-   "title": "Netanyahu'nun çağrısıyla sokaklar yine karıştı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/netanyahunun-cagrisiyla-sokaklar-yine-karisti-1756343"
   },
   {
    "t": 1797740410,
@@ -273,125 +378,6 @@
    "title": "Arda Turan'a \"2'si ertelemeli 5 maç\" ceza",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/arda-turana-2si-ertelemeli-5-mac-ceza/4164561"
-  },
-  {
-   "t": 1797675960,
-   "topic": "kultur",
-   "title": "Hat sanatının 555 yıllık mirası dijital erişime açıldı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/kultur-sanat/hat-sanatinin-555-yillik-mirasi-dijital-erisime-acildi-967164.html"
-  },
-  {
-   "t": 1797675840,
-   "topic": "dunya",
-   "title": "Yapay zeka engeline takılan hastalar randevu yerine acile koşuyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/yapay-zeka-engeline-takilan-hastalar-randevu-yerine-acile-kosuyor-967163.html"
-  },
-  {
-   "t": 1797673954,
-   "topic": "teknoloji",
-   "title": "OpenAI'dan itiraf: \"Kendi yapay zekamızı kontrol edemiyoruz\"",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/teknoloji/openaidan-itiraf-kendi-yapay-zekamizi-kontrol-edemiyoruz-1756268"
-  },
-  {
-   "t": 1797670829,
-   "topic": "spor",
-   "title": "Beşiktaş ile Çaykur Rizespor ligde 49. randevuda",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/besiktas-ile-caykur-rizespor-ligde-49-randevuda/4164482"
-  },
-  {
-   "t": 1797669922,
-   "topic": "spor",
-   "title": "Beşiktaş Kulübü divan kurulu toplantısı başladı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/besiktas-kulubu-divan-kurulu-toplantisi-basladi/4164474"
-  },
-  {
-   "t": 1797669900,
-   "topic": "dunya",
-   "title": "İran: Hürmüz Boğazında 2 petrol tankeri mayına çarparak patladı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-hurmuz-bogazinda-2-petrol-tankeri-mayina-carparak-patladi-967155.html"
-  },
-  {
-   "t": 1797669060,
-   "topic": "dunya",
-   "title": "ABD'de hava trafik kontrolünde yapay zeka dönemi gündemde",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/abdde-hava-trafik-kontrolunde-yapay-zeka-donemi-gundemde-967154.html"
-  },
-  {
-   "t": 1797668700,
-   "topic": "dunya",
-   "title": "Yapay zeka gençlerin iş fırsatlarını daraltıyor: Giriş seviyesi alımlar düştü",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/yapay-zeka-genclerin-is-firsatlarini-daraltiyor-giris-seviyesi-alimlar-dustu-967152.html"
-  },
-  {
-   "t": 1797668280,
-   "topic": "dunya",
-   "title": "Satürn'ün uydusu Titan'da yaşamın temel yapı taşı ilk kez keşfedildi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/saturnun-uydusu-titanda-yasamin-temel-yapi-tasi-ilk-kez-kesfedildi-967151.html"
-  },
-  {
-   "t": 1797667860,
-   "topic": "dunya",
-   "title": "Bilim insanları zaman algısını yöneten beyin kimyasalını bulmuş olabilir",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/bilim-insanlari-zaman-algisini-yoneten-beyin-kimyasalini-bulmus-olabilir-967148.html"
-  },
-  {
-   "t": 1797665995,
-   "topic": "spor",
-   "title": "Beşiktaş, Süper Lig'de yarın Çaykur Rizespor'u ağırlayacak",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/besiktas-super-ligde-yarin-caykur-rizesporu-agirlayacak/4164411"
-  },
-  {
-   "t": 1797665880,
-   "topic": "dunya",
-   "title": "Anthropic, Claude'un yapay zeka araştırmalarına yönelik güvenlik sınırlarını genişletti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/anthropic-claudeun-yapay-zeka-arastirmalarina-yonelik-guvenlik-sinirlarini-genisletti-967143.html"
-  },
-  {
-   "t": 1797662840,
-   "topic": "dunya",
-   "title": "Almanya'da Sol Parti cumhurbaşkanlığına aday gösterdi. Avukat Seda Başay-Yıldız kimdir?",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/almanyada-sol-parti-cumhurbaskanligina-aday-gosterdi-avukat-seda-basay-yildiz-kimdir-1756231"
-  },
-  {
-   "t": 1797662760,
-   "topic": "dunya",
-   "title": "Soykırımcı İsrail'in Gazze'ye saldırısında anne, baba ve kızları hayatını kaybetti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/soykirimci-israilin-gazzeye-saldirisinda-anne-baba-ve-kizlari-hayatini-kaybetti-967140.html"
-  },
-  {
-   "t": 1797661874,
-   "topic": "spor",
-   "title": "NBA'de Rockets, Alperen Şengün'ün 25 sayıyla oynadığı maçta Grizzlies'ı yendi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/nbade-rockets-alperen-sengunun-25-sayiyla-oynadigi-macta-grizzliesi-yendi/4164371"
-  },
-  {
-   "t": 1797661620,
-   "topic": "dunya",
-   "title": "İngiltere'de haftada 100'den fazla siber saldırı düzenleniyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/ingilterede-haftada-100den-fazla-siber-saldiri-duzenleniyor-967139.html"
-  },
-  {
-   "t": 1797661200,
-   "topic": "dunya",
-   "title": "Googleın yapay zeka araştırmacısı 'Yapay Zeka Çernobili' uyarısıyla istifa etti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/googlein-yapay-zeka-arastirmacisi-yapay-zeka-cernobili-uyarisiyla-istifa-etti-967138.html"
   }
  ]
 }

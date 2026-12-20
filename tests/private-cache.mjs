@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8')
-let requests=0, reads=0, locked=false, offline=false, full=false
+let scans=0, requests=0, reads=0, locked=false, offline=false, full=false
 const saved=new Map()
 const cache={
-  async keys(){return [...saved.keys()]},
+  async keys(){scans++;return [...saved.keys()]},
   async delete(k){return saved.delete(k)},
   async match(k){return saved.get(k)?.clone()},
   async put(k,r){if(full)throw Error('quota'); saved.set(k,r)}
@@ -32,10 +32,17 @@ offline=false;full=true;assert.equal(await (await get()).text(),'demo')
 assert.equal(saved.size,0)
 full=false
 for(const [limit,size] of [[192,100],[48,140000]]){
-  saved.clear()
+  scans=0; saved.clear()
   await Promise.all(Array.from({length:limit+1},(_,i)=>ctx.storePhoto(cache,'photo'+i,new ArrayBuffer(size))))
   assert(saved.size<=limit && saved.has('photo'+limit))
   assert(!saved.has('photo0'))
+  assert.equal(scans,2)
+  full=true
+  await ctx.storePhoto(cache,'failed',new ArrayBuffer(size))
+  full=false
+  await ctx.storePhoto(cache,'retry',new ArrayBuffer(size))
+  assert.equal(scans,3)
+  assert(saved.has('retry') && !saved.has('failed'))
 }
 await ctx.storePhoto(cache,'oversize',new ArrayBuffer(524289))
 assert(!saved.has('oversize'))

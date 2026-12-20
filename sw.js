@@ -1,6 +1,6 @@
 /* Quantico service worker: uygulama kabuğunu önbelleğe alır (çevrimdışı açılış),
    günlük veriyi önce ağdan dener, dış API'lere dokunmaz. */
-const VERSION = "pa-v865";
+const VERSION = "pa-v866";
 const SHELL = ["./", "index.html", "version.json", "manifest.webmanifest", "assets/screen.js", "assets/boot.js", "assets/tasarruf.js", "assets/core.js", "assets/translate.js", "assets/i18n.js", "assets/mode.js", "assets/ui.js", "assets/titlecase.js", "assets/coinicon.js", "assets/pfcharts.js", "assets/logic.js", "assets/views1.js", "assets/views2.js", "assets/live.js", "assets/flows.js", "assets/strategy.js", "assets/optlive.js", "assets/search.js", "assets/efe.js", "assets/ratios.js", "assets/compare.js", "assets/sectors.js", "assets/altin.js", "assets/cexflow.js", "assets/gncq.js", "icons/brand/borsa.svg", "assets/livedata.js", "assets/watch.js", "icons/brand/metric.svg", "icons/brand/risex.svg", "icons/brand/wc.svg", "assets/wc.js", "assets/risex.js", "assets/chains.js", "assets/pro.js", "assets/realized.js", "assets/liqmap.js", "assets/aggtape.js", "assets/transfers.js", "assets/metric.js", "assets/livechart.js", "assets/optdeep.js", "assets/deeponchain.js", "assets/deepwhales.js", "assets/deepderivs.js", "assets/livederivs.js", "assets/livemkt.js", "assets/hype.js", "assets/var.js", "assets/rialto.js", "assets/radar.js", "assets/perpecon.js", "assets/lighter.js", "assets/spx.js", "assets/newsfeed.js", "assets/localagent.js", "assets/spx2.js", "assets/spx3.js", "assets/spx4.js", "assets/social.js", "assets/agents.js", "assets/vendor/anthropic-sdk-1.6.0.mjs", "assets/hltrade.js", "assets/hlaccount.js", "assets/hlhist.js", "assets/terminal.js", "assets/autobot.js", "assets/claudebot.js", "assets/quick.js", "assets/levels.js", "assets/asset.js", "assets/sondakika.js", "assets/bistlive.js", "assets/ozel.js", "assets/app.js", "assets/backup.js", "assets/hafiza.js", "assets/privload.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png", "icons/cyb.png", "icons/cyb-tq.png", "icons/cyb-bz.png", "icons/cyb-mor.png", "icons/cyb-md.png", "icons/cyb-zm.png", "icons/cyb-apple.png", "manifest-cyb.webmanifest", "icons/q-turkuaz.svg", "icons/q-turkuaz-sade.svg", "icons/q-indigo.svg", "icons/q-indigo-sade.svg", "icons/q-eski.png", "manifest-q-indigo.webmanifest", "manifest-q-indigo-sade.webmanifest", "manifest-q-turkuaz.webmanifest", "manifest-q-turkuaz-sade.webmanifest", "manifest-q-eski.webmanifest"];
 /* v444: Cyra/Vega dosyaları açık depoda yalnızca şifreli (assets/priv/*.bin). İçerik anahtarı yalnızca özel anahtarın bulunduğu
    cihazda IndexedDB'de (privload.js koyar, dışa çıkarılamaz). Anahtar yoksa 404 (yeni kurulum bu dosyaları hiç istemez). */
@@ -31,24 +31,34 @@ const pendingPrivate = new Map();
 // Keep replaceable ciphertext separate from offline scripts and user data.
 // At most 192 x 128 KiB small photos and 48 x 512 KiB large photos.
 const photoQueues = new Map();
+// Each size bucket has one writer. A reset or overwrite only frees extra slots.
+// Recount on first use, at the boundary and after failed storage operations.
+const freePhotoSlots = new Map();
 function storePhoto(cache, url, raw) {
   const limit = raw.byteLength <= 131072 ? 192 : 48;
   if (raw.byteLength > 524288) return;
   const previous = photoQueues.get(limit) || Promise.resolve();
   const next = previous.then(async () => {
-    const keys = await cache.keys();
-    if (keys.length >= limit) {
-      await Promise.all(keys.slice(0, keys.length - limit + 12).map(k => cache.delete(k)));
+    let free = freePhotoSlots.get(limit) || 0;
+    if (!free) {
+      const keys = await cache.keys();
+      free = limit - keys.length;
+      if (free <= 0) {
+        await Promise.all(keys.slice(0, 12 - free).map(k => cache.delete(k)));
+        free = 12;
+      }
     }
     await cache.put(url, new Response(raw));
-  }).catch(() => {});
+    freePhotoSlots.set(limit, free - 1);
+  }).catch(() => freePhotoSlots.delete(limit));
   photoQueues.set(limit, next);
   return next;
 }
 async function photoBytes(bu) {
-  const small = await caches.open(VERSION+"-thumb").catch(()=>null);
-  const large = await caches.open(VERSION+"-photo").catch(()=>null);
-  const hit = await small?.match(bu) || await large?.match(bu);
+  const [small, large] = await Promise.all(["-thumb", "-photo"].map(
+    suffix => caches.open(VERSION + suffix).catch(() => null)
+  ));
+  const hit = await small?.match(bu).catch(()=>null) || await large?.match(bu).catch(()=>null);
   if (hit) return hit.arrayBuffer();
   const response = await fetch(bu, {cache:"no-store"});
   if (!response.ok) throw Error("photo unavailable");

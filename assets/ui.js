@@ -290,12 +290,12 @@ function heads() {
 function lum() { const c = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || [0, 0, 0];
   const L = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; document.documentElement.classList.toggle("lt-bg", L > 0.55); }
 function init() {
-  decorate(); heads(); lum();
+  decorate(); heads(); requestAnimationFrame(() => setTimeout(lum, 0));   /* v864 (hız): stil ölçümü açılıştaki uzun görevden ayrıldı */
   if(!PA.isOwner?.()) PA.privReady?.then(()=>{decorate(); sync();});
   new MutationObserver(() => setTimeout(lum, 50)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent"] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => setTimeout(lum, 50)); header(); build(); desktopSearch(); sync();
   setInterval(() => { if (bar && !bar.isConnected) document.body.appendChild(bar); if (sheet && !sheet.isConnected) document.body.appendChild(sheet); }, 2000);
-  const nav = $("#tabs"); if (nav) new MutationObserver(() => { decorate(); sync(); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
+  const nav = $("#tabs"); if (nav) { let q864 = 0; new MutationObserver(() => { if (q864) return; q864 = requestAnimationFrame(() => { q864 = 0; decorate(); sync(); }); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true }); }   /* v864: art arda değişiklikler karede bir kez */
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797776989.4089096,
-    46451.0
+    1797794527.9187226,
+    46867.4
    ]
   ],
   "ETH": [
    [
-    1797776989.4089096,
-    1538.0
+    1797794527.9187226,
+    1552.2
    ]
   ],
   "SOL": [
    [
-    1797776989.4089096,
-    60.376
+    1797794527.9187226,
+    60.373
    ]
   ],
   "HYPE": [
    [
-    1797776989.4089096,
-    66.049
+    1797794527.9187226,
+    66.954
    ]
   ]
  },
@@ -113,7 +113,9 @@
   },
   "LynAldenContact": {
    "ok": 1797776989.4089096,
-   "n": 101
+   "n": 101,
+   "err": "HTTPError",
+   "errAt": 1797794527.9187226
   },
   "BobLoukas": {
    "ok": 1797776989.4089096,
@@ -125,26 +127,26 @@
   },
   "Efloud": {
    "ok": 1797753780.510734,
-   "n": 100
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1797794527.9187226
   },
   "benjamincowen": {
    "ok": 1797753780.510734,
-   "n": 100
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1797794527.9187226
   },
   "metricxyz": {
    "ok": 1797776989.4089096,
-   "n": 20
+   "n": 20,
+   "err": "HTTPError",
+   "errAt": 1797794527.9187226
   }
  },
- "lastRun": "2026-12-20T14:32:04+00:00",
+ "lastRun": "2026-12-20T19:24:19+00:00",
  "lastSent": [
-  "2 saatlik haber raporu: 38 haber, ton karışık",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım"
+  "2 saatlik haber raporu: 29 haber, ton karışık"
  ],
- "xrr": 4
+ "xrr": 2
 }

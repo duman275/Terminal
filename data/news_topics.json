@@ -1,12 +1,33 @@
 {
- "asOf": 1797716390,
+ "asOf": 1797724850,
  "items": [
+  {
+   "t": 1797718800,
+   "topic": "dunya",
+   "title": "İsrail Başbakanı Eisenkot, BAE Devlet Başkanı bin Zayid ile ikili ilişkileri görüştü",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/israil-basbakani-eisenkot-bae-devlet-baskani-bin-zayid-ile-ikili-iliskileri-gorustu-967205.html"
+  },
+  {
+   "t": 1797716880,
+   "topic": "dunya",
+   "title": "Eli kanlı Netanyahu'nun siyasi enkazında protesto nöbeti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/eli-kanli-netanyahunun-siyasi-enkazinda-protesto-nobeti-967204.html"
+  },
   {
    "t": 1797715683,
    "topic": "dunya",
    "title": "Netanyahu'nun çağrısıyla sokaklar yine karıştı",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/dunya/netanyahunun-cagrisiyla-sokaklar-yine-karisti-1756343"
+  },
+  {
+   "t": 1797715620,
+   "topic": "dunya",
+   "title": "İşgalci İsrailliler bir aileyi 77 gündür evine hapsetti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/isgalci-israilliler-bir-aileyi-77-gundur-evine-hapsetti-967202.html"
   },
   {
    "t": 1797715320,
@@ -385,27 +406,6 @@
    "title": "Plastik silahlı CEO suikastında ilk karar açıklandı",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/dunya/plastik-silahli-ceo-suikastinda-ilk-karar-aciklandi-1756203"
-  },
-  {
-   "t": 1797636682,
-   "topic": "spor",
-   "title": "İstanbul Başakşehir, Süper Lig'de bugün Erzurumspor FK ile karşılaşacak",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/istanbul-basaksehir-super-ligde-bugun-erzurumspor-fk-ile-karsilasacak/4164323"
-  },
-  {
-   "t": 1797633896,
-   "topic": "dunya",
-   "title": "İntihar mı, cinayet mi? Iraklı Türkmen siyasetçinin oğlu arabasında ölü bulundu",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/intihar-mi-cinayet-mi-irakli-turkmen-siyasetcinin-oglu-arabasinda-olu-bulundu-1756201"
-  },
-  {
-   "t": 1797630360,
-   "topic": "dunya",
-   "title": "New York'ta sokak çöktü, binalar boşaltıldı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/new-yorkta-sokak-coktu-binalar-bosaltildi-967129.html"
   }
  ]
 }

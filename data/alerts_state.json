@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797830808.6024768,
-    45557.0
+    1797865306.1741495,
+    45151.0
    ]
   ],
   "ETH": [
    [
-    1797830808.6024768,
-    1506.7
+    1797865306.1741495,
+    1481.2
    ]
   ],
   "SOL": [
    [
-    1797830808.6024768,
-    59.015
+    1797865306.1741495,
+    57.769
    ]
   ],
   "HYPE": [
    [
-    1797830808.6024768,
-    66.727
+    1797865306.1741495,
+    66.817
    ]
   ]
  },
@@ -104,7 +104,18 @@
   "news:https://news.google.com/rss/articles/CBMi5gFBVV95cUxQaC1JQm1jVEo5UkZEVkMwX2kxSEZLTnFEdlBJNW9KQU5xZTdYdlQ2dUE1SlNqNHdmbGtZTUx5TzVMOWZZRkRBdUh1QUJuWmwzbEhWX1J6SEFvZFhhQTRZQUdmS0M3SkkzNlZuUE03SnloOWNXN2I": 1797809426.7800553,
   "news:https://beincrypto.com/tac-bridge-exploit-token-record-low/": 1797830808.6024768,
   "news:https://cointelegraph.com/news/microsoft-ceo-warns-ai-risks-tipping-the-scales-in-favor-of-hackers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797830808.6024768,
-  "news:https://news.google.com/rss/articles/CBMipwFBVV95cUxPTkpQTXljR3Y2anlDaUp6Y1Q1b0tjbmE1YkhtNl9xTk1JRVFiR29PM2YzQ2c5aXRoNHhJdWdwSWlQMFB2SThIeFNaWTBNMTZSQ1p6UnQ5VUdESFMxWGk1X0ZadEtQNF9qUGpBdXlOcUxmT0RhRUh": 1797830808.6024768
+  "news:https://news.google.com/rss/articles/CBMipwFBVV95cUxPTkpQTXljR3Y2anlDaUp6Y1Q1b0tjbmE1YkhtNl9xTk1JRVFiR29PM2YzQ2c5aXRoNHhJdWdwSWlQMFB2SThIeFNaWTBNMTZSQ1p6UnQ5VUdESFMxWGk1X0ZadEtQNF9qUGpBdXlOcUxmT0RhRUh": 1797830808.6024768,
+  "opt:494696015": 1797865306.1741495,
+  "opt:494696016": 1797865306.1741495,
+  "opt:494699496": 1797865306.1741495,
+  "opt:494699497": 1797865306.1741495,
+  "opt:494714636": 1797865306.1741495,
+  "opt:494714637": 1797865306.1741495,
+  "news:https://tr.beincrypto.com/banglades-banka-yapay-zeka-siber-saldiri-musteri-fonlari/": 1797865306.1741495,
+  "news:https://www.aa.com.tr/tr/dunya/belcikada-kamu-kurumlari-ve-sirketler-pes-pese-siber-saldirilarin-hedefi-oldu/4165781": 1797865306.1741495,
+  "news:https://www.bloomberght.com/microsoft-ceosundan-yapay-zeka-destekli-siber-saldiri-uyarisi-3798357": 1797865306.1741495,
+  "news:https://bitcoinmagazine.com/videos/ariel-deschapell-bitcoin-stands-apart-as-banks-face-ai-hacking-onslaught": 1797865306.1741495,
+  "news:https://cointelegraph.com/markets/bitcoin-slips-46k-900m-weekly-etf-outflows?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797865306.1741495
  },
  "x": {
   "intocryptoverse": {
@@ -127,33 +138,39 @@
    "ok": 1797776989.4089096,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1797809426.7800553
+   "errAt": 1797865306.1741495
   },
   "Efloud": {
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797809426.7800553
+   "errAt": 1797865306.1741495
   },
   "benjamincowen": {
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797830808.6024768
+   "errAt": 1797865306.1741495
   },
   "metricxyz": {
    "ok": 1797776989.4089096,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797830808.6024768
+   "errAt": 1797865306.1741495
   }
  },
- "lastRun": "2026-12-21T05:28:59+00:00",
+ "lastRun": "2026-12-21T15:03:57+00:00",
  "lastSent": [
-  "Haber · ETH, Hack",
-  "Haber · Hack",
-  "Haber · HYPE, Jeopolitik",
-  "2 saatlik haber raporu: 27 haber, ton karışık"
+  "Büyük opsiyon: BTC-25DEC26-45000-P",
+  "Büyük opsiyon: BTC-25DEC26-40000-P",
+  "Efe Bulduk: ANTHROPIC SHORT küçülttü",
+  "Efe Bulduk: ANTHROPIC SHORT kısmen kapattı",
+  "Haber · Hack, Jeopolitik, Siyaset",
+  "Haber · Hack, Jeopolitik, Döviz",
+  "Haber · Hack, Jeopolitik",
+  "Haber · BTC, Hack",
+  "Haber · BTC, ETH, Makro",
+  "2 saatlik haber raporu: 74 haber, ton karışık"
  ],
- "xrr": 3
+ "xrr": 1
 }

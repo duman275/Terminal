@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797809426.7800553,
-    46342.0
+    1797830808.6024768,
+    45557.0
    ]
   ],
   "ETH": [
    [
-    1797809426.7800553,
-    1537.3
+    1797830808.6024768,
+    1506.7
    ]
   ],
   "SOL": [
    [
-    1797809426.7800553,
-    59.3
+    1797830808.6024768,
+    59.015
    ]
   ],
   "HYPE": [
    [
-    1797809426.7800553,
-    66.792
+    1797830808.6024768,
+    66.727
    ]
   ]
  },
@@ -32,11 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://beincrypto.com/blackrock-bitcoin-etf-ibit-death-cross/": 1797213193.3460572,
-  "news:https://cointelegraph.com/news/australian-pm-to-discuss-wave-of-cyberattacks-with-ai-chiefs-at-g-20?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797213193.3460572,
-  "news:https://tr.beincrypto.com/abd-kaldiracli-cip-etfleri-korede-eridi/": 1797213193.3460572,
-  "news:https://cryptoslate.com/how-a-bitcoin-etf-can-record-an-inflow-without-a-new-market-purchase/": 1797213193.3460572,
-  "news:https://news.google.com/rss/articles/CBMioAFBVV95cUxNZmNMRkQ3Q2ZZWWd6Z0dfRkxaZXJobXBVbTZsRi1ocFRua1RmSVJmQU12ZmZFZnhyNmFHZHFwWkRKdmliNzRTUmhDcEhiTG1BSTVJcDhkU0xBOHliNXRDcTJXUWdPNkZGOENJYVFKVFd0cWcxNEU": 1797213193.3460572,
   "news:https://decrypt.co/385046/morning-minute-washington-turns-ai-on-the-hackers": 1797268805.552483,
   "news:https://www.aa.com.tr/tr/ekonomi/kripto-piyasasina-yonelik-saldirilarda-2026da-yaklasik-9-milyar-dolar-kayipla-rekor-kirildi/4158612": 1797268805.552483,
   "news:https://www.bloomberght.com/2027de-kuresel-ekonomiyi-sarsabilecek-8-risk-3797642": 1797268805.552483,
@@ -106,7 +101,10 @@
   "news:https://www.aa.com.tr/tr/dunya/avustralyada-perakende-zincirleri-aldi-ve-kmart-siber-guvenlik-ihlallerinden-etkilendi/4164874": 1797753780.510734,
   "news:https://news.google.com/rss/articles/CBMidkFVX3lxTE05bFliMWk1d0dMbWt0SWhLQXFhQ0pIeFF2ZFMtZjV1dUh5cTBWbTh5UmlOU1pJMVlzQ3ZVRmxGMzNuTWtHdnNwQlBuS3d2SkxnN1d0QW45TW44ZmhKRk1KRVZGNWhxYjRpd0dFeWRvcURwNjRyVVE": 1797753780.510734,
   "news:https://www.theblock.co/news/defi/2026-12-20-attacker-mints-two-septillion-fake-doge-on-doge-gay-bridge-walks-off-with-5-million-456245": 1797809426.7800553,
-  "news:https://news.google.com/rss/articles/CBMi5gFBVV95cUxQaC1JQm1jVEo5UkZEVkMwX2kxSEZLTnFEdlBJNW9KQU5xZTdYdlQ2dUE1SlNqNHdmbGtZTUx5TzVMOWZZRkRBdUh1QUJuWmwzbEhWX1J6SEFvZFhhQTRZQUdmS0M3SkkzNlZuUE03SnloOWNXN2I": 1797809426.7800553
+  "news:https://news.google.com/rss/articles/CBMi5gFBVV95cUxQaC1JQm1jVEo5UkZEVkMwX2kxSEZLTnFEdlBJNW9KQU5xZTdYdlQ2dUE1SlNqNHdmbGtZTUx5TzVMOWZZRkRBdUh1QUJuWmwzbEhWX1J6SEFvZFhhQTRZQUdmS0M3SkkzNlZuUE03SnloOWNXN2I": 1797809426.7800553,
+  "news:https://beincrypto.com/tac-bridge-exploit-token-record-low/": 1797830808.6024768,
+  "news:https://cointelegraph.com/news/microsoft-ceo-warns-ai-risks-tipping-the-scales-in-favor-of-hackers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797830808.6024768,
+  "news:https://news.google.com/rss/articles/CBMipwFBVV95cUxPTkpQTXljR3Y2anlDaUp6Y1Q1b0tjbmE1YkhtNl9xTk1JRVFiR29PM2YzQ2c5aXRoNHhJdWdwSWlQMFB2SThIeFNaWTBNMTZSQ1p6UnQ5VUdESFMxWGk1X0ZadEtQNF9qUGpBdXlOcUxmT0RhRUh": 1797830808.6024768
  },
  "x": {
   "intocryptoverse": {
@@ -117,13 +115,13 @@
    "ok": 1797776989.4089096,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797794527.9187226
+   "errAt": 1797830808.6024768
   },
   "BobLoukas": {
    "ok": 1797776989.4089096,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797809426.7800553
+   "errAt": 1797830808.6024768
   },
   "efebulduk": {
    "ok": 1797776989.4089096,
@@ -141,20 +139,21 @@
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797794527.9187226
+   "errAt": 1797830808.6024768
   },
   "metricxyz": {
    "ok": 1797776989.4089096,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797809426.7800553
+   "errAt": 1797830808.6024768
   }
  },
- "lastRun": "2026-12-20T23:32:44+00:00",
+ "lastRun": "2026-12-21T05:28:59+00:00",
  "lastSent": [
+  "Haber · ETH, Hack",
   "Haber · Hack",
-  "Haber · HYPE, ETF",
-  "2 saatlik haber raporu: 9 haber, ton olumlu"
+  "Haber · HYPE, Jeopolitik",
+  "2 saatlik haber raporu: 27 haber, ton karışık"
  ],
- "xrr": 0
+ "xrr": 3
 }

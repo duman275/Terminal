@@ -1,6 +1,104 @@
 {
- "asOf": 1797869423,
+ "asOf": 1797894934,
  "items": [
+  {
+   "t": 1797884880,
+   "topic": "dunya",
+   "title": "Bangladeş'te çok sayıda banka, siber saldırı endişesiyle dijital hizmetlerini kısıtladı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/bangladeste-cok-sayida-banka-siber-saldiri-endisesiyle-dijital-hizmetlerini-kisitladi-967379.html"
+  },
+  {
+   "t": 1797883860,
+   "topic": "dunya",
+   "title": "İran: Hürmüz Boğazı'nın doğusunda mayına çarpan bir petrol tankeri alev aldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-hurmuz-bogazinin-dogusunda-mayina-carpan-bir-petrol-tankeri-alev-aldi-967378.html"
+  },
+  {
+   "t": 1797883387,
+   "topic": "spor",
+   "title": "Milli satranççı Yağız Kaan Erdoğmuş, Azerbaycan'da yıldırım kategorisinde birinci oldu",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/milli-satrancci-yagiz-kaan-erdogmus-azerbaycanda-yildirim-kategorisinde-birinci-oldu/4166513"
+  },
+  {
+   "t": 1797882263,
+   "topic": "spor",
+   "title": "Trabzonspor'da puan kayıpları sürdü",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/trabzonsporda-puan-kayiplari-surdu/4166501"
+  },
+  {
+   "t": 1797881475,
+   "topic": "spor",
+   "title": "Trendyol Süper Lig'de görünüm",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/trendyol-super-ligde-gorunum/4166497"
+  },
+  {
+   "t": 1797879480,
+   "topic": "dunya",
+   "title": "Katil İsrail'in Gazze'deki saldırılarında bugün ölenlerin sayısı 11'e yükseldi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/katil-israilin-gazzedeki-saldirilarinda-bugun-olenlerin-sayisi-11e-yukseldi-967376.html"
+  },
+  {
+   "t": 1797878858,
+   "topic": "spor",
+   "title": "Beşiktaş Basın Sözcüsü Mete Düren'den Hapoel Beer-Sheva maçına ilişkin açıklama",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/besiktas-basin-sozcusu-mete-durenden-hapoel-beer-sheva-macina-iliskin-aciklama/4166464"
+  },
+  {
+   "t": 1797878580,
+   "topic": "dunya",
+   "title": "Grönland Başbakanı Nielsen kaçırılma ihtimaline karşı önlemler alındığını söyledi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/gronland-basbakani-nielsen-kacirilma-ihtimaline-karsi-onlemler-alindigini-soyledi-967373.html"
+  },
+  {
+   "t": 1797875660,
+   "topic": "spor",
+   "title": "Kocaelispor deplasmanda Trabzonspor'u yendi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/kocaelispor-deplasmanda-trabzonsporu-yendi/4166433"
+  },
+  {
+   "t": 1797873840,
+   "topic": "dunya",
+   "title": "İsrail hapishanelerinde 68 yaşındaki Filistinli esir Rızık erRucub'a işkence edildi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/israil-hapishanelerinde-68-yasindaki-filistinli-esir-rizik-er-rucuba-iskence-edildi-967369.html"
+  },
+  {
+   "t": 1797873664,
+   "topic": "spor",
+   "title": "Türkiye Güreş Şampiyonası, Ankara'da başladı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/turkiye-gures-sampiyonasi-ankarada-basladi/4166411"
+  },
+  {
+   "t": 1797873103,
+   "topic": "spor",
+   "title": "TFF Yönetim Kurulu yarın olağanüstü gündem maddesiyle toplanacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/tff-yonetim-kurulu-yarin-olaganustu-gundem-maddesiyle-toplanacak/4166401"
+  },
+  {
+   "t": 1797872010,
+   "topic": "spor",
+   "title": "FIBA'nın 2027 Hall of Fame listesi belli oldu",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/fibanin-2027-hall-of-fame-listesi-belli-oldu/4166382"
+  },
+  {
+   "t": 1797866940,
+   "topic": "dunya",
+   "title": "Sudan'ın doğusundaki altın madeninde meydana gelen göçükte 35 kişi öldü",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/sudanin-dogusundaki-altin-madeninde-meydana-gelen-gocukte-35-kisi-oldu-967364.html"
+  },
   {
    "t": 1797866501,
    "topic": "dunya",
@@ -308,97 +406,6 @@
    "title": "Limanda 255 elektrikli otomobil yandı",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/dunya/limanda-255-elektrikli-otomobil-yandi-1756484"
-  },
-  {
-   "t": 1797807065,
-   "topic": "dunya",
-   "title": "AB'de ''Made in EU'' düğümü. Yeni toplantı kararı alındı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abde-made-in-eu-dugumu-yeni-toplanti-karari-alindi-1756470"
-  },
-  {
-   "t": 1797805020,
-   "topic": "dunya",
-   "title": "Hürmüz Boğazı'nda mayına çarpan bir gemi alev aldı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/hurmuz-bogazinda-mayina-carpan-bir-gemi-alev-aldi-967262.html"
-  },
-  {
-   "t": 1797799703,
-   "topic": "dunya",
-   "title": "ABD Senatosu, çiplerle ilgili yasa tasarılarını kabul etti",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abd-senatosu-ciplerle-ilgili-yasa-tasarilarini-kabul-etti-1756478"
-  },
-  {
-   "t": 1797796293,
-   "topic": "spor",
-   "title": "LaLiga'da Getafe, uzatmalarda Enes Ünal'ın penaltı golüyle kazandı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/laligada-getafe-uzatmalarda-enes-unalin-penalti-goluyle-kazandi/4165403"
-  },
-  {
-   "t": 1797792840,
-   "topic": "spor",
-   "title": "Premier Lig'de Arsenal'e 3-2 yenilen Manchester United son sıraya düştü",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/premier-ligde-arsenale-3-2-yenilen-manchester-united-son-siraya-dustu/4165381"
-  },
-  {
-   "t": 1797791821,
-   "topic": "dunya",
-   "title": "Irak açıklarında petrol tankerine İHA saldırısı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/irak-aciklarinda-petrol-tankerine-iha-saldirisi-1756471"
-  },
-  {
-   "t": 1797790152,
-   "topic": "spor",
-   "title": "Beşiktaş zirve yolunda fırsatı kaçırmadı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/besiktas-zirve-yolunda-firsati-kacirmadi-/4165360"
-  },
-  {
-   "t": 1797787560,
-   "topic": "dunya",
-   "title": "Hürmüz Boğazı'nda 2 petrol tankerinde patlama meydana geldi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/hurmuz-bogazinda-2-petrol-tankerinde-patlama-meydana-geldi-967254.html"
-  },
-  {
-   "t": 1797787501,
-   "topic": "dunya",
-   "title": "Kripto milyarderi kendi şehrini kuruyor. Ada halkı ise tepkili",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/kripto-milyarderi-kendi-sehrini-kuruyor-vergi-odemeyecek-kendi-yasalari-olacak-1756460"
-  },
-  {
-   "t": 1797787213,
-   "topic": "dunya",
-   "title": "Ukrayna ordusu: Kırım Köprüsü'nün demiryolu kısmını vurduk, kullanılamaz hale geldi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/ukrayna-ordusu-kirim-koprusunun-demiryolu-kismini-vurduk-kullanilamaz-hale-geldi-1756464"
-  },
-  {
-   "t": 1797786031,
-   "topic": "spor",
-   "title": "Beşiktaş, sahasından 3 puanla ayrıldı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/besiktas-sahasindan-3-puanla-ayrildi/4165326"
-  },
-  {
-   "t": 1797784124,
-   "topic": "dunya",
-   "title": "İsviçre'de siber saldırı: Binlerce kamu çalışanının verileri çalındı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/isvicrede-siber-saldiri-binlerce-kamu-calisaninin-verileri-calindi-1756462"
-  },
-  {
-   "t": 1797783783,
-   "topic": "spor",
-   "title": "Şampiyonlar Ligi'nin ilk kadın hakemi Stephanie Frappart, koşu yarışında şampiyon oldu",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/sampiyonlar-liginin-ilk-kadin-hakemi-stephanie-frappart-kosu-yarisinda-sampiyon-oldu/4165295"
   }
  ]
 }

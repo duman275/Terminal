@@ -1,6 +1,27 @@
 {
- "asOf": 1797797841,
+ "asOf": 1797810598,
  "items": [
+  {
+   "t": 1797807065,
+   "topic": "dunya",
+   "title": "AB'de ''Made in EU'' düğümü. Yeni toplantı kararı alındı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abde-made-in-eu-dugumu-yeni-toplanti-karari-alindi-1756470"
+  },
+  {
+   "t": 1797805020,
+   "topic": "dunya",
+   "title": "Hürmüz Boğazı'nda mayına çarpan bir gemi alev aldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/hurmuz-bogazinda-mayina-carpan-bir-gemi-alev-aldi-967262.html"
+  },
+  {
+   "t": 1797799703,
+   "topic": "dunya",
+   "title": "ABD Senatosu, çiplerle ilgili yasa tasarılarını kabul etti",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abd-senatosu-ciplerle-ilgili-yasa-tasarilarini-kabul-etti-1756478"
+  },
   {
    "t": 1797796293,
    "topic": "spor",
@@ -280,48 +301,6 @@
    "title": "Küba'dan Trump'a rest: İşgalci için cehenneme dönüşür",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/dunya/kubadan-trumpa-rest-isgalci-icin-cehenneme-donusur-1756350"
-  },
-  {
-   "t": 1797718800,
-   "topic": "dunya",
-   "title": "İsrail Başbakanı Eisenkot, BAE Devlet Başkanı bin Zayid ile ikili ilişkileri görüştü",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/israil-basbakani-eisenkot-bae-devlet-baskani-bin-zayid-ile-ikili-iliskileri-gorustu-967205.html"
-  },
-  {
-   "t": 1797716880,
-   "topic": "dunya",
-   "title": "Eli kanlı Netanyahu'nun siyasi enkazında protesto nöbeti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/eli-kanli-netanyahunun-siyasi-enkazinda-protesto-nobeti-967204.html"
-  },
-  {
-   "t": 1797715620,
-   "topic": "dunya",
-   "title": "İşgalci İsrailliler bir aileyi 77 gündür evine hapsetti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/isgalci-israilliler-bir-aileyi-77-gundur-evine-hapsetti-967202.html"
-  },
-  {
-   "t": 1797715320,
-   "topic": "dunya",
-   "title": "Anthropic'ten yapay zeka geliştirilmesine güvenlik freni",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/anthropicten-yapay-zeka-gelistirilmesine-guvenlik-freni-967201.html"
-  },
-  {
-   "t": 1797714300,
-   "topic": "dunya",
-   "title": "Kaçak sigara balonları yolcu uçağına çarptı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/kacak-sigara-balonlari-yolcu-ucagina-carpti-967199.html"
-  },
-  {
-   "t": 1797713808,
-   "topic": "dunya",
-   "title": "ABD basınından Sırbistan iddiası. \"ABD istihbaratı patlamalardan Rus istihbaratını sorumlu tutuyor\"",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abd-basinindan-sirbistan-iddiasi-abd-istihbarati-patlamalardan-rus-istihbaratini-sorumlu-tutuyor-1756341"
   }
  ]
 }

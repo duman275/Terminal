@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797865306.1741495,
-    45151.0
+    1797892689.5927088,
+    45046.0
    ]
   ],
   "ETH": [
    [
-    1797865306.1741495,
-    1481.2
+    1797892689.5927088,
+    1486.5
    ]
   ],
   "SOL": [
    [
-    1797865306.1741495,
-    57.769
+    1797892689.5927088,
+    57.93
    ]
   ],
   "HYPE": [
    [
-    1797865306.1741495,
-    66.817
+    1797892689.5927088,
+    65.366
    ]
   ]
  },
@@ -32,11 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://decrypt.co/385046/morning-minute-washington-turns-ai-on-the-hackers": 1797268805.552483,
-  "news:https://www.aa.com.tr/tr/ekonomi/kripto-piyasasina-yonelik-saldirilarda-2026da-yaklasik-9-milyar-dolar-kayipla-rekor-kirildi/4158612": 1797268805.552483,
-  "news:https://www.bloomberght.com/2027de-kuresel-ekonomiyi-sarsabilecek-8-risk-3797642": 1797268805.552483,
-  "news:https://www.aa.com.tr/tr/ekonomi/ingilterede-iki-sirkete-daha-siber-saldiri-yapildi/4158403": 1797268805.552483,
-  "news:https://www.aa.com.tr/tr/ekonomi/abden-siber-saldirilar-nedeniyle-iranli-3-kisi-ve-bir-kurulusa-yaptirim/4158317": 1797268805.552483,
   "opt:489478841": 1797343072.0970848,
   "opt:489478843": 1797343072.0970848,
   "news:https://news.google.com/rss/articles/CBMihgJBVV95cUxQS1FxRTNwTk1ueW5zYlAtT3U1RTFpTUZjVXY2WUZhZWFERGV5TllqMDhfZnZ5c0ZUUWlJNHZSdVBjbW5seGNpV3F1RVlickd1U2ZHRnlScDdFUERVLXNaZm9xX19IOUJjSlo5bFBKUGVQTTNJakQ": 1797343072.0970848,
@@ -115,7 +110,11 @@
   "news:https://www.aa.com.tr/tr/dunya/belcikada-kamu-kurumlari-ve-sirketler-pes-pese-siber-saldirilarin-hedefi-oldu/4165781": 1797865306.1741495,
   "news:https://www.bloomberght.com/microsoft-ceosundan-yapay-zeka-destekli-siber-saldiri-uyarisi-3798357": 1797865306.1741495,
   "news:https://bitcoinmagazine.com/videos/ariel-deschapell-bitcoin-stands-apart-as-banks-face-ai-hacking-onslaught": 1797865306.1741495,
-  "news:https://cointelegraph.com/markets/bitcoin-slips-46k-900m-weekly-etf-outflows?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797865306.1741495
+  "news:https://cointelegraph.com/markets/bitcoin-slips-46k-900m-weekly-etf-outflows?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797865306.1741495,
+  "news:https://tr.beincrypto.com/arbitrum-kripto-para-kurallarini-bozdu-binance-saldirisi-kayiplari-giderildi/": 1797892689.5927088,
+  "news:https://www.aa.com.tr/tr/dunya/bangladeste-cok-sayida-banka-siber-saldiri-endisesiyle-dijital-hizmetlerini-kisitladi/4166504": 1797892689.5927088,
+  "news:https://beincrypto.com/arbitrum-breaks-crypto-rule-binance-hack-recovery/": 1797892689.5927088,
+  "news:https://cointelegraph.com/news/tac-bridge-suffers-3rd-security-breach-2026-token-plunges?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797892689.5927088
  },
  "x": {
   "intocryptoverse": {
@@ -126,19 +125,19 @@
    "ok": 1797776989.4089096,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797830808.6024768
+   "errAt": 1797892689.5927088
   },
   "BobLoukas": {
    "ok": 1797776989.4089096,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797830808.6024768
+   "errAt": 1797892689.5927088
   },
   "efebulduk": {
    "ok": 1797776989.4089096,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1797865306.1741495
+   "errAt": 1797892689.5927088
   },
   "Efloud": {
    "ok": 1797753780.510734,
@@ -156,21 +155,18 @@
    "ok": 1797776989.4089096,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797865306.1741495
+   "errAt": 1797892689.5927088
   }
  },
- "lastRun": "2026-12-21T15:03:57+00:00",
+ "lastRun": "2026-12-21T22:40:11+00:00",
  "lastSent": [
-  "Büyük opsiyon: BTC-25DEC26-45000-P",
-  "Büyük opsiyon: BTC-25DEC26-40000-P",
-  "Efe Bulduk: ANTHROPIC SHORT küçülttü",
-  "Efe Bulduk: ANTHROPIC SHORT kısmen kapattı",
-  "Haber · Hack, Jeopolitik, Siyaset",
+  "Efe Bulduk: ANTHROPIC SHORT büyüttü",
+  "Efe Bulduk: ANTHROPIC SHORT kapattı",
   "Haber · Hack, Jeopolitik, Döviz",
   "Haber · Hack, Jeopolitik",
-  "Haber · BTC, Hack",
-  "Haber · BTC, ETH, Makro",
-  "2 saatlik haber raporu: 74 haber, ton karışık"
+  "Haber · ETH, Hack",
+  "Haber · Hack",
+  "2 saatlik haber raporu: 43 haber, ton karışık"
  ],
- "xrr": 1
+ "xrr": 4
 }

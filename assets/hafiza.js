@@ -158,7 +158,7 @@ async function run(why, full) {
   } catch (e) { H.err = e.message || String(e); return { r: "hata", e: H.err }; }
   finally { H.busy = false; draw(); }
 }
-PA.hafiza = { run, state };
+PA.hafiza = { run, state, restore: () => restoreFrom() };
 
 /* ---- kurulum / geri yükleme ---- */
 const askPw = (m, min) => { const p = prompt(m); if (p == null) return null; if (min && p.length < 8) { alert("Parola en az 8 karakter olmalı."); return null; } return p; };
@@ -282,5 +282,18 @@ function start() {
   setTimeout(async () => { const st = await state(); if (!st.salt) return; const h = await kv("dir").catch(() => null); if (await perm(h, false) !== "granted" && !sessionStorage.getItem("pa-hf-ask")) {
       sessionStorage.setItem("pa-hf-ask", "1"); PA.toast?.("Hafıza klasörüne yazmak için izin gerekli: Ayarlar → Hafıza"); } draw(); }, 25e3);
 }
+/* v913: tarayıcı verileri silindiyse uygulama boş açılır; geri yükleme yolunu Panel'de göster (bir kez kapatılabilir) */
+async function bosMu() {
+  try { if (localStorage.getItem("pa-hf-bos") || localStorage.getItem("pa-ozel-key") || localStorage.getItem("pa-cyra")) return; } catch { return; }
+  const st = await state(), S = PA.S || {}; if (st.salt || (S.assets || []).length || (S.wallets || []).length || (S.trades || []).length || document.getElementById("hfBos")) return;
+  const host = document.querySelector("#t-panel"); if (!host) return;
+  const d = document.createElement("div"); d.id = "hfBos"; d.className = "card"; d.style.marginBottom = "12px";
+  d.innerHTML = `<b>Daha önce kullandın mı?</b><div class="sub" style="margin-top:4px">Tarayıcı verileri silindiyse kayıtların telefonundaki klasörden ya da yedek dosyasından geri gelir.</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${fsOK() ? `<button class="btn" data-b="k">Klasörden geri yükle</button>` : ""}<button class="btn" data-b="a">Diğer yollar</button><button class="btn" data-b="x">Yeni başlıyorum</button></div>`;
+  d.onclick = e => { const b = e.target.closest("[data-b]")?.dataset.b; if (!b) return; if (b === "k") restoreFrom();
+    else if (b === "a") { document.querySelector('#tabs [data-t="ayar"],#tabs [data-tab="ayar"]')?.click(); setTimeout(() => { const h = $("#hafizaSet"); if (h) { h.open = true; h.scrollIntoView({ block: "start" }); } }, 500); }
+    else { try { localStorage.setItem("pa-hf-bos", "1"); } catch { } d.remove(); } };
+  host.prepend(d);
+}
+setTimeout(() => bosMu().catch(() => { }), 1500);
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

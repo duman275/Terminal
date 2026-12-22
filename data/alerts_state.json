@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797939214.5327466,
-    45491.0
+    1797967094.3199294,
+    45183.0
    ]
   ],
   "ETH": [
    [
-    1797939214.5327466,
-    1475.4
+    1797967094.3199294,
+    1471.2
    ]
   ],
   "SOL": [
    [
-    1797939214.5327466,
-    57.722
+    1797967094.3199294,
+    57.358
    ]
   ],
   "HYPE": [
    [
-    1797939214.5327466,
-    65.951
+    1797967094.3199294,
+    64.52
    ]
   ]
  },
@@ -32,13 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "opt:489478841": 1797343072.0970848,
-  "opt:489478843": 1797343072.0970848,
-  "news:https://news.google.com/rss/articles/CBMihgJBVV95cUxQS1FxRTNwTk1ueW5zYlAtT3U1RTFpTUZjVXY2WUZhZWFERGV5TllqMDhfZnZ5c0ZUUWlJNHZSdVBjbW5seGNpV3F1RVlickd1U2ZHRnlScDdFUERVLXNaZm9xX19IOUJjSlo5bFBKUGVQTTNJakQ": 1797343072.0970848,
-  "news:https://tr.beincrypto.com/kripto-para-saldiri-kayiplari-rekor-2026-guvenlik-uzmanlari/": 1797343072.0970848,
-  "news:https://news.google.com/rss/articles/CBMioAFBVV95cUxOYVVaSWZ3eEhyUkhFeVB0bVlrMTc5WldoZ01wcV9fVVVlaGU1aGkxWjJuU1lkZEVxZGlSLWtsTFdYNFBpY2hkT054WXdGM3VGeGJULWt3a2I2amxFWTNQX0lEby1Jb2Nqb0JvRUJ5Z2hZLUJEODR": 1797343072.0970848,
-  "news:https://news.google.com/rss/articles/CBMilwJBVV95cUxQS3FMX3VSWkRjMlBTX25UcV8yRXhYeVlkTVhFbndpYWo3bWJFQTZ0ZlNSeFFmUzJDZFlOdk5fTHRWYWxwQU1xS1kyS1RwNmY5amh1N1VabTdqMVFqR25ZVXdyQkxRUk1iamhiUUE0a2pXODlldVV": 1797343072.0970848,
-  "news:https://beincrypto.com/crypto-hack-losses-record-2026-security-experts/": 1797343072.0970848,
   "opt:490092738": 1797404602.0901873,
   "opt:490092739": 1797404602.0901873,
   "news:https://www.bloomberght.com/sigorta-devi-metlife-siber-saldirinin-ardindan-veri-ihlalini-dogruladi-3797797": 1797404602.0901873,
@@ -124,7 +117,11 @@
   "opt:495502086": 1797939214.5327466,
   "news:https://tr.beincrypto.com/xerox-hissesi-yukselisi-yapay-zeka-siber-saldiri-endiseleri/": 1797939214.5327466,
   "news:https://news.google.com/rss/articles/CBMiywFBVV95cUxPV1NDMEJabm9MNVRVbVo0OGN4am9VdTVQVUpsMDQ0U05wUU92aEZHMGRsOXMzTWNPZXlibDhKNHVvTXZiSVM0dnhQNTFSVVdMWERzOW5YcjZDd0VGS3hkVnQwelZIQ3RoQ0l2TVgxR1pIMVVZQVY": 1797939214.5327466,
-  "news:https://news.google.com/rss/articles/CBMiekFVX3lxTE96VE5URWY1ZlhrcTlJYVJMXzNlU1FobzdWTUhIMXloclJJRFI3M0dGVXVZREhVeDNKSkFSc1ZsU2toODJYeXRDMjUyamR2Zkp1MGdFaFdTQ0xxcEVhbUdJUzRpX005VU9pY2JsMTlEcDl0cWg0dVZ": 1797939214.5327466
+  "news:https://news.google.com/rss/articles/CBMiekFVX3lxTE96VE5URWY1ZlhrcTlJYVJMXzNlU1FobzdWTUhIMXloclJJRFI3M0dGVXVZREhVeDNKSkFSc1ZsU2toODJYeXRDMjUyamR2Zkp1MGdFaFdTQ0xxcEVhbUdJUzRpX005VU9pY2JsMTlEcDl0cWg0dVZ": 1797939214.5327466,
+  "news:https://www.aa.com.tr/tr/dunya/kanadada-halka-72-saatlik-temel-ihtiyaclar-icin-ellerinde-nakit-para-bulundurmalari-cagrisi/4167348": 1797967094.3199294,
+  "news:https://www.aa.com.tr/tr/dunya/belcikadaki-siber-saldiri-dalgasinda-bu-kez-egitim-teknolojileri-sirketi-signpost-hedef-alindi/4167291": 1797967094.3199294,
+  "news:https://www.bloomberght.com/fransa-da-siber-saldiri-binlerce-gazetecinin-verileri-calindi-3798523": 1797967094.3199294,
+  "news:https://cryptoslate.com/bybit-extends-kucoin-transfer-restrictions-beyond-the-eu/": 1797967094.3199294
  },
  "x": {
   "intocryptoverse": {
@@ -135,13 +132,13 @@
    "ok": 1797776989.4089096,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797912016.3360066
+   "errAt": 1797967094.3199294
   },
   "BobLoukas": {
    "ok": 1797776989.4089096,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797939214.5327466
+   "errAt": 1797967094.3199294
   },
   "efebulduk": {
    "ok": 1797776989.4089096,
@@ -159,23 +156,22 @@
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797912016.3360066
+   "errAt": 1797967094.3199294
   },
   "metricxyz": {
    "ok": 1797776989.4089096,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797939214.5327466
+   "errAt": 1797967094.3199294
   }
  },
- "lastRun": "2026-12-22T11:36:07+00:00",
+ "lastRun": "2026-12-22T19:20:28+00:00",
  "lastSent": [
-  "Büyük opsiyon: BTC-26MAR27-52000-C",
-  "Büyük opsiyon: BTC-26MAR27-64000-C",
+  "Haber · Hack, Jeopolitik, Siyaset",
   "Haber · Hack, Jeopolitik",
-  "Haber · HYPE, ETF",
-  "Haber · HYPE, Jeopolitik",
-  "2 saatlik haber raporu: 40 haber, ton karışık"
+  "Haber · Hack, Jeopolitik",
+  "Haber · HYPE, Jeopolitik, Döviz",
+  "2 saatlik haber raporu: 42 haber, ton karışık"
  ],
- "xrr": 0
+ "xrr": 3
 }

@@ -767,3 +767,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v916:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), günlük hesap ve plan yanıtları; ayrıntı gizli depoda.
 
 **v917 (sohbette takılma):** ölçüm Pixel 7 öykünmesi, CPU 6x: `body:has(...)` ve `.x:has(...)` CSS kuralları her küçük değişiklikte bütün sayfanın stilini yeniden hesaplatıyordu (90 ms → ~3 ms). Koşullar artık JS ile verilen sınıfla. **Kural: canlı güncellenen sayfada `body:has(...)` yazma.** Mesaj önce ekrana çizilir, yanıt bir kare sonra hazırlanır: mesajın görünmesi 0,4–1,0 → 0,04–0,1 sn, toplam takılma yaklaşık yarıya indi.
+
+**v919:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), yazı, hedef, ajanda ve öğrenme yanıtları; ayrıntı gizli depoda.

@@ -1,6 +1,153 @@
 {
- "asOf": 1797941004,
+ "asOf": 1797968272,
  "items": [
+  {
+   "t": 1797967920,
+   "topic": "dunya",
+   "title": "Katil İsrail askerleri, işgal altındaki Batı Şeria'ya düzenlediği baskında bir çocuğu öldürdü",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/katil-israil-askerleri-isgal-altindaki-bati-seriaya-duzenledigi-baskinda-bir-cocugu-oldurdu-967533.html"
+  },
+  {
+   "t": 1797967860,
+   "topic": "dunya",
+   "title": "ABD'de kar fırtınası binlerce uçuşu aksattı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abdde-kar-firtinasi-binlerce-ucusu-aksatti-967532.html"
+  },
+  {
+   "t": 1797967740,
+   "topic": "dunya",
+   "title": "Trump'a göre Netanyahu, Eisenkot hükümetini sabote etmeye çalışıyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/trumpa-gore-netanyahu-eisenkot-hukumetini-sabote-etmeye-calisiyor-967531.html"
+  },
+  {
+   "t": 1797966901,
+   "topic": "spor",
+   "title": "Fenerbahçe Tarfin, deplasmanda Beşiktaş Fuzul'ü 90-71 yendi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-tarfin-deplasmanda-besiktas-fuzulu-90-71-yendi/4167784"
+  },
+  {
+   "t": 1797964603,
+   "topic": "spor",
+   "title": "Diego Maradona'nın ölümüyle ilgili davada karar çıktı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/diego-maradonanin-olumuyle-ilgili-davada-karar-cikti/4167753"
+  },
+  {
+   "t": 1797962340,
+   "topic": "dunya",
+   "title": "Maradona'nın ölümüne ilişkin davada özel doktoru dahil 6 sağlık çalışanına hapis cezası",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/maradonanin-olumune-iliskin-davada-ozel-doktoru-dahil-6-saglik-calisanina-hapis-cezasi-967524.html"
+  },
+  {
+   "t": 1797962220,
+   "topic": "dunya",
+   "title": "ABD'nin kızamığın ortadan kaldırıldığı ülke statüsüne kavuşması 3 ila 7 yıl sürebilir",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abdnin-kizamigin-ortadan-kaldirildigi-ulke-statusune-kavusmasi-3-ila-7-yil-surebilir-967523.html"
+  },
+  {
+   "t": 1797962125,
+   "topic": "spor",
+   "title": "Türkiye Yağlı Güreş Ligi 2026 Sezonu Ödül Töreni gerçekleştirildi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/turkiye-yagli-gures-ligi-2026-sezonu-odul-toreni-gerceklestirildi/4167710"
+  },
+  {
+   "t": 1797960372,
+   "topic": "spor",
+   "title": "Süper Lig'den 6 kulüp PFDK'ye sevk edildi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/super-ligden-6-kulup-pfdkye-sevk-edildi/4167680"
+  },
+  {
+   "t": 1797960054,
+   "topic": "dunya",
+   "title": "Komşuları sabah kurduğu alarmı şikayet etti, hapse girebilir",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/sabah-kurdugu-alarmi-komsulari-sikayet-etti-hapse-girebilir-1756784"
+  },
+  {
+   "t": 1797956040,
+   "topic": "dunya",
+   "title": "ABD Federal Ticaret Komisyonu çocuk güvenliği ve gizlilik ihlali iddiasıyla Roblox'a dava açtı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abd-federal-ticaret-komisyonu-cocuk-guvenligi-ve-gizlilik-ihlali-iddiasiyla-robloxa-dava-acti-967518.html"
+  },
+  {
+   "t": 1797952560,
+   "topic": "dunya",
+   "title": "ABD Savunma Bakanı, Senato'da İran konusunda ifade vermeye çağrıldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abd-savunma-bakani-senatoda-iran-konusunda-ifade-vermeye-cagrildi-967514.html"
+  },
+  {
+   "t": 1797951720,
+   "topic": "dunya",
+   "title": "İsrail, Hollanda merkezli yapay zeka şirketi Nebius ile 778 milyon dolarlık anlaşma imzaladı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/israil-hollanda-merkezli-yapay-zeka-sirketi-nebius-ile-778-milyon-dolarlik-anlasma-imzaladi-967512.html"
+  },
+  {
+   "t": 1797950040,
+   "topic": "kultur",
+   "title": "TRT Dinle 2 milyon indirmeyi aştı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/kultur-sanat/trt-dinle-2-milyon-indirmeyi-asti-967511.html"
+  },
+  {
+   "t": 1797947880,
+   "topic": "dunya",
+   "title": "İtalya'da kayalıklara çarpan göçmen botunda ölenlerin sayısı 20'ye çıktı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/italyada-kayaliklara-carpan-gocmen-botunda-olenlerin-sayisi-20ye-cikti-967506.html"
+  },
+  {
+   "t": 1797947136,
+   "topic": "spor",
+   "title": "Nesibe Aydın Okulları, Fenerbahçe Tarfin mücadelelerine hazır",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/nesibe-aydin-okullari-fenerbahce-tarfin-mucadelelerine-hazir/4167444"
+  },
+  {
+   "t": 1797947040,
+   "topic": "dunya",
+   "title": "Katil İsrail'in Gazze'de bir araca düzenlediği saldırıda 3 kişi hayatını kaybetti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/katil-israilin-gazzede-bir-araca-duzenledigi-saldirida-3-kisi-hayatini-kaybetti-967505.html"
+  },
+  {
+   "t": 1797946321,
+   "topic": "dunya",
+   "title": "Büyük İskender'in okulunda bulundu. \"Kutsal geometri\" kurallarıyla yapılmış",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/buyuk-iskenderin-okulunda-bulundu-kutsal-geometri-kurallariyla-yapilmis-1756776"
+  },
+  {
+   "t": 1797945347,
+   "topic": "spor",
+   "title": "TFF Başkanı Hacıosmanoğlu, görev süresini tamamlayacaklarını duyurdu",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/tff-baskani-haciosmanoglu-gorev-suresini-tamamlayacaklarini-duyurdu/4167400"
+  },
+  {
+   "t": 1797942070,
+   "topic": "dunya",
+   "title": "Dışişleri Bakanlığı, Husilerin saldırılarını en güçlü biçimde kınadı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/disisleri-bakanligi-husilerin-saldirilarini-en-guclu-bicimde-kinadi-1756766"
+  },
+  {
+   "t": 1797941640,
+   "topic": "spor",
+   "title": "TFF'de 19 Haziran'da Genel Kurul yapılacak",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/spor/tffde-19-haziranda-genel-kurul-yapilacak-967487.html"
+  },
   {
    "t": 1797939960,
    "topic": "dunya",
@@ -35,6 +182,13 @@
    "title": "Almanya Başbakanı Merz, AfDnin geri göç planlarını etnik temizlik olarak nitelendirdi",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/almanya-basbakani-merz-afdnin-geri-goc-planlarini-etnik-temizlik-olarak-nitelendirdi-967480.html"
+  },
+  {
+   "t": 1797938506,
+   "topic": "spor",
+   "title": "Trabzonspor Kulübü eski başkanı Özkan Sümer, vefatının 6. yılında mezarı başında anıldı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/trabzonspor-kulubu-eski-baskani-ozkan-sumer-vefatinin-6-yilinda-mezari-basinda-anildi/4167229"
   },
   {
    "t": 1797936900,
@@ -161,6 +315,13 @@
    "title": "Manchester City'nin mali kuralları ihlaliyle ilgili karar ocak ayında açıklanacak",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/manchester-citynin-mali-kurallari-ihlaliyle-ilgili-karar-ocak-ayinda-aciklanacak/4166943"
+  },
+  {
+   "t": 1797927660,
+   "topic": "kultur",
+   "title": "Sultan 2. Selim'in mührü Edirne'de sergileniyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/kultur-sanat/sultan-2-selimin-muhru-edirnede-sergileniyor-967449.html"
   },
   {
    "t": 1797927482,
@@ -336,153 +497,6 @@
    "title": "Trabzonspor'da puan kayıpları sürdü",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/trabzonsporda-puan-kayiplari-surdu/4166501"
-  },
-  {
-   "t": 1797881475,
-   "topic": "spor",
-   "title": "Trendyol Süper Lig'de görünüm",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/trendyol-super-ligde-gorunum/4166497"
-  },
-  {
-   "t": 1797879480,
-   "topic": "dunya",
-   "title": "Katil İsrail'in Gazze'deki saldırılarında bugün ölenlerin sayısı 11'e yükseldi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/katil-israilin-gazzedeki-saldirilarinda-bugun-olenlerin-sayisi-11e-yukseldi-967376.html"
-  },
-  {
-   "t": 1797878858,
-   "topic": "spor",
-   "title": "Beşiktaş Basın Sözcüsü Mete Düren'den Hapoel Beer-Sheva maçına ilişkin açıklama",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/besiktas-basin-sozcusu-mete-durenden-hapoel-beer-sheva-macina-iliskin-aciklama/4166464"
-  },
-  {
-   "t": 1797878580,
-   "topic": "dunya",
-   "title": "Grönland Başbakanı Nielsen kaçırılma ihtimaline karşı önlemler alındığını söyledi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/gronland-basbakani-nielsen-kacirilma-ihtimaline-karsi-onlemler-alindigini-soyledi-967373.html"
-  },
-  {
-   "t": 1797875660,
-   "topic": "spor",
-   "title": "Kocaelispor deplasmanda Trabzonspor'u yendi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/kocaelispor-deplasmanda-trabzonsporu-yendi/4166433"
-  },
-  {
-   "t": 1797873840,
-   "topic": "dunya",
-   "title": "İsrail hapishanelerinde 68 yaşındaki Filistinli esir Rızık erRucub'a işkence edildi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/israil-hapishanelerinde-68-yasindaki-filistinli-esir-rizik-er-rucuba-iskence-edildi-967369.html"
-  },
-  {
-   "t": 1797873664,
-   "topic": "spor",
-   "title": "Türkiye Güreş Şampiyonası, Ankara'da başladı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/turkiye-gures-sampiyonasi-ankarada-basladi/4166411"
-  },
-  {
-   "t": 1797873103,
-   "topic": "spor",
-   "title": "TFF Yönetim Kurulu yarın olağanüstü gündem maddesiyle toplanacak",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/tff-yonetim-kurulu-yarin-olaganustu-gundem-maddesiyle-toplanacak/4166401"
-  },
-  {
-   "t": 1797872010,
-   "topic": "spor",
-   "title": "FIBA'nın 2027 Hall of Fame listesi belli oldu",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/fibanin-2027-hall-of-fame-listesi-belli-oldu/4166382"
-  },
-  {
-   "t": 1797866940,
-   "topic": "dunya",
-   "title": "Sudan'ın doğusundaki altın madeninde meydana gelen göçükte 35 kişi öldü",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/sudanin-dogusundaki-altin-madeninde-meydana-gelen-gocukte-35-kisi-oldu-967364.html"
-  },
-  {
-   "t": 1797866501,
-   "topic": "dunya",
-   "title": "The Economist açıkladı. 2026 yılının en iyi ekonomileri hangileri?",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-the-economist-acikladi-2026-yilinin-en-iyi-ekonomileri-hangileri-1756586"
-  },
-  {
-   "t": 1797865000,
-   "topic": "spor",
-   "title": "Trabzonspor ile Yeniköy Motors arasında sponsorluk anlaşması imzalandı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/trabzonspor-ile-yenikoy-motors-arasinda-sponsorluk-anlasmasi-imzalandi/4166213"
-  },
-  {
-   "t": 1797862899,
-   "topic": "spor",
-   "title": "Team Türkiye Olimpik Sporcular Zirvesi Antalya'da başladı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/team-turkiye-olimpik-sporcular-zirvesi-antalyada-basladi/4166164"
-  },
-  {
-   "t": 1797862723,
-   "topic": "dunya",
-   "title": "İzlanda'da anne ve yavru kutup ayısı, dev operasyonla vurularak öldürüldü",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/izlandada-anne-ve-yavru-kutup-ayisi-dev-operasyonla-vurularak-olduruldu-1756599"
-  },
-  {
-   "t": 1797859320,
-   "topic": "dunya",
-   "title": "Soykırımcı İsrail'in Başbakanı Eisenkot, Gazze Barış Kurulu'nun üyeleriyle görüştü",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/soykirimci-israilin-basbakani-eisenkot-gazze-baris-kurulunun-uyeleriyle-gorustu-967351.html"
-  },
-  {
-   "t": 1797859243,
-   "topic": "dunya",
-   "title": "Skandalların ardından, ABD Senatosu'ndan cinsel ilişki yasağı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/skandallarin-ardindan-abd-senatosundan-cinsel-iliski-yasagi-1756595"
-  },
-  {
-   "t": 1797857460,
-   "topic": "dunya",
-   "title": "İran Devrim Muhafızları: ABD'nin deniz ablukasını yakında kıracağız",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-devrim-muhafizlari-abdnin-deniz-ablukasini-yakinda-kiracagiz-967349.html"
-  },
-  {
-   "t": 1797857100,
-   "topic": "dunya",
-   "title": "OpenAI'ın, kendi aralarında sanal düğün düzenleyen yapay zeka ajanları tartışma yarattı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/openaiin-kendi-aralarinda-sanal-dugun-duzenleyen-yapay-zeka-ajanlari-tartisma-yaratti-967347.html"
-  },
-  {
-   "t": 1797855900,
-   "topic": "spor",
-   "title": "TBF Başkanı Türkoğlu, Dünya Basketbol Günü'nü kutladı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/tbf-baskani-turkoglu-dunya-basketbol-gununu-kutladi/4166004"
-  },
-  {
-   "t": 1797855000,
-   "topic": "dunya",
-   "title": "Gazze'de 12 günlük bir kız bebek soğuktan hayatını kaybetti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/gazzede-12-gunluk-bir-kiz-bebek-soguktan-hayatini-kaybetti-967343.html"
-  },
-  {
-   "t": 1797854940,
-   "topic": "dunya",
-   "title": "Kırgızistan'da salgın tedbiri kapsamında eğitime ara verildi ve mesai saatleri kısaltıldı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/kirgizistanda-salgin-tedbiri-kapsaminda-egitime-ara-verildi-ve-mesai-saatleri-kisaltildi-967341.html"
   }
  ]
 }

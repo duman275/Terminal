@@ -773,3 +773,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v923:** son şifreli albümün küçük kopyaları öteki albümlerin ölçüsüne indirildi (yaklaşık 105 MB daha az); asıllar değişmedi.
 
 **v924:** gizli depoda olup siteye konmamış şifreli görseller eklendi; açık depoya görsel yalnızca yayın sırasında şifreli gider.
+
+**v925:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), bütçe, işlem karnesi, odak ve saklanan yanıtlar; ayrıntı gizli depoda.

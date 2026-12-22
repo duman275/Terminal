@@ -55,7 +55,7 @@ const BRAND = {
   lighter: [CG + "71121/small/lighter.png"],
   metric: ["icons/brand/metric.svg"],
   wc: ["icons/brand/wc.svg"],
-  get cyra() { let k = "r2"; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.avIcon || "r2"); } catch { }   /* v438: sekme simgesi ayrı seçilir; v446: varsayılan Cyra 2 */
+  get cyra() { let k = "r1"; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.avIcon || "r1"); } catch { }   /* v438: sekme simgesi ayrı seçilir; v446: varsayılan Cyra 1 */
     return [/^x\d+-\d+$/.test(k) ? `__cyx/${k}.jpg` : /^r\d+$/.test(k) ? `icons/brand/cyra/${k}m.jpg` : `icons/brand/cyra-${["3", "4", "5"].includes(k) ? k : 3}.jpg`]; },
   vega: ["icons/brand/vega-s.jpg"],
   get asli() { let k = ""; try { const c = JSON.parse(localStorage.getItem("pa-cyra") || "{}"); k = String(c.asli?.slot?.simge || ""); } catch { }   /* Aslı: orijinal fotoğrafları gelene kadar kendi renginde rozet */

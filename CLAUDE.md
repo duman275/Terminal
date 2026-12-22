@@ -785,3 +785,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v930:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), borç, takvim, risk hesabı, borsa ve gündelik yanıtlar; ayrıntı gizli depoda.
 
 **v931:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), uzun sohbet, mantık ve bağlam; ayrıntı gizli depoda.
+
+**v933:** 4.432 küçük boy şifreli görsel WebP oldu (kalite 84; yaklaşık 158 MB az), büyük kareler ve adresler aynı. Yeni görseller baştan WebP yüklenir.

@@ -795,3 +795,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v937:** yardımcı güncellemesi (şifreli): iki yeni gizli modül (`privload.js` LIST), serbest sohbet ve cihazda görsel tanıma; sohbette mesaj gelince görülen titreme giderildi (resimler her çizimde yeniden yazılıyordu); ayrıntı gizli depoda.
 
 **v938:** yardımcı güncellemesi (şifreli): 4 yeni görsel (WebP) ve yeni sohbet anıları; ayrıntı gizli depoda.
+
+**v939:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), genel bilgi, gündem ve bağlam yanıtları; ayrıntı gizli depoda.

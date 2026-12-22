@@ -775,3 +775,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v924:** gizli depoda olup siteye konmamış şifreli görseller eklendi; açık depoya görsel yalnızca yayın sırasında şifreli gider.
 
 **v925:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), bütçe, işlem karnesi, odak ve saklanan yanıtlar; ayrıntı gizli depoda.
+
+**v926:** çok kazandıran 2.248 şifreli büyük görsel WebP oldu (kalite 86; yaklaşık 409 MB az), adresler aynı; `sw.js` türü içerikten tanır. Toplu yeniden kodlama geçmişi büyütür, tekrarlanmaz.

@@ -1,6 +1,97 @@
 {
- "asOf": 1797894934,
+ "asOf": 1797912625,
  "items": [
+  {
+   "t": 1797911940,
+   "topic": "dunya",
+   "title": "ABD'de ölüm ve savaş üzerine bahse yasak geliyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abdde-olum-ve-savas-uzerine-bahse-yasak-geliyor-967397.html"
+  },
+  {
+   "t": 1797911640,
+   "topic": "dunya",
+   "title": "Grönland Başbakanı, ABD tarafından kaçırılma ihtimaline karşı hazırlık yapmış",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/gronland-basbakani-abd-tarafindan-kacirilma-ihtimaline-karsi-hazirlik-yapmis-967396.html"
+  },
+  {
+   "t": 1797911340,
+   "topic": "dunya",
+   "title": "ABD Kongresi, yapay zeka çiplerine yönelik ihracat kısıtlamalarını onayladı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abd-kongresi-yapay-zeka-ciplerine-yonelik-ihracat-kisitlamalarini-onayladi-967395.html"
+  },
+  {
+   "t": 1797911040,
+   "topic": "dunya",
+   "title": "BM'de genel sekreter krizi: Geçici aday Catherine Pollard",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/bmde-genel-sekreter-krizi-gecici-aday-catherine-pollard-967394.html"
+  },
+  {
+   "t": 1797910800,
+   "topic": "dunya",
+   "title": "OpenAI, düğün düzenleyen yapay zeka modelini kapattı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/openai-dugun-duzenleyen-yapay-zeka-modelini-kapatti-967393.html"
+  },
+  {
+   "t": 1797909780,
+   "topic": "dunya",
+   "title": "İsrail Savunma Bakanı Liberman, katil Netanyahu'nun İran'a saldırı için yasa dışı emir verdiğini söyledi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/israil-savunma-bakani-liberman-katil-netanyahunun-irana-saldiri-icin-yasa-disi-emir-verdigini-soyledi-967392.html"
+  },
+  {
+   "t": 1797909280,
+   "topic": "dunya",
+   "title": "İran'dan Kuveyt'e saldırı. \"ABD'ye ait Patriot mevzisini hedef aldık\"",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/irandan-kuveyte-saldiri-abdye-ait-patriot-mevzisini-hedef-aldik-1756633"
+  },
+  {
+   "t": 1797909000,
+   "topic": "dunya",
+   "title": "İran Devrim Muhafızları: Kuveyt'teki hava üssünde bulunan ABD'ye ait Patriot sistemini hedef aldık",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-devrim-muhafizlari-kuveytteki-hava-ussunde-bulunan-abdye-ait-patriot-sistemini-hedef-aldik-967391.html"
+  },
+  {
+   "t": 1797904200,
+   "topic": "dunya",
+   "title": "İran: Hürmüz Boğazında mayına çarpan 2 petrol tankerinde patlama oldu",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-hurmuz-bogazinda-mayina-carpan-2-petrol-tankerinde-patlama-oldu-967390.html"
+  },
+  {
+   "t": 1797900761,
+   "topic": "dunya",
+   "title": "Ay'a dönüş projesi. SpaceX'in Starship Flight 16 isimli uzay aracı başarıyla fırlatıldı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-aya-donus-projesi-spacexin-starship-flight-16-isimli-uzay-araci-basariyla-firlatildi-1756630"
+  },
+  {
+   "t": 1797899872,
+   "topic": "dunya",
+   "title": "ABD'den Çin'e çip kısıtlaması. Kongre denetimleri sıkılaştıran tasarıyı kabul etti",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abdden-cine-cip-kisitlamasi-kongre-denetimleri-sikilastiran-tasariyi-kabul-etti-1756629"
+  },
+  {
+   "t": 1797899340,
+   "topic": "dunya",
+   "title": "ABD, 9 kişinin vizesini Çin ile işbirliği yaptığı gerekçesiyle iptal etti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abd-9-kisinin-vizesini-cin-ile-isbirligi-yaptigi-gerekcesiyle-iptal-etti-967387.html"
+  },
+  {
+   "t": 1797895740,
+   "topic": "spor",
+   "title": "Trabzonspor'da puan kayıpları sürdü",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/spor/trabzonsporda-puan-kayiplari-surdu-967385.html"
+  },
   {
    "t": 1797884880,
    "topic": "dunya",
@@ -385,27 +476,6 @@
    "title": "Çin Guovang takım uydu ağının parçasını oluşturacak internet uydularını fırlattı",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/cin-guovang-takim-uydu-aginin-parcasini-olusturacak-internet-uydularini-firlatti-967273.html"
-  },
-  {
-   "t": 1797823620,
-   "topic": "dunya",
-   "title": "Gazze'de bu yıl 4 bebek aşırı soğuk nedeniyle hayatını kaybetti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/gazzede-bu-yil-4-bebek-asiri-soguk-nedeniyle-hayatini-kaybetti-967270.html"
-  },
-  {
-   "t": 1797821220,
-   "topic": "dunya",
-   "title": "Suriye'de öğrenci yurdunda çıkan yangında 50 kişi yaralandı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/suriyede-ogrenci-yurdunda-cikan-yanginda-50-kisi-yaralandi-967268.html"
-  },
-  {
-   "t": 1797818093,
-   "topic": "dunya",
-   "title": "Limanda 255 elektrikli otomobil yandı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/limanda-255-elektrikli-otomobil-yandi-1756484"
   }
  ]
 }

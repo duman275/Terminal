@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797892689.5927088,
-    45046.0
+    1797912016.3360066,
+    45818.0
    ]
   ],
   "ETH": [
    [
-    1797892689.5927088,
-    1486.5
+    1797912016.3360066,
+    1507.0
    ]
   ],
   "SOL": [
    [
-    1797892689.5927088,
-    57.93
+    1797912016.3360066,
+    58.121
    ]
   ],
   "HYPE": [
    [
-    1797892689.5927088,
-    65.366
+    1797912016.3360066,
+    65.228
    ]
   ]
  },
@@ -114,7 +114,12 @@
   "news:https://tr.beincrypto.com/arbitrum-kripto-para-kurallarini-bozdu-binance-saldirisi-kayiplari-giderildi/": 1797892689.5927088,
   "news:https://www.aa.com.tr/tr/dunya/bangladeste-cok-sayida-banka-siber-saldiri-endisesiyle-dijital-hizmetlerini-kisitladi/4166504": 1797892689.5927088,
   "news:https://beincrypto.com/arbitrum-breaks-crypto-rule-binance-hack-recovery/": 1797892689.5927088,
-  "news:https://cointelegraph.com/news/tac-bridge-suffers-3rd-security-breach-2026-token-plunges?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797892689.5927088
+  "news:https://cointelegraph.com/news/tac-bridge-suffers-3rd-security-breach-2026-token-plunges?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797892689.5927088,
+  "opt:495154872": 1797912016.3360066,
+  "news:https://www.theblock.co/news/defi/2026-12-19-audited-defi-protocols-panoptic-and-evaa-lose-over-1-5-million-in-separate-exploits-456225": 1797912016.3360066,
+  "news:https://cryptoslate.com/two-crypto-bridge-attacks-cost-nearly-10-million-in-two-days/": 1797912016.3360066,
+  "news:https://www.aljazeera.com/news/2026/12/22/jailed-azerbaijani-journalist-dies-in-custody-prosecutors-launch-probe?traffic_source=rss": 1797912016.3360066,
+  "news:https://news.google.com/rss/articles/CBMijwFBVV95cUxPVWFhU3RqN0oyTmhpaUUxZVo1WWZGajJkRjFUYVMyRWs1LXBzX2dTMHIyVmhnRXNBYVk0alFDclZRZnFMWmFOejYwN0RwOEFycGJFbGZuUlRzdTV3MGcxRmJBTDNjVHloeVZvMDB4aEJYNV9sVnd": 1797912016.3360066
  },
  "x": {
   "intocryptoverse": {
@@ -125,7 +130,7 @@
    "ok": 1797776989.4089096,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797892689.5927088
+   "errAt": 1797912016.3360066
   },
   "BobLoukas": {
    "ok": 1797776989.4089096,
@@ -143,30 +148,29 @@
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797865306.1741495
+   "errAt": 1797912016.3360066
   },
   "benjamincowen": {
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797865306.1741495
+   "errAt": 1797912016.3360066
   },
   "metricxyz": {
    "ok": 1797776989.4089096,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797892689.5927088
+   "errAt": 1797912016.3360066
   }
  },
- "lastRun": "2026-12-21T22:40:11+00:00",
+ "lastRun": "2026-12-22T04:02:35+00:00",
  "lastSent": [
-  "Efe Bulduk: ANTHROPIC SHORT büyüttü",
-  "Efe Bulduk: ANTHROPIC SHORT kapattı",
-  "Haber · Hack, Jeopolitik, Döviz",
-  "Haber · Hack, Jeopolitik",
-  "Haber · ETH, Hack",
+  "Büyük opsiyon: BTC-29JAN27-50000-C",
   "Haber · Hack",
-  "2 saatlik haber raporu: 43 haber, ton karışık"
+  "Haber · Hack",
+  "Haber · Listeleme",
+  "Haber · BTC, HYPE",
+  "2 saatlik haber raporu: 14 haber, ton olumlu"
  ],
- "xrr": 4
+ "xrr": 2
 }

@@ -779,3 +779,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v926:** çok kazandıran 2.248 şifreli büyük görsel WebP oldu (kalite 86; yaklaşık 409 MB az), adresler aynı; `sw.js` türü içerikten tanır. Toplu yeniden kodlama geçmişi büyütür, tekrarlanmaz.
 
 **v928:** birbirine çok benzeyen 105 eski şifreli görsel siteden kaldırıldı (kullanıcı onayı; 420 dosya, 41 MB); asılları gizli depoda. Sekme simgesi varsayılanı `ui.js`.
+
+**v929:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), günlük pratik işler ve yazarken komut önerisi; hitapsız sorular da liderin becerilerine gider; ayrıntı gizli depoda.

@@ -783,3 +783,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v929:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), günlük pratik işler ve yazarken komut önerisi; hitapsız sorular da liderin becerilerine gider; ayrıntı gizli depoda.
 
 **v930:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), borç, takvim, risk hesabı, borsa ve gündelik yanıtlar; ayrıntı gizli depoda.
+
+**v931:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), uzun sohbet, mantık ve bağlam; ayrıntı gizli depoda.

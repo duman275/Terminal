@@ -797,3 +797,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v938:** yardımcı güncellemesi (şifreli): 4 yeni görsel (WebP) ve yeni sohbet anıları; ayrıntı gizli depoda.
 
 **v939:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), genel bilgi, gündem ve bağlam yanıtları; ayrıntı gizli depoda.
+
+**v940 (sekme titremesi):** yardımcı sekmeleri tek satır değişse de baştan yazılıyordu, görseller eskiye dönüp yeniden değişiyordu. Şifreli bir modül bu kutularda (ve `#vrOmniCard`) `innerHTML` yazımını düğüm düğüm karşılaştırıp yalnız değişeni yerinde günceller. Ölçüm (dört sekme): görünen görsel değişimi 1–6 → 0.

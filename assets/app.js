@@ -152,7 +152,7 @@ document.addEventListener("click",async e=>{
   });
 });
 
-function go(t, push = true) {
+function go(t, push = true, gec = false) {
   if (!TABS.includes(t) || (PA.tabHidden ? PA.tabHidden(t) : (S.settings.hideTabs || []).includes(t))) t = "panel"; tab = t;
   const nav = $("#tabs");
   const active = nav.querySelector('button[data-t="'+t+'"]');
@@ -160,10 +160,11 @@ function go(t, push = true) {
   active?.classList.add("on");
   $$("section[id^=t-]").forEach(s => { const hide = s.id !== "t-" + t; if (s.hidden !== hide) s.hidden = hide; });
   if (push && location.hash !== "#" + t) history.replaceState(null, "", "#" + t);
-  render();
+  /* v915 (donma): dokunuşta sekme hemen değişir, içerik bir kare sonra çizilir (eskiden çizim bitene kadar dokunuş donuk kalıyordu) */
+  if (gec) requestAnimationFrame(() => setTimeout(() => { if (tab === t) render(); }, 0)); else render();
   requestAnimationFrame(()=>{
     if(tab!==t)return;
-    if(active && nav.scrollWidth>nav.clientWidth)active.scrollIntoView({block:"nearest",inline:"nearest"});
+    if(active && innerWidth>760 && nav.scrollWidth>nav.clientWidth)active.scrollIntoView({block:"nearest",inline:"nearest"});
     refreshSections(t);
   });
   if(!lzOk(t))PA.lazyTab(t).then(()=>requestAnimationFrame(()=>refreshSections(t)),()=>{});
@@ -204,7 +205,7 @@ const applyTheme = () => { paintScene(); const r = document.documentElement; if 
   const sel = $("#theme"); if (sel) sel.disabled = ["siyah", "beyaz", "fume", "mavi", "gece", "kagit", "adacayi", "los", "gecemavi"].includes(S.settings.accent); };
 document.addEventListener("click", e => { const b = e.target.closest("[data-acc]"); if (!b) return; S.settings.accent = b.dataset.acc; save(); applyTheme(); render(); });
 
-$("#tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) go(b.dataset.t); /* "Daha fazla" gibi sekme olmayan düğmeler sekmeyi değiştirmez */ });
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) go(b.dataset.t, true, true); /* "Daha fazla" gibi sekme olmayan düğmeler sekmeyi değiştirmez */ });
 window.addEventListener("hashchange", () => { document.querySelectorAll("#sdModal,#assetModal").forEach(m => { if (!m.hidden) m.querySelector("#sdClose,#avClose")?.click(); }); go(location.hash.slice(1), false); });
 $("#refresh").onclick = async () => { const rb = $("#refresh"), rl = () => rb.querySelector(".lbl") || rb; rb.disabled = true; rb.classList.add("spin"); rl().textContent = "Yenileniyor…";
   await Promise.all([PA.loadDaily(), PA.loadMarket(), PA.scanAllWallets()]); await PA.loadMarket();

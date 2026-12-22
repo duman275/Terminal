@@ -233,12 +233,12 @@ PA.loadMarket = async () => {
     getJSON(`${CG}/coins/bitcoin/market_chart?vs_currency=usd&days=365&interval=daily`).then(d => { M.btc = d.prices; }),
     getJSON(`${CG}/coins/ethereum/market_chart?vs_currency=btc&days=120&interval=daily`).then(d => { M.ethbtc = d.prices; }),
     getJSON(`${CG}/global`).then(d => { M.global = d.data; }).catch(() => getJSON("data/categories.json?t=" + Math.floor(Date.now() / 9e5)).then(d => { if (d.global) M.global = d.global; }).catch(() => { })),
-    getJSON(`https://api.alternative.me/fng/?limit=30`).then(d => { M.fng = d.data; }),
+    getJSON(`https://api.alternative.me/fng/?limit=30`).then(d => { M.fng = d.data; PA.fngBir(); }),
     /* CMC korku endeksi (Binance'teki de CMC verisi): önce doğrudan, olmazsa saatlik sunucu dosyası data/fng.json */
     (async () => { const now = Math.floor(Date.now() / 1000);
       try { const d = (await getJSON(`https://api.coinmarketcap.com/data-api/v3/fear-greed/chart?start=${now - 864000}&end=${now}`, { signal: AbortSignal.timeout(8000) })).data;
-        const nw = d.historicalValues?.now || d.dataList?.at(-1); if (nw?.score == null) throw 0; M.fngCmc = { v: Math.round(+nw.score), c: nw.name, src: "canlı" }; }
-      catch { try { const f = await getJSON("data/fng.json?t=" + Math.floor(Date.now() / 9e5)); if (f.cmc?.v != null) M.fngCmc = { ...f.cmc, src: "saatlik" }; } catch { } } })(),
+        const nw = d.historicalValues?.now || d.dataList?.at(-1); if (nw?.score == null) throw 0; M.fngCmc = { v: Math.round(+nw.score), c: nw.name, src: "canlı" }; PA.fngBir(); }
+      catch { try { const f = await getJSON("data/fng.json?t=" + Math.floor(Date.now() / 9e5)); if (f.cmc?.v != null) { M.fngCmc = { ...f.cmc, src: "saatlik" }; PA.fngBir(); } } catch { } } })(),
     PA.loadOpt("BTC"), PA.loadOpt("ETH"), PA.loadOpt("SOL"), PA.loadOpt("HYPE"),
   ];
   const res = await Promise.allSettled(jobs);
@@ -366,6 +366,9 @@ PA.ivForDate = (cur, dateStr) => {
 const LCQ = new Map(); let lcRaf = 0;
 PA.lineChart = (el, series, opts = {}) => { if (!el) return; LCQ.set(el, [series, opts]); if (!lcRaf) lcRaf = requestAnimationFrame(() => { lcRaf = 0; const jobs = [...LCQ]; LCQ.clear();
   const ws = jobs.map(([e]) => e.isConnected ? e.clientWidth : 0); jobs.forEach(([e, [sr, op]], i) => { if (e.isConnected) { try { lineChartNow(e, sr, { ...op, _w: ws[i] }); } catch (er) { console.error(er); } } }); }); };
+/* v915: korku endeksi her ekranda aynı: alternative.me + CoinMarketCap ortalaması (asıl alternative.me değeri .alt'ta) */
+PA.fngBir = () => { const f = PA.M?.fng?.[0], c = PA.M?.fngCmc?.v; if (!f || c == null || !isFinite(+c)) return; if (f.alt == null) f.alt = f.value;
+  const v = Math.round((+f.alt + +c) / 2); f.value = String(v); f.value_classification = v <= 24 ? "Extreme Fear" : v <= 46 ? "Fear" : v <= 54 ? "Neutral" : v <= 75 ? "Greed" : "Extreme Greed"; };
 PA.lineChartNow = (el, series, opts = {}) => lineChartNow(el, series, opts);
 function lineChartNow(el, series, opts = {}) {
   if (opts.fmt && PA.fx() !== 1) { const f0 = opts.fmt, fx = PA.fx(), D = String.fromCharCode(36); // sabit "$" yazan eksen biçimlerini TL'ye çevir

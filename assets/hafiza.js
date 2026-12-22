@@ -127,6 +127,25 @@ async function loadDb(dir, key) {
   d.close(); return n;
 }
 
+/* ---- ayrı klasörler (v914): PA.hafizaEk = [{ ad, al }] → <ad>/hafiza.json + <ad>/gunluk/ (30 gün) ---- */
+async function ekYaz(dir, key, salt, st, full) {
+  let n = 0; for (const { ad, al } of PA.hafizaEk || []) { try { if (!/^[a-z]{2,20}$/.test(ad)) continue;
+      const o = await al(); if (!o) continue; const raw = JSON.stringify(o), sig = sigOf(raw), e = (st.ek = st.ek || {})[ad] || {}; if (sig === e.sig && !full) continue;
+      const d = await sub(dir, ad), old = await fileSize(d, "hafiza.json");
+      if (old > 20e3 && raw.length < old && !full) { H.err = ad + ": bu cihazdaki kayıt klasördekinden çok az, üzerine yazılmadı."; continue; }
+      const txt = await seal({ app: "cybernetic", ek: ad, t: Date.now(), v: o }, key, salt); await write(d, "hafiza.json", txt);
+      const g = await sub(d, "gunluk"); await write(g, ad + "-" + new Date().toISOString().slice(0, 10) + ".json", txt);
+      const lim = new Date(Date.now() - KEEP_DAYS * 864e5).toISOString().slice(0, 10), eski = [];
+      for await (const [f] of g.entries()) { const m = /-(\d{4}-\d\d-\d\d)\.json$/.exec(f); if (m && m[1] < lim) eski.push(f); }
+      for (const f of eski) await g.removeEntry(f);
+      st.ek[ad] = { sig, at: Date.now(), size: txt.length }; n++; } catch (x) { H.err = ad + ": " + (x.message || x); } }
+  return n;
+}
+async function ekOku(ad) { const dir = await root(true); if (!dir) return null; let d; try { d = await dir.getDirectoryHandle(ad); } catch { return null; }
+  const t = await read(d, "hafiza.json"); if (!t) return null; const f = JSON.parse(t); let k = (await state()).salt === f.salt ? await kv("key").catch(() => null) : null;
+  if (!k) { const pw = askPw("Hafıza parolası:"); if (pw == null) return null; k = await derive(pw, ub64(f.salt)); }
+  const o = await open(f, k); return o?.ek === ad ? { t: o.t, v: o.v } : null; }
+
 /* ---- kaydet ---- */
 const WHY = { kurulum: "kurulumda kaydedildi", elle: "elle kaydedildi", izin: "izin verilince kaydedildi", "açılış": "açılışta kaydedildi", "düzenli": "otomatik kaydedildi", "çıkış": "çıkarken kaydedildi" };
 async function run(why, full) {
@@ -145,6 +164,7 @@ async function run(why, full) {
       const day = new Date().toISOString().slice(0, 10); await write(await sub(dir, "gunluk"), "ana-" + day + ".json", txt);
       st.sig = sig; st.at = Date.now(); st.size = txt.length;
     }
+    wrote += await ekYaz(dir, key, salt, st, full);
     const due = full || !st.idbAt || Date.now() - st.idbAt > 6 * 36e5;
     if (due) { st.dbs = st.dbs || {}; const idb = await sub(dir, "idb");
       for (const { name } of await dbList()) { try { const s = await scanDb(name); if (!full && st.dbs[name]?.sig === s.sig) continue;
@@ -158,7 +178,7 @@ async function run(why, full) {
   } catch (e) { H.err = e.message || String(e); return { r: "hata", e: H.err }; }
   finally { H.busy = false; draw(); }
 }
-PA.hafiza = { run, state, restore: () => restoreFrom() };
+PA.hafiza = { run, state, ekOku, restore: () => restoreFrom() };
 
 /* ---- kurulum / geri yükleme ---- */
 const askPw = (m, min) => { const p = prompt(m); if (p == null) return null; if (min && p.length < 8) { alert("Parola en az 8 karakter olmalı."); return null; } return p; };
@@ -238,7 +258,7 @@ async function draw() {
     <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">${stat}</div>
     ${on && st.restAt && (!st.at || st.at < st.restAt) ? `<div class="sub" style="margin-top:6px;color:var(--good)">✓ Klasörden geri yüklendi: <b>${fmtT(st.restAt)}</b>${st.restOf ? " (dosya tarihi " + esc(st.restOf) + ")" : ""}. Kayıt birkaç saniye içinde yeniden başlar.</div>` : ""}
     ${on ? `<div class="sub" style="margin-top:6px">Son kayıt: <b>${fmtT(st.at)}</b>${st.size ? " · ana dosya " + fmtB(st.size) : ""} · veritabanları: ${Object.keys(st.dbs || {}).length} (${fmtT(st.idbAt)})${st.why ? " · " + esc(WHY[st.why] || st.why) : ""}</div>
-      <div class="sub">Değişiklik oldukça birkaç dakikada bir ve uygulamadan çıkarken kaydeder; veritabanları (fotoğraf, müzik, belgeler) 6 saatte bir. Her günün kopyası <code>gunluk/</code> klasöründe ${KEEP_DAYS} gün durur.</div>` : ""}
+      <div class="sub">Değişiklik oldukça birkaç dakikada bir ve uygulamadan çıkarken kaydeder; veritabanları (fotoğraf, müzik, belgeler) 6 saatte bir. Her günün kopyası <code>gunluk/</code> klasöründe ${KEEP_DAYS} gün durur.${Object.keys(st.ek || {}).length ? ` Ayrı klasörler: ${Object.entries(st.ek).map(([a, e]) => `<code>${esc(a)}/</code> (${fmtT(e.at)})`).join(", ")}.` : ""}</div>` : ""}
     ${H.err ? `<div class="sub" style="color:var(--warn)">${esc(H.err)}</div>` : ""}
     <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">
       ${on ? `${H.perm !== "granted" ? `<button class="btn" id="hfPerm">Klasör iznini ver</button>` : `<button class="btn" id="hfNowBtn">Şimdi kaydet</button>`}<button class="btn" id="hfSet">Klasörü değiştir</button>`

@@ -793,3 +793,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v936:** yardımcı güncellemesi (şifreli): iki yeni gizli modül (`privload.js` LIST). Ekran görüntüsü okuma cihazda: `assets/vendor/ocr/` (Tesseract.js 6, Türkçe veri, Apache-2.0, ~6 MB) yalnızca görsel gelince iner, `sw.js` `pa-ocr1` önbelleğinde kalır; görsel hiçbir yere gönderilmez. Dosyalar değişirse önbellek adı artırılır.
 
 **v937:** yardımcı güncellemesi (şifreli): iki yeni gizli modül (`privload.js` LIST), serbest sohbet ve cihazda görsel tanıma; sohbette mesaj gelince görülen titreme giderildi (resimler her çizimde yeniden yazılıyordu); ayrıntı gizli depoda.
+
+**v938:** yardımcı güncellemesi (şifreli): 4 yeni görsel (WebP) ve yeni sohbet anıları; ayrıntı gizli depoda.

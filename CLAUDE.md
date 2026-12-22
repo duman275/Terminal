@@ -791,3 +791,5 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v934 (albüm hızı):** `sw.js` fotoğraf önbelleği artık sürümle silinmez (`pa-foto1-*`; küçük kare 192 → 1500, büyük 48 → 96) ve kare diske yazılmayı beklemez. Ölçüm: 400 karelik albümün ikinci açılışı 400 indirme / 3,0 sn → 0 indirme / 0,8 sn. **Var olan bir görselin içeriği değişirse `PHOTOS` numarası artırılır.** Yardımcı sohbetinde küçük düzeltmeler (şifreli).
 
 **v936:** yardımcı güncellemesi (şifreli): iki yeni gizli modül (`privload.js` LIST). Ekran görüntüsü okuma cihazda: `assets/vendor/ocr/` (Tesseract.js 6, Türkçe veri, Apache-2.0, ~6 MB) yalnızca görsel gelince iner, `sw.js` `pa-ocr1` önbelleğinde kalır; görsel hiçbir yere gönderilmez. Dosyalar değişirse önbellek adı artırılır.
+
+**v937:** yardımcı güncellemesi (şifreli): iki yeni gizli modül (`privload.js` LIST), serbest sohbet ve cihazda görsel tanıma; sohbette mesaj gelince görülen titreme giderildi (resimler her çizimde yeniden yazılıyordu); ayrıntı gizli depoda.

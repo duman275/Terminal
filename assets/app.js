@@ -420,6 +420,7 @@ async function cleanTemporary(manual) {
     const match = /^pa-v(\d+)(-photo|-thumb)?$/.exec(name);
     if (match && (+match[1] < MY_V || (manual && +match[1] === MY_V && match[2])))
       await caches.delete(name);
+    if (manual && /^pa-foto\d+-/.test(name)) await caches.delete(name);
   }
   for (const pair of document.cookie.split(";")) {
     const name = pair.split("=")[0].trim();

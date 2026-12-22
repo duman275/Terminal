@@ -31,7 +31,7 @@ locked=false;saved.clear();assert.equal((await get()).status,404)
 offline=false;full=true;assert.equal(await (await get()).text(),'demo')
 assert.equal(saved.size,0)
 full=false
-for(const [limit,size] of [[192,100],[48,140000]]){
+for(const [limit,size] of [[1500,100],[96,140000]]){
   scans=0; saved.clear()
   await Promise.all(Array.from({length:limit+1},(_,i)=>ctx.storePhoto(cache,'photo'+i,new ArrayBuffer(size))))
   assert(saved.size<=limit && saved.has('photo'+limit))

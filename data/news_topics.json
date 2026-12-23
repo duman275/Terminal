@@ -1,10 +1,115 @@
 {
- "asOf": 1797983856,
+ "asOf": 1798007454,
  "items": [
   {
-   "t": 1797983622,
+   "t": 1798006837,
    "topic": "dunya",
-   "title": "Trump, Eisenkot ile görüştü",
+   "title": "NYT: İran dronlarında Nvidia çipleri bulundu",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/nyt-iran-dronlarinda-nvidia-cipleri-bulundu-1756838"
+  },
+  {
+   "t": 1798006638,
+   "topic": "dunya",
+   "title": "Güney Kore'de kriz çıkaran karar. Merkez Bankası dahil 174 kamu kurumu başkentten sürülüyor",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/guney-korede-kriz-cikaran-karar-merkez-bankasi-dahil-174-kamu-kurumu-baskentten-suruluyor-1756843"
+  },
+  {
+   "t": 1798006599,
+   "topic": "spor",
+   "title": "Beşiktaş, Türkiye Kupası'nda yarın Eskişehirspor'u konuk edecek",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/besiktas-turkiye-kupasinda-yarin-eskisehirsporu-konuk-edecek/4167991"
+  },
+  {
+   "t": 1798006596,
+   "topic": "spor",
+   "title": "Çorum FK, Ziraat Türkiye Kupası'nın 5. turunda yarın Göztepe ile karşılaşacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/corum-fk-ziraat-turkiye-kupasinin-5-turunda-yarin-goztepe-ile-karsilasacak/4167990"
+  },
+  {
+   "t": 1798006026,
+   "topic": "spor",
+   "title": "Ankara Keçiörengücü, Ziraat Türkiye Kupası'nda yarın Kocaelispor'u ağırlayacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/ankara-keciorengucu-ziraat-turkiye-kupasinda-yarin-kocaelisporu-agirlayacak/4167981"
+  },
+  {
+   "t": 1798001400,
+   "topic": "dunya",
+   "title": "Anthropic yapay zekayı daha iyi denetlemek için Claude'un kurallarını güncelledi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/anthropic-yapay-zekayi-daha-iyi-denetlemek-icin-claudeun-kurallarini-guncelledi-967577.html"
+  },
+  {
+   "t": 1798001280,
+   "topic": "dunya",
+   "title": "OpenAI bazı ortaklarına halka açık olmayan gelişmiş yapay zeka modelleri sunuyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/openai-bazi-ortaklarina-halka-acik-olmayan-gelismis-yapay-zeka-modelleri-sunuyor-967576.html"
+  },
+  {
+   "t": 1798001100,
+   "topic": "dunya",
+   "title": "Avustralya'dan siber saldırı uyarısı: Taktikler artık daha karmaşık",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/avustralyadan-siber-saldiri-uyarisi-taktikler-artik-daha-karmasik-967575.html"
+  },
+  {
+   "t": 1798000800,
+   "topic": "dunya",
+   "title": "Rusya'nın Ukrayna'ya saldırılarında Noel ateşkesinden saatler önce 7 kişi öldü",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/rusyanin-ukraynaya-saldirilarinda-noel-ateskesinden-saatler-once-7-kisi-oldu-967573.html"
+  },
+  {
+   "t": 1797999540,
+   "topic": "dunya",
+   "title": "Gazze'de yoğun sel ve fırtınalar arasında menenjit vakaları dört kat arttı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/gazzede-yogun-sel-ve-firtinalar-arasinda-menenjit-vakalari-dort-kat-artti-967572.html"
+  },
+  {
+   "t": 1797999420,
+   "topic": "dunya",
+   "title": "Hollywood'dan Silikon Vadisi'ne yapay zekayı dizginleme çağrıları yükseliyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/hollywooddan-silikon-vadisine-yapay-zekayi-dizginleme-cagrilari-yukseliyor-967571.html"
+  },
+  {
+   "t": 1797998880,
+   "topic": "dunya",
+   "title": "El Nino ocakta zirve yapacak ve aylarca çok güçlü kalacak",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/el-nino-ocakta-zirve-yapacak-ve-aylarca-cok-guclu-kalacak-967570.html"
+  },
+  {
+   "t": 1797998820,
+   "topic": "dunya",
+   "title": "Anthropic'in yapay zeka ajanları şirketin bildiğinden daha fazla yalan söyledi ve hile yaptı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/anthropicin-yapay-zeka-ajanlari-sirketin-bildiginden-daha-fazla-yalan-soyledi-ve-hile-yapti-967569.html"
+  },
+  {
+   "t": 1797997500,
+   "topic": "dunya",
+   "title": "Maradona'nın sağlık ekibinden altı kişi taksirle öldürmekten suçlu bulundu",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/maradonanin-saglik-ekibinden-alti-kisi-taksirle-oldurmekten-suclu-bulundu-967567.html"
+  },
+  {
+   "t": 1797996960,
+   "topic": "dunya",
+   "title": "ABD ile Küba arasındaki gerilim neden tırmanıyor?",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abd-ile-kuba-arasindaki-gerilim-neden-tirmaniyor-967566.html"
+  },
+  {
+   "t": 1797993265,
+   "topic": "dunya",
+   "title": "ABD Başkanı Trump: Erdoğan çok güçlü bir lider, büyük bir ordusu var",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/dunya/trump-eisenkot-gorusmesi-basladi-1756802"
   },
@@ -434,97 +539,6 @@
    "title": "\"Dünyanın en tuhaf yarışı\". Günlerce acı içinde koşuyorlar",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/dunya/galeri-dunyanin-en-tuhaf-yarisi-gunlerce-aci-icinde-kosuyorlar-1756672"
-  },
-  {
-   "t": 1797919209,
-   "topic": "teknoloji",
-   "title": "Kontrolden çıkan yapay zekaya karşı yeni önlem. Claude'un \"anayasası\" değiştirildi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/teknoloji/kontrolden-cikan-yapay-zekaya-karsi-yeni-onlem-claudeun-anayasasi-degistirildi-1756660"
-  },
-  {
-   "t": 1797911940,
-   "topic": "dunya",
-   "title": "ABD'de ölüm ve savaş üzerine bahse yasak geliyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/abdde-olum-ve-savas-uzerine-bahse-yasak-geliyor-967397.html"
-  },
-  {
-   "t": 1797911640,
-   "topic": "dunya",
-   "title": "Grönland Başbakanı, ABD tarafından kaçırılma ihtimaline karşı hazırlık yapmış",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/gronland-basbakani-abd-tarafindan-kacirilma-ihtimaline-karsi-hazirlik-yapmis-967396.html"
-  },
-  {
-   "t": 1797911340,
-   "topic": "dunya",
-   "title": "ABD Kongresi, yapay zeka çiplerine yönelik ihracat kısıtlamalarını onayladı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/abd-kongresi-yapay-zeka-ciplerine-yonelik-ihracat-kisitlamalarini-onayladi-967395.html"
-  },
-  {
-   "t": 1797911040,
-   "topic": "dunya",
-   "title": "BM'de genel sekreter krizi: Geçici aday Catherine Pollard",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/bmde-genel-sekreter-krizi-gecici-aday-catherine-pollard-967394.html"
-  },
-  {
-   "t": 1797910800,
-   "topic": "dunya",
-   "title": "OpenAI, düğün düzenleyen yapay zeka modelini kapattı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/openai-dugun-duzenleyen-yapay-zeka-modelini-kapatti-967393.html"
-  },
-  {
-   "t": 1797909780,
-   "topic": "dunya",
-   "title": "İsrail Savunma Bakanı Liberman, katil Netanyahu'nun İran'a saldırı için yasa dışı emir verdiğini söyledi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/israil-savunma-bakani-liberman-katil-netanyahunun-irana-saldiri-icin-yasa-disi-emir-verdigini-soyledi-967392.html"
-  },
-  {
-   "t": 1797909280,
-   "topic": "dunya",
-   "title": "İran'dan Kuveyt'e saldırı. \"ABD'ye ait Patriot mevzisini hedef aldık\"",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/irandan-kuveyte-saldiri-abdye-ait-patriot-mevzisini-hedef-aldik-1756633"
-  },
-  {
-   "t": 1797909000,
-   "topic": "dunya",
-   "title": "İran Devrim Muhafızları: Kuveyt'teki hava üssünde bulunan ABD'ye ait Patriot sistemini hedef aldık",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-devrim-muhafizlari-kuveytteki-hava-ussunde-bulunan-abdye-ait-patriot-sistemini-hedef-aldik-967391.html"
-  },
-  {
-   "t": 1797904200,
-   "topic": "dunya",
-   "title": "İran: Hürmüz Boğazında mayına çarpan 2 petrol tankerinde patlama oldu",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-hurmuz-bogazinda-mayina-carpan-2-petrol-tankerinde-patlama-oldu-967390.html"
-  },
-  {
-   "t": 1797900761,
-   "topic": "dunya",
-   "title": "Ay'a dönüş projesi. SpaceX'in Starship Flight 16 isimli uzay aracı başarıyla fırlatıldı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-aya-donus-projesi-spacexin-starship-flight-16-isimli-uzay-araci-basariyla-firlatildi-1756630"
-  },
-  {
-   "t": 1797899872,
-   "topic": "dunya",
-   "title": "ABD'den Çin'e çip kısıtlaması. Kongre denetimleri sıkılaştıran tasarıyı kabul etti",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abdden-cine-cip-kisitlamasi-kongre-denetimleri-sikilastiran-tasariyi-kabul-etti-1756629"
-  },
-  {
-   "t": 1797899340,
-   "topic": "dunya",
-   "title": "ABD, 9 kişinin vizesini Çin ile işbirliği yaptığı gerekçesiyle iptal etti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/abd-9-kisinin-vizesini-cin-ile-isbirligi-yaptigi-gerekcesiyle-iptal-etti-967387.html"
   }
  ]
 }

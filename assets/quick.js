@@ -16,7 +16,7 @@ const LEVS = [1, 2, 3, 5, 10, 20];
 const SLS = [[0, "Yok"], [1, "%1"], [2, "%2"], [3, "%3"], [5, "%5"], [8, "%8"]];
 const RRS = [[0, "Yok"], [2, "1:2"], [3, "1:3"], [4, "1:4"]];
 const FEE = 0.00045 * 2;   // giriş + çıkış (alıcı ücreti, yaklaşık)
-const active = () => ["cuzdan", "panel"].includes(PA.curTab?.());
+const active = () => { const t = PA.curTab?.(); return t === "cuzdan" || t === "panel" && PA.ekranda?.("qtPanel") !== false; };   /* kart ekranda değilse veri de inmez */
 const TABEL = { cuzdan: "#qtCuz", panel: "#qtPanel" };
 const fp = v => !(v > 0) ? "—" : v >= 1000 ? PA.num(v, 1) : v >= 1 ? PA.num(v, v >= 100 ? 2 : 3) : PA.num(v, 6);
 const usd = (v, d = 2) => v == null || !isFinite(v) ? "—" : PA.num(v, d) + " $";
@@ -27,7 +27,7 @@ const W = { ws: null, coin: null, at: 0, bid: 0, ask: 0, retry: 2, next: 0, clos
 const subMsg = (c, on) => JSON.stringify({ method: on ? "subscribe" : "unsubscribe", subscription: { type: "bbo", coin: c } });
 function soon() { if (W.t) return; W.t = setTimeout(() => { W.t = null; W.last = Date.now(); draw(); }, Math.max(0, 300 - (Date.now() - W.last))); }
 function wsOn() {
-  if (!active() || document.hidden) { if (W.ws && !W.closeT) W.closeT = setTimeout(() => { W.closeT = null; const w = W.ws; W.ws = null; W.coin = null; try { w?.close(); } catch { } }, 60e3); return; }
+  if (!active() || document.hidden) { const bk = PA.curTab?.() === "panel" && !document.hidden ? 5e3 : 60e3; if (W.ws && !W.closeT) W.closeT = setTimeout(() => { W.closeT = null; const w = W.ws; W.ws = null; W.coin = null; try { w?.close(); } catch { } }, bk); return; }
   clearTimeout(W.closeT); W.closeT = null; const c = Q.cfg.coin;
   /* v455: telefon uykudan dönünce bağlantı "açık görünüp ölü" kalabiliyor (BTC'de saniyede ~10 mesaj gelir): 8 sn sessizse hemen yeniden bağlan */
   if (W.ws && W.ws.readyState === 1 && W.coin === c && W.at && Date.now() - W.at > (c.includes(":") ? 30e3 : 8e3)) { const w = W.ws; W.ws = null; W.coin = null; clearInterval(W.ping); W.retry = 2; W.next = 0; try { w.onclose = null; w.close(); } catch { } }
@@ -127,7 +127,7 @@ function shell() {
 
 function draw() {
   W.last = Date.now();
-  const el = $(TABEL[PA.curTab?.()] || "#none"); if (el && !el.hidden) {
+  const el = $(TABEL[PA.curTab?.()] || "#none"); if (el && !el.hidden && !(el.firstChild && el.id === "qtPanel" && PA.ekranda?.("qtPanel") === false)) {
     const key = JSON.stringify(Q.cfg); if (el._k !== key || !el.firstChild) { const op = el.querySelector(".qtdet")?.open; el._k = key; el.innerHTML = shell(); el._d = {}; if (op) el.querySelector(".qtdet").open = true; }
     const h = dynHtml(); for (const [k, v] of Object.entries(h)) { if (el._d[k] === v) continue; const t = el.querySelector(`[data-qd="${k}"]`);
       if (!t || (k === "st" && document.activeElement?.matches?.(".qtPin") && t.contains(document.activeElement))) continue; t.innerHTML = v; el._d[k] = v;
@@ -224,6 +224,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { W.
 setInterval(() => { wsOn(); tick(); }, 3000);
 setInterval(() => { if (!document.hidden && active()) wsOn(); }, 1000);   /* ölü bağlantı bekçisi */
 /* başka karttan "işlem" düğmesi: coini seçer, Panel'deki karta götürür; emir vermez */
+document.addEventListener("DOMContentLoaded", () => PA.ekranaGelince?.("qtPanel", () => { W.next = 0; W.retry = 2; draw(); tick(true); }, wsOn));
 PA.quickTrade = { draw, tick, Q, open(c) { if (!c) return; setCoin(c, true); PA.go?.("panel"); PA.panelAc?.("qtPanel");
   setTimeout(() => { const e = $("#qtPanel"); if (!e) return; e.scrollIntoView({ block: "start", behavior: "smooth" }); e.classList.add("qtvur"); setTimeout(() => e.classList.remove("qtvur"), 1800); }, 250); } };
 })();

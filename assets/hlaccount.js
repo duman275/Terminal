@@ -78,7 +78,7 @@ async function mids() {
 /* canlı fiyat: pozisyon coinleri için Hyperliquid bbo (her değişimde); çizim en çok ~0,8 sn'de bir */
 A.bboAt = {}; A.bboSub = new Set();
 function subBbo() { const ws = A.ws; if (!ws || ws.readyState !== 1) return;
-  const want = new Set((A.st?.positions || []).map(p => p.coin));
+  const want = new Set(PA.curTab?.() === "panel" && PA.ekranda?.("hlPos") === false ? [] : (A.st?.positions || []).map(p => p.coin));
   for (const c of want) if (!A.bboSub.has(c)) { ws.send(JSON.stringify({ method: "subscribe", subscription: { type: "bbo", coin: c } })); A.bboSub.add(c); }
   for (const c of [...A.bboSub]) if (!want.has(c)) { ws.send(JSON.stringify({ method: "unsubscribe", subscription: { type: "bbo", coin: c } })); A.bboSub.delete(c); } }
 let bboT = 0, bboLast = 0;
@@ -245,7 +245,7 @@ let renderCard = function () {
     </details>`);
 }
 const _rc = renderCard;
-renderCard = function () { const el = $("#hlPos"); const was = !!el?.querySelector("#hlAcctBox")?.open; _rc(); if (was) { const d = el?.querySelector("#hlAcctBox"); if (d) d.open = true; } PA.hlHist?.tick?.(); };
+renderCard = function () { const el = $("#hlPos"); if (el?.firstChild && PA.curTab?.() === "panel" && PA.ekranda?.("hlPos") === false) return; const was = !!el?.querySelector("#hlAcctBox")?.open; _rc(); if (was) { const d = el?.querySelector("#hlAcctBox"); if (d) d.open = true; } PA.hlHist?.tick?.(); };
 function renderAll() { renderCard(); if (PA.curTab?.() === "cuzdan") PA.hlTermRender?.(); }
 document.addEventListener("change", e => { if (e.target.id === "hlAcctSel") A.pick(e.target.value); });
 document.addEventListener("click", async e => {
@@ -257,11 +257,12 @@ document.addEventListener("click", async e => {
   const c = e.target.closest("[data-hpclose]"); if (!c) return; if (!confirm(c.dataset.hpclose + " pozisyonu piyasadan kapatılsın mı?")) return;
   try { await X.close(c.dataset.hpclose, 1); PA.toast?.(c.dataset.hpclose + " kapatma emri gönderildi"); } catch (er) { PA.toast?.("Hata: " + (er.message || er)); } load().then(renderAll);
 });
-const vis = () => !document.hidden && ["panel", "cuzdan", "bot"].includes(PA.curTab?.());
+const vis = () => { const t = PA.curTab?.(); return !document.hidden && (t === "cuzdan" || t === "bot" || t === "panel" && PA.ekranda?.("hlPos") !== false); };   /* kart ekranda değilse canlı fiyat da inmez; dolum ve yatırma bildirimleri sürer */
 let n = 0;
 setInterval(() => { if (!document.hidden && PA.curTab?.() === "cuzdan" && A.st) PA.renderStrategy?.("cuzdan"); }, 10e3);
 setInterval(async () => { if (!vis() || !A.userOf() || X.busy()) return; n++; await mids(); if (n % 2 === 0 || A.userOf() !== A.user) await load(); if (!PA.editing?.()) renderCard(); }, 2000);
 const base = PA.views.panel; if (base) PA.views.panel = () => { base(); renderCard(); if (Date.now() - A.at > 5000) load().then(renderAll); };
+document.addEventListener("DOMContentLoaded", () => PA.ekranaGelince?.("hlPos", () => { renderCard(); subBbo(); load().then(renderAll); }, subBbo));
 PA.hlPosRender = () => { renderCard(); if (Date.now() - A.at > 5000) load().then(renderAll); };
 setTimeout(async () => { await scanAll(); if (A.userOf()) load().then(renderAll); else renderCard(); }, 2500);
 setInterval(() => { if (!document.hidden && Date.now() - (A.scanAt || 0) > (vis() ? 60e3 : 3e5)) scanAll();   /* v915: pozisyon sekmeleri kapalıyken 5 dk'da bir */ }, 30e3);

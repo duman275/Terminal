@@ -12,7 +12,7 @@ const R = { bbo: {}, px: {}, prev: {}, hist: {}, g: null, gAt: 0, prevAt: 0, his
 PA.ratios = R;
 
 const post = body => fetch(HL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-const active = () => !document.hidden && ["panel", "hype"].includes(PA.curTab?.());
+const active = () => { const t = PA.curTab?.(); return !document.hidden && (t === "hype" || t === "panel" && PA.ekranda?.("ratioBar") !== false); };   /* kart ekranda değilse veri de inmez */
 
 /* sayı biçimi: 4 anlamlı basamak, Türkçe ondalık */
 const sig = v => { if (v == null || !isFinite(v)) return "—"; const d = Math.max(0, Math.min(8, 3 - Math.floor(Math.log10(Math.abs(v))))); return v.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d }); };
@@ -124,7 +124,7 @@ const tile = (name, val, ch, sp, sub) => `<div class="rtn">${esc(name)}</div><di
   ${sub ? `<div class="rtc">${sub}</div>` : `<div class="rtc ${PA.cls(ch)}">${pct(ch)}<span class="sub"> 24 sa</span></div>`}${sp || ""}`;
 
 function drawPanel() {
-  if (PA.curTab?.() && PA.curTab() !== "panel") return; const el = $("#ratioBar"); if (!el || el.offsetParent === null) return;
+  if (PA.curTab?.() && PA.curTab() !== "panel") return; const el = $("#ratioBar"); if (!el || el.firstChild && PA.ekranda?.("ratioBar") === false || el.offsetParent === null) return;
   const D = dom(); const live = R.ws?.readyState === 1 && Date.now() - R.wsAt < 15e3;
   const domTile = (k, n) => tile(n, D ? "%" + D[k].toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—", null,
     R.dh.length > 2 ? spark([...R.dh.map(x => [x.t, x[k]]), [Date.now(), D?.[k]]].filter(x => x[1] != null), 90, 26, 96, n, v => "%" + v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : "",
@@ -175,10 +175,11 @@ function open() {
 function close() { if (R.ws) { try { R.ws.close(); } catch { } R.ws = null; } }
 
 async function tick() {
-  if (!active()) { if (R.ws && !R.closeT) R.closeT = setTimeout(() => { R.closeT = null; if (!active()) close(); }, 60e3); return; }
+  if (!active()) { if (R.ws && !R.closeT) R.closeT = setTimeout(() => { R.closeT = null; if (!active()) close(); }, PA.curTab?.() === "panel" && !document.hidden ? 5e3 : 60e3); return; }
   open(); await Promise.all([loadPrev(), loadHist(), loadGlobal()]); draw();
 }
 setInterval(tick, 5000);
+document.addEventListener("DOMContentLoaded", () => PA.ekranaGelince?.("ratioBar", () => { drawPanel(); tick(); }, tick));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 const wrap = k => PA.hookView(k, () => { const v = PA.views[k]; if (v) PA.views[k] = (...a) => { const r = v(...a); setTimeout(tick, 0); return r; }; });
 wrap("panel"); wrap("hype");

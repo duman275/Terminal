@@ -219,6 +219,11 @@ document.addEventListener("click", e => {
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if ($("#lqCv")) render(); }, 400); });
 /* Canlı likidasyon akışı: OKX, Binance, Bybit WebSocket (ücretsiz, anahtarsız) */
 const live = PA.lqLive = PA.lqLive || { ev: [], ws: {}, st: {}, ct: {} };
+/* v915: sekmeden çıkınca 60 sn sonra bağlantılar kapanır, geri gelince hemen açılır (eskiden hiç kapanmıyordu) */
+const gorunur = () => { const el = $("#lqLive"); return !!el && !document.hidden && !el.closest("section[id^=t-]")?.hidden; };
+let gizT = 0; setInterval(() => { if (gorunur()) { gizT = 0; if (!Object.values(live.ws).some(w => w && w.readyState <= 1) && live.kapali) { live.kapali = 0; live.start(); } return; }
+  const A = Object.entries(live.ws).filter(([, w]) => w && w.readyState <= 1); if (!A.length) return; if (!gizT) { gizT = Date.now(); return; } if (Date.now() - gizT < 60e3) return;
+  gizT = 0; live.kapali = 1; clearInterval(live.ka); clearInterval(live.kb); for (const [k, w] of A) { live.ws[k] = null; try { w.close(); } catch { } } }, 2000);
 live.add = (ex, a, side, usd, px, t) => { if (!(usd > 0)) return; live.ev.unshift({ ex, a, side, usd, px, t: t || Date.now() }); if (live.ev.length > 400) live.ev.length = 400; clearTimeout(live.rt); live.rt = setTimeout(live.render, 400); };
 live.start = () => {
   const SYM = Object.keys(ASSETS);
@@ -227,7 +232,7 @@ live.start = () => {
       ws.onopen = () => { live.st[name] = "bağlı"; onopen && onopen(ws); live.render(); };
       ws.onmessage = e => { try { onmsg((x => x && x.stream && x.data !== undefined ? x.data : x)(JSON.parse(e.data)), ws); } catch { } };
       ws.onerror = () => { live.st[name] = "engelli/erişilemedi"; live.render(); };
-      ws.onclose = () => { if (live.st[name] === "bağlı") live.st[name] = "koptu"; setTimeout(() => { if ($("#lqLive")) open(name, url, onopen, onmsg); }, 15000); };
+      ws.onclose = () => { if (live.st[name] === "bağlı") live.st[name] = "koptu"; setTimeout(() => { if (live.ws[name] === ws && gorunur()) open(name, url, onopen, onmsg); }, 15000); };
     } catch { live.st[name] = "açılamadı"; } };
   if (!live.ct.loaded) { live.ct.loaded = 1; Promise.all(SYM.map(a => PA.getJSON(`${BASE}/public/instruments?instType=SWAP&instId=${ASSETS[a]}`).then(d => live.ct[a] = +d.data[0].ctVal).catch(() => { }))); }
   open("OKX", "wss://ws.okx.com:8443/ws/v5/public", ws => { ws.send(JSON.stringify({ op: "subscribe", args: [{ channel: "liquidation-orders", instType: "SWAP" }] })); live.ka = setInterval(() => ws.readyState === 1 && ws.send("ping"), 25000); },

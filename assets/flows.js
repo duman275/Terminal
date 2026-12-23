@@ -102,7 +102,7 @@ PA.sentiment = () => {
   const out = {};
   const comp = (label, val, score, note) => ({ label, val, score: score == null ? null : Math.round(score), note });
   // Kripto
-  const fng = M.fng?.[0] ? +M.fng[0].value : null;
+  const fng = M.fng?.[0] ? +(M.fng[0].alt ?? M.fng[0].value) : null;
   const optB = PA.optionsFor("BTC"); const e30 = optB?.expiries?.find(e => e.T > 0.06) || optB?.expiries?.[0];
   const bn = F.binance?.BTCUSDT; const cg = M.markets?.cgSentiment;
   const flowB = F.opt.BTC?.agg; const cpRatio = flowB ? (flowB.callBuy + 1) / (flowB.putBuy + 1) : null;

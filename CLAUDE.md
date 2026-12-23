@@ -710,6 +710,8 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 
 **v758:** yardımcılara Seçkin seriye 9 yeni fotoğraf (hepsi seçili, favori, anılı, "Favori elbiseler"de; yeni bir aynı gün serisi; partideki 2 tekrar bir kez, 9 kare alınmadı); yalnızca şifreli modüller ve sürüm artışı (ayrıntı gizli depoda `SURUMLER_CLAUDE.md`).
 
+**v942 (site 1 GB sınırının altında):** GitHub Pages sınırı 1 GB; site 1,62 GB → ~0,94 GB. 4.073 büyük şifreli görsel WebP kalite 72 oldu, 341×512 (`sq`) boyu kaldırıldı (`sw.js` bu adresi `m` boyuna yönlendirir). Asıllar gizli depoda aynı. `PHOTOS` artırılmadı: telefondaki eski kopyalar geçerli. Yeni görseller büyük q72, `m`/`t` q84 WebP olarak eklenir, `sq` üretilmez; toplu çevirme tekrarlanmaz.
+
 **Cyra ve Vega (v307–v443, gizli):** uygulamanın kişisel yardımcıları (yalnızca sahibin cihazında). Kodları, görselleri, hikâyeleri ve sürüm notları **gizli depoda**: `duman275/Cyra-Vega` (`CLAUDE.md`, `SURUMLER.md`, `assets/`, `icons/brand/`, `tests/cyra-komutlar.js`, `araclar/sifrele.py`). Yeni oturumda `add_repo` ile bağla, önce o deponun CLAUDE.md'sini oku. Açık depoda yalnızca şifreli kopyalar (`assets/priv/*.bin`), yükleyici `assets/privload.js` ve service worker çözücüsü (`sw.js` `PRIV`) durur.
 
 **v444 (Cyra/Vega gizli depoya):** Cyra ve Vega'nın kodu, görselleri, testi ve sürüm notları gizli `duman275/Cyra-Vega` deposuna taşındı; açık depoda şifreli kopyalar `assets/priv/*.bin`. `assets/privload.js` (backup.js'den sonra) yalnızca `pa-ozel-key` olan cihazda içerik anahtarını açar ve modülleri yükler; `sw.js` `PRIV` şifreli dosyayı aynı adreste çözer (CSP değişmedi). Yeni kurulum hiçbir Cyra dosyası istemez (eskiden 33 dosya herkese iniyordu). `scripts/vega.py` `cyra_pub()` `data/cyra_pub.json` (X25519 açık anahtar) yazar. Geçiş: `data/cyra_k.json` gelene kadar düz dosyalar yerinde, service worker onlara düşer.
@@ -757,3 +759,45 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 **v648** · Yardımcıların fotoğraf arama ve konuşma takibi iyileştirildi. Şifreli modüller güncellendi.
 
 **v835 (Altın sekmesi gecikmesi):** isteklerde zaman aşımı yoktu; telefonda takılan bir istek (Kapalıçarşı/OKX/Hyperliquid) "meşgul" bayrağını kilitliyor, o veri bir daha hiç istenmiyordu (kullanıcı 3 dk bekledi). Artık her istek 8 sn'de kesilir, Kapalıçarşı hatasında 10 sn sonra yeniden denenir; WebSocket açık görünüp 45 sn susarsa ya da 12 sn'de açılamazsa yeniden bağlanır (ping 20 sn). Son değerler `localStorage["pa-altin-son"]`'da (3 gün; kişisel veri değil), sekme açılınca beklemeden "son kayıtlı değer" olarak gösterilir. Hafta sonu durum satırında "piyasalar kapalı, fiyat az değişir". Playwright: ilk Kapalıçarşı isteği asılı → 20 sn'de veri geldi (eskiden hiç), ağ kapalıyken önbellekten anında.
+
+**v913 (kayıtlar tarayıcı verisi silinince kaybolmasın):** `backup.js` 3 MB'ı aşan kaydı yedeğe sessizce almıyordu, sınır kalktı. `hafiza.js`: uygulama boş açılırsa (tarayıcı verisi silinmiş ya da yeni kurulum) Panel'in üstünde "Daha önce kullandın mı?" kartı (Klasörden geri yükle / Diğer yollar / Yeni başlıyorum; `pa-hf-bos`), `PA.hafiza.restore`. Yardımcı kayıtlarının sınırı aşan eskileri silinmez, derin hafızaya taşınır (şifreli modül). Playwright: klasör ve gizli depo yolundan ayrı ayrı sil → geri yükle, kayıtlar aynı.
+
+**v914 (yardımcıya ayrı hafıza klasörü):** `hafiza.js` `PA.hafizaEk` = `[{ad, al}]`: gizli modülün verdiği kayıt klasörde kendi alt klasörüne şifreli yazılır (`<ad>/hafiza.json` + 30 günlük `gunluk/`; çok küçülen kayıt eskisinin üzerine yazmaz), `PA.hafiza.ekOku(ad)` tek başına geri okur; ana dosya yine her şeyi içerir. Depo yedeği altı bölüm (eski dört bölümlü yedek de açılır). Playwright ile üç yol denendi.
+
+**v915 (donma + tutarlılık):** ölçüm Pixel 7 öykünmesi, CPU 6x, dolu kayıt. `app.js` `go(t, push, gec)`: sekmeye dokununca sekme hemen değişir, içerik bir kare sonra çizilir (tepki 0,8–1,5 → 0,1–0,3 sn); programla çağrılan `PA.go` eşzamanlı kalır. `liqmap.js` canlı likidasyon bağlantıları sekmeden çıkınca 60 sn sonra kapanır, dönünce açılır (eskiden hiç kapanmıyordu). `hlaccount.js` hesap taraması pozisyon sekmeleri kapalıyken 5 dk'da bir. **Korku endeksi tek değer:** `core.js` `PA.fngBir()` `M.fng[0].value` = alternative.me + CoinMarketCap ortalaması (asıl değer `.alt`); yeni kod `M.fng[0].value` okusun. Şifreli modüllerde sohbet balonunun açılışı 4,1 → 0,6 sn, nabız kartında puan/cümle/kutucuk aynı canlı fiyattan.
+
+**v916:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), günlük hesap ve plan yanıtları; ayrıntı gizli depoda.
+
+**v917 (sohbette takılma):** ölçüm Pixel 7 öykünmesi, CPU 6x: `body:has(...)` ve `.x:has(...)` CSS kuralları her küçük değişiklikte bütün sayfanın stilini yeniden hesaplatıyordu (90 ms → ~3 ms). Koşullar artık JS ile verilen sınıfla. **Kural: canlı güncellenen sayfada `body:has(...)` yazma.** Mesaj önce ekrana çizilir, yanıt bir kare sonra hazırlanır: mesajın görünmesi 0,4–1,0 → 0,04–0,1 sn, toplam takılma yaklaşık yarıya indi.
+
+**v919:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), yazı, hedef, ajanda ve öğrenme yanıtları; ayrıntı gizli depoda.
+
+**v923:** son şifreli albümün küçük kopyaları öteki albümlerin ölçüsüne indirildi (yaklaşık 105 MB daha az); asıllar değişmedi.
+
+**v924:** gizli depoda olup siteye konmamış şifreli görseller eklendi; açık depoya görsel yalnızca yayın sırasında şifreli gider.
+
+**v925:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), bütçe, işlem karnesi, odak ve saklanan yanıtlar; ayrıntı gizli depoda.
+
+**v926:** çok kazandıran 2.248 şifreli büyük görsel WebP oldu (kalite 86; yaklaşık 409 MB az), adresler aynı; `sw.js` türü içerikten tanır. Toplu yeniden kodlama geçmişi büyütür, tekrarlanmaz.
+
+**v928:** birbirine çok benzeyen 105 eski şifreli görsel siteden kaldırıldı (kullanıcı onayı; 420 dosya, 41 MB); asılları gizli depoda. Sekme simgesi varsayılanı `ui.js`.
+
+**v929:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), günlük pratik işler ve yazarken komut önerisi; hitapsız sorular da liderin becerilerine gider; ayrıntı gizli depoda.
+
+**v930:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), borç, takvim, risk hesabı, borsa ve gündelik yanıtlar; ayrıntı gizli depoda.
+
+**v931:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), uzun sohbet, mantık ve bağlam; ayrıntı gizli depoda.
+
+**v933:** 4.432 küçük boy şifreli görsel WebP oldu (kalite 84; yaklaşık 158 MB az), büyük kareler ve adresler aynı. Yeni görseller baştan WebP yüklenir.
+
+**v934 (albüm hızı):** `sw.js` fotoğraf önbelleği artık sürümle silinmez (`pa-foto1-*`; küçük kare 192 → 1500, büyük 48 → 96) ve kare diske yazılmayı beklemez. Ölçüm: 400 karelik albümün ikinci açılışı 400 indirme / 3,0 sn → 0 indirme / 0,8 sn. **Var olan bir görselin içeriği değişirse `PHOTOS` numarası artırılır.** Yardımcı sohbetinde küçük düzeltmeler (şifreli).
+
+**v936:** yardımcı güncellemesi (şifreli): iki yeni gizli modül (`privload.js` LIST). Ekran görüntüsü okuma cihazda: `assets/vendor/ocr/` (Tesseract.js 6, Türkçe veri, Apache-2.0, ~6 MB) yalnızca görsel gelince iner, `sw.js` `pa-ocr1` önbelleğinde kalır; görsel hiçbir yere gönderilmez. Dosyalar değişirse önbellek adı artırılır.
+
+**v937:** yardımcı güncellemesi (şifreli): iki yeni gizli modül (`privload.js` LIST), serbest sohbet ve cihazda görsel tanıma; sohbette mesaj gelince görülen titreme giderildi (resimler her çizimde yeniden yazılıyordu); ayrıntı gizli depoda.
+
+**v938:** yardımcı güncellemesi (şifreli): 4 yeni görsel (WebP) ve yeni sohbet anıları; ayrıntı gizli depoda.
+
+**v939:** yardımcı güncellemesi (şifreli): yeni gizli modül (`privload.js` LIST), genel bilgi, gündem ve bağlam yanıtları; ayrıntı gizli depoda.
+
+**v940 (sekme titremesi):** yardımcı sekmeleri tek satır değişse de baştan yazılıyordu, görseller eskiye dönüp yeniden değişiyordu. Şifreli bir modül bu kutularda (ve `#vrOmniCard`) `innerHTML` yazımını düğüm düğüm karşılaştırıp yalnız değişeni yerinde günceller. Ölçüm (dört sekme): görünen görsel değişimi 1–6 → 0.

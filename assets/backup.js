@@ -31,7 +31,7 @@ function collect() {
   const ls = {};
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
     if (!k || SECRET.has(k) || CACHE.test(k) || !/^(pa-|portfoy-asistani)/.test(k)) continue;
-    const v = localStorage.getItem(k); if (v != null && v.length < 3e6) ls[k] = v; }
+    const v = localStorage.getItem(k); if (v != null) ls[k] = v; }   /* v913: büyüyen yardımcı kaydı (>3 MB) sessizce yedek dışı kalıyordu */
   PA.save?.(); ls["portfoy-asistani-v2"] = localStorage.getItem("portfoy-asistani-v2") || JSON.stringify(PA.S);
   return { app: "cybernetic", t: Date.now(), ls };
 }

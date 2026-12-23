@@ -1,383 +1,530 @@
 {
- "asOf": 1797764837,
+ "asOf": 1797983856,
  "items": [
   {
-   "t": 1797763674,
+   "t": 1797983622,
    "topic": "dunya",
-   "title": "Ekvador'da sel felaketi: 11 ölü, 12 kayıp",
+   "title": "Trump, Eisenkot ile görüştü",
    "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/ekvadorda-sel-felaketi-11-olu-12-kayip-1756426"
+   "url": "https://www.ntv.com.tr/dunya/trump-eisenkot-gorusmesi-basladi-1756802"
   },
   {
-   "t": 1797763652,
+   "t": 1797982500,
    "topic": "dunya",
-   "title": "İşte gelecekte en çok aranacak meslekler",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-iste-gelecekte-en-cok-aranacak-meslekler-1756422"
-  },
-  {
-   "t": 1797761820,
-   "topic": "dunya",
-   "title": "Hamas'tan uluslararası topluma İsrail'in Gazze'deki öldürme politikalarını durdurun çağrısı",
+   "title": "Zeydi: Ülkenin egemenliğini hedef alan hiçbir saldırıya müsamaha gösterilmeyecek",
    "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/hamastan-uluslararasi-topluma-israilin-gazzedeki-oldurme-politikalarini-durdurun-cagrisi-967228.html"
+   "url": "https://www.trthaber.com/haber/dunya/zeydi-ulkenin-egemenligini-hedef-alan-hicbir-saldiriya-musamaha-gosterilmeyecek-967551.html"
   },
   {
-   "t": 1797760490,
+   "t": 1797979612,
    "topic": "dunya",
-   "title": "Netanyahu'nun çağrısıyla sokaklar yine karıştı",
+   "title": "Uzay keşfinde bir eşik aşıldı. SpaceX, uzay aracı ve itici roketiyle \"çifte yakalama\" gerçekleştirdi",
    "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/netanyahunun-cagrisiyla-sokaklar-yine-karisti-1756343"
+   "url": "https://www.ntv.com.tr/dunya/galeri-uzay-kesfinde-bir-esik-asildi-spacex-uzay-araci-ve-itici-roketiyle-cifte-yakalama-gerceklestirdi-1756803"
   },
   {
-   "t": 1797759483,
-   "topic": "dunya",
-   "title": "Canlı yayında muhabirin cep telefonunu çaldı, kendi yüzünü yayına verdi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/canli-yayinda-muhabirin-cep-telefonunu-caldi-kendi-yuzunu-yayina-verdi-1756408"
-  },
-  {
-   "t": 1797757597,
+   "t": 1797977561,
    "topic": "spor",
-   "title": "Milli basketbolcu Ömer Faruk Yurtseven, NBA G League'de 31 sayıyla oynadı",
+   "title": "Inter'i 2-1 yenen Lazio, İtalya Süper Kupası'nın sahibi oldu",
    "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/milli-basketbolcu-omer-faruk-yurtseven-nba-g-leaguede-31-sayiyla-oynadi/4165012"
+   "url": "https://www.aa.com.tr/tr/spor/interi-2-1-yenen-lazio-italya-super-kupasinin-sahibi-oldu/4167913"
   },
   {
-   "t": 1797757260,
+   "t": 1797976830,
    "topic": "dunya",
-   "title": "Katil İsrail'in Gazze'ye düzenlediği saldırılarda 11 Filistinli daha hayatını kaybetti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/katil-israilin-gazzeye-duzenledigi-saldirilarda-11-filistinli-daha-hayatini-kaybetti-967223.html"
+   "title": "Komşuları sabah kurduğu alarmı şikayet etti, hapse girebilir",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/sabah-kurdugu-alarmi-komsulari-sikayet-etti-hapse-girebilir-1756784"
   },
   {
-   "t": 1797756023,
+   "t": 1797972780,
+   "topic": "dunya",
+   "title": "İran ordusu: Hürmüz Boğazı'nda mayına çarpan 2 petrol tankeri alev aldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-ordusu-hurmuz-bogazinda-mayina-carpan-2-petrol-tankeri-alev-aldi-967544.html"
+  },
+  {
+   "t": 1797972240,
+   "topic": "dunya",
+   "title": "Nobel ödüllü bilim insanı Hinton'dan yapay zekaya vergi uyarısı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/nobel-odullu-bilim-insani-hintondan-yapay-zekaya-vergi-uyarisi-967542.html"
+  },
+  {
+   "t": 1797971280,
+   "topic": "dunya",
+   "title": "İran: ABDnin Iraktaki saldırısına güçlü şekilde karşılık verilecek",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-abdnin-iraktaki-saldirisina-guclu-sekilde-karsilik-verilecek-967540.html"
+  },
+  {
+   "t": 1797970500,
+   "topic": "dunya",
+   "title": "Financial Times: Anthropic, 2027'de kendi kendini geliştiren bir yapay zekanın ortaya çıkmasını bekliyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/financial-times-anthropic-2027de-kendi-kendini-gelistiren-bir-yapay-zekanin-ortaya-cikmasini-bekliyor-967539.html"
+  },
+  {
+   "t": 1797968857,
    "topic": "spor",
-   "title": "Dijital spor HADO ile buluşturulan çocuklar milli takım hedefiyle yetiştiriliyor",
+   "title": "Fenerbahçe kupada farka gitti",
    "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/dijital-spor-hado-ile-bulusturulan-cocuklar-milli-takim-hedefiyle-yetistiriliyor/4164991"
+   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-kupada-farka-gitti/4167800"
   },
   {
-   "t": 1797755443,
+   "t": 1797967920,
    "topic": "dunya",
-   "title": "Eleştirmenler beğenmemişti. \"Avengers: Doomsday\" ilk gününde rekor kırdı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/elestirmenler-begenmemisti-avengers-doomsday-ilk-gununde-rekor-kirdi-1756398"
-  },
-  {
-   "t": 1797753840,
-   "topic": "dunya",
-   "title": "Malezya'da siber saldırı: Bankalar işlem limiti getirdi",
+   "title": "Katil İsrail askerleri, işgal altındaki Batı Şeria'ya düzenlediği baskında bir çocuğu öldürdü",
    "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/malezyada-siber-saldiri-bankalar-islem-limiti-getirdi-967216.html"
+   "url": "https://www.trthaber.com/haber/dunya/katil-israil-askerleri-isgal-altindaki-bati-seriaya-duzenledigi-baskinda-bir-cocugu-oldurdu-967533.html"
   },
   {
-   "t": 1797751620,
+   "t": 1797967860,
    "topic": "dunya",
-   "title": "Hindistan'da çocukların sosyal medya kullanımına yaş sınırlaması getirilmesi önerildi",
+   "title": "ABD'de kar fırtınası binlerce uçuşu aksattı",
    "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/hindistanda-cocuklarin-sosyal-medya-kullanimina-yas-sinirlamasi-getirilmesi-onerildi-967215.html"
+   "url": "https://www.trthaber.com/haber/dunya/abdde-kar-firtinasi-binlerce-ucusu-aksatti-967532.html"
   },
   {
-   "t": 1797751511,
+   "t": 1797967740,
+   "topic": "dunya",
+   "title": "Trump'a göre Netanyahu, Eisenkot hükümetini sabote etmeye çalışıyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/trumpa-gore-netanyahu-eisenkot-hukumetini-sabote-etmeye-calisiyor-967531.html"
+  },
+  {
+   "t": 1797966901,
    "topic": "spor",
-   "title": "NBA'de Dallas Mavericks, Cooper Flagg'in 48 sayı attığı maçı kazandı",
+   "title": "Fenerbahçe Tarfin, deplasmanda Beşiktaş Fuzul'ü 90-71 yendi",
    "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/nbade-dallas-mavericks-cooper-flaggin-48-sayi-attigi-maci-kazandi/4164932"
+   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-tarfin-deplasmanda-besiktas-fuzulu-90-71-yendi/4167784"
   },
   {
-   "t": 1797749256,
-   "topic": "dunya",
-   "title": "Irak'ın ardından İran da GTA 6'yı yasakladı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/irakin-ardindan-iran-da-gta-6yi-yasakladi-1756380"
-  },
-  {
-   "t": 1797749100,
-   "topic": "dunya",
-   "title": "Kanada'da siber saldırıdan yaklaşık 350 bin kişinin etkilendiği tahmin ediliyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/kanadada-siber-saldiridan-yaklasik-350-bin-kisinin-etkilendigi-tahmin-ediliyor-967209.html"
-  },
-  {
-   "t": 1797746805,
+   "t": 1797964603,
    "topic": "spor",
-   "title": "Trabzonspor ile Kocaelispor 43. randevuda",
+   "title": "Diego Maradona'nın ölümüyle ilgili davada karar çıktı",
    "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/trabzonspor-ile-kocaelispor-43-randevuda/4164893"
+   "url": "https://www.aa.com.tr/tr/spor/diego-maradonanin-olumuyle-ilgili-davada-karar-cikti/4167753"
   },
   {
-   "t": 1797746783,
+   "t": 1797962340,
    "topic": "dunya",
-   "title": "Ürdün'de dokuz kişi idam edildi. 2017'den bu yana en büyük toplu infaz",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/urdunde-dokuz-kisi-idam-edildi-2017den-bu-yana-en-buyuk-toplu-infaz-1756369"
-  },
-  {
-   "t": 1797743893,
-   "topic": "dunya",
-   "title": "Suikast girişimine uğramıştı. Artık kurşun geçirmez camın arkasından konuşuyor",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-suikast-girisimine-ugramisti-artik-kursun-gecirmez-camin-arkasindan-konusuyor-1756355"
-  },
-  {
-   "t": 1797740410,
-   "topic": "dunya",
-   "title": "NATO'dan yeni savaş ihtimaline hazırlık uyarısı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/natodan-yeni-savas-ihtimaline-hazirlik-uyarisi-1756351"
-  },
-  {
-   "t": 1797735448,
-   "topic": "dunya",
-   "title": "Küba'dan Trump'a rest: İşgalci için cehenneme dönüşür",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/kubadan-trumpa-rest-isgalci-icin-cehenneme-donusur-1756350"
-  },
-  {
-   "t": 1797718800,
-   "topic": "dunya",
-   "title": "İsrail Başbakanı Eisenkot, BAE Devlet Başkanı bin Zayid ile ikili ilişkileri görüştü",
+   "title": "Maradona'nın ölümüne ilişkin davada özel doktoru dahil 6 sağlık çalışanına hapis cezası",
    "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/israil-basbakani-eisenkot-bae-devlet-baskani-bin-zayid-ile-ikili-iliskileri-gorustu-967205.html"
+   "url": "https://www.trthaber.com/haber/dunya/maradonanin-olumune-iliskin-davada-ozel-doktoru-dahil-6-saglik-calisanina-hapis-cezasi-967524.html"
   },
   {
-   "t": 1797716880,
+   "t": 1797962220,
    "topic": "dunya",
-   "title": "Eli kanlı Netanyahu'nun siyasi enkazında protesto nöbeti",
+   "title": "ABD'nin kızamığın ortadan kaldırıldığı ülke statüsüne kavuşması 3 ila 7 yıl sürebilir",
    "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/eli-kanli-netanyahunun-siyasi-enkazinda-protesto-nobeti-967204.html"
+   "url": "https://www.trthaber.com/haber/dunya/abdnin-kizamigin-ortadan-kaldirildigi-ulke-statusune-kavusmasi-3-ila-7-yil-surebilir-967523.html"
   },
   {
-   "t": 1797715620,
-   "topic": "dunya",
-   "title": "İşgalci İsrailliler bir aileyi 77 gündür evine hapsetti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/isgalci-israilliler-bir-aileyi-77-gundur-evine-hapsetti-967202.html"
-  },
-  {
-   "t": 1797715320,
-   "topic": "dunya",
-   "title": "Anthropic'ten yapay zeka geliştirilmesine güvenlik freni",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/anthropicten-yapay-zeka-gelistirilmesine-guvenlik-freni-967201.html"
-  },
-  {
-   "t": 1797714300,
-   "topic": "dunya",
-   "title": "Kaçak sigara balonları yolcu uçağına çarptı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/kacak-sigara-balonlari-yolcu-ucagina-carpti-967199.html"
-  },
-  {
-   "t": 1797713808,
-   "topic": "dunya",
-   "title": "ABD basınından Sırbistan iddiası. \"ABD istihbaratı patlamalardan Rus istihbaratını sorumlu tutuyor\"",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abd-basinindan-sirbistan-iddiasi-abd-istihbarati-patlamalardan-rus-istihbaratini-sorumlu-tutuyor-1756341"
-  },
-  {
-   "t": 1797710746,
-   "topic": "dunya",
-   "title": "Fransa'da gösteriler sürüyor. Yağma girişimleri ve polis müdahalesi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-fransada-gosteriler-suruyor-yagma-girisimleri-ve-polis-mudahalesi-1756340"
-  },
-  {
-   "t": 1797709413,
-   "topic": "dunya",
-   "title": "Orta Doğu'da cepheler kapanacak mı? İsrail basını: Trump ve ekibi planlama yapıyor",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/orta-doguda-cepheler-kapanacak-mi-israil-basini-trump-ve-ekibi-planlama-yapiyor-1756338"
-  },
-  {
-   "t": 1797708060,
-   "topic": "dunya",
-   "title": "ABD istihbaratı: Sırbistan'daki patlamadan Rusya sorumlu",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/abd-istihbarati-sirbistandaki-patlamadan-rusya-sorumlu-967196.html"
-  },
-  {
-   "t": 1797706984,
+   "t": 1797962125,
    "topic": "spor",
-   "title": "A Milli Kadın Basketbol Takımı'nın ilk kaptanı Feriha Çamlıbel Altınoğlu vefat etti",
+   "title": "Türkiye Yağlı Güreş Ligi 2026 Sezonu Ödül Töreni gerçekleştirildi",
    "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/a-milli-kadin-basketbol-takiminin-ilk-kaptani-feriha-camlibel-altinoglu-vefat-etti/4164785"
+   "url": "https://www.aa.com.tr/tr/spor/turkiye-yagli-gures-ligi-2026-sezonu-odul-toreni-gerceklestirildi/4167710"
   },
   {
-   "t": 1797706800,
+   "t": 1797960372,
    "topic": "spor",
-   "title": "Galatasaray son dakikada 2 puan kaybetti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/spor/galatasaray-son-dakikada-2-puan-kaybetti-967193.html"
-  },
-  {
-   "t": 1797705420,
-   "topic": "dunya",
-   "title": "Haydut İsrail bir haftada 230'dan fazla Filistinliyi gözaltına aldı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/haydut-israil-bir-haftada-230dan-fazla-filistinliyi-gozaltina-aldi-967192.html"
-  },
-  {
-   "t": 1797703860,
-   "topic": "dunya",
-   "title": "Netanyahu'ya Araplara karşı sokağı terörize ediyor suçlaması",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/netanyahuya-araplara-karsi-sokagi-terorize-ediyor-suclamasi-967189.html"
-  },
-  {
-   "t": 1797699393,
-   "topic": "spor",
-   "title": "Galatasaray, konuk ettiği Corendon Alanyaspor karşısında son dakikada 2 puan kaybetti",
+   "title": "Süper Lig'den 6 kulüp PFDK'ye sevk edildi",
    "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/galatasaray-konuk-ettigi-corendon-alanyaspor-karsisinda-son-dakikada-2-puan-kaybetti/4164728"
+   "url": "https://www.aa.com.tr/tr/spor/super-ligden-6-kulup-pfdkye-sevk-edildi/4167680"
   },
   {
-   "t": 1797699120,
+   "t": 1797956040,
    "topic": "dunya",
-   "title": "İran: Hürmüz Boğazı'nın doğusunda iki petrol tankerinde patlama meydana geldi",
+   "title": "ABD Federal Ticaret Komisyonu çocuk güvenliği ve gizlilik ihlali iddiasıyla Roblox'a dava açtı",
    "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-hurmuz-bogazinin-dogusunda-iki-petrol-tankerinde-patlama-meydana-geldi-967186.html"
+   "url": "https://www.trthaber.com/haber/dunya/abd-federal-ticaret-komisyonu-cocuk-guvenligi-ve-gizlilik-ihlali-iddiasiyla-robloxa-dava-acti-967518.html"
   },
   {
-   "t": 1797697980,
+   "t": 1797952560,
    "topic": "dunya",
-   "title": "Japonya, Ukrayna'ya 3,5 milyar dolarlık destek sağlayacak",
+   "title": "ABD Savunma Bakanı, Senato'da İran konusunda ifade vermeye çağrıldı",
    "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/japonya-ukraynaya-35-milyar-dolarlik-destek-saglayacak-967185.html"
+   "url": "https://www.trthaber.com/haber/dunya/abd-savunma-bakani-senatoda-iran-konusunda-ifade-vermeye-cagrildi-967514.html"
   },
   {
-   "t": 1797697469,
+   "t": 1797951720,
+   "topic": "dunya",
+   "title": "İsrail, Hollanda merkezli yapay zeka şirketi Nebius ile 778 milyon dolarlık anlaşma imzaladı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/israil-hollanda-merkezli-yapay-zeka-sirketi-nebius-ile-778-milyon-dolarlik-anlasma-imzaladi-967512.html"
+  },
+  {
+   "t": 1797950040,
+   "topic": "kultur",
+   "title": "TRT Dinle 2 milyon indirmeyi aştı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/kultur-sanat/trt-dinle-2-milyon-indirmeyi-asti-967511.html"
+  },
+  {
+   "t": 1797947880,
+   "topic": "dunya",
+   "title": "İtalya'da kayalıklara çarpan göçmen botunda ölenlerin sayısı 20'ye çıktı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/italyada-kayaliklara-carpan-gocmen-botunda-olenlerin-sayisi-20ye-cikti-967506.html"
+  },
+  {
+   "t": 1797947136,
    "topic": "spor",
-   "title": "A Milli Kadın Hentbol Takımı'nın Dünya Şampiyonası Elemeleri'ndeki rakibi İsveç oldu",
+   "title": "Nesibe Aydın Okulları, Fenerbahçe Tarfin mücadelelerine hazır",
    "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/a-milli-kadin-hentbol-takiminin-dunya-sampiyonasi-elemelerindeki-rakibi-isvec-oldu/4164710"
+   "url": "https://www.aa.com.tr/tr/spor/nesibe-aydin-okullari-fenerbahce-tarfin-mucadelelerine-hazir/4167444"
   },
   {
-   "t": 1797693900,
+   "t": 1797947040,
    "topic": "dunya",
-   "title": "İtalya'da göçmen botu kayalıklara çarptı: 19 kişi hayatını kaybetti",
+   "title": "Katil İsrail'in Gazze'de bir araca düzenlediği saldırıda 3 kişi hayatını kaybetti",
    "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/italyada-gocmen-botu-kayaliklara-carpti-19-kisi-hayatini-kaybetti-967183.html"
+   "url": "https://www.trthaber.com/haber/dunya/katil-israilin-gazzede-bir-araca-duzenledigi-saldirida-3-kisi-hayatini-kaybetti-967505.html"
   },
   {
-   "t": 1797688680,
+   "t": 1797946321,
    "topic": "dunya",
-   "title": "El Nino'nun etkisiyle atmosferdeki karbondioksit artış hızı rekor seviyeye ulaştı",
+   "title": "Büyük İskender'in okulunda bulundu. \"Kutsal geometri\" kurallarıyla yapılmış",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/buyuk-iskenderin-okulunda-bulundu-kutsal-geometri-kurallariyla-yapilmis-1756776"
+  },
+  {
+   "t": 1797945347,
+   "topic": "spor",
+   "title": "TFF Başkanı Hacıosmanoğlu, görev süresini tamamlayacaklarını duyurdu",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/tff-baskani-haciosmanoglu-gorev-suresini-tamamlayacaklarini-duyurdu/4167400"
+  },
+  {
+   "t": 1797942070,
+   "topic": "dunya",
+   "title": "Dışişleri Bakanlığı, Husilerin saldırılarını en güçlü biçimde kınadı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/disisleri-bakanligi-husilerin-saldirilarini-en-guclu-bicimde-kinadi-1756766"
+  },
+  {
+   "t": 1797941640,
+   "topic": "spor",
+   "title": "TFF'de 19 Haziran'da Genel Kurul yapılacak",
    "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/el-ninonun-etkisiyle-atmosferdeki-karbondioksit-artis-hizi-rekor-seviyeye-ulasti-967177.html"
+   "url": "https://www.trthaber.com/haber/spor/tffde-19-haziranda-genel-kurul-yapilacak-967487.html"
   },
   {
-   "t": 1797688534,
-   "topic": "spor",
-   "title": "İstanbul Başakşehir ile Erzurumspor FK 1-1 berabere kaldı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/istanbul-basaksehir-ile-erzurumspor-fk-1-1-berabere-kaldi/4164643"
-  },
-  {
-   "t": 1797685272,
+   "t": 1797939960,
    "topic": "dunya",
-   "title": "Litvanya'da kaçak sigara yüklü balonlar Ryanair uçağına çarptı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/litvanyada-kacak-sigara-yuklu-balonlar-ryanair-ucagina-carpti-1756315"
-  },
-  {
-   "t": 1797685261,
-   "topic": "dunya",
-   "title": "Maduro bahsi, Amerikan askerinin başını yaktı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/maduro-bahsi-amerikan-askerinin-basini-yakti-1756206"
-  },
-  {
-   "t": 1797685202,
-   "topic": "dunya",
-   "title": "Trump'tan Küba'ya yeni tehdit. \"İki yıl dolmadan çok çarpıcı bir gelişme yaşanacak\"",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/trumptan-kubaya-yeni-tehdit-iki-yil-dolmadan-cok-carpici-bir-gelisme-yasanacak-1756204"
-  },
-  {
-   "t": 1797684945,
-   "topic": "spor",
-   "title": "UEFA'dan Olimpik Marsilya'ya \"bir turnuvadan men\" cezası",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/uefadan-olimpik-marsilyaya-bir-turnuvadan-men-cezasi/4164614"
-  },
-  {
-   "t": 1797684767,
-   "topic": "dunya",
-   "title": "Fransa sağında sürpriz. Cumhurbaşkanlığı yarışında üçüncü sıraya yükseldi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-fransa-saginda-surpriz-cumhurbaskanligi-yarisinda-ucuncu-siraya-yukseldi-1756314"
-  },
-  {
-   "t": 1797684306,
-   "topic": "dunya",
-   "title": "İsrailli eski bakan, Filistinlilerin mecliste temsil edilmesinin yasaklanmasını istedi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/israilli-eski-bakan-filistinlilerin-mecliste-temsil-edilmesinin-yasaklanmasini-istedi-1756309"
-  },
-  {
-   "t": 1797684288,
-   "topic": "dunya",
-   "title": "ABD'den İsrail'e 7 milyar dolarlık silah satışı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abdden-israile-7-milyar-dolarlik-silah-satisi-1756308"
-  },
-  {
-   "t": 1797683634,
-   "topic": "dunya",
-   "title": "Macron evine 1 milyon euroluk tadilat yaptırmış",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/macron-evine-1-milyon-euroluk-tadilat-yaptirmis-1756306"
-  },
-  {
-   "t": 1797683597,
-   "topic": "spor",
-   "title": "Konyaspor, sahasında Eyüpspor'u tek golle mağlup etti",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/konyaspor-sahasinda-eyupsporu-tek-golle-maglup-etti/4164606"
-  },
-  {
-   "t": 1797683592,
-   "topic": "dunya",
-   "title": "Fransa'da silah fabrikasında yangın çıktı, 4 kişi yaralandı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/fransada-silah-fabrikasinda-yangin-cikti-4-kisi-yaralandi-1756307"
-  },
-  {
-   "t": 1797682667,
-   "topic": "dunya",
-   "title": "ABD Senatosu'nda İran savaşı hesaplaşması. Trump'a karşı soruşturma yolda",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abd-senatosunda-iran-savasi-hesaplasmasi-trumpa-karsi-sorusturma-yolda-1756301"
-  },
-  {
-   "t": 1797682140,
-   "topic": "dunya",
-   "title": "İran Genelkurmay Başkanından ABD halkına: Yeni çatışmada çocuklarınızın hayatı tehlikeye girecek",
+   "title": "İsrail'in yıktığı Gazze'de enkazdaki metalleri Avrupa'ya sattığı şüphesiyle uluslararası soruşturma talebi",
    "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-genelkurmay-baskanindan-abd-halkina-yeni-catismada-cocuklarinizin-hayati-tehlikeye-girecek-967170.html"
+   "url": "https://www.trthaber.com/haber/dunya/israilin-yiktigi-gazzede-enkazdaki-metalleri-avrupaya-sattigi-suphesiyle-uluslararasi-sorusturma-talebi-967484.html"
   },
   {
-   "t": 1797680580,
+   "t": 1797939696,
    "topic": "dunya",
-   "title": "İran hava durumu nedeniyle Hürmüz Boğazını gemi trafiğine kapattı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-hava-durumu-nedeniyle-hurmuz-bogazini-gemi-trafigine-kapatti-967168.html"
-  },
-  {
-   "t": 1797680312,
-   "topic": "dunya",
-   "title": "Japonya'da \"mega deprem\" uyarısı. 7 eyalet alarma geçti",
+   "title": "ABD'de milyonlarca çocuğun hesabına ikişer SpaceX hissesi yatırıldı",
    "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/japonyada-mega-deprem-uyarisi-7-eyalet-alarma-gecti-1756286"
+   "url": "https://www.ntv.com.tr/dunya/galeri-abdde-milyonlarca-cocugun-hesabina-ikiser-spacex-hissesi-yatirildi-1756757"
   },
   {
-   "t": 1797679157,
+   "t": 1797939530,
+   "topic": "dunya",
+   "title": "83 yaşındaki kadın karınca yuvasına düşüp öldü, iki kişi tutuklandı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/83-yasindaki-kadin-karinca-yuvasina-dusup-oldu-iki-kisi-tutuklandi-1756756"
+  },
+  {
+   "t": 1797938820,
+   "topic": "dunya",
+   "title": "BM: Yeni İsrail hükümeti Gazze'ye insani yardım girişlerinde somut bir değişim getirmedi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/bm-yeni-israil-hukumeti-gazzeye-insani-yardim-girislerinde-somut-bir-degisim-getirmedi-967481.html"
+  },
+  {
+   "t": 1797938640,
+   "topic": "dunya",
+   "title": "Almanya Başbakanı Merz, AfDnin geri göç planlarını etnik temizlik olarak nitelendirdi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/almanya-basbakani-merz-afdnin-geri-goc-planlarini-etnik-temizlik-olarak-nitelendirdi-967480.html"
+  },
+  {
+   "t": 1797938506,
    "topic": "spor",
-   "title": "Arda Turan'a \"2'si ertelemeli 5 maç\" ceza",
+   "title": "Trabzonspor Kulübü eski başkanı Özkan Sümer, vefatının 6. yılında mezarı başında anıldı",
    "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/arda-turana-2si-ertelemeli-5-mac-ceza/4164561"
+   "url": "https://www.aa.com.tr/tr/spor/trabzonspor-kulubu-eski-baskani-ozkan-sumer-vefatinin-6-yilinda-mezari-basinda-anildi/4167229"
+  },
+  {
+   "t": 1797936900,
+   "topic": "dunya",
+   "title": "İsrail Genelkurmay Başkanı: Savaş henüz sona ermedi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/israil-genelkurmay-baskani-savas-henuz-sona-ermedi-967477.html"
+  },
+  {
+   "t": 1797936900,
+   "topic": "dunya",
+   "title": "Sırbistan'da mühimmat fabrikasındaki patlamada ölü sayısı 20'ye yükseldi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/sirbistanda-muhimmat-fabrikasindaki-patlamada-olu-sayisi-20ye-yukseldi-967476.html"
+  },
+  {
+   "t": 1797935613,
+   "topic": "dunya",
+   "title": "Alman bankacılık devinde deprem. Dört üst düzey yönetici istifa kararı aldı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/alman-bankacilik-devinde-deprem-dort-ust-duzey-yonetici-istifa-karari-aldi-1756746"
+  },
+  {
+   "t": 1797935585,
+   "topic": "spor",
+   "title": "Senegal'de köy meydanlarından profesyonel arenalara uzanan güreş tutkusu",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/senegalde-koy-meydanlarindan-profesyonel-arenalara-uzanan-gures-tutkusu/4167138"
+  },
+  {
+   "t": 1797935433,
+   "topic": "dunya",
+   "title": "İsrail Başbakanı Eisenkot, Trump ile görüşmek üzere Florida'ya gitti",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/israil-basbakani-eisenkot-trump-ile-gorusmek-uzere-floridaya-gitti-1756747"
+  },
+  {
+   "t": 1797934485,
+   "topic": "spor",
+   "title": "Esenler Erokspor, FIBA Erkekler Avrupa Kupası'nda yarın Sporting'e konuk olacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/esenler-erokspor-fiba-erkekler-avrupa-kupasinda-yarin-sportinge-konuk-olacak/4167113"
+  },
+  {
+   "t": 1797933388,
+   "topic": "spor",
+   "title": "Galatasaray MCT Technic, Basketbol Şampiyonlar Ligi'nde yarın Cibona Zagreb'i konuk edecek",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/galatasaray-mct-technic-basketbol-sampiyonlar-liginde-yarin-cibona-zagrebi-konuk-edecek/4167098"
+  },
+  {
+   "t": 1797933218,
+   "topic": "dunya",
+   "title": "Gerilim tırmanıyor. ABD ordusu, Küba civarında askeri tatbikat yaptı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/gerilim-tirmaniyor-abd-ordusu-kuba-civarinda-askeri-tatbikat-yapti-1756741"
+  },
+  {
+   "t": 1797932040,
+   "topic": "dunya",
+   "title": "İran, Irak'ta 3 vatandaşının öldüğü saldırıdan ABD'yi sorumlu tuttu",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-irakta-3-vatandasinin-oldugu-saldiridan-abdyi-sorumlu-tuttu-967469.html"
+  },
+  {
+   "t": 1797931620,
+   "topic": "dunya",
+   "title": "ABD basını: Sam Altman, kıyamet sığınağı içeren 30 milyon dolarlık yerleşke inşa ediyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abd-basini-sam-altman-kiyamet-siginagi-iceren-30-milyon-dolarlik-yerleske-insa-ediyor-967463.html"
+  },
+  {
+   "t": 1797931380,
+   "topic": "dunya",
+   "title": "Katil İsrail'in Gazze'ye düzenlediği saldırılarda son 24 saatte 9 kişi hayatını kaybetti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/katil-israilin-gazzeye-duzenledigi-saldirilarda-son-24-saatte-9-kisi-hayatini-kaybetti-967462.html"
+  },
+  {
+   "t": 1797930647,
+   "topic": "dunya",
+   "title": "Havadaki karbondioksitten plastik ürettiler. Fosil yakıt bazlı plastiklere alternatif",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-havadaki-karbondioksitten-plastik-urettiler-fosil-yakit-bazli-plastiklere-alternatif-1756733"
+  },
+  {
+   "t": 1797930532,
+   "topic": "spor",
+   "title": "Gift Orban, Süper Lig'de sezonun ilk bölümünün gol kralı oldu",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/gift-orban-super-ligde-sezonun-ilk-bolumunun-gol-krali-oldu/4167035"
+  },
+  {
+   "t": 1797929640,
+   "topic": "dunya",
+   "title": "Avrupa'da elektrikli araç satışları patladı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/avrupada-elektrikli-arac-satislari-patladi-967458.html"
+  },
+  {
+   "t": 1797929563,
+   "topic": "spor",
+   "title": "Güney Kore'de Yüksek Mahkeme Başkanının azledilmesine 10 binden fazla üniversite öğrencisinden tepki",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/guney-korede-yuksek-mahkeme-baskaninin-azledilmesine-10-binden-fazla-universite-ogrencisinden-tepki/4167004"
+  },
+  {
+   "t": 1797929520,
+   "topic": "dunya",
+   "title": "Fransa'da siber saldırı nedeniyle on binlerce gazetecinin verileri sızdırıldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/fransada-siber-saldiri-nedeniyle-on-binlerce-gazetecinin-verileri-sizdirildi-967457.html"
+  },
+  {
+   "t": 1797928165,
+   "topic": "dunya",
+   "title": "Bir kişi 2027'ye milyoner olarak girecek. Büyük ikramiye tek bilete çıktı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-bir-kisi-2027ye-milyoner-olarak-girecek-buyuk-ikramiye-tek-bilete-cikti-1756711"
+  },
+  {
+   "t": 1797927771,
+   "topic": "spor",
+   "title": "Manchester City'nin mali kuralları ihlaliyle ilgili karar ocak ayında açıklanacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/manchester-citynin-mali-kurallari-ihlaliyle-ilgili-karar-ocak-ayinda-aciklanacak/4166943"
+  },
+  {
+   "t": 1797927660,
+   "topic": "kultur",
+   "title": "Sultan 2. Selim'in mührü Edirne'de sergileniyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/kultur-sanat/sultan-2-selimin-muhru-edirnede-sergileniyor-967449.html"
+  },
+  {
+   "t": 1797927482,
+   "topic": "dunya",
+   "title": "Hamsterları ezerek öldürüp görüntüleri satıyordu. Hapis cezası verildi",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/hamsterlari-ezerek-oldurup-goruntuleri-satiyordu-hapis-cezasi-verildi-1756703"
+  },
+  {
+   "t": 1797927344,
+   "topic": "spor",
+   "title": "Trabzonspor, Süper Lig'de 218 gün sonra sahasında kaybetti",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/trabzonspor-super-ligde-218-gun-sonra-sahasinda-kaybetti/4166928"
+  },
+  {
+   "t": 1797926817,
+   "topic": "spor",
+   "title": "Gençlerbirliği'nin en istikrarlısı İrfan Can Eğribayat",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/genclerbirliginin-en-istikrarlisi-irfan-can-egribayat/4166907"
+  },
+  {
+   "t": 1797926482,
+   "topic": "spor",
+   "title": "Sporda 2026 böyle geçti",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/sporda-2026-boyle-gecti/4166889"
+  },
+  {
+   "t": 1797925679,
+   "topic": "spor",
+   "title": "Mustafa Kamil Abitoğlu, MHK'deki görevinden istifa etti",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/mustafa-kamil-abitoglu-mhkdeki-gorevinden-istifa-etti/4166857"
+  },
+  {
+   "t": 1797923493,
+   "topic": "dunya",
+   "title": "Maradona'nın ölümünde yargı süreci sona eriyor: İhmal mi, doğal ölüm mü?",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-maradonanin-olumunde-yargi-sureci-sona-eriyor-ihmal-mi-dogal-olum-mu-1756681"
+  },
+  {
+   "t": 1797922081,
+   "topic": "dunya",
+   "title": "\"Dünyanın en tuhaf yarışı\". Günlerce acı içinde koşuyorlar",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-dunyanin-en-tuhaf-yarisi-gunlerce-aci-icinde-kosuyorlar-1756672"
+  },
+  {
+   "t": 1797919209,
+   "topic": "teknoloji",
+   "title": "Kontrolden çıkan yapay zekaya karşı yeni önlem. Claude'un \"anayasası\" değiştirildi",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/teknoloji/kontrolden-cikan-yapay-zekaya-karsi-yeni-onlem-claudeun-anayasasi-degistirildi-1756660"
+  },
+  {
+   "t": 1797911940,
+   "topic": "dunya",
+   "title": "ABD'de ölüm ve savaş üzerine bahse yasak geliyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abdde-olum-ve-savas-uzerine-bahse-yasak-geliyor-967397.html"
+  },
+  {
+   "t": 1797911640,
+   "topic": "dunya",
+   "title": "Grönland Başbakanı, ABD tarafından kaçırılma ihtimaline karşı hazırlık yapmış",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/gronland-basbakani-abd-tarafindan-kacirilma-ihtimaline-karsi-hazirlik-yapmis-967396.html"
+  },
+  {
+   "t": 1797911340,
+   "topic": "dunya",
+   "title": "ABD Kongresi, yapay zeka çiplerine yönelik ihracat kısıtlamalarını onayladı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abd-kongresi-yapay-zeka-ciplerine-yonelik-ihracat-kisitlamalarini-onayladi-967395.html"
+  },
+  {
+   "t": 1797911040,
+   "topic": "dunya",
+   "title": "BM'de genel sekreter krizi: Geçici aday Catherine Pollard",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/bmde-genel-sekreter-krizi-gecici-aday-catherine-pollard-967394.html"
+  },
+  {
+   "t": 1797910800,
+   "topic": "dunya",
+   "title": "OpenAI, düğün düzenleyen yapay zeka modelini kapattı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/openai-dugun-duzenleyen-yapay-zeka-modelini-kapatti-967393.html"
+  },
+  {
+   "t": 1797909780,
+   "topic": "dunya",
+   "title": "İsrail Savunma Bakanı Liberman, katil Netanyahu'nun İran'a saldırı için yasa dışı emir verdiğini söyledi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/israil-savunma-bakani-liberman-katil-netanyahunun-irana-saldiri-icin-yasa-disi-emir-verdigini-soyledi-967392.html"
+  },
+  {
+   "t": 1797909280,
+   "topic": "dunya",
+   "title": "İran'dan Kuveyt'e saldırı. \"ABD'ye ait Patriot mevzisini hedef aldık\"",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/irandan-kuveyte-saldiri-abdye-ait-patriot-mevzisini-hedef-aldik-1756633"
+  },
+  {
+   "t": 1797909000,
+   "topic": "dunya",
+   "title": "İran Devrim Muhafızları: Kuveyt'teki hava üssünde bulunan ABD'ye ait Patriot sistemini hedef aldık",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-devrim-muhafizlari-kuveytteki-hava-ussunde-bulunan-abdye-ait-patriot-sistemini-hedef-aldik-967391.html"
+  },
+  {
+   "t": 1797904200,
+   "topic": "dunya",
+   "title": "İran: Hürmüz Boğazında mayına çarpan 2 petrol tankerinde patlama oldu",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-hurmuz-bogazinda-mayina-carpan-2-petrol-tankerinde-patlama-oldu-967390.html"
+  },
+  {
+   "t": 1797900761,
+   "topic": "dunya",
+   "title": "Ay'a dönüş projesi. SpaceX'in Starship Flight 16 isimli uzay aracı başarıyla fırlatıldı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-aya-donus-projesi-spacexin-starship-flight-16-isimli-uzay-araci-basariyla-firlatildi-1756630"
+  },
+  {
+   "t": 1797899872,
+   "topic": "dunya",
+   "title": "ABD'den Çin'e çip kısıtlaması. Kongre denetimleri sıkılaştıran tasarıyı kabul etti",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abdden-cine-cip-kisitlamasi-kongre-denetimleri-sikilastiran-tasariyi-kabul-etti-1756629"
+  },
+  {
+   "t": 1797899340,
+   "topic": "dunya",
+   "title": "ABD, 9 kişinin vizesini Çin ile işbirliği yaptığı gerekçesiyle iptal etti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abd-9-kisinin-vizesini-cin-ile-isbirligi-yaptigi-gerekcesiyle-iptal-etti-967387.html"
   }
  ]
 }

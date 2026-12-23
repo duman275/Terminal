@@ -81,7 +81,7 @@ async function _slow() {
     const d = r.slice(-24), md = d.reduce((a, b) => a + b, 0) / d.length; G.vol1d = Math.sqrt(d.reduce((a, b) => a + (b - md) ** 2, 0) / (d.length - 1) * 24 * 365) * 100; }
   if (s?.peggedAssets) { G.stable = s.peggedAssets.filter(a => a.pegType === "peggedUSD").reduce((a, x) => a + (+x.circulating?.peggedUSD || 0), 0);
     G.stable1d = s.peggedAssets.filter(a => a.pegType === "peggedUSD").reduce((a, x) => a + (+x.circulatingPrevDay?.peggedUSD || 0), 0); }
-  if (f?.data?.[0]) G.fng = +f.data[0].value;
+  if (f?.data?.[0]) G.fng = +(PA.M?.fng?.[0]?.value ?? f.data[0].value);   /* v915: her ekranda aynı ortalama endeks */
   await miners();
   G.at.slow = Date.now(); G.dirty = true;
 }

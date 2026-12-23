@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797753780.510734,
-    46505.0
+    1797967094.3199294,
+    45183.0
    ]
   ],
   "ETH": [
    [
-    1797753780.510734,
-    1550.11
+    1797967094.3199294,
+    1471.2
    ]
   ],
   "SOL": [
    [
-    1797753780.510734,
-    59.6736
+    1797967094.3199294,
+    57.358
    ]
   ],
   "HYPE": [
    [
-    1797753780.510734,
-    66.046
+    1797967094.3199294,
+    64.52
    ]
   ]
  },
@@ -32,27 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://cointelegraph.com/news/hylo-offers-10-bounty-to-recover-funds-after-986m-solana-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797154915.361365,
-  "news:https://decrypt.co/384992/free-ai-tool-china-hackers-artex-crowdstrike": 1797154915.361365,
-  "news:https://news.google.com/rss/articles/CBMi0AFBVV95cUxONHNrNU9MMzQwODJYVTh0dDAzcjJSdmUzMDhqdTJqUEE2WjJwNnN4NUtYYTBkV0FwTk4zNnZLRjNFM0dXUDZqNEt5cEUxb0swWWdncDBSUnM1TUZjYkI5ZVp1end4UDBpS3pMUjVFYmthb25jNjE": 1797154915.361365,
-  "news:https://news.google.com/rss/articles/CBMi3AFBVV95cUxQYndBeXBaSzNLWEVhYXg4cGxoYXp0TzFlcEtYSGMtanJHYlROQTdrSHFoUmpPT2FKdm1NaVQxV2s1dlFGblpBbnAwT3VyMmQ2bUZrcDd3Q0Iwd21QcWFabEl4Nnl4aTdWWG81WWVseVJCWHZ5QjR": 1797154915.361365,
-  "news:https://beincrypto.com/blackrock-bitcoin-etf-ibit-death-cross/": 1797213193.3460572,
-  "news:https://cointelegraph.com/news/australian-pm-to-discuss-wave-of-cyberattacks-with-ai-chiefs-at-g-20?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797213193.3460572,
-  "news:https://tr.beincrypto.com/abd-kaldiracli-cip-etfleri-korede-eridi/": 1797213193.3460572,
-  "news:https://cryptoslate.com/how-a-bitcoin-etf-can-record-an-inflow-without-a-new-market-purchase/": 1797213193.3460572,
-  "news:https://news.google.com/rss/articles/CBMioAFBVV95cUxNZmNMRkQ3Q2ZZWWd6Z0dfRkxaZXJobXBVbTZsRi1ocFRua1RmSVJmQU12ZmZFZnhyNmFHZHFwWkRKdmliNzRTUmhDcEhiTG1BSTVJcDhkU0xBOHliNXRDcTJXUWdPNkZGOENJYVFKVFd0cWcxNEU": 1797213193.3460572,
-  "news:https://decrypt.co/385046/morning-minute-washington-turns-ai-on-the-hackers": 1797268805.552483,
-  "news:https://www.aa.com.tr/tr/ekonomi/kripto-piyasasina-yonelik-saldirilarda-2026da-yaklasik-9-milyar-dolar-kayipla-rekor-kirildi/4158612": 1797268805.552483,
-  "news:https://www.bloomberght.com/2027de-kuresel-ekonomiyi-sarsabilecek-8-risk-3797642": 1797268805.552483,
-  "news:https://www.aa.com.tr/tr/ekonomi/ingilterede-iki-sirkete-daha-siber-saldiri-yapildi/4158403": 1797268805.552483,
-  "news:https://www.aa.com.tr/tr/ekonomi/abden-siber-saldirilar-nedeniyle-iranli-3-kisi-ve-bir-kurulusa-yaptirim/4158317": 1797268805.552483,
-  "opt:489478841": 1797343072.0970848,
-  "opt:489478843": 1797343072.0970848,
-  "news:https://news.google.com/rss/articles/CBMihgJBVV95cUxQS1FxRTNwTk1ueW5zYlAtT3U1RTFpTUZjVXY2WUZhZWFERGV5TllqMDhfZnZ5c0ZUUWlJNHZSdVBjbW5seGNpV3F1RVlickd1U2ZHRnlScDdFUERVLXNaZm9xX19IOUJjSlo5bFBKUGVQTTNJakQ": 1797343072.0970848,
-  "news:https://tr.beincrypto.com/kripto-para-saldiri-kayiplari-rekor-2026-guvenlik-uzmanlari/": 1797343072.0970848,
-  "news:https://news.google.com/rss/articles/CBMioAFBVV95cUxOYVVaSWZ3eEhyUkhFeVB0bVlrMTc5WldoZ01wcV9fVVVlaGU1aGkxWjJuU1lkZEVxZGlSLWtsTFdYNFBpY2hkT054WXdGM3VGeGJULWt3a2I2amxFWTNQX0lEby1Jb2Nqb0JvRUJ5Z2hZLUJEODR": 1797343072.0970848,
-  "news:https://news.google.com/rss/articles/CBMilwJBVV95cUxQS3FMX3VSWkRjMlBTX25UcV8yRXhYeVlkTVhFbndpYWo3bWJFQTZ0ZlNSeFFmUzJDZFlOdk5fTHRWYWxwQU1xS1kyS1RwNmY5amh1N1VabTdqMVFqR25ZVXdyQkxRUk1iamhiUUE0a2pXODlldVV": 1797343072.0970848,
-  "news:https://beincrypto.com/crypto-hack-losses-record-2026-security-experts/": 1797343072.0970848,
   "opt:490092738": 1797404602.0901873,
   "opt:490092739": 1797404602.0901873,
   "news:https://www.bloomberght.com/sigorta-devi-metlife-siber-saldirinin-ardindan-veri-ihlalini-dogruladi-3797797": 1797404602.0901873,
@@ -108,7 +87,41 @@
   "news:https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss": 1797695793.34457,
   "news:https://www.theblock.co/news/defi/2026-12-19-gala-games-hacker-nets-4-5-million-in-exploit-that-researcher-links-to-recent-fusionist-attack-456215": 1797709898.17968,
   "news:https://www.aa.com.tr/tr/dunya/avustralyada-perakende-zincirleri-aldi-ve-kmart-siber-guvenlik-ihlallerinden-etkilendi/4164874": 1797753780.510734,
-  "news:https://news.google.com/rss/articles/CBMidkFVX3lxTE05bFliMWk1d0dMbWt0SWhLQXFhQ0pIeFF2ZFMtZjV1dUh5cTBWbTh5UmlOU1pJMVlzQ3ZVRmxGMzNuTWtHdnNwQlBuS3d2SkxnN1d0QW45TW44ZmhKRk1KRVZGNWhxYjRpd0dFeWRvcURwNjRyVVE": 1797753780.510734
+  "news:https://news.google.com/rss/articles/CBMidkFVX3lxTE05bFliMWk1d0dMbWt0SWhLQXFhQ0pIeFF2ZFMtZjV1dUh5cTBWbTh5UmlOU1pJMVlzQ3ZVRmxGMzNuTWtHdnNwQlBuS3d2SkxnN1d0QW45TW44ZmhKRk1KRVZGNWhxYjRpd0dFeWRvcURwNjRyVVE": 1797753780.510734,
+  "news:https://www.theblock.co/news/defi/2026-12-20-attacker-mints-two-septillion-fake-doge-on-doge-gay-bridge-walks-off-with-5-million-456245": 1797809426.7800553,
+  "news:https://news.google.com/rss/articles/CBMi5gFBVV95cUxQaC1JQm1jVEo5UkZEVkMwX2kxSEZLTnFEdlBJNW9KQU5xZTdYdlQ2dUE1SlNqNHdmbGtZTUx5TzVMOWZZRkRBdUh1QUJuWmwzbEhWX1J6SEFvZFhhQTRZQUdmS0M3SkkzNlZuUE03SnloOWNXN2I": 1797809426.7800553,
+  "news:https://beincrypto.com/tac-bridge-exploit-token-record-low/": 1797830808.6024768,
+  "news:https://cointelegraph.com/news/microsoft-ceo-warns-ai-risks-tipping-the-scales-in-favor-of-hackers?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797830808.6024768,
+  "news:https://news.google.com/rss/articles/CBMipwFBVV95cUxPTkpQTXljR3Y2anlDaUp6Y1Q1b0tjbmE1YkhtNl9xTk1JRVFiR29PM2YzQ2c5aXRoNHhJdWdwSWlQMFB2SThIeFNaWTBNMTZSQ1p6UnQ5VUdESFMxWGk1X0ZadEtQNF9qUGpBdXlOcUxmT0RhRUh": 1797830808.6024768,
+  "opt:494696015": 1797865306.1741495,
+  "opt:494696016": 1797865306.1741495,
+  "opt:494699496": 1797865306.1741495,
+  "opt:494699497": 1797865306.1741495,
+  "opt:494714636": 1797865306.1741495,
+  "opt:494714637": 1797865306.1741495,
+  "news:https://tr.beincrypto.com/banglades-banka-yapay-zeka-siber-saldiri-musteri-fonlari/": 1797865306.1741495,
+  "news:https://www.aa.com.tr/tr/dunya/belcikada-kamu-kurumlari-ve-sirketler-pes-pese-siber-saldirilarin-hedefi-oldu/4165781": 1797865306.1741495,
+  "news:https://www.bloomberght.com/microsoft-ceosundan-yapay-zeka-destekli-siber-saldiri-uyarisi-3798357": 1797865306.1741495,
+  "news:https://bitcoinmagazine.com/videos/ariel-deschapell-bitcoin-stands-apart-as-banks-face-ai-hacking-onslaught": 1797865306.1741495,
+  "news:https://cointelegraph.com/markets/bitcoin-slips-46k-900m-weekly-etf-outflows?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797865306.1741495,
+  "news:https://tr.beincrypto.com/arbitrum-kripto-para-kurallarini-bozdu-binance-saldirisi-kayiplari-giderildi/": 1797892689.5927088,
+  "news:https://www.aa.com.tr/tr/dunya/bangladeste-cok-sayida-banka-siber-saldiri-endisesiyle-dijital-hizmetlerini-kisitladi/4166504": 1797892689.5927088,
+  "news:https://beincrypto.com/arbitrum-breaks-crypto-rule-binance-hack-recovery/": 1797892689.5927088,
+  "news:https://cointelegraph.com/news/tac-bridge-suffers-3rd-security-breach-2026-token-plunges?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797892689.5927088,
+  "opt:495154872": 1797912016.3360066,
+  "news:https://www.theblock.co/news/defi/2026-12-19-audited-defi-protocols-panoptic-and-evaa-lose-over-1-5-million-in-separate-exploits-456225": 1797912016.3360066,
+  "news:https://cryptoslate.com/two-crypto-bridge-attacks-cost-nearly-10-million-in-two-days/": 1797912016.3360066,
+  "news:https://www.aljazeera.com/news/2026/12/22/jailed-azerbaijani-journalist-dies-in-custody-prosecutors-launch-probe?traffic_source=rss": 1797912016.3360066,
+  "news:https://news.google.com/rss/articles/CBMijwFBVV95cUxPVWFhU3RqN0oyTmhpaUUxZVo1WWZGajJkRjFUYVMyRWs1LXBzX2dTMHIyVmhnRXNBYVk0alFDclZRZnFMWmFOejYwN0RwOEFycGJFbGZuUlRzdTV3MGcxRmJBTDNjVHloeVZvMDB4aEJYNV9sVnd": 1797912016.3360066,
+  "opt:495502085": 1797939214.5327466,
+  "opt:495502086": 1797939214.5327466,
+  "news:https://tr.beincrypto.com/xerox-hissesi-yukselisi-yapay-zeka-siber-saldiri-endiseleri/": 1797939214.5327466,
+  "news:https://news.google.com/rss/articles/CBMiywFBVV95cUxPV1NDMEJabm9MNVRVbVo0OGN4am9VdTVQVUpsMDQ0U05wUU92aEZHMGRsOXMzTWNPZXlibDhKNHVvTXZiSVM0dnhQNTFSVVdMWERzOW5YcjZDd0VGS3hkVnQwelZIQ3RoQ0l2TVgxR1pIMVVZQVY": 1797939214.5327466,
+  "news:https://news.google.com/rss/articles/CBMiekFVX3lxTE96VE5URWY1ZlhrcTlJYVJMXzNlU1FobzdWTUhIMXloclJJRFI3M0dGVXVZREhVeDNKSkFSc1ZsU2toODJYeXRDMjUyamR2Zkp1MGdFaFdTQ0xxcEVhbUdJUzRpX005VU9pY2JsMTlEcDl0cWg0dVZ": 1797939214.5327466,
+  "news:https://www.aa.com.tr/tr/dunya/kanadada-halka-72-saatlik-temel-ihtiyaclar-icin-ellerinde-nakit-para-bulundurmalari-cagrisi/4167348": 1797967094.3199294,
+  "news:https://www.aa.com.tr/tr/dunya/belcikadaki-siber-saldiri-dalgasinda-bu-kez-egitim-teknolojileri-sirketi-signpost-hedef-alindi/4167291": 1797967094.3199294,
+  "news:https://www.bloomberght.com/fransa-da-siber-saldiri-binlerce-gazetecinin-verileri-calindi-3798523": 1797967094.3199294,
+  "news:https://cryptoslate.com/bybit-extends-kucoin-transfer-restrictions-beyond-the-eu/": 1797967094.3199294
  },
  "x": {
   "intocryptoverse": {
@@ -116,46 +129,49 @@
    "n": 0
   },
   "LynAldenContact": {
-   "ok": 1797656603.7020915,
+   "ok": 1797776989.4089096,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797731692.5713713
+   "errAt": 1797967094.3199294
   },
   "BobLoukas": {
-   "ok": 1797656603.7020915,
+   "ok": 1797776989.4089096,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797731692.5713713
+   "errAt": 1797967094.3199294
   },
   "efebulduk": {
-   "ok": 1797753780.510734,
-   "n": 95
+   "ok": 1797776989.4089096,
+   "n": 95,
+   "err": "HTTPError",
+   "errAt": 1797939214.5327466
   },
   "Efloud": {
    "ok": 1797753780.510734,
-   "n": 100
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1797939214.5327466
   },
   "benjamincowen": {
    "ok": 1797753780.510734,
-   "n": 100
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1797967094.3199294
   },
   "metricxyz": {
-   "ok": 1797753780.510734,
-   "n": 20
+   "ok": 1797776989.4089096,
+   "n": 20,
+   "err": "HTTPError",
+   "errAt": 1797967094.3199294
   }
  },
- "lastRun": "2026-12-20T08:05:04+00:00",
+ "lastRun": "2026-12-22T19:20:28+00:00",
  "lastSent": [
-  "Murad SPX SATTI/TAŞIDI: -8.93 Mn SPX",
+  "Haber · Hack, Jeopolitik, Siyaset",
+  "Haber · Hack, Jeopolitik",
   "Haber · Hack, Jeopolitik",
   "Haber · HYPE, Jeopolitik, Döviz",
-  "2 saatlik haber raporu: 28 haber, ton karışık",
-  "@benjamincowen yeni paylaşım",
-  "@benjamincowen yeni paylaşım",
-  "@benjamincowen yeni paylaşım",
-  "@benjamincowen yeni paylaşım",
-  "@benjamincowen yeni paylaşım",
-  "@metricxyz yeni paylaşım"
+  "2 saatlik haber raporu: 42 haber, ton karışık"
  ],
- "xrr": 1
+ "xrr": 3
 }

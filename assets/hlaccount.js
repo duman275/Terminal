@@ -265,5 +265,5 @@ setInterval(async () => { if (!vis() || !A.userOf() || X.busy()) return; n++; aw
 const base = PA.views.panel; if (base) PA.views.panel = () => { base(); renderCard(); if (Date.now() - A.at > 5000) load().then(renderAll); };
 PA.hlPosRender = () => { renderCard(); if (Date.now() - A.at > 5000) load().then(renderAll); };
 setTimeout(async () => { await scanAll(); if (A.userOf()) load().then(renderAll); else renderCard(); }, 2500);
-setInterval(() => { if (!document.hidden && Date.now() - (A.scanAt || 0) > 60e3) scanAll(); }, 30e3);
+setInterval(() => { if (!document.hidden && Date.now() - (A.scanAt || 0) > (vis() ? 60e3 : 3e5)) scanAll();   /* v915: pozisyon sekmeleri kapalıyken 5 dk'da bir */ }, 30e3);
 })();

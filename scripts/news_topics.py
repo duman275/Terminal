@@ -19,7 +19,27 @@ FEEDS = [
     ('kultur', 'TRT Haber', 'https://www.trthaber.com/kultur_sanat_articles.rss'),
     ('spor', 'TRT Haber', 'https://www.trthaber.com/spor_articles.rss'),
     ('spor', 'Anadolu Ajansı', 'https://www.aa.com.tr/tr/rss/default?cat=spor'),
+    ('gundem', 'TRT Haber', 'https://www.trthaber.com/gundem_articles.rss'),
+    ('gundem', 'NTV', 'https://www.ntv.com.tr/turkiye.rss'),
+    ('ekonomi', 'TRT Haber', 'https://www.trthaber.com/ekonomi_articles.rss'),
+    ('ekonomi', 'Anadolu Ajansı', 'https://www.aa.com.tr/tr/rss/default?cat=ekonomi'),
+    ('kultur', 'Anadolu Ajansı', 'https://www.aa.com.tr/tr/rss/default?cat=kultur'),
+    ('teknoloji', 'Anadolu Ajansı', 'https://www.aa.com.tr/tr/rss/default?cat=bilim-teknoloji'),
+    ('saglik', 'TRT Haber', 'https://www.trthaber.com/saglik_articles.rss'),
+    ('saglik', 'NTV', 'https://www.ntv.com.tr/saglik.rss'),
+    ('egitim', 'TRT Haber', 'https://www.trthaber.com/egitim_articles.rss'),
+    ('gundem', 'Anadolu Ajansı', 'https://www.aa.com.tr/tr/rss/default?cat=guncel'),
+    ('yasam', 'NTV', 'https://www.ntv.com.tr/yasam.rss'),
+    ('yasam', 'TRT Haber', 'https://www.trthaber.com/yasam_articles.rss'),
 ]
+# Busy topics must not push the quiet ones out: each keeps at most PER_TOPIC,
+# and slow topics stay visible for longer.
+PER_TOPIC = 14
+SLOW = {'kultur', 'teknoloji', 'saglik', 'egitim'}
+
+
+def max_age(topic):
+    return 259200 if topic in SLOW else 86400
 
 
 def parse(raw, feed, now):
@@ -34,7 +54,7 @@ def parse(raw, feed, now):
         try:
             dt = (email.utils.parsedate_to_datetime(published) if ',' in published
                   else datetime.datetime.fromisoformat(published.replace('Z', '+00:00')))
-            if dt.tzinfo is None or not 0 <= now - dt.timestamp() < 86400:
+            if dt.tzinfo is None or not 0 <= now - dt.timestamp() < max_age(topic):
                 continue
             link = fields.get('link', '')
             u = urlparse(link)
@@ -44,7 +64,9 @@ def parse(raw, feed, now):
             continue
         title = re.sub(r'\s+', ' ', re.sub('<[^>]*>', '', fields.get('title', ''))).strip()
         if 10 <= len(title) <= 300 and len(link) <= 600:
-            rows.append(dict(t=int(dt.timestamp()), topic=topic, title=title, src=source, url=link))
+            # Agencies file politics under the general feed; the path tells.
+            section = 'siyaset' if re.search(r'/(politika|siyaset)/', u.path) else topic
+            rows.append(dict(t=int(dt.timestamp()), topic=section, title=title, src=source, url=link))
     return sorted(rows, key=lambda r: -r['t'])[:10]
 
 
@@ -66,11 +88,15 @@ def main():
         return
     existing = json.loads(OUT.read_text()).get('items', []) if OUT.exists() else []
     now = int(time.time())
-    by_url = {r['url']: r for r in existing if 0 <= now - r['t'] < 86400}
+    by_url = {r['url']: r for r in existing if 0 <= now - r['t'] < max_age(r['topic'])}
     for rows in groups:
         for row in rows:
             by_url[row['url']] = row
-    items = sorted(by_url.values(), key=lambda x: -x['t'])[:120]
+    items, seen = [], {}
+    for row in sorted(by_url.values(), key=lambda x: -x['t']):
+        seen[row['topic']] = seen.get(row['topic'], 0) + 1
+        if seen[row['topic']] <= PER_TOPIC:
+            items.append(row)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(dict(asOf=now, items=items), ensure_ascii=False, indent=1)+'\n')
 

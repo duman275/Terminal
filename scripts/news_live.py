@@ -25,7 +25,24 @@ EXTRA = [
     ("Google Haberler: Büyük teknoloji", G + "Nvidia+OR+Apple+OR+Microsoft+OR+Tesla+OR+Meta+OR+Amazon+OR+Alphabet+when:1d", "en", "abd"),
     ("Google Haberler: Hisse hareketleri", G + "stock+shares+plunge+OR+soar+OR+earnings+OR+guidance+when:1d", "en", "abd"),
     ("Google Haberler: Kripto son dakika", G + "bitcoin+OR+ethereum+OR+crypto+breaking+when:1d", "en", "kripto"),
+    # merkeziyetsiz türev borsaları ve stabil para şirketleri: genel kripto akışında az görünür, iki gün geriye bakılır
+    ("Google Haberler: Perp DEX", G + "Hyperliquid+OR+%22perp+DEX%22+OR+%22onchain+derivatives%22+OR+%22Variational%22+crypto+when:2d", "en", "kripto"),
+    ("Google Haberler: Stabil para", G + "Circle+USDC+OR+Tether+USDT+OR+stablecoin+when:2d", "en", "kripto"),
+    ("Google Haberler: Anlaşmalar", G + "crypto+(invests+OR+acquires+OR+raises+OR+backs+OR+%22joint+venture%22)+million+when:2d", "en", "kripto"),
 ]
+# büyük para anlaşması: yatırım, satın alma, ortak girişim + tutar
+DEAL = re.compile(r"\b(invest(s|ed|ing|ment)?|acquir\w+|acquisition|backs?|commits?|raises?|raised|stake|buys?|joint venture|merge[rs]?|takeover|funding round)\b|yatırım yap|satın al", re.I)
+MONEY = re.compile(r"\$\s?(\d+(?:[.,]\d+)?)\s?(m|mn|million|b|bn|billion|milyon|milyar)\b", re.I)
+
+
+def deal_usd(title):
+    """Başlıkta anlaşma sözü ve tutar varsa tutarı (dolar) döndürür."""
+    m = MONEY.search(title)
+    if not m or not DEAL.search(title):
+        return 0
+    return float(m[1].replace(",", ".")) * (1e9 if m[2].lower().startswith("b") or m[2].lower() == "milyar" else 1e6)
+
+
 # şirket / coin adı → (tür, sembol)
 NAMES = {
     "nvidia": ("us", "NVDA"), "apple": ("us", "AAPL"), "microsoft": ("us", "MSFT"), "tesla": ("us", "TSLA"), "amazon": ("us", "AMZN"), "alphabet": ("us", "GOOGL"),
@@ -164,7 +181,7 @@ def main():
         if not raw:
             continue
         for it in news.parse(raw, src):
-            if now - it["t"] > 12 * 3600 or it["t"] > now + 600:
+            if now - it["t"] > 48 * 3600 or it["t"] > now + 600:
                 continue
             it = news.tag(it); it["cat"] = cat; it["lang"] = lang
             items.append(it)
@@ -182,7 +199,7 @@ def main():
                 c["srcs"].add(it["src"]); c["n"] += 1
                 break
         else:
-            clusters.append({"it": it, "w": w, "srcs": {it["src"]}, "n": 1})
+            clusters.append({"it": it, "w": w, "srcs": {it["src"]}, "n": 1, "t": it["t"]})
     out = []
     for c in clusters:
         it = c["it"]; low = (it["title"] + " " + it.get("desc", "")).lower()
@@ -207,14 +224,23 @@ def main():
             imp += min(len(c["srcs"]) - 1, 4) * 0.8; why.append(f"{len(c['srcs'])} kaynak")
         if re.search(r"\b(says|predicts|warns|could|may|might|opinion|analyst says|how often|why|here's|what to know|explained)\b|\?", it["title"].lower()) and not re.search(r"\d+\s?%", it["title"]):
             imp -= 2; why.append("yorum/tahmin haberi")
-        age_h = (now - it["t"]) / 3600
-        imp -= max(0, age_h - 2) * 0.25
+        d = deal_usd(it["title"])
+        if d >= 5e7:
+            imp += 3.5 if d >= 2.5e8 else 2.5; why.append("büyük anlaşma")
+        if len(c["srcs"]) == 1 and c["n"] >= 3:
+            imp += min(c["n"] - 1, 4) * 0.6; why.append(f"{c['n']} kaynak")
+        # çok kaynağın yazdığı büyük olay iki gün kalır; gerisi 12 saatte düşer
+        big = d >= 1e8 or (imp >= 6 and c["n"] >= 3)
+        age_h = (now - c["t"]) / 3600
+        if age_h > 12 and not big:
+            continue
+        imp -= max(0, age_h - 2) * (0.06 if big else 0.25)
         imp = round(max(0, min(10, imp)), 1)
         if imp < 3:
             continue
         out.append({"id": hashlib.md5(it["url"].encode()).hexdigest()[:12], "t": it["t"], "title": it["title"], "url": it["url"], "src": it["src"], "desc": it.get("desc", "")[:400],
                     "tags": it.get("tags", []), "tone": it.get("tone", 0), "cat": it.get("cat"), "lang": it.get("lang"), "assets": a, "imp": imp, "why": why,
-                    "srcs": sorted(c["srcs"])[:6]})
+                    "srcs": sorted(c["srcs"])[:6], **({"uzun": 1} if big else {})})
     out.sort(key=lambda x: (-x["imp"], -x["t"]))
     # aynı olayın farklı başlıkları: aynı ana varlık, 8 saat içinde, ortak anahtar kelimeler → tek satır, kaynak sayısı artar
     merged = []

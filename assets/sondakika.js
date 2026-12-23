@@ -30,10 +30,17 @@ const FEEDS = [["CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html",
   ["Google Haberler: Fed", "https://news.google.com/rss/search?q=Federal+Reserve+when:1d&hl=en-US&gl=US&ceid=US:en", "us"],
   ["Google Haberler: Borsa İstanbul", "https://news.google.com/rss/search?q=Borsa+%C4%B0stanbul+when:1d&hl=tr&gl=TR&ceid=TR:tr", "bist"],
   ["Cointelegraph", "https://cointelegraph.com/rss", "crypto"],
+  /* perp DEX, stabil para, büyük anlaşmalar: genel kripto akışında az görünür */
+  ["Google Haberler: Perp DEX", "https://news.google.com/rss/search?q=Hyperliquid+OR+%22perp+DEX%22+OR+%22onchain+derivatives%22+OR+%22Variational%22+crypto+when:2d&hl=en-US&gl=US&ceid=US:en", "crypto"],
+  ["Google Haberler: Anlaşmalar", "https://news.google.com/rss/search?q=crypto+(invests+OR+acquires+OR+raises+OR+backs+OR+%22joint+venture%22)+million+when:2d&hl=en-US&gl=US&ceid=US:en", "crypto"],
   /* kuantum: kuantum bilgisayarların kripto güvenliğine etkisi + kuantum şirketleri (IonQ, Rigetti, D-Wave, Quantinuum…) */
   ["Google Haberler: Kuantum ve kripto", "https://news.google.com/rss/search?q=quantum+(bitcoin+OR+crypto+OR+blockchain+OR+cryptography)+when:1d&hl=en-US&gl=US&ceid=US:en", "crypto"],
   ["Google Haberler: Kuantum bilişim", "https://news.google.com/rss/search?q=(%22quantum+computing%22+OR+IonQ+OR+Rigetti+OR+D-Wave+OR+Quantinuum)+when:1d&hl=en-US&gl=US&ceid=US:en", "us"],
   ["Google Haberler: Kuantum (TR)", "https://news.google.com/rss/search?q=kuantum+when:1d&hl=tr&gl=TR&ceid=TR:tr", "crypto"]];
+/* büyük para anlaşması: söz + tutar → dolar */
+const anlasma = s => { const m = /\$\s?(\d+(?:[.,]\d+)?)\s?(m|mn|million|b|bn|billion|milyon|milyar)\b/i.exec(s); return m && /\b(invest(s|ed|ing|ment)?|acquir\w+|acquisition|backs?|commits?|raises?|raised|stake|buys?|joint venture|merge[rs]?|takeover|funding round)\b|yatırım yap|satın al/i.test(s) ? parseFloat(m[1].replace(",", ".")) * (/^(b|milyar)/i.test(m[2]) ? 1e9 : 1e6) : 0; };
+/* büyük olay iki gün, gerisi 12 saat kalır */
+const omur = i => i.uzun ? 48 * 3600 : 12 * 3600;
 const h32 = s => { let h = 5381; for (const c of String(s)) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
 const nt = s => String(s || "").toLowerCase().replace(/[^a-z0-9ğüşıöç ]/g, " ").split(/\s+/).filter(w => w.length > 3);
 const LV = { items: [], at: 0, rssAt: 0, ok: {}, via: {} };
@@ -44,13 +51,14 @@ function score(title, desc, src) { const low = (title + " " + (desc || "")).toLo
   const st = STRONG.filter(w => low.includes(w)); if (st.length) { imp += 2 + Math.min(st.length - 1, 2) * 0.5; why.push("güçlü olay: " + st.slice(0, 3).join(", ").trim()); }
   const mv = [...title.matchAll(/(\d{1,3}(?:\.\d+)?)\s?%/g)].map(m => +m[1]); if (mv.length && /jump|soar|surge|plunge|tumble|fall|drop|sink|rise|rall|crash|slump|spike|yüksel|düş/i.test(low)) { const b = Math.max(...mv); imp += b >= 10 ? 3 : b >= 5 ? 2 : .5; why.push(`%${b} hareket`); }
   if (/\b(says|predicts|could|may|might|opinion|why|here's|what to know|explained)\b|\?/i.test(title) && !/\d+\s?%/.test(title)) { imp -= 2; why.push("yorum"); }
-  return { imp, why, assets: a }; }
-function addItem(o) { const t = o.t; if (!o.title || !/^https?:\/\//.test(o.url || "") || Date.now() / 1000 - t > 12 * 3600 || t > Date.now() / 1000 + 600) return;
+  const d = anlasma(title); if (d >= 5e7) { imp += d >= 2.5e8 ? 3.5 : 2.5; why.push("büyük anlaşma"); }
+  return { imp, why, assets: a, uzun: d >= 1e8 ? 1 : 0 }; }
+function addItem(o) { const t = o.t; if (!o.title || !/^https?:\/\//.test(o.url || "") || Date.now() / 1000 - t > 48 * 3600 || t > Date.now() / 1000 + 600) return;
   const id = "l" + h32(o.url); if (LV.items.some(x => x.id === id)) return; const w = new Set(nt(o.title));
   const dup = LV.items.find(x => { const xw = nt(x.title); const n = xw.filter(z => w.has(z)).length; return n >= Math.max(3, Math.floor(0.5 * Math.min(w.size, xw.length))); });
   if (dup) { dup.srcs = [...new Set([...(dup.srcs || [dup.src]), o.src])].slice(0, 6); return; }
-  const s = score(o.title, o.desc, o.src); const age = (Date.now() / 1000 - t) / 3600; const imp = Math.round(Math.max(0, Math.min(10, s.imp - Math.max(0, age - 2) * 0.25)) * 10) / 10;
-  LV.items.push({ id, t, title: o.title, url: o.url, src: o.src, desc: (o.desc || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 400), assets: s.assets, imp, why: s.why, srcs: [o.src], live: true }); }
+  const s = score(o.title, o.desc, o.src); if (Date.now() / 1000 - t > omur(s)) return; const age = (Date.now() / 1000 - t) / 3600; const imp = Math.round(Math.max(0, Math.min(10, s.imp - Math.max(0, age - 2) * (s.uzun ? .06 : .25))) * 10) / 10;
+  LV.items.push({ id, t, title: o.title, url: o.url, src: o.src, desc: (o.desc || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 400), assets: s.assets, imp, why: s.why, srcs: [o.src], live: true, uzun: s.uzun }); }
 async function liveCrypto() { try { const d = await PA.getJSON("https://min-api.cryptocompare.com/data/v2/news/?lang=EN&sortOrder=latest");
     (d?.Data || []).slice(0, 40).forEach(n => addItem({ t: +n.published_on, title: n.title, url: n.url || n.guid, src: n.source_info?.name || n.source || "CryptoCompare", desc: n.body }));
     LV.ok.crypto = true; } catch { LV.ok.crypto = false; } }
@@ -68,7 +76,7 @@ async function liveRss() { await Promise.all(FEEDS.map(async ([n, u]) => { const
   LV.ok[n] = false; })); }
 async function live() { const now = Date.now(); const jobs = [];
   if (now - LV.at > 55e3) { LV.at = now; jobs.push(liveCrypto()); } if (now - LV.rssAt > 115e3) { LV.rssAt = now; jobs.push(liveRss()); }
-  await Promise.all(jobs); LV.items = LV.items.filter(x => Date.now() / 1000 - x.t < 12 * 3600).sort((a, b) => b.t - a.t).slice(0, 200); }
+  await Promise.all(jobs); LV.items = LV.items.filter(x => Date.now() / 1000 - x.t < omur(x)).sort((a, b) => b.t - a.t).slice(0, 200); }
 PA.liveNews = LV;
 async function load() {
   const srcs = [...(GH ? [[`https://api.github.com/repos/${GH}/contents/data/news_live.json`, true], [`https://raw.githubusercontent.com/${GH}/HEAD/data/news_live.json?t=${Math.floor(Date.now() / 6e4)}`]] : []),
@@ -89,7 +97,7 @@ async function load() {
 }
 const top = () => { const all = [...D.items]; for (const x of LV.items) { const w = new Set(nt(x.title));
     if (all.some(y => y.url === x.url || nt(y.title).filter(z => w.has(z)).length >= Math.max(3, Math.floor(0.5 * Math.min(w.size, nt(y.title).length))))) continue; all.push(x); }
-  return all.filter(i => Date.now() / 1000 - i.t < 12 * 3600).sort((a, b) => b.imp - a.imp || b.t - a.t); };
+  return all.filter(i => Date.now() / 1000 - i.t < omur(i)).sort((a, b) => b.imp - a.imp || b.t - a.t); };
 PA.sdTop = () => { try { return top(); } catch { return []; } };
 const feed = () => top().slice().sort((a, b) => b.t - a.t);
 /* varlıkların 24 saatlik değişimi: Hyperliquid ana perp + trade[XYZ] + Entropi (dakikada bir), BIST için anlık BIST verisi */

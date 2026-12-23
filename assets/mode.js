@@ -74,6 +74,7 @@ function applyLogo() {
 }
 /* gizlenebilir sekmeler (Panel ve Ayarlar hep görünür); seçim yalnızca bu cihazda */
 /* kişisel sekmeler: sahip olmayan cihazda hiçbir yoldan görünmez (Ayarlar listesinde de yok) */
+PA.sekmeAna = (id, once) => { const i = CORE.indexOf(once); if (!CORE.includes(id)) CORE.splice(i < 0 ? CORE.length : i, 0, id); };
 const PRIV = ["hype", "spx", "var", "metric", "airdrop", "cyra", "ela", "asli", "ece", "vega"];   /* yalnızca sahibin cihazında görünen sekmeler (yeni kurulumda gizli) */
 const owner = () => PA.isOwner();
 const hidden = () => { const h = Array.isArray(S.settings.hideTabs) ? S.settings.hideTabs : []; return owner() ? (PA.views?.vega ? h : [...h,"vega"]) : [...new Set([...h, ...PRIV])]; };

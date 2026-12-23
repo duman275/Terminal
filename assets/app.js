@@ -5,6 +5,18 @@ const { $, $$, S, M } = PA; const V = PA.views;
 const save = PA.save; const today = () => new Date().toLocaleDateString("tr-TR");
 const TABS = ["panel", "asli", "ela", "ece", "cyra", "vega", "canli", "kars", "sektor", "altin", "portfoy", "cuzdan", "bot", "haber", "wc", "hype", "var", "lighter", "metric", "spx", "zincir", "gn", "borsa", "likid", "transfer", "opsiyon", "perp", "airdrop", "hisse", "duygu", "ajan", "oneri", "ayar"];
 let tab = "panel";
+/* şifreli modüllerin sonradan eklediği sekme (yalnız sahibin cihazında oluşur; açık kodda adı geçmez) */
+const ilkHash = location.hash.slice(1);
+PA.sekmeEkle = ({ id, ad, renk, gorsel, once, ciz }) => {   /* ciz.asistan: "Bölüme git" ve kart katlama uygulanmaz */
+  if (!/^[a-z]{2,12}$/.test(id) || TABS.includes(id)) return null;
+  const b0 = document.querySelector(`#tabs button[data-t="${once}"]`), s0 = document.getElementById("t-" + once); if (!b0 || !s0) return null;
+  PA.sekmeGorunum?.(id, renk, gorsel, once); PA.sekmeAna?.(id, once); V[id] = ciz;
+  const s = document.createElement("section"); s.id = "t-" + id; s.hidden = true; s0.before(s);
+  const b = document.createElement("button"); b.dataset.t = id; b.textContent = ad; b0.before(b);
+  TABS.splice(TABS.indexOf(once), 0, id); PA.applyMode?.();
+  if (ilkHash === id && tab === "panel") setTimeout(() => go(id), 0);
+  return s;
+};
 
 /* Kullanıcı bir kutuya yazarken sayfayı yeniden çizme (yoksa dokunduğu kutu silinir ve klavye boşa yazar);
    yeniden çizimi kutudan çıkınca yap. */
@@ -64,7 +76,7 @@ function refreshSections(id){
   const root=document.getElementById("t-"+id);
   if(!root)return;
   for(const b of root.querySelectorAll("[data-section-link]"))b.hidden=!!PA.tabHidden?.(b.dataset.sectionLink);
-  if(["cyra","ela","asli","ece","vega","ayar"].includes(id))return;
+  if(["cyra","ela","asli","ece","vega","ayar"].includes(id)||V[id]?.asistan)return;
   relLinks(id,root);
   let guide=root.querySelector(":scope > .sectionGuide");
   if(guide?.contains(document.activeElement))return;

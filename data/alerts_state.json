@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1797967094.3199294,
-    45183.0
+    1798010178.7143614,
+    47384.0
    ]
   ],
   "ETH": [
    [
-    1797967094.3199294,
-    1471.2
+    1798010178.7143614,
+    1523.4
    ]
   ],
   "SOL": [
    [
-    1797967094.3199294,
-    57.358
+    1798010178.7143614,
+    58.715
    ]
   ],
   "HYPE": [
    [
-    1797967094.3199294,
-    64.52
+    1798010178.7143614,
+    66.7103
    ]
   ]
  },
@@ -32,13 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "opt:490092738": 1797404602.0901873,
-  "opt:490092739": 1797404602.0901873,
-  "news:https://www.bloomberght.com/sigorta-devi-metlife-siber-saldirinin-ardindan-veri-ihlalini-dogruladi-3797797": 1797404602.0901873,
-  "news:https://cryptoslate.com/nearly-20-million-xrp-left-franklin-templetons-etf-holdings-and-their-destination-remains-unclear/": 1797404602.0901873,
-  "news:https://bitcoinmagazine.com/videos/stonexs-mark-palmer-mstr-435-buy-rating-intact-sees-significant-rebound-in-2027": 1797404602.0901873,
-  "news:https://bitcoinmagazine.com/videos/lyn-alden-on-bitcoin-ai-hackings-threat-to-markets": 1797404602.0901873,
-  "news:https://news.google.com/rss/articles/CBMivwFBVV95cUxOOXo3bXBDSmlpdUxFd1JfZHZ2cHppZUpyRHNoelFreDNiT0owT1lINUhaSzdMNUFTZ1Z6T0hrcUVZVGpFeXd2QmtFRmoxdDZNOU15SkhpRkZ4cF8wa3F3Nld1ZHJXR0hMOEx3NVh4WVFDWlY3bkt": 1797404602.0901873,
   "news:https://tr.beincrypto.com/certik-2027-icin-daha-genis-guvenlik-onlemleri-cagrisi/": 1797444027.8902743,
   "news:https://www.cnbc.com/2026/12/16/nvidia-chips-stolen-tractor-trailers.html": 1797444027.8902743,
   "news:https://www.theblock.co/news/ecosystems/2026-12-16-initia-hit-with-3-5-million-exploit-third-attack-in-less-two-months-455821": 1797444027.8902743,
@@ -121,7 +114,11 @@
   "news:https://www.aa.com.tr/tr/dunya/kanadada-halka-72-saatlik-temel-ihtiyaclar-icin-ellerinde-nakit-para-bulundurmalari-cagrisi/4167348": 1797967094.3199294,
   "news:https://www.aa.com.tr/tr/dunya/belcikadaki-siber-saldiri-dalgasinda-bu-kez-egitim-teknolojileri-sirketi-signpost-hedef-alindi/4167291": 1797967094.3199294,
   "news:https://www.bloomberght.com/fransa-da-siber-saldiri-binlerce-gazetecinin-verileri-calindi-3798523": 1797967094.3199294,
-  "news:https://cryptoslate.com/bybit-extends-kucoin-transfer-restrictions-beyond-the-eu/": 1797967094.3199294
+  "news:https://cryptoslate.com/bybit-extends-kucoin-transfer-restrictions-beyond-the-eu/": 1797967094.3199294,
+  "news:https://www.bloomberght.com/avrupada-evde-nakit-bulundurun-cagrilari-artiyor-3798574": 1798010178.7143614,
+  "news:https://bitcoinmagazine.com/news/nomad-exploiter-pleads-guilty-laundering": 1798010178.7143614,
+  "news:https://www.cnbc.com/2026/12/22/bitcoin-rallies-after-as-anthropic-research-tempers-quantum-jitters.html": 1798010178.7143614,
+  "news:https://cointelegraph.com/news/governments-take-services-offline-as-ai-hackers-threaten-christmas?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798010178.7143614
  },
  "x": {
   "intocryptoverse": {
@@ -144,34 +141,34 @@
    "ok": 1797776989.4089096,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1797939214.5327466
+   "errAt": 1798010178.7143614
   },
   "Efloud": {
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797939214.5327466
+   "errAt": 1798010178.7143614
   },
   "benjamincowen": {
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1797967094.3199294
+   "errAt": 1798010178.7143614
   },
   "metricxyz": {
    "ok": 1797776989.4089096,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1797967094.3199294
+   "errAt": 1798010178.7143614
   }
  },
- "lastRun": "2026-12-22T19:20:28+00:00",
+ "lastRun": "2026-12-23T07:18:45+00:00",
  "lastSent": [
-  "Haber · Hack, Jeopolitik, Siyaset",
-  "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "Haber · HYPE, Jeopolitik, Döviz",
-  "2 saatlik haber raporu: 42 haber, ton karışık"
+  "Haber · Hack, Merkez Bankası, Jeopolitik",
+  "Haber · BTC, Hack",
+  "Haber · BTC, Hack",
+  "Haber · Hack",
+  "2 saatlik haber raporu: 71 haber, ton olumlu"
  ],
- "xrr": 3
+ "xrr": 1
 }

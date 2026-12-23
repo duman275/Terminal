@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1798010178.7143614,
-    47384.0
+    1798037805.7141504,
+    46558.0
    ]
   ],
   "ETH": [
    [
-    1798010178.7143614,
-    1523.4
+    1798037805.7141504,
+    1494.2
    ]
   ],
   "SOL": [
    [
-    1798010178.7143614,
-    58.715
+    1798037805.7141504,
+    58.425
    ]
   ],
   "HYPE": [
    [
-    1798010178.7143614,
-    66.7103
+    1798037805.7141504,
+    65.562
    ]
   ]
  },
@@ -118,7 +118,13 @@
   "news:https://www.bloomberght.com/avrupada-evde-nakit-bulundurun-cagrilari-artiyor-3798574": 1798010178.7143614,
   "news:https://bitcoinmagazine.com/news/nomad-exploiter-pleads-guilty-laundering": 1798010178.7143614,
   "news:https://www.cnbc.com/2026/12/22/bitcoin-rallies-after-as-anthropic-research-tempers-quantum-jitters.html": 1798010178.7143614,
-  "news:https://cointelegraph.com/news/governments-take-services-offline-as-ai-hackers-threaten-christmas?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798010178.7143614
+  "news:https://cointelegraph.com/news/governments-take-services-offline-as-ai-hackers-threaten-christmas?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798010178.7143614,
+  "opt:ETH-325944829": 1798037805.7141504,
+  "news:https://tr.beincrypto.com/hukumetlerin-cevrimici-hizmetleri-yapay-zeka-siber-saldirilar/": 1798037805.7141504,
+  "news:https://www.aa.com.tr/tr/dunya/yapay-zekayla-artan-siber-saldirilar-avrupanin-guvenligini-tehdit-ediyor/4168248": 1798037805.7141504,
+  "news:https://www.aa.com.tr/tr/dunya/avustralya-menkul-kiymetler-ve-yatirim-komisyonu-siber-saldirilara-karsi-sistemlerini-askiya-aldi/4168249": 1798037805.7141504,
+  "news:https://beincrypto.com/hyperliquid-etfs-longest-inflow-streak-june/": 1798037805.7141504,
+  "news:https://tr.beincrypto.com/hyperliquid-etfleri-haziranda-en-uzun-giris-serisi/": 1798037805.7141504
  },
  "x": {
   "intocryptoverse": {
@@ -129,19 +135,19 @@
    "ok": 1797776989.4089096,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797967094.3199294
+   "errAt": 1798037805.7141504
   },
   "BobLoukas": {
    "ok": 1797776989.4089096,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1797967094.3199294
+   "errAt": 1798037805.7141504
   },
   "efebulduk": {
    "ok": 1797776989.4089096,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1798010178.7143614
+   "errAt": 1798037805.7141504
   },
   "Efloud": {
    "ok": 1797753780.510734,
@@ -159,16 +165,18 @@
    "ok": 1797776989.4089096,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1798010178.7143614
+   "errAt": 1798037805.7141504
   }
  },
- "lastRun": "2026-12-23T07:18:45+00:00",
+ "lastRun": "2026-12-23T14:58:55+00:00",
  "lastSent": [
-  "Haber · Hack, Merkez Bankası, Jeopolitik",
-  "Haber · BTC, Hack",
-  "Haber · BTC, Hack",
-  "Haber · Hack",
-  "2 saatlik haber raporu: 71 haber, ton olumlu"
+  "Büyük opsiyon: ETH-29JAN27-2050-C",
+  "Haber · Hack, Jeopolitik, Siyaset",
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "Haber · BTC, HYPE, ETF",
+  "Haber · BTC, HYPE, ETF",
+  "2 saatlik haber raporu: 67 haber, ton karışık"
  ],
- "xrr": 1
+ "xrr": 4
 }

@@ -1,6 +1,76 @@
 {
- "asOf": 1797968272,
+ "asOf": 1797983856,
  "items": [
+  {
+   "t": 1797983622,
+   "topic": "dunya",
+   "title": "Trump, Eisenkot ile görüştü",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/trump-eisenkot-gorusmesi-basladi-1756802"
+  },
+  {
+   "t": 1797982500,
+   "topic": "dunya",
+   "title": "Zeydi: Ülkenin egemenliğini hedef alan hiçbir saldırıya müsamaha gösterilmeyecek",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/zeydi-ulkenin-egemenligini-hedef-alan-hicbir-saldiriya-musamaha-gosterilmeyecek-967551.html"
+  },
+  {
+   "t": 1797979612,
+   "topic": "dunya",
+   "title": "Uzay keşfinde bir eşik aşıldı. SpaceX, uzay aracı ve itici roketiyle \"çifte yakalama\" gerçekleştirdi",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-uzay-kesfinde-bir-esik-asildi-spacex-uzay-araci-ve-itici-roketiyle-cifte-yakalama-gerceklestirdi-1756803"
+  },
+  {
+   "t": 1797977561,
+   "topic": "spor",
+   "title": "Inter'i 2-1 yenen Lazio, İtalya Süper Kupası'nın sahibi oldu",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/interi-2-1-yenen-lazio-italya-super-kupasinin-sahibi-oldu/4167913"
+  },
+  {
+   "t": 1797976830,
+   "topic": "dunya",
+   "title": "Komşuları sabah kurduğu alarmı şikayet etti, hapse girebilir",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/sabah-kurdugu-alarmi-komsulari-sikayet-etti-hapse-girebilir-1756784"
+  },
+  {
+   "t": 1797972780,
+   "topic": "dunya",
+   "title": "İran ordusu: Hürmüz Boğazı'nda mayına çarpan 2 petrol tankeri alev aldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-ordusu-hurmuz-bogazinda-mayina-carpan-2-petrol-tankeri-alev-aldi-967544.html"
+  },
+  {
+   "t": 1797972240,
+   "topic": "dunya",
+   "title": "Nobel ödüllü bilim insanı Hinton'dan yapay zekaya vergi uyarısı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/nobel-odullu-bilim-insani-hintondan-yapay-zekaya-vergi-uyarisi-967542.html"
+  },
+  {
+   "t": 1797971280,
+   "topic": "dunya",
+   "title": "İran: ABDnin Iraktaki saldırısına güçlü şekilde karşılık verilecek",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iran-abdnin-iraktaki-saldirisina-guclu-sekilde-karsilik-verilecek-967540.html"
+  },
+  {
+   "t": 1797970500,
+   "topic": "dunya",
+   "title": "Financial Times: Anthropic, 2027'de kendi kendini geliştiren bir yapay zekanın ortaya çıkmasını bekliyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/financial-times-anthropic-2027de-kendi-kendini-gelistiren-bir-yapay-zekanin-ortaya-cikmasini-bekliyor-967539.html"
+  },
+  {
+   "t": 1797968857,
+   "topic": "spor",
+   "title": "Fenerbahçe kupada farka gitti",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-kupada-farka-gitti/4167800"
+  },
   {
    "t": 1797967920,
    "topic": "dunya",
@@ -63,13 +133,6 @@
    "title": "Süper Lig'den 6 kulüp PFDK'ye sevk edildi",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/super-ligden-6-kulup-pfdkye-sevk-edildi/4167680"
-  },
-  {
-   "t": 1797960054,
-   "topic": "dunya",
-   "title": "Komşuları sabah kurduğu alarmı şikayet etti, hapse girebilir",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/sabah-kurdugu-alarmi-komsulari-sikayet-etti-hapse-girebilir-1756784"
   },
   {
    "t": 1797956040,
@@ -462,41 +525,6 @@
    "title": "ABD, 9 kişinin vizesini Çin ile işbirliği yaptığı gerekçesiyle iptal etti",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/abd-9-kisinin-vizesini-cin-ile-isbirligi-yaptigi-gerekcesiyle-iptal-etti-967387.html"
-  },
-  {
-   "t": 1797895740,
-   "topic": "spor",
-   "title": "Trabzonspor'da puan kayıpları sürdü",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/spor/trabzonsporda-puan-kayiplari-surdu-967385.html"
-  },
-  {
-   "t": 1797884880,
-   "topic": "dunya",
-   "title": "Bangladeş'te çok sayıda banka, siber saldırı endişesiyle dijital hizmetlerini kısıtladı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/bangladeste-cok-sayida-banka-siber-saldiri-endisesiyle-dijital-hizmetlerini-kisitladi-967379.html"
-  },
-  {
-   "t": 1797883860,
-   "topic": "dunya",
-   "title": "İran: Hürmüz Boğazı'nın doğusunda mayına çarpan bir petrol tankeri alev aldı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-hurmuz-bogazinin-dogusunda-mayina-carpan-bir-petrol-tankeri-alev-aldi-967378.html"
-  },
-  {
-   "t": 1797883387,
-   "topic": "spor",
-   "title": "Milli satranççı Yağız Kaan Erdoğmuş, Azerbaycan'da yıldırım kategorisinde birinci oldu",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/milli-satrancci-yagiz-kaan-erdogmus-azerbaycanda-yildirim-kategorisinde-birinci-oldu/4166513"
-  },
-  {
-   "t": 1797882263,
-   "topic": "spor",
-   "title": "Trabzonspor'da puan kayıpları sürdü",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/trabzonsporda-puan-kayiplari-surdu/4166501"
   }
  ]
 }

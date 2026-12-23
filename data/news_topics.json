@@ -1,26 +1,327 @@
 {
- "asOf": 1798035494,
+ "asOf": 1798056637,
  "items": [
   {
-   "t": 1798035073,
+   "t": 1798056332,
    "topic": "gundem",
-   "title": "Din İşleri Yüksek Kuruluna 7 uzman yardımcısı alınacak",
+   "title": "Berlin’de Filistin’e destek gösterisi düzenlendi",
    "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/gundem/din-isleri-yuksek-kuruluna-7-uzman-yardimcisi-alinacak/4168830"
+   "url": "https://www.aa.com.tr/tr/dunya/berlin-de-filistin-e-destek-gosterisi-duzenlendi/4169171"
   },
   {
-   "t": 1798034640,
+   "t": 1798055582,
    "topic": "gundem",
-   "title": "İmamoğlu davası mütalaasında ihale ve konut usulsüzlükleri anlatıldı",
+   "title": "Filistin topraklarını gasbeden İsrailliler El Halil'de çiftçilere ve evlere saldırdı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/filistin-topraklarini-gasbeden-israilliler-el-halilde-ciftcilere-ve-evlere-saldirdi-/4169161"
+  },
+  {
+   "t": 1798055257,
+   "topic": "gundem",
+   "title": "Galatasaray, Ziraat Türkiye Kupası'nda son 16 turuna kaldı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/galatasaray-ziraat-turkiye-kupasinda-son-16-turuna-kaldi/4169158"
+  },
+  {
+   "t": 1798054841,
+   "topic": "gundem",
+   "title": "A Milli Satranç Takımı'nda antrenörlüğe GM Ramesh getirildi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/a-milli-satranc-takiminda-antrenorluge-gm-ramesh-getirildi/4169151"
+  },
+  {
+   "t": 1798054628,
+   "topic": "gundem",
+   "title": "Bakan Gürlek, Yargıda Birlik Derneğini ziyaret etti",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/gundem/bakan-gurlek-yargida-birlik-dernegini-ziyaret-etti/4169149"
+  },
+  {
+   "t": 1798054560,
+   "topic": "dunya",
+   "title": "Irak Başbakanı: Topraklarımızın komşu ülkelere yönelik saldırılar için kullanılmasına izin vermeyeceğiz",
    "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/gundem/imamoglu-davasi-mutalaasinda-ihale-ve-konut-usulsuzlukleri-anlatildi-967658.html"
+   "url": "https://www.trthaber.com/haber/dunya/irak-basbakani-topraklarimizin-komsu-ulkelere-yonelik-saldirilar-icin-kullanilmasina-izin-vermeyecegiz-967684.html"
   },
   {
-   "t": 1798034501,
+   "t": 1798054424,
    "topic": "gundem",
-   "title": "İsrail ordusu, Suriye'nin Kuneytra ilinde tarlalarını süren 5 çiftçiyi alıkoydu",
+   "title": "Irak Başbakanı: Topraklarımızın komşu ülkelere yönelik saldırılar için kullanılmasına izin vermeyeceğiz",
    "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/israil-ordusu-suriyenin-kuneytra-ilinde-tarlalarini-suren-5-ciftciyi-alikoydu/4168820"
+   "url": "https://www.aa.com.tr/tr/dunya/irak-basbakani-topraklarimizin-komsu-ulkelere-yonelik-saldirilar-icin-kullanilmasina-izin-vermeyecegiz/4169144"
+  },
+  {
+   "t": 1798053947,
+   "topic": "gundem",
+   "title": "Sırbistan'da hükümet kurma görevi akademisyen Soskic'e verildi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/sirbistanda-hukumet-kurma-gorevi-akademisyen-soskice-verildi/4169139"
+  },
+  {
+   "t": 1798053432,
+   "topic": "gundem",
+   "title": "Sayısal Loto sonuçları açıklandı: Dev ikramiye sahibini buldu mu? 23 Aralık 2026 MPİ Çılgın Sayısal Loto bilet sorgulama ekranı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/turkiye/galeri-sayisal-loto-sonuclari-aciklandi-dev-ikramiye-sahibini-buldu-mu-mpi-cilgin-sayisal-loto-sorgulama-1756942"
+  },
+  {
+   "t": 1798053300,
+   "topic": "ekonomi",
+   "title": "Bakan Kacır: Türkiye otomotiv yatırımları için en doğru adres olmayı sürdürecek",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/ekonomi/bakan-kacir-turkiye-otomotiv-yatirimlari-icin-en-dogru-adres-olmayi-surdurecek-967683.html"
+  },
+  {
+   "t": 1798053177,
+   "topic": "gundem",
+   "title": "Hamas: Avrupa'nın İsrail'le ilişkilerini normalleştirmesi, İsrail'in suçlarını ödüllendirmek anlamına gelir",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/hamas-avrupanin-israille-iliskilerini-normallestirmesi-israilin-suclarini-odullendirmek-anlamina-gelir/4169126"
+  },
+  {
+   "t": 1798052903,
+   "topic": "gundem",
+   "title": "Sakarya'da düzenlenen seminerde \"dijital diplomasi\" ele alındı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/gundem/sakaryada-duzenlenen-seminerde-dijital-diplomasi-ele-alindi/4169125"
+  },
+  {
+   "t": 1798052367,
+   "topic": "gundem",
+   "title": "AK Parti Genel Başkan Yardımcısı Zorlu'dan \"TDT Sivil Koruma Mekanizması Anlaşması\"na ilişkin açıklama",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/gundem/ak-parti-genel-baskan-yardimcisi-zorludan-tdt-sivil-koruma-mekanizmasi-anlasmasina-iliskin-aciklama/4169117"
+  },
+  {
+   "t": 1798052100,
+   "topic": "dunya",
+   "title": "BM: Batı Şeria'da bu yıl içinde geçen haftaya kadar 2 bin 650'den fazla saldırı gerçekleşti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/bm-bati-seriada-bu-yil-icinde-gecen-haftaya-kadar-2-bin-650den-fazla-saldiri-gerceklesti-967681.html"
+  },
+  {
+   "t": 1798051007,
+   "topic": "gundem",
+   "title": "İşçi servisi tarlaya devrildi. 14 yaralı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/turkiye/isci-servisi-tarlaya-devrildi-14-yarali-1756940"
+  },
+  {
+   "t": 1798050316,
+   "topic": "gundem",
+   "title": "Şans Topu Sonuçları Sorgulama Ekranı 23 Aralık | MPİ Şans Topu Sonuçları Tıkla Hızlı Bilet Sorgula",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/turkiye/galeri-sans-topu-sonuclari-sorgulama-ekrani-2026-51-kazandiran-numaralar-ve-mpi-bilet-sorgulama-sayfasi-1756939"
+  },
+  {
+   "t": 1798050028,
+   "topic": "kultur",
+   "title": "Filistinli yönetmen Omar Saleh, 1. Uluslararası Filistin Filmleri Festivali'ne konuk oldu",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/kultur/filistinli-yonetmen-omar-saleh-1-uluslararasi-filistin-filmleri-festivaline-konuk-oldu/4169084"
+  },
+  {
+   "t": 1798049869,
+   "topic": "ekonomi",
+   "title": "Rusya'nın en büyük çelik boru üreticisi finansman sıkıntısı nedeniyle destek istedi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/ekonomi/rusyanin-en-buyuk-celik-boru-ureticisi-finansman-sikintisi-nedeniyle-destek-istedi/4169083"
+  },
+  {
+   "t": 1798049504,
+   "topic": "spor",
+   "title": "Al Nassr, Suudi Arabistan Süper Kupa'nın sahibi oldu",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/al-nassr-suudi-arabistan-super-kupanin-sahibi-oldu/4169078"
+  },
+  {
+   "t": 1798049343,
+   "topic": "kultur",
+   "title": "Dışişleri Bakanı Fidan, Türk Diplomasi Tarihi Sergisi'ni ziyaret etti",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/kultur/disisleri-bakani-fidan-turk-diplomasi-tarihi-sergisini-ziyaret-etti/4169076"
+  },
+  {
+   "t": 1798048734,
+   "topic": "ekonomi",
+   "title": "Bakan Kacır: Türkiye, sanayisinin geleceğini başkalarının alacağı kararlara teslim etmeyecektir",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/ekonomi/bakan-kacir-turkiye-sanayisinin-gelecegini-baskalarinin-alacagi-kararlara-teslim-etmeyecektir/4169064"
+  },
+  {
+   "t": 1798047780,
+   "topic": "dunya",
+   "title": "Myanmar hükümetinden Noel için 36 saatlik tek taraflı ateşkes ilanı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/myanmar-hukumetinden-noel-icin-36-saatlik-tek-tarafli-ateskes-ilani-967678.html"
+  },
+  {
+   "t": 1798047720,
+   "topic": "dunya",
+   "title": "ABD'de kar ve sel baskınlarına yol açabilecek fırtına, yaklaşık 300 milyon kişiyi etkileyebilir",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/abdde-kar-ve-sel-baskinlarina-yol-acabilecek-firtina-yaklasik-300-milyon-kisiyi-etkileyebilir-967677.html"
+  },
+  {
+   "t": 1798047635,
+   "topic": "dunya",
+   "title": "Avrupa'da salgın alarmı. Grip ve Covid-19 eş zamanlı yayılıyor",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-avrupada-salgin-alarmi-1756937"
+  },
+  {
+   "t": 1798047300,
+   "topic": "dunya",
+   "title": "İngiltere'de grip vakalarında artış bekleniyor",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/ingilterede-grip-vakalarinda-artis-bekleniyor-967675.html"
+  },
+  {
+   "t": 1798047015,
+   "topic": "ekonomi",
+   "title": "İSO Başkanı Dalgakıran: Avrupa'nın da Türkiye'yi rakip değil, güçlü bir çözüm ortağı olarak görmesi gerekir",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/ekonomi/iso-baskani-dalgakiran-avrupanin-da-turkiyeyi-rakip-degil-guclu-bir-cozum-ortagi-olarak-gormesi-gerekir/4169034"
+  },
+  {
+   "t": 1798046940,
+   "topic": "gundem",
+   "title": "Ekrem İmamoğlu ile 3 sanığın yargılandığı casusluk davası",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/gundem/ekrem-imamoglu-ile-3-sanigin-yargilandigi-casusluk-davasi-967674.html"
+  },
+  {
+   "t": 1798046880,
+   "topic": "dunya",
+   "title": "İsrail bağlantılı dinleme skandalında Yunanistan Başbakanı Miçotakis'in yeğenine gözaltı kararı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/israil-baglantili-dinleme-skandalinda-yunanistan-basbakani-micotakisin-yegenine-gozalti-karari-967673.html"
+  },
+  {
+   "t": 1798045920,
+   "topic": "dunya",
+   "title": "Fransa'da cumhurbaşkanı seçiminin yeni tarihleri 11 ve 25 Nisan olarak belirlendi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/fransada-cumhurbaskani-seciminin-yeni-tarihleri-11-ve-25-nisan-olarak-belirlendi-967672.html"
+  },
+  {
+   "t": 1798045792,
+   "topic": "ekonomi",
+   "title": "İranlı ekonomist Macidi: Savaş sonrası İran'ın petrol gelirlerinde 24 milyar dolarlık kayıp yaşandı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/ekonomi/iranli-ekonomist-macidi-savas-sonrasi-iranin-petrol-gelirlerinde-24-milyar-dolarlik-kayip-yasandi/4169018"
+  },
+  {
+   "t": 1798045440,
+   "topic": "dunya",
+   "title": "Terörist İsrail, iki haftada Batı Şeria'da yaklaşık 900 gözaltı ve saha sorgusu gerçekleştirdi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/terorist-israil-iki-haftada-bati-seriada-yaklasik-900-gozalti-ve-saha-sorgusu-gerceklestirdi-967670.html"
+  },
+  {
+   "t": 1798044960,
+   "topic": "dunya",
+   "title": "Kuveyt İçişleri Bakanlığı, ülkede kritik bir tesise yönelik saldırı planının engellendiğini açıkladı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/kuveyt-icisleri-bakanligi-ulkede-kritik-bir-tesise-yonelik-saldiri-planinin-engellendigini-acikladi-967669.html"
+  },
+  {
+   "t": 1798044783,
+   "topic": "ekonomi",
+   "title": "Bakan Kacır: Türkiye'de elektrikli araç dönüşümünü hızlandıracağız",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/ekonomi/bakan-kacir-turkiyede-elektrikli-arac-donusumunu-hizlandiracagiz/4169003"
+  },
+  {
+   "t": 1798044780,
+   "topic": "dunya",
+   "title": "Polonya'da vatandaşlara siber saldırılara karşı yakıt ve nakit para bulundurma çağrısı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/polonyada-vatandaslara-siber-saldirilara-karsi-yakit-ve-nakit-para-bulundurma-cagrisi-967668.html"
+  },
+  {
+   "t": 1798042647,
+   "topic": "kultur",
+   "title": "121 yıllık Osmanlı saray saati, Türkiye'de restore edilerek Saraybosna'ya getirildi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/kultur/121-yillik-osmanli-saray-saati-turkiyede-restore-edilerek-saraybosnaya-getirildi/4168982"
+  },
+  {
+   "t": 1798041551,
+   "topic": "yasam",
+   "title": "Clint Eastwood 96 yaşında hayatını kaybetti",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/yasam/clint-eastwood-96-yasinda-hayatini-kaybetti-1756810"
+  },
+  {
+   "t": 1798041392,
+   "topic": "yasam",
+   "title": "Caner Erkin'in annesi Gülşen Erkin hayatını kaybetti. Şükran Ovalı'dan veda mesajı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/yasam/caner-erkinin-annesi-gulsen-erkin-hayatini-kaybetti-sukran-ovalidan-veda-mesaji-1756868"
+  },
+  {
+   "t": 1798041333,
+   "topic": "yasam",
+   "title": "Sevdiğim Sensin final bölümünde neler olacak?",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/yasam/sevdigim-sensin-final-bolumunde-neler-olacak-1756884"
+  },
+  {
+   "t": 1798041263,
+   "topic": "yasam",
+   "title": "Özgür Çevik'in annesi son yolculuğuna uğurlandı. Yabancı Damat'taki rol arkadaşı yalnız bırakmadı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/yasam/ozgur-cevikin-annesi-son-yolculuguna-ugurlandi-yabanci-damattaki-rol-arkadasi-yalniz-birakmadi-1756899"
+  },
+  {
+   "t": 1798041243,
+   "topic": "yasam",
+   "title": "Özgür Çevik'in anne acısı. \"Başka alemlerde kavuşmak dileğiyle canım annem\"",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/yasam/ozgur-cevikin-anne-acisi-baska-alemlerde-kavusmak-dilegiyle-canim-annem-1756779"
+  },
+  {
+   "t": 1798041155,
+   "topic": "dunya",
+   "title": "\"İnsan mezbahası\" Sednaya'daki işkencelerden sorumlu komutana idam cezası",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/insan-mezbahasi-sednayadaki-iskencelerden-sorumlu-komutana-idam-cezasi-1756916"
+  },
+  {
+   "t": 1798040012,
+   "topic": "ekonomi",
+   "title": "TCDD Taşımacılık'tan resmi satış kanallarının kullanılması uyarısı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/ekonomi/tcdd-tasimaciliktan-resmi-satis-kanallarinin-kullanilmasi-uyarisi/4168937"
+  },
+  {
+   "t": 1798039360,
+   "topic": "ekonomi",
+   "title": "Borsa günü yükselişle tamamladı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/ekonomi/borsa-gunu-yukselisle-tamamladi/4168926"
+  },
+  {
+   "t": 1798039102,
+   "topic": "yasam",
+   "title": "Caner Erkin'in annesi son yolculuğuna uğurlandı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/yasam/caner-erkinin-annesi-son-yolculuguna-ugurlandi-1756931"
+  },
+  {
+   "t": 1798037340,
+   "topic": "ekonomi",
+   "title": "Altın fiyatlarında son durum",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/ekonomi/altin-fiyatlarinda-son-durum-967664.html"
+  },
+  {
+   "t": 1798034926,
+   "topic": "spor",
+   "title": "Galatasaray, RAMS Park'ın zeminini yeniliyor",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/galatasaray-rams-parkin-zeminini-yeniliyor/4168825"
   },
   {
    "t": 1798034385,
@@ -31,31 +332,10 @@
   },
   {
    "t": 1798034324,
-   "topic": "gundem",
+   "topic": "spor",
    "title": "Etnospor Kültür Festivali'nin 2027'de Rusya'da düzenlenmesi planlanıyor",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/etnospor-kultur-festivalinin-2027de-rusyada-duzenlenmesi-planlaniyor/4168809"
-  },
-  {
-   "t": 1798034318,
-   "topic": "gundem",
-   "title": "Cumhurbaşkanı Erdoğan: Ülkemizin tuzağa çekilmesine fırsat vermedik",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/cumhurbaskani-erdogan-ulkemizin-tuzaga-cekilmesine-firsat-vermedik-1756908"
-  },
-  {
-   "t": 1798034280,
-   "topic": "gundem",
-   "title": "Bakan Göktaş: Çocuklarımızı algoritmaların insafına bırakmayacağız",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/gundem/bakan-goktas-cocuklarimizi-algoritmalarin-insafina-birakmayacagiz-967657.html"
-  },
-  {
-   "t": 1798033937,
-   "topic": "gundem",
-   "title": "Von der Leyen'in Noel videosu Avrupa basınında alay konusu oldu",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/von-der-leyenin-noel-videosu-avrupa-basininda-alay-konusu-oldu/4168798"
   },
   {
    "t": 1798033820,
@@ -65,22 +345,15 @@
    "url": "https://www.ntv.com.tr/dunya/ispanyadaki-pirene-daglarinda-helikopter-dustu-3-olu-1756923"
   },
   {
-   "t": 1798033480,
-   "topic": "gundem",
-   "title": "Irak'ın Basra Limanı'nda iki petrol tankerine İHA ile saldırı düzenlendi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/irakin-basra-limaninda-iki-petrol-tankerine-iha-ile-saldiri-duzenlendi/4168780"
-  },
-  {
    "t": 1798033285,
-   "topic": "gundem",
+   "topic": "spor",
    "title": "Galatasaray Çağdaş Faktoring'in başantrenörlük görevine Ekrem Memnun getirildi",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/galatasaray-cagdas-faktoringin-basantrenorluk-gorevine-ekrem-memnun-getirildi/4168771"
   },
   {
    "t": 1798033253,
-   "topic": "gundem",
+   "topic": "kultur",
    "title": "Kanye West 2027'nin ilk konserini Abu Dabi'de verecek",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/kultur/kanye-west-2027nin-ilk-konserini-abu-dabide-verecek/4168770"
@@ -94,7 +367,7 @@
   },
   {
    "t": 1798032923,
-   "topic": "gundem",
+   "topic": "ekonomi",
    "title": "ABD ekonomisi üçüncü çeyrekte yüzde 4,3 büyüdü",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/ekonomi/abd-ekonomisi-ucuncu-ceyrekte-yuzde-4-3-buyudu/4168757"
@@ -107,62 +380,6 @@
    "url": "https://www.trthaber.com/haber/yasam/alzheimera-ragmen-71-yasinda-universite-hayalini-gerceklestirdi-967656.html"
   },
   {
-   "t": 1798032664,
-   "topic": "gundem",
-   "title": "Rus turistlerin tatil tercihlerinde Türkiye liderliğini korudu",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/gundem/rus-turistlerin-tatil-tercihlerinde-turkiye-liderligini-korudu/4168743"
-  },
-  {
-   "t": 1798032640,
-   "topic": "dunya",
-   "title": "\"İnsan mezbahası\" Sednaya'daki işkencelerden sorumlu komutana idam cezası",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/insan-mezbahasi-sednayadaki-iskencelerden-sorumlu-komutana-idam-cezasi-1756916"
-  },
-  {
-   "t": 1798032600,
-   "topic": "gundem",
-   "title": "Gazze'nin Susturulamayan Tanıkları: Şehit 283 gazeteci Ankara'da anıldı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/gundem/gazzenin-susturulamayan-taniklari-sehit-283-gazeteci-ankarada-anildi-967653.html"
-  },
-  {
-   "t": 1798032382,
-   "topic": "gundem",
-   "title": "Isparta'da yılkı atları kış aylarında sürüler halinde görüntülendi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/gundem/ispartada-yilki-atlari-kis-aylarinda-suruler-halinde-goruntulendi/4168736"
-  },
-  {
-   "t": 1798032180,
-   "topic": "dunya",
-   "title": "Von der Leyen'in Noel videosu Avrupa basınında alay konusu oldu",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/von-der-leyenin-noel-videosu-avrupa-basininda-alay-konusu-oldu-967652.html"
-  },
-  {
-   "t": 1798031640,
-   "topic": "dunya",
-   "title": "İspanya'da helikopter düştü: 3 kişi öldü",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/ispanyada-helikopter-dustu-3-kisi-oldu-967651.html"
-  },
-  {
-   "t": 1798031520,
-   "topic": "dunya",
-   "title": "Fransa'da grip, Covid19 ve bronşiolit salgını nedeniyle hastanelere başvurular arttı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/fransada-grip-covid-19-ve-bronsiolit-salgini-nedeniyle-hastanelere-basvurular-artti-967650.html"
-  },
-  {
-   "t": 1798031460,
-   "topic": "dunya",
-   "title": "Bulgaristan'ın Varna kentinde grip salgını nedeniyle uzaktan eğitime geçildi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/bulgaristanin-varna-kentinde-grip-salgini-nedeniyle-uzaktan-egitime-gecildi-967649.html"
-  },
-  {
    "t": 1798031400,
    "topic": "saglik",
    "title": "Kırgız hastanın tümörlü dokuları Antalya'da ameliyatla temizlendi",
@@ -170,25 +387,11 @@
    "url": "https://www.trthaber.com/haber/saglik/kirgiz-hastanin-tumorlu-dokulari-antalyada-ameliyatla-temizlendi-967654.html"
   },
   {
-   "t": 1798031280,
-   "topic": "dunya",
-   "title": "Japonya'da 'sismik manipülasyon' saptanan nükleer santralde güvenlik incelemeleri donduruldu",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/japonyada-sismik-manipulasyon-saptanan-nukleer-santralde-guvenlik-incelemeleri-donduruldu-967648.html"
-  },
-  {
    "t": 1798030999,
    "topic": "ekonomi",
    "title": "Aksa Jeneratör, Suudi Arabistanlı Gulf Power'ın hisselerinin yüzde 51'ini almak için anlaşma imzaladı",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/ekonomi/aksa-jenerator-suudi-arabistanli-gulf-powerin-hisselerinin-yuzde-51ini-almak-icin-anlasma-imzaladi/4168703"
-  },
-  {
-   "t": 1798030958,
-   "topic": "dunya",
-   "title": "Güney Kore'de yargı krizi büyüyor. Binlerce üniversiteli meclis kapısına dayandı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/guney-korede-yargi-krizi-buyuyor-binlerce-universiteli-meclis-kapisina-dayandi-1756915"
   },
   {
    "t": 1798030688,
@@ -203,27 +406,6 @@
    "title": "60 saniyede ekonomide bugün (23 Aralık 2026)",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/ekonomi/60-saniyede-ekonomide-bugun-23-aralik-2026/4168674"
-  },
-  {
-   "t": 1798029900,
-   "topic": "dunya",
-   "title": "Axios: Yapay zeka alanındaki yeni gelişmeler, kriptografi sistemlerinin ömrünü kısaltıyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/axios-yapay-zeka-alanindaki-yeni-gelismeler-kriptografi-sistemlerinin-omrunu-kisaltiyor-967644.html"
-  },
-  {
-   "t": 1798029868,
-   "topic": "dunya",
-   "title": "Yapay zekanın yaygınlaşması yeni kopya yöntemlerini beraberinde getirdi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-yapay-zekanin-yayginlasmasi-yeni-kopya-yontemlerini-beraberinde-getirdi-1756904"
-  },
-  {
-   "t": 1798029840,
-   "topic": "dunya",
-   "title": "Çadırlarda namaz kılan Gazzeliler camilerine kavuşmak istiyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/cadirlarda-namaz-kilan-gazzeliler-camilerine-kavusmak-istiyor-967645.html"
   },
   {
    "t": 1798029730,
@@ -254,39 +436,11 @@
    "url": "https://www.aa.com.tr/tr/spor/genclerbirligi-ziraat-turkiye-kupasinda-son-16-turuna-yukseldi/4168650"
   },
   {
-   "t": 1798028520,
-   "topic": "dunya",
-   "title": "Çin, yasa dışı galyum ihraç ettikleri gerekçesiyle iki Japon şirketine para cezası verdi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/cin-yasa-disi-galyum-ihrac-ettikleri-gerekcesiyle-iki-japon-sirketine-para-cezasi-verdi-967642.html"
-  },
-  {
    "t": 1798028324,
    "topic": "teknoloji",
    "title": "Axios: Yapay zeka alanındaki yeni gelişmeler, kriptografi sistemlerinin ömrünü kısaltıyor",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/bilim-teknoloji/axios-yapay-zeka-alanindaki-yeni-gelismeler-kriptografi-sistemlerinin-omrunu-kisaltiyor/4168624"
-  },
-  {
-   "t": 1798028220,
-   "topic": "dunya",
-   "title": "İngilterede 12 yaşındaki çocuk sahilde 700 bin yıllık mamut dişi buldu",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/ingilterede-12-yasindaki-cocuk-sahilde-700-bin-yillik-mamut-disi-buldu-967639.html"
-  },
-  {
-   "t": 1798027637,
-   "topic": "yasam",
-   "title": "Özgür Çevik'in anne acısı. \"Başka alemlerde kavuşmak dileğiyle canım annem\"",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/yasam/ozgur-cevikin-anne-acisi-baska-alemlerde-kavusmak-dilegiyle-canim-annem-1756779"
-  },
-  {
-   "t": 1798026872,
-   "topic": "yasam",
-   "title": "Özgür Çevik'in annesi son yolculuğuna uğurlandı. Yabancı Damat'taki rol arkadaşı yalnız bırakmadı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/yasam/ozgur-cevikin-annesi-son-yolculuguna-ugurlandi-yabanci-damattaki-rol-arkadasi-yalniz-birakmadi-1756899"
   },
   {
    "t": 1798026607,
@@ -331,20 +485,6 @@
    "url": "https://www.aa.com.tr/tr/spor/galatasaray-cagdas-faktoringde-basantrenor-frederic-dusart-ile-yollar-ayrildi/4168447"
   },
   {
-   "t": 1798022381,
-   "topic": "ekonomi",
-   "title": "TMB Başkanı Eren'den AB'ye \"Made in EU\" düzenlemesine ilişkin uyarı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/ekonomi/tmb-baskani-erenden-abye-made-in-eu-duzenlemesine-iliskin-uyari/4168439"
-  },
-  {
-   "t": 1798022052,
-   "topic": "ekonomi",
-   "title": "Rusya ocakta benzin ithalatını sürdürecek",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/ekonomi/rusya-ocakta-benzin-ithalatini-surdurecek/4168431"
-  },
-  {
    "t": 1798021800,
    "topic": "egitim",
    "title": "MEB'den özel eğitim ihtiyacı olan bireylere erken telafi eğitimi düzenlemesi",
@@ -366,27 +506,6 @@
    "url": "https://www.trthaber.com/haber/egitim/mebin-platformu-dilim-ile-yabanci-dil-ogrenimi-kolaylasiyor-967621.html"
   },
   {
-   "t": 1798019493,
-   "topic": "ekonomi",
-   "title": "ASKON Avrupa'dan AB'ye \"Made in EU\" uyarısı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/ekonomi/askon-avrupadan-abye-made-in-eu-uyarisi/4168333"
-  },
-  {
-   "t": 1798018920,
-   "topic": "ekonomi",
-   "title": "Asgari ücret artışını fırsata çevirmek isteyen işletmeler mercek altında",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/ekonomi/asgari-ucret-artisini-firsata-cevirmek-isteyen-isletmeler-mercek-altinda-967618.html"
-  },
-  {
-   "t": 1798018299,
-   "topic": "ekonomi",
-   "title": "Toyota 2027'de küresel üretimini 10 milyon araca çıkarmayı hedefliyor",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/ekonomi/toyota-2027de-kuresel-uretimini-10-milyon-araca-cikarmayi-hedefliyor/4168273"
-  },
-  {
    "t": 1798017645,
    "topic": "teknoloji",
    "title": "ASELSAN'ın yarım asırlık birikimi uzayda GÖKBAĞI'na dönüşüyor",
@@ -399,20 +518,6 @@
    "title": "UEFA Başkanı Ceferin, Rusya'nın men edilmesi için \"siyasi baskı\" gördüklerini söyledi",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/uefa-baskani-ceferin-rusyanin-men-edilmesi-icin-siyasi-baski-gorduklerini-soyledi/4168242"
-  },
-  {
-   "t": 1798017173,
-   "topic": "yasam",
-   "title": "Sevdiğim Sensin final bölümünde neler olacak?",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/yasam/sevdigim-sensin-final-bolumunde-neler-olacak-1756884"
-  },
-  {
-   "t": 1798017045,
-   "topic": "ekonomi",
-   "title": "Avrupa piyasaları 2027'ye siyasi ve ekonomik belirsizliklerin gölgesinde giriyor",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/ekonomi/avrupa-piyasalari-2027ye-siyasi-ve-ekonomik-belirsizliklerin-golgesinde-giriyor/4168233"
   },
   {
    "t": 1798017041,
@@ -555,25 +660,11 @@
    "url": "https://www.aa.com.tr/tr/spor/turk-tenisinde-2026-memnuniyeti/4168136"
   },
   {
-   "t": 1798012595,
-   "topic": "yasam",
-   "title": "Caner Erkin'in annesi Gülşen Erkin hayatını kaybetti. Şükran Ovalı'dan veda mesajı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/yasam/caner-erkinin-annesi-gulsen-erkin-hayatini-kaybetti-sukran-ovalidan-veda-mesaji-1756868"
-  },
-  {
    "t": 1798011093,
    "topic": "yasam",
    "title": "Tolga Yüce'nin zor anları. Kaldırımda yatarken görüldü, ortalığı birbirine kattı",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/yasam/tolga-yucenin-zor-anlari-kaldirimda-yatarken-goruldu-ortaligi-birbirine-katti-1756823"
-  },
-  {
-   "t": 1798010160,
-   "topic": "ekonomi",
-   "title": "Güvensiz ürünlere göz açtırılmıyor: 2 bin 7 firmaya 30,1 milyon liralık ceza",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/ekonomi/guvensiz-urunlere-goz-actirilmiyor-2-bin-7-firmaya-301-milyon-liralik-ceza-967592.html"
   },
   {
    "t": 1798009651,
@@ -583,25 +674,11 @@
    "url": "https://www.aa.com.tr/tr/kultur/sarikaya-roma-hamaminin-tarihine-dijital-teknolojiyle-isik-tutuluyor/4168030"
   },
   {
-   "t": 1798008780,
-   "topic": "ekonomi",
-   "title": "EPDK'dan lisanssız elektrik üretiminde mahsuplaşma işlemlerine ilişkin düzenleme",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/ekonomi/epdkdan-lisanssiz-elektrik-uretiminde-mahsuplasma-islemlerine-iliskin-duzenleme-967589.html"
-  },
-  {
    "t": 1798008293,
    "topic": "teknoloji",
    "title": "Anthropic'in yapay zeka ajanlarında yalan ve hile, sanılandan fazla çıktı",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/teknoloji/anthropicin-yapay-zeka-ajanlarinda-yalan-ve-hile-sanilandan-fazla-cikti-1756847"
-  },
-  {
-   "t": 1798007400,
-   "topic": "ekonomi",
-   "title": "Altın güne düşüşle başladı, işte fiyatlar...",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/ekonomi/altin-gune-dususle-basladi-iste-fiyatlar-967585.html"
   },
   {
    "t": 1798006599,
@@ -625,20 +702,6 @@
    "url": "https://www.trthaber.com/haber/kultur-sanat/turk-diplomasi-tarihi-sergisi-millet-kutuphenesinde-acildi-967583.html"
   },
   {
-   "t": 1798006026,
-   "topic": "spor",
-   "title": "Ankara Keçiörengücü, Ziraat Türkiye Kupası'nda yarın Kocaelispor'u ağırlayacak",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/ankara-keciorengucu-ziraat-turkiye-kupasinda-yarin-kocaelisporu-agirlayacak/4167981"
-  },
-  {
-   "t": 1798006020,
-   "topic": "ekonomi",
-   "title": "Kırsal kalkınma alanında 157 projeye 2 milyar lira hibe",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/ekonomi/kirsal-kalkinma-alaninda-157-projeye-2-milyar-lira-hibe-967582.html"
-  },
-  {
    "t": 1798004108,
    "topic": "kultur",
    "title": "Oscarlı oyuncu ve yönetmen Clint Eastwood 96 yaşında hayatını kaybetti",
@@ -653,20 +716,6 @@
    "url": "https://www.trthaber.com/haber/saglik/bitki-caylari-gercekten-faydali-mi-uzmanlar-degerlendirdi-967568.html"
   },
   {
-   "t": 1797977940,
-   "topic": "yasam",
-   "title": "Turistik Doğu Ekspresi Kars'ta coşkuyla karşılandı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/yasam/turistik-dogu-ekspresi-karsta-coskuyla-karsilandi-967549.html"
-  },
-  {
-   "t": 1797977561,
-   "topic": "spor",
-   "title": "Inter'i 2-1 yenen Lazio, İtalya Süper Kupası'nın sahibi oldu",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/interi-2-1-yenen-lazio-italya-super-kupasinin-sahibi-oldu/4167913"
-  },
-  {
    "t": 1797972702,
    "topic": "kultur",
    "title": "TRT ortak yapımı \"Rafadan Tayfa Gordion\" filminin galası İstanbul'da yapıldı",
@@ -674,39 +723,11 @@
    "url": "https://www.aa.com.tr/tr/kultur/trt-ortak-yapimi-rafadan-tayfa-gordion-filminin-galasi-istanbulda-yapildi/4167850"
   },
   {
-   "t": 1797968857,
-   "topic": "spor",
-   "title": "Fenerbahçe kupada farka gitti",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-kupada-farka-gitti/4167800"
-  },
-  {
-   "t": 1797966901,
-   "topic": "spor",
-   "title": "Fenerbahçe Tarfin, deplasmanda Beşiktaş Fuzul'ü 90-71 yendi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-tarfin-deplasmanda-besiktas-fuzulu-90-71-yendi/4167784"
-  },
-  {
    "t": 1797965460,
    "topic": "egitim",
    "title": "YÖK engelli adayların sınav haklarına ilişkin sağlık şartlarını güncelledi",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/egitim/yok-engelli-adaylarin-sinav-haklarina-iliskin-saglik-sartlarini-guncelledi-967527.html"
-  },
-  {
-   "t": 1797963621,
-   "topic": "kultur",
-   "title": "Meddahlık geleneği Rami Kütüphanesi'nde yeni anlatıcılarla yaşatılacak",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/kultur/meddahlik-gelenegi-rami-kutuphanesinde-yeni-anlaticilarla-yasatilacak/4167727"
-  },
-  {
-   "t": 1797950040,
-   "topic": "kultur",
-   "title": "TRT Dinle 2 milyon indirmeyi aştı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/kultur-sanat/trt-dinle-2-milyon-indirmeyi-asti-967511.html"
   },
   {
    "t": 1797946620,
@@ -744,13 +765,6 @@
    "url": "https://www.trthaber.com/haber/egitim/mebin-maarif-modeline-uygun-hazirladigi-calisma-kitaplari-ebada-967473.html"
   },
   {
-   "t": 1797927660,
-   "topic": "kultur",
-   "title": "Sultan 2. Selim'in mührü Edirne'de sergileniyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/kultur-sanat/sultan-2-selimin-muhru-edirnede-sergileniyor-967449.html"
-  },
-  {
    "t": 1797919209,
    "topic": "teknoloji",
    "title": "Kontrolden çıkan yapay zekaya karşı yeni önlem. Claude'un \"anayasası\" değiştirildi",
@@ -784,13 +798,6 @@
    "title": "MEB'in yapay zeka uygulamaları OECD platformunda örnek gösterildi",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/egitim/mebin-yapay-zeka-uygulamalari-oecd-platformunda-ornek-gosterildi-967322.html"
-  },
-  {
-   "t": 1797843600,
-   "topic": "kultur",
-   "title": "Cumhurbaşkanlığı Millet Kütüphanesi dünya sıralamasında üçüncü oldu",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/kultur-sanat/cumhurbaskanligi-millet-kutuphanesi-dunya-siralamasinda-ucuncu-oldu-967318.html"
   },
   {
    "t": 1797842760,

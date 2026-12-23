@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1798037805.7141504,
-    46558.0
+    1798058560.1567705,
+    47291.0
    ]
   ],
   "ETH": [
    [
-    1798037805.7141504,
-    1494.2
+    1798058560.1567705,
+    1522.9
    ]
   ],
   "SOL": [
    [
-    1798037805.7141504,
-    58.425
+    1798058560.1567705,
+    59.521
    ]
   ],
   "HYPE": [
    [
-    1798037805.7141504,
-    65.562
+    1798058560.1567705,
+    68.555
    ]
   ]
  },
@@ -32,10 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://tr.beincrypto.com/certik-2027-icin-daha-genis-guvenlik-onlemleri-cagrisi/": 1797444027.8902743,
-  "news:https://www.cnbc.com/2026/12/16/nvidia-chips-stolen-tractor-trailers.html": 1797444027.8902743,
-  "news:https://www.theblock.co/news/ecosystems/2026-12-16-initia-hit-with-3-5-million-exploit-third-attack-in-less-two-months-455821": 1797444027.8902743,
-  "news:https://www.bbc.co.uk/news/articles/c8vg2xz9lwz0o?at_medium=RSS&at_campaign=rss": 1797444027.8902743,
   "opt:490980703": 1797486507.040805,
   "news:https://cointelegraph.com/news/drift-frozen-crypto-assets-recovery-efforts-velocity?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797486507.040805,
   "news:https://bitcoinmagazine.com/news/justice-department-emergency-alert-system": 1797486507.040805,
@@ -124,7 +120,12 @@
   "news:https://www.aa.com.tr/tr/dunya/yapay-zekayla-artan-siber-saldirilar-avrupanin-guvenligini-tehdit-ediyor/4168248": 1798037805.7141504,
   "news:https://www.aa.com.tr/tr/dunya/avustralya-menkul-kiymetler-ve-yatirim-komisyonu-siber-saldirilara-karsi-sistemlerini-askiya-aldi/4168249": 1798037805.7141504,
   "news:https://beincrypto.com/hyperliquid-etfs-longest-inflow-streak-june/": 1798037805.7141504,
-  "news:https://tr.beincrypto.com/hyperliquid-etfleri-haziranda-en-uzun-giris-serisi/": 1798037805.7141504
+  "news:https://tr.beincrypto.com/hyperliquid-etfleri-haziranda-en-uzun-giris-serisi/": 1798037805.7141504,
+  "news:https://www.aa.com.tr/tr/dunya/siber-saldiriya-ugrayan-avusturyali-enerji-sirketi-kelagda-musteri-verileri-ele-gecirildi/4169104": 1798058560.1567705,
+  "news:https://www.aa.com.tr/tr/dunya/polonyada-vatandaslara-siber-saldirilara-karsi-yakit-ve-nakit-para-bulundurma-cagrisi/4168946": 1798058560.1567705,
+  "news:https://www.bloomberght.com/avusturyali-enerji-sirketi-kelag-a-siber-saldiri-3798682": 1798058560.1567705,
+  "news:https://www.theblock.co/news/regulation/2026-12-21-hong-kong-crypto-brokers-tighten-security-halt-withdrawals-following-string-hacks-456325": 1798058560.1567705,
+  "news:https://news.google.com/rss/articles/CBMiogFBVV95cUxNdGhKaTNaZnNfb0NwcXRTT2h5aXk0OFNueGNFOEMzVVlUaE90d3JIVmVyVkIwUTgxdWgxVXpQc09hVm96N0pVZGZDNnlpX3NaVVlxY2F4VFc4bUM4bmY1c3BYd3MxU0M1RE05eFNva3NpTTVFX1l": 1798058560.1567705
  },
  "x": {
   "intocryptoverse": {
@@ -135,7 +136,7 @@
    "ok": 1797776989.4089096,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1798037805.7141504
+   "errAt": 1798058560.1567705
   },
   "BobLoukas": {
    "ok": 1797776989.4089096,
@@ -153,30 +154,30 @@
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1798010178.7143614
+   "errAt": 1798058560.1567705
   },
   "benjamincowen": {
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1798010178.7143614
+   "errAt": 1798058560.1567705
   },
   "metricxyz": {
    "ok": 1797776989.4089096,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1798037805.7141504
+   "errAt": 1798058560.1567705
   }
  },
- "lastRun": "2026-12-23T14:58:55+00:00",
+ "lastRun": "2026-12-23T20:44:43+00:00",
  "lastSent": [
-  "Büyük opsiyon: ETH-29JAN27-2050-C",
-  "Haber · Hack, Jeopolitik, Siyaset",
+  "Efe Bulduk: ANTHROPIC SHORT büyüttü",
   "Haber · Hack, Jeopolitik",
   "Haber · Hack, Jeopolitik",
-  "Haber · BTC, HYPE, ETF",
-  "Haber · BTC, HYPE, ETF",
-  "2 saatlik haber raporu: 67 haber, ton karışık"
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack",
+  "Haber · HYPE, ETF",
+  "2 saatlik haber raporu: 49 haber, ton karışık"
  ],
- "xrr": 4
+ "xrr": 2
 }

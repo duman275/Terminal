@@ -1,7 +1,7 @@
 /* Kart katlama (bütün sekmeler): başlığa dokununca kart kapanır, yeniden dokununca açılır; "Bölüme git" listesinde hepsini kapat / aç.
    Seçim yalnızca bu cihazda (localStorage "pa-pkat": { "sekme|kart": 1 }). İçerik yeniden çizilince sınıf çizimden hemen sonra geri konur. */
 (() => {
-const PA = window.PA, KEY = "pa-pkat", YOK = ["cyra", "ela", "asli", "ece", "vega", "ayar"], OZEL = { cyPulse: ".cyp-hd b", kuPanel: ".kuh b" };
+const PA = window.PA, KEY = "pa-pkat", YOK = ["cyra", "ela", "asli", "ece", "vega", "ayar"], OZEL = { cyPulse: ".cyp-hd b", kuPanel: ".kuh b", ucPanel: ".uch b" };
 let D = {}; try { D = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { }
 const bas = c => { if (OZEL[c.id]) return c.querySelector(OZEL[c.id]); const f = c.firstElementChild; return !f ? null : f.matches("h2") ? f : /^(DIV|HEADER)$/.test(f.tagName) ? f.querySelector("h2") : null; };
 const ad = h => { let t = ""; for (const n of h.childNodes) if (n.nodeType === 3) t += n.data; return t.toLocaleLowerCase("tr").replace(/[^a-zçğıöşü ]/g, "").replace(/\s+/g, " ").trim().slice(0, 32); };

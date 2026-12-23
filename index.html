@@ -1381,6 +1381,13 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
  .avgrid.has-trade>#avTrade{grid-row:4}
  .avgrid.has-trade .avtb{grid-row:5}
 }
+/* v943: derli toplu sekmeler: başlık ve "Bölüme git" tek satır, kartlar başlığına dokununca katlanır */
+.tabhd.tabhd.hg{padding-right:142px;min-height:40px}.tabhd.hg+.sectionGuide{border:0;background:none;padding:0;margin:-56px 0 16px auto;width:132px;position:relative;z-index:1}.tabhd.hg+.sectionGuide span{display:none}.tabhd.hg+.sectionGuide select{min-height:40px;border-radius:11px;font-size:16px;padding-left:10px}
+[data-kat]{cursor:pointer}[data-kat]::after{content:"▾";display:inline-block;margin-left:7px;color:var(--muted);font-size:.8em;font-weight:400}.kpl [data-kat]::after{transform:rotate(-90deg)}
+.kpl.kpl{overflow:hidden;padding-bottom:0}.kpl.kpl>*+*{visibility:hidden}
+.card summary{min-height:34px;padding-block:6px;box-sizing:border-box}.relLinks{margin:14px 0 4px}.strat.strat>summary{padding-block:0}#t-wc .btn.sm,#t-airdrop .btn.sm{min-height:32px}
+.pill:is(button){border:0}.sdalt{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:3px}
+.qtvur{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 55%,transparent)!important}
 </style>
 </head>
 <body>
@@ -1438,12 +1445,6 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
 
   <!-- PANEL -->
   <section id="t-panel">
-    <details id="dataIndex" class="card">
-      <summary>Veri rehberi <span class="sub">Kategori ve başlık ara</span></summary>
-      <div class="dataTools"><input type="search" id="dataQuery" placeholder="MVRV, korelasyon, fonlama…" aria-label="Veri başlığı ara" autocomplete="off">
-      <select id="dataGroup" aria-label="Veri kategorisi"></select><button type="button" class="btn" id="dataClear">Temizle</button></div>
-      <p id="dataStatus" class="sub" role="status"></p><div id="dataResults"></div>
-    </details>
     <div class="card" id="ratioBar"></div>
     <div class="card" id="hlPos" hidden></div>
     <div class="card" id="qtPanel"></div>
@@ -1466,6 +1467,12 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
       <div class="card"><h2>Görüş özeti</h2><div id="consensus"></div></div>
       <div class="card"><h2>Portföy dağılımı</h2><div id="allocMini"></div></div>
     </div>
+    <details id="dataIndex" class="card">
+      <summary>Veri rehberi <span class="sub">Kategori ve başlık ara</span></summary>
+      <div class="dataTools"><input type="search" id="dataQuery" placeholder="MVRV, korelasyon, fonlama…" aria-label="Veri başlığı ara" autocomplete="off">
+      <select id="dataGroup" aria-label="Veri kategorisi"></select><button type="button" class="btn" id="dataClear">Temizle</button></div>
+      <p id="dataStatus" class="sub" role="status"></p><div id="dataResults"></div>
+    </details>
   </section>
 
   <!-- CANLI AKIŞ -->
@@ -2149,6 +2156,7 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
 <script src="assets/autobot.js?v=942"></script>
 <script src="assets/claudebot.js?v=942"></script>
 <script src="assets/quick.js?v=942"></script>
+<script src="assets/panelkat.js?v=942"></script>
 <script src="assets/levels.js?v=942"></script>
 <script src="assets/asset.js?v=942"></script>
 <script src="assets/sondakika.js?v=942"></script>

@@ -108,17 +108,20 @@ const toneOf = i => { if (i._tone) return i._tone; const t = PA.newsTone(i.title
 function row(i) {
   const [l, c] = lvl(i);
   return `<div class="news" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer" data-sdo="${esc(i.id)}">
-    <div class="flex"><span><span class="pill ${c}">${l}</span> <b>${esc(PA.trT(i.title))}</b></span><span class="sub" style="white-space:nowrap">${ago(i.t)}</span></div>
-    <div class="sub">${esc(i.src)}${(i.srcs || []).length > 1 ? ` +${i.srcs.length - 1} kaynak` : ""} ${PA.tonePill(toneOf(i), i.assets)} ${(i.assets || []).map(a => chip(a, i.id)).join(" ")}</div></div>`;
+    <div class="flex"><span><span class="pill ${c}">${l}</span> <b>${esc(PA.trT(i.title))}</b></span></div>
+    <div class="sub sdalt"><span>${ago(i.t)} · ${esc(i.src)}${(i.srcs || []).length > 1 ? ` +${i.srcs.length - 1} kaynak` : ""}</span> ${PA.tonePill(toneOf(i), i.assets)} ${(i.assets || []).map(a => chip(a, i.id)).join(" ")}</div></div>`;
 }
+/* Panel: en önemli 3 haber + kapalı akış; Haberler sekmesi: 5 haber + açık akış. Üstte yazılan haber akışta tekrarlanmaz. */
+const AC = { sdBox: false, sdBoxH: true };
+document.addEventListener("toggle", e => { const b = e.target.closest?.("#sdBox, #sdBoxH"); if (b && e.target.matches("details.sdak")) AC[b.id] = e.target.open; }, true);
 function renderCard() {
   const L = top(), F = feed(); const nOk = Object.values(LV.ok).filter(Boolean).length, nAll = Object.keys(LV.ok).length;
   const st = nAll ? `<span class="pill ${nOk ? "good" : "bad"}">● canlı ${nOk}/${nAll} kaynak</span>` : '<span class="pill">● bağlanıyor</span>';
-  const html = `<div class="flex" style="flex-wrap:wrap;gap:6px"><h2 style="margin:0">Son dakika</h2><span class="sub">${st} ${F[0] ? "son haber " + ago(F[0].t) + " önce" : ""}</span><button class="btn sm" data-trtog style="margin-left:auto">${localStorage.getItem("pa-tr-off") === "1" ? "Türkçe göster" : "Orijinal dil"}</button></div>
-    ${L.length ? L.filter(i => i.imp >= 4).slice(0, 5).map(row).join("") || '<p class="sub mt">Şu an çok önemli haber yok.</p>' : '<p class="sub mt">Haberler yükleniyor…</p>'}
-    <details class="mt" ${F.length ? "open" : ""}><summary><b>Canlı akış</b> <span class="sub">en yeni ${Math.min(12, F.length)} haber</span></summary>${F.slice(0, 12).map(row).join("")}</details>
-    <p class="sub mt">Kripto haberleri dakikada, ABD/makro/BIST haberleri 2 dakikada bir tarayıcıdan gelir; GitHub saatlik taramasıyla birleşir. Habere dokun: özet, kaynak ve ilgili varlığın canlı grafiği. ▲ olumlu / ▼ olumsuz / ● nötr: haberin tonu (başlıktaki kelimelerden tahmin); coin etiketindeki % ise 24 saatlik fiyat değişimi. Çok önemli yeni haberde bildirim gelir.</p>`;
-  for (const el of document.querySelectorAll("#sdBox, #sdBoxH")) el.__set = html;
+  const B = L.filter(i => i.imp >= 4), kart = (id, n) => { const U = B.slice(0, n), F1 = F.filter(i => !U.includes(i)).slice(0, 12); return `<div class="flex" style="flex-wrap:wrap;gap:6px"><h2 style="margin:0">Son dakika</h2><span class="sub">${st} ${F[0] ? "son haber " + ago(F[0].t) + " önce" : ""}</span><button class="btn sm" data-trtog style="margin-left:auto">${localStorage.getItem("pa-tr-off") === "1" ? "Türkçe göster" : "Orijinal dil"}</button></div>
+    ${L.length ? U.map(row).join("") || '<p class="sub mt">Şu an çok önemli haber yok.</p>' : '<p class="sub mt">Haberler yükleniyor…</p>'}
+    <details class="mt sdak"${AC[id] ? " open" : ""}><summary><b>Canlı akış</b> <span class="sub">en yeni ${F1.length} haber daha</span></summary>${F1.map(row).join("")}
+    <p class="sub mt">Kripto haberleri dakikada, ABD/makro/BIST haberleri 2 dakikada bir tarayıcıdan gelir; GitHub saatlik taramasıyla birleşir. Habere dokun: özet, kaynak ve ilgili varlığın canlı grafiği. ▲ olumlu / ▼ olumsuz / ● nötr: haberin tonu (başlıktaki kelimelerden tahmin); coin etiketindeki % ise 24 saatlik fiyat değişimi. Çok önemli yeni haberde bildirim gelir.</p></details>`; };
+  for (const el of document.querySelectorAll("#sdBox, #sdBoxH")) el.__set = kart(el.id, el.id === "sdBox" ? 3 : 5);
 }
 function renderBar() {
   const b = $("#sdBar"); if (!b) return; const i = top().find(x => x.imp >= 7 && Date.now() / 1000 - x.t < 2 * 3600 && !D.seen["bar:" + x.id]);

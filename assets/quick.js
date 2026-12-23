@@ -183,7 +183,7 @@ async function closePos(frac) {
   catch (e) { say("HATA: " + (e.message || e), true); } finally { Q.busy = false; Q.sAt = 0; tick(true); }
 }
 
-const setCoin = v => { v = String(v || "").trim(); if (!v) return; const up = v.includes(":") ? v.split(":")[0].toLowerCase() + ":" + v.split(":")[1].toUpperCase() : v.toUpperCase();
+const setCoin = (v, tam) => { v = String(v || "").trim(); if (!v) return; const up = tam ? v : v.includes(":") ? v.split(":")[0].toLowerCase() + ":" + v.split(":")[1].toUpperCase() : v.toUpperCase();
   if (up === Q.cfg.coin) return; Q.cfg.coin = up; W.at = 0; W.bid = W.ask = 0; save(); draw(); tick(true); };
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-qtc],[data-qtgo],[data-qtclose],[data-qtunlock],[data-qtsetup],[data-qttpsl],[data-qtmore],[data-qtcok]"); if (!t || !t.closest("#qtCuz,#qtPanel")) return;
@@ -223,5 +223,7 @@ const pv = PA.views.panel; PA.views.panel = (...a) => { const r = pv?.(...a); co
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { W.next = 0; W.retry = 2; if (W.at && Date.now() - W.at > 5e3) W.at = 1; tick(true); } else wsOn(); });
 setInterval(() => { wsOn(); tick(); }, 3000);
 setInterval(() => { if (!document.hidden && active()) wsOn(); }, 1000);   /* ölü bağlantı bekçisi */
-PA.quickTrade = { draw, tick, Q };
+/* başka karttan "işlem" düğmesi: coini seçer, Panel'deki karta götürür; emir vermez */
+PA.quickTrade = { draw, tick, Q, open(c) { if (!c) return; setCoin(c, true); PA.go?.("panel"); PA.panelAc?.("qtPanel");
+  setTimeout(() => { const e = $("#qtPanel"); if (!e) return; e.scrollIntoView({ block: "start", behavior: "smooth" }); e.classList.add("qtvur"); setTimeout(() => e.classList.remove("qtvur"), 1800); }, 250); } };
 })();

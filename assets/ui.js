@@ -94,9 +94,10 @@ function readShortcuts(){
   } catch {}
   return defaults;
 }
+const RANK=["asli","ela","ece","cyra","vega"];
 function cleanSlots(ids,map){
   const slots=[...new Set(ids.filter(id=>id!=="panel"&&map.has(id)))].slice(0,4);
-  const rank=["asli","ela","ece","cyra","vega"];
+  const rank=RANK;
   const ordered=rank.filter(id=>slots.includes(id));
   return slots.map(id=>rank.includes(id)?ordered.shift():id);
 }
@@ -179,6 +180,7 @@ PA.dataSections=[
   ["Haberler ve görüşler",["haber","duygu","ajan","oneri","wc"]],
   ["Projeler ve airdroplar",["airdrop","hype","var","lighter","metric","spx"]]
 ];
+PA.sekmeGorunum=(id,renk,gorsel,once)=>{ if(!/^(data:image\/|icons\/)/.test(gorsel||""))return; BRAND[id]=[gorsel]; COL[id]=renk; const i=RANK.indexOf(once); if(i>=0)RANK.splice(i,0,id); const g=groups.find(x=>x[1].split(" ").includes(once)); if(g)g[1]=g[1].split(" ").flatMap(x=>x===once?[id,x]:[x]).join(" "); };
 const fold = s => s.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").trim();
 const matchTab = (b,q) => fold(label(b)+" "+b.dataset.t).includes(fold(q));
 function sheetHtml() {

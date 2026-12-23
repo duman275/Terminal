@@ -246,7 +246,7 @@ function draw() {
         <div><span class="sub">En çok yükselen</span><b data-secb>${su.best ? esc(su.best.c.sym) + " " + pct(su.best.L.c24) : "—"}</b></div><div><span class="sub">En çok düşen</span><b data-secw>${su.worst ? esc(su.worst.c.sym) + " " + pct(su.worst.L.c24) : "—"}</b></div></div>
       ${sortBar(cat)}
       <div class="scroll mt"><table class="sectbl" id="secTbl">${t.head}${t.body}</table></div>
-      ${t.rest > 0 ? `<button class="mt secmore" data-secmore>${t.rest} coin daha göster</button>` : Z.more ? `<button class="mt secmore" data-secmore>Daha az göster</button>` : ""}</div>
+      ${t.rest > 0 ? `<button class="btn mt secmore" data-secmore>${t.rest} coin daha göster</button>` : Z.more ? `<button class="btn mt secmore" data-secmore>Daha az göster</button>` : ""}</div>
       <div class="card mt"><h2>Sektörler · bugün</h2><p class="sub">Piyasa değeri ağırlıklı canlı 24 sa değişim. Dokun → o sektörün listesi.</p><div class="scroll" id="secOv">${sectorTable()}</div></div>`;
     Z.built = sig2; Z.cells = null; Z.lastSort = Date.now(); Z.order = list.slice(0, Z.more ? 100 : 25).map(x => x.c.id).join();
   }

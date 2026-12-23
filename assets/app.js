@@ -5,6 +5,18 @@ const { $, $$, S, M } = PA; const V = PA.views;
 const save = PA.save; const today = () => new Date().toLocaleDateString("tr-TR");
 const TABS = ["panel", "asli", "ela", "ece", "cyra", "vega", "canli", "kars", "sektor", "altin", "portfoy", "cuzdan", "bot", "haber", "wc", "hype", "var", "lighter", "metric", "spx", "zincir", "gn", "borsa", "likid", "transfer", "opsiyon", "perp", "airdrop", "hisse", "duygu", "ajan", "oneri", "ayar"];
 let tab = "panel";
+/* şifreli modüllerin sonradan eklediği sekme (yalnız sahibin cihazında oluşur; açık kodda adı geçmez) */
+const ilkHash = location.hash.slice(1);
+PA.sekmeEkle = ({ id, ad, renk, gorsel, once, ciz }) => {   /* ciz.asistan: "Bölüme git" ve kart katlama uygulanmaz */
+  if (!/^[a-z]{2,12}$/.test(id) || TABS.includes(id)) return null;
+  const b0 = document.querySelector(`#tabs button[data-t="${once}"]`), s0 = document.getElementById("t-" + once); if (!b0 || !s0) return null;
+  PA.sekmeGorunum?.(id, renk, gorsel, once); PA.sekmeAna?.(id, once); V[id] = ciz;
+  const s = document.createElement("section"); s.id = "t-" + id; s.hidden = true; s0.before(s);
+  const b = document.createElement("button"); b.dataset.t = id; b.textContent = ad; b0.before(b);
+  TABS.splice(TABS.indexOf(once), 0, id); PA.applyMode?.();
+  if (ilkHash === id && tab === "panel") setTimeout(() => go(id), 0);
+  return s;
+};
 
 /* Kullanıcı bir kutuya yazarken sayfayı yeniden çizme (yoksa dokunduğu kutu silinir ve klavye boşa yazar);
    yeniden çizimi kutudan çıkınca yap. */
@@ -64,7 +76,7 @@ function refreshSections(id){
   const root=document.getElementById("t-"+id);
   if(!root)return;
   for(const b of root.querySelectorAll("[data-section-link]"))b.hidden=!!PA.tabHidden?.(b.dataset.sectionLink);
-  if(["cyra","ela","asli","ece","vega","ayar"].includes(id))return;
+  if(["cyra","ela","asli","ece","vega","ayar"].includes(id)||V[id]?.asistan)return;
   relLinks(id,root);
   let guide=root.querySelector(":scope > .sectionGuide");
   if(guide?.contains(document.activeElement))return;
@@ -76,23 +88,26 @@ function refreshSections(id){
     const title=copy.textContent.replace(/\s+/g," ").trim();
     if(title)items.push([title,h]);
   }
-  if(items.length<3){if(guide)guide.hidden=true;return;}
+  const hd=root.querySelector(":scope > .tabhd");
+  if(items.length<3){if(guide)guide.hidden=true;hd?.classList.remove("hg");return;}
   if(!guide){
     guide=document.createElement("label");guide.className="sectionGuide";
     guide.innerHTML='<span>Bölüme git</span><select aria-label="Bölüme git"></select>';
     const head=root.querySelector(":scope > .tabhd");
     if(head)head.after(guide);else root.prepend(guide);
   }
-  if(guide.hidden)guide.hidden=false;
+  if(guide.hidden)guide.hidden=false;hd?.classList.toggle("hg",hd.nextElementSibling===guide);
   const picker=guide.querySelector("select");
   const names=JSON.stringify(items.map(x=>x[0]));
   if(picker._names!==names){
-    picker.replaceChildren(new Option(items.length+" başlık arasından seç",""),...items.map(([name],i)=>new Option(name,i)));
+    picker.replaceChildren(new Option("Bölüme git",""),...(PA.katHepsi?[new Option("▸ Tüm kartları kapat","kapat"),new Option("▾ Tüm kartları aç","ac")]:[]),...items.map(([name],i)=>new Option(name,i)));
     picker._names=names;
   }
   picker.onchange=()=>{
     if(picker.value==="")return;
-    const h=items[Number(picker.value)]?.[1];
+    const pv=picker.value;if(pv==="kapat"||pv==="ac"){picker.value="";picker.blur();PA.katHepsi(pv==="kapat");return;}
+    const h=items[Number(pv)]?.[1];
+    if(h)PA.katAc?.(h);
     picker.value="";picker.blur();
     if(h?.isConnected)jumpToSection(h);
     else refreshSections(id);
@@ -126,7 +141,7 @@ function relLinks(id,root){
   if(!L.length){if(box)box.remove();return;}
   const key=L.map(x=>x.join(":")).join("|");
   if(box&&box.dataset.k===key)return;
-  if(!box){box=document.createElement("div");box.className="relLinks";const g=root.querySelector(":scope > .sectionGuide")||root.querySelector(":scope > .tabhd");if(g)g.after(box);else root.prepend(box);}
+  if(!box){box=document.createElement("div");box.className="relLinks";root.append(box);}else if(root.lastElementChild!==box)root.append(box);
   box.dataset.k=key;
   box.innerHTML='<span>İlgili veriler</span>'+L.map(([t,h])=>`<button type="button" class="btn sm" data-section-link="${t}" data-head="${PA.esc(h)}">${PA.esc(tabName(t))}${h?` <span class="sub">· ${PA.esc(h)}</span>`:""} →</button>`).join("");
 }

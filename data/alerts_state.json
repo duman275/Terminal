@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1798075734.8182197,
-    47098.4
+    1798102424.2927294,
+    48063.0
    ]
   ],
   "ETH": [
    [
-    1798075734.8182197,
-    1527.51
+    1798102424.2927294,
+    1566.9
    ]
   ],
   "SOL": [
    [
-    1798075734.8182197,
-    59.092
+    1798102424.2927294,
+    60.203
    ]
   ],
   "HYPE": [
    [
-    1798075734.8182197,
-    68.248
+    1798102424.2927294,
+    69.4131
    ]
   ]
  },
@@ -32,10 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "opt:490980703": 1797486507.040805,
-  "news:https://cointelegraph.com/news/drift-frozen-crypto-assets-recovery-efforts-velocity?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797486507.040805,
-  "news:https://bitcoinmagazine.com/news/justice-department-emergency-alert-system": 1797486507.040805,
-  "news:https://bitcoinmagazine.com/videos/why-bitcoin-is-the-cybersecurity-highground": 1797486507.040805,
   "news:https://beincrypto.com/a16z-big-ideas-2027-ai-agents/": 1797512151.4538448,
   "news:https://decrypt.co/385134/crypto-hack-losses-hit-record-9-6b-in-2026-as-binance-heist-dominates-certik": 1797512151.4538448,
   "news:https://decrypt.co/385072/ai-hackers-exploit-microsoft-flaw-breach-nasa-government": 1797512151.4538448,
@@ -129,7 +125,11 @@
   "news:https://cryptoslate.com/drift-hack-lawsuit-tests-whether-circle-had-a-legal-duty-to-freeze-stolen-funds/": 1798075734.8182197,
   "news:https://www.bbc.co.uk/news/articles/cjlyy6wxwpkxo?at_medium=RSS&at_campaign=rss": 1798075734.8182197,
   "news:https://news.google.com/rss/articles/CBMixwFBVV95cUxQNGttak9lQ3VvYTBYYXR2dGMzZV9zRlZydWFHTUlkUnhScm1xbTRYSWZBS1pYOENwWlktbTJhVTFjVXRxWlo0SmV2ZjV0UmEwVjB6V2NCTVZ4T3FRRzE5RDlLeS00SEliMVFlZ3Q4VmNrQy0teVZ": 1798075734.8182197,
-  "news:https://news.google.com/rss/articles/CBMipAFBVV95cUxNNkYtcU1ESnZJVEdNenVyRk4zc2dnYjBNb1FWeWRHQnhQdnhEUkFnVmxZZ3FnX1p4MVhkQTQ4RzF3VEZMcTBKbk9sRXVrc1laM1NVOU1uY19GSlY0UkNHRGs0bU1QWHR6U2N4YVE1LVZST1F3OWx": 1798075734.8182197
+  "news:https://news.google.com/rss/articles/CBMipAFBVV95cUxNNkYtcU1ESnZJVEdNenVyRk4zc2dnYjBNb1FWeWRHQnhQdnhEUkFnVmxZZ3FnX1p4MVhkQTQ4RzF3VEZMcTBKbk9sRXVrc1laM1NVOU1uY19GSlY0UkNHRGs0bU1QWHR6U2N4YVE1LVZST1F3OWx": 1798075734.8182197,
+  "news:https://news.google.com/rss/articles/CBMi1AFBVV95cUxQa09CRExkbTBfRmVvZVF0aFR1TTVCMlFFQS11dmh2YTlkZmpDYUZheVM0Nk5Gb0w1M3ctSkREOG5RbHFGN3R1cFpnQmZXT25Wam5yUWJFTEsyWEVnOFJHbnJ6WWxiZFFIZ2Z2cjJjRERMUUY5dlJ": 1798102424.2927294,
+  "news:https://cointelegraph.com/news/singapore-police-tether-recover-38m-in-stolen-crypto-in-6-hours?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798102424.2927294,
+  "news:https://cointelegraph.com/news/evernode-to-shut-down-and-relaunch-after-hack-warns-against-buying-evr?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798102424.2927294,
+  "news:https://news.google.com/rss/articles/CBMiuAFBVV95cUxOTUZjV1licW1QUnZtdG5sOEQ2MkVVTy1ZODFMYXg2SUVHMDNBODNrWEgzWEp1eUxuTEJJSGYxZGF4Z3hzZ0Rvc0RLLUpfa2c2NHJ3aTMxZXkxM2s2N3hJSTctYVNqTmFFZlYweTJGaWo4bldNczZ": 1798102424.2927294
  },
  "x": {
   "intocryptoverse": {
@@ -137,16 +137,12 @@
    "n": 0
   },
   "LynAldenContact": {
-   "ok": 1797776989.4089096,
-   "n": 101,
-   "err": "HTTPError",
-   "errAt": 1798058560.1567705
+   "ok": 1798102424.2927294,
+   "n": 101
   },
   "BobLoukas": {
-   "ok": 1797776989.4089096,
-   "n": 101,
-   "err": "HTTPError",
-   "errAt": 1798075734.8182197
+   "ok": 1798102424.2927294,
+   "n": 101
   },
   "efebulduk": {
    "ok": 1797776989.4089096,
@@ -161,25 +157,26 @@
    "errAt": 1798075734.8182197
   },
   "benjamincowen": {
-   "ok": 1797753780.510734,
-   "n": 100,
-   "err": "HTTPError",
-   "errAt": 1798058560.1567705
+   "ok": 1798102424.2927294,
+   "n": 100
   },
   "metricxyz": {
-   "ok": 1797776989.4089096,
-   "n": 20,
-   "err": "HTTPError",
-   "errAt": 1798075734.8182197
+   "ok": 1798102424.2927294,
+   "n": 20
   }
  },
- "lastRun": "2026-12-24T01:31:05+00:00",
+ "lastRun": "2026-12-24T08:55:56+00:00",
  "lastSent": [
-  "Haber · Düzenleme, Hack",
   "Haber · Hack",
-  "Haber · BTC, ETF, Döviz",
-  "Haber · HYPE, Düzenleme",
-  "2 saatlik haber raporu: 28 haber, ton karışık"
+  "Haber · Hack",
+  "Haber · HYPE, Variational",
+  "2 saatlik haber raporu: 90 haber, ton karışık",
+  "@benjamincowen yeni paylaşım",
+  "@BobLoukas yeni paylaşım",
+  "@benjamincowen yeni paylaşım",
+  "@BobLoukas yeni paylaşım",
+  "@BobLoukas yeni paylaşım",
+  "@metricxyz yeni paylaşım"
  ],
- "xrr": 0
+ "xrr": 3
 }

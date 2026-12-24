@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1798058560.1567705,
-    47291.0
+    1798075734.8182197,
+    47098.4
    ]
   ],
   "ETH": [
    [
-    1798058560.1567705,
-    1522.9
+    1798075734.8182197,
+    1527.51
    ]
   ],
   "SOL": [
    [
-    1798058560.1567705,
-    59.521
+    1798075734.8182197,
+    59.092
    ]
   ],
   "HYPE": [
    [
-    1798058560.1567705,
-    68.555
+    1798075734.8182197,
+    68.248
    ]
   ]
  },
@@ -125,7 +125,11 @@
   "news:https://www.aa.com.tr/tr/dunya/polonyada-vatandaslara-siber-saldirilara-karsi-yakit-ve-nakit-para-bulundurma-cagrisi/4168946": 1798058560.1567705,
   "news:https://www.bloomberght.com/avusturyali-enerji-sirketi-kelag-a-siber-saldiri-3798682": 1798058560.1567705,
   "news:https://www.theblock.co/news/regulation/2026-12-21-hong-kong-crypto-brokers-tighten-security-halt-withdrawals-following-string-hacks-456325": 1798058560.1567705,
-  "news:https://news.google.com/rss/articles/CBMiogFBVV95cUxNdGhKaTNaZnNfb0NwcXRTT2h5aXk0OFNueGNFOEMzVVlUaE90d3JIVmVyVkIwUTgxdWgxVXpQc09hVm96N0pVZGZDNnlpX3NaVVlxY2F4VFc4bUM4bmY1c3BYd3MxU0M1RE05eFNva3NpTTVFX1l": 1798058560.1567705
+  "news:https://news.google.com/rss/articles/CBMiogFBVV95cUxNdGhKaTNaZnNfb0NwcXRTT2h5aXk0OFNueGNFOEMzVVlUaE90d3JIVmVyVkIwUTgxdWgxVXpQc09hVm96N0pVZGZDNnlpX3NaVVlxY2F4VFc4bUM4bmY1c3BYd3MxU0M1RE05eFNva3NpTTVFX1l": 1798058560.1567705,
+  "news:https://cryptoslate.com/drift-hack-lawsuit-tests-whether-circle-had-a-legal-duty-to-freeze-stolen-funds/": 1798075734.8182197,
+  "news:https://www.bbc.co.uk/news/articles/cjlyy6wxwpkxo?at_medium=RSS&at_campaign=rss": 1798075734.8182197,
+  "news:https://news.google.com/rss/articles/CBMixwFBVV95cUxQNGttak9lQ3VvYTBYYXR2dGMzZV9zRlZydWFHTUlkUnhScm1xbTRYSWZBS1pYOENwWlktbTJhVTFjVXRxWlo0SmV2ZjV0UmEwVjB6V2NCTVZ4T3FRRzE5RDlLeS00SEliMVFlZ3Q4VmNrQy0teVZ": 1798075734.8182197,
+  "news:https://news.google.com/rss/articles/CBMipAFBVV95cUxNNkYtcU1ESnZJVEdNenVyRk4zc2dnYjBNb1FWeWRHQnhQdnhEUkFnVmxZZ3FnX1p4MVhkQTQ4RzF3VEZMcTBKbk9sRXVrc1laM1NVOU1uY19GSlY0UkNHRGs0bU1QWHR6U2N4YVE1LVZST1F3OWx": 1798075734.8182197
  },
  "x": {
   "intocryptoverse": {
@@ -142,19 +146,19 @@
    "ok": 1797776989.4089096,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1798037805.7141504
+   "errAt": 1798075734.8182197
   },
   "efebulduk": {
    "ok": 1797776989.4089096,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1798037805.7141504
+   "errAt": 1798075734.8182197
   },
   "Efloud": {
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1798058560.1567705
+   "errAt": 1798075734.8182197
   },
   "benjamincowen": {
    "ok": 1797753780.510734,
@@ -166,18 +170,16 @@
    "ok": 1797776989.4089096,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1798058560.1567705
+   "errAt": 1798075734.8182197
   }
  },
- "lastRun": "2026-12-23T20:44:43+00:00",
+ "lastRun": "2026-12-24T01:31:05+00:00",
  "lastSent": [
-  "Efe Bulduk: ANTHROPIC SHORT büyüttü",
-  "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
+  "Haber · Düzenleme, Hack",
   "Haber · Hack",
-  "Haber · HYPE, ETF",
-  "2 saatlik haber raporu: 49 haber, ton karışık"
+  "Haber · BTC, ETF, Döviz",
+  "Haber · HYPE, Düzenleme",
+  "2 saatlik haber raporu: 28 haber, ton karışık"
  ],
- "xrr": 2
+ "xrr": 0
 }

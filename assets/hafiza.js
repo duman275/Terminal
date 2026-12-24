@@ -52,7 +52,7 @@ const lsSize = () => { let n = 0; for (let i = 0; i < localStorage.length; i++) 
 
 /* ---- klasör ---- */
 async function perm(h, ask) { if (!h) return "yok"; try { const o = { mode: "readwrite" }; let p = await h.queryPermission(o); if (p !== "granted" && ask) p = await h.requestPermission(o); return p; } catch (e) { return "hata"; } }
-async function root(ask) { const h = await kv("dir").catch(() => null); H.perm = await perm(h, ask); if (H.perm !== "granted") return null; return h.getDirectoryHandle(DIR, { create: true }); }
+async function root(ask) { const h = await kv("dir").catch(() => null); H.perm = await perm(h, ask); await izinIzle(H.perm); if (H.perm !== "granted") return null; return h.getDirectoryHandle(DIR, { create: true }); }
 const sub = (d, ...p) => p.reduce(async (a, n) => (await a).getDirectoryHandle(n, { create: true }), Promise.resolve(d));
 async function write1(dir, name, text) { const fh = await dir.getFileHandle(name, { create: true }), w = await fh.createWritable(); try { await w.write(new Blob([text], { type: "application/json" })); await w.close(); } catch (e) { try { await w.abort(); } catch { } throw e; } }
 const denied = e => /NotAllowed|NoModificationAllowed|Security/.test(e?.name || "") || /permission|denied|not allowed/i.test(e?.message || "");
@@ -105,7 +105,7 @@ async function dumpDb(name, dir, key, salt) {
     meta.stores.push({ name: sn, keyPath: s0.keyPath, autoIncrement: s0.autoIncrement, indexes: [...s0.indexNames].map(i => { const x = s0.index(i); return { name: i, keyPath: x.keyPath, unique: x.unique, multiEntry: x.multiEntry }; }) });
     const rows = await new Promise((ok, no) => { const L = [], q = d.transaction(sn).objectStore(sn).openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return ok(L); L.push([c.primaryKey, c.value]); c.continue(); }; q.onerror = () => no(q.error); });
     for (const [k, v] of rows) { const sv = await ser(v); if (hasSkip(sv)) continue; const j = [sn, await ser(k), sv]; buf.push(j); meta.n++;
-      size += JSON.stringify(j).length; if (size > CHUNK) await flush(); }
+      { const z = JSON.stringify(j).length; size += z; meta.b = (meta.b || 0) + z; } if (size > CHUNK) await flush(); }
   }
   await flush(); d.close();
   for (let i = meta.chunks; ; i++) { try { await dir.removeEntry("p" + i + ".json"); } catch { break; } }   /* eskiden kalan fazla parçalar */
@@ -146,10 +146,34 @@ async function ekOku(ad) { const dir = await root(true); if (!dir) return null; 
   if (!k) { const pw = askPw("Hafıza parolası:"); if (pw == null) return null; k = await derive(pw, ub64(f.salt)); }
   const o = await open(f, k); return o?.ek === ad ? { t: o.t, v: o.v } : null; }
 
+/* ---- takip (v989, kullanıcı isteği): her kaydın süresi ve boyutu, iznin ne zaman kapandığı; yalnızca bu cihazda, içerik yok ---- */
+const fmtS = ms => ms < 6e4 ? "1 dk’dan az" : ms < 36e5 ? Math.round(ms / 6e4) + " dk" : ms < 864e5 ? (h => h + " sa" + (m => m ? " " + m + " dk" : "")(Math.floor(ms % 36e5 / 6e4)))(Math.floor(ms / 36e5)) : (g => g + " gün" + (s => s ? " " + s + " sa" : "")(Math.floor(ms % 864e5 / 36e5)))(Math.floor(ms / 864e5));
+const kay = (st, o) => { (st.log = st.log || []).unshift({ t: Date.now(), ...o }); st.log.length = Math.min(st.log.length, 200); };
+/* izin değişimini bir kez yazar: kapandı (en son ne zaman açık görüldü, ne kadar açık kaldı) / yeniden açıldı */
+async function izinIzle(p) { const st = await state(); if (!st.salt || p === "yok" || p === "hata") return; const now = Date.now(), ac = p === "granted";
+  if (ac) { if (!st.pOn) { st.pOn = now; if (st.pOff) { kay(st, { k: "acildi", s: now - st.pOff }); st.pOff = 0; } } const eski = st.pSon || 0; st.pSon = now; if (now - eski > 6e4) await saveSt(); }
+  else if (!st.pOff) { st.pOff = now; const son = st.pSon || st.at || 0; kay(st, { k: "kapandi", son, s: st.pOn && son > st.pOn ? son - st.pOn : 0 }); st.pOn = 0; await saveSt(); }
+  uyar(st, ac); }
+const depoAt = () => { try { const m = JSON.parse(localStorage.getItem("pa-yedek-oto") || "null"); return m && { at: m.at || 0, on: !!m.on, err: m.err || "" }; } catch { return null; } };
+function takipHtml(st) { const L = st.log || [], ok = L.filter(x => x.k === "ok"), gun = Date.now() - 864e5, b = ok.filter(x => x.t > gun), ort = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, sn = ms => (ms / 1000).toFixed(1).replace(".", ",") + " sn";
+  const kap = L.filter(x => x.k === "kapandi" && x.s), d = depoAt(), sat = (a, v) => `<tr><td>${a}</td><td>${v}</td></tr>`;
+  const izin = st.pOff ? `<span style="color:var(--warn)">kapalı</span> · ${fmtS(Date.now() - st.pOff)} önce fark edildi` : st.pOn ? `<span style="color:var(--good)">açık</span> · ${fmtS(Date.now() - st.pOn)}` : "—";
+  return `<details class="mt" id="hfTakip"${H.tk ? " open" : ""}><summary style="cursor:pointer;min-height:44px;line-height:44px"><b>📡 Takip</b> <span class="sub">son kayıt ${st.at ? fmtS(Date.now() - st.at) + " önce" : "yok"}</span></summary>
+    <table class="tbl" style="width:100%"><tbody>${sat("Klasör izni", izin)}${sat("İzin ortalama ne kadar açık kalıyor", kap.length ? `${fmtS(ort(kap.map(x => x.s)))} (${kap.length} kapanma)` : "henüz kapanma görülmedi")}${sat("Son 24 saatte", b.length ? `${b.length} kayıt · ${fmtB(b.reduce((x, y) => x + (y.b || 0), 0))}` : "kayıt yok")}${sat("Bir kayıt ne kadar sürüyor", ok.length ? `ortalama ${sn(ort(ok.map(x => x.ms)))} · en uzun ${sn(Math.max(...ok.map(x => x.ms)))}` : "—")}${sat("Gizli depo yedeği", !d || !d.at ? `<span style="color:var(--warn)">hiç gitmemiş</span>` : `${fmtS(Date.now() - d.at)} önce${d.on ? "" : " · kapalı"}${d.err ? ` · <span style="color:var(--warn)">${esc(d.err)}</span>` : ""}`)}</tbody></table>
+    <div class="sub" style="margin:6px 0">Uygulama kapalıyken tarayıcı kod çalıştırmaz; iznin kapandığı, uygulamayı bir sonraki açışında fark edilir.</div>
+    ${L.length ? `<ul style="margin:0;padding-left:18px">${L.slice(0, 25).map(x => `<li class="sub">${fmtT(x.t).replace(" (UTC+3)", "")} · ${x.k === "ok" ? `kaydedildi, ${fmtB(x.b || 0)}, ${sn(x.ms)}${x.w ? " (" + esc((WHY[x.w] || x.w).replace(/ kaydedildi$/, "")) + ")" : ""}` : x.k === "kapandi" ? `<b style="color:var(--warn)">izin kapandı</b>${x.s ? `, ${fmtS(x.s)} açık kalmıştı` : ""}${x.son ? `; son açık görülme ${fmtT(x.son).replace(" (UTC+3)", "")}` : ""}` : x.k === "acildi" ? `<b style="color:var(--good)">izin yeniden açıldı</b>, ${fmtS(x.s)} kapalı kaldı` : x.k === "depo" ? "gizli depoya yedeklendi" : `<b style="color:var(--bad)">hata</b>: ${esc(x.e || "")}`}</li>`).join("")}</ul>` : `<div class="sub">Takip bu sürümle başladı, kayıtlar burada birikecek.</div>`}</details>`; }
+/* izin kapalıysa Panel'de tek dokunuşla açtıran kart (sessizce durmasın) */
+function uyar(st, ac) { const e = document.getElementById("hfUyari"); if (ac) return e?.remove(); let sus = 0; try { sus = +localStorage.getItem("pa-hf-sus") || 0; } catch { } if (e || Date.now() < sus) return; const host = document.querySelector("#t-panel"); if (!host) return;
+  const d = document.createElement("div"); d.id = "hfUyari"; d.className = "card"; d.style.cssText = "margin-bottom:12px;order:-1;border-left:3px solid var(--warn)";
+  d.innerHTML = `<b>Hafıza kaydı durdu</b><div class="sub" style="margin-top:4px">Telefon klasörünün izni kapanmış. Son kayıt: ${fmtT(st.at)}. Tarayıcı sorarsa “Her ziyarette izin ver”i seç.</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-u="ac">İzni ver ve kaydet</button><button class="btn" data-u="sus">Yarın hatırlat</button></div>`;
+  d.onclick = async x => { const u = x.target.closest("[data-u]")?.dataset.u; if (u === "sus") { try { localStorage.setItem("pa-hf-sus", String(Date.now() + 864e5)); } catch { } d.remove(); }
+    else if (u === "ac") { H.perm = await perm(await kv("dir").catch(() => null), true); if (H.perm === "granted") { const q = await run("izin", false); PA.toast?.(q.r === "ok" || q.r === "aynı" ? "Hafıza kaydı yeniden başladı." : "Kaydedilemedi: " + (q.e || q.r)); } else PA.toast?.("İzin verilmedi."); } };
+  host.prepend(d); }
+
 /* ---- kaydet ---- */
 const WHY = { kurulum: "kurulumda kaydedildi", elle: "elle kaydedildi", izin: "izin verilince kaydedildi", "açılış": "açılışta kaydedildi", "düzenli": "otomatik kaydedildi", "çıkış": "çıkarken kaydedildi" };
 async function run(why, full) {
-  if (H.busy) return { r: "meşgul" }; H.busy = true;
+  if (H.busy) return { r: "meşgul" }; H.busy = true; const t0 = Date.now(); let bayt = 0;
   try {
     const st = await state(), key = await kv("key").catch(() => null); if (!key || !st.salt) return { r: "kurulu değil" };
     const dir = await root(false); if (!dir) return { r: "izin" };
@@ -160,22 +184,23 @@ async function run(why, full) {
       if (prev > 200e3 && raw.length * 4 < prev && !full)   /* boş görünen cihaz dolu dosyanın üzerine kendiliğinden yazmaz */
         { H.err = "Bu cihazdaki veri klasördekinden çok az: üzerine yazılmadı. Önce geri yükle ya da 'Şimdi kaydet'."; return { r: "korundu" }; }
       o.deep = await (PA.cyraDeepIO?.dump?.() || []);
-      const txt = await seal(o, key, salt); await write(dir, "ana.json", txt); wrote += txt.length;
+      const txt = await seal(o, key, salt); await write(dir, "ana.json", txt); wrote += txt.length; bayt += txt.length;
       const day = new Date().toISOString().slice(0, 10); await write(await sub(dir, "gunluk"), "ana-" + day + ".json", txt);
       st.sig = sig; st.at = Date.now(); st.size = txt.length;
     }
-    wrote += await ekYaz(dir, key, salt, st, full);
+    wrote += await ekYaz(dir, key, salt, st, full); for (const e of Object.values(st.ek || {})) if (e.at >= t0) bayt += e.size || 0;
     const due = full || !st.idbAt || Date.now() - st.idbAt > 6 * 36e5;
     if (due) { st.dbs = st.dbs || {}; const idb = await sub(dir, "idb");
       for (const { name } of await dbList()) { try { const s = await scanDb(name); if (!full && st.dbs[name]?.sig === s.sig) continue;
-          const m = await dumpDb(name, await sub(idb, encodeURIComponent(name)), key, salt); st.dbs[name] = { sig: s.sig, n: m.n, at: Date.now() }; wrote++; } catch (e) { H.err = name + ": " + (e.message || e); } }
+          const m = await dumpDb(name, await sub(idb, encodeURIComponent(name)), key, salt); st.dbs[name] = { sig: s.sig, n: m.n, at: Date.now() }; wrote++; bayt += m.b || 0; } catch (e) { H.err = name + ": " + (e.message || e); } }
       st.idbAt = Date.now(); }
     if (due) { try { const g = await sub(dir, "gunluk"), lim = new Date(Date.now() - KEEP_DAYS * 864e5).toISOString().slice(0, 10);
         const old = []; for await (const [n] of g.entries()) { const m = /^ana-(\d{4}-\d\d-\d\d)\.json$/.exec(n); if (m && m[1] < lim) old.push(n); }
         for (const n of old) await g.removeEntry(n); } catch { } }
     try { await write(dir, "BENIOKU.txt", "Cybernetic uygulamasının hafızası (şifreli). Silme. Geri yüklemek için: Cybernetic → Ayarlar → Hafıza → Klasörden geri yükle.\nDosyalar parolan olmadan açılamaz.\n"); } catch { }
+    if (wrote) kay(st, { k: "ok", ms: Date.now() - t0, b: bayt, w: why }); { const d = depoAt(); if (d?.at && st.depo !== d.at) { if (st.depo !== undefined || d.at > t0 - 864e5) kay(st, { k: "depo", t: d.at }); st.depo = d.at; } }
     st.why = why; H.last = Date.now(); if (wrote) H.err = ""; await saveSt(); return { r: wrote ? "ok" : "aynı" };
-  } catch (e) { H.err = e.message || String(e); return { r: "hata", e: H.err }; }
+  } catch (e) { H.err = e.message || String(e); try { const st = await state(); if (st.log?.[0]?.e !== H.err) kay(st, { k: "hata", e: H.err }); await saveSt(); } catch { } return { r: "hata", e: H.err }; }
   finally { H.busy = false; draw(); }
 }
 PA.hafiza = { run, state, ekOku, restore: () => restoreFrom() };
@@ -246,7 +271,7 @@ const msg = t => { H.msg = t || ""; const m = $("#hfMsg"); if (m) m.textContent 
 async function draw() {
   const box = $("#hfBody"); if (!box) return;
   const st = await state(), h = await kv("dir").catch(() => null), on = !!(h && st.salt);
-  if (on && !H.perm) H.perm = await perm(h, false);
+  if (on) { H.perm = await perm(h, false); await izinIzle(H.perm); }
   let est = {}; try { est = await navigator.storage?.estimate?.() || {}; } catch { }
   let pers = null; try { pers = await navigator.storage?.persisted?.(); } catch { }
   const ud = est.usageDetails || {}, dbs = await dbList();
@@ -267,6 +292,7 @@ async function draw() {
       <button class="btn" id="hfMan">Hafıza dosyasını kaydet</button></div>
     ${!fsOK() ? `<div class="sub" style="margin-top:6px">Bu tarayıcı klasöre otomatik yazmayı desteklemiyor (Android'de güncel Chrome destekler). Bu durumda <b>Hafıza dosyasını kaydet</b> ile dosyayı telefona kaydet${st.manAt ? " (son: " + fmtT(st.manAt) + ")" : ""}; geri yüklemek için Veri ve yedek → "Yedek dosyasından geri yükle".</div>` : ""}
     <div class="sub" style="margin-top:6px">Öneri: telefonda <code>Belgeler</code> (Documents) içinde yeni bir klasör seç. Tarayıcı verileri silinirse uygulamayı aç → Ayarlar → Hafıza → <b>Klasörden geri yükle</b> → aynı klasör → parola.</div>
+    ${on ? takipHtml(st) : ""}
     <h3 class="mt">Tarayıcı depolaması</h3>
     <table class="tbl" style="width:100%"><tbody>
       <tr><td>Kalıcı depolama</td><td>${pers == null ? "bilinmiyor" : pers ? `<span style="color:var(--good)">açık</span> (telefon yer açmak için silmez)` : `kapalı <button class="btn sm" id="hfPers">İste</button>`}</td></tr>
@@ -281,6 +307,7 @@ async function draw() {
     <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="hfWipe" style="color:var(--bad)">Tüm uygulama verilerini sil</button></div>
     <div class="sub">Veriler yalnızca sen bu düğmeyle (ya da klasördeki dosyaları dosya yöneticisinden) silersen gider.</div>
     <div id="hfFile"></div><p class="sub" id="hfMsg">${esc(H.msg || "")}</p>`;
+  { const k = $("#hfTakip"); if (k) k.ontoggle = () => { H.tk = k.open; }; }
   const b = (id, f) => { const e = $(id); if (e) e.onclick = f; };
   b("#hfSet", setup); b("#hfRes", () => restoreFrom()); b("#hfMan", manualSave); b("#hfWipe", wipeAll);
   b("#hfNowBtn", async () => { await perm(h, true); msg("Kaydediliyor…"); const r = await run("elle", true); msg(r.r === "ok" ? "Kaydedildi." : r.r === "aynı" ? "Değişiklik yok, güncel." : "Kaydedilemedi: " + (r.e || r.r)); });
@@ -299,8 +326,8 @@ function start() {
   setTimeout(() => tick("açılış"), 20e3);
   setInterval(() => tick("düzenli"), 4 * 60e3);
   document.addEventListener("visibilitychange", () => { if (document.hidden) tick("çıkış"); });
-  setTimeout(async () => { const st = await state(); if (!st.salt) return; const h = await kv("dir").catch(() => null); if (await perm(h, false) !== "granted" && !sessionStorage.getItem("pa-hf-ask")) {
-      sessionStorage.setItem("pa-hf-ask", "1"); PA.toast?.("Hafıza klasörüne yazmak için izin gerekli: Ayarlar → Hafıza"); } draw(); }, 25e3);
+  const bak = async () => { const st = await state(); if (!st.salt) return; H.perm = await perm(await kv("dir").catch(() => null), false); await izinIzle(H.perm); draw(); };
+  setTimeout(bak, 5e3); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(bak, 1500); });
 }
 /* v913: tarayıcı verileri silindiyse uygulama boş açılır; geri yükleme yolunu Panel'de göster (bir kez kapatılabilir) */
 async function bosMu() {

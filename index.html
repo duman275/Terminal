@@ -1080,14 +1080,23 @@ nav#tabs button.on svg.ti{opacity:1;color:var(--accent)}
 [data-scene="grid"]{
  --scene-image:linear-gradient(to right,var(--ink) 1px,transparent 1px),linear-gradient(to bottom,var(--ink) 1px,transparent 1px),radial-gradient(ellipse at 0 0,var(--accent),transparent 80%);
  --scene-size:26px 26px,26px 26px,100% 100%}
+[data-scene="evening"]{
+ --scene-image:url(icons/brand/zemin-aksam.svg),linear-gradient(180deg,#24408a 0,#5a5aa0 70px,#d08a52 126px,#1c3a70 128px,#14264c 100%);
+ --scene-size:640px auto,100% 100%;--scene-pos:50% 0,0 0;--scene-rep:no-repeat}
+[data-scene="clocks"]{
+ --scene-image:url(icons/brand/zemin-saat.svg),radial-gradient(ellipse 90% 60% at 80% 10%,#d9913a,transparent 75%),linear-gradient(160deg,#6b4320,#3a2716);
+ --scene-size:420px auto,100% 100%,100% 100%;--scene-pos:50% 0,0 0,0 0;--scene-rep:repeat,no-repeat,no-repeat}
 :root[data-scene] body{background-image:none;isolation:isolate}
-:root[data-scene] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--scene-image);background-size:var(--scene-size,100% 100%);opacity:var(--scene-strength,.16)}
+:root[data-scene] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--scene-image);background-size:var(--scene-size,100% 100%);background-position:var(--scene-pos,0 0);background-repeat:var(--scene-rep,repeat);opacity:var(--scene-strength,.16)}
 :root[data-scene="grid"] body::before{opacity:calc(var(--scene-strength,.16) * .32)}
 #sceneChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:9px}
 #sceneChoices button{display:flex;flex-direction:column;gap:6px;min-width:0;align-items:stretch;border:1px solid var(--line);border-radius:13px;padding:5px 5px 8px;cursor:pointer;font:600 13px/1.4 var(--font);background:var(--panel);color:var(--ink)}
 #sceneChoices button:not([data-scene]){--scene-image:none}
 #sceneChoices button::before{content:"";height:58px;background-color:var(--bg);background-image:var(--scene-image,none);background-size:var(--scene-size,100% 100%);border-radius:9px;opacity:.67}
 #sceneChoices button[data-scene="grid"]::before{background-size:12px 12px,12px 12px,100% 100%;opacity:.24}
+#sceneChoices button:is([data-scene="evening"],[data-scene="clocks"])::before{background-position:50% 50%,0 0,0 0;background-repeat:no-repeat;opacity:.9}
+#sceneChoices button[data-scene="evening"]::before{background-size:cover,100% 100%}
+#sceneChoices button[data-scene="clocks"]::before{background-size:cover,100% 100%,100% 100%}
 #sceneChoices button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 #sceneChoices button[aria-pressed=true] span::before{content:"✓ ";color:var(--accent)}
 #sceneLevel:not([hidden]){display:flex;align-items:center;gap:12px;margin:10px 0}

@@ -187,7 +187,7 @@ function go(t, push = true, gec = false) {
 const ACCENTS = [["murdum", "Mürdüm lacivert (göz dostu)", "linear-gradient(135deg,#232a48,#8f5a80)"], ["", "Turkuaz", "#14b8a6"], ["mor", "Mor", "#8b5cf6"], ["civit", "Çivit mavisi", "#4f46e5"], ["mavi", "Mavi (Variational)", "#3d7bff"], ["turuncu", "Turuncu", "#f97316"], ["yesil", "Yeşil", "#22c55e"], ["siyah", "Siyah", "#000"], ["beyaz", "Beyaz", "#fff"], ["fume", "Füme", "#4b5058"], ["gece", "Gece baskısı", "#2dd4bf"], ["kagit", "Kâğıt (göz dostu)", "#e9dcc0"], ["adacayi", "Adaçayı (göz dostu)", "#a9c2a4"], ["los", "Loş (göz dostu)", "#3a4049"], ["gecemavi", "Gece mavisi (göz dostu)", "#2f3d57"]];
 const backgrounds = [
   ["","Varsayılan"],["aurora","Kuzey ışıkları"],["tide","Okyanus"],
-  ["sunset","Gün batımı"],["sage","Adaçayı"],["grid","Izgara"]
+  ["sunset","Gün batımı"],["sage","Adaçayı"],["grid","Izgara"],["evening","Moda akşamı"],["clocks","Saatçi"]
 ];
 const sceneChoices=$("#sceneChoices"),sceneRange=$("#sceneRange");
 function paintScene(){

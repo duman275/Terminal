@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1798102424.2927294,
-    48063.0
+    1798129833.8483157,
+    49756.0
    ]
   ],
   "ETH": [
    [
-    1798102424.2927294,
-    1566.9
+    1798129833.8483157,
+    1581.9
    ]
   ],
   "SOL": [
    [
-    1798102424.2927294,
-    60.203
+    1798129833.8483157,
+    61.633
    ]
   ],
   "HYPE": [
    [
-    1798102424.2927294,
-    69.4131
+    1798129833.8483157,
+    69.207
    ]
   ]
  },
@@ -32,11 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://beincrypto.com/a16z-big-ideas-2027-ai-agents/": 1797512151.4538448,
-  "news:https://decrypt.co/385134/crypto-hack-losses-hit-record-9-6b-in-2026-as-binance-heist-dominates-certik": 1797512151.4538448,
-  "news:https://decrypt.co/385072/ai-hackers-exploit-microsoft-flaw-breach-nasa-government": 1797512151.4538448,
-  "news:https://tr.beincrypto.com/a16z-buyuk-fikirler-2027-yapay-zeka-ajanalari/": 1797512151.4538448,
-  "news:https://cryptoslate.com/initias-token-jumps-more-than-25-in-a-day-despite-a-third-hack-in-eight-weeks/": 1797512151.4538448,
   "24h:BTC:2026-12-17:u": 1797532015.1548867,
   "24h:ETH:2026-12-17:u": 1797532015.1548867,
   "opt:491503137": 1797532015.1548867,
@@ -129,7 +124,14 @@
   "news:https://news.google.com/rss/articles/CBMi1AFBVV95cUxQa09CRExkbTBfRmVvZVF0aFR1TTVCMlFFQS11dmh2YTlkZmpDYUZheVM0Nk5Gb0w1M3ctSkREOG5RbHFGN3R1cFpnQmZXT25Wam5yUWJFTEsyWEVnOFJHbnJ6WWxiZFFIZ2Z2cjJjRERMUUY5dlJ": 1798102424.2927294,
   "news:https://cointelegraph.com/news/singapore-police-tether-recover-38m-in-stolen-crypto-in-6-hours?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798102424.2927294,
   "news:https://cointelegraph.com/news/evernode-to-shut-down-and-relaunch-after-hack-warns-against-buying-evr?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798102424.2927294,
-  "news:https://news.google.com/rss/articles/CBMiuAFBVV95cUxOTUZjV1licW1QUnZtdG5sOEQ2MkVVTy1ZODFMYXg2SUVHMDNBODNrWEgzWEp1eUxuTEJJSGYxZGF4Z3hzZ0Rvc0RLLUpfa2c2NHJ3aTMxZXkxM2s2N3hJSTctYVNqTmFFZlYweTJGaWo4bldNczZ": 1798102424.2927294
+  "news:https://news.google.com/rss/articles/CBMiuAFBVV95cUxOTUZjV1licW1QUnZtdG5sOEQ2MkVVTy1ZODFMYXg2SUVHMDNBODNrWEgzWEp1eUxuTEJJSGYxZGF4Z3hzZ0Rvc0RLLUpfa2c2NHJ3aTMxZXkxM2s2N3hJSTctYVNqTmFFZlYweTJGaWo4bldNczZ": 1798102424.2927294,
+  "opt:497392197": 1798129833.8483157,
+  "opt:497392198": 1798129833.8483157,
+  "news:https://www.aa.com.tr/tr/dunya/isvicreden-siber-saldiri-riskine-karsi-halka-nakit-bulundurma-tavsiyesi/4169892": 1798129833.8483157,
+  "news:https://www.aa.com.tr/tr/ekonomi/yunanistanda-bankalar-arasi-odeme-sistemine-siber-saldiri-duzenlendi/4170146": 1798129833.8483157,
+  "news:https://www.aa.com.tr/tr/dunya/singapurda-saglik-kurulusunun-sistemine-siber-saldirida-1-1-milyon-kisinin-verileri-ele-gecirildi/4170060": 1798129833.8483157,
+  "news:https://www.aa.com.tr/tr/dunya/fransa-da-icisleri-bakanliginin-bilisim-sistemi-siber-saldiriya-ugradi/4170006": 1798129833.8483157,
+  "news:https://www.aa.com.tr/tr/dunya/fransada-siber-saldiri-tehdidine-karsi-20-uygulama-devre-disi-birakilacak/4169896": 1798129833.8483157
  },
  "x": {
   "intocryptoverse": {
@@ -148,35 +150,37 @@
    "ok": 1797776989.4089096,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1798075734.8182197
+   "errAt": 1798129833.8483157
   },
   "Efloud": {
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1798075734.8182197
+   "errAt": 1798129833.8483157
   },
   "benjamincowen": {
    "ok": 1798102424.2927294,
-   "n": 100
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1798129833.8483157
   },
   "metricxyz": {
    "ok": 1798102424.2927294,
-   "n": 20
+   "n": 20,
+   "err": "HTTPError",
+   "errAt": 1798129833.8483157
   }
  },
- "lastRun": "2026-12-24T08:55:56+00:00",
+ "lastRun": "2026-12-24T16:32:53+00:00",
  "lastSent": [
-  "Haber · Hack",
-  "Haber · Hack",
-  "Haber · HYPE, Variational",
-  "2 saatlik haber raporu: 90 haber, ton karışık",
-  "@benjamincowen yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@benjamincowen yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@BobLoukas yeni paylaşım",
-  "@metricxyz yeni paylaşım"
+  "Büyük opsiyon: BTC-8JAN27-52000-C",
+  "Büyük opsiyon: BTC-25DEC26-50000-C",
+  "Haber · Hack, Jeopolitik, Ekonomi",
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "Haber · Hack, Jeopolitik",
+  "2 saatlik haber raporu: 45 haber, ton karışık"
  ],
- "xrr": 3
+ "xrr": 1
 }

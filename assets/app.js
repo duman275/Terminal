@@ -184,7 +184,7 @@ function go(t, push = true, gec = false) {
   });
   if(!lzOk(t))PA.lazyTab(t).then(()=>requestAnimationFrame(()=>refreshSections(t)),()=>{});
 }
-const ACCENTS = [["murdum", "Mürdüm lacivert (logo)", "linear-gradient(135deg,#1b2350,#ab4185)"], ["", "Turkuaz", "#14b8a6"], ["mor", "Mor", "#8b5cf6"], ["civit", "Çivit mavisi", "#4f46e5"], ["mavi", "Mavi (Variational)", "#3d7bff"], ["turuncu", "Turuncu", "#f97316"], ["yesil", "Yeşil", "#22c55e"], ["siyah", "Siyah", "#000"], ["beyaz", "Beyaz", "#fff"], ["fume", "Füme", "#4b5058"], ["gece", "Gece baskısı", "#2dd4bf"], ["kagit", "Kâğıt (göz dostu)", "#e9dcc0"], ["adacayi", "Adaçayı (göz dostu)", "#a9c2a4"], ["los", "Loş (göz dostu)", "#3a4049"], ["gecemavi", "Gece mavisi (göz dostu)", "#2f3d57"]];
+const ACCENTS = [["murdum", "Mürdüm lacivert (göz dostu)", "linear-gradient(135deg,#232a48,#8f5a80)"], ["", "Turkuaz", "#14b8a6"], ["mor", "Mor", "#8b5cf6"], ["civit", "Çivit mavisi", "#4f46e5"], ["mavi", "Mavi (Variational)", "#3d7bff"], ["turuncu", "Turuncu", "#f97316"], ["yesil", "Yeşil", "#22c55e"], ["siyah", "Siyah", "#000"], ["beyaz", "Beyaz", "#fff"], ["fume", "Füme", "#4b5058"], ["gece", "Gece baskısı", "#2dd4bf"], ["kagit", "Kâğıt (göz dostu)", "#e9dcc0"], ["adacayi", "Adaçayı (göz dostu)", "#a9c2a4"], ["los", "Loş (göz dostu)", "#3a4049"], ["gecemavi", "Gece mavisi (göz dostu)", "#2f3d57"]];
 const backgrounds = [
   ["","Varsayılan"],["aurora","Kuzey ışıkları"],["tide","Okyanus"],
   ["sunset","Gün batımı"],["sage","Adaçayı"],["grid","Izgara"]
@@ -213,7 +213,7 @@ sceneRange.onchange=()=>save();
 
 const applyTheme = () => { paintScene(); const r = document.documentElement; if (S.settings.theme) r.dataset.theme = S.settings.theme; else delete r.dataset.theme;
   if (S.settings.accent) r.dataset.accent = S.settings.accent; else delete r.dataset.accent;
-  const tc = { murdum: "#0e0f24", mavi: "#070b16", gece: "#081214", kagit: "#f3ecdc", adacayi: "#e6ece4", los: "#1d2126", gecemavi: "#18202e", siyah: "#000000", beyaz: "#ffffff", fume: "#24272c", mor: "#6d28d9", civit: "#3730a3", turuncu: "#c2410c", yesil: "#15803d" }[S.settings.accent] || "#0f766e";
+  const tc = { murdum: "#171829", mavi: "#070b16", gece: "#081214", kagit: "#f3ecdc", adacayi: "#e6ece4", los: "#1d2126", gecemavi: "#18202e", siyah: "#000000", beyaz: "#ffffff", fume: "#24272c", mor: "#6d28d9", civit: "#3730a3", turuncu: "#c2410c", yesil: "#15803d" }[S.settings.accent] || "#0f766e";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tc);
   const tn = $("#thNow"); if (tn) { const a = ACCENTS.find(x => x[0] === (S.settings.accent || "")); tn.innerHTML = `<i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;border:1px solid var(--line);background:${a ? a[2] : "#14b8a6"}"></i> ${PA.esc(a ? a[1] : "Turkuaz")} · ${({ light: "Açık", dark: "Koyu" })[S.settings.theme] || "Sistem"}`; }
   const box = $("#accents"); if (box) box.innerHTML = ACCENTS.map(([k, n, c]) => `<button data-acc="${k}" class="${(S.settings.accent || "") === k ? "on" : ""}"><i style="background:${c}"></i>${n}</button>`).join("");

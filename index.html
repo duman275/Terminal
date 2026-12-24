@@ -62,12 +62,13 @@
 :root[data-accent="mavi"]{--bg:#070b16;--panel:#0e1424;--ink:#e7ecf7;--muted:#8d99b3;--line:#1d2640;--chip:#162036;--accent:#3d7bff;--accent-ink:#fff;
   --good:#2fd08a;--bad:#ff5d6c;--warn:#f2b350;--c1:#3d7bff;--c2:#9b7bff;--c3:#f29a4a;--c4:#2ec7b0;--c5:#7d89a6;--c6:#ec6fa3;--shadow:none;color-scheme:dark}
 /* Mürdüm lacivert: şirket logosunun (Üçlü düğüm · Mürdüm) renkleri; koyu lacivert zemin, mürdüm ışık */
-:root[data-accent="murdum"]{--bg:#0e0f24;--panel:#181733;--ink:#f0eaf6;--muted:#aaa2c2;--line:#302b54;--chip:#242144;--accent:#d583b9;--accent-ink:#2b0b27;
-  --good:#3ddc97;--bad:#ff7280;--warn:#f0bd62;--c1:#d583b9;--c2:#8f8bff;--c3:#f2a35e;--c4:#4fd1c5;--c5:#938db0;--c6:#ab4185;--shadow:0 1px 0 rgba(226,180,220,.05),0 8px 24px rgba(5,4,20,.35);color-scheme:dark}
+:root[data-accent="murdum"]{--bg:#171829;--panel:#201f33;--ink:#d6d0de;--muted:#9f98ae;--line:#33304a;--chip:#2a283f;--accent:#bd8fb0;--accent-ink:#22101f;
+  --good:#7cc4a0;--bad:#e08e90;--warn:#d6b472;--c1:#bd8fb0;--c2:#9a98d6;--c3:#d9a679;--c4:#7fbdb6;--c5:#938da6;--c6:#a86c94;--shadow:none;color-scheme:dark}
 :root[data-accent="murdum"]:not([data-scene]) body{isolation:isolate}
+/* göz yormasın: ışık düşük, geçiş yumuşak, hareket yok */
 :root[data-accent="murdum"]:not([data-scene]) body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat;
-  background-image:linear-gradient(118deg,transparent 12%,rgba(226,180,220,.07) 17%,rgba(226,180,220,.02) 25%,transparent 26%,transparent 31%,rgba(226,180,220,.045) 35%,transparent 42%),radial-gradient(ellipse 90% 60% at 100% 0%,rgba(150,48,120,.50),transparent 72%),radial-gradient(ellipse 85% 60% at 0% 100%,rgba(103,33,99,.48),transparent 74%),linear-gradient(160deg,#101a3a 0%,#0e0f24 48%,#170d28 100%)}
-:root[data-accent="murdum"]:not([data-scene]) body::after{content:"";position:fixed;right:-90px;bottom:4vh;width:min(560px,92vw);aspect-ratio:1;z-index:-1;pointer-events:none;background:url("icons/brand/dugum.svg") center/contain no-repeat;opacity:.13}
+  background-image:radial-gradient(ellipse 110% 70% at 100% 0%,rgba(110,58,98,.26),transparent 78%),radial-gradient(ellipse 100% 70% at 0% 100%,rgba(92,48,88,.24),transparent 80%),linear-gradient(165deg,#181c30 0%,#171829 50%,#1b1727 100%)}
+:root[data-accent="murdum"]:not([data-scene]) body::after{content:"";position:fixed;right:-90px;bottom:4vh;width:min(560px,92vw);aspect-ratio:1;z-index:-1;pointer-events:none;background:url("icons/brand/dugum.svg") center/contain no-repeat;opacity:.06}
 @media(min-width:1000px){:root[data-accent="murdum"]:not([data-scene]) nav#tabs{background:transparent}}
 @media print,(forced-colors:active){:root[data-accent="murdum"] body::before,:root[data-accent="murdum"] body::after{display:none}}
 /* ---- Göz yormayan temalar: saf beyaz/siyah yok, düşük doygunluk; okunabilirlik WCAG AA (yazı >= 9.6:1, soluk yazı >= 5.2:1) ---- */

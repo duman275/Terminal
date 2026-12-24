@@ -61,6 +61,15 @@
   --good:#3dcd7d;--bad:#ff6c60;--warn:#efb04e;--c1:#6f8fff;--c2:#a684ff;--c3:#f29a4a;--c4:#36c4a6;--c5:#7d889b;--c6:#ec6fa3;--shadow:none;color-scheme:dark}
 :root[data-accent="mavi"]{--bg:#070b16;--panel:#0e1424;--ink:#e7ecf7;--muted:#8d99b3;--line:#1d2640;--chip:#162036;--accent:#3d7bff;--accent-ink:#fff;
   --good:#2fd08a;--bad:#ff5d6c;--warn:#f2b350;--c1:#3d7bff;--c2:#9b7bff;--c3:#f29a4a;--c4:#2ec7b0;--c5:#7d89a6;--c6:#ec6fa3;--shadow:none;color-scheme:dark}
+/* Mürdüm lacivert: şirket logosunun (Üçlü düğüm · Mürdüm) renkleri; koyu lacivert zemin, mürdüm ışık */
+:root[data-accent="murdum"]{--bg:#0e0f24;--panel:#181733;--ink:#f0eaf6;--muted:#aaa2c2;--line:#302b54;--chip:#242144;--accent:#d583b9;--accent-ink:#2b0b27;
+  --good:#3ddc97;--bad:#ff7280;--warn:#f0bd62;--c1:#d583b9;--c2:#8f8bff;--c3:#f2a35e;--c4:#4fd1c5;--c5:#938db0;--c6:#ab4185;--shadow:0 1px 0 rgba(226,180,220,.05),0 8px 24px rgba(5,4,20,.35);color-scheme:dark}
+:root[data-accent="murdum"]:not([data-scene]) body{isolation:isolate}
+:root[data-accent="murdum"]:not([data-scene]) body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat;
+  background-image:linear-gradient(118deg,transparent 12%,rgba(226,180,220,.07) 17%,rgba(226,180,220,.02) 25%,transparent 26%,transparent 31%,rgba(226,180,220,.045) 35%,transparent 42%),radial-gradient(ellipse 90% 60% at 100% 0%,rgba(150,48,120,.50),transparent 72%),radial-gradient(ellipse 85% 60% at 0% 100%,rgba(103,33,99,.48),transparent 74%),linear-gradient(160deg,#101a3a 0%,#0e0f24 48%,#170d28 100%)}
+:root[data-accent="murdum"]:not([data-scene]) body::after{content:"";position:fixed;right:-90px;bottom:4vh;width:min(560px,92vw);aspect-ratio:1;z-index:-1;pointer-events:none;background:url("icons/brand/dugum.svg") center/contain no-repeat;opacity:.13}
+@media(min-width:1000px){:root[data-accent="murdum"]:not([data-scene]) nav#tabs{background:transparent}}
+@media print,(forced-colors:active){:root[data-accent="murdum"] body::before,:root[data-accent="murdum"] body::after{display:none}}
 /* ---- Göz yormayan temalar: saf beyaz/siyah yok, düşük doygunluk; okunabilirlik WCAG AA (yazı >= 9.6:1, soluk yazı >= 5.2:1) ---- */
 :root[data-accent="kagit"]{--bg:#f3ecdc;--panel:#faf5e8;--ink:#3a3228;--muted:#6e6352;--line:#e2d6bb;--chip:#efe6d1;--accent:#2c6e64;--accent-ink:#fff;
   --good:#2f7d4f;--bad:#a8452f;--warn:#8a6414;--c1:#2c6e64;--c2:#8a6414;--c3:#a8452f;--c4:#4a6a9a;--c5:#8a7d68;--c6:#8c5a7a;--shadow:none;color-scheme:light}

@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1798129833.8483157,
-    49756.0
+    1798149711.8493257,
+    48595.0
    ]
   ],
   "ETH": [
    [
-    1798129833.8483157,
-    1581.9
+    1798149711.8493257,
+    1546.9
    ]
   ],
   "SOL": [
    [
-    1798129833.8483157,
-    61.633
+    1798149711.8493257,
+    60.302
    ]
   ],
   "HYPE": [
    [
-    1798129833.8483157,
-    69.207
+    1798149711.8493257,
+    69.435
    ]
   ]
  },
@@ -32,14 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "24h:BTC:2026-12-17:u": 1797532015.1548867,
-  "24h:ETH:2026-12-17:u": 1797532015.1548867,
-  "opt:491503137": 1797532015.1548867,
-  "opt:491503138": 1797532015.1548867,
-  "news:https://www.bloomberght.com/guney-kore-de-iki-bankaya-siber-saldiri-iddiasi-3798136": 1797532015.1548867,
-  "news:https://cointelegraph.com/news/bitcoin-reclaims-45k-tech-stocks-rally-ecb-raises-rates?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797532015.1548867,
-  "news:https://cryptoslate.com/drifts-comeback-fails-as-victims-of-its-285-million-hack-face-one-cent-on-the-dollar/": 1797532015.1548867,
-  "news:https://cointelegraph.com/news/crypto-theft-hits-record-10b-2026-ai-security-threats-chainalysis?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797532015.1548867,
   "news:https://decrypt.co/385319/brazil-mercado-bitcoin-reopens-crypto-withdrawals-six-weeks-after-hack": 1797547839.0856977,
   "news:https://cryptoslate.com/crypto-firms-take-nearly-five-hours-to-disclose-major-hacks-in-a-record-9-6-billion-year-for-theft/": 1797547839.0856977,
   "news:https://cointelegraph.com/magazine/north-korean-hackers-record-8b-haul-ai-ipos-could-hit-crypto-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797547839.0856977,
@@ -131,7 +123,11 @@
   "news:https://www.aa.com.tr/tr/ekonomi/yunanistanda-bankalar-arasi-odeme-sistemine-siber-saldiri-duzenlendi/4170146": 1798129833.8483157,
   "news:https://www.aa.com.tr/tr/dunya/singapurda-saglik-kurulusunun-sistemine-siber-saldirida-1-1-milyon-kisinin-verileri-ele-gecirildi/4170060": 1798129833.8483157,
   "news:https://www.aa.com.tr/tr/dunya/fransa-da-icisleri-bakanliginin-bilisim-sistemi-siber-saldiriya-ugradi/4170006": 1798129833.8483157,
-  "news:https://www.aa.com.tr/tr/dunya/fransada-siber-saldiri-tehdidine-karsi-20-uygulama-devre-disi-birakilacak/4169896": 1798129833.8483157
+  "news:https://www.aa.com.tr/tr/dunya/fransada-siber-saldiri-tehdidine-karsi-20-uygulama-devre-disi-birakilacak/4169896": 1798129833.8483157,
+  "news:https://www.aa.com.tr/tr/dunya/belcikanin-en-buyuk-telekomunikasyon-sirketi-siber-saldiriya-ugradi/4170470": 1798149711.8493257,
+  "news:https://www.theblock.co/news/markets/2026-12-24-xrp-sol-dominate-altcoin-etf-flows-2026-zec-hype-emerge-new-contenders-448117": 1798149711.8493257,
+  "news:https://news.google.com/rss/articles/CBMiqwFBVV95cUxNMXlZQ3F1aWdaWUtsdlpfTzlVWHJHOEdiYW02d1RFb0trSG5MU29Wa2RjSEV5T2pTLUpyNEVGUVEtc2dOQ2ZRMWtVUHhBMkdKNzBZRWlVZXdQZUF3cWtFeHkzS3d5d01CcDhuTGpNb3VwaXBaVEN": 1798149711.8493257,
+  "news:https://cointelegraph.com/news/butter-network-urges-users-to-revoke-token-approvals-as-exploit-losses-top-3-million?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798149711.8493257
  },
  "x": {
   "intocryptoverse": {
@@ -140,17 +136,21 @@
   },
   "LynAldenContact": {
    "ok": 1798102424.2927294,
-   "n": 101
+   "n": 101,
+   "err": "HTTPError",
+   "errAt": 1798149711.8493257
   },
   "BobLoukas": {
    "ok": 1798102424.2927294,
-   "n": 101
+   "n": 101,
+   "err": "HTTPError",
+   "errAt": 1798149711.8493257
   },
   "efebulduk": {
    "ok": 1797776989.4089096,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1798129833.8483157
+   "errAt": 1798149711.8493257
   },
   "Efloud": {
    "ok": 1797753780.510734,
@@ -168,19 +168,16 @@
    "ok": 1798102424.2927294,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1798129833.8483157
+   "errAt": 1798149711.8493257
   }
  },
- "lastRun": "2026-12-24T16:32:53+00:00",
+ "lastRun": "2026-12-24T22:04:07+00:00",
  "lastSent": [
-  "Büyük opsiyon: BTC-8JAN27-52000-C",
-  "Büyük opsiyon: BTC-25DEC26-50000-C",
-  "Haber · Hack, Jeopolitik, Ekonomi",
   "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "2 saatlik haber raporu: 45 haber, ton karışık"
+  "Haber · SOL, HYPE, ETF",
+  "Haber · SOL, HYPE, ETF",
+  "Haber · Hack",
+  "2 saatlik haber raporu: 23 haber, ton olumlu"
  ],
- "xrr": 1
+ "xrr": 4
 }

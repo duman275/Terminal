@@ -1,40 +1,166 @@
 {
- "asOf": 1798056637,
+ "asOf": 1798073243,
  "items": [
   {
-   "t": 1798056332,
+   "t": 1798072200,
    "topic": "gundem",
-   "title": "Berlin’de Filistin’e destek gösterisi düzenlendi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/berlin-de-filistin-e-destek-gosterisi-duzenlendi/4169171"
+   "title": "Son dakika deprem mi oldu? Az önce deprem nerede oldu? İstanbul, Ankara, İzmir ve il il AFAD son depremler 24 Aralık 2026",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/turkiye/son-dakika-deprem-mi-oldu-az-once-deprem-nerede-oldu-istanbul-ankara-izmir-ve-il-il-afad-son-depremler-24-aralik-2026-1756951"
   },
   {
-   "t": 1798055582,
+   "t": 1798069440,
+   "topic": "dunya",
+   "title": "Almanyada grip ve COVID19 vakaları arttı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/almanyada-grip-ve-covid-19-vakalari-artti-967690.html"
+  },
+  {
+   "t": 1798068960,
+   "topic": "dunya",
+   "title": "Paraguay'da 120 gün 'iklim felaketi' ilan edildi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/paraguayda-120-gun-iklim-felaketi-ilan-edildi-967689.html"
+  },
+  {
+   "t": 1798067568,
+   "topic": "dunya",
+   "title": "Paraguay'da El Nino alarmı. 120 günlük \"iklim felaketi\" ilan edildi",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/hazine-ve-maliye-bakanliginda-ust-duzey-atama-ve-gorevden-alma-1756956"
+  },
+  {
+   "t": 1798065662,
    "topic": "gundem",
-   "title": "Filistin topraklarını gasbeden İsrailliler El Halil'de çiftçilere ve evlere saldırdı",
+   "title": "ABD Başkanı Trump 5 yıllık tarım yasasını imzaladı",
    "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/filistin-topraklarini-gasbeden-israilliler-el-halilde-ciftcilere-ve-evlere-saldirdi-/4169161"
+   "url": "https://www.aa.com.tr/tr/ekonomi/abd-baskani-trump-5-yillik-tarim-yasasini-imzaladi/4169261"
+  },
+  {
+   "t": 1798064948,
+   "topic": "gundem",
+   "title": "Milli judocu Emir'in \"olimpiyat şampiyonluğu\" hedefi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/milli-judocu-emirin-olimpiyat-sampiyonlugu-hedefi/4169256"
+  },
+  {
+   "t": 1798062876,
+   "topic": "gundem",
+   "title": "ABD ve Çin, Busan mutabakatını 10 Temmuz 2027'ye kadar uzatma konusunda anlaştı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/ekonomi/abd-ve-cin-busan-mutabakatini-10-temmuz-2027ye-kadar-uzatma-konusunda-anlasti/4169249"
+  },
+  {
+   "t": 1798062861,
+   "topic": "gundem",
+   "title": "Paraguay'da El Nino nedeniyle 120 gün süreyle \"iklim felaketi\" ilan edildi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/paraguayda-el-nino-nedeniyle-120-gun-sureyle-iklim-felaketi-ilan-edildi/4169248"
+  },
+  {
+   "t": 1798062685,
+   "topic": "gundem",
+   "title": "Cam balkonlara yeni düzenleme",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/turkiye/cam-balkonlara-yeni-duzenleme-getirildi-binalarda-bir-cok-degisiklik-artik-ruhsata-tabi-degil-1756954"
+  },
+  {
+   "t": 1798061280,
+   "topic": "dunya",
+   "title": "Rusya ile Ukrayna arasında geçici ateşkes başladı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/rusya-ile-ukrayna-arasinda-gecici-ateskes-basladi-967687.html"
+  },
+  {
+   "t": 1798061221,
+   "topic": "dunya",
+   "title": "BM'de Catherine Pollard geçici genel sekreter oldu",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/bmde-catherine-pollard-gecici-genel-sekreter-oldu-1756949"
+  },
+  {
+   "t": 1798061054,
+   "topic": "gundem",
+   "title": "Rusya ile Ukrayna arasında Noel nedeniyle ilan edilen geçici ateşkes başladı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/rusya-ile-ukrayna-arasinda-noel-nedeniyle-ilan-edilen-gecici-ateskes-basladi/4169228"
+  },
+  {
+   "t": 1798060583,
+   "topic": "gundem",
+   "title": "Hazine ve Maliye Bakanlığı'nda üst düzey atamalar",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/turkiye/hazine-ve-maliye-bakanliginda-ust-duzey-atamalar-1756953"
+  },
+  {
+   "t": 1798059420,
+   "topic": "dunya",
+   "title": "BM Genel Kurulu geçici genel sekreter olarak Catherine Pollard'ı atadı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/bm-genel-kurulu-gecici-genel-sekreter-olarak-catherine-pollardi-atadi-967686.html"
+  },
+  {
+   "t": 1798058805,
+   "topic": "gundem",
+   "title": "BM Genel Kurulu, Guterres'in yerine Catherine Pollard'ın \"Geçici Genel Sekreter\" olarak atanmasını onayladı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/bm-genel-kurulu-guterresin-yerine-catherine-pollardin-gecici-genel-sekreter-olarak-atanmasini-onayladi/4169201"
+  },
+  {
+   "t": 1798058582,
+   "topic": "gundem",
+   "title": "SpaceX, Ukrayna'da Starlink'in kötüye kullanımını önlemek için hız sınırı uyguladığını açıkladı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/spacex-ukraynada-starlinkin-kotuye-kullanimini-onlemek-icin-hiz-siniri-uyguladigini-acikladi/4169199"
+  },
+  {
+   "t": 1798057973,
+   "topic": "gundem",
+   "title": "28 ülkeye yeni büyükelçi ataması",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/turkiye/28-ulkeye-yeni-buyukelci-atamasi-1756947"
+  },
+  {
+   "t": 1798057385,
+   "topic": "gundem",
+   "title": "Peru'da toprak kayması sonucu ölenlerin sayısı 54'e yükseldi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/peruda-toprak-kaymasi-sonucu-olenlerin-sayisi-54e-yukseldi/4169186"
+  },
+  {
+   "t": 1798057207,
+   "topic": "gundem",
+   "title": "Arap Koalisyonu, Husilerin Suudi Arabistan'a 4 İHA ile düzenlediği saldırıların engellendiğini açıkladı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/arap-koalisyonu-husilerin-suudi-arabistana-4-iha-ile-duzenledigi-saldirilarin-engellendigini-acikladi/4169184"
+  },
+  {
+   "t": 1798057062,
+   "topic": "gundem",
+   "title": "Ortak Liste'nin liderlerinden Tıybi, İsrail Meclisi Sağlık Komisyonu Başkanı olarak atandı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/ortak-listenin-liderlerinden-tiybi-israil-meclisi-saglik-komisyonu-baskani-olarak-atandi/4169181"
+  },
+  {
+   "t": 1798056703,
+   "topic": "dunya",
+   "title": "Avrupa'da salgın alarmı. Grip ve Covid-19 eş zamanlı yayılıyor",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-avrupada-salgin-alarmi-1756937"
   },
   {
    "t": 1798055257,
-   "topic": "gundem",
+   "topic": "spor",
    "title": "Galatasaray, Ziraat Türkiye Kupası'nda son 16 turuna kaldı",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/galatasaray-ziraat-turkiye-kupasinda-son-16-turuna-kaldi/4169158"
   },
   {
    "t": 1798054841,
-   "topic": "gundem",
+   "topic": "spor",
    "title": "A Milli Satranç Takımı'nda antrenörlüğe GM Ramesh getirildi",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/a-milli-satranc-takiminda-antrenorluge-gm-ramesh-getirildi/4169151"
-  },
-  {
-   "t": 1798054628,
-   "topic": "gundem",
-   "title": "Bakan Gürlek, Yargıda Birlik Derneğini ziyaret etti",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/gundem/bakan-gurlek-yargida-birlik-dernegini-ziyaret-etti/4169149"
   },
   {
    "t": 1798054560,
@@ -44,27 +170,6 @@
    "url": "https://www.trthaber.com/haber/dunya/irak-basbakani-topraklarimizin-komsu-ulkelere-yonelik-saldirilar-icin-kullanilmasina-izin-vermeyecegiz-967684.html"
   },
   {
-   "t": 1798054424,
-   "topic": "gundem",
-   "title": "Irak Başbakanı: Topraklarımızın komşu ülkelere yönelik saldırılar için kullanılmasına izin vermeyeceğiz",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/irak-basbakani-topraklarimizin-komsu-ulkelere-yonelik-saldirilar-icin-kullanilmasina-izin-vermeyecegiz/4169144"
-  },
-  {
-   "t": 1798053947,
-   "topic": "gundem",
-   "title": "Sırbistan'da hükümet kurma görevi akademisyen Soskic'e verildi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/sirbistanda-hukumet-kurma-gorevi-akademisyen-soskice-verildi/4169139"
-  },
-  {
-   "t": 1798053432,
-   "topic": "gundem",
-   "title": "Sayısal Loto sonuçları açıklandı: Dev ikramiye sahibini buldu mu? 23 Aralık 2026 MPİ Çılgın Sayısal Loto bilet sorgulama ekranı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/galeri-sayisal-loto-sonuclari-aciklandi-dev-ikramiye-sahibini-buldu-mu-mpi-cilgin-sayisal-loto-sorgulama-1756942"
-  },
-  {
    "t": 1798053300,
    "topic": "ekonomi",
    "title": "Bakan Kacır: Türkiye otomotiv yatırımları için en doğru adres olmayı sürdürecek",
@@ -72,46 +177,11 @@
    "url": "https://www.trthaber.com/haber/ekonomi/bakan-kacir-turkiye-otomotiv-yatirimlari-icin-en-dogru-adres-olmayi-surdurecek-967683.html"
   },
   {
-   "t": 1798053177,
-   "topic": "gundem",
-   "title": "Hamas: Avrupa'nın İsrail'le ilişkilerini normalleştirmesi, İsrail'in suçlarını ödüllendirmek anlamına gelir",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/hamas-avrupanin-israille-iliskilerini-normallestirmesi-israilin-suclarini-odullendirmek-anlamina-gelir/4169126"
-  },
-  {
-   "t": 1798052903,
-   "topic": "gundem",
-   "title": "Sakarya'da düzenlenen seminerde \"dijital diplomasi\" ele alındı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/gundem/sakaryada-duzenlenen-seminerde-dijital-diplomasi-ele-alindi/4169125"
-  },
-  {
-   "t": 1798052367,
-   "topic": "gundem",
-   "title": "AK Parti Genel Başkan Yardımcısı Zorlu'dan \"TDT Sivil Koruma Mekanizması Anlaşması\"na ilişkin açıklama",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/gundem/ak-parti-genel-baskan-yardimcisi-zorludan-tdt-sivil-koruma-mekanizmasi-anlasmasina-iliskin-aciklama/4169117"
-  },
-  {
    "t": 1798052100,
    "topic": "dunya",
    "title": "BM: Batı Şeria'da bu yıl içinde geçen haftaya kadar 2 bin 650'den fazla saldırı gerçekleşti",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/bm-bati-seriada-bu-yil-icinde-gecen-haftaya-kadar-2-bin-650den-fazla-saldiri-gerceklesti-967681.html"
-  },
-  {
-   "t": 1798051007,
-   "topic": "gundem",
-   "title": "İşçi servisi tarlaya devrildi. 14 yaralı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/isci-servisi-tarlaya-devrildi-14-yarali-1756940"
-  },
-  {
-   "t": 1798050316,
-   "topic": "gundem",
-   "title": "Şans Topu Sonuçları Sorgulama Ekranı 23 Aralık | MPİ Şans Topu Sonuçları Tıkla Hızlı Bilet Sorgula",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/galeri-sans-topu-sonuclari-sorgulama-ekrani-2026-51-kazandiran-numaralar-ve-mpi-bilet-sorgulama-sayfasi-1756939"
   },
   {
    "t": 1798050028,
@@ -163,13 +233,6 @@
    "url": "https://www.trthaber.com/haber/dunya/abdde-kar-ve-sel-baskinlarina-yol-acabilecek-firtina-yaklasik-300-milyon-kisiyi-etkileyebilir-967677.html"
   },
   {
-   "t": 1798047635,
-   "topic": "dunya",
-   "title": "Avrupa'da salgın alarmı. Grip ve Covid-19 eş zamanlı yayılıyor",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/galeri-avrupada-salgin-alarmi-1756937"
-  },
-  {
    "t": 1798047300,
    "topic": "dunya",
    "title": "İngiltere'de grip vakalarında artış bekleniyor",
@@ -182,13 +245,6 @@
    "title": "İSO Başkanı Dalgakıran: Avrupa'nın da Türkiye'yi rakip değil, güçlü bir çözüm ortağı olarak görmesi gerekir",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/ekonomi/iso-baskani-dalgakiran-avrupanin-da-turkiyeyi-rakip-degil-guclu-bir-cozum-ortagi-olarak-gormesi-gerekir/4169034"
-  },
-  {
-   "t": 1798046940,
-   "topic": "gundem",
-   "title": "Ekrem İmamoğlu ile 3 sanığın yargılandığı casusluk davası",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/gundem/ekrem-imamoglu-ile-3-sanigin-yargilandigi-casusluk-davasi-967674.html"
   },
   {
    "t": 1798046880,
@@ -212,32 +268,11 @@
    "url": "https://www.aa.com.tr/tr/ekonomi/iranli-ekonomist-macidi-savas-sonrasi-iranin-petrol-gelirlerinde-24-milyar-dolarlik-kayip-yasandi/4169018"
   },
   {
-   "t": 1798045440,
-   "topic": "dunya",
-   "title": "Terörist İsrail, iki haftada Batı Şeria'da yaklaşık 900 gözaltı ve saha sorgusu gerçekleştirdi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/terorist-israil-iki-haftada-bati-seriada-yaklasik-900-gozalti-ve-saha-sorgusu-gerceklestirdi-967670.html"
-  },
-  {
-   "t": 1798044960,
-   "topic": "dunya",
-   "title": "Kuveyt İçişleri Bakanlığı, ülkede kritik bir tesise yönelik saldırı planının engellendiğini açıkladı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/kuveyt-icisleri-bakanligi-ulkede-kritik-bir-tesise-yonelik-saldiri-planinin-engellendigini-acikladi-967669.html"
-  },
-  {
    "t": 1798044783,
    "topic": "ekonomi",
    "title": "Bakan Kacır: Türkiye'de elektrikli araç dönüşümünü hızlandıracağız",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/ekonomi/bakan-kacir-turkiyede-elektrikli-arac-donusumunu-hizlandiracagiz/4169003"
-  },
-  {
-   "t": 1798044780,
-   "topic": "dunya",
-   "title": "Polonya'da vatandaşlara siber saldırılara karşı yakıt ve nakit para bulundurma çağrısı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/polonyada-vatandaslara-siber-saldirilara-karsi-yakit-ve-nakit-para-bulundurma-cagrisi-967668.html"
   },
   {
    "t": 1798042647,
@@ -282,13 +317,6 @@
    "url": "https://www.ntv.com.tr/yasam/ozgur-cevikin-anne-acisi-baska-alemlerde-kavusmak-dilegiyle-canim-annem-1756779"
   },
   {
-   "t": 1798041155,
-   "topic": "dunya",
-   "title": "\"İnsan mezbahası\" Sednaya'daki işkencelerden sorumlu komutana idam cezası",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/insan-mezbahasi-sednayadaki-iskencelerden-sorumlu-komutana-idam-cezasi-1756916"
-  },
-  {
    "t": 1798040012,
    "topic": "ekonomi",
    "title": "TCDD Taşımacılık'tan resmi satış kanallarının kullanılması uyarısı",
@@ -324,25 +352,11 @@
    "url": "https://www.aa.com.tr/tr/spor/galatasaray-rams-parkin-zeminini-yeniliyor/4168825"
   },
   {
-   "t": 1798034385,
-   "topic": "dunya",
-   "title": "Yunanistan'da İsrail bağlantılı dinleme skandalı. Miçotakis'in yeğenine gözaltı kararı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/yunanistanda-israil-baglantili-dinleme-skandali-micotakisin-yegenine-gozalti-karari-1756925"
-  },
-  {
    "t": 1798034324,
    "topic": "spor",
    "title": "Etnospor Kültür Festivali'nin 2027'de Rusya'da düzenlenmesi planlanıyor",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/etnospor-kultur-festivalinin-2027de-rusyada-duzenlenmesi-planlaniyor/4168809"
-  },
-  {
-   "t": 1798033820,
-   "topic": "dunya",
-   "title": "İspanya'daki Pirene Dağları'nda helikopter düştü. 3 ölü",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/ispanyadaki-pirene-daglarinda-helikopter-dustu-3-olu-1756923"
   },
   {
    "t": 1798033285,
@@ -679,20 +693,6 @@
    "title": "Anthropic'in yapay zeka ajanlarında yalan ve hile, sanılandan fazla çıktı",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/teknoloji/anthropicin-yapay-zeka-ajanlarinda-yalan-ve-hile-sanilandan-fazla-cikti-1756847"
-  },
-  {
-   "t": 1798006599,
-   "topic": "spor",
-   "title": "Beşiktaş, Türkiye Kupası'nda yarın Eskişehirspor'u konuk edecek",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/besiktas-turkiye-kupasinda-yarin-eskisehirsporu-konuk-edecek/4167991"
-  },
-  {
-   "t": 1798006596,
-   "topic": "spor",
-   "title": "Çorum FK, Ziraat Türkiye Kupası'nın 5. turunda yarın Göztepe ile karşılaşacak",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/corum-fk-ziraat-turkiye-kupasinin-5-turunda-yarin-goztepe-ile-karsilasacak/4167990"
   },
   {
    "t": 1798006080,

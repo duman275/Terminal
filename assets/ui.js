@@ -67,7 +67,8 @@ const BRAND = {
   borsa: ["icons/brand/borsa.svg"],
   spx: [CG + "31401/small/centeredcoin_%281%29.png"],
 };
-const bico = (k, s = 20) => { const L = BRAND[k]; if (!L) return ico(k, s);
+const bico = (k, s = 20) => { let L = BRAND[k]; if (!L) return ico(k, s);
+  try { const u = /^(?:asli|ela|ece|cyra)$/.test(k) && PA.face810?.(k, "simge", "t"); if (u) L = [u, ...L]; } catch { }   /* menüde o anki sekme görseli; harf rozeti kalmasın */
   return `<img class="ti tlogo${k === "var" || k === "lighter" ? " nobg" : k === "wc" ? " dkinv" : ""}" src="${L[0]}" data-alt="${L.slice(1).join(" ")}" data-k="${k}" width="${s}" height="${s}" alt="" loading="lazy" decoding="async">`; };
 document.addEventListener("error", e => { const im = e.target; if (!(im instanceof HTMLImageElement) || !im.classList.contains("tlogo")) return;
   const rest = (im.dataset.alt || "").split(" ").filter(Boolean); if (rest.length) { im.dataset.alt = rest.slice(1).join(" "); im.src = rest[0]; return; }

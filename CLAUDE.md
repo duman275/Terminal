@@ -844,6 +844,8 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 
 **v1012 (haber akışı):** `sondakika.js`: Google akışlarında önce ham RSS (çevirici yalnız ilk 10 haberi verir), tarihe göre sıralanıp kesilir; aynı olayı yazan her yeni kaynak puanı artırır; süzgeçler (Hepsi, Beni ilgilendiren, Kripto, Makro, ABD, BIST), "Daha fazla", "Sen yokken" (`pa-sd-son`, yalnızca cihazda). Şirket adı geçen yerel olay (polis, kaza) elenir (`YEREL`), izlenen proje +2 (`izlenen`). Sunucu: `news.py` en yeni 50 haber, dönem raporu ve `deep_cyra.py` 12 saate bakar (iş 4–8 saat gecikebiliyor). `PA.haberEkip` kancası {satir, kutu, ozet} (şifreli modül doldurur, yeni kurulumda boş). Proje adı "Variational" çevrilmez.
 
+**v1015:** yardımcı güncellemesi (şifreli): yeni gizli modüller (`privload.js` LIST), sohbet, hafıza ve albümler; yedekten geri yüklemede silinen kayıtlar geri gelmez (`backup.js`), büyük kare önbelleği 500; ayrıntı gizli depoda.
+
 **Site yeri (2026-12-25):** v993'te kullanım dışı kalan 2.414 orta boy şifreli görsel siteden kaldırıldı (151 MiB; kullanıcı onayı). İstekler `sw.js` `ORTA` ile büyük kareye gider; bu grup için `m` boyu artık yüklenmez.
 
 **Cyra ve Vega (v307–v443, gizli):** uygulamanın kişisel yardımcıları (yalnızca sahibin cihazında). Kodları, görselleri, hikâyeleri ve sürüm notları **gizli depoda**: `duman275/Cyra-Vega` (`CLAUDE.md`, `SURUMLER.md`, `assets/`, `icons/brand/`, `tests/cyra-komutlar.js`, `araclar/sifrele.py`). Yeni oturumda `add_repo` ile bağla, önce o deponun CLAUDE.md'sini oku. Açık depoda yalnızca şifreli kopyalar (`assets/priv/*.bin`), yükleyici `assets/privload.js` ve service worker çözücüsü (`sw.js` `PRIV`) durur.

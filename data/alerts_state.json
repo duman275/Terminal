@@ -2,26 +2,26 @@
  "prices": {
   "BTC": [
    [
-    1798220984.5668595,
-    49398.0
+    1798239092.1306117,
+    49778.0
    ]
   ],
   "ETH": [
    [
-    1798220984.5668595,
-    1569.4
+    1798239092.1306117,
+    1586.3
    ]
   ],
   "SOL": [
    [
-    1798220984.5668595,
-    60.792
+    1798239092.1306117,
+    61.225
    ]
   ],
   "HYPE": [
    [
-    1798220984.5668595,
-    68.822
+    1798239092.1306117,
+    70.226
    ]
   ]
  },
@@ -32,9 +32,6 @@
   "SOL": "short"
  },
  "seen": {
-  "news:https://decrypt.co/385371/north-korean-hackers-posed-as-crypto-firm-cita-lab-to-target-devops-staff-fbi": 1797623235.2230418,
-  "news:https://news.google.com/rss/articles/CBMizAFBVV95cUxQZVRSXzZETE9kOUtfRk9wNVFTMjdnY3J2b0dLRjBXUXVDNVRSZ190RnUzdGlOOXBhX2YxNTRSOFNuTW5YakpKMDlzY1ZjdzRSZ05RU3FTb05PUjVUNzhjSDcwb2Zra2JmRzlvU3p5SmxqQi0xUzJ": 1797623235.2230418,
-  "news:https://news.google.com/rss/articles/CBMijgFBVV95cUxOSzk3N1Q0WXZnRGx5YUNkS29RQkp6TDBKX0EwZXVROHV2enYwVU9ydDhJSDBLMERkTEIzS2dfRDM3Z3kzR2tJbjhhWmZ0MGo4T1JnMDhLNGVWeWQzV3hSbDBJVzl6by16T3FSYjRqZjZRakNhQVM": 1797623235.2230418,
   "news:https://cryptoslate.com/aaves-6000-eth-windfall-from-decembers-crash-could-help-erase-debt-from-an-april-exploit/": 1797637314.7136338,
   "news:https://decrypt.co/385400/crypto-thefts-record-10-billion-2026-north-korea": 1797637314.7136338,
   "24h:ETH:2026-12-19:u": 1797656603.7020915,
@@ -125,7 +122,9 @@
   "news:https://news.google.com/rss/articles/CBMijAFBVV95cUxNX2xMM3hSdWhuUDhFU1dtSUdreDVRTTh3WDBFdWk1aFdCT1FobDRTS0NyX1hLMDBkUmF4emlrNXpVb0VZdGt2d1hQZnNsdzdfX25YUDNmOF83T1BlUlpqUEdjUDJFdHgxMnRmSnpvSENDdHpJbWF": 1798220984.5668595,
   "news:https://www.aa.com.tr/tr/dunya/guney-korenin-gumruk-sistemine-siber-saldirida-yaklasik-860-bin-kisinin-verisi-sizdirilmis-olabilir/4170863": 1798220984.5668595,
   "news:https://www.bloomberght.com/guney-kore-deki-siber-saldirida-860-bin-kisinin-verisi-sizdirilmis-olabilir-3798886": 1798220984.5668595,
-  "news:https://tr.beincrypto.com/coinbase-noel-hacki-q3-kar/": 1798220984.5668595
+  "news:https://tr.beincrypto.com/coinbase-noel-hacki-q3-kar/": 1798220984.5668595,
+  "news:https://www.theblock.co/news/markets/2026-12-25-cryptos-12-biggest-stories-of-2026-from-bitcoins-bear-market-to-strategys-btc-sales-tokenized-stocks-and-the-6-3-billion-binance-hack-447061": 1798239092.1306117,
+  "news:https://news.google.com/rss/articles/CBMiVEFVX3lxTE1zTThZUUhfWkxXUE9HekdPckNmS1hlc2NWc1V4a2xjZXBUTWsxYWU4b2pjbUxQYkFqaHJYbnJtRG9IcjJPbVl6RXJtMC1nTm5uaFhUZg?oc=5": 1798239092.1306117
  },
  "x": {
   "intocryptoverse": {
@@ -148,37 +147,32 @@
    "ok": 1797776989.4089096,
    "n": 95,
    "err": "HTTPError",
-   "errAt": 1798194159.8624318
+   "errAt": 1798239092.1306117
   },
   "Efloud": {
    "ok": 1797753780.510734,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1798194159.8624318
+   "errAt": 1798239092.1306117
   },
   "benjamincowen": {
    "ok": 1798102424.2927294,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1798220984.5668595
+   "errAt": 1798239092.1306117
   },
   "metricxyz": {
    "ok": 1798102424.2927294,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1798220984.5668595
+   "errAt": 1798239092.1306117
   }
  },
- "lastRun": "2026-12-25T17:51:49+00:00",
+ "lastRun": "2026-12-25T22:53:49+00:00",
  "lastSent": [
-  "Kazanan balinalar BTC'de NÖTR",
-  "Kazanan balinalar HYPE'de LONG",
-  "Haber · Hack, Jeopolitik, Döviz",
-  "Haber · Hack, Jeopolitik, Döviz",
-  "Haber · Hack, Jeopolitik, Ekonomi",
-  "Haber · Hack, Jeopolitik, Ekonomi",
-  "Haber · Hack, Jeopolitik",
-  "Haber raporu: 206 haber, ton karışık"
+  "Haber · BTC, Hack",
+  "Haber · SOL, HYPE, ETF",
+  "Haber raporu: 71 haber, ton karışık"
  ],
- "xrr": 3
+ "xrr": 1
 }

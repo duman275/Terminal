@@ -2,41 +2,36 @@
  "prices": {
   "BTC": [
    [
-    1798194159.8624318,
-    50415.0
+    1798220984.5668595,
+    49398.0
    ]
   ],
   "ETH": [
    [
-    1798194159.8624318,
-    1598.5
+    1798220984.5668595,
+    1569.4
    ]
   ],
   "SOL": [
    [
-    1798194159.8624318,
-    62.141
+    1798220984.5668595,
+    60.792
    ]
   ],
   "HYPE": [
    [
-    1798194159.8624318,
-    69.944
+    1798220984.5668595,
+    68.822
    ]
   ]
  },
  "whales": {
-  "BTC": "short",
+  "BTC": "nötr",
   "ETH": "short",
-  "HYPE": "short",
+  "HYPE": "long",
   "SOL": "short"
  },
  "seen": {
-  "news:https://www.bloomberght.com/market-zincirine-siber-saldiri-ciftciyi-vurdu-3798261": 1797606147.16351,
-  "news:https://www.theblock.co/news/regulation/2026-12-18-fbi-tradertraitor-fake-company-north-korean-thefts-456080": 1797606147.16351,
-  "news:https://cryptoslate.com/bitcoin-etfs-bleed-1-15-billion-in-six-days-as-ethereum-attracts-fresh-capital/": 1797606147.16351,
-  "news:https://cointelegraph.com/news/commodity-markets-split-24-trading-crypto-platforms-gain-ground?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1797606147.16351,
-  "news:https://news.google.com/rss/articles/CBMiX0FVX3lxTFBlOE80T3RnMm5mTlBubUN5X3lLUllGZWF3VHNVTW40UTQ3YkhuNjdPT0RPT0daSUZLdkpMZGhxUWJqVzZSaUloVzVzV2dOaDRwWXFnX3VFWFVYX0lHTXdn?oc=5": 1797606147.16351,
   "news:https://decrypt.co/385371/north-korean-hackers-posed-as-crypto-firm-cita-lab-to-target-devops-staff-fbi": 1797623235.2230418,
   "news:https://news.google.com/rss/articles/CBMizAFBVV95cUxQZVRSXzZETE9kOUtfRk9wNVFTMjdnY3J2b0dLRjBXUXVDNVRSZ190RnUzdGlOOXBhX2YxNTRSOFNuTW5YakpKMDlzY1ZjdzRSZ05RU3FTb05PUjVUNzhjSDcwb2Zra2JmRzlvU3p5SmxqQi0xUzJ": 1797623235.2230418,
   "news:https://news.google.com/rss/articles/CBMijgFBVV95cUxOSzk3N1Q0WXZnRGx5YUNkS29RQkp6TDBKX0EwZXVROHV2enYwVU9ydDhJSDBLMERkTEIzS2dfRDM3Z3kzR2tJbjhhWmZ0MGo4T1JnMDhLNGVWeWQzV3hSbDBJVzl6by16T3FSYjRqZjZRakNhQVM": 1797623235.2230418,
@@ -123,7 +118,14 @@
   "opt:497932124": 1798194159.8624318,
   "opt:497932125": 1798194159.8624318,
   "news:https://www.aa.com.tr/tr/dunya/fransada-trafik-cezasi-odeme-sistemi-siber-saldiri-suphesiyle-devre-disi-birakildi/4170808": 1798194159.8624318,
-  "news:https://www.bloomberght.com/kanada-da-halka-siber-saldiri-ve-dogal-afet-uyarisi-3798820": 1798194159.8624318
+  "news:https://www.bloomberght.com/kanada-da-halka-siber-saldiri-ve-dogal-afet-uyarisi-3798820": 1798194159.8624318,
+  "whale:BTC:nötr": 1798220984.5668595,
+  "whale:HYPE:long": 1798220984.5668595,
+  "news:https://tr.beincrypto.com/hindistan-bankalari-siber-saldirilar-rbi-dolandiricilik-kurallari/": 1798220984.5668595,
+  "news:https://news.google.com/rss/articles/CBMijAFBVV95cUxNX2xMM3hSdWhuUDhFU1dtSUdreDVRTTh3WDBFdWk1aFdCT1FobDRTS0NyX1hLMDBkUmF4emlrNXpVb0VZdGt2d1hQZnNsdzdfX25YUDNmOF83T1BlUlpqUEdjUDJFdHgxMnRmSnpvSENDdHpJbWF": 1798220984.5668595,
+  "news:https://www.aa.com.tr/tr/dunya/guney-korenin-gumruk-sistemine-siber-saldirida-yaklasik-860-bin-kisinin-verisi-sizdirilmis-olabilir/4170863": 1798220984.5668595,
+  "news:https://www.bloomberght.com/guney-kore-deki-siber-saldirida-860-bin-kisinin-verisi-sizdirilmis-olabilir-3798886": 1798220984.5668595,
+  "news:https://tr.beincrypto.com/coinbase-noel-hacki-q3-kar/": 1798220984.5668595
  },
  "x": {
   "intocryptoverse": {
@@ -134,13 +136,13 @@
    "ok": 1798102424.2927294,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1798165988.975523
+   "errAt": 1798220984.5668595
   },
   "BobLoukas": {
    "ok": 1798102424.2927294,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1798194159.8624318
+   "errAt": 1798220984.5668595
   },
   "efebulduk": {
    "ok": 1797776989.4089096,
@@ -158,23 +160,25 @@
    "ok": 1798102424.2927294,
    "n": 100,
    "err": "HTTPError",
-   "errAt": 1798165988.975523
+   "errAt": 1798220984.5668595
   },
   "metricxyz": {
    "ok": 1798102424.2927294,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1798194159.8624318
+   "errAt": 1798220984.5668595
   }
  },
- "lastRun": "2026-12-25T10:24:39+00:00",
+ "lastRun": "2026-12-25T17:51:49+00:00",
  "lastSent": [
-  "Büyük opsiyon: BTC-26MAR27-52000-P",
-  "Büyük opsiyon: BTC-25JUN27-68000-C",
-  "Büyük opsiyon: BTC-25JUN27-42000-P",
+  "Kazanan balinalar BTC'de NÖTR",
+  "Kazanan balinalar HYPE'de LONG",
+  "Haber · Hack, Jeopolitik, Döviz",
+  "Haber · Hack, Jeopolitik, Döviz",
+  "Haber · Hack, Jeopolitik, Ekonomi",
+  "Haber · Hack, Jeopolitik, Ekonomi",
   "Haber · Hack, Jeopolitik",
-  "Haber · Hack, Jeopolitik",
-  "Haber raporu: 249 haber, ton olumlu"
+  "Haber raporu: 206 haber, ton karışık"
  ],
- "xrr": 0
+ "xrr": 3
 }

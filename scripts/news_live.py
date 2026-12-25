@@ -27,12 +27,28 @@ EXTRA = [
     ("Google Haberler: Kripto son dakika", G + "bitcoin+OR+ethereum+OR+crypto+breaking+when:1d", "en", "kripto"),
     # merkeziyetsiz türev borsaları ve stabil para şirketleri: genel kripto akışında az görünür, iki gün geriye bakılır
     ("Google Haberler: Perp DEX", G + "Hyperliquid+OR+%22perp+DEX%22+OR+%22onchain+derivatives%22+OR+%22Variational%22+crypto+when:2d", "en", "kripto"),
+    # tokeni beklenen projeler: ortak sorguda Hyperliquid haberleri bunları listeden itiyordu (2026-12-25 Variational takvimi kaçtı)
+    ("Google Haberler: Variational", G + "Variational+(token+OR+TGE+OR+airdrop+OR+VAR+OR+Omni)+crypto+when:2d", "en", "kripto"),
+    ("Google Haberler: TGE", G + "(%22Metric.xyz%22+OR+RISEx+OR+%22Lighter+LIT%22+OR+Pacifica+OR+%22perp+DEX%22)+(TGE+OR+airdrop+OR+token+launch)+when:2d", "en", "kripto"),
     ("Google Haberler: Stabil para", G + "Circle+USDC+OR+Tether+USDT+OR+stablecoin+when:2d", "en", "kripto"),
     ("Google Haberler: Anlaşmalar", G + "crypto+(invests+OR+acquires+OR+raises+OR+backs+OR+%22joint+venture%22)+million+when:2d", "en", "kripto"),
 ]
 # büyük para anlaşması: yatırım, satın alma, ortak girişim + tutar
 DEAL = re.compile(r"\b(invest(s|ed|ing|ment)?|acquir\w+|acquisition|backs?|commits?|raises?|raised|stake|buys?|joint venture|merge[rs]?|takeover|funding round)\b|yatırım yap|satın al", re.I)
 MONEY = re.compile(r"\$\s?(\d+(?:[.,]\d+)?)\s?(m|mn|million|b|bn|billion|milyon|milyar)\b", re.I)
+
+
+# izlenen projenin token takvimi: tarih, erteleme, dağıtım, kayıt süresi
+PROJE = re.compile(r"\b(variational|metric\.xyz|risex|rise chain|lighter|pacifica|nado|hyperliquid|metamask|polymarket)\b", re.I)
+TAKVIM = re.compile(r"\b(tge|tokenomics|airdrop|token (?:launch|sale|generation|economic\w*|allocation)|snapshot|claim(?:s|ing)?|\$var)\b", re.I)
+ERTELE = re.compile(r"\b(delay\w*|postpone\w*|push(?:es|ed) back|resched\w*|ertelendi|erteliyor|erteledi)\b", re.I)
+
+
+def takvim(title):
+    """0 yok, 1 token takvimi, 2 erteleme."""
+    if not (PROJE.search(title) and TAKVIM.search(title) or PROJE.search(title) and ERTELE.search(title) and re.search(r"\btoken\b", title, re.I)):
+        return 0
+    return 2 if ERTELE.search(title) else 1
 
 
 def deal_usd(title):
@@ -213,6 +229,9 @@ def main():
         st = [w for w in STRONG if w in low]
         if st:
             imp += 2 + min(len(st) - 1, 2) * 0.5; why.append("güçlü olay: " + ", ".join(st[:3]))
+        tk = takvim(it["title"])
+        if tk:
+            imp += 6 if tk == 2 else 5; why.append("token takvimi ertelendi" if tk == 2 else "token takvimi")
         mv = [float(x) for x in re.findall(r"(\d{1,3}(?:\.\d+)?)\s?%", it["title"])]
         if mv and re.search(r"jump|soar|surge|plunge|tumble|fall|drop|sink|rise|rall|crash|slump|spike|yüksel|düş|çök", low):
             big = max(mv); imp += 3 if big >= 10 else 2 if big >= 5 else 0.5; why.append(f"%{big:g} fiyat hareketi")
@@ -230,7 +249,7 @@ def main():
         if len(c["srcs"]) == 1 and c["n"] >= 3:
             imp += min(c["n"] - 1, 4) * 0.6; why.append(f"{c['n']} kaynak")
         # çok kaynağın yazdığı büyük olay iki gün kalır; gerisi 12 saatte düşer
-        big = d >= 1e8 or (imp >= 6 and c["n"] >= 3)
+        big = d >= 1e8 or tk or (imp >= 6 and c["n"] >= 3)
         age_h = (now - c["t"]) / 3600
         if age_h > 12 and not big:
             continue

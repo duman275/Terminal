@@ -25,7 +25,7 @@ FEEDS = [  # (kaynak, adres, dil, kategori)
     ("CryptoSlate", "https://cryptoslate.com/feed/", "en", "kripto"),
     ("Bitcoin Magazine", "https://bitcoinmagazine.com/feed", "en", "kripto"),
     ("Google Haberler: Hyperliquid", G.format(hl="en-US", gl="US") + "Hyperliquid", "en", "kripto"),
-    ("Google Haberler: Variational", G.format(hl="en-US", gl="US") + "Variational+Omni+crypto", "en", "kripto"),
+    ("Google Haberler: Variational", G.format(hl="en-US", gl="US") + "Variational+(Omni+OR+VAR+OR+TGE+OR+airdrop)+crypto+when:7d", "en", "kripto"),
     ("Google Haberler: SPX6900", G.format(hl="en-US", gl="US") + "SPX6900", "en", "kripto"),
     ("Google Haberler: Metric", G.format(hl="en", gl="US") + "%22metric.xyz%22+OR+%22metricxyz%22+OR+%22Metric+DEX%22", "en", "kripto"),
     ("Google Haberler: Metric puan", G.format(hl="en", gl="US") + "%22Metric%22+DEX+points+OR+airdrop+OR+%22oracle-guided%22+when:7d", "en", "kripto"),

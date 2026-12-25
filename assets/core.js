@@ -66,8 +66,8 @@ PA.TYPE_LBL = { makro: "Makro", dongu: "Döngü", mikro: "Mikro / Teknik" };
 PA.STANCES = [[-2, "Çok ayı"], [-1, "Ayı"], [0, "Nötr"], [1, "Boğa"], [2, "Çok boğa"]];
 
 PA.DEFAULT_AIRDROPS = [
-  { id: "variational", name: "Variational", kind: "perp", status: "TGE bekleniyor (Q4 2026, resmi tarih yok)", points: 0, totalPoints: 10000000, weekly: 150000,
-    allocPct: 32, tgeDate: "2026-12-15", peer: "Variational", fdvs: [1000, 1500, 2000, 2500, 3000],
+  { id: "variational", name: "Variational", kind: "perp", status: "TGE 20 Ocak 2027 (Arc ağı); Q4 2026'dan ertelendi. Airdrop için Omni'de kayıt ve şart imzası gerekiyor", points: 0, totalPoints: 10000000, weekly: 150000,
+    allocPct: 32, tgeDate: "2027-01-20", peer: "Variational", fdvs: [1000, 1500, 2000, 2500, 3000],
     note: "Toplam puan TAHMİNDİR, resmi veriyle düzelt. %32 genesis airdrop ve haftalık ~150 bin puan ikincil kaynaklardan alınmıştır.", url: "https://omni.variational.io" },
   { id: "metric", name: "Metric (metric.xyz)", kind: "dex", status: "Puan programı (token onaylı değil)", points: 0, totalPoints: 0, weekly: 1000000, start: "2026-10-15",
     allocPct: 10, tgeDate: "", peer: "", fdvs: [50, 100, 200, 400, 800],
@@ -134,6 +134,8 @@ function load() {
   PA.DEFAULT_AIRDROPS.forEach(d => { if (!s.airdrops.some(a => a.id === d.id) && !s.settings.addedAirdrops.includes(d.id) && d.id === "risex") { s.airdrops.push({ ...d }); } if (!s.settings.addedAirdrops.includes(d.id)) s.settings.addedAirdrops.push(d.id); });
   /* Extended TGE yaptı (XTEN, 2026-12): airdrop listesinden bir kez çıkarılır */
   if (!s.settings.rmExtended) { s.airdrops = (s.airdrops || []).filter(a => !/extended/i.test((a.id || "") + " " + (a.name || ""))); s.settings.rmExtended = 1; }
+  /* Variational TGE 20 Ocak 2027'ye ertelendi (24 Aralık 2026): eski varsayılan tarih/durum bir kez güncellenir; elle yazılan tarih korunur */
+  if (!s.settings.varTge27) { (s.airdrops || []).forEach(a => { if (a.id !== "variational") return; const d = PA.DEFAULT_AIRDROPS.find(x => x.id === "variational"); if (!a.tgeDate || a.tgeDate < "2027-01-01") a.tgeDate = d.tgeDate; if (/Q4 2026/.test(a.status || "")) a.status = d.status; }); s.settings.varTge27 = 1; }
   /* uygulama adı Cybernetic: simge bir kez Cybernetic'e çevrilir (sonra Ayarlar'dan değiştirilebilir) */
   if (s.settings.logoVer !== 2) { s.settings.logo = "cyb"; s.settings.logoVer = 2; }
   if (s.settings.zeminVer !== 1) { s.settings.accent = "murdum"; s.settings.background = ""; s.settings.zeminVer = 1; }   /* şirket renkleri bir kez uygulanır; Ayarlar → Görünüm → Tema'dan değişir */

@@ -207,7 +207,7 @@ V.revenue = () => {
         <td class="r">${r.ps == null ? "—" : PA.num(r.ps, 1) + "x"}</td><td class="r">${r.fdvRev == null ? "—" : PA.num(r.fdvRev, 1) + "x"}</td><td class="r ${PA.cls(r.chg30d)}">${PA.pct(r.chg30d)}</td></tr>`; }).join("")}</table></div>
     <p class="sub">${esc(R.note)} Yıllık geri alım getirisi = son 30 günlük geri alım/yakım × 12 ÷ piyasa değeri. P/S = piyasa değeri ÷ yıllık gelir. Kaynak: DefiLlama, CoinGecko · ${PA.ago(R.asOf)}.</p>`;
 };
-/* Variational: onaylı geri alım/yakım, token öncesi (TGE Q4 2026) */
+/* Variational: onaylı geri alım/yakım, token öncesi (TGE 20 Ocak 2027) */
 V.varBuyback = () => {
   const el = $("#varBB"); const v = M.intel?.variational; if (!el) return;
   if (!v) { el.innerHTML = ""; return; }
@@ -218,7 +218,7 @@ V.varBuyback = () => {
       <div class="stat"><div class="k">Brüt spread geliri</div><div class="v sm">${PA.big(v.grossSpread)}</div><div class="d">${esc(v.period)} · yıllık ≈ ${PA.big(annGross)}</div></div>
       <div class="stat"><div class="k">Hazineye giden</div><div class="v sm pos">${PA.big(v.treasuryIn)}</div><div class="d">spread'in %20'si · yıllık ≈ ${PA.big(annIn)}</div></div>
       <div class="stat"><div class="k">Hazine bakiyesi</div><div class="v sm">${PA.big(v.treasuryBal)}</div><div class="d">${v.treasuryBalPrev ? `${PA.fmtDate(v.treasuryBalPrev.date)}: ${PA.big(v.treasuryBalPrev.value)}` : ""}</div></div>
-      <div class="stat"><div class="k">Durum</div><div class="v sm">Onaylı, başlamadı</div><div class="d">TGE Q4 2026 · zirve spread ${v.peakSpread ? PA.big(v.peakSpread.value) + " (" + PA.fmtDate(v.peakSpread.date) + ")" : ""}</div></div></div>
+      <div class="stat"><div class="k">Durum</div><div class="v sm">Onaylı, başlamadı</div><div class="d">TGE 20 Oca 2027 · zirve spread ${v.peakSpread ? PA.big(v.peakSpread.value) + " (" + PA.fmtDate(v.peakSpread.date) + ")" : ""}</div></div></div>
     <p class="sub">${esc(v.policy)} ${esc(v.status)} ${esc(v.mechanics)}</p>
     <div class="scroll"><table><tr><th>TGE FDV</th><th class="r">Yıllık geri alım (%100)</th><th class="r">Geri alım getirisi</th><th class="r">P/FCFt (%100)</th><th class="r">P/FCFt (%30 taban)</th></tr>${fdvs.map(f => `<tr><td>${PA.big(f)}</td><td class="r">${PA.big(annIn)}</td>
       <td class="r">%${PA.num(annIn / f * 100, 2)}</td><td class="r"><b>${PA.num(f / annIn, 0)}x</b></td><td class="r">${PA.num(f / (annIn * 0.3), 0)}x</td></tr>`).join("")}</table></div>

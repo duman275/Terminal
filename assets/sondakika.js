@@ -32,6 +32,8 @@ const FEEDS = [["CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html",
   ["Cointelegraph", "https://cointelegraph.com/rss", "crypto"],
   /* perp DEX, stabil para, büyük anlaşmalar: genel kripto akışında az görünür */
   ["Google Haberler: Perp DEX", "https://news.google.com/rss/search?q=Hyperliquid+OR+%22perp+DEX%22+OR+%22onchain+derivatives%22+OR+%22Variational%22+crypto+when:2d&hl=en-US&gl=US&ceid=US:en", "crypto"],
+  /* tokeni beklenen projeler: ortak sorguda Hyperliquid haberleri bunları listeden itiyordu */
+  ["Google Haberler: Variational", "https://news.google.com/rss/search?q=Variational+(token+OR+TGE+OR+airdrop+OR+VAR+OR+Omni)+crypto+when:2d&hl=en-US&gl=US&ceid=US:en", "crypto"],
   ["Google Haberler: Anlaşmalar", "https://news.google.com/rss/search?q=crypto+(invests+OR+acquires+OR+raises+OR+backs+OR+%22joint+venture%22)+million+when:2d&hl=en-US&gl=US&ceid=US:en", "crypto"],
   /* kuantum: kuantum bilgisayarların kripto güvenliğine etkisi + kuantum şirketleri (IonQ, Rigetti, D-Wave, Quantinuum…) */
   ["Google Haberler: Kuantum ve kripto", "https://news.google.com/rss/search?q=quantum+(bitcoin+OR+crypto+OR+blockchain+OR+cryptography)+when:1d&hl=en-US&gl=US&ceid=US:en", "crypto"],
@@ -39,6 +41,9 @@ const FEEDS = [["CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html",
   ["Google Haberler: Kuantum (TR)", "https://news.google.com/rss/search?q=kuantum+when:1d&hl=tr&gl=TR&ceid=TR:tr", "crypto"]];
 /* büyük para anlaşması: söz + tutar → dolar */
 const anlasma = s => { const m = /\$\s?(\d+(?:[.,]\d+)?)\s?(m|mn|million|b|bn|billion|milyon|milyar)\b/i.exec(s); return m && /\b(invest(s|ed|ing|ment)?|acquir\w+|acquisition|backs?|commits?|raises?|raised|stake|buys?|joint venture|merge[rs]?|takeover|funding round)\b|yatırım yap|satın al/i.test(s) ? parseFloat(m[1].replace(",", ".")) * (/^(b|milyar)/i.test(m[2]) ? 1e9 : 1e6) : 0; };
+/* izlenen projenin token takvimi: 0 yok, 1 tarih/dağıtım, 2 erteleme (news_live.py ile aynı kural) */
+const PROJE = /\b(variational|metric\.xyz|risex|rise chain|lighter|pacifica|nado|hyperliquid|metamask|polymarket)\b/i, TAKVIM = /\b(tge|tokenomics|airdrop|token (?:launch|sale|generation|economic\w*|allocation)|snapshot|claim(?:s|ing)?)\b|\$var\b/i, ERTELE = /\b(delay\w*|postpone\w*|push(?:es|ed) back|resched\w*|ertelendi|erteliyor|erteledi)\b/i;
+const takvim = s => !PROJE.test(s) || !(TAKVIM.test(s) || ERTELE.test(s) && /\btoken\b/i.test(s)) ? 0 : ERTELE.test(s) ? 2 : 1;
 /* büyük olay iki gün, gerisi 12 saat kalır */
 const omur = i => i.uzun ? 48 * 3600 : 12 * 3600;
 const h32 = s => { let h = 5381; for (const c of String(s)) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
@@ -49,10 +54,12 @@ function score(title, desc, src) { const low = (title + " " + (desc || "")).toLo
   if (a.some(x => BIGS.has(x.s))) { imp += 2; why.push("büyük şirket/coin"); } else if (a.length) imp += 1;
   if (/quantum|kuantum/i.test(title)) { imp += 1; why.push("kuantum"); }
   const st = STRONG.filter(w => low.includes(w)); if (st.length) { imp += 2 + Math.min(st.length - 1, 2) * 0.5; why.push("güçlü olay: " + st.slice(0, 3).join(", ").trim()); }
-  const mv = [...title.matchAll(/(\d{1,3}(?:\.\d+)?)\s?%/g)].map(m => +m[1]); if (mv.length && /jump|soar|surge|plunge|tumble|fall|drop|sink|rise|rall|crash|slump|spike|yüksel|düş/i.test(low)) { const b = Math.max(...mv); imp += b >= 10 ? 3 : b >= 5 ? 2 : .5; why.push(`%${b} hareket`); }
+  const mv = [...title.matchAll(/(\d{1,3}(?:\.\d+)?)\s?%/g)].map(m => +m[1]); if (mv.length && /jump|soar|surge|plunge|tumble|fall|(?<!air)drop|sink|rise|rall|crash|slump|spike|yüksel|düş/i.test(low)) { const b = Math.max(...mv); imp += b >= 10 ? 3 : b >= 5 ? 2 : .5; why.push(`%${b} hareket`); }
   if (/\b(says|predicts|could|may|might|opinion|why|here's|what to know|explained)\b|\?/i.test(title) && !/\d+\s?%/.test(title)) { imp -= 2; why.push("yorum"); }
   const d = anlasma(title); if (d >= 5e7) { imp += d >= 2.5e8 ? 3.5 : 2.5; why.push("büyük anlaşma"); }
-  return { imp, why, assets: a, uzun: d >= 1e8 ? 1 : 0 }; }
+  const tk = takvim(title); if (tk) { imp += tk === 2 ? 6 : 5.5; why.push(tk === 2 ? "token takvimi ertelendi" : "token takvimi"); }
+  return { imp, why, assets: a, uzun: d >= 1e8 || tk ? 1 : 0 }; }
+PA.sdSkor = (t, d) => score(t, d || "", "");
 function addItem(o) { const t = o.t; if (!o.title || !/^https?:\/\//.test(o.url || "") || Date.now() / 1000 - t > 48 * 3600 || t > Date.now() / 1000 + 600) return;
   const id = "l" + h32(o.url); if (LV.items.some(x => x.id === id)) return; const w = new Set(nt(o.title));
   const dup = LV.items.find(x => { const xw = nt(x.title); const n = xw.filter(z => w.has(z)).length; return n >= Math.max(3, Math.floor(0.5 * Math.min(w.size, xw.length))); });

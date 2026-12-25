@@ -30,8 +30,8 @@ function render() {
     <div class="seg seg-sm mt"><button data-varsrc="hl" class="${SRC() === "hl" ? "on" : ""}">Yalnızca Hyperliquid</button><button data-varsrc="both" class="${SRC() === "both" ? "on" : ""}">Hyperliquid + Lighter</button></div><div id="vrLt" class="mt"><div class="sub">Yükleniyor…</div></div></div>`;
   h += `<div class="card mt" id="econ-var"></div>`;   /* gelir, hazine, F/K (perpecon.js); yeniden çizimde içerik korunur */
   /* ---- durum ve TGE ---- */
-  h += `<div class="card mt"><div class="flex"><h2 style="margin:0">${listed ? "VAR tokeni işlemde" : "TGE bekleniyor"}</h2><span class="pill ${listed ? "good" : "warn"}">${listed ? "TGE yapıldı" : days != null ? `≈ ${days} gün (tahmini ${PA.fmtDate(a.tgeDate)})` : "Q4 2026"}</span></div>
-    ${listed ? `<div id="vrPx" class="mt"></div>` : `<p class="sub mt">${esc(a.status || "TGE Q4 2026 hedefinde, kesin tarih açıklanmadı.")} VAR CoinGecko'da ön listelemede (${n(T.watch, 0)} kişi izliyor). Fiyat oluştuğu gün bu sekme kendiliğinden canlı piyasa moduna geçer.</p>`}</div>`;
+  h += `<div class="card mt"><div class="flex"><h2 style="margin:0">${listed ? "VAR tokeni işlemde" : "TGE bekleniyor"}</h2><span class="pill ${listed ? "good" : "warn"}">${listed ? "TGE yapıldı" : days != null ? `≈ ${days} gün (tahmini ${PA.fmtDate(a.tgeDate)})` : "20 Oca 2027"}</span></div>
+    ${listed ? `<div id="vrPx" class="mt"></div>` : `<p class="sub mt">${esc(a.status || "TGE 20 Ocak 2027, Arc ağında.")} VAR CoinGecko'da ön listelemede (${n(T.watch, 0)} kişi izliyor). Fiyat oluştuğu gün bu sekme kendiliğinden canlı piyasa moduna geçer.</p>`}</div>`;
   h += `<div class="card mt" id="vrOmniCard"><div class="sub">Variational Omni verisi yükleniyor…</div></div>`;
   h += `<div class="card mt" id="vrApiCard"><div class="sub">Variational API durumu kontrol ediliyor…</div></div>`;
   /* ---- canlı piyasa (TGE sonrası) ---- */

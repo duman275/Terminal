@@ -57,7 +57,7 @@ async function loadCat(sub, force) {
   L.cat[sub] = { at: Date.now(), rows }; persist();
 }
 /* TGE yapmamış perp DEX'ler: token yok, CoinGecko türev borsa verisi (hacim, açık pozisyon) */
-const PRE = [["variational-omni", "Variational", "Puan programı; TGE Q4 2026 hedefi, arzın %32'si airdrop"], ["pacifica", "Pacifica", "Puan programı (Solana)"], ["nado", "Nado", "Puan programı"],
+const PRE = [["variational-omni", "Variational", "TGE 20 Ocak 2027 (Arc), arzın %32'si airdrop"], ["pacifica", "Pacifica", "Puan programı (Solana)"], ["nado", "Nado", "Puan programı"],
   ["antarctic", "Antarctic", "Puan programı"], ["sodex-futures", "SoDEX", "Puan programı"], ["bulk", "BULK", "Puan programı"]];
 async function loadPreTge() {
   const [ex, btc] = await Promise.all([PA.getJSON(`${PA.CG}/derivatives/exchanges?per_page=250`), Promise.resolve(M.prices.bitcoin?.usd || L.px.BTC?.p)]);

@@ -25,7 +25,7 @@ SPEC = {
     "rhmeme": [("cat", "robinhood-chain-meme", 60)], "rhstocks": [("cat", "robinhood-chain-stocks-ecosystem", 60)], "rheco": [("cat", "robinhood-ecosystem", 60)],
     "stonk": [("ids", "stonk-3,anonymous-cat,nullmask", 0), ("cat", "stonk-ecosystem", 60)],
 }
-PRE = [("variational-omni", "Variational", "Puan programı; TGE Q4 2026 hedefi, arzın %32'si airdrop"), ("pacifica", "Pacifica", "Puan programı (Solana)"), ("nado", "Nado", "Puan programı"),
+PRE = [("variational-omni", "Variational", "TGE 20 Ocak 2027 (Arc), arzın %32'si airdrop"), ("pacifica", "Pacifica", "Puan programı (Solana)"), ("nado", "Nado", "Puan programı"),
        ("antarctic", "Antarctic", "Puan programı"), ("sodex-futures", "SoDEX", "Puan programı"), ("bulk", "BULK", "Puan programı")]
 
 

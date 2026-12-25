@@ -30,6 +30,10 @@ EXTRA = [
     # tokeni beklenen projeler: ortak sorguda Hyperliquid haberleri bunları listeden itiyordu (2026-12-25 Variational takvimi kaçtı)
     ("Google Haberler: Variational", G + "Variational+(token+OR+TGE+OR+airdrop+OR+VAR+OR+Omni)+crypto+when:2d", "en", "kripto"),
     ("Google Haberler: TGE", G + "(%22Metric.xyz%22+OR+RISEx+OR+%22Lighter+LIT%22+OR+Pacifica+OR+%22perp+DEX%22)+(TGE+OR+airdrop+OR+token+launch)+when:2d", "en", "kripto"),
+    ("Google Haberler: Projeler", G + "(%22Lighter%22+OR+edgeX+OR+Pacifica+OR+%22RISE+Chain%22+OR+%22Robinhood+Chain%22+OR+%22Circle+Arc%22+OR+%22trade.xyz%22)+crypto+when:2d", "en", "kripto"),
+    ("Google Haberler: Güvenlik", G + "(crypto+OR+DeFi+OR+bridge)+(hacked+OR+exploit+OR+drained+OR+stolen)+when:2d", "en", "kripto"),
+    ("Google Haberler: Düzenleme", G + "crypto+(SEC+OR+CFTC+OR+Senate+OR+regulation+OR+court)+when:1d", "en", "kripto"),
+    ("Google Haberler: Listeleme ve kilit", G + "(Binance+OR+Coinbase+OR+Upbit)+(listing+OR+delist)+OR+%22token+unlock%22+crypto+when:1d", "en", "kripto"),
     ("Google Haberler: Stabil para", G + "Circle+USDC+OR+Tether+USDT+OR+stablecoin+when:2d", "en", "kripto"),
     ("Google Haberler: Anlaşmalar", G + "crypto+(invests+OR+acquires+OR+raises+OR+backs+OR+%22joint+venture%22)+million+when:2d", "en", "kripto"),
 ]
@@ -44,9 +48,23 @@ TAKVIM = re.compile(r"\b(tge|tokenomics|airdrop|token (?:launch|sale|generation|
 ERTELE = re.compile(r"\b(delay\w*|postpone\w*|push(?:es|ed) back|resched\w*|ertelendi|erteliyor|erteledi)\b", re.I)
 
 
+# şirket adı geçen yerel olay (kaza, hırsızlık, polis): piyasa haberi değil
+YEREL = re.compile(r"\b(police|sheriff|stabb\w+|shooting|obituary|killed in|crash victim|family of|cargo|porch|theft suspect|car crash|fatal crash)\b", re.I)
+
+
+# Variational 24 Eylül: "geri alım ve token kullanımı TGE'den önce açıklanacak"
+BEKLENEN = re.compile(r"\bvariational\b.*\b(buybacks?|utility|staking|revenue shar\w*|burns?|listing)\b", re.I)
+
+
+def izlenen(title):
+    """İzlenen proje geçiyor mu; "lighter" sıfat olarak geçiyorsa (lighter regulation) sayılmaz."""
+    m = {x.lower() for x in PROJE.findall(title)}
+    return bool(m - {"lighter"}) or "lighter" in m and bool(re.search(r"\b(dex|lit|perps?|token|crypto|airdrop)\b", title, re.I))
+
+
 def takvim(title):
     """0 yok, 1 token takvimi, 2 erteleme."""
-    if not (PROJE.search(title) and TAKVIM.search(title) or PROJE.search(title) and ERTELE.search(title) and re.search(r"\btoken\b", title, re.I)):
+    if not (BEKLENEN.search(title) or PROJE.search(title) and TAKVIM.search(title) or PROJE.search(title) and ERTELE.search(title) and re.search(r"\btoken\b", title, re.I)):
         return 0
     return 2 if ERTELE.search(title) else 1
 
@@ -232,6 +250,10 @@ def main():
         tk = takvim(it["title"])
         if tk:
             imp += 6 if tk == 2 else 5; why.append("token takvimi ertelendi" if tk == 2 else "token takvimi")
+        if izlenen(it["title"]):
+            imp += 2; why.append("izlenen proje")
+        if YEREL.search(it["title"]):
+            imp -= 5; why.append("yerel olay")
         mv = [float(x) for x in re.findall(r"(\d{1,3}(?:\.\d+)?)\s?%", it["title"])]
         if mv and re.search(r"jump|soar|surge|plunge|tumble|fall|drop|sink|rise|rall|crash|slump|spike|yüksel|düş|çök", low):
             big = max(mv); imp += 3 if big >= 10 else 2 if big >= 5 else 0.5; why.append(f"%{big:g} fiyat hareketi")
@@ -249,11 +271,11 @@ def main():
         if len(c["srcs"]) == 1 and c["n"] >= 3:
             imp += min(c["n"] - 1, 4) * 0.6; why.append(f"{c['n']} kaynak")
         # çok kaynağın yazdığı büyük olay iki gün kalır; gerisi 12 saatte düşer
-        big = d >= 1e8 or tk or (imp >= 6 and c["n"] >= 3)
+        big = d >= 1e8 or tk or imp >= 6
         age_h = (now - c["t"]) / 3600
         if age_h > 12 and not big:
             continue
-        imp -= max(0, age_h - 2) * (0.06 if big else 0.25)
+        imp -= max(0, age_h - 2) * (0.06 if d >= 1e8 or tk else 0.12 if big else 0.25)
         imp = round(max(0, min(10, imp)), 1)
         if imp < 3:
             continue
@@ -280,7 +302,7 @@ def main():
         if len(x["srcs"]) > 1 and not any(w.endswith("kaynak") for w in x["why"]):
             x["why"].append(f"{len(x['srcs'])} kaynak")
     out = merged
-    res = {"asOf": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "items": out[:60], "n": len(items)}
+    res = {"asOf": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "items": out[:90], "n": len(items)}
     with open(OUT, "w") as fh:
         json.dump(res, fh, ensure_ascii=False, separators=(",", ":"))
     print("news_live", len(items), "haber,", len(out), "önemli; en üst:", out[0]["title"][:80] if out else "-", file=sys.stderr)

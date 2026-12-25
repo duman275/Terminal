@@ -183,7 +183,7 @@ try:
     if n_rep:
         lines = [f"• {x['title']} ({x['src']})" for x in n_rep["top"][:5]]
         topics = ", ".join(f"{k} {v}" for k, v in n_rep["topics"][:5])
-        push(f"2 saatlik haber raporu: {n_rep['n']} haber, ton {n_rep['label']}", (f"Konular: {topics}\n" if topics else "") + "\n".join(lines),
+        push(f"Haber raporu: {n_rep['n']} haber, ton {n_rep['label']}", (f"Konular: {topics}\n" if topics else "") + "\n".join(lines),
              "clipboard", click="https://duman275.github.io/Terminal/#haber")
 except Exception as e:  # noqa
     print("haber hata", e, file=sys.stderr)

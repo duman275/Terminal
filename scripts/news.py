@@ -94,7 +94,7 @@ def parse(raw, src):
         return out
     ns = {"a": "http://www.w3.org/2005/Atom"}
     items = root.findall(".//item") or root.findall(".//a:entry", ns)
-    for it in items[:30]:
+    for it in items[:100]:
         g = lambda t: (it.findtext(t) or it.findtext("a:" + t, namespaces=ns) or "")  # noqa
         title = text(g("title")); link = g("link") or ((it.find("a:link", ns).get("href")) if it.find("a:link", ns) is not None else "")
         pub = g("pubDate") or g("published") or g("updated")
@@ -105,7 +105,8 @@ def parse(raw, src):
         desc = text(g("description") or g("summary"))[:280]
         if title:
             out.append({"t": int(ts), "src": src, "title": title, "url": link.strip(), "desc": desc})
-    return out
+    # Google Haberler sonuçları tarihe göre sıralı değil: önce hepsi okunur, en yeni 50 alınır (eskiden ilk 30 alınıyor, yeni haber dışarıda kalabiliyordu)
+    return sorted(out, key=lambda x: -x["t"])[:50]
 
 
 _RX = {}
@@ -120,7 +121,7 @@ def hit(w, low):
 def tag(it):
     low = " " + (it["title"] + " " + it["desc"]).replace("İ", "i").lower() + " "
     tags = [k for k, ws in TOPICS.items() if any(hit(w, low) for w in ws)]
-    tone = sum(w in low for w in POS) - sum(w in low for w in NEG)
+    tone = sum(hit(w, low) for w in POS) - sum(hit(w, low) for w in NEG)   # "ban" artık "bank" içinde sayılmaz
     score = len(set(tags) & WATCH) * 2 + len(tags) + (3 if "Hack" in tags else 0) + (2 if "Listeleme" in tags else 0) + (2 if {"Jeopolitik", "Merkez Bankası"} & set(tags) and len(tags) >= 2 else 0)
     return {**it, "tags": tags, "tone": max(-2, min(2, tone)), "score": score}
 
@@ -181,7 +182,7 @@ def main(make_digest=True):
     rep = None
     now = time.time()
     if make_digest and now - N.get("lastDigest", 0) >= 2 * 3600 - 300:
-        rep = digest(items, max(N.get("lastDigest", 0), now - 2 * 3600))
+        rep = digest(items, max(N.get("lastDigest", 0), now - 12 * 3600))   # iş geç çalışırsa aradaki saatler atlanmaz
         if rep:
             N["digests"] = ([rep] + N.get("digests", []))[:24]
         N["lastDigest"] = int(now)

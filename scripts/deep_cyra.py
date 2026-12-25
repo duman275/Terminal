@@ -81,7 +81,7 @@ def main():
         px = {}
     fngd = load("fng.json", {})
     fng = (fngd.get("alt") or {}).get("v")
-    news = [n for n in (load("news_live.json", {}).get("items") or []) if NOW - int(n.get("t") or 0) < 3 * 3600]
+    news = [n for n in (load("news_live.json", {}).get("items") or []) if NOW - int(n.get("t") or 0) < 12 * 3600]   # iş 4–8 saat gecikebiliyor
     tone = sum(n.get("tone") or 0 for n in news) / len(news) if news else 0
     H = st["h"]
     if px:

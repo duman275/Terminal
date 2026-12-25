@@ -1,12 +1,124 @@
 {
- "asOf": 1798147763,
+ "asOf": 1798163113,
  "items": [
   {
-   "t": 1798147550,
+   "t": 1798162200,
    "topic": "gundem",
-   "title": "Atamalar Resmi Gazete'de",
+   "title": "Son dakika deprem mi oldu? Az önce deprem nerede oldu? İstanbul, Ankara, İzmir ve il il AFAD son depremler 25 Aralık 2026",
    "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/atamalar-resmi-gazetede-1757126"
+   "url": "https://www.ntv.com.tr/turkiye/son-dakika-deprem-mi-oldu-az-once-deprem-nerede-oldu-istanbul-ankara-izmir-ve-il-il-afad-son-depremler-25-aralik-2026-1757123"
+  },
+  {
+   "t": 1798161708,
+   "topic": "gundem",
+   "title": "Asgari ücret kararına ilişkin tebliğ Resmi Gazete'de",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/gundem/asgari-ucret-kararina-iliskin-teblig-resmi-gazetede/4170524"
+  },
+  {
+   "t": 1798157876,
+   "topic": "dunya",
+   "title": "Trump'tan Küba açıklaması. \"Silaha ve orduya sahip olmalarını istemiyoruz\"",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/trumptan-kuba-aciklamasi-silaha-ve-orduya-sahip-olmalarini-istemiyoruz-1757129"
+  },
+  {
+   "t": 1798156800,
+   "topic": "gundem",
+   "title": "Asgari Ücret Tespit Komisyonu kararı Resmi Gazete'de",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/gundem/asgari-ucret-tespit-komisyonu-karari-resmi-gazetede-967818.html"
+  },
+  {
+   "t": 1798155735,
+   "topic": "gundem",
+   "title": "S-400'lerin Endonezya'ya transferi başladı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/turkiye/reuters-s-400lerin-endonezyaya-transferi-basladi-1757121"
+  },
+  {
+   "t": 1798155699,
+   "topic": "gundem",
+   "title": "ABD Başkanı Trump: İlerleyen zamanda Küba'ya ne olacağını göreceğiz",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/abd-baskani-trump-ilerleyen-zamanda-kubaya-ne-olacagini-gorecegiz/4170520"
+  },
+  {
+   "t": 1798153860,
+   "topic": "gundem",
+   "title": "Mülki idare amirleri ataması yapıldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/gundem/mulki-idare-amirleri-atamasi-yapildi-967816.html"
+  },
+  {
+   "t": 1798153161,
+   "topic": "gundem",
+   "title": "Batı Şeria'da Filistin topraklarını gasbeden İsrailliler, Filistinli bir ailenin aracını kundakladı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/bati-seriada-filistin-topraklarini-gasbeden-israilliler-filistinli-bir-ailenin-aracini-kundakladi/4170519"
+  },
+  {
+   "t": 1798153064,
+   "topic": "gundem",
+   "title": "Atama ve görevden alma kararları Resmi Gazete'de",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/gundem/atama-ve-gorevden-alma-kararlari-resmi-gazetede/4170518"
+  },
+  {
+   "t": 1798150276,
+   "topic": "gundem",
+   "title": "Beytüllahim'de Noel, İsrail saldırılarının gölgesinde barış mesajlarıyla kutlanıyor",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/beytullahimde-noel-israil-saldirilarinin-golgesinde-baris-mesajlariyla-kutlaniyor/4170512"
+  },
+  {
+   "t": 1798150241,
+   "topic": "gundem",
+   "title": "Modern pentatlonda \"bol madalyalı 2026\"",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/modern-pentatlonda-bol-madalyali-2026/4170511"
+  },
+  {
+   "t": 1798150233,
+   "topic": "gundem",
+   "title": "Erzurum'da bu sene sonbahar yağışları 18 yıllık ortalamanın yaklaşık 1,8 katına çıktı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/gundem/erzurumda-bu-sene-sonbahar-yagislari-18-yillik-ortalamanin-yaklasik-1-8-katina-cikti/4170510"
+  },
+  {
+   "t": 1798150223,
+   "topic": "gundem",
+   "title": "Trendyol 1. Lig'de ilk devrede 13 takım teknik direktör değiştirdi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/trendyol-1-ligde-ilk-devrede-13-takim-teknik-direktor-degistirdi/4170509"
+  },
+  {
+   "t": 1798150190,
+   "topic": "gundem",
+   "title": "Risk oluşturan madde bağımlılarına yönelik zorunlu tedavi düzenlemesinde sona gelindi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/gundem/risk-olusturan-madde-bagimlilarina-yonelik-zorunlu-tedavi-duzenlemesinde-sona-gelindi/4170508"
+  },
+  {
+   "t": 1798150032,
+   "topic": "gundem",
+   "title": "Yüzmede olimpiyat hedefi \"geniş\" katılım",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/yuzmede-olimpiyat-hedefi-genis-katilim/4170505"
+  },
+  {
+   "t": 1798150010,
+   "topic": "spor",
+   "title": "İşitme engelli milli sporcu İnci Göger, basketbolun ardından judoda da madalya kazandı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/isitme-engelli-milli-sporcu-inci-goger-basketbolun-ardindan-judoda-da-madalya-kazandi/4170503"
+  },
+  {
+   "t": 1798148040,
+   "topic": "dunya",
+   "title": "30 yıl boyunca her kış kış uykusuna yatan kadının beyni incelendi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/30-yil-boyunca-her-kis-kis-uykusuna-yatan-kadinin-beyni-incelendi-967814.html"
   },
   {
    "t": 1798147080,
@@ -23,53 +135,11 @@
    "url": "https://www.trthaber.com/haber/dunya/tarihi-arsivlere-yapay-zeka-ablukasi-ingilterede-muze-ve-kutuphane-siteleri-cokuyor-967812.html"
   },
   {
-   "t": 1798146374,
-   "topic": "gundem",
-   "title": "İsrail'de çeşitli kentlerde gösteriler düzenleyen hükümet karşıtları \"Araplara ölüm\" sloganları attı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/israilde-cesitli-kentlerde-gosteriler-duzenleyen-hukumet-karsitlari-araplara-olum-sloganlari-atti/4170478"
-  },
-  {
-   "t": 1798146000,
-   "topic": "gundem",
-   "title": "Son dakika deprem mi oldu? Az önce deprem nerede oldu? İstanbul, Ankara, İzmir ve il il AFAD son depremler 25 Aralık 2026",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/son-dakika-deprem-mi-oldu-az-once-deprem-nerede-oldu-istanbul-ankara-izmir-ve-il-il-afad-son-depremler-25-aralik-2026-1757123"
-  },
-  {
-   "t": 1798145692,
-   "topic": "gundem",
-   "title": "Belçika'nın en büyük telekomünikasyon şirketi siber saldırıya uğradı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/belcikanin-en-buyuk-telekomunikasyon-sirketi-siber-saldiriya-ugradi/4170470"
-  },
-  {
-   "t": 1798145299,
-   "topic": "gundem",
-   "title": "S-400'lerin Endonezya'ya transferi başladı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/reuters-s-400lerin-endonezyaya-transferi-basladi-1757121"
-  },
-  {
-   "t": 1798145277,
-   "topic": "gundem",
-   "title": "İletişim Başkanı Duran'dan Pakistan'daki terör saldırısında hayatını kaybedenler için taziye mesajı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/gundem/iletisim-baskani-durandan-pakistandaki-teror-saldirisinda-hayatini-kaybedenler-icin-taziye-mesaji/4170463"
-  },
-  {
    "t": 1798144800,
    "topic": "dunya",
    "title": "Avrupa ve Kanada'da 72 saatlik siber kriz alarmı",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/avrupa-ve-kanadada-72-saatlik-siber-kriz-alarmi-967811.html"
-  },
-  {
-   "t": 1798144398,
-   "topic": "gundem",
-   "title": "İran: İran-ABD Tahkim Divanı ABD'yi, 200 milyon dolardan fazla tazminat ödemeye mahkum etti",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/iran-iran-abd-tahkim-divani-abdyi-200-milyon-dolardan-fazla-tazminat-odemeye-mahkum-etti/4170452"
   },
   {
    "t": 1798144260,
@@ -79,60 +149,11 @@
    "url": "https://www.trthaber.com/haber/dunya/trump-kubaya-olasi-askeri-mudahale-birkac-hafta-icinde-netlesecek-967810.html"
   },
   {
-   "t": 1798144184,
-   "topic": "gundem",
-   "title": "Trump, ABD'nin Küba'ya olası askeri müdahalesine ilişkin kararın birkaç hafta içinde netleşeceğini söyledi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/trump-abdnin-kubaya-olasi-askeri-mudahalesine-iliskin-kararin-birkac-hafta-icinde-netlesecegini-soyledi/4170447"
-  },
-  {
    "t": 1798143840,
    "topic": "dunya",
    "title": "İran: İranABD Tahkim Divanı ABD'yi, 200 milyon dolardan fazla tazminat ödemeye mahkum etti",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/iran-iran-abd-tahkim-divani-abdyi-200-milyon-dolardan-fazla-tazminat-odemeye-mahkum-etti-967809.html"
-  },
-  {
-   "t": 1798143604,
-   "topic": "gundem",
-   "title": "İsim benzerliği nedeniyle Bulgaristan'da 3 ay tutuklu kalan gurbetçi Türkiye'ye getirildi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/gundem/isim-benzerligi-nedeniyle-bulgaristanda-3-ay-tutuklu-kalan-gurbetci-turkiyeye-getirildi/4170438"
-  },
-  {
-   "t": 1798143182,
-   "topic": "gundem",
-   "title": "Süper Loto çekiliş sonuçları belli oldu: 24 Aralık 2026 MPİ Süper Loto kazandıran numaraları sorgulama ekranı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/galeri-super-loto-cekilis-sonuclari-belli-oldu-mpi-super-loto-kazandiran-numaralari-sorgulama-ekrani-1757119"
-  },
-  {
-   "t": 1798143053,
-   "topic": "gundem",
-   "title": "Bakan Çiftçi: Van'daki depremlerin ardından bölgede müdahale ve iyileştirme çalışmaları aralıksız sürüyor",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/gundem/bakan-ciftci-vandaki-depremlerin-ardindan-bolgede-mudahale-ve-iyilestirme-calismalari-araliksiz-suruyor/4170433"
-  },
-  {
-   "t": 1798142370,
-   "topic": "gundem",
-   "title": "MSB: KAAN-1'in ilk uçuşu, milli havacılık ve savunma sanayimiz açısından tarihi bir dönüm noktasıdır",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/gundem/msb-kaan-1in-ilk-ucusu-milli-havacilik-ve-savunma-sanayimiz-acisindan-tarihi-bir-donum-noktasidir/4170428"
-  },
-  {
-   "t": 1798142099,
-   "topic": "gundem",
-   "title": "KAAN'ın P1 prototipi ilk uçuşunu gerçekleştirdi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/kaanin-p1-prototipi-ilk-ucusunu-gerceklestirdi-1757105"
-  },
-  {
-   "t": 1798142078,
-   "topic": "gundem",
-   "title": "İsrail güvenlik kabinesi, Başbakan Eisenkot liderliğinde toplandı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/israil-guvenlik-kabinesi-basbakan-eisenkot-liderliginde-toplandi/4170426"
   },
   {
    "t": 1798141140,
@@ -336,20 +357,6 @@
    "title": "Rusya, AB yaptırımlarına karşı 146 kişiye giriş yasağı getirdi",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/rusya-ab-yaptirimlarina-karsi-146-kisiye-giris-yasagi-getirdi-967788.html"
-  },
-  {
-   "t": 1798120256,
-   "topic": "dunya",
-   "title": "Yunanistan'da bir haftada Covid-19 ve gripten 33 kişi hayatını kaybetti",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/yunanistanda-bir-haftada-covid-19-ve-gripten-33-kisi-hayatini-kaybetti-1757102"
-  },
-  {
-   "t": 1798120200,
-   "topic": "dunya",
-   "title": "ABD'de seçmenlerin yüzde 40'ı yapay zekasız aday istiyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/abdde-secmenlerin-yuzde-40i-yapay-zekasiz-aday-istiyor-967782.html"
   },
   {
    "t": 1798118940,
@@ -597,13 +604,6 @@
    "url": "https://www.ntv.com.tr/yasam/masterchefte-adim-adim-finale-52-puanla-ucuncu-ceketin-sahibi-oldu-gozyaslarina-boguldu-1757023"
   },
   {
-   "t": 1798100389,
-   "topic": "spor",
-   "title": "Milli tekvandocular, 2026 yılında \"561 madalya\" kazandı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/milli-tekvandocular-2026-yilinda-561-madalya-kazandi/4169549"
-  },
-  {
    "t": 1798100200,
    "topic": "yasam",
    "title": "Kubilay Aka oyunculuk serüvenini anlattı. Havalimanındaki karşılaşma hayatını değiştirmiş",
@@ -798,13 +798,6 @@
    "title": "MEB'in Maarif Modeli'ne uygun hazırladığı çalışma kitapları EBA'da",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/egitim/mebin-maarif-modeline-uygun-hazirladigi-calisma-kitaplari-ebada-967473.html"
-  },
-  {
-   "t": 1797903540,
-   "topic": "egitim",
-   "title": "YÖK engelli adayların sınav ve kontenjan şartlarını değiştirdi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/egitim/yok-engelli-adaylarin-sinav-ve-kontenjan-sartlarini-degistirdi-967389.html"
   }
  ]
 }

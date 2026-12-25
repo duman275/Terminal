@@ -15,7 +15,7 @@
   const _si = window.setInterval.bind(window);
   window.setInterval = function (fn, ms, ...a) {
     ms = +ms || 0; if (typeof fn !== "function" || ms >= MIN) return _si(fn, ms, ...a);
-    const k = Math.ceil(MIN / Math.max(ms, 50)); let n = 0;
+    const k = Math.max(1, Math.floor(MIN / Math.max(ms, 50)));   /* aralık 15 sn'yi aşmaz: 7 sn → 14 sn, 10 sn → 10 sn (eskiden 21 ve 20) */ let n = 0;
     return _si(function () { if (SV.on && (++n % k)) return; return fn.apply(this, a); }, ms);
   };
 
@@ -26,7 +26,7 @@
       if (seen === 0) { const nv = performance.getEntriesByType("navigation")[0]; if (nv && !SV.nav) { SV.nav = 1; add += nv.transferSize || 0; } }
       if (add) { SV.ses += add; if (C.d !== day()) { C.d = day(); C.b = 0; } C.b = (C.b || 0) + add; save(); } } catch { } };
   try { performance.setResourceTimingBufferSize?.(3000); performance.addEventListener?.("resourcetimingbufferfull", () => { count(); performance.clearResourceTimings(); seen = 0; }); } catch { }
-  try { const nv = performance.getEntriesByType("navigation")[0]; if (nv) { SV.nav = 1; SV.ses += nv.transferSize || 0; } } catch { }
+  try { const nv = performance.getEntriesByType("navigation")[0]; if (nv) { SV.nav = 1; const b0 = nv.transferSize || 0; SV.ses += b0; if (b0) { if (C.d !== day()) { C.d = day(); C.b = 0; } C.b = (C.b || 0) + b0; save(); } } } catch { }
 
   const net = () => navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
   function decide() {
@@ -77,5 +77,6 @@
     draw();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+  addEventListener("pagehide", count); document.addEventListener("visibilitychange", () => { if (document.hidden) count(); });   /* son 30 sn'de inen veri de sayılsın */
   _si(() => { count(); expose(); }, 30000); decide();
 })();

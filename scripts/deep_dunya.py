@@ -82,7 +82,7 @@ def main():
         yeni = birles(G.get(tur, []), 24 if tur in ("yz", "veda") else 12)
         items += yeni or [x for x in eski if x["k"] == tur and now - x["t"] < g * 86400]   # kaynak cevap vermezse eldeki kalır
     print("dunya:", {t: sum(x["k"] == t for x in items) for t in GUN}, file=sys.stderr)
-    if not items or [x["u"] for x in items] == [x["u"] for x in eski]:
+    if not items or [(x["u"], x.get("n")) for x in items] == [(x["u"], x.get("n")) for x in eski]:
         return
     with open(OUT, "w") as fh:
         json.dump({"asOf": int(now), "items": items}, fh, ensure_ascii=False, separators=(",", ":"))

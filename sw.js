@@ -29,7 +29,7 @@ const pType = p => /\.js$/.test(p) ? "text/javascript; charset=utf-8" : /\.png$/
 // Only encrypted bytes are shared. Every request still obtains its own key.
 const pendingPrivate = new Map();
 // Keep replaceable ciphertext separate from offline scripts and user data.
-// At most 1500 small photos (<=128 KiB, usually ~25 KiB) and 96 large photos (<=512 KiB).
+// At most 1500 small photos (<=128 KiB, usually ~25 KiB) and 500 large photos (<=512 KiB).
 // Survives app releases. Raise the number only when the bytes of existing photos change.
 const PHOTOS = "pa-foto1";
 const photoQueues = new Map();

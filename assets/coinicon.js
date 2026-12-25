@@ -11,6 +11,9 @@ const ok = u => typeof u === "string" && /^https:\/\/[^\s"'<>]+$/.test(u);
 /* sembol → CoinGecko kimliği: cüzdanlardan kimliksiz gelen stabil/sarmalanmış tokenlar için */
 const STATIC = { USDC: "usd-coin", USDT: "tether", DAI: "dai", USDE: "ethena-usde", SUSDE: "ethena-staked-usde", FDUSD: "first-digital-usd", PYUSD: "paypal-usd", USDS: "usds", TUSD: "true-usd", FRAX: "frax", RLUSD: "ripple-usd", USD0: "usual-usd",
   WETH: "weth", WBTC: "wrapped-bitcoin", CBBTC: "coinbase-wrapped-btc", STETH: "staked-ether", WSTETH: "wrapped-steth", WSOL: "wrapped-solana", BTC: "bitcoin", ETH: "ethereum", SOL: "solana", BNB: "binancecoin", POL: "polygon-ecosystem-token", HYPE: "hyperliquid" };
+/* sık kullanılan dört coin: liste henüz inmemişken de logo görünsün */
+const CGI = "https://coin-images.coingecko.com/coins/images/", ILK = { bitcoin: ["BTC", "1/large/bitcoin.png"], ethereum: ["ETH", "279/large/ethereum.png"], solana: ["SOL", "4128/large/solana.png"], hyperliquid: ["HYPE", "50882/large/hyperliquid.jpg"] };
+for (const [id, [s, u]] of Object.entries(ILK)) { C["i:" + id] ||= CGI + u; C["s:" + s] ||= CGI + u; C["d:" + s] ||= id; }
 const small = u => u; /* Canlı akış ile birebir aynı adres */
 const put = (id, sym, url) => { if (!ok(url)) return; url = small(url); const S = sym ? sym.toUpperCase() : "";
   if (id) C["i:" + id] = url; if (S && !C["s:" + S]) C["s:" + S] = url; if (S && id && !C["d:" + S]) C["d:" + S] = id; };
@@ -32,7 +35,7 @@ async function fetchMissing() {
     try { const r = await PA.getJSON(`${PA.CG}/coins/markets?vs_currency=usd&symbols=${encodeURIComponent(part.join(",").toLowerCase())}&include_tokens=top&per_page=100&page=1`); if (Array.isArray(r)) { r.forEach(c => put(c.id, c.symbol, c.image)); got = true; } } catch { } }
   if (got) { dirty = true; save(); PA.renderSoon?.(); } }
 const hue = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
-const BAD = new Set();   /* v521: bu oturumda yüklenemeyen coin resmi yeniden istenmez (her yenilemede hata + yeniden yerleşim oluyordu) */
+const BAD = { m: new Map(), add(u) { this.m.set(u, Date.now()); }, has(u) { return Date.now() - (this.m.get(u) || 0) < 120e3; } };   /* 2 dk sonra yeniden denenir (açılışta ağ zayıfsa) */   /* v521: bu oturumda yüklenemeyen coin resmi yeniden istenmez (her yenilemede hata + yeniden yerleşim oluyordu) */
 const avatar = (sym, size) => { const s = String(sym || "?").toUpperCase().replace(/\.IS$/, ""); return `<span class="cav" style="--h:${hue(s)};width:${size}px;height:${size}px;font-size:${Math.round(size * .46)}px" aria-hidden="true">${esc(s.slice(0, s.length > 3 ? 1 : 2))}</span>`; };
 /* hisse logoları: ücretsiz, anahtarsız logo adresi; yüklenemeyenler bu cihazda hatırlanır (tekrar istenmez), baş harf rozeti gösterilir */
 const LMK = "pa-logo-miss2"; const LMT = (() => { try { const o = JSON.parse(localStorage.getItem(LMK) || "{}"); const now = Date.now(); return Object.fromEntries(Object.entries(o).filter(([, t]) => now - t < 7 * 864e5)); } catch { return {}; } })();   /* 7 gün sonra yeniden denenir */

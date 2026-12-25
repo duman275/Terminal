@@ -1283,8 +1283,13 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
 :is(#qtPanel,#qtCuz,#hlTermTop,#hlTerm,#hlTradeWrap) :is(button:not([data-obpx]),input:not([type=checkbox]),select){min-height:44px;min-width:0;max-width:100%}
 :is(#qtPanel,#qtCuz,#hlTradeWrap,#hlTerm) :is(input:not([type=checkbox]),select){font-size:16px}
 :is(#qtPanel,#qtCuz,#hlTradeWrap,#hlTerm) :focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-:is(#qtPanel,#qtCuz) :is(.qthd,.qtpx,.qtchips){flex-wrap:wrap;gap:6px}
-:is(#qtPanel,#qtCuz) .qtchips button{flex:1 0 auto;justify-content:center}
+:is(#qtPanel,#qtCuz) :is(.qthd,.qtpx){flex-wrap:wrap;gap:6px}
+:is(#qtPanel,#qtCuz) .qtpx{align-items:center}
+:is(#qtPanel,#qtCuz) .qtchips{gap:5px;overscroll-behavior-x:contain}
+:is(#qtPanel,#qtCuz) .qtlive{display:block;text-align:right;line-height:1.5}
+:is(#qtPanel,#qtCuz) .qtlive .livedot{display:inline-block;vertical-align:middle;margin-right:5px}
+:is(#qtPanel,#qtCuz) .qtchips button{flex:1 0 auto;justify-content:center;white-space:nowrap;padding-inline:6px 9px}
+:is(#qtPanel,#qtCuz) .qtchips .qtmore{padding-inline:9px}
 :is(#qtPanel,#qtCuz) .qtcin[hidden]{display:none}
 :is(#qtPanel,#qtCuz) .qtgrid label{min-width:0;padding:7px 10px 2px;font-size:13px}
 :is(#qtPanel,#qtCuz) .qtgrid select{width:100%;font-weight:700}
@@ -1301,6 +1306,7 @@ html[data-locked] body>*:not(#deviceCurtain){display:none!important}
 #hlTradeWrap :is(.seg,.row,.tq),#hlTermTop .flex,#hlTerm .row{flex-wrap:wrap;min-width:0;max-width:100%}
 #hlTradeWrap .row:has(>#tUsd)>label{flex-basis:100%;justify-content:flex-end;min-height:44px}
 #hlTradeWrap :is(#tBbo,#tRR:not(:empty)){background:var(--chip);padding:9px;border-radius:10px}
+@container (max-width:365px){.qtmore span{display:none}:is(#qtPanel,#qtCuz) .qtchips button{padding-inline:5px 7px}:is(#qtPanel,#qtCuz) .qtchips .qtmore{min-width:44px}}
 @container (max-width:480px){
  :is(.qtgrid,#hlTermTop .grid.g4){grid-template-columns:repeat(2,minmax(0,1fr))}
  #hlTradeWrap .row:has(>[data-hlq]){grid-template-columns:repeat(4,minmax(0,1fr))}

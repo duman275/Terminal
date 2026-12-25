@@ -110,7 +110,7 @@ function shell() {
   const chips = [...COINS, ...(other ? [c.coin] : [])].map(x => `<button type="button" data-qtc="${esc(x)}" class="${x === c.coin ? "on" : ""}">${ico(x)}<span>${esc(x)}</span></button>`).join("");
   return `<div class="qthd"><h2>Tek tuşla işlem <span class="sub">Hyperliquid</span></h2><div class="qtacct"><span class="sub">Hesap</span> <b data-qd="acct"></b></div></div>
     <div data-qd="st"></div>
-    <div class="qtchips">${chips}<button type="button" class="qtmore" data-qtmore>+ Başka</button></div>
+    <div class="qtchips">${chips}<button type="button" class="qtmore" data-qtmore aria-label="Başka coin">+<span> Başka</span></button></div>
     <div class="qtcin" hidden><input class="qtCoinIn" placeholder="Coin (ör. AVAX, xyz:GOLD)" autocapitalize="characters"><button class="btn sm" type="button" data-qtcok>Seç</button></div>
     <div class="qtpx"><span class="qtcn">${ico(c.coin)}${esc(c.coin)}</span><b data-qd="price"></b></div><div class="qtlive"><span class="livedot off"></span><span data-qd="live"></span></div>
     <div class="qtgrid">
@@ -133,6 +133,8 @@ function draw() {
       if (!t || (k === "st" && document.activeElement?.matches?.(".qtPin") && t.contains(document.activeElement))) continue; t.innerHTML = v; el._d[k] = v;
       /* yanıp sönme: her karede renk animasyonu yerine iki sınıf değişimi (boyama yalnızca değişimde) */
       if (k === "price") { const np = Q.px[Q.cfg.coin]; if (el._lp && np !== el._lp) { t.classList.toggle("up", np > el._lp); t.classList.toggle("dn", np < el._lp); clearTimeout(el._ft); el._ft = setTimeout(() => t.classList.remove("up", "dn"), 900); } el._lp = np; } }
+    /* logo adresi sonradan gelirse harf rozeti yerinde logoya döner */
+    for (const a of el.querySelectorAll(".qtchips .cav,.qtcn .cav")) { const h = ico(a.closest("[data-qtc]")?.dataset.qtc || Q.cfg.coin); if (h.startsWith("<img")) a.outerHTML = h; }
     const d = el.querySelector(".qtlive>.livedot"); if (d && d.className !== Q.dot) d.className = Q.dot;
     el.querySelectorAll(".qtgo").forEach(b => b.classList.toggle("off", !X.agent?.()?.unlocked || Q.busy)); }
 }

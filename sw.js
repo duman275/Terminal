@@ -121,6 +121,11 @@ async function cyx(id) {
   } catch { const rel = "icons/brand/cyra/r13m.jpg", fu = new URL(rel, self.registration.scope); return priv(new Request(fu.href), fu, rel); }
 }
 
+/* v1011: zayıf bağlantı. Ağ ms içinde cevap vermezse telefondaki kopya verilir; ağ isteği arkada sürer ve kopyayı yeniler. Kopya yoksa ağ beklenir. */
+const agYaDaKopya = (e, net, ms, kopya) => { e.waitUntil(net.catch(() => {})); return new Promise(ok => {
+  const t = setTimeout(() => kopya().then(m => m && ok(m)).catch(() => {}), ms);
+  net.then(x => { clearTimeout(t); ok(x); }, () => { clearTimeout(t); kopya().catch(() => null).then(m => ok(m || Response.error())); }); }); };
+const sakla = (r, k) => { if (r.ok) { const c = r.clone(); caches.open(VERSION).then(x => x.put(k, c)).catch(() => {}); } return r; };
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(path => new Request(new URL(path,self.registration.scope),{cache:"reload"})))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^pa-v\d+(-(thumb|photo))?$/.test(k) && parseInt(k.slice(4),10) < Number(VERSION.slice(4)) || /^pa-v\d+-(thumb|photo)$/.test(k) || /^pa-foto\d+-/.test(k) && !k.startsWith(PHOTOS + "-")).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
@@ -151,7 +156,7 @@ self.addEventListener("fetch", e => {
   if (url.pathname.includes("/data/")) {                                               // günlük veri: önce ağ, sonra önbellek
     /* sunucuyla doğrula (değişmediyse 304, yeniden inmez); çevrimdışı yedek sorgu parametresiz tek kayıt (eskiden ?t= ile her 10 dk yeni kayıt birikiyordu) */
     const key = url.origin + url.pathname;
-    e.respondWith(fetch(e.request.url, { cache: "no-cache" }).then(r => { if (r.ok) { const c = r.clone(); caches.open(VERSION).then(x => x.put(key, c)); } return r; }).catch(() => caches.match(key, { ignoreSearch: true })));
+    e.respondWith(agYaDaKopya(e, fetch(e.request.url, { cache: "no-cache" }).then(r => sakla(r, key)), 4000, () => caches.match(key, { ignoreSearch: true })));
     return;
   }
   /* sürüm numaralı dosyalar (?v=N): adres her sürümde değiştiği için önce önbellek (her açılışta 60+ doğrulama isteği gitmez) */
@@ -165,11 +170,11 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (url.search) {
-    e.respondWith(fetch(e.request).catch(async () => (await caches.match(e.request,{ignoreSearch:true})) || (e.request.mode==="navigate" ? caches.match("index.html") : Response.error())));
+    e.respondWith(agYaDaKopya(e, fetch(e.request), e.request.mode === "navigate" ? 2500 : 15000, async () => (await caches.match(e.request,{ignoreSearch:true})) || (e.request.mode==="navigate" ? caches.match("index.html") : null)));
     return;
   }
-  e.respondWith(fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" }).then(r => { if(r.ok){const c = r.clone(); caches.open(VERSION).then(x => x.put(e.request, c)).catch(()=>{});} return r; })   // kabuk: her seferinde sunucuyla doğrula (eski sürüm kalmasın)
-    .catch(() => caches.match(e.request, { ignoreSearch: true }).then(m => m || caches.match("index.html"))));
+  /* kabuk: her seferinde sunucuyla doğrula (eski sürüm kalmasın); 2,5 sn'de cevap yoksa telefondaki kopya */
+  e.respondWith(agYaDaKopya(e, fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" }).then(r => sakla(r, e.request)), 2500, () => caches.match(e.request, { ignoreSearch: true }).then(m => m || (e.request.mode === "navigate" ? caches.match("index.html") : null))));
 });
 
 /* Bildirime dokununca uygulamayı aç / öne getir */

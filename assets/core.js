@@ -190,7 +190,7 @@ PA.daysTo = d => Math.round((new Date(d) - new Date()) / 864e5);
 PA.ago = iso => { if (!iso) return "—"; const h = (Date.now() - new Date(iso)) / 36e5; return h < 1 ? "az önce" : h < 24 ? Math.round(h) + " saat önce" : Math.round(h / 24) + " gün önce"; };
 PA.heat = (v, max = 1) => { if (v == null) return ""; const t = PA.clamp(Math.abs(v) / max, 0, 1) * 55;
   return `background:color-mix(in srgb, ${v >= 0 ? "var(--good)" : "var(--bad)"} ${t.toFixed(0)}%, transparent)`; };
-async function getJSON(url, opts) { const r = await fetch(url, opts); if (!r.ok) throw new Error(r.status + " " + url.slice(0, 80)); return r.json(); }
+async function getJSON(url, opts) { if (!opts?.signal && AbortSignal.timeout) opts = { ...opts, signal: AbortSignal.timeout(30e3) }; /* v1011: zayıf bağlantıda takılan istek sırayı kilitlemesin */ const r = await fetch(url, opts); if (!r.ok) throw new Error(r.status + " " + url.slice(0, 80)); return r.json(); }
 PA.getJSON = getJSON;
 /* Türkçe sayı girişi: "90.000" → 90000, "0,8" → 0.8, "1.250,5" → 1250.5 */
 PA.parseNum = v => { let t = String(v ?? "").trim().replace(/\s/g, ""); if (!t) return NaN;

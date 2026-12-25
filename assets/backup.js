@@ -17,7 +17,7 @@ DEEP.dump = async () => { try { const d = await DEEP.open(); const L = await new
   return L.map(({ id, n, ...e }) => e); } catch { return []; } };
 DEEP.load = async L => { if (!Array.isArray(L) || !L.length) return 0; const d = await DEEP.open();
   const have = await new Promise((ok, no) => { const q = d.transaction("m").objectStore("m").getAll(); q.onsuccess = () => ok(q.result || []); q.onerror = () => no(q.error); });
-  const key = e => e.k + "|" + e.t + "|" + String(e.x).slice(0, 120), seen = new Set(have.map(key)), add = L.filter(e => e && e.x && !seen.has(key(e)));
+  const key = e => e.k + "|" + (e.r || "") + "|" + e.t + "|" + String(e.x) /* metnin tamamı: sonu farklı kayıt tekrar sayılmasın */, seen = new Set(have.map(key)), add = L.filter(e => e && e.x && !seen.has(key(e)));
   await new Promise((ok, no) => { const t = d.transaction("m", "readwrite"), s = t.objectStore("m"); add.forEach(({ id, n, ...e }) => s.add(e)); t.oncomplete = ok; t.onerror = () => no(t.error); }); return add.length; };
 const zip = async u8 => { if (!window.CompressionStream) return null; return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()); };
 const unzip = async u8 => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
@@ -47,6 +47,8 @@ async function decrypt(f, pw) {
 }
 async function restore(d, pw) {
   if (!d?.ls?.["portfoy-asistani-v2"]) throw new Error("yedekte ana veri yok");
+  /* unutulanların izi (yalnız özet sayılar) yedekle ezilmez, birleşir: silinen kayıt eski yedekten geri gelmesin */
+  { const U = "pa-asli-unut", oku = s => { try { return JSON.parse(s)?.h || []; } catch { return []; } }, L = [...new Set([...oku(d.ls[U]), ...oku(localStorage.getItem(U))])]; if (L.length) d.ls[U] = JSON.stringify({ h: L.slice(-4000) }); }
   for (const [k, v] of Object.entries(d.ls)) if (/^(pa-|portfoy-asistani)/.test(k) && !SECRET.has(k) && typeof v === "string") localStorage.setItem(k, v);
   /* v549: sayfa yenilenene kadar açık modüller (Cyra, portföy) geri yüklenen kayıtların üzerine eski veriyi yazmasın */
   window.__cyraNoSave = 1; const keep = new Set(Object.keys(d.ls)), set0 = Storage.prototype.setItem;

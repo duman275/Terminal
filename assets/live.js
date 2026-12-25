@@ -354,8 +354,8 @@ function start() {
   connectWS();
   pollHLcrypto(); pollUS();
   /* Hyperliquid istek sınırı: tam hızda (4-5 sn) yalnızca Canlı akış sekmesi açıkken; diğer sekmelerde 30 sn'de bir */
-  const gate = (fn, key) => () => { const on = PA.curTab?.() === "canli"; const now = Date.now(); if (!on && now - (L[key] || 0) < 30e3) return; if (PA.hlx?.busy?.()) return; L[key] = now; fn(); };
-  timers.push(setInterval(gate(pollHLcrypto, "_hlcAt"), 5000), setInterval(gate(pollUS, "_usAt"), 4000), setInterval(loadCatsFile, 180000), setInterval(pollCG, 120000), setInterval(refreshVisible, 25000));
+  const gate = (fn, key) => () => { const on = PA.curTab?.() === "canli"; const now = Date.now(); if (!on && now - (L[key] || 0) < 60e3) return; if (PA.hlx?.busy?.()) return; L[key] = now; fn(); };
+  timers.push(setInterval(gate(pollHLcrypto, "_hlcAt"), 10000), setInterval(gate(pollUS, "_usAt"), 10000), setInterval(loadCatsFile, 180000), setInterval(pollCG, 120000), setInterval(refreshVisible, 25000));
   loadCatsFile().then(ok => { if (!ok) pollCG(); });
 }
 function stop() { timers.forEach(clearInterval); timers = []; if (L.ws) { L.ws.onclose = null; try { L.ws.close(); } catch { } L.ws = null; L.wsOk = false; } }

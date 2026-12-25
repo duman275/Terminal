@@ -256,7 +256,7 @@ PA.spotOf = a => { const lv = PA.live?.px?.[a]; if (lv?.p && Date.now() - (lv.at
 const spotSlow = a => ({ BTC: PA.M.prices.bitcoin?.usd ?? PA.M.markets?.onchain?.price, ETH: PA.M.prices.ethereum?.usd ?? PA.M.markets?.onchain?.eth?.price, SOL: PA.M.prices.solana?.usd, HYPE: PA.M.prices.hyperliquid?.usd })[a] ?? PA.live?.px?.[a]?.p ?? PA.M.derive?.assets?.[a]?.spot;
 /* aynı adres 60 sn içinde yeniden istenirse paylaşılır (SOL ve HYPE aynı ~190 KB'lık USDC opsiyon listesini kullanır) */
 /* Hyperliquid metaAndAssetCtxs ortak önbellek: aynı veri birden çok modülde (live.js, sondakika.js) ayrı ayrı istenmesin */
-const HLC = {}; PA.hlCtx = (dex, maxAge = 4e3) => { const k = dex || ""; const c = HLC[k]; if (c && Date.now() - c.t < maxAge) return c.p;
+const HLC = {}; PA.hlCtx = (dex, maxAge = 4e3) => { const k = dex || ""; if (!/^(canli|sektor|hype)$/.test(PA.curTab?.() || "")) maxAge = Math.max(maxAge, 15e3); /* v1011: mobil veri; liste ~70 KB, başka sekmede 15 sn yeter */ const c = HLC[k]; if (c && Date.now() - c.t < maxAge) return c.p;
   const p = PA.getJSON("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dex ? { type: "metaAndAssetCtxs", dex } : { type: "metaAndAssetCtxs" }) });
   HLC[k] = { t: Date.now(), p }; p.catch(() => { if (HLC[k]?.p === p) delete HLC[k]; }); return p; };
 const SH = {}; const shared = u => { const c = SH[u]; if (c && Date.now() - c.t < 60e3) return c.p; const p = getJSON(u); SH[u] = { t: Date.now(), p }; p.catch(() => delete SH[u]); return p; };

@@ -848,6 +848,8 @@ Cüzdanlar sekmesinde `#botBox`. 4 sa EMA20/100 trend (kripto-bot araştırması
 
 **v1018:** tek tuşla işlem kartında logolar açılışta gelir, coin düğmeleri ve fiyat satırı tek sırada. Yardımcı güncellemesi (şifreli): okuma bölümü ve görseller; ayrıntı gizli depoda.
 
+**v1020:** yardımcı güncellemesi (şifreli): görsel tarif kuralı; ayrıntı gizli depoda.
+
 **Site yeri (2026-12-25):** v993'te kullanım dışı kalan 2.414 orta boy şifreli görsel siteden kaldırıldı (151 MiB; kullanıcı onayı). İstekler `sw.js` `ORTA` ile büyük kareye gider; bu grup için `m` boyu artık yüklenmez.
 
 **Cyra ve Vega (v307–v443, gizli):** uygulamanın kişisel yardımcıları (yalnızca sahibin cihazında). Kodları, görselleri, hikâyeleri ve sürüm notları **gizli depoda**: `duman275/Cyra-Vega` (`CLAUDE.md`, `SURUMLER.md`, `assets/`, `icons/brand/`, `tests/cyra-komutlar.js`, `araclar/sifrele.py`). Yeni oturumda `add_repo` ile bağla, önce o deponun CLAUDE.md'sini oku. Açık depoda yalnızca şifreli kopyalar (`assets/priv/*.bin`), yükleyici `assets/privload.js` ve service worker çözücüsü (`sw.js` `PRIV`) durur.

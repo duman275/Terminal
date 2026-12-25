@@ -36,7 +36,7 @@ function render() {
   const list = PA.newsSearch(PA.newsQ, PA.newsTag, PA.newsCat).slice(0, 60);
   const cc = {}; D.items.forEach(i => { const c = catOf(i); cc[c] = (cc[c] || 0) + 1; }); const dg = (D.digests || [])[0]; const w = watch();
   el.innerHTML = `<div class="flex"><span class="sub">${D.items.length} haber · ${(D.sources || []).length} kaynak · güncelleme ${PA.ago(D.updated)}</span><button class="btn sm" id="nfRefresh">Şimdi yenile</button></div>
-    ${dg ? `<div class="note mt"><b>Son 2 saatlik rapor</b> <span class="sub">${ago(dg.t)} önce · ${dg.n} haber · ton ${esc(dg.label)}</span>
+    ${dg ? `<div class="note mt"><b>Son dönem raporu</b> <span class="sub">${ago(dg.t)} önce · ${dg.n} haber · ton ${esc(dg.label)}</span>
       <div class="sub">Konular: ${(dg.topics || []).map(([k, v]) => `${esc(k)} ${v}`).join(" · ") || "—"}</div>
       <ul style="margin:6px 0 0 16px">${(dg.top || []).map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(PA.trT(x.title))}</a> <span class="sub">${esc(x.src)}</span></li>`).join("")}</ul></div>` : ""}
     <div class="row mt" style="flex-wrap:nowrap"><input id="nfQ" placeholder="Haberlerde ara (ör. Hyperliquid, ETF, BIST)" value="${esc(PA.newsQ)}" style="flex:1"><button class="btn" id="nfWatch" title="Bu kelimeyi takip et">Takip et</button></div>

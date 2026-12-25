@@ -31,7 +31,7 @@ async function run() {
   for (const [k, s] of Q) { if (batch.length && len + s.length > 3500) break; batch.push([k, s.replace(/\n/g, " ")]); len += s.length + 1; if (batch.length >= 40) break; }
   try { let out; try { out = await gtx(batch.map(b => b[1])); }
     catch (e) { if (batch.length === 1) throw e; out = []; for (const b of batch.slice(0, 8)) out.push((await gtx([b[1]]))[0]); batch.length = out.length; }
-    batch.forEach(([k], i) => { const t = out[i]; if (t) C[k] = t; Q.delete(k); }); dirty = true; save();
+    batch.forEach(([k], i) => { let t = out[i]; if (t && /\bVariational\b/.test(batch[i][1]) && !/Variational/.test(t)) t = t.replace(/(?:Varyasyonel|Değişken|Değişimsel)(?=\P{L}|$)/iu, "Variational"); if (t) C[k] = t;   /* proje adı çevrilmesin */ Q.delete(k); }); dirty = true; save();
   } catch { failUntil = Date.now() + 10 * 60e3; Q.clear(); }
   busy = false;
   if (dirty) { dirty = false; if (!PA.editing?.()) { PA.renderSoon?.(); PA.sdRender?.(); document.dispatchEvent(new Event("pa-tr")); } }

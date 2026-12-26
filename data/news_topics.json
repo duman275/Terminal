@@ -1,19 +1,75 @@
 {
- "asOf": 1798236660,
+ "asOf": 1798252652,
  "items": [
+  {
+   "t": 1798252200,
+   "topic": "gundem",
+   "title": "Son dakika deprem mi oldu? Az önce deprem nerede oldu? İstanbul, Ankara, İzmir ve il il AFAD son depremler 26 Aralık 2026",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/turkiye/son-dakika-deprem-mi-oldu-az-once-deprem-nerede-oldu-istanbul-ankara-izmir-ve-il-il-afad-son-depremler-26-aralik-2026-1757259"
+  },
+  {
+   "t": 1798248656,
+   "topic": "gundem",
+   "title": "Çekici yolda otomobili düşürdü, farkına bile varmadı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/turkiye/cekici-yolda-otomobili-dusurdu-farkina-bile-varmadi-1757267"
+  },
+  {
+   "t": 1798247541,
+   "topic": "dunya",
+   "title": "Çin, Küba için devreye girdi. \"Karşı önlemler alırız\"",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/cin-kuba-icin-devreye-girdi-karsi-onlemler-aliriz-1757265"
+  },
+  {
+   "t": 1798244760,
+   "topic": "dunya",
+   "title": "Endonezya'da 5,5 büyüklüğünde deprem",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/endonezyada-55-buyuklugunde-deprem-967941.html"
+  },
+  {
+   "t": 1798243855,
+   "topic": "gundem",
+   "title": "Endonezya'da 5,5 büyüklüğünde deprem",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/endonezyada-5-5-buyuklugunde-deprem/4171461"
+  },
+  {
+   "t": 1798241659,
+   "topic": "gundem",
+   "title": "Lübnan'da Noel arasının ardından Hükümet Sarayı çevresinde yeniden olaylar çıktı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/lubnanda-noel-arasinin-ardindan-hukumet-sarayi-cevresinde-yeniden-olaylar-cikti/4171460"
+  },
+  {
+   "t": 1798238814,
+   "topic": "gundem",
+   "title": "Nijerya'nın Kano eyaletinde difteri nedeniyle 118 kişi hayatını kaybetti",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/nijeryanin-kano-eyaletinde-difteri-nedeniyle-118-kisi-hayatini-kaybetti/4171457"
+  },
+  {
+   "t": 1798238802,
+   "topic": "gundem",
+   "title": "İsrail'in Hamas'ın silahsızlandırılması için 15 Nisan 2027'ye kadar süre verdiği iddiası",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/israilin-hamasin-silahsizlandirilmasi-icin-15-nisan-2027ye-kadar-sure-verdigi-iddiasi/4171456"
+  },
+  {
+   "t": 1798238280,
+   "topic": "dunya",
+   "title": "Nijerya'da difteri nedeniyle 118 kişi hayatını kaybetti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/nijeryada-difteri-nedeniyle-118-kisi-hayatini-kaybetti-967938.html"
+  },
   {
    "t": 1798236538,
    "topic": "gundem",
    "title": "Sivil Havacılık Genel Müdürlüğüne Cengiz Paşaoğlu atandı",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/turkiye/sivil-havacilik-genel-mudurlugune-cengiz-pasaoglu-atandi-1757263"
-  },
-  {
-   "t": 1798236000,
-   "topic": "gundem",
-   "title": "Son dakika deprem mi oldu? Az önce deprem nerede oldu? İstanbul, Ankara, İzmir ve il il AFAD son depremler 26 Aralık 2026",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/son-dakika-deprem-mi-oldu-az-once-deprem-nerede-oldu-istanbul-ankara-izmir-ve-il-il-afad-son-depremler-26-aralik-2026-1757259"
   },
   {
    "t": 1798235400,
@@ -72,18 +128,11 @@
    "url": "https://www.aa.com.tr/tr/dunya/rusya-ile-ukrayna-arasinda-noel-nedeniyle-ilan-edilen-gecici-ateskes-sona-erdi/4171442"
   },
   {
-   "t": 1798233540,
-   "topic": "gundem",
-   "title": "Bakan Gürlek, Denizli Adliyesi'nde yargı mensuplarıyla değerlendirme toplantısı yaptı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/gundem/bakan-gurlek-denizli-adliyesinde-yargi-mensuplariyla-degerlendirme-toplantisi-yapti-967934.html"
-  },
-  {
-   "t": 1798233371,
-   "topic": "gundem",
-   "title": "Yeni nesil suç örgütlerine yönelik Ankara merkezli operasyonda 24 şüpheli tutuklandı",
+   "t": 1798232855,
+   "topic": "spor",
+   "title": "Samsunlu para milli sporcu, kendisine ait Avrupa rekorunu kırmak istiyor",
    "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/gundem/yeni-nesil-suc-orgutlerine-yonelik-ankara-merkezli-operasyonda-24-supheli-tutuklandi/4171440"
+   "url": "https://www.aa.com.tr/tr/spor/samsunlu-para-milli-sporcu-kendisine-ait-avrupa-rekorunu-kirmak-istiyor/4171433"
   },
   {
    "t": 1798232460,
@@ -91,20 +140,6 @@
    "title": "İran: Hürmüz Boğazının batısında mayına çarpan 2 petrol tankerinde daha patlama meydana geldi",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/dunya/iran-hurmuz-bogazinin-batisinda-mayina-carpan-2-petrol-tankerinde-daha-patlama-meydana-geldi-967932.html"
-  },
-  {
-   "t": 1798230819,
-   "topic": "gundem",
-   "title": "Şehit Eren Bülbül ve annesine hakaret eden kişi tutuklandı",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/sehit-eren-bulbul-ve-annesine-hakaret-eden-kisi-tutuklandi-1757255"
-  },
-  {
-   "t": 1798230763,
-   "topic": "gundem",
-   "title": "Mersin'de soba faciası: Aynı aileden 4 kişi hayatını kaybetti",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/mersinde-soba-faciasi-ayni-aileden-4-kisi-hayatini-kaybetti-1757249"
   },
   {
    "t": 1798230360,
@@ -115,7 +150,7 @@
   },
   {
    "t": 1798230190,
-   "topic": "gundem",
+   "topic": "teknoloji",
    "title": "Milli Muharip Uçak KAAN'a TÜBİTAK imzası",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/bilim-teknoloji/milli-muharip-ucak-kaana-tubitak-imzasi/4171392"
@@ -147,6 +182,13 @@
    "title": "Sabiha Gökçen Havalimanı'nın ikinci pisti 3 yaşında",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/ekonomi/sabiha-gokcen-havalimaninin-ikinci-pisti-3-yasinda-967928.html"
+  },
+  {
+   "t": 1798227543,
+   "topic": "spor",
+   "title": "Fenerbahçe Tarfin, Halkbank Kadınlar Türkiye Kupası'nda finale yükseldi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/fenerbahce-tarfin-halkbank-kadinlar-turkiye-kupasinda-finale-yukseldi/4171356"
   },
   {
    "t": 1798226280,
@@ -317,25 +359,11 @@
    "url": "https://www.trthaber.com/haber/dunya/saraybosnadaki-restoran-yangininda-3-kisi-hayatini-kaybetti-967903.html"
   },
   {
-   "t": 1798210020,
-   "topic": "dunya",
-   "title": "Finlandiya, 23 Aralık'ta düşürülen cismin Rus seyir füzesi olduğunu açıkladı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/finlandiya-23-aralikta-dusurulen-cismin-rus-seyir-fuzesi-oldugunu-acikladi-967902.html"
-  },
-  {
    "t": 1798208668,
    "topic": "spor",
    "title": "Kulüpler Birliği Vakfı, İstanbul'da toplandı",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/kulupler-birligi-vakfi-istanbulda-toplandi/4171123"
-  },
-  {
-   "t": 1798207961,
-   "topic": "dunya",
-   "title": "İran'dan misilleme. Avustralya Deniz Kuvvetleri’ni \"terör örgütü\" ilan etti",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/irandan-misilleme-avustralya-deniz-kuvvetlerini-teror-orgutu-ilan-etti-1757240"
   },
   {
    "t": 1798206540,
@@ -350,13 +378,6 @@
    "title": "MasterChef'te rekor gecesi. Dördüncü ceketi kazanan isim belli oldu",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/yasam/galeri-masterchefte-rekor-gecesi-dorduncu-ceketi-kazanan-isim-belli-oldu-1757151"
-  },
-  {
-   "t": 1798205340,
-   "topic": "dunya",
-   "title": "İran'dan ABD'ye yapay zeka tehdidi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/irandan-abdye-yapay-zeka-tehdidi-967899.html"
   },
   {
    "t": 1798204740,
@@ -576,13 +597,6 @@
    "url": "https://www.aa.com.tr/tr/bilim-teknoloji/yapay-zeka-yarisi-2026da-rekor-yatirimlar-ve-guvenlik-kaygilariyla-sekillendi/4170698"
   },
   {
-   "t": 1798186328,
-   "topic": "teknoloji",
-   "title": "Teknolojik Ürün Belgesi sahibi AR-GE ürünü sayısı 600'ü aştı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/bilim-teknoloji/teknolojik-urun-belgesi-sahibi-ar-ge-urunu-sayisi-600u-asti/4170694"
-  },
-  {
    "t": 1798186205,
    "topic": "spor",
    "title": "Türk badmintonu 2026'da \"ilk\"lere imza attı",
@@ -595,20 +609,6 @@
    "title": "İstanbul Başakşehir, Süper Lig'in ilk bölümünde iç saha performansıyla öne çıktı",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/istanbul-basaksehir-super-ligin-ilk-bolumunde-ic-saha-performansiyla-one-cikti/4170685"
-  },
-  {
-   "t": 1798186102,
-   "topic": "spor",
-   "title": "Milli sporcular 2026'da 2 bin 91'i altın olmak üzere 6 bin 801 madalya kazandı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/milli-sporcular-2026da-2-bin-91i-altin-olmak-uzere-6-bin-801-madalya-kazandi/4170681"
-  },
-  {
-   "t": 1798186027,
-   "topic": "spor",
-   "title": "1. Lig'in ilk devresine Bursasporlu Iheanacho damga vurdu",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/1-ligin-ilk-devresine-bursasporlu-iheanacho-damga-vurdu/4170680"
   },
   {
    "t": 1798184410,

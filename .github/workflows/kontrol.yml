@@ -1,0 +1,49 @@
+name: ayar-kontrol
+on:
+  push:
+    branches: [kontrol]
+permissions: {}
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      OZ: ${{ secrets.OZEL_ANAHTAR }}
+      NT: ${{ secrets.NTFY_TOPIC }}
+      RW: ${{ secrets.RISEX_WALLETS }}
+      CK: ${{ secrets.COINALYZE_KEY }}
+    steps:
+      - name: kutuphane
+        run: pip install -q cryptography || sudo apt-get install -y -q python3-cryptography
+      - name: ozel-var
+        if: always()
+        run: test -n "$OZ"
+      - name: ozel-dogru
+        if: always()
+        run: |
+          python3 - <<'P' >/dev/null 2>&1
+          import os,hashlib,base64,sys
+          from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey as X
+          from cryptography.hazmat.primitives import serialization as s
+          k=os.environ["OZ"].strip().encode()
+          p=X.from_private_bytes(hashlib.sha256(b"quantico-cyra-x|"+k).digest()).public_key().public_bytes(s.Encoding.Raw,s.PublicFormat.Raw)
+          sys.exit(0 if base64.b64encode(p).decode()=="zZAj/NIfML0jxxLlQw0s1ttXmnjwMm2zYGDFxTUakAs=" else 1)
+          P
+      - name: ntfy-var
+        if: always()
+        run: test -n "$NT"
+      - name: ntfy-bicim
+        if: always()
+        run: python3 -c "import os,re,sys;sys.exit(0 if re.fullmatch(r'[A-Za-z0-9_-]{8,64}',os.environ['NT']) else 1)"
+      - name: risex-var
+        if: always()
+        run: test -n "$RW"
+      - name: risex-adres
+        if: always()
+        run: python3 -c "import os,re,sys;sys.exit(0 if re.search(r'0x[0-9a-fA-F]{40}',os.environ['RW']) else 1)"
+      - name: risex-iki
+        if: always()
+        run: python3 -c "import os,re,sys;sys.exit(0 if len({x.lower() for x in re.findall(r'0x[0-9a-fA-F]{40}',os.environ['RW'])})>=2 else 1)"
+      - name: coinalyze-var
+        if: always()
+        run: test -n "$CK"

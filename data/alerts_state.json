@@ -1,0 +1,167 @@
+{
+ "prices": {
+  "BTC": [
+   [
+    1798855261.600007,
+    47172.0
+   ]
+  ],
+  "ETH": [
+   [
+    1798855261.600007,
+    1548.2
+   ]
+  ],
+  "SOL": [
+   [
+    1798855261.600007,
+    58.152
+   ]
+  ],
+  "HYPE": [
+   [
+    1798855261.600007,
+    69.452
+   ]
+  ]
+ },
+ "whales": {
+  "BTC": "short",
+  "ETH": "short",
+  "HYPE": "nötr",
+  "SOL": "short"
+ },
+ "seen": {
+  "whale:HYPE:long": 1798734283.0424998,
+  "whale:ETH:nötr": 1798254067.3275716,
+  "whale:ETH:long": 1798775436.9917908,
+  "whale:BTC:short": 1798302046.9286118,
+  "whale:ETH:short": 1798836824.7887385,
+  "news:https://www.aa.com.tr/tr/bilim-teknoloji/belcikada-siber-saldirilarin-hedefi-olan-kurum-ve-kuruluslara-iktidar-ortagi-mr-de-eklendi/4171688": 1798302046.9286118,
+  "news:https://www.aa.com.tr/tr/dunya/yunan-dijital-bankasina-siber-saldirida-20-binden-fazla-musterinin-verileri-sizdirilmis-olabilir/4171883": 1798302046.9286118,
+  "news:https://news.google.com/rss/articles/CBMiekFVX3lxTE9NZUNQcWhyWUVlNHhzWEJFMFB2Z3lDUmNTaFA4ajM0aHhyUktQOXR1dE93bUlxbmszMVJBZzAyMDIwd1RPeDdoYlJLbE9sV2JBYnM1Q0U2clRzU1RmVjRHa1M4RVdEajFPQThkS2thOU53dHluMUJ": 1798302046.9286118,
+  "news:https://cointelegraph.com/news/coinbase-christmas-day-exploit-user-funds-safe?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798355394.6414297,
+  "news:https://www.bloomberght.com/coinbase-siber-saldirisinda-hasar-belli-oldu-3798994": 1798382002.7204485,
+  "news:https://news.google.com/rss/articles/CBMiyAFBVV95cUxPckNBa1Z3aXNqTk9tUDFFbmI3cUljVW9RU1RZQVo5VlloRFFJUzJmam01RnVYQnhyLUZYSXBsaXlEb0stYmZvVTlwNGs2ZTBROFRtdlZxM3lMbklJdXVhc2lpM2xvLTBsTDd4MGpTeEU0QVN5UE9": 1798382002.7204485,
+  "news:https://www.bloomberght.com/cin-de-odeme-kuruluslarina-yapay-zeka-destekli-siber-saldiri-3798993": 1798382002.7204485,
+  "news:https://www.aa.com.tr/tr/dunya/electroluxun-avustralyadaki-cevrim-ici-magazalarina-siber-saldiri/4172683": 1798400828.5998027,
+  "news:https://www.aa.com.tr/tr/dunya/almanyanin-onde-gelen-hacker-grubu-ccc-siber-saldirinin-hedefi-oldu/4172631": 1798400828.5998027,
+  "news:https://www.aa.com.tr/tr/dunya/vodafone-ingiltere-siber-saldirida-bazi-musteri-bilgilerine-erisildigini-acikladi/4172733": 1798415457.0918906,
+  "news:https://news.google.com/rss/articles/CBMi0wFBVV95cUxOdExfbEo5cXFleExTM1c1NlRYREh0V3hsMWo1ZWNWMTRjSThFOVJ5WGNvUmFLTV9IM0VWaGZ0T3ROZVA4NFZxM1F0TWcyQVFjYUs2aHd3M2xEZmlaTHJVSTB6TU15QVlLNzY4cmNaZlpGZFJNT0V": 1798438411.9699214,
+  "news:https://cointelegraph.com/magazine/coinbases-christmas-exploit-bitcoins-santa-rally-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798438411.9699214,
+  "news:https://www.bloomberght.com/cin-siber-saldirilara-karsi-odeme-kontrollerini-sikilastirdi-3799048": 1798475182.9606607,
+  "news:https://news.google.com/rss/articles/CBMiygFBVV95cUxOaWZFeXZiRWEzODVBQ21HcnFIRU5LUWpUanRpVS1mOWh4SDlQZi0xVUlvcHpjV21wd2hFdmR4XzFCbC16QkQ3b0RyUUpZajF4aWhXZW94Nzg0MTIxMTNqZmdZejBCYktKVVVZZlJKdnp3Nmo3Rkl": 1798475182.9606607,
+  "news:https://news.google.com/rss/articles/CBMi0wFBVV95cUxNM0E2cTNWWmVJWjN3ZkgyN1gwUFE1T2RacDJfaVZkeTNabG0zZm1Kc0lrMGNQR2xNTXJlMS12Nm04ckF3S2tWRERreTZKZ29Sbk5pblZnekJ4WWJVVXZPOUdfN3Zrejl4RGtKRGVlZ2Nqc0p6NXB": 1798475182.9606607,
+  "news:https://www.bloomberght.com/vodafone-siber-saldirida-25-bine-yakin-musteri-bilgisinin-calindigini-dogruladi-3799093": 1798475182.9606607,
+  "news:https://www.aa.com.tr/tr/dunya/belcikada-fransizca-konusan-toplulugun-hukumeti-siber-saldiriya-ugradi/4174042": 1798506427.6836376,
+  "news:https://news.google.com/rss/articles/CBMiwwFBVV95cUxPeGRBSFJuT0hmLTczMWpsX0N1QlROVllWVlJobF9sMnVESlY2RF95b01kNFRQd0tFZlhpalJVa0lLcFk3MFB6OWs2cV9qN2Z3U0ZyQVJnWWNpRHBYLWNzTzZxZEhHU0ptSzAtQlRCc3RsQjAweVB": 1798506427.6836376,
+  "news:https://cointelegraph.com/news/aave-approves-up-to-63m-settle-kelp-exploit-debt-ethereum?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798506427.6836376,
+  "news:https://cointelegraph.com/news/aave-proposal-seeks-to-accelerate-477m-leveraged-eth-unwind?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798506427.6836376,
+  "news:https://cointelegraph.com/news/coinbase-hacker-probed-crypto-exchanges-for-19-months-before-attack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798532252.613262,
+  "news:https://www.theblock.co/news/regulation/2026-12-26-north-korean-hackers-breached-two-binance-executives-computers-before-separate-group-stole-6-3-billion-wsj-457856": 1798532252.613262,
+  "news:https://www.theblock.co/news/business/2026-12-26-coinbase-loses-86-million-more-than-last-quarters-operating-income-to-christmas-day-hack-onchain-data-457852": 1798532252.613262,
+  "news:https://news.google.com/rss/articles/CBMijwFBVV95cUxOai1fZmgyWlFXZzFjaU5nMk14QXRDTjVFV0hKbDJiemo1MW1sYlFPMjBNeFpWQjVSOEk4ZWdYNG43aG9rZTYtRkwxLTRxektuMERJQ1pLYUtkU2tXMnk3dUN3RzBIRG1KMkVFemJRRGY1ZDNwanB": 1798532252.613262,
+  "news:https://www.theblock.co/news/markets/2026-12-27-bitcoin-etfs-see-282-million-christmas-eve-rebound-while-zcashs-fund-takes-the-crown-457874": 1798532252.613262,
+  "news:https://www.aa.com.tr/tr/dunya/japonya-fransa-polonya-ve-guney-kore-siber-saldirilarin-hedefi-oldu/4174474": 1798564500.496067,
+  "news:https://www.bloomberght.com/cinli-bankalar-siber-saldiri-teyakkuzunda-3799154": 1798564500.496067,
+  "news:https://www.bloomberght.com/siber-saldirilar-kurumlarin-guvenlik-harcamalarini-artiriyor-3799153": 1798564500.496067,
+  "news:https://www.aa.com.tr/tr/ekonomi/singapurda-piyango-sirketine-yonelik-siber-saldirida-494-bin-musterinin-verileri-ele-gecirildi/4174855": 1798564500.496067,
+  "news:https://www.theblock.co/news/ecosystems/2026-12-29-initia-sunsets-blockchain-losing-6-8-million-string-exploits-migrates-token-ethereum-457994": 1798564500.496067,
+  "news:https://www.bloomberght.com/amb-nin-bulten-saglayicisi-cleverreach-e-siber-saldiri-3799185": 1798584620.7484138,
+  "news:https://news.google.com/rss/articles/CBMigAFBVV95cUxPb3lWV0hubDJDdWV3NlRQam1Ud2Z1Tmt2Vmh4VDJpNVpya0pHTzI4UHNJNWc5c0daNnJ5c00zMl9MR28xQzhLdUR0NUdkYVU4SGFJa0pnU0YxNFlac3pVRC1Ka3JoZjZIclFjSldPN3c5cjNVcU9": 1798584620.7484138,
+  "news:https://cointelegraph.com/news/solana-lender-save-shut-down-exploit-ai-security-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798584620.7484138,
+  "news:https://cointelegraph.com/news/crypto-exchange-brasil-bitcoin-halts-operations-after-suspected-67m-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798584620.7484138,
+  "news:https://news.google.com/rss/articles/CBMiowFBVV95cUxOSlZKV281R3pqX19ERnhOM29idDZFLWU2czdtbTRGVHlUcFptVW5DWnphU1lULUVqd2tfZFlRZXF2NVNuMXA4Z0lIUGZsLTZNX2pfRU9fVE5ybklVQmdoTnJseElXU3psTjh3WGxIMlVfc0tadWd": 1798584620.7484138,
+  "news:https://cointelegraph.com/news/21shares-to-shutter-9-us-crypto-etfs-in-january?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798601647.5921266,
+  "news:https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBtakstNHk4X2Z3Z09NOXktUUFFWEh3aThDdU1UZC1ILW1ZYzNzc0lYdUdSd0d0RUVzM3dBak5LYTA3UGw4TDFlaWhDeS1mblBJOEstVmR6eUdGeGhvSWNTb2ZhZXI3S2M?oc=5": 1798601647.5921266,
+  "news:https://news.google.com/rss/articles/CBMi0wFBVV95cUxNT0xCbU5hMjVYbjY4Z2ZCWVEyRHN0QlFXQjktQzBubldMZk5rSlFjdTFRaXVmMVdLM0pUWWNDQTVIdjNxSlQ2bE81Wkp2Rm5KVzFlNUw2S1paTzh3T2xPQ1F2aFRrTFVoaHo2Tmh5dnZ5ZDh5VVZ": 1798631450.714622,
+  "news:https://www.aa.com.tr/tr/dunya/fransada-ulusal-meclisin-internet-sitesi-siber-saldiriya-ugradi/4175593": 1798631450.714622,
+  "news:https://www.aa.com.tr/tr/dunya/malta-merkezli-bank-of-valletta-siber-saldiri-suphesiyle-3-gundur-cevrim-ici-hizmet-veremiyor/4175659": 1798631450.714622,
+  "news:https://www.aa.com.tr/tr/dunya/singapurda-bankalar-siber-saldiri-tehdidine-karsi-cevrim-ici-hizmetlerini-kisitlayabilir/4175645": 1798631450.714622,
+  "news:https://www.bloomberght.com/kuresel-piyasalarda-siber-saldiri-endiseleri-3799202": 1798631450.714622,
+  "whale:HYPE:short": 1798836824.7887385,
+  "news:https://news.google.com/rss/articles/CBMixgFBVV95cUxNWjBaY0tsWEk3dS11MEt2OEJza1dvRFlTeUtDYml0SzU0UG1lZE5XQ2RiNFJrMnFvVnRQTFRNbmk4d3VZcVo0NV90TkowUWxqbzFWQXFRcXZnR1BXUklIQ2RRbDNsN3haSE9NdkVtQnM5aW5SUnY": 1798659059.5627618,
+  "news:https://news.google.com/rss/articles/CBMiqgFBVV95cUxPbVN1b0tIVVBlcjJBbFZscGRkRmdUM05FOUJXbnV0QWxTcWRiOEk4N05BTnlBVGxTajgyOEEtZGhBdG14M3ZHMjZWZVY2SW05T2JUWUt2RFh6VnlTSnZvRzdwRHpjQ0lmQU1ZamQxejBJelZrT2R": 1798659059.5627618,
+  "news:https://news.google.com/rss/articles/CBMivwFBVV95cUxPZmlfVnl0endHcWcwNnYyNk9CWWV0NUJ3OWRVQkZJZk9HMmNCM2dQSUtYRThRTDlLTjYxUFJlRU5TV2lyZ013VTF0ZVNNbTNfR2pEUnBhNTU0UER1b3hYeE1RYXhhb3VZZU9oT24xbVBHRXdqMGp": 1798659059.5627618,
+  "news:https://www.aa.com.tr/tr/dunya/fransa-hukumeti-ulke-esi-benzeri-gorulmemis-boyuttaki-siber-saldiri-dalgasiyla-karsi-karsiya/4176016": 1798659059.5627618,
+  "news:https://www.aa.com.tr/tr/ekonomi/alman-finans-denetleme-kurumundan-buyuyen-siber-tehdit-uyarisi/4176177": 1798659059.5627618,
+  "opt:502289129": 1798679182.4127243,
+  "opt:502289130": 1798679182.4127243,
+  "opt:502291147": 1798679182.4127243,
+  "news:https://www.aa.com.tr/tr/dunya/belcikada-hukumet-artan-siber-saldirilara-karsi-onlem-almaya-calisiyor/4176221": 1798679182.4127243,
+  "news:https://www.bloomberght.com/ispanya-futbol-federasyonu-na-siber-saldiri-3799286": 1798679182.4127243,
+  "news:https://www.aa.com.tr/tr/ekonomi/kuresel-piyasalarda-yilin-son-islem-gununde-yon-arayisi-one-cikiyor/4176402": 1798704007.2061443,
+  "news:https://cointelegraph.com/news/coinbase-confirms-875m-loss-from-christmas-day-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798704007.2061443,
+  "opt:502886995": 1798734283.0424998,
+  "opt:502886996": 1798734283.0424998,
+  "news:https://www.aa.com.tr/tr/ekonomi/kripto-para-piyasasi-2026yi-2-36-trilyon-dolarlik-erime-ve-artan-siber-saldirilarla-kapatmaya-hazirlaniyor/4176924": 1798734283.0424998,
+  "news:https://news.google.com/rss/articles/CBMisAFBVV95cUxPT3JocEJkUElpQV92anBWdllSSHM0NmluVHlBNHBBZnBKeU15RFh3Zkh0YkExMjhIeG4tSktSb3RCS3VVYks4Ylo5dkMzd1dPM0M2SkdtNEJRVzJ0UVFqazg5Z3doYzFma29XbF9ldmg3Z3pUeFh": 1798734283.0424998,
+  "news:https://www.aa.com.tr/tr/dunya/hollandada-siber-saldiri-kaynakli-veri-ihlalleri-2026da-onceki-yilin-iki-katini-asti/4177132": 1798734283.0424998,
+  "news:https://www.aa.com.tr/tr/dunya/fransada-bu-yil-yaklasik-1000-dogrulanmis-siber-saldiri-duzenlendi/4177032": 1798734283.0424998,
+  "news:https://www.aa.com.tr/tr/dunya/singapur-saglik-bakanina-gore-ulkedeki-siber-saldirilarin-ana-noktasi-saglik-sektoru/4176990": 1798734283.0424998,
+  "news:https://www.aa.com.tr/tr/dunya/fransada-siber-saldiri-nedeniyle-kimlik-pasaport-ve-ehliyet-islemlerinin-yapildigi-site-askiya-alindi/4177429": 1798757026.9691894,
+  "news:https://www.aa.com.tr/tr/dunya/abdnin-virginia-eyaletinde-artan-siber-tehditler-nedeniyle-olaganustu-hal-ilan-edildi/4177398": 1798757026.9691894,
+  "news:https://www.aa.com.tr/tr/dunya/italyada-siber-saldiri-endisesiyle-bazi-bankalarin-cevrim-ici-hizmetleri-yilbasi-tatilinde-durduruldu/4177390": 1798757026.9691894,
+  "news:https://www.bloomberght.com/italya-da-bankacilik-hizmetlerine-siber-saldiri-onlemi-3799408": 1798757026.9691894,
+  "news:https://bitcoinmagazine.com/news/coinbase-coin-puts-christmas-exploit-loss": 1798757026.9691894,
+  "news:https://decrypt.co/385809/coinbase-hack-cost-87-5-million-solana-bug": 1798775436.9917908,
+  "news:https://www.aljazeera.com/features/2027/1/1/stolen-cars-lost-livelihoods-sudanese-pledge-to-recover-losses-from-war?traffic_source=rss": 1798807495.059225,
+  "news:https://www.aa.com.tr/tr/ekonomi/enerji-sektorunde-dijitallesmenin-yayginlasmasiyla-siber-guvenlik-ihtiyaci-artiyor/4177730": 1798807495.059225,
+  "news:https://www.aa.com.tr/tr/dunya/guney-korede-seul-ulusal-universitesine-yonelik-siber-saldirida-kisisel-veriler-sizdirildi/4177915": 1798807495.059225,
+  "news:https://www.aa.com.tr/tr/dunya/iran-medyasi-hanzala-hacker-grubu-israil-ordusuna-ait-gizli-askeri-merkezlerin-goruntulerini-yayimladi-/4177907": 1798807495.059225,
+  "news:https://tr.beincrypto.com/binance-wallet-relay-hack-yetki-iptali/": 1798836824.7887385,
+  "news:https://news.google.com/rss/articles/CBMi4AFBVV95cUxNbmNNdWRjRFFYYUZlNTUwbmpDblFIeTE0RUFZUnE5QTRiUHh6c3dsWm5Bb3oxRzVUU3RLNVJSUGFFN1pDS1pOMlpQbW1HclFhaTFkUEdTVnNGZ25JWWUwUlFrX0l4REs1LXMxYkJtNnNsbGRSLVN": 1798836824.7887385,
+  "news:https://www.aljazeera.com/news/2027/1/1/ethiopias-pm-accuses-unnamed-external-parties-of-exploiting-sudan-war?traffic_source=rss": 1798836824.7887385,
+  "whale:HYPE:nötr": 1798855261.600007,
+  "news:https://www.marketwatch.com/story/oil-prices-climb-bitcoin-slides-as-u-s-and-israel-launch-new-strikes-on-iran-21184e67?mod=mw_rss_topstories": 1798855261.600007,
+  "news:https://news.google.com/rss/articles/CBMi3gFBVV95cUxQUVBvS0V5bm14TmIzYTZOcEVyNXV5MTVFU3pJNXpXRU9FZmNIbzl1V0lxVHUwVGZEYU55T21VYXg5TGc5VTRQU1ZLcDBINVZVZGVYVGhXRWIwazN0cE9GeGF5ZEZNaDVwUXZQWlVEazFQMnZ2eW1": 1798855261.600007,
+  "news:https://www.cnbc.com/2026/12/30/google-says-the-gemini-hack-was-material-it-hasnt-said-why.html": 1798855261.600007
+ },
+ "x": {
+  "intocryptoverse": {
+   "ok": 1795263828.21462,
+   "n": 0
+  },
+  "LynAldenContact": {
+   "ok": 1798631450.714622,
+   "n": 101,
+   "err": "HTTPError",
+   "errAt": 1798855261.600007
+  },
+  "BobLoukas": {
+   "ok": 1798302046.9286118,
+   "n": 101,
+   "err": "HTTPError",
+   "errAt": 1798855261.600007
+  },
+  "efebulduk": {
+   "ok": 1798836824.7887385,
+   "n": 95,
+   "err": "HTTPError",
+   "errAt": 1798855261.600007
+  },
+  "Efloud": {
+   "ok": 1798836824.7887385,
+   "n": 100
+  },
+  "benjamincowen": {
+   "ok": 1798836824.7887385,
+   "n": 100
+  },
+  "metricxyz": {
+   "ok": 1798836824.7887385,
+   "n": 20,
+   "err": "HTTPError",
+   "errAt": 1798855261.600007
+  }
+ },
+ "lastRun": "2027-01-02T02:03:04+00:00",
+ "lastSent": [
+  "Kazanan balinalar HYPE'de NÖTR",
+  "Haber · BTC, HYPE, Jeopolitik",
+  "Haber · Hack, Döviz",
+  "Haber · Düzenleme, Hack",
+  "Haber raporu: 80 haber, ton karışık"
+ ],
+ "xrr": 4
+}

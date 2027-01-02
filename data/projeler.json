@@ -1,0 +1,360 @@
+{
+ "asOf": "2026-12-11 (2)",
+ "not": "Herkese açık kaynaklardan derlenmiş proje araştırması (web araması). Yatırım tavsiyesi değildir; doğrulanmamış bilgiler 'doğrulanmadı' diye işaretli.",
+ "list": [
+  {
+   "n": "Loaf",
+   "x": "Loafmarkets",
+   "u": "https://www.loafmarkets.com",
+   "kw": [
+    "Loaf Markets",
+    "Loafmarkets",
+    "gavinloaf",
+    "League of Loaf",
+    "loafmarkets.com",
+    "Project Amber",
+    "Fusion Source Energy",
+    "Gavin Lee"
+   ],
+   "ozet": "Tokenize gayrimenkul ve fiziksel varlık (RWA) borsası; önce lüks konut (Sidney), sonra ticari gayrimenkul, enerji, veri merkezleri. Ekip Citadel, Nasdaq, IMC, Macquarie, CERN geçmişli diyor; kurucusu Gavin Lee. Arbitrum duyurusu: Avustralya'da 500 Mn $+ güneş ve batarya enerji altyapısı Loaf ile Arbitrum One'da tokenize edilecek (Fusion Source Energy ile bağlayıcı olmayan mutabakat, Project Amber, 1.000+ hektar).",
+   "zincir": "Arbitrum One (Arbitrum Vakfı destekli: hibe 2026-07 + Arbitrum'un resmi duyurusu)",
+   "durum": "Beta/testnet açık (beta.loafmarkets.com); 2026-08-03'te gizlilikten çıktı; mainnet tarihi açıklanmadı",
+   "token": "Token ya da airdrop duyurusu yok",
+   "yatirim": "Açıklanmış yatırım turu bulunamadı (CryptoRank, Crunchbase, Dropstab'da kayıt yok). Arbitrum Vakfı hibesi (2026-07, tutar yok) — hibe yatırım sayılmaz. Yatırım iddiası için kaynak bekleniyor.",
+   "program": "League of Loaf: testnet işlem yarışması, 100.000 test USDC, tur başına ilk 200 kişi 50.000 USDC havuzunu paylaşır; puanlar tur sırasını ve tüm zamanlar toplamını belirler ('toplam önemli olacak' deniyor, tokena bağlanmadı). Arkada görevleri. Waitlist sıralaması ve davet bağlantısı var. API ile bot işlemi (Python SDK) destekleniyor; yarışma puanı normal işlemden.",
+   "risk": [
+    "yatırımcı açıklanmamış",
+    "ekip adları açık değil",
+    "menkul kıymet yapısı Baker McKenzie ile kurulduğu söyleniyor, lisanslı kuruluş adı verilmemiş",
+    "Arbitrum enerji projesi bağlayıcı olmayan mutabakat (MoU), tamamlanmış satış değil"
+   ],
+   "izle": [
+    "mainnet tarihi",
+    "puan → token bağlantısı / TGE",
+    "yatırım turu duyurusu",
+    "yeni yarışma turları ve ödül havuzu"
+   ],
+   "kaynak": [
+    "loafmarkets.com",
+    "usethebitcoin.com (Loaf airdrop rehberi)",
+    "x.com/Crypto_TownHall",
+    "app.arkada.gg",
+    "coinfomania.com",
+    "outposts.io (Arbitrum duyurusu)",
+    "tronweekly.com",
+    "linkedin.com"
+   ],
+   "ekip": [
+    {
+     "ad": "Gavin Lee",
+     "rol": "kurucu (LinkedIn paylaşımında Loaf'u kurduğunu anlatıyor; Sidney Üniversitesi, Avustralya)",
+     "x": "gavinloaf",
+     "li": "gavinloaf"
+    },
+    {
+     "ad": "Cohen Rinas",
+     "rol": "ekipte (LinkedIn; 'illiquid şeyleri likit yapmak'; unvan doğrulanmadı)",
+     "x": ""
+    }
+   ],
+   "ekipNot": "Resmi kurucu adı açıklanmamış; şirket ekibini Citadel, Nasdaq, IMC, Macquarie, CERN geçmişli ~10 kişi diye tanıtıyor. Kurucular doğrulanınca güven artar.",
+   "destek": "Arbitrum destekli (hibe + resmi duyuru)"
+  },
+  {
+   "n": "Tribeca",
+   "x": "Tribeca_xyz",
+   "u": "https://www.tribeca.xyz",
+   "kw": [
+    "Tribeca",
+    "Tribeca_xyz",
+    "tribeca.xyz",
+    "onchain NYSE",
+    "Anjswa",
+    "0xDeltaHedged"
+   ],
+   "ozet": "Base üzerinde 7/24 tokenize varlık borsası (hisse, kripto, emtia): emir eşleştirme zincir dışı, takas zincir üstü; 'Base'in ilk yüksek frekanslı emir defteri / zincir üstü NYSE'. Coinbase'in tokenize hisseleri, perp ve opsiyonlar için emir defterli (CLOB) DEX; Base'in tokenize hisse grubunda (Greek, Grow ile).",
+   "zincir": "Base (Base Batches 004 ekibi, Base Ekosistem Fonu teklifi)",
+   "durum": "Spot BTC/USDC ve ETH/USDC mainnet'te (eski blog); BTC-PERP, ETH-PERP perp'ler açıldı (blog). Base Batches 004 (Kasım 2026, Demo Day 18 Kas New York).",
+   "token": "Token ya da puan programı duyurusu yok",
+   "yatirim": "Açıklanmış tur bulunamadı. Base Batches 004 ekiplerine Base Ekosistem Fonu'ndan 100 Bin $ yatırım teklifi (inceleme şartlı; Tribeca'ya özel tutar doğrulanmadı).",
+   "program": "Bilinen puan/airdrop yok; Base Batches + Base tokenize hisse yarışmaları (Stocks Maxxing) ilgili.",
+   "risk": [
+    "yatırımcı açıklanmamış",
+    "ekip adları bulunamadı",
+    "basedtribe.xyz 'TRIBE' puanı Tribeca ile ilgili DEĞİL (karıştırma)"
+   ],
+   "izle": [
+    "puan/sezon duyurusu",
+    "yatırım turu",
+    "Base'in desteği/ortaklıklar",
+    "hisse listelemeleri"
+   ],
+   "kaynak": [
+    "tribeca.xyz/about",
+    "tribeca.xyz/blog",
+    "base.org/blog/base-batches-004-cohort",
+    "exchange.news",
+    "dtso.org / paragraph.com/@cryptso (David Tso)"
+   ],
+   "ekip": [
+    {
+     "ad": "Anjswa",
+     "rol": "CEO (kullanıcı + David Tso bülteni)",
+     "x": "Anjswa"
+    },
+    {
+     "ad": "0xDeltaHedged",
+     "rol": "kurucu ortak/geliştirici (David Tso bülteni)",
+     "x": "0xDeltaHedged"
+    }
+   ],
+   "ekipNot": "Base'in hızlandırıcısı Base Batches 004'te (Base destekli); kurucuların gerçek adları açıklanmamış.",
+   "destek": "Base destekli (Base Batches 004)"
+  },
+  {
+   "n": "Formation",
+   "x": "formation_so",
+   "u": "https://formation.so",
+   "kw": [
+    "formation_so",
+    "formation.so",
+    "Loopscale",
+    "Orca",
+    "ORCA",
+    "xORCA",
+    "Luke Truitt",
+    "Luketruitt",
+    "Formation Securities",
+    "Formation token",
+    "Formation airdrop",
+    "FORMATION token",
+    "Formation DeFi",
+    "Formation platform"
+   ],
+   "ozet": "Orca (Solana'nın büyük DEX'i) ile Loopscale'in (sabit faizli kredi) 2026-10-07'de birleşmesiyle kuruldu; tek platformda işlem, kredi, kasa (vault) ve likidite. CEO Luke Truitt (Loopscale kurucu ortağı), merkez New York. Formation Securities SEC'e Solana'da tokenize hisse işlem yeri bildirdi (2027 başı; Galaxy, Forward, Exodus hisseleri; Orca teknolojisi).",
+   "zincir": "Solana",
+   "durum": "app.formation.so özel beta + waitlist (sıra, davetle yükselme, beta kodu)",
+   "token": "Resmi açıklama (Ekim 2026): şimdilik $ORCA Formation'ın tokenı, Loopscale ayrı token çıkarmayacak; Loopscale puanları dönüştürülecek. Ancak Formation'ın ileride kendi tokenını çıkarması (ORCA'dan geçiş ya da yeni token) olası — kullanıcı beklentisi, henüz duyuru yok. Vega yeni token / geçiş haberini izliyor.",
+   "yatirim": "Loopscale (eski Bridgesplit): 4,25 Mn $ seed, Aralık 2021 — Coinbase Ventures, Solana Ventures/Labs, CoinFund, Jump Capital (kaynaklar farklı listeliyor). Orca tarafı: eski Polychain/Placeholder destekli (doğrulanmadı).",
+   "program": "Waitlist → beta; Loopscale puanları ORCA'ya ya da başka ödüle dönüşebilir; ORCA/xORCA tutma.",
+   "risk": [
+    "Loopscale 2025'te saldırıya uğradı (Messari analizi)",
+    "ORCA hazine oylaması tartışmalı (14,2 Mn ORCA ekibin stratejik hesabına)",
+    "yeni token çıkmazsa ödül ORCA'ya bağlı kalır; Loopscale puan dönüşümü ayrıntısı bekleniyor"
+   ],
+   "izle": [
+    "Formation'ın kendi tokenı / ORCA'dan geçiş duyurusu",
+    "Loopscale puan dönüşümü ayrıntısı",
+    "beta açılışı",
+    "ORCA oylamaları",
+    "Formation Securities SEC süreci"
+   ],
+   "kaynak": [
+    "docs.orca.so/formation/faqs",
+    "x.com/orca_so",
+    "theblock.co",
+    "solanacompass.com",
+    "solanafloor.com",
+    "rootdata.com (Loopscale)",
+    "decrypt.co",
+    "coindesk.com",
+    "rootdata.com (Formation)",
+    "x.com/Luketruitt",
+    "lelezard.com (basın bülteni)"
+   ],
+   "ekip": [
+    {
+     "ad": "Luke Truitt",
+     "rol": "CEO; Loopscale (eski Bridgesplit) kurucu ortağı",
+     "x": "Luketruitt"
+    },
+    {
+     "ad": "Mary Gooneratne",
+     "rol": "COO; Loopscale kurucu ortağı",
+     "x": ""
+    },
+    {
+     "ad": "Christopher Montagano",
+     "rol": "Strateji ve Hukuk Direktörü; 2022'den beri Orca; Formation Securities başkanı",
+     "x": ""
+    }
+   ],
+   "ekipNot": "Ekip açık kimlikli; Loopscale 150 Mn $+ mevduat, 2-2,5 Mr $ kredi işlemiş (kaynaklara göre).",
+   "destek": "Orca + Loopscale (Coinbase Ventures, Jump, CoinFund)",
+   "nn": true
+  },
+  {
+   "n": "Proto",
+   "x": "proto_xyz",
+   "u": "",
+   "destek": "Multicoin liderliğinde, Coinbase Ventures",
+   "kw": [
+    "Proto",
+    "proto_xyz",
+    "Proto prediction",
+    "Kevinkim",
+    "scalar market"
+   ],
+   "ozet": "Solana'da kaldıraçlı skaler tahmin piyasası: evet/hayır yerine sayısal metrikler (ör. şirket geliri) üzerine işlem; fiyat teklifi (RFQ) sistemiyle piyasa yapıcılar doldurur.",
+   "zincir": "Solana",
+   "durum": "Özel beta 2026-12-08'de açıldı (7.000+ kişilik bekleme listesi); herkese açık lansman Şubat 2027 hedefi (kaynaklar çelişkili) · ABD ve Kanada'dan erişime kapalı",
+   "token": "Token planı şimdilik yok, ama yatırım SAFE + token warrant ile yapıldı (ileride token olasılığı)",
+   "yatirim": "5 Mn $ seed (2026-12-08): lider Multicoin Capital, Coinbase Ventures, Reverie; melekler Anatoly Yakovenko, Raj Gokal (Solana), Chris Kalani (Phantom), Lucas Bruder (Jito).",
+   "program": "Bekleme listesi → özel beta; erken kullanıcı ve işlem hacmi muhtemel puan kriteri (doğrulanmadı). Kaldıraç şu an en çok 5x.",
+   "ekip": [
+    {
+     "ad": "Kevin Kim",
+     "rol": "kurucu ortak ve CEO (The Block)",
+     "x": "Kevinkim"
+    }
+   ],
+   "ekipNot": "Kurucu açık kimlikli; değerleme açıklanmadı, yatırımcılara yönetim koltuğu verilmedi. Resmi X @proto_xyz (haberdeki gömülü paylaşımdan; CryptoRank kaydı da proto-xyz).",
+   "risk": [
+    "denetimler henüz tamamlanmadı (fon bunun için)",
+    "kaldıraçlı ürün: likidasyon riski",
+    "Proto bağlantılı bir kuruluş ilk likidite sağlayıcılarından"
+   ],
+   "izle": [
+    "herkese açık lansman",
+    "puan/ödül programı",
+    "token / TGE",
+    "denetim raporları"
+   ],
+   "kaynak": [
+    "cryptorank.io/insights/deals (The Block)",
+    "solanacompass.com",
+    "crypto.news",
+    "cryptobriefing.com",
+    "bitbase.com"
+   ]
+  },
+  {
+   "n": "Metric",
+   "x": "Metricxyz",
+   "u": "https://www.metric.xyz",
+   "destek": "Yatırım açıklanmadı (ekip kendi sermayesiyle 2,5 Mn $ havuz açtı)",
+   "kw": [
+    "Metricxyz",
+    "metric.xyz",
+    "Metric DEX",
+    "Metric points",
+    "Metric airdrop",
+    "Metric protocol"
+   ],
+   "ozet": "Sıfır ücretli DEX (Ethereum, BNB Chain, Robinhood Chain); kendi havuzları + yönlendirici; 7 ay gizli çalıştı.",
+   "zincir": "Ethereum, BNB Chain, Robinhood Chain",
+   "durum": "Canlı; puan programı haftalık dönemlerle (Çarşamba 12:00 UTC biter)",
+   "token": "Token ya da airdrop duyurusu yok",
+   "yatirim": "Açıklanmış yatırım turu bulunamadı (DefiLlama'da da yok). Castle Labs'e göre ekip havuzları kendi 2,5 Mn $'ıyla başlattı.",
+   "program": "Haftada 1.000.000 puan (15 Ekim 2026'dan beri): işlem, likidite (LP), havuz kuratörlüğü, referans. Puanlar 'organik' kullanıma göre; Uygulamada Metric sekmesi puan/hacim/LP takibi yapıyor.",
+   "ekip": [],
+   "ekipNot": "Kurucular ve yatırımcılar açıklanmamış; şirket Panama'da, GitHub organizasyonunda açık üye yok (anonim ekip).",
+   "risk": [
+    "anonim ekip",
+    "yatırımcı yok/açıklanmamış",
+    "puan formülü açık değil, geçmiş dağıtım değişebilir",
+    "güçlü eleme: haftalık puan alan cüzdan sayısı düşük"
+   ],
+   "izle": [
+    "token / TGE duyurusu",
+    "puan kurallarında değişiklik",
+    "yatırım turu",
+    "yeni zincir"
+   ],
+   "kaynak": [
+    "usethebitcoin.com (Metric airdrop rehberi)",
+    "coinlaunch.space",
+    "metric.xyz belgeleri",
+    "DefiLlama"
+   ],
+   "nn": true
+  },
+  {
+   "n": "Rialto",
+   "x": "rialto_xyz",
+   "u": "https://rialto.xyz",
+   "destek": "Robinhood + Tandem (Offchain Labs) — 5 Mn $ seed",
+   "kw": [
+    "Rialto",
+    "rialto_xyz",
+    "rialto.xyz",
+    "Rialto exchange"
+   ],
+   "ozet": "Robinhood Chain'de spot işlem uygulaması ve Swap API (Arbitrum'da da); çekirdeği teklif üzerine fiyat veren özel AMM (PropAMM) + piyasa yapıcı yönlendirmesi. Temmuz'dan beri 600 Mn $+ spot hacim (kurucunun beyanı).",
+   "zincir": "Robinhood Chain (öncelik), Arbitrum",
+   "durum": "Canlı (Temmuz 2026'dan beri)",
+   "token": "Token duyurusu yok; yatırım hisse + token warrant ile yapıldı (ileride token olasılığı)",
+   "yatirim": "5 Mn $ seed (2026-11-24 duyuru): eş liderler Robinhood ve Tandem (Offchain Labs'in girişim kolu); tek yatırımcılar bunlar, değerleme açıklanmadı.",
+   "program": "Puan programı yok; swap hacmi önemli (10.000 $ hacimden sonra referans ücret payı). Uygulamada Airdroplar → Rialto kartı zincirden hacim ve sıralama tahmini yapıyor. Not: Metric yönlendiricisinden yapılan swaplar Rialto hacmine girmez.",
+   "ekip": [
+    {
+     "ad": "Can",
+     "rol": "kurucu ortak (The Block)",
+     "x": ""
+    },
+    {
+     "ad": "Riley",
+     "rol": "kurucu ortak / geliştirici (RootData)",
+     "x": ""
+    }
+   ],
+   "ekipNot": "10 kişiden az, çoğu yüksek frekanslı işlem (HFT) geçmişli mühendis; Avrupa ve Asya'da.",
+   "risk": [
+    "hacim rakamı kurucu beyanı, bağımsız doğrulanmadı",
+    "puan programı yok: airdrop kriteri belirsiz"
+   ],
+   "izle": [
+    "puan/ödül programı",
+    "token",
+    "Robinhood Chain gelişmeleri",
+    "sıralama"
+   ],
+   "kaynak": [
+    "x.com/rialto_xyz",
+    "cryptorank.io/insights/deals (The Block)",
+    "defiprime.com",
+    "rootdata.com"
+   ]
+  },
+  {
+   "n": "RISEx",
+   "x": "risextrade",
+   "u": "https://rise.trade",
+   "destek": "RISE Labs: Galaxy Digital, Vitalik Buterin, Finality Capital, Stani Kulechov",
+   "kw": [
+    "RISEx",
+    "risextrade",
+    "rise.trade",
+    "RISE Chain",
+    "rise_chain",
+    "Ignite Season"
+   ],
+   "ozet": "RISE Chain (Ethereum L2) üzerinde zincir üstü emir defterli perp borsası; emirler, teminat ve diğer RISE protokolleri aynı blokta takas. RISE Labs, BSX Labs'in (Base'deki BSX perp DEX) mühendis ekibini devraldı.",
+   "zincir": "RISE Chain (Ethereum L2)",
+   "durum": "Canlı; Ignite Season 1 puan programı (erken erişimde 3 Mr $ hacim sonrası başladı)",
+   "token": "Token onaylanmadı; belgede 'RISE airdrop payı' bölümü var ama söz yok; tek kesin pay: RISE arzının %1,5'i BSX sahiplerine",
+   "yatirim": "~7,2 Mn $: 3,2 Mn $ seed (Eylül 2024) + Galaxy Digital 4 Mn $ (Haziran 2025); Vitalik Buterin, Finality Capital, Stani Kulechov (Aave). Bir kaynağa göre değerleme 200 Mn $.",
+   "program": "Ignite Season 1: haftada 200.000 puan, en geç 2027 2. çeyreğe kadar; işlem hacmi ve açık pozisyon.",
+   "ekip": [],
+   "ekipNot": "RISE Labs ekibi (BSX Labs'ten gelen mühendisler); kurucu adları bu aramada doğrulanmadı.",
+   "risk": [
+    "kasa (vault) olayı yaşandı; sonrasında sahte bağlantılar ve 'kurtarma formları' dolaştı: yalnızca rise.trade",
+    "token onaylı değil",
+    "rehber sitelerin çoğu reklam/ortaklık amaçlı"
+   ],
+   "izle": [
+    "RISE token / TGE",
+    "Ignite sezon kuralları",
+    "vault olayı gelişmeleri",
+    "yeni yatırım"
+   ],
+   "kaynak": [
+    "docs.risechain.com",
+    "financefeeds.com",
+    "peoplelikecrypto.com",
+    "theblockverse.co",
+    "bravenewcoin.com (basın bülteni)"
+   ]
+  }
+ ]
+}

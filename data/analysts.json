@@ -1,0 +1,51 @@
+{
+ "_not": "Günlük Claude taraması bu listeyi kullanır. X kullanıcı adlarını (@ olmadan) buraya yaz; boş olanlar için yalnızca ad ile arama yapılır.",
+ "analysts": [
+  {
+   "id": "cowen",
+   "name": "Benjamin Cowen",
+   "x": "benjamincowen",
+   "also": [
+    "YouTube: Into The Cryptoverse",
+    "intocryptoverse (eski X adı)"
+   ]
+  },
+  {
+   "id": "alden",
+   "name": "Lyn Alden",
+   "x": "LynAldenContact",
+   "also": [
+    "lynalden.com"
+   ]
+  },
+  {
+   "id": "loukas",
+   "name": "Bob Loukas",
+   "x": "BobLoukas",
+   "also": [
+    "YouTube: Bob Loukas"
+   ]
+  },
+  {
+   "id": "efebulduk",
+   "name": "Efe Bulduk",
+   "x": "efebulduk",
+   "also": []
+  },
+  {
+   "id": "efloud",
+   "name": "Efloud",
+   "x": "Efloud",
+   "also": []
+  },
+  {
+   "id": "metric",
+   "name": "Metric (resmi hesap)",
+   "x": "metricxyz",
+   "also": [
+    "docs.metric.xyz",
+    "Metric topluluk/CT paylaşımları"
+   ]
+  }
+ ]
+}

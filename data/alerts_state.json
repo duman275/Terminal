@@ -2,38 +2,37 @@
  "prices": {
   "BTC": [
    [
-    1798855261.600007,
-    47172.0
+    1798906518.4144332,
+    46942.0
    ]
   ],
   "ETH": [
    [
-    1798855261.600007,
-    1548.2
+    1798906518.4144332,
+    1499.0
    ]
   ],
   "SOL": [
    [
-    1798855261.600007,
-    58.152
+    1798906518.4144332,
+    57.1379
    ]
   ],
   "HYPE": [
    [
-    1798855261.600007,
-    69.452
+    1798906518.4144332,
+    69.48
    ]
   ]
  },
  "whales": {
   "BTC": "short",
   "ETH": "short",
-  "HYPE": "nötr",
+  "HYPE": "short",
   "SOL": "short"
  },
  "seen": {
   "whale:HYPE:long": 1798734283.0424998,
-  "whale:ETH:nötr": 1798254067.3275716,
   "whale:ETH:long": 1798775436.9917908,
   "whale:BTC:short": 1798302046.9286118,
   "whale:ETH:short": 1798836824.7887385,
@@ -79,7 +78,7 @@
   "news:https://www.aa.com.tr/tr/dunya/malta-merkezli-bank-of-valletta-siber-saldiri-suphesiyle-3-gundur-cevrim-ici-hizmet-veremiyor/4175659": 1798631450.714622,
   "news:https://www.aa.com.tr/tr/dunya/singapurda-bankalar-siber-saldiri-tehdidine-karsi-cevrim-ici-hizmetlerini-kisitlayabilir/4175645": 1798631450.714622,
   "news:https://www.bloomberght.com/kuresel-piyasalarda-siber-saldiri-endiseleri-3799202": 1798631450.714622,
-  "whale:HYPE:short": 1798836824.7887385,
+  "whale:HYPE:short": 1798906518.4144332,
   "news:https://news.google.com/rss/articles/CBMixgFBVV95cUxNWjBaY0tsWEk3dS11MEt2OEJza1dvRFlTeUtDYml0SzU0UG1lZE5XQ2RiNFJrMnFvVnRQTFRNbmk4d3VZcVo0NV90TkowUWxqbzFWQXFRcXZnR1BXUklIQ2RRbDNsN3haSE9NdkVtQnM5aW5SUnY": 1798659059.5627618,
   "news:https://news.google.com/rss/articles/CBMiqgFBVV95cUxPbVN1b0tIVVBlcjJBbFZscGRkRmdUM05FOUJXbnV0QWxTcWRiOEk4N05BTnlBVGxTajgyOEEtZGhBdG14M3ZHMjZWZVY2SW05T2JUWUt2RFh6VnlTSnZvRzdwRHpjQ0lmQU1ZamQxejBJelZrT2R": 1798659059.5627618,
   "news:https://news.google.com/rss/articles/CBMivwFBVV95cUxPZmlfVnl0endHcWcwNnYyNk9CWWV0NUJ3OWRVQkZJZk9HMmNCM2dQSUtYRThRTDlLTjYxUFJlRU5TV2lyZ013VTF0ZVNNbTNfR2pEUnBhNTU0UER1b3hYeE1RYXhhb3VZZU9oT24xbVBHRXdqMGp": 1798659059.5627618,
@@ -115,7 +114,13 @@
   "whale:HYPE:nötr": 1798855261.600007,
   "news:https://www.marketwatch.com/story/oil-prices-climb-bitcoin-slides-as-u-s-and-israel-launch-new-strikes-on-iran-21184e67?mod=mw_rss_topstories": 1798855261.600007,
   "news:https://news.google.com/rss/articles/CBMi3gFBVV95cUxQUVBvS0V5bm14TmIzYTZOcEVyNXV5MTVFU3pJNXpXRU9FZmNIbzl1V0lxVHUwVGZEYU55T21VYXg5TGc5VTRQU1ZLcDBINVZVZGVYVGhXRWIwazN0cE9GeGF5ZEZNaDVwUXZQWlVEazFQMnZ2eW1": 1798855261.600007,
-  "news:https://www.cnbc.com/2026/12/30/google-says-the-gemini-hack-was-material-it-hasnt-said-why.html": 1798855261.600007
+  "news:https://www.cnbc.com/2026/12/30/google-says-the-gemini-hack-was-material-it-hasnt-said-why.html": 1798855261.600007,
+  "opt:504208235": 1798906518.4144332,
+  "opt:504208236": 1798906518.4144332,
+  "news:https://www.aa.com.tr/tr/ekonomi/kuresel-piyasalarda-gozler-abdde-aciklanacak-tarim-disi-istihdam-verisine-cevrildi/4179369": 1798906518.4144332,
+  "news:https://www.aa.com.tr/tr/dunya/litvanyada-2-9-milyon-kisi-ve-sirkete-ait-verilerin-siber-saldirida-ele-gecirildigi-belirtildi/4180211": 1798906518.4144332,
+  "news:https://news.google.com/rss/articles/CBMivAFBVV95cUxOZEJDLXk0Q0lWOGVUSUpMdEZpM2RnMGRFT1pnSXl5QU1lVHNGRlcwS1RuTTVocDlqMTMzaVdzTU9PaFVYSU9ZS0J3Uy1YZjhOdXJyZkJNdVYza3o0Sy1tendlTW9rOGFRRGswVzN0RUdfSG1sYmp": 1798906518.4144332,
+  "news:https://cointelegraph.com/news/ethereum-researcher-urges-privacy-protocol-withdrawals-warns-500m-at-risk?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound": 1798906518.4144332
  },
  "x": {
   "intocryptoverse": {
@@ -126,7 +131,7 @@
    "ok": 1798631450.714622,
    "n": 101,
    "err": "HTTPError",
-   "errAt": 1798855261.600007
+   "errAt": 1798906518.4144332
   },
   "BobLoukas": {
    "ok": 1798302046.9286118,
@@ -142,26 +147,33 @@
   },
   "Efloud": {
    "ok": 1798836824.7887385,
-   "n": 100
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1798906518.4144332
   },
   "benjamincowen": {
    "ok": 1798836824.7887385,
-   "n": 100
+   "n": 100,
+   "err": "HTTPError",
+   "errAt": 1798906518.4144332
   },
   "metricxyz": {
    "ok": 1798836824.7887385,
    "n": 20,
    "err": "HTTPError",
-   "errAt": 1798855261.600007
+   "errAt": 1798906518.4144332
   }
  },
- "lastRun": "2027-01-02T02:03:04+00:00",
+ "lastRun": "2027-01-02T16:17:38+00:00",
  "lastSent": [
-  "Kazanan balinalar HYPE'de NÖTR",
+  "Kazanan balinalar HYPE'de SHORT",
+  "Büyük opsiyon: BTC-26MAR27-64000-C",
+  "Büyük opsiyon: BTC-26MAR27-74000-C",
+  "Haber · Makro, Hack, Merkez Bankası",
+  "Haber · Hack, Jeopolitik",
   "Haber · BTC, HYPE, Jeopolitik",
-  "Haber · Hack, Döviz",
-  "Haber · Düzenleme, Hack",
-  "Haber raporu: 80 haber, ton karışık"
+  "Haber · ETH, Hack",
+  "Haber raporu: 254 haber, ton karışık"
  ],
- "xrr": 4
+ "xrr": 2
 }

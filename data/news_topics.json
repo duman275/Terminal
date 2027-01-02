@@ -1,145 +1,278 @@
 {
- "asOf": 1798853821,
+ "asOf": 1798878470,
  "items": [
   {
-   "t": 1798853400,
+   "t": 1798878405,
+   "topic": "gundem",
+   "title": "ABD ve İsrail, İran'ı vurdu: Türkiye-İran sınırında son durum ne?",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/turkiye/galeri-abd-ve-israil-irani-vurdu-turkiye-iran-sinirinda-son-durum-ne-1758378"
+  },
+  {
+   "t": 1798878186,
+   "topic": "gundem",
+   "title": "İsrail Başbakanı Eisenkot, İran'a saldırılara ilişkin güvenlik yetkilileriyle durum değerlendirmesi yapacak",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/dunya/israil-basbakani-eisenkot-irana-saldirilara-iliskin-guvenlik-yetkilileriyle-durum-degerlendirmesi-yapacak/4179424"
+  },
+  {
+   "t": 1798878145,
+   "topic": "gundem",
+   "title": "İstanbul'da 5 bin 735 akredite afet müdahale personeli bulunuyor",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/gundem/istanbulda-5-bin-735-akredite-afet-mudahale-personeli-bulunuyor/4179417"
+  },
+  {
+   "t": 1798878060,
+   "topic": "dunya",
+   "title": "Irak resmi haber ajansı: Erbil Havaalanına 4 saldırı düzenlendi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/irak-resmi-haber-ajansi-erbil-havaalanina-4-saldiri-duzenlendi-968909.html"
+  },
+  {
+   "t": 1798878019,
+   "topic": "gundem",
+   "title": "\"Türkiye'nin Havana Büyükelçiliği tahliye edildi\" iddiası",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/turkiye/turkiyenin-havana-buyukelciligi-tahliye-edildi-iddiasi-1758379"
+  },
+  {
+   "t": 1798878000,
+   "topic": "gundem",
+   "title": "Türkiye'nin Havana Büyükelçiliği, tahliye edildiğine yönelik iddiaları yalanladı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/gundem/turkiyenin-havana-buyukelciligi-tahliye-edildigine-yonelik-iddialari-yalanladi-968910.html"
+  },
+  {
+   "t": 1798877760,
+   "topic": "dunya",
+   "title": "Tahran'da 6 çocuk hayatını kaybetti",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/tahranda-6-cocuk-hayatini-kaybetti-968907.html"
+  },
+  {
+   "t": 1798877651,
+   "topic": "gundem",
+   "title": "Sahil Güvenlik ekipleri 2026’da kaçakçılıkla mücadele kapsamında çok sayıda ürüne el koydu",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/gundem/sahil-guvenlik-ekipleri-2026-da-kacakcilikla-mucadele-kapsaminda-cok-sayida-urune-el-koydu/4179398"
+  },
+  {
+   "t": 1798877597,
+   "topic": "dunya",
+   "title": "ABD ve İsrail, İran'ı vurdu",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/abd-ve-israil-irani-vurdu-1758336"
+  },
+  {
+   "t": 1798877564,
+   "topic": "dunya",
+   "title": "İran'ın yeraltı sırrı. Trump'ın gözüne kestirdiği Kazma Dağı neden önemli?",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-iranin-yeralti-sirri-trumpin-gozune-kestirdigi-kazma-dagi-neden-onemli-1758376"
+  },
+  {
+   "t": 1798877535,
+   "topic": "gundem",
+   "title": "Ankara adliyelerinin yeni yıl takvimi yoğun",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/gundem/ankara-adliyelerinin-yeni-yil-takvimi-yogun/4179392"
+  },
+  {
+   "t": 1798877520,
+   "topic": "ekonomi",
+   "title": "Boya kusurlu sıfır araç yenisiyle değiştirilecek",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/ekonomi/boya-kusurlu-sifir-arac-yenisiyle-degistirilecek-968906.html"
+  },
+  {
+   "t": 1798877478,
+   "topic": "dunya",
+   "title": "Trump'ın \"Gerekirse onu da kullanırız\" dediği B2 uçağının özellikleri",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/dunya/galeri-trumpin-gerekirse-onu-da-kullaniriz-dedigi-b2-ucaginin-ozellikleri-1758348"
+  },
+  {
+   "t": 1798877400,
+   "topic": "ekonomi",
+   "title": "Turizme konu ürünlerdeki arzın yüzde 48,3'ü iç turizm tüketiminden oluştu",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/ekonomi/turizme-konu-urunlerdeki-arzin-yuzde-483u-ic-turizm-tuketiminden-olustu-968904.html"
+  },
+  {
+   "t": 1798877360,
+   "topic": "gundem",
+   "title": "Galatasaray, Barış Alper Yılmaz ile ilgili Keçiörengücü yönetimiyle görüştü",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/galatasaray-baris-alper-yilmaz-ile-ilgili-keciorengucu-yonetimiyle-gorustu/4179383"
+  },
+  {
+   "t": 1798877340,
+   "topic": "dunya",
+   "title": "Bağdat'taki ABD Büyükelçiliği 5 insansız hava aracı saldırısına maruz kaldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/bagdattaki-abd-buyukelciligi-5-insansiz-hava-araci-saldirisina-maruz-kaldi-968905.html"
+  },
+  {
+   "t": 1798877280,
+   "topic": "ekonomi",
+   "title": "Küresel piyasalar jeopolitik gerilimlerin gölgesinde verilere odaklandı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/ekonomi/kuresel-piyasalar-jeopolitik-gerilimlerin-golgesinde-verilere-odaklandi-968902.html"
+  },
+  {
+   "t": 1798877155,
+   "topic": "gundem",
+   "title": "Türkiye 2027'de ilk deniz üstü rüzgar enerjisi santrali ihalesine hazırlanıyor",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/ekonomi/turkiye-2027de-ilk-deniz-ustu-ruzgar-enerjisi-santrali-ihalesine-hazirlaniyor/4179377"
+  },
+  {
+   "t": 1798877139,
+   "topic": "gundem",
+   "title": "Türkiye'nin veri merkezi ve bulut bilişim pazarında 2027'de büyümesi bekleniyor",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/bilim-teknoloji/turkiyenin-veri-merkezi-ve-bulut-bilisim-pazarinda-2027de-buyumesi-bekleniyor/4179374"
+  },
+  {
+   "t": 1798877106,
+   "topic": "gundem",
+   "title": "Türkiye'de 5 yılda yaklaşık 6,6 milyon yeni abone \"fiberle\" tanıştı",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/bilim-teknoloji/turkiyede-5-yilda-yaklasik-6-6-milyon-yeni-abone-fiberle-tanisti/4179370"
+  },
+  {
+   "t": 1798877099,
+   "topic": "gundem",
+   "title": "Küresel piyasalarda gözler ABD'de açıklanacak tarım dışı istihdam verisine çevrildi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/ekonomi/kuresel-piyasalarda-gozler-abdde-aciklanacak-tarim-disi-istihdam-verisine-cevrildi/4179369"
+  },
+  {
+   "t": 1798877040,
+   "topic": "egitim",
+   "title": "2026'da 15 bin 892 kişi hafızlık icazetnamesi almaya hak kazandı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/egitim/2026da-15-bin-892-kisi-hafizlik-icazetnamesi-almaya-hak-kazandi-968901.html"
+  },
+  {
+   "t": 1798876860,
+   "topic": "dunya",
+   "title": "Suudi Arabistan'ın başkenti Riyad'da bir kez daha saldırı uyarısı yapıldı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/suudi-arabistanin-baskenti-riyadda-bir-kez-daha-saldiri-uyarisi-yapildi-968900.html"
+  },
+  {
+   "t": 1798876800,
    "topic": "gundem",
    "title": "Son dakika deprem mi oldu? Az önce deprem nerede oldu? İstanbul, Ankara, İzmir ve il il AFAD son depremler 02 Ocak 2027",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/turkiye/son-dakika-deprem-mi-oldu-az-once-deprem-nerede-oldu-istanbul-ankara-izmir-ve-il-il-afad-son-depremler-02-ocak-2027-1758333"
   },
   {
-   "t": 1798853125,
+   "t": 1798876800,
    "topic": "dunya",
-   "title": "ABD ve İsrail, İran'ı vurdu",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/iranda-patlama-sesleri-1758336"
-  },
-  {
-   "t": 1798852680,
-   "topic": "dunya",
-   "title": "Demokrat Senatör Schumer'dan ABD'nin İran'a yönelik yeni saldırılarına tepki",
+   "title": "İran, hava sahasının uçuşlara kapatılması kararının süresini uzattı",
    "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/demokrat-senator-schumerdan-abdnin-irana-yonelik-yeni-saldirilarina-tepki-968840.html"
+   "url": "https://www.trthaber.com/haber/dunya/iran-hava-sahasinin-ucuslara-kapatilmasi-kararinin-suresini-uzatti-968898.html"
   },
   {
-   "t": 1798852620,
+   "t": 1798876560,
    "topic": "dunya",
-   "title": "ABD ordusu: İrana yönelik saldırılar devam ediyor",
+   "title": "Suudi Arabistan'ın başkenti Riyad'daki ABD Büyükelçiliğine 2 füze isabet etti",
    "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/abd-ordusu-irana-yonelik-saldirilar-devam-ediyor-968839.html"
+   "url": "https://www.trthaber.com/haber/dunya/suudi-arabistanin-baskenti-riyaddaki-abd-buyukelciligine-2-fuze-isabet-etti-968896.html"
   },
   {
-   "t": 1798852560,
-   "topic": "dunya",
-   "title": "İsrail ordusu, İran'ın misillemelerinin görüntülenmesine sansür getirdi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/israil-ordusu-iranin-misillemelerinin-goruntulenmesine-sansur-getirdi-968838.html"
-  },
-  {
-   "t": 1798852440,
-   "topic": "dunya",
-   "title": "Irak'ta 4 bölgeye saldırı düzenlendi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/irakta-4-bolgeye-saldiri-duzenlendi-968837.html"
-  },
-  {
-   "t": 1798851480,
-   "topic": "dunya",
-   "title": "Ürdün: Füze saldırısı nedeniyle hava savunma sistemleri devreye girdi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/urdun-fuze-saldirisi-nedeniyle-hava-savunma-sistemleri-devreye-girdi-968835.html"
-  },
-  {
-   "t": 1798851300,
-   "topic": "dunya",
-   "title": "NYT: İran'a yönelik saldırılarda üst düzey yetkililerin konutları da hedef alındı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/nyt-irana-yonelik-saldirilarda-ust-duzey-yetkililerin-konutlari-da-hedef-alindi-968836.html"
-  },
-  {
-   "t": 1798851180,
-   "topic": "dunya",
-   "title": "İran basını: ABD ve İsrail'in düzenlediği saldırılarda 1 çocuk hayatını kaybetti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/iran-basini-abd-ve-israilin-duzenledigi-saldirilarda-1-cocuk-hayatini-kaybetti-968833.html"
-  },
-  {
-   "t": 1798850460,
-   "topic": "dunya",
-   "title": "Birleşik Arap Emirlikleri: Hava savunma sistemleri ülkemize yönelik bir füze tehdidi tespit etti",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/birlesik-arap-emirlikleri-hava-savunma-sistemleri-ulkemize-yonelik-bir-fuze-tehdidi-tespit-etti-968832.html"
-  },
-  {
-   "t": 1798850280,
-   "topic": "dunya",
-   "title": "İsrail ordusu: İrandan İsraile doğru üçüncü kez füzeler ateşlendi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/israil-ordusu-irandan-israile-dogru-ucuncu-kez-fuzeler-ateslendi-968831.html"
-  },
-  {
-   "t": 1798850160,
-   "topic": "dunya",
-   "title": "İnternet izleme kuruluşu Netblocks: İran'da internete erişim neredeyse tamamen kesildi",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/dunya/internet-izleme-kurulusu-netblocks-iranda-internete-erisim-neredeyse-tamamen-kesildi-968830.html"
-  },
-  {
-   "t": 1798849697,
+   "t": 1798876461,
    "topic": "gundem",
-   "title": "Demokrat Senatör Schumer'dan ABD'nin İran'a yönelik yeni saldırılarına tepki",
+   "title": "Kapadokya'da 60 sıcak hava balonu \"Gazze\" için havalandı",
    "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/demokrat-senator-schumerdan-abdnin-irana-yonelik-yeni-saldirilarina-tepki/4178689"
+   "url": "https://www.aa.com.tr/tr/gundem/kapadokyada-60-sicak-hava-balonu-gazze-icin-havalandi/4179347"
   },
   {
-   "t": 1798849267,
-   "topic": "gundem",
-   "title": "Suudi Arabistan'ın Harec kentinde erken uyarı sistemi devreye girdi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/suudi-arabistanin-harec-kentinde-erken-uyari-sistemi-devreye-girdi/4178663"
+   "t": 1798876200,
+   "topic": "ekonomi",
+   "title": "Engelli ve eski hükümlülerin 268 projesine hibe desteği",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/ekonomi/engelli-ve-eski-hukumlulerin-268-projesine-hibe-destegi-968894.html"
   },
   {
-   "t": 1798848984,
-   "topic": "gundem",
-   "title": "Lübnan Başbakanı Selam'dan ülkesinin yeniden savaşa sürüklenmemesi için birlik çağrısı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/lubnan-basbakani-selamdan-ulkesinin-yeniden-savasa-suruklenmemesi-icin-birlik-cagrisi/4178645"
-  },
-  {
-   "t": 1798841777,
-   "topic": "gundem",
-   "title": "Fatma Betül Sayan'ın AVM'de görüldüğünü iddia eden paylaşımlara soruşturma",
+   "t": 1798875959,
+   "topic": "yasam",
+   "title": "Emel Sayın ilk kez anlattı. \"Tarık Akan bana öyle bir şey söyledi ki hiç unutamadım\"",
    "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/fatma-betul-sayanin-avmde-goruldugunu-iddia-eden-paylasimlara-sorusturma-1758335"
+   "url": "https://www.ntv.com.tr/yasam/galeri-emel-sayin-ilk-kez-anlatti-tarik-akan-bana-oyle-bir-sey-soyledi-ki-hic-unutamadim-1758356"
   },
   {
-   "t": 1798841082,
-   "topic": "gundem",
-   "title": "Fon soruşturmasında yeni tahliyeler",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/fon-sorusturmasinda-yeni-tahliyeler-1758334"
-  },
-  {
-   "t": 1798838634,
+   "t": 1798875840,
    "topic": "dunya",
-   "title": "ABD ve İsrail, İran'a yine saldıracak mı? ABD basını: Trump ile Eisenkot görüştü",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/abd-ve-israil-irana-yine-saldiracak-mi-abd-basini-trump-ile-eisenkot-gorustu-1758326"
+   "title": "Katar'dan bölgedeki askeri gerilimin düşürülmesi ve diplomasiye dönülmesi çağrısı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/katardan-bolgedeki-askeri-gerilimin-dusurulmesi-ve-diplomasiye-donulmesi-cagrisi-968892.html"
   },
   {
-   "t": 1798834791,
-   "topic": "gundem",
-   "title": "Türkiye'nin Kahire Büyükelçisi, Türkiye ile Mısır'ın bölgesel istikrar vizyonunda kararlı olduklarını söyledi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/turkiyenin-kahire-buyukelcisi-turkiye-ile-misirin-bolgesel-istikrar-vizyonunda-kararli-olduklarini-soyledi/4178322"
-  },
-  {
-   "t": 1798834203,
+   "t": 1798875600,
    "topic": "dunya",
-   "title": "İngiltere'de \"dumansız nesil\" yasası yürürlükte. Ömür boyu sigara alamayacaklar",
+   "title": "İran'da Ahvaz çevresindeki 2 nokta yeniden hedef alındı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/iranda-ahvaz-cevresindeki-2-nokta-yeniden-hedef-alindi-968891.html"
+  },
+  {
+   "t": 1798875420,
+   "topic": "dunya",
+   "title": "Lübnan Cumhurbaşkanı Avn'dan ülkesinin bölgedeki çatışmalara sürüklenmemesi çağrısı",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/lubnan-cumhurbaskani-avndan-ulkesinin-bolgedeki-catismalara-suruklenmemesi-cagrisi-968889.html"
+  },
+  {
+   "t": 1798875360,
+   "topic": "dunya",
+   "title": "Suudi Arabistan Hava Yolları, 4 Körfez ülkesine uçuşlarını geçici olarak durdurdu",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/dunya/suudi-arabistan-hava-yollari-4-korfez-ulkesine-ucuslarini-gecici-olarak-durdurdu-968887.html"
+  },
+  {
+   "t": 1798875235,
+   "topic": "teknoloji",
+   "title": "AKINCI'dan MORFOZ XR ile tam isabet",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/bilim-teknoloji/akincidan-morfoz-xr-ile-tam-isabet/4179300"
+  },
+  {
+   "t": 1798875179,
+   "topic": "dunya",
+   "title": "Pezeşkiyan'dan ABD ve İsrail'e yanıt: İran'ın cevabı ezici olacak",
    "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/ingilterede-dumansiz-nesil-yasasi-yururlukte-omur-boyu-sigara-alamayacaklar-1758220"
+   "url": "https://www.ntv.com.tr/dunya/pezeskiyandan-abd-ve-israile-yanit-iranin-cevabi-ezici-olacak-1758360"
+  },
+  {
+   "t": 1798875120,
+   "topic": "ekonomi",
+   "title": "İthalatta 2027 yılı denetim kapsamı genişletildi",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/ekonomi/ithalatta-2027-yili-denetim-kapsami-genisletildi-968888.html"
+  },
+  {
+   "t": 1798874954,
+   "topic": "spor",
+   "title": "NBA'de Rockets, Alperen Şengün'ün 21 sayı attığı maçta Mavericks'e yenildi",
+   "src": "Anadolu Ajansı",
+   "url": "https://www.aa.com.tr/tr/spor/nbade-rockets-alperen-sengunun-21-sayi-attigi-macta-maverickse-yenildi-/4179291"
+  },
+  {
+   "t": 1798872285,
+   "topic": "yasam",
+   "title": "Özcan Deniz ve ağabeyi Ercan Deniz yeniden karşı karşıya. Mahkemeden 45 gün uzaklaştırma kararı",
+   "src": "NTV",
+   "url": "https://www.ntv.com.tr/yasam/galeri-ozcan-deniz-ve-agabeyi-ercan-deniz-yeniden-karsi-karsiya-mahkemeden-45-gun-uzaklastirma-karari-1758350"
+  },
+  {
+   "t": 1798870200,
+   "topic": "ekonomi",
+   "title": "Memur ve emekli zammında gözler 4 Ocak'ta",
+   "src": "TRT Haber",
+   "url": "https://www.trthaber.com/haber/ekonomi/memur-ve-emekli-zamminda-gozler-4-ocakta-968870.html"
   },
   {
    "t": 1798833848,
@@ -149,67 +282,11 @@
    "url": "https://www.aa.com.tr/tr/spor/super-kupada-basin-toplantilari-ortak-duzenlenecek/4178316"
   },
   {
-   "t": 1798833341,
-   "topic": "dunya",
-   "title": "Dışişleri'nden İsrail'e Gazze tepkisi",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/dunya/disislerinden-israile-gazze-tepkisi-1758328"
-  },
-  {
-   "t": 1798833338,
-   "topic": "gundem",
-   "title": "İsrail'in İran'a muhtemel yeni saldırılara ilişkin \"en üst düzey\" alarm durumuna geçtiği bildirildi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/israilin-irana-muhtemel-yeni-saldirilara-iliskin-en-ust-duzey-alarm-durumuna-gectigi-bildirildi/4178311"
-  },
-  {
-   "t": 1798833247,
-   "topic": "gundem",
-   "title": "Emine Erdoğan’dan Rize Kültür ve Sanat Merkezi'ne ziyaret",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/emine-erdogandan-rize-kultur-ve-sanat-merkezine-ziyaret-1758329"
-  },
-  {
-   "t": 1798833138,
-   "topic": "gundem",
-   "title": "New York'ta bir kamyonda meydana gelen patlama sonucu 8 kişi yaralandı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/new-yorkta-bir-kamyonda-meydana-gelen-patlama-sonucu-8-kisi-yaralandi/4178305"
-  },
-  {
-   "t": 1798832940,
-   "topic": "gundem",
-   "title": "Dışişleri Bakanlığı'ndan katil İsrail'in Gazze'ye yönelik saldırılarına tepki",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/gundem/disisleri-bakanligindan-katil-israilin-gazzeye-yonelik-saldirilarina-tepki-968812.html"
-  },
-  {
-   "t": 1798832905,
-   "topic": "gundem",
-   "title": "Dışişleri Bakanlığı, İsrail'in Gazze'deki saldırılarını en güçlü şekilde kınadı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/gundem/disisleri-bakanligi-israilin-gazzedeki-saldirilarini-en-guclu-sekilde-kinadi/4178301"
-  },
-  {
    "t": 1798832817,
    "topic": "spor",
    "title": "Abdullah Avcı'nın babası Muhsin Avcı vefat etti",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/spor/abdullah-avcinin-babasi-muhsin-avci-vefat-etti/4178299"
-  },
-  {
-   "t": 1798830908,
-   "topic": "gundem",
-   "title": "ABD istihbaratına göre Küba, insansız hava araçları konusunda \"hızla ilerliyor\"",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/dunya/abd-istihbaratina-gore-kuba-insansiz-hava-araclari-konusunda-hizla-ilerliyor/4178282"
-  },
-  {
-   "t": 1798830633,
-   "topic": "gundem",
-   "title": "Tarım ve Orman Bakanlığı'ndan beyaz et açıklaması",
-   "src": "NTV",
-   "url": "https://www.ntv.com.tr/turkiye/tarim-ve-orman-bakanligindan-beyaz-et-aciklamasi-1758323"
   },
   {
    "t": 1798828858,
@@ -380,25 +457,11 @@
    "url": "https://www.aa.com.tr/tr/ekonomi/elektrik-santrallerine-kasimda-1-09-milyar-liralik-kapasite-mekanizmasi-destegi/4177973"
   },
   {
-   "t": 1798803204,
-   "topic": "ekonomi",
-   "title": "Geçen yıl 21 tünel ve 161 köprü tamamlandı",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/ekonomi/gecen-yil-21-tunel-ve-161-kopru-tamamlandi/4177972"
-  },
-  {
    "t": 1798802959,
    "topic": "kultur",
    "title": "Kubbetüs Sahra, öğretmen ve öğrencilerin el emeğiyle okul duvarına taşındı",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/kultur/kubbetus-sahra-ogretmen-ve-ogrencilerin-el-emegiyle-okul-duvarina-tasindi/4177965"
-  },
-  {
-   "t": 1798802220,
-   "topic": "ekonomi",
-   "title": "2026'da 21 tünel ve 161 köprü tamamlandı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/ekonomi/2026da-21-tunel-ve-161-kopru-tamamlandi-968780.html"
   },
   {
    "t": 1798801833,
@@ -429,13 +492,6 @@
    "url": "https://www.aa.com.tr/tr/spor/1920-kosusunun-kayitlari-basladi/4177893"
   },
   {
-   "t": 1798797540,
-   "topic": "ekonomi",
-   "title": "Enerjide siber güvenlik ihtiyacı artıyor",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/ekonomi/enerjide-siber-guvenlik-ihtiyaci-artiyor-968770.html"
-  },
-  {
    "t": 1798796220,
    "topic": "yasam",
    "title": "Bahçesaray'da nöbetteki askerin sevimli misafiri",
@@ -450,32 +506,11 @@
    "url": "https://www.trthaber.com/haber/yasam/kubbetus-sahra-okul-duvarina-tasindi-968761.html"
   },
   {
-   "t": 1798795920,
-   "topic": "ekonomi",
-   "title": "Enerji diplomasisinde dört kıtada Türkiye imzası",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/ekonomi/enerji-diplomasisinde-dort-kitada-turkiye-imzasi-968760.html"
-  },
-  {
-   "t": 1798795638,
-   "topic": "ekonomi",
-   "title": "Bakan Bayraktar, Türkiye'nin petrol ve doğal gaz aramalarında kararlılık mesajı verdi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/ekonomi/bakan-bayraktar-turkiyenin-petrol-ve-dogal-gaz-aramalarinda-kararlilik-mesaji-verdi/4177859"
-  },
-  {
    "t": 1798795140,
    "topic": "yasam",
    "title": "İzmir Metro, otizmli gencin hayalini gerçekleştirdi",
    "src": "TRT Haber",
    "url": "https://www.trthaber.com/haber/yasam/izmir-metro-otizmli-gencin-hayalini-gerceklestirdi-968756.html"
-  },
-  {
-   "t": 1798794960,
-   "topic": "ekonomi",
-   "title": "Ticaret Bakanlığından ArGe ve teknoloji amaçlı ithalatta gümrük kolaylığı",
-   "src": "TRT Haber",
-   "url": "https://www.trthaber.com/haber/ekonomi/ticaret-bakanligindan-ar-ge-ve-teknoloji-amacli-ithalatta-gumruk-kolayligi-968752.html"
   },
   {
    "t": 1798794874,
@@ -511,13 +546,6 @@
    "title": "Bakan Ersoy, sahne sanatlarında 2026 yılının karnesini açıkladı",
    "src": "NTV",
    "url": "https://www.ntv.com.tr/yasam/galeri-bakan-ersoy-sahne-sanatlarinda-2026-yilinin-karnesini-acikladi-1758240"
-  },
-  {
-   "t": 1798793033,
-   "topic": "spor",
-   "title": "ABD'li eski basketbolcu Josh Childress'tan Hidayet Türkoğlu'na övgü",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/spor/abdli-eski-basketbolcu-josh-childresstan-hidayet-turkogluna-ovgu/4177806"
   },
   {
    "t": 1798790911,
@@ -623,13 +651,6 @@
    "title": "Yılın ilk haftasında 6 film vizyona girecek",
    "src": "Anadolu Ajansı",
    "url": "https://www.aa.com.tr/tr/kultur/yilin-ilk-haftasinda-6-film-vizyona-girecek/4176985"
-  },
-  {
-   "t": 1798715324,
-   "topic": "teknoloji",
-   "title": "ASELSAN, Çelik Kubbe kapsamında yeni teslimatlar gerçekleştirdi",
-   "src": "Anadolu Ajansı",
-   "url": "https://www.aa.com.tr/tr/bilim-teknoloji/aselsan-celik-kubbe-kapsaminda-yeni-teslimatlar-gerceklestirdi/4176941"
   },
   {
    "t": 1798715152,
